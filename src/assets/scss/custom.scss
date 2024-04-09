@@ -2579,6 +2579,21 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 .ash-logo {
   filter: brightness(10);
 }
+.delivery-request-form-item {
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1rem;
+  input {
+    margin: 0;
+  }
+  label {
+    margin: 0;
+    width: 50%;
+    text-align: right;
+  }
+}
 html {
   font-size: var(--globalFontSize);
   --globalFontSize: 16px;

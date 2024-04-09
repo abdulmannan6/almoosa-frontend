@@ -4292,8 +4292,9 @@
         .consultation-section {
           &--blocks {
             &--single {
-              width: 14rem;
-              gap: 1rem;
+              width: 13.5rem;
+              gap: 0.75rem;
+              padding: 2rem;
             }
           }
         }
@@ -7139,6 +7140,9 @@
       &--blocks {
         @media only screen and (max-width: 1280px) and (min-width: 992px) {
           --blocksGap: 1 !important;
+        }
+        @media only screen and (max-width: 450px) {
+          --blocksGap: 1.75 !important;
         }
         &--single {
           @media (min-width: 992px) {

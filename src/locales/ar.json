@@ -557,7 +557,21 @@
       "afternoon": "بعد الظهر",
       "afternoonText": "اختر من فترات الظهيرة",
       "evening": "اخر النهار",
-      "eveningText": "اختر من فترات المساء"
+      "eveningText": "اختر من فترات المساء",
+      "refillNotAllowedTitle": "إعادة التعبئة غير مسموحة",
+      "refillNotAllowedText": "لإتمام عملية الطلب، يرجى حجز موعد افتراضي",
+      "refillRequestPendingTitle": "طلب إعادة التعبئة معلق",
+      "refillRequestPendingText": "لقد قمت بطلب إعادة تعبئة الدواء الخاص بك. سنقوم بمراجعة طلبك وإعادة تعبئة الدواء الخاص بك.",
+      "confirmRequestTitle": "تأكيد الطلب",
+      "confirmRequestText": "يمكنك أن ترسل إلينا طلبًا لإعادة ملء أدويتك بعد شهرين. إذا أكملت دورة العلاج الخاصة بك، فأرسل إلينا طلبًا. كيف تريد المتابعة؟",
+      "pickupHospital": "استلام الدواء من المستشفى",
+      "deliveryToPatientLocation": "توصيل الدواء إلى موقع المريض",
+      "nameIsRequired": "الاسم مطلوب",
+      "phoneIsRequired": "رقم الهاتف مطلوب",
+      "addressIsRequired": "العنوان مطلوب",
+      "patientName": "اسم المريض",
+      "patientPhone": "رقم الهاتف",
+      "patientAddress": "العنوان"
     }
   },
   "servicesPackages": {

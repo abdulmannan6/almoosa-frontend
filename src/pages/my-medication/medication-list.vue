@@ -9,11 +9,6 @@
         <button
           class="btn btn-secondary text-transform-unset"
           @click="showRequestRefillModal"
-          v-if="
-            refillAllowed &&
-            medicationRequests != null &&
-            !getRefillRequest.length
-          "
         >
           {{ $t("myMedication.requestRefill") }}
         </button>
@@ -113,7 +108,7 @@
 
 <script>
 import { mapActions, mapGetters } from "vuex";
-import { medicationService } from "../../services";
+import { medicationService, systemConfigService } from "../../services";
 export default {
   data() {
     return {
@@ -128,6 +123,10 @@ export default {
       },
       medicationRequests: null,
       refillAllowed: true,
+      insuranceObj: {},
+      delivery_insurance_corp_ids: [797952],
+      medicationRefillConfig: null,
+      allowedTenureInMonth: 0,
     };
   },
   mounted() {
@@ -139,6 +138,7 @@ export default {
     this.checkRefillAllowed();
     this.fetchMedications();
     this.fetchMedicationRequest();
+    this.fetchMedicationRefillConfig();
   },
   computed: {
     ...mapGetters("user", ["getUserInfo"]),
@@ -162,10 +162,36 @@ export default {
   },
   methods: {
     ...mapActions("myMedication", ["setSelectedMedication"]),
+    fetchMedicationRefillConfig() {
+      systemConfigService.fetchConfig("?title=MEDICATION_REFILL").then(
+        (response) => {
+          if (response.data.status) {
+            let data = response.data.data.items;
+            let config = JSON.parse(data[0].value);
+            if (config) {
+              this.medicationRefillConfig = config;
+              this.delivery_insurance_corp_ids =
+                config.delivery_insurance_corp_ids;
+              this.allowedTenureInMonth = config.refill_tenure_months || 0;
+            }
+          } else {
+            this.failureToast(response.data.messsage);
+          }
+        },
+        (error) => {
+          if (!this.isAPIAborted(error))
+            this.failureToast(
+              error.response &&
+                error.response.data &&
+                error.response.data.message
+            );
+        }
+      );
+    },
     checkRefillAllowed() {
       let booked_date = new Date(this.getSelectedMedicationSession.booked_date);
       let allowed_date = new Date(
-        booked_date.setMonth(booked_date.getMonth() + 6)
+        booked_date.setMonth(booked_date.getMonth() + this.allowedTenureInMonth)
       );
       let current_date = new Date();
       this.refillAllowed = this.getSelectedMedicationSession.booked_date
@@ -193,6 +219,17 @@ export default {
             if (response.data.status) {
               let data = response.data.data.items;
               this.medicationList = [...data];
+
+              let medicationObj = data[0] || {};
+              let medicationInsurance = {
+                scheme_id: medicationObj.scheme_id || null,
+                scheme_name: medicationObj.scheme_name || null,
+                insurance_corp_id: medicationObj.insurance_corp_id || null,
+                insurance_corp_name: medicationObj.insurance_corp_name || null,
+              };
+
+              this.insuranceObj = { ...medicationInsurance };
+
               this.filterMedications();
             } else {
               this.medicationList = [];
@@ -254,64 +291,109 @@ export default {
       this.navigateTo("My Medication Details");
     },
     showMedicationModal(delivery = false) {
-      medicationService
-        .requestMedication({
-          medication_id: this.getSelectedMedicationSession.id,
-          mrn_number: this.getUserInfo.mrn_number,
-          patient_name: this.getFullName(this.getUserInfo, "", ""),
-          patient_name_ar: this.getFullName(this.getUserInfo, "", "_ar"),
-          phone_number: this.getUserInfo.phone_number,
-          clinic_id:
-            this.getSelectedMedicationSession.doctor &&
-            this.getSelectedMedicationSession.doctor.speciality_id,
-          doctor_name: this.getFullName(
-            this.getSelectedMedicationSession.doctor,
-            "",
-            ""
-          ),
-          doctor_name_ar: this.getFullName(
-            this.getSelectedMedicationSession.doctor,
-            "",
-            "_ar"
-          ),
-          end_date: this.getSelectedMedicationSession.end_date,
-          is_delivery: delivery,
-        })
-        .then(
-          (response) => {
-            if (response.data.status) {
-              this.successIconModal(
-                this.$t("myMedication.modal.requestTitle"),
-                this.$t("myMedication.modal.requestSuccess"),
-                "m-pill"
-              ).then(() => {
-                this.fetchMedicationRequest();
-              });
-            } else {
-              this.failureToast(response.data.messsage);
-            }
-          },
-          (error) => {
-            if (!this.isAPIAborted(error))
-              this.failureToast(
-                error.response &&
-                  error.response.data &&
-                  error.response.data.message
-              );
+      let payload = {
+        medication_id: this.getSelectedMedicationSession.id,
+        patient_id: this.getUserInfo.id,
+        mrn_number: this.getUserInfo.mrn_number,
+        patient_name: this.getFullName(this.getUserInfo),
+        patient_name_ar: this.getFullName(this.getUserInfo, null, "_ar"),
+        phone_number: this.getUserInfo.phone_number,
+        clinic_id:
+          this.getSelectedMedicationSession.doctor &&
+          this.getSelectedMedicationSession.doctor.speciality_id,
+        doctor_id: this.getSelectedMedicationSession.doctor_id,
+        doctor_name: this.getFullName(this.getSelectedMedicationSession.doctor),
+        doctor_name_ar: this.getFullName(
+          this.getSelectedMedicationSession.doctor,
+          null,
+          "_ar"
+        ),
+        end_date: this.getSelectedMedicationSession.end_date,
+        is_delivery: delivery,
+        ...this.insuranceObj,
+      };
+
+      if (delivery) {
+        payload = {
+          ...payload,
+          ...this.deliveryDetails,
+        };
+      }
+
+      medicationService.requestMedication(payload).then(
+        (response) => {
+          if (response.data.status) {
+            this.successIconModal(
+              this.$t("myMedication.modal.requestTitle"),
+              this.$t("myMedication.modal.requestSuccess"),
+              "m-pill"
+            ).then(() => {
+              this.fetchMedicationRequest();
+            });
+          } else {
+            this.failureToast(response.data.messsage);
           }
-        );
+        },
+        (error) => {
+          if (!this.isAPIAborted(error))
+            this.failureToast(
+              error.response &&
+                error.response.data &&
+                error.response.data.message
+            );
+        }
+      );
     },
     showRequestRefillModal() {
-      this.successIconModal(
-        this.$t("myMedication.modal.requestTitle"),
-        this.$t("myMedication.modal.requestText"),
-        "m-pill",
-        this.$t("myMedication.modal.requestButton")
-      ).then((modalResponse) => {
-        if (modalResponse.value) {
-          this.showMedicationModal(false);
-        }
-      });
+      if (!this.refillAllowed) {
+        this.failureIconModal(
+          this.$t("myMedication.modal.refillNotAllowedTitle"),
+          this.$t("myMedication.modal.refillNotAllowedText"),
+          "m-info"
+        );
+        return;
+      } else if (this.getRefillRequest.length) {
+        this.failureIconModal(
+          this.$t("myMedication.modal.refillRequestPendingTitle"),
+          this.$t("myMedication.modal.refillRequestPendingText"),
+          "m-info"
+        );
+        return;
+      } else if (
+        this.delivery_insurance_corp_ids.includes(
+          +this.insuranceObj.insurance_corp_id
+        )
+      ) {
+        this.confirmIconModal(
+          this.$t("myMedication.modal.confirmRequestTitle"),
+          this.$t("myMedication.modal.confirmRequestText"),
+          "m-pill",
+          this.$t("myMedication.modal.pickupHospital"),
+          this.$t("myMedication.modal.deliveryToPatientLocation")
+        ).then((res) => {
+          if (res.value) {
+            this.showMedicationModal(false);
+          } else if (res.dismiss === "cancel") {
+            this.deliveryRequestModal().then((res) => {
+              if (res.value) {
+                this.deliveryDetails = res.value;
+                this.showMedicationModal(true);
+              }
+            });
+          }
+        });
+      } else {
+        this.successIconModal(
+          this.$t("myMedication.modal.requestTitle"),
+          this.$t("myMedication.modal.requestText"),
+          "m-pill",
+          this.$t("myMedication.modal.requestButton")
+        ).then((modalResponse) => {
+          if (modalResponse.value) {
+            this.showMedicationModal(false);
+          }
+        });
+      }
     },
     showRequestDeliveryModal() {
       this.successIconModal(
@@ -323,6 +405,84 @@ export default {
         if (modalResponse.value) {
           this.showMedicationModal(true);
         }
+      });
+    },
+    deliveryRequestModal() {
+      const imagePath = require("../../assets/images/m-pill.svg");
+
+      return this.$swal({
+        title: this.$t("myMedication.modal.requestDeliveryTitle"),
+        confirmButtonText: this.$t("myMedication.modal.requestButton"),
+        confirmButtonColor: "#4466f2",
+        imageUrl: imagePath,
+        customClass: {
+          container: "swal-custom-icon-top-padding",
+        },
+        html: `
+              <div class="delivery-request-form-heading">
+                ${this.$t("myMedication.modal.requestDeliveryText")}
+              </div>
+              <div class="delivery-request-form-item">
+                <label for="delivery-request-request-name">${this.$t(
+                  "myMedication.modal.patientName"
+                )}</label>
+                <input id="delivery-request-request-name" class="swal2-input">
+              </div>
+              <div class="delivery-request-form-item">
+                <label for="delivery-request-request-phone">${this.$t(
+                  "myMedication.modal.patientPhone"
+                )}</label>
+                <input id="delivery-request-request-phone" class="swal2-input">
+              </div>
+              <div class="delivery-request-form-item">
+                <label for="delivery-request-request-address">${this.$t(
+                  "myMedication.modal.patientAddress"
+                )}</label>
+                <input id="delivery-request-request-address" class="swal2-input">
+              </div>
+            `,
+        focusConfirm: false,
+        preConfirm: () => {
+          let name = document.getElementById(
+            "delivery-request-request-name"
+          ).value;
+          let phone = document.getElementById(
+            "delivery-request-request-phone"
+          ).value;
+          let address = document.getElementById(
+            "delivery-request-request-address"
+          ).value;
+
+          name = name.trim();
+          phone = phone.trim();
+          address = address.trim();
+
+          if (!name) {
+            this.$swal.showValidationMessage(
+              this.$t("myMedication.modal.nameIsRequired")
+            );
+          } else if (!phone) {
+            this.$swal.showValidationMessage(
+              this.$t("myMedication.modal.phoneIsRequired")
+            );
+          } else if (!address) {
+            this.$swal.showValidationMessage(
+              this.$t("myMedication.modal.addressIsRequired")
+            );
+          }
+
+          return {
+            delivery_name: document.getElementById(
+              "delivery-request-request-name"
+            ).value,
+            delivery_phone: document.getElementById(
+              "delivery-request-request-phone"
+            ).value,
+            delivery_address: document.getElementById(
+              "delivery-request-request-address"
+            ).value,
+          };
+        },
       });
     },
   },
