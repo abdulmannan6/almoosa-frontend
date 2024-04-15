@@ -559,7 +559,7 @@
       "evening": "Evening",
       "eveningText": "Select from evening time slots",
       "refillNotAllowedTitle": "Refill Not Allowed",
-      "refillNotAllowedText": "To complete the ordering process, please book a virtual appointment",
+      "refillNotAllowedText": "To complete the ordering process, please book a appointment",
       "refillRequestPendingTitle": "Refill Request Pending",
       "refillRequestPendingText": "Your refill request is pending for approval. We will notify you once it’s reviewed and accepted.",
       "confirmRequestTitle": "Confirm Request",

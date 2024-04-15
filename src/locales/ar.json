@@ -559,7 +559,7 @@
       "evening": "اخر النهار",
       "eveningText": "اختر من فترات المساء",
       "refillNotAllowedTitle": "إعادة التعبئة غير مسموحة",
-      "refillNotAllowedText": "لإتمام عملية الطلب، يرجى حجز موعد افتراضي",
+      "refillNotAllowedText": "لإتمام عملية الطلب يرجى حجز موعد",
       "refillRequestPendingTitle": "طلب إعادة التعبئة معلق",
       "refillRequestPendingText": "لقد قمت بطلب إعادة تعبئة الدواء الخاص بك. سنقوم بمراجعة طلبك وإعادة تعبئة الدواء الخاص بك.",
       "confirmRequestTitle": "تأكيد الطلب",
