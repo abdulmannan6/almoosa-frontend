@@ -558,7 +558,7 @@
       "afternoonText": "Select from afternoon time slots",
       "evening": "Evening",
       "eveningText": "Select from evening time slots",
-      "refillNotAllowedTitle": "Refill Not Allowed",
+      "refillNotAllowedTitle": "Refill Not Possible",
       "refillNotAllowedText": "To complete the ordering process, please book a appointment",
       "refillRequestPendingTitle": "Refill Request Pending",
       "refillRequestPendingText": "Your refill request is pending for approval. We will notify you once it’s reviewed and accepted.",

@@ -135,7 +135,6 @@ export default {
       return;
     }
 
-    this.checkRefillAllowed();
     this.fetchMedications();
     this.fetchMedicationRequest();
     this.fetchMedicationRefillConfig();
@@ -163,30 +162,35 @@ export default {
   methods: {
     ...mapActions("myMedication", ["setSelectedMedication"]),
     fetchMedicationRefillConfig() {
-      systemConfigService.fetchConfig("?title=MEDICATION_REFILL").then(
-        (response) => {
-          if (response.data.status) {
-            let data = response.data.data.items;
-            let config = JSON.parse(data[0].value);
-            if (config) {
-              this.medicationRefillConfig = config;
-              this.delivery_insurance_corp_ids =
-                config.delivery_insurance_corp_ids;
-              this.allowedTenureInMonth = config.refill_tenure_months || 0;
+      systemConfigService
+        .fetchConfig("?title=MEDICATION_REFILL")
+        .then(
+          (response) => {
+            if (response.data.status) {
+              let data = response.data.data.items;
+              let config = JSON.parse(data[0].value);
+              if (config) {
+                this.medicationRefillConfig = config;
+                this.delivery_insurance_corp_ids =
+                  config.delivery_insurance_corp_ids;
+                this.allowedTenureInMonth = config.refill_tenure_months || 0;
+              }
+            } else {
+              this.failureToast(response.data.messsage);
             }
-          } else {
-            this.failureToast(response.data.messsage);
+          },
+          (error) => {
+            if (!this.isAPIAborted(error))
+              this.failureToast(
+                error.response &&
+                  error.response.data &&
+                  error.response.data.message
+              );
           }
-        },
-        (error) => {
-          if (!this.isAPIAborted(error))
-            this.failureToast(
-              error.response &&
-                error.response.data &&
-                error.response.data.message
-            );
-        }
-      );
+        )
+        .finally(() => {
+          this.checkRefillAllowed();
+        });
     },
     checkRefillAllowed() {
       let booked_date = new Date(this.getSelectedMedicationSession.booked_date);
