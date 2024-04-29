@@ -124,7 +124,6 @@ export default {
       medicationRequests: null,
       refillAllowed: true,
       insuranceObj: {},
-      delivery_insurance_corp_ids: [797952],
       medicationRefillConfig: null,
       allowedTenureInMonth: 0,
     };
@@ -171,8 +170,6 @@ export default {
               let config = JSON.parse(data[0].value);
               if (config) {
                 this.medicationRefillConfig = config;
-                this.delivery_insurance_corp_ids =
-                  config.delivery_insurance_corp_ids;
                 this.allowedTenureInMonth = config.refill_tenure_months || 0;
               }
             } else {
@@ -230,6 +227,7 @@ export default {
                 scheme_name: medicationObj.scheme_name || null,
                 insurance_corp_id: medicationObj.insurance_corp_id || null,
                 insurance_corp_name: medicationObj.insurance_corp_name || null,
+                is_refill_allowed: medicationObj.is_refill_allowed == "YES",
               };
 
               this.insuranceObj = { ...medicationInsurance };
@@ -363,11 +361,7 @@ export default {
           "m-info"
         );
         return;
-      } else if (
-        this.delivery_insurance_corp_ids.includes(
-          +this.insuranceObj.insurance_corp_id
-        )
-      ) {
+      } else if (this.insuranceObj.is_refill_allowed) {
         this.confirmIconModal(
           this.$t("myMedication.modal.confirmRequestTitle"),
           this.$t("myMedication.modal.confirmRequestText"),
@@ -387,16 +381,12 @@ export default {
           }
         });
       } else {
-        this.successIconModal(
-          this.$t("myMedication.modal.requestTitle"),
-          this.$t("myMedication.modal.requestText"),
-          "m-pill",
-          this.$t("myMedication.modal.requestButton")
-        ).then((modalResponse) => {
-          if (modalResponse.value) {
-            this.showMedicationModal(false);
-          }
-        });
+        this.failureIconModal(
+          this.$t("myMedication.modal.refillNotAllowedTitle"),
+          this.$t("myMedication.modal.refillNotAllowedText"),
+          "m-info"
+        );
+        return;
       }
     },
     showRequestDeliveryModal() {
