@@ -62,7 +62,7 @@ export const apiPath = {
             }
             return getApiObject("get", "users/doctors" + queryString, "v2");
         },
-        fetchTimeslots: (doctor, date, type) => getApiObject("get", "timeslots?doctor_id=" + doctor + (date ? "&dated=" + date : '') + (type ? "&type=" + type : ''), "v2"),
+        fetchTimeslots: (doctor, date, type, location_id) => getApiObject("get", "timeslots/by-location?doctor_id=" + doctor + (date ? "&dated=" + date : '') + (type ? "&type=" + type : '') + (location_id ? "&location_id=" + location_id : ''), "v2"),
         createAppointment: getApiObject("post", "appointments", "v2"),
         updateAppointment: getApiObject("post", "appointments/reschedule", "v2"),
         cancelAppointment: getApiObject("post", "appointments/cancel", "v2"),
@@ -77,6 +77,8 @@ export const apiPath = {
             getApiObject("get", "payments/tamara/options" + query, "v1"),
         getTamaraUrl: getApiObject("post", "payments/tamara/checkout", "v1"),
         oneStepCheckout: getApiObject("post", "payments/one-step-checkout/step-one"),
+        joinTeleConsultation: getApiObject("post", "tele-consultation/token"),
+        ringPatient: getApiObject("post", "tele-consultation/ring"),
     },
 
     promotions: {
