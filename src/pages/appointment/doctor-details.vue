@@ -57,7 +57,9 @@
                       <ash-datepicker
                         v-model="selectedDate"
                         @input="bookingDateChanged"
-                        disableDate="forward"
+                        disableDate="custom"
+                        :dateToCompare="availabilityDates"
+                        @month-change="handlePanelChange"
                       />
                     </div>
                     <div class="row">
@@ -65,11 +67,15 @@
                         class="mt-5"
                         :class="{
                           'col-lg-4 col-md-6':
-                            !getIsGuest && this.getBookingMethod == 'onsite',
+                            !getIsGuest &&
+                            getBookingMethod == 'onsite' &&
+                            !isClinicSelected,
                           'col-lg-6':
-                            getIsGuest && this.getBookingMethod == 'onsite',
+                            getIsGuest &&
+                            getBookingMethod == 'onsite' &&
+                            !isClinicSelected,
                         }"
-                        v-if="this.getBookingMethod == 'onsite'"
+                        v-if="getBookingMethod == 'onsite' && !isClinicSelected"
                       >
                         <div class="tab-content-heading">
                           {{ $t("findSpecialist.chooseLocation") }}
@@ -173,16 +179,23 @@
                         class="booking-time-slots mt-5"
                         :class="{
                           'col-lg-8 col-md-6':
-                            !getIsGuest && this.getBookingMethod == 'onsite',
+                            !getIsGuest &&
+                            getBookingMethod == 'onsite' &&
+                            !isClinicSelected,
                           'col-lg-6':
-                            getIsGuest && this.getBookingMethod == 'onsite',
+                            getIsGuest &&
+                            getBookingMethod == 'onsite' &&
+                            !isClinicSelected,
                         }"
                       >
                         <div class="tab-content-heading">
                           {{ $t("doctorList.timeSlots") }}
                         </div>
                         <div class="time-slots-container">
-                          <div class="no-data" v-if="timeslots == null">
+                          <div class="no-data" v-if="!selectedDate">
+                            {{ $t("doctorList.selectDate") }}
+                          </div>
+                          <div class="no-data" v-else-if="timeslots == null">
                             {{ this.$t("loading") }}
                           </div>
                           <template v-else-if="timeslots.length">
@@ -252,10 +265,10 @@
                       <template v-if="doctor[getLocaleKey('expertise')]">
                         <div
                           class="hospital-address"
-                          v-for="expertise in doctor[
+                          v-for="(expertise, eindex) in doctor[
                             getLocaleKey('expertise')
                           ].split(',')"
-                          :key="'expertise-' + expertise.trim()"
+                          :key="'expertise-' + eindex + '-' + expertise.trim()"
                         >
                           {{ expertise }}
                         </div>
@@ -276,6 +289,18 @@
                             doctor.nationality[getLocaleKey("nationality")]) ||
                           "N/A"
                         }}
+                        <span
+                          v-if="
+                            doctor.nationality && doctor.nationality.flag_url
+                          "
+                        >
+                          <b-img
+                            class="flag"
+                            :src="doctor.nationality.flag_url"
+                            alt="Nationality Flag"
+                            fluid
+                          />
+                        </span>
                       </div>
                     </div>
                     <div class="appointment-list-item">
@@ -380,6 +405,7 @@ export default {
       isBookingFlow: false,
       clinics: [],
       selectedClinic: {},
+      availabilityDates: [],
       swiperOption: {
         direction: "vertical",
         slidesPerView: 1,
@@ -400,6 +426,7 @@ export default {
       "getIsReschedule",
       "getSelectedAppointment",
       "getBookingMethod",
+      "getBookingClinic",
       "getBookingNearestDate",
     ]),
     ...mapGetters("user", ["getUserInfo"]),
@@ -410,6 +437,23 @@ export default {
         return this.getSelectedAppointment.type == "onsite";
       } else {
         return this.getBookingMethod == "onsite";
+      }
+    },
+    isClinicSelected() {
+      return this.getBookingClinic && this.getBookingClinic.id;
+    },
+  },
+  watch: {
+    selectedDate(value, oldValue) {
+      if (value) {
+        let dateParts = this.getMonthAndYear(value);
+        if (oldValue) {
+          if (value.month !== oldValue.month || value.year !== oldValue.year) {
+            this.fetchCalendarAvaiability(dateParts);
+          }
+        } else {
+          this.fetchCalendarAvaiability(dateParts);
+        }
       }
     },
   },
@@ -432,6 +476,7 @@ export default {
     }
 
     this.initializeData();
+    // this.fetchCalendarAvaiability(this.getMonthAndYear(this.selectedDate));
   },
   methods: {
     ...mapActions("appointment", [
@@ -444,14 +489,35 @@ export default {
       "resetBookAppointment",
       "setPaymentObject",
       "setBookingNearestDate",
+      "setBookingMethod",
     ]),
+    async fetchCalendarAvaiability(dateParts) {
+      let method = this.getBookingMethod.toLowerCase();
+      if (method == "home-healthcare") {
+        method = "onsite";
+      }
+      this.setLoadingState(true);
+      const doctorId = this.getBookingDoctor.id;
+      const appointmentType = method.toUpperCase();
+      const locationId = this.selectedClinic ? this.selectedClinic.id : null;
+      const month = dateParts.month;
+      const year = dateParts.year;
+      const response = await appointmentService.fetchMonthAvailability(
+        doctorId,
+        appointmentType,
+        locationId,
+        month,
+        year
+      );
+      this.$set(this, "availabilityDates", response.data.data.items);
+      this.setLoadingState(false);
+    },
+    handlePanelChange(dateParts) {
+      this.fetchCalendarAvaiability(dateParts);
+    },
     ...mapActions("user", ["updateUserInfo"]),
     initializeData() {
       this.doctor = this.getBookingDoctor;
-      this.selectedDate = this.removeDateTime(
-        this.getBookingNearestDate || this.getBookingDate
-      );
-
       userService
         .getProfileById(this.getBookingDoctor.id)
         .then((res) => {
@@ -467,28 +533,37 @@ export default {
                 speciality_ar: this.getBookingDoctor.speciality_ar,
               };
             }
-            if (this.getBookingMethod.toLowerCase() == "online") {
+            if (this.getBookingMethod == "online") {
               if (this.doctor && this.isBookingFlow) {
                 this.fetchTimeslots();
               }
-            } else if (this.getBookingMethod.toLowerCase() == "onsite") {
-              appointmentService.getClinicsV1().then((res) => {
-                let response = res.data;
-                if (response.status) {
-                  this.clinics = response.data.items;
-                  this.selectedClinic = this.clinics[0];
-                  this.fetchTimeslots();
-                } else {
-                  this.clinics = [];
-                  this.failureToast(response.message);
-                }
-              });
+            } else if (
+              this.getBookingMethod == "onsite" ||
+              this.getBookingMethod == "home-healthcare"
+            ) {
+              if (!this.isClinicSelected) {
+                appointmentService.getClinicsV1().then((res) => {
+                  let response = res.data;
+                  if (response.status) {
+                    this.clinics = response.data.items;
+                    this.selectedClinic = this.clinics[0];
+                    this.fetchTimeslots();
+                  } else {
+                    this.clinics = [];
+                    this.failureToast(response.message);
+                  }
+                });
+              } else {
+                this.selectedClinic = this.getBookingClinic;
+                this.fetchTimeslots();
+              }
             }
           } else {
             this.failureToast(response.data.message);
           }
         })
         .catch((error) => {
+          console.error(error);
           if (!this.isAPIAborted(error))
             this.failureToast(
               error.response &&
@@ -508,6 +583,7 @@ export default {
     fetchTimeslots() {
       this.selectedTimeSlotIndex = null;
       let method = this.getBookingMethod || "";
+      if (method == "home-healthcare") method = "onsite";
       method = method.toLowerCase();
 
       let location_id = null;
@@ -516,12 +592,7 @@ export default {
       }
 
       appointmentService
-        .fetchTimeslots(
-          this.doctor.id,
-          this.selectedDate,
-          this.getBookingMethod,
-          location_id
-        )
+        .fetchTimeslots(this.doctor.id, this.selectedDate, method, location_id)
         .then(
           (res) => {
             let response = res.data;
@@ -647,6 +718,7 @@ export default {
               }
             },
             (error) => {
+              console.error(error);
               if (!this.isAPIAborted(error))
                 this.failureToast(
                   error.response &&
@@ -697,6 +769,9 @@ export default {
         payLater: true,
       };
       this.setPaymentObject(obj);
+      if (this.getBookingMethod == "home-healthcare") {
+        this.setBookingMethod("onsite");
+      }
       this.navigateTo("Book Appointment");
     },
     saveRescheduledAppointment(response) {
@@ -744,6 +819,24 @@ export default {
 </script>
 
 <style lang="scss" scoped>
+::v-deep .ash-datetime-container {
+  .b-calendar {
+    .b-calendar-grid-body .col[data-date] .btn-outline-primary {
+      color: #343a40 !important;
+    }
+  }
+}
+
+.flag {
+  width: 2.5rem;
+}
+
+.booking-date ::v-deep .btn-light {
+  color: #343a40 !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+}
+
 .custom-login-input-groups {
   padding: 0.4rem 0.7rem;
 

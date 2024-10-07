@@ -252,10 +252,14 @@
   },
   "modules": {
     "Virtual Consultations": "Virtual Consultations",
-    "On-site Consultations": "On-site Consultations",
+    "Remote Consultations": "Remote Consultation",
+    "On-site Consultations": "On-site Consultation",
+    "On-spot Consultations": "On-spot Consultation",
     "Book a Consultation": "Book a Consultation",
+    "My Profile": "My Profile",
+    "Medical File": "Medical File",
     "Check Symptoms": "Check Symptoms",
-    "View Family Member": "View Family&nbsp;Member",
+    "View Family Member": " Family&nbsp;Member",
     "Upcoming Appointment": "Upcoming Appointment",
     "Lab Works": "Lab Works",
     "Radiology Reports": "Radiology Reports",
@@ -264,14 +268,17 @@
     "My Timelines": "My Timelines",
     "Health Education": "Health Education",
     "View Promotions": "View Promotions",
-    "Service & Package": "Services&nbsp;& Packages",
+    "Packages": "Packages",
     "Emergency Consultations": "Emergency Consultations",
     "Virtual Tour": "Virtual Tour",
-    "Find Specialist": "Find Your Doctor",
+    "Sick Leave": "Sick Leave",
+    "Find Specialist": "Find Doctor",
+    "Home HealthCare": "Home Health&nbsp;Care",
     "View Appointments": "View Appointments",
     "View Inpatients": "View Inpatients",
     "Critical Results": "Critical Results",
     "Contact Us": "Contact Us",
+    "Feedback": "Feedback",
     "next": "Next",
     "back": "Back",
     "home": "Go To Home",
@@ -345,6 +352,8 @@
   },
   "findSpecialist": {
     "specialities": "Specialities",
+    "subSpecialities": "Sub-Specialities",
+    "findSubSpecialist": "Find sub-specialist by selecting speciality",
     "findSpecialist": "Find specialist by selecting speciality",
     "selectDateTime": "Select Date & Time",
     "selectDate": "Select Appointment Date",
@@ -354,6 +363,7 @@
     "error": {
       "location": "Select Location First",
       "speciality": "Select Speciality First",
+      "subSpeciality": "Select Sub-Speciality First",
       "bookingDate": "Select Booking Date First",
       "timeSlots": "Select Time Slots First"
     }
@@ -364,6 +374,7 @@
     "search": "Search Doctor",
     "bookingDate": "Booking Date",
     "timeSlots": "Available Time Slots",
+    "selectDate": "Please select a date to view available time slots.",
     "bookAppointment": "Book an Appointment",
     "viewDetails": "View Details",
     "physicianList": "Our Doctors",
@@ -456,6 +467,14 @@
       "confirmedVirtualText": "Your virtual appointment has been booked. To avoid appointment cancellation, kindly pay for the appointment 30 minutes in advance. Please note that the virtual appointments can not be converted to Onsite appointments",
       "reschedule": "Appointment Rescheduled",
       "rescheduleText": "Your appointment has been rescheduled successfully"
+    },
+    "instructions": {
+      "heading": "Appointment Confirmation Instructions:",
+      "point1": "Complete the payment for the appointment (Cash, Jaha Aramco, Follow up, other companies) a maximum of 30 minutes before the appointment.",
+      "point2": "The Virtual Appointment does not require your attendance at the clinic.",
+      "point3": "To reschedule your paid appointment, please cancel it through the application to receive a refund credited back to your wallet.",
+      "note": "We thank you for your fair behavior in providing another patient with this opportunity",
+      "greetings": "Almoosa Health wishes you safety"
     }
   },
   "selectPaymentMethod": {
@@ -531,7 +550,10 @@
     "details": "My Timeline Details",
     "viewDetails": "View Details",
     "appointmentSession": "Appointment Session",
-    "episode": "Episode"
+    "episode": "Episode",
+    "dischargeSummary": "Download Discharge Summary Report",
+    "dischargeSummaryNATitle": "Discharge Summary",
+    "dischargeSummaryNAText": "Discharge Summary is not uploaded right now. Please try again later"
   },
   "myMedication": {
     "title": "Medications",
@@ -579,7 +601,7 @@
     }
   },
   "servicesPackages": {
-    "title": "Services and Packages",
+    "title": "Packages",
     "details": "Package Details",
     "viewDetails": "View Details",
     "searchPlaceholder": "Search Service",
@@ -719,7 +741,7 @@
   "discount": "Discount",
   "cannotPayForTheAppointment": "Payment for virtual appointments is not available before 30 minutes of the appointment time",
   "accept": "Accept",
-  "service_and_packages_terms": "Services and Packages Terms",
+  "service_and_packages_terms": "Packages Terms",
   "tamaraValidation": "Tamara restricts payments between {min} and {max} SAR only",
   "enterAmount": "Enter Amount",
   "amountInSAR": "Amount in SAR",
@@ -744,5 +766,7 @@
   "chat": "Chat",
   "noChatMessages": "No Chat Messages",
   "enterMessage": "Enter Message",
-  "noOneJoined": "No one joined"
+  "noOneJoined": "No one joined",
+  "virtualConsultationNote": "Appointments available remotely do not require on-site attendance, do you agree?",
+  "medicalFile": "Medical File"
 }

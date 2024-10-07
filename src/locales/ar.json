@@ -252,9 +252,13 @@
   },
   "modules": {
     "Virtual Consultations": "موعد افتراضي",
+    "Remote Consultations": "موعد عن بعد",
     "On-site Consultations": "موعد في العيادة",
+    "On-spot Consultations": "المشاورات على الفور",
     "Book a Consultation": "احجز استشارة",
     "Check Symptoms": "فاحص الاعراض",
+    "My Profile": "ملفي الشخصي",
+    "Medical File": "الملف الطبي",
     "View Family Member": "أفراد عائلتك",
     "Upcoming Appointment": "موعدك القادم",
     "Lab Works": "المختبر",
@@ -264,13 +268,16 @@
     "My Timelines": "تاريخك الطبي",
     "Health Education": "التثقيف الطبي",
     "View Promotions": "العروض و الخدمات",
-    "Service & Package": "الخدمات والباقات",
+    "Packages": "الباقات",
     "Emergency Consultations": "الاستشارات الطارئة",
     "Virtual Tour": "جولة افتراضية",
+    "Sick Leave": "الإجازات المرضية",
     "Find Specialist": "ابحث عن طبيبك",
+    "Home HealthCare": "الرعاية الصحية المنزلية",
     "View Appointments": "عرض المواعيد",
     "View Inpatients": "عرض في المرضى",
     "Critical Results": "النتائج الهامة",
+    "Feedback": "ملاحظـــــــــاتك",
     "next": "التالي",
     "back": "خلف",
     "Contact Us": "تواصل معنا",
@@ -345,7 +352,9 @@
   },
   "findSpecialist": {
     "specialities": "التخصصات الصحية",
+    "subSpecialities": "التخصصات الفرعية",
     "findSpecialist": "ابحث عن طبيبك باختيار التخصص الطبي",
+    "findSubSpecialist": "ابحث عن التخصص الفرعي عن طريق اختيار التخصص",
     "selectDateTime": "اختر تاريخ الموعد",
     "selectDate": "اختر تاريخ الموعد",
     "findMySpecialist": "ابحث عن الاختصاصي الخاص بي",
@@ -364,6 +373,7 @@
     "search": "ابحث عن طبيبك",
     "bookingDate": "تاريخ الحجز",
     "timeSlots": "المواعيد المتاحة",
+    "selectDate": "يرجى تحديد تاريخ لعرض الفترات الزمنية المتاحة.",
     "bookAppointment": "حجز موعد",
     "viewDetails": "عن طبيبك",
     "physicianList": "قائمة الأطباء",
@@ -456,6 +466,14 @@
       "confirmedVirtualText": "تم حجز موعدك الإفتراضي بنجاح.   لتفادي إلغاء الموعد الرجاء دفع قيمة الموعد قبل 30 دقيقة من وقت الموعد. يرجى ملاحظة أنه لا يمكن تحويل المواعيد الافتراضية إلى المواعيد في الموقع",
       "reschedule": "تمت إعادة جدولة الموعد",
       "rescheduleText": "تم تغير موعدك بنجاح"
+    },
+    "instructions": {
+      "heading": "تعليمات تأكيد الموعد:",
+      "point1": "إتمام دفع ثمن الموعد ( نقداً، جاها ارامكو، مراجعة مجانية، شركات اخرى غير ذلك) قبل الموعد ب30 دقيقة كحد اقصى.",
+      "point2": "الموعد الافتراضي لايتطلب حضورك في العيادة.",
+      "point3": "في حال تأجيل الموعد المدفوع يتطلب الالغاء المسبق من قبلك لاسترجاع المبلغ في محفظة التطبيق.",
+      "note": "نشكر تصرفكم العادل بإتاحة فرصة لمريض آخر.",
+      "greetings": "الموسى الصحية تتمنى لكم السلامة"
     }
   },
   "selectPaymentMethod": {
@@ -531,7 +549,10 @@
     "details": "تفاصيل الجدول الزمني الخاص بي",
     "viewDetails": "عرض التفاصيل",
     "appointmentSession": "جلسة التعيين",
-    "episode": "حلقة"
+    "episode": "حلقة",
+    "dischargeSummary": "تنزيل تقرير ملخص الخروج",
+    "dischargeSummaryNATitle": "ملخص الخروج",
+    "dischargeSummaryNAText": "لم يتم تحميل ملخص الخروج الآن. يرجى المحاولة مرة أخرى لاحقًا"
   },
   "myMedication": {
     "title": "الأدوية",
@@ -579,7 +600,7 @@
     }
   },
   "servicesPackages": {
-    "title": "الخدمات و الباقات",
+    "title": "الباقات",
     "details": "حزمة من التفاصيل",
     "viewDetails": "عرض التفاصيل",
     "searchPlaceholder": "خدمة البحث",
@@ -652,7 +673,7 @@
   "cantJoinCallEarly": "يمكن فقط الانضمام إلى الاجتماع قبل {minutes} دقيقة من وقت البدء المجدول",
   "cantJoinCallLate": "لا يمكن الانضمام إلى الاجتماع بعد الوقت المحدد",
   "back": "للخلف",
-  "ash": "مجموعة الموسى الصحية",
+  "ash": "الموسى الصحية",
   "loading": "تحميل",
   "success": "نجاح",
   "failure": "باءت بالفشل",
@@ -719,7 +740,7 @@
   "discount": "خصم",
   "cannotPayForTheAppointment": "لا يمكن الدفع للموعد قبل 30 دقيقة من وقت الموعد",
   "accept": "يقبل",
-  "service_and_packages_terms": "شروط الخدمة والباقات",
+  "service_and_packages_terms": "شروط الباقات",
   "tamaraValidation": "تمارا تقيد المدفوعات بين {min} و {max} ريال فقط",
   "enterAmount": "أدخل المبلغ",
   "amountInSAR": "المبلغ بالريال السعودي",
@@ -744,5 +765,7 @@
   "chat": "محادثة",
   "noChatMessages": "لا توجد رسائل دردشة",
   "enterMessage": "أدخل رسالة",
-  "noOneJoined": "لم ينضم أحد"
+  "noOneJoined": "لم ينضم أحد",
+  "virtualConsultationNote": "الموعد الافتراضي عن بعد لايتطلب حضور للعيادة ،موافق ؟",
+  "medicalFile": "الملف الطبي"
 }

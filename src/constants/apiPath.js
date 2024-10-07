@@ -36,17 +36,16 @@ export const apiPath = {
     appointment: {
         upcoming: (id) => getApiObject("get", "appointments/upcoming?" + id, "v2"),
         clinics: getApiObject("get", "clinics", "v2"),
+        homeHealthcare: getApiObject("get", "clinics/home-health-care", "v2" ),
+        subspecialities : (id) => getApiObject("get", "specialities/sub/" + id, 'v2'),
         clinicsV1: getApiObject("get", "clinics"),
-        specialities: (query) => getApiObject("get", "specialities" + query, "v2"),
+        specialities: (query) => getApiObject("get", "specialities/parent" + query, "v2"),
         specialitiesV1: getApiObject("get", "specialities"),
         symptomsSpecialitiesV1: getApiObject("get", "specialities/selected-questions"),
-        findDoctors: (speciality, date, clinic, bookingType, currentLang) => {
+        findDoctors: (speciality, clinic, bookingType, currentLang) => {
             let queryString = '?';
             if (speciality) {
                 queryString += "speciality_id=" + speciality;
-            }
-            if (date) {
-                queryString += (queryString != "?" ? '&' : '') + "dated=" + date;
             }
             if (clinic) {
                 queryString += (queryString != "?" ? '&' : '') + "clinic_id=" + clinic;
@@ -63,6 +62,7 @@ export const apiPath = {
             return getApiObject("get", "users/doctors" + queryString, "v2");
         },
         fetchTimeslots: (doctor, date, type, location_id) => getApiObject("get", "timeslots/by-location?doctor_id=" + doctor + (date ? "&dated=" + date : '') + (type ? "&type=" + type : '') + (location_id ? "&location_id=" + location_id : ''), "v2"),
+        fetchMonthAvailability:(doctor, type, location_id, month, year)=>  getApiObject("get", "appointments/doctor/calendar?doctor_id=" + doctor +  (type ? "&appointment_type=" + type : '')+ (location_id ? "&location_id=" + location_id : '') + (month ? "&month=" + month : '') + (year ? "&year=" + year : '') , "v2"),
         createAppointment: getApiObject("post", "appointments", "v2"),
         updateAppointment: getApiObject("post", "appointments/reschedule", "v2"),
         cancelAppointment: getApiObject("post", "appointments/cancel", "v2"),
@@ -134,7 +134,8 @@ export const apiPath = {
     insurance: {
         addNew: getApiObject("post", "insurances"),
         services: (id) => getApiObject("get", "insurances/services?mrn_number=" + id, "v2"),
-        fetch: (id) => getApiObject("get", "insurances?mrn_number=" + id + "&sort=-id", "v2"),
+        fetch: (id, type) => getApiObject("get", "insurances?mrn_number=" + id + "&type=" + type + "&sort=-id", "v2"),
+        fetchByLocation: (id, type, appointment_id) => getApiObject("get", "insurances/location?mrn_number=" + id + "&type=" + type + "&appointment_id=" + appointment_id + "&sort=-id", "v2"),
     },
 
     healthEducation: {
@@ -175,5 +176,12 @@ export const apiPath = {
 
     systemConfig: {
         fetchSystemConfig: (query) => getApiObject("get", "system-settings" + query),
+        encryptMrn: (mrn) => getApiObject("get", "encrypt/" + mrn),
+    },
+
+    medicalReports: {
+        fetchSickLeaves: (query) => getApiObject("get", "medical-reports/sick-leaves" + query),
+        checkDischargeSummaryAvailability: (query) => getApiObject("get", "medical-reports/is-discharge-summary-available" + query),
+        download: (en, type, query) => getApiObject("get", `medical-reports/download/${en}/${type}` + query),
     },
 };

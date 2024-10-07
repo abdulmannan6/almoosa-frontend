@@ -254,7 +254,7 @@
                       v-if="!getPaymentObject.otherPayment"
                       class="insurance"
                     >
-                      <div v-if="patientInsurances">
+                      <div v-if="patientInsurances && patientInsurances.length">
                         <div
                           class="payment-dropdown-option"
                           :class="{
@@ -270,9 +270,7 @@
                         </div>
                       </div>
                       <!-- lower -->
-                      <div
-                        v-else-if="!patientInsurances && tamaraInstallmentsType"
-                      >
+                      <div v-else>
                         <!-- v-if="!patientInsurances && !tamaraInstallmentsType" -->
                         {{ $t("noData") }}
                       </div>
@@ -587,6 +585,7 @@
 
 <script>
 import { mapActions, mapGetters } from "vuex";
+import { encryptString } from "../../../utils/crypto";
 import {
   appointmentService,
   freeAppointmentPromoService,
@@ -890,7 +889,15 @@ export default {
         hyperpay_amount: hyperpay_amount.toFixed(2),
       };
 
-      appointmentService.oneStepCheckout(obj).then(
+      const encryptedToken = encryptString(JSON.stringify(obj));
+      let payload = {
+        token: encryptedToken,
+      };
+      localStorage.setItem(
+        "oneStepCheckoutObject",
+        JSON.stringify({ token: encryptedToken })
+      );
+      appointmentService.oneStepCheckout(payload).then(
         (res) => {
           let response = res.data;
           if (response.status) {
@@ -1199,7 +1206,11 @@ export default {
           this.getSelectedAppointment.doctor_id,
           this.getSelectedAppointment.id
         ),
-        insuranceService.fetchInsurances(this.getUserInfo.mrn_number),
+        insuranceService.fetchInsurancesByLocationId(
+          this.getUserInfo.mrn_number,
+          this.getSelectedAppointment.type.toLowerCase(),
+          this.getSelectedAppointment.id
+        ),
       ])
         .then(async (res) => {
           let serviceBaseRate = res[0].data;
@@ -1283,6 +1294,9 @@ export default {
         return;
       }
       if (this.getPaymentObject.otherPayment) {
+        if (item.isOnlinePayment) {
+          this.partialCashPayment(item);
+        }
         return;
       }
       this.setAppointmentAmount();
@@ -1439,13 +1453,18 @@ export default {
       let paymentVerifyObject = this.getPaymentVerifyObject();
       paymentVerifyObject.is_first_appointment_free = isFree;
 
-      localStorage.setItem(
-        "paymentVerifyObject",
-        JSON.stringify(paymentVerifyObject)
-      );
+      const encryptedToken = encryptString(JSON.stringify(paymentVerifyObject));
+      let payload = {
+        token: encryptedToken,
+      };
+      localStorage.setItem("paymentVerifyObject", JSON.stringify(payload));
+      // localStorage.setItem(
+      //   "paymentVerifyObject",
+      //   JSON.stringify(paymentVerifyObject)
+      // );
       if (this.getAmountPayable != 0 && !isFree) {
         await appointmentService
-          .initializePayment(paymentVerifyObject)
+          .initializePayment(payload)
           .then((response) => {
             if (response.data && response.data.status) {
               if (paymentObj) {
@@ -1488,13 +1507,20 @@ export default {
         let paymentVerifyObject = this.getPackagePaymentVerifyObject();
         paymentVerifyObject.is_first_appointment_free = false;
 
-        localStorage.setItem(
-          "paymentVerifyObject",
+        const encryptedToken = encryptString(
           JSON.stringify(paymentVerifyObject)
         );
+        let payload = {
+          token: encryptedToken,
+        };
+        localStorage.setItem("paymentVerifyObject", JSON.stringify(payload));
+        // localStorage.setItem(
+        //   "paymentVerifyObject",
+        //   JSON.stringify(paymentVerifyObject)
+        // );
         if (this.getAmountPayable != 0 && !isFree) {
           await appointmentService
-            .initializePayment(paymentVerifyObject)
+            .initializePayment(payload)
             .then((response) => {
               if (response.data && response.data.status) {
                 if (paymentObj) {

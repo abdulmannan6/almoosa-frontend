@@ -49,7 +49,7 @@ export default {
             })
 
             return isElligible;
-        }
+        },
     },
     mounted() {
         this.moment.locale(this.$i18n.locale)
@@ -534,6 +534,16 @@ export default {
         getYears(date) {
             return this.moment().diff(date, 'years')
         },
+        getMonthAndYear(dateString) {
+            // Parse the date string with Moment.js
+            const date = this.moment(dateString);
+
+            // Get the month and year from the parsed date
+            const month = date.format('MM'); // Full month name (e.g., 'August')
+            const year = date.format('YYYY');  // 4-digit year (e.g., '2024')
+
+            return { month, year };
+        },
         translateNumber(num) {
             let strNum = num + '';
             // e.g., 12:00AM
@@ -653,11 +663,14 @@ export default {
             let paymentVerifyObject = JSON.parse(
                 localStorage.getItem("paymentVerifyObject")
             );
+            console.log("object",paymentVerifyObject)
+            console.log("tdsada",localStorage.getItem("paymentVerifyObject"));
             localStorage.removeItem("paymentVerifyObject");
             if (!paymentVerifyObject) {
                 this.navigateTo("default");
                 return;
             }
+
             try {
                 let res = await appointmentService.createPayment(paymentVerifyObject)
                 let response = res.data;
@@ -759,6 +772,9 @@ export default {
             let diff = now.diff(appointmentTime, 'minutes');
 
             return diff <= allowedMinutes;
+        },
+        reportUrl(type, query) {
+            return `${process.env.VUE_APP_SERVER}api/v1/medical-reports/download/${this.currentAppLang}/${type}?${query}`;
         }
     },
 }

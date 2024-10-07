@@ -142,9 +142,10 @@
                     class="btn btn-primary"
                     @click="makeCall(details)"
                     v-if="
-                      details.type.toLowerCase() == 'online' &&
-                      !getUserInfo.isDependent &&
+                      details.type &&
                       details.status &&
+                      details.is_appt_billed &&
+                      details.type.toLowerCase() == 'online' &&
                       details.status.toLowerCase() == 'paid'
                     "
                   >
@@ -388,7 +389,9 @@ export default {
     ...mapGetters("user", ["getUserInfo"]),
     doctorSpeciality() {
       return (
-        (this.getUserInfo.speciality && [this.getLocaleKey("title")]) || "N/A"
+        (this.getUserInfo.speciality &&
+          this.getUserInfo.speciality[this.getLocaleKey("title")]) ||
+        "N/A"
       );
     },
   },
