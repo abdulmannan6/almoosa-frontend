@@ -632,13 +632,15 @@ export default {
             let fullName = parseName(user[translatedFirstNameKey]) + parseName(user[translatedMiddleNameKey]) + parseName(user[translatedFamilyNameKey]);
 
             if (!fullName) {
-                fullName =  (user.first_name) + parseName(user.middle_name) + parseName(user.family_name)
+                fullName = (user.first_name) + parseName(user.middle_name) + parseName(user.family_name)
             }
             if (prepend) {
                 fullName = prepend + " " + fullName.trim();
             } else {
                 if (fullName && user.role_id == 4) {
-                    fullName = this.$t('dr') + " " + fullName.trim();
+                    const dr = this.$t('dr');
+                    if (!fullName.includes(dr))
+                        fullName = dr + " " + fullName.trim();
                 }
             }
             return fullName || 'N/A';
@@ -663,8 +665,8 @@ export default {
             let paymentVerifyObject = JSON.parse(
                 localStorage.getItem("paymentVerifyObject")
             );
-            console.log("object",paymentVerifyObject)
-            console.log("tdsada",localStorage.getItem("paymentVerifyObject"));
+            console.log("object", paymentVerifyObject)
+            console.log("tdsada", localStorage.getItem("paymentVerifyObject"));
             localStorage.removeItem("paymentVerifyObject");
             if (!paymentVerifyObject) {
                 this.navigateTo("default");
