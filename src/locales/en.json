@@ -589,7 +589,7 @@
       "refillRequestPendingTitle": "Refill Request Pending",
       "refillRequestPendingText": "Your refill request is pending for approval. We will notify you once it’s reviewed and accepted.",
       "confirmRequestTitle": "Confirm Request",
-      "confirmRequestText": "You can send us a request for refill your medication after two months. If your medication course has completed required duration then send us a request. How would you like to proceed?",
+      "confirmRequestText": "You can send us a request to refill your medications, upon completing your two-month course of treatment. Would you like to continue?",
       "pickupHospital": "Pickup from Hospital",
       "deliveryToPatientLocation": "Deliver to Patient Location",
       "nameIsRequired": "Name is required",

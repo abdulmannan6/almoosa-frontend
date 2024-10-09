@@ -141,6 +141,12 @@ export default {
   computed: {
     ...mapGetters("user", ["getUserInfo"]),
     ...mapGetters("myMedication", ["getSelectedMedicationSession"]),
+    getPendingRequest() {
+      return (
+        !this.medicationRequests ||
+        this.medicationRequests.filter((item) => item.status === "pending")
+      );
+    },
     getRefillRequest() {
       return (
         !this.medicationRequests ||
@@ -347,21 +353,21 @@ export default {
       );
     },
     showRequestRefillModal() {
-      if (!this.refillAllowed) {
+      if (false && !this.refillAllowed) {
         this.failureIconModal(
           this.$t("myMedication.modal.refillNotAllowedTitle"),
           this.$t("myMedication.modal.refillNotAllowedText"),
           "m-info"
         );
         return;
-      } else if (this.getRefillRequest.length) {
+      } else if (this.getPendingRequest.length) {
         this.failureIconModal(
           this.$t("myMedication.modal.refillRequestPendingTitle"),
           this.$t("myMedication.modal.refillRequestPendingText"),
           "m-info"
         );
         return;
-      } else if (this.insuranceObj.is_refill_allowed) {
+      } else if (true || this.insuranceObj.is_refill_allowed) {
         this.confirmIconModal(
           this.$t("myMedication.modal.confirmRequestTitle"),
           this.$t("myMedication.modal.confirmRequestText"),
@@ -414,7 +420,6 @@ export default {
         },
         html: `
               <div class="delivery-request-form-heading">
-                ${this.$t("myMedication.modal.requestDeliveryText")}
               </div>
               <div class="delivery-request-form-item">
                 <label for="delivery-request-request-name">${this.$t(
