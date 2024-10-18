@@ -277,6 +277,7 @@
     "View Appointments": "عرض المواعيد",
     "View Inpatients": "عرض في المرضى",
     "Critical Results": "النتائج الهامة",
+    "Ovr": "أوف آر",
     "Feedback": "ملاحظـــــــــاتك",
     "next": "التالي",
     "back": "خلف",
@@ -286,7 +287,8 @@
       "Discover the best doctors in Almoosa Health Group": "اكتشف أفضل الأطباء في مجموعة الموسى الصحية",
       "View your complete upcoming appointments": "عرض كامل المواعيد القادمة الخاصة بك",
       "View your all inpatients data here": "عرض جميع بيانات المرضى الداخليين الخاصة بك هنا",
-      "View your all critical outpatients data here": "جميع بيانات المرضى الخارجيين الهامة هنا"
+      "View your all critical outpatients data here": "جميع بيانات المرضى الخارجيين الهامة هنا",
+      "View your all ovr patients data here": "عرض جميع بيانات مرضى أوف آر الخاصة بك هنا"
     }
   },
   "upcomingAppointment": {

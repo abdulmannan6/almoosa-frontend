@@ -277,6 +277,7 @@
     "View Appointments": "View Appointments",
     "View Inpatients": "View Inpatients",
     "Critical Results": "Critical Results",
+    "Ovr": "OVR",
     "Contact Us": "Contact Us",
     "Feedback": "Feedback",
     "next": "Next",
@@ -286,7 +287,9 @@
       "Discover the best doctors in Almoosa Health Group": "Discover the best doctors in Almoosa Health Group",
       "View your complete upcoming appointments": "View your complete upcoming appointments",
       "View your all inpatients data here": "View your all inpatients data here",
-      "View your all critical outpatients data here": "View your all critical outpatients data here"
+      "View your all critical outpatients data here": "View your all critical outpatients data here",
+      "View your all ovr patients data here": "View your all OVR patients data here"
+
     }
   },
   "upcomingAppointment": {
