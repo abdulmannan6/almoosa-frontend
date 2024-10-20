@@ -34,8 +34,14 @@
           <h2 class="swal2-title" id="swal2-title" style="display: flex"></h2>
         </div>
         <div class="d-flex flex-column align-items-center">
-          <h5 class="secondary-text">{{ $t("onspotConsultation.startCall") }}</h5>
-          <h5>{{ $t("onspotConsultation.pleaseWait") }} <span class="primary-text">{{ formattedTime }}</span> {{ $t("onspotConsultation.minutes") }}</h5>
+          <h5 class="secondary-text">
+            {{ $t("onspotConsultation.startCall") }}
+          </h5>
+          <h5>
+            {{ $t("onspotConsultation.pleaseWait") }}
+            <span class="primary-text">{{ formattedTime }}</span>
+            {{ $t("onspotConsultation.minutes") }}
+          </h5>
         </div>
         <div class="swal2-actions">
           <button
@@ -53,39 +59,43 @@
 </template>
 
 <script>
+import { systemConfigService } from "../../services";
+
 export default {
   data() {
     return {
       timer: null,
-      timeLeft: 300, // 5 minutes in seconds
+      timeLeft: 300,
+      waitTime: 300,
     };
   },
   computed: {
     formattedTime() {
       const minutes = Math.floor(this.timeLeft / 60);
       const seconds = this.timeLeft % 60;
-      return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+      return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(
+        2,
+        "0"
+      )}`;
     },
-  },
-  beforeDestroy(){
   },
   methods: {
     closeModal() {
       this.resetTimer();
       this.$emit("cancel");
       this.$refs.onSpotConsultationModal.hide();
-        this.navigateTo("default");
+      this.navigateTo("default");
     },
-    startTimer() {
-      // Ensure timer is reset when modal is shown
+    async startTimer() {
+      await this.fetchOnspotConfig();
       this.resetTimer();
-      this.timeLeft = 300; // Reset to 5 minutes
+      this.timeLeft = this.waitTime;
 
       this.timer = setInterval(() => {
         if (this.timeLeft > 0) {
           this.timeLeft--;
         } else {
-          this.timeLeft = 300; // Reset to 5 minutes when it reaches 0
+          this.timeLeft = this.waitTime;
         }
       }, 1000);
     },
@@ -93,6 +103,28 @@ export default {
       if (this.timer) {
         clearInterval(this.timer);
         this.timer = null;
+      }
+    },
+    async fetchOnspotConfig() {
+      try {
+        const response = await systemConfigService.fetchConfig(
+          "?title=PARAMEDICS_CONFIG"
+        );
+        if (response.data.status) {
+          let data = response.data.data.items;
+          let config = JSON.parse(data[0].value);
+          if (config) {
+            this.waitTime = config.wait_time * 60;
+          }
+        } else {
+          this.failureToast(response.data.message);
+        }
+      } catch (error) {
+        if (!this.isAPIAborted(error)) {
+          this.failureToast(
+            error.response && error.response.data && error.response.data.message
+          );
+        }
       }
     },
   },
