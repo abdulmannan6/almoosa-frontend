@@ -7147,6 +7147,9 @@
         @media only screen and (max-width: 1280px) and (min-width: 992px) {
           --blocksGap: 1 !important;
         }
+        @media only screen and (max-width: 450px) {
+          --blocksGap: 1.75 !important;
+        }
         &--single {
           @media (min-width: 992px) {
             --perLineItems: 4;
