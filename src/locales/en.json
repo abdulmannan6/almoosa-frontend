@@ -233,6 +233,7 @@
     "search": "Search",
     "changeLanguage": "Change Language",
     "viewProfile": "View My Profile",
+    "myReviews": "My Reviews",
     "changePassword": "Change Password",
     "switchMyProfile": "Switch to My Profile",
     "oldPassword": "Old Password",
@@ -274,6 +275,7 @@
     "Sick Leave": "Sick Leave",
     "Find Specialist": "Find Doctor",
     "Home HealthCare": "Home Health&nbsp;Care",
+    "Medical Reports": "Medical Reports",
     "View Appointments": "View Appointments",
     "View Inpatients": "View Inpatients",
     "Critical Results": "Critical Results",
@@ -306,6 +308,14 @@
       "confirmText": "Are you sure, you want to cancel your appointment?"
     }
   },
+  "onspotConsultation": {
+    "iAgree": "I Agree",
+    "instructions": "Instructions",
+    "startCall":"Starting Video Call....",
+    "pleaseWait": "Please Wait",
+    "minutes": "minutes",
+    "policyAcceptance": "Please Accept Onspot Policy"
+  },
   "appointmentDetail": {
     "heading": "Appointment Detail",
     "subHeading": "View your appointments history",
@@ -323,7 +333,8 @@
     "caseHistory": "Case History",
     "consultation": "Consultation",
     "treatmentDate": "Treatment Date",
-    "treatmentType": "Treatment Type"
+    "treatmentType": "Treatment Type",
+    "noComment": "No Comment Provided"
   },
   "symptoms": {
     "symptom": "Symptoms",
@@ -378,6 +389,8 @@
     "bookAppointment": "Book an Appointment",
     "viewDetails": "View Details",
     "physicianList": "Our Doctors",
+    "instructions": "Instructions",
+    "agree":"I agree",
     "noData": "No doctor found in the current selection criteria",
     "doctorIsAvailableOnFollowingDates": "Doctor is available on following dates",
     "viewAvailability": "View Availability",
@@ -400,7 +413,9 @@
     "expertise": "Areas of expertise",
     "nationality": "Nationality",
     "languages": "Languages",
-    "ageGroups": "Patient Age Groups"
+    "ageGroups": "Patient Age Groups",
+    "reviews": "Reviews",
+    "viewReviews": "View Reviews"
   },
   "promotions": {
     "title": "Promotions List",
@@ -652,6 +667,28 @@
     "telephone": "Telephone",
     "email": "Email",
     "socialMediaLinks": "Social Media Links"
+  },
+  "detailMedical": {
+    "title": "Detail Medical",
+    "requested": "Requested",
+    "ready": "Ready",
+    "newReportRequest": "New Report Request",
+    "doctorName": "Doctor Name",
+    "speciality": "Speciality",
+    "issuedDate": "Issued Date",
+    "reportId": "Report ID",
+    "areYouSure": "Are you sure you want to request a report?",
+    "requestStatus": "Request Status",
+    "pending": "Pending",
+    "approved": "Approved",
+    "rejected": "Rejected",
+    "comments": "Comments",
+    "requestSubmitted": "Request Submitted On",
+    "requestUpdated": "Last Updated On",
+    "reportAlreadyRequest": "Request already submitted. Please wait while admin process your request.",
+    "preferredLanguage": "Select Preferred Language:",
+    "selectLanguage": "Select Language First"
+
   },
   "noData": "No Data To Show",
   "noRecord": "No Record Found",

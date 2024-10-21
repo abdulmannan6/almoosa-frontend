@@ -233,6 +233,7 @@
     "search": "تفتيش",
     "changeLanguage": "تغيير اللغة",
     "viewProfile": "الملف التعريفي",
+    "myReviews": "تعليقاتي",
     "changePassword": "تغير كلمة المرور",
     "switchMyProfile": "قم بالتبديل إلى ملف التعريف الخاص بي",
     "oldPassword": "كلمة المرور القديمة",
@@ -272,6 +273,7 @@
     "Emergency Consultations": "الاستشارات الطارئة",
     "Virtual Tour": "جولة افتراضية",
     "Sick Leave": "الإجازات المرضية",
+    "Medical Reports": "التقارير الطبية",
     "Find Specialist": "ابحث عن طبيبك",
     "Home HealthCare": "الرعاية الصحية المنزلية",
     "View Appointments": "عرض المواعيد",
@@ -306,6 +308,15 @@
       "confirmText": "هل أنت متأكد من إلغاء موعدك؟"
     }
   },
+  "onspotConsultation": {
+    "iAgree": "أنا موافق",
+    "instructions": "تعليمات",
+    "startCall": "جارٍ بدء مكالمة الفيديو....",
+    "pleaseWait": "انتظر من فضلك",
+    "minutes": "دقائق",
+    "policyAcceptance": "يرجى قبول السياسة الفورية"
+
+  },
   "appointmentDetail": {
     "heading": "تفاصيل الموعد",
     "subHeading": "عرض المواعيد السابقة",
@@ -323,7 +334,8 @@
     "caseHistory": "التاريخ المرضي لـ الحالة",
     "consultation": "التشاور",
     "treatmentDate": "تاريخ العلاج",
-    "treatmentType": "نوع العلاج"
+    "treatmentType": "نوع العلاج",
+    "noComment": "لم يتم تقديم أي تعليق"
   },
   "symptoms": {
     "symptom": "أعراض",
@@ -399,7 +411,9 @@
     "expertise": "مجالات الخبرة",
     "nationality": "الجنسية",
     "languages": "اللغات",
-    "ageGroups": "الفئات العمرية للمريض"
+    "ageGroups": "الفئات العمرية للمريض",
+    "reviews": "التعليقات",
+    "viewReviews": "عرض التعليقات"
   },
   "promotions": {
     "title": "قائمة العروض الترويجية",
@@ -651,6 +665,28 @@
     "telephone": "هاتف",
     "email": "البريد الإلكتروني",
     "socialMediaLinks": "روابط وسائل التواصل الاجتماعي"
+  },
+  "detailMedical": {
+    "title": "تفاصيل طبية",
+    "requested": "تم الطلب",
+    "ready": "جاهز",
+    "newReportRequest": "طلب تقرير جديد",
+    "doctorName": "اسم الدكتور",
+    "speciality": "تخصص",
+    "issuedDate": "تاريخ الإصدار",
+    "reportId": "معرّف التقرير",
+    "areYouSure": "هل أنت متأكد من أنك تريد طلب تقرير؟",
+    "requestStatus": "حالة الطلب",
+    "pending": "قيد الانتظار",
+    "approved": "تمت الموافقة",
+    "rejected": "تم الرفض",
+    "comments": "تعليقات",
+    "requestSubmitted": "تم تقديم الطلب في",
+    "requestUpdated": "آخر تحديث في",
+    "reportAlreadyRequest": "تم تقديم الطلب بالفعل. يرجى الانتظار حتى يقوم المسؤول بمعالجة طلبك.",
+    "preferredLanguage": "اختر اللغة المفضلة:",
+    "selectLanguage": "اختر اللغة أولاً"
+
   },
   "noData": "لا يوجد بيانات",
   "noRecord": "لا يوجد سجلات",

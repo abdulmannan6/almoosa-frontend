@@ -4,6 +4,7 @@ export default {
     namespaced: true,
     state: {
         selectedAppointment: null,
+        seleclectedDoctor:null,
         booking: {
             type: null,
             speciality: null,
@@ -26,7 +27,8 @@ export default {
         },
         doctorsList: null,
         isReschedule: false,
-        teleConsultation: null
+        teleConsultation: null,
+        selectedOnspotConsultation: null
     },
     actions: {
         resetBookAppointment({ commit }, data) {
@@ -90,6 +92,12 @@ export default {
         setTeleConsultation({ commit }, data) {
             commit('SET_TELE_CONSULTATION', data)
         },
+        setSelectedDoctorRating({ commit }, data) {
+            commit('SET_SELECTED_DOCTOR_RATING', data)
+        },
+        setSelectedOnspotConsultation({ commit }, data) {
+            commit('SET_SELECTED_ONSPOTCONSULTATION', data)
+        },
     },
     mutations: {
         RESET_BOOK_APPOINTMENT(state, booking) {
@@ -143,7 +151,13 @@ export default {
         },
         SET_TELE_CONSULTATION(state, teleConsultation) {
             state.teleConsultation = teleConsultation;
-        }
+        },
+        SET_SELECTED_ONSPOTCONSULTATION(state, selectedOnspotConsultation) {
+            Vue.set(state, 'selectedOnspotConsultation', selectedOnspotConsultation)
+        },
+        SET_SELECTED_DOCTOR_RATING(state, seleclectedDoctor) {
+            Vue.set(state, 'seleclectedDoctor', seleclectedDoctor)
+        },
     },
     getters: {
         getSelectedAppointment: (state) => state.selectedAppointment,
@@ -169,5 +183,7 @@ export default {
         getPaymentObject: (state) => state.paymentObject,
         getBookingNearestDate: (state) => state.booking.nearestDate,
         getTeleConsultation: (state) => state.teleConsultation,
+        getSelectedDoctorRating: (state) => state.seleclectedDoctor,
+        getOnspotConsultation: (state) => state.selectedOnspotConsultation,
     }
 };

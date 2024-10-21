@@ -67,6 +67,8 @@ export const apiPath = {
         updateAppointment: getApiObject("post", "appointments/reschedule", "v2"),
         cancelAppointment: getApiObject("post", "appointments/cancel", "v2"),
         todayAppointment: (id) => getApiObject("get", "appointments/today?doctor_id=" + id, 'v2'),
+        doctorRating: (id) => getApiObject("get", "user-ratings/summary/" + id, 'v1'),
+        currentDoctorRating: (query) => getApiObject("get", "user-ratings" + query),
         ratePhysician: getApiObject("post", "user-ratings"),
         fetchAppointmentHistory: (patient_id, doctor_id) => getApiObject("get", "appointments/history?mrn_number=" + patient_id + "&doctor_id=" + doctor_id, "v2"),
         createPayment: getApiObject("post", "payments/create", "v2"),
@@ -181,6 +183,9 @@ export const apiPath = {
 
     medicalReports: {
         fetchSickLeaves: (query) => getApiObject("get", "medical-reports/sick-leaves" + query),
+        fetchDetailMedical: (query) => getApiObject("get", "medical-reports/detail-medical" + query),
+        fetchDetailMedicalReportRequest: (query) => getApiObject("get", "detail-medical-report-request" + query),
+        createDetailMedicalReportRequest: getApiObject("post", "detail-medical-report-request"),
         checkDischargeSummaryAvailability: (query) => getApiObject("get", "medical-reports/is-discharge-summary-available" + query),
         download: (en, type, query) => getApiObject("get", `medical-reports/download/${en}/${type}` + query),
     },
