@@ -566,7 +566,7 @@
     "viewDetails": "View Details",
     "appointmentSession": "Appointment Session",
     "episode": "Episode",
-    "dischargeSummary": "Download Discharge Summary Report",
+    "dischargeSummary": "Discharge Summary Report",
     "dischargeSummaryNATitle": "Discharge Summary",
     "dischargeSummaryNAText": "Discharge Summary is not uploaded right now. Please try again later"
   },
@@ -694,6 +694,7 @@
     "areYouSure": "Are you sure you want to request a report?",
     "requestStatus": "Request Status",
     "pending": "Pending",
+    "in-progress": "In Progress",
     "approved": "Approved",
     "rejected": "Rejected",
     "comments": "Comments",
@@ -702,7 +703,6 @@
     "reportAlreadyRequest": "Request already submitted. Please wait while admin process your request.",
     "preferredLanguage": "Select Preferred Language:",
     "selectLanguage": "Select Language First"
-
   },
   "noData": "No Data To Show",
   "noRecord": "No Record Found",
