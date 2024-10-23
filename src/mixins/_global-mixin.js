@@ -647,8 +647,8 @@ export default {
             let paymentVerifyObject = JSON.parse(
                 localStorage.getItem("paymentVerifyObject")
             );
-            console.log("object",paymentVerifyObject)
-            console.log("tdsada",localStorage.getItem("paymentVerifyObject"));
+            console.log("object", paymentVerifyObject)
+            console.log("tdsada", localStorage.getItem("paymentVerifyObject"));
             localStorage.removeItem("paymentVerifyObject");
             if (!paymentVerifyObject) {
                 this.navigateTo("default");
@@ -757,8 +757,8 @@ export default {
 
             return diff <= allowedMinutes;
         },
-        reportUrl(type, query) {
-            return `${process.env.VUE_APP_SERVER}api/v1/medical-reports/download/${this.currentAppLang}/${type}?${query}`;
+        reportUrl(type, query, method = 'download') {
+            return `${process.env.VUE_APP_SERVER}api/v1/medical-reports/${method}/${this.currentAppLang}/${type}?${query}`;
         }
     },
 }

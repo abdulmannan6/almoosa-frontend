@@ -95,30 +95,28 @@
                 class="p-1 accordion-tab"
                 role="tab"
               >
-                <a
-                  block
-                  v-b-toggle="'accordion-9999'"
-                  class="btn btn-primary"
-                  v-if="dischargeSummaryAvailable"
-                  :href="
-                    reportUrl(
-                      'discharge-summary',
-                      dischargeReportParams(getSelectedTimeline)
-                    )
-                  "
-                >
+                <a block v-b-toggle="'accordion-9999'" class="btn">
                   {{ $t("myTimeline.dischargeSummary") }}
-                  <div class="icon"></div>
-                </a>
-                <a
-                  block
-                  v-b-toggle="'accordion-9999'"
-                  class="btn btn-primary"
-                  @click="showModal"
-                  v-else
-                >
-                  {{ $t("myTimeline.dischargeSummary") }}
-                  <div class="icon"></div>
+                  <div>
+                    <img
+                      @click="
+                        dischargeSummaryAvailable ? viewReport() : showModal()
+                      "
+                      src="../../assets/images/stats.svg"
+                      alt=""
+                      class="icon-image sm"
+                    />
+                    <img
+                      @click="
+                        dischargeSummaryAvailable
+                          ? downloadReport()
+                          : showModal()
+                      "
+                      src="../../assets/images/download.svg"
+                      alt=""
+                      class="icon-image sm"
+                    />
+                  </div>
                 </a>
               </b-card-header>
             </b-card>
@@ -252,6 +250,22 @@ export default {
     },
     dischargeReportParams(timeline) {
       return `visit_no=${timeline.visit_no}&reportName=${timeline.episode_status}_${timeline.visit_no}_Discharge Summary`;
+    },
+    downloadReport() {
+      const url = this.reportUrl(
+        "discharge-summary",
+        this.dischargeReportParams(this.getSelectedTimeline)
+      );
+      window.open(url, "_self");
+    },
+    viewReport() {
+      const url = this.reportUrl(
+        "discharge-summary",
+        this.dischargeReportParams(this.getSelectedTimeline),
+        "pdf"
+      );
+
+      window.open(url, "_blank");
     },
   },
 };
