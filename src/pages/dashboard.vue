@@ -55,6 +55,24 @@
               <shield-svg />
             </div>
           </div>
+          <div
+            class="consultation-section--blocks--single large tertiary"
+            @click="navigateTo('Ovr')"
+          >
+            <div class="title">
+              {{ $t("modules.Ovr") }}
+              <div class="sub-title">
+                {{
+                  $t(
+                    "modules.description.View your all ovr patients data here"
+                  )
+                }}
+              </div>
+            </div>
+            <div class="icon small-icon">
+              <user-report-svg />
+            </div>
+          </div>
         </div>
       </div>
       <div class="today-appointment-section">
