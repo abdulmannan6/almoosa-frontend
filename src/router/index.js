@@ -11,6 +11,8 @@ import AuthBodyPatient from "../components/auth_body_patient";
 import GuestUserModule from "../components/guest-user";
 
 import Profile from "../pages/user/user-profile";
+import myReviews from "../pages/user/my-reviews.vue";
+
 
 import Dashboard from "../pages/dashboard";
 import Iframe from "../pages/iframe";
@@ -28,6 +30,12 @@ import appointmentDetail from "../pages/appointment/appointment-detail";
 import appointmentHistory from "../pages/appointment/appointment-history-timeline";
 import findSpecialist from "../pages/appointment/find-specialist";
 import doctorList from "../pages/appointment/doctor-list";
+// import onSpotConsultation from "../pages/onspot-consultation/onspot-consultation";
+
+import myOnspotModule from "../pages/onspot-consultation"
+import OnSpotConsultation from "../pages/onspot-consultation/onspot-consultation"
+import ZoomNativeConnect  from "../pages/onspot-consultation/zoom-connect-native"
+
 import doctorDetails from "../pages/appointment/doctor-details";
 import selectPaymentMethod from "../pages/appointment/select-payment-method";
 import payNow from "../pages/appointment/pay-now";
@@ -102,6 +110,8 @@ import survey from "../pages/symptom-checker/survey";
 import confirmSurvey from "../pages/symptom-checker/confirm-survey";
 
 import sickLeaveList from "../pages/medical-reports/sick-leave-list";
+import medicalSessionList from "../pages/medical-reports/medical-session-list";
+import detailMedicalList from "../pages/medical-reports/detail-medical-list";
 
 import medicalFileList from "../pages/medical-file/medical-file-list";
 
@@ -172,6 +182,14 @@ const routes = [
         },
       },
       {
+        path: "my-reviews",
+        name: "My Reviews",
+        component: myReviews,
+        meta: {
+          title: "My Reviews | Almoosa Health Group",
+        },
+      },
+      {
         path: "find-a-specialist",
         name: "Find A Specialist",
         component: doctorList,
@@ -179,6 +197,14 @@ const routes = [
           title: "Find A Specialist | Almoosa Health Group",
         },
       },
+      // {
+      //   path: "onspot-consultation",
+      //   name: "On Spot Consultation",
+      //   component: onSpotConsultation,
+      //   meta: {
+      //     title: "On Spot Consultation | Almoosa Health Group",
+      //   },
+      // },
       {
         path: "find-a-specialist/details",
         name: "Specialist Details",
@@ -186,6 +212,29 @@ const routes = [
         meta: {
           title: "Specialist Details | Almoosa Health Group",
         },
+      },
+      {
+        path: 'on-spot-consultation',
+        component: myOnspotModule,
+        children: [
+          { path: '', name: "OnSpot Consultation", redirect: { name: 'OnSpot Lobby' } },
+          {
+            path: "lobby",
+            name: 'OnSpot Lobby',
+            component: OnSpotConsultation,
+            meta: {
+              title: 'OnSpot Consultation | Almoosa Specialist Hospital',
+            },
+          },
+          {
+            path: "connect",
+            name: 'Connect Native Zoom',
+            component: ZoomNativeConnect,
+            meta: {
+              title: 'Connect | Almoosa Specialist Hospital',
+            },
+          },
+        ]
       },
       {
         path: "webview",
@@ -197,6 +246,17 @@ const routes = [
             component: TermsAndCondition,
             meta: {
               title: "Terms and Condition | Almoosa Health Group",
+              public: true,
+              hideWhatsapp: true,
+              webview: true,
+            },
+          },
+          {
+            path: "onspot-consultation",
+            name: "On Spot Consultation WebView",
+            component: OnspotConsultation,
+            meta: {
+              title: "On Spot Consultation | Almoosa Health Group",
               public: true,
               hideWhatsapp: true,
               webview: true,
@@ -725,6 +785,28 @@ const routes = [
         },
       },
       {
+        path: "medical-reports",
+        component: RouterViewModule,
+        children: [
+          {
+            path: "list",
+            name: "Medical Sessions",
+            component: medicalSessionList,
+            meta: {
+              title: "Medical Sessions | Almoosa Health Group",
+            },
+          },
+          {
+            path: "detail-medical/:visit_no",
+            name: "Detail Medical",
+            component: detailMedicalList,
+            meta: {
+              title: "Detail Medical | Almoosa Health Group",
+            },
+          },
+        ]
+      },
+      {
         path: "see-all-notifications",
         name: "All Notifications",
         component: seeAllNotifications,
@@ -999,6 +1081,7 @@ const router = new Router({
 });
 
 import { resetCancellation } from "../services/axios";
+import OnspotConsultation from "../pages/onspot-consultation/onspot-consultation.vue";
 
 router.beforeEach((to, from, next) => {
   resetCancellation();
