@@ -4,7 +4,7 @@
       <div class="consultation-section page-body-container">
         <div class="consultation-section--blocks no-sub-title">
           <div
-            class="consultation-section--blocks--single large secondary"
+            class="consultation-section--blocks--single large secondary custom-secondary custom-width"
             @click="navigateTo('Upcoming Appointment', { method: 'online' })"
           >
             <div class="title">
@@ -22,7 +22,7 @@
             </div>
           </div>
           <div
-            class="consultation-section--blocks--single large primary"
+            class="consultation-section--blocks--single large primary custom-primary custom-width"
             @click="navigateTo('InPatients')"
           >
             <div class="title">
@@ -38,7 +38,7 @@
             </div>
           </div>
           <div
-            class="consultation-section--blocks--single large tertiary"
+            class="consultation-section--blocks--single large tertiary custom-tertiary custom-width"
             @click="navigateTo('Critical Results')"
           >
             <div class="title">
@@ -56,7 +56,7 @@
             </div>
           </div>
           <div
-            class="consultation-section--blocks--single large tertiary"
+            class="consultation-section--blocks--single large tertiary custom-tertiary custom-width"
             @click="navigateTo('Ovr')"
           >
             <div class="title">
@@ -661,4 +661,32 @@ export default {
     width: fit-content;
   }
 }
+
+.custom-secondary {
+  background: var(--theme-secondary);
+  .title {
+    color: #ffffff !important;
+  }
+}
+
+.custom-primary {
+  background: var(--theme-default);
+  .title {
+    color: #ffffff !important;
+  }
+}
+
+.custom-tertiary {
+  background: var(--theme-tertiary);
+  .title {
+    color: var(--theme-secondary) !important;
+  }
+}
+
+.custom-width {
+  // width: 320px !important;
+  flex: 1 1 calc(25% - 20px); 
+  box-sizing: border-box;
+}
+
 </style>
