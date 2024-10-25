@@ -311,7 +311,7 @@
   "onspotConsultation": {
     "iAgree": "I Agree",
     "instructions": "Instructions",
-    "startCall":"Starting Video Call....",
+    "startCall": "Starting Video Call....",
     "pleaseWait": "Please Wait",
     "minutes": "minutes",
     "policyAcceptance": "Please Accept Onspot Policy"
@@ -390,7 +390,7 @@
     "viewDetails": "View Details",
     "physicianList": "Our Doctors",
     "instructions": "Instructions",
-    "agree":"I agree",
+    "agree": "I agree",
     "noData": "No doctor found in the current selection criteria",
     "doctorIsAvailableOnFollowingDates": "Doctor is available on following dates",
     "viewAvailability": "View Availability",
@@ -602,9 +602,11 @@
       "refillNotAllowedTitle": "Refill Not Possible",
       "refillNotAllowedText": "To complete the ordering process, please book a appointment",
       "refillRequestPendingTitle": "Refill Request Pending",
-      "refillRequestPendingText": "Your refill request is pending for approval. We will notify you once it’s reviewed and accepted.",
+      "refillRequestPendingText": "Dear customer, You already have an order in process.",
       "confirmRequestTitle": "Confirm Request",
       "confirmRequestText": "You can send us a request to refill your medications, upon completing your two-month course of treatment. Would you like to continue?",
+      "dueDatePassedTitle": "Refill Request Not Allowed",
+      "dueDatePassedText": "Dear customer, we are sorry that the medicine is not due yet, as the date for requesting the medicine is only 5 days before the due date. \n\n Due Date: {due_date}",
       "pickupHospital": "Pickup from Hospital",
       "deliveryToPatientLocation": "Deliver to Patient Location",
       "nameIsRequired": "Name is required",
@@ -702,7 +704,6 @@
     "reportAlreadyRequest": "Request already submitted. Please wait while admin process your request.",
     "preferredLanguage": "Select Preferred Language:",
     "selectLanguage": "Select Language First"
-
   },
   "noData": "No Data To Show",
   "noRecord": "No Record Found",
