@@ -99,7 +99,7 @@ export const apiPath = {
         getAppointmentMedication: (id) => getApiObject("get", "appointments/with-medications?mrn_number=" + id, "v2"),
         getMedications: (id) => getApiObject("get", "medications?appointment_id=" + id + "&is_active=2", "v2"),
         getMedicationReminders: (id) => getApiObject("get", "medications?appointment_id=" + id),
-        getMedicationRequest: (id) => getApiObject("get", "medication-refills?medication_id=" + id),
+        getMedicationRequest: (id) => getApiObject("get", "medication-refills?status=pending&medication_id=" + id),
         getReminderSlots: getApiObject("get", "reminder-slots"),
         updateReminder: (id) => getApiObject("patch", "medications/" + id),
         createMedication: getApiObject("post", "medications"),

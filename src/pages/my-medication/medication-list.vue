@@ -126,6 +126,7 @@ export default {
       insuranceObj: {},
       medicationRefillConfig: null,
       allowedTenureInMonth: 0,
+      medicationDueDate: null,
     };
   },
   mounted() {
@@ -192,7 +193,7 @@ export default {
           }
         )
         .finally(() => {
-          this.checkRefillAllowed();
+          // this.checkRefillAllowed();
         });
     },
     checkRefillAllowed() {
@@ -233,7 +234,9 @@ export default {
                 scheme_name: medicationObj.scheme_name || null,
                 insurance_corp_id: medicationObj.insurance_corp_id || null,
                 insurance_corp_name: medicationObj.insurance_corp_name || null,
-                is_refill_allowed: medicationObj.is_refill_allowed == "YES",
+                is_refill_allowed: this.medicationList.some(
+                  (item) => item.is_refill_allowed == "YES"
+                ),
               };
 
               this.insuranceObj = { ...medicationInsurance };
@@ -353,39 +356,66 @@ export default {
       );
     },
     showRequestRefillModal() {
-      if (false && !this.refillAllowed) {
-        this.failureIconModal(
-          this.$t("myMedication.modal.refillNotAllowedTitle"),
-          this.$t("myMedication.modal.refillNotAllowedText"),
-          "m-info"
-        );
-        return;
-      } else if (this.getPendingRequest.length) {
+      if (this.getPendingRequest.length) {
         this.failureIconModal(
           this.$t("myMedication.modal.refillRequestPendingTitle"),
           this.$t("myMedication.modal.refillRequestPendingText"),
           "m-info"
         );
         return;
-      } else if (true || this.insuranceObj.is_refill_allowed) {
-        this.confirmIconModal(
-          this.$t("myMedication.modal.confirmRequestTitle"),
-          this.$t("myMedication.modal.confirmRequestText"),
-          "m-pill",
-          this.$t("myMedication.modal.pickupHospital"),
-          this.$t("myMedication.modal.deliveryToPatientLocation")
-        ).then((res) => {
-          if (res.value) {
-            this.showMedicationModal(false);
-          } else if (res.dismiss === "cancel") {
-            this.deliveryRequestModal().then((res) => {
-              if (res.value) {
-                this.deliveryDetails = res.value;
-                this.showMedicationModal(true);
-              }
-            });
+      } else if (this.insuranceObj.is_refill_allowed) {
+        let end_date = null;
+        this.medicationList.forEach((item) => {
+          if (!end_date) end_date = item.end_date;
+          let t_medicationDueDate = new Date(this.medicationDueDate);
+          let t_end_date = new Date(end_date);
+          let t_item_next_req_date = new Date(item.next_req_date);
+          let t_item_end_date = new Date(item.end_date);
+
+          if (t_medicationDueDate < t_item_next_req_date) {
+            this.medicationDueDate = item.next_req_date;
+          }
+
+          if (t_end_date < t_item_end_date) {
+            end_date = item.end_date;
           }
         });
+        let current_date = new Date();
+        let due_date = new Date(this.medicationDueDate);
+
+        if (current_date > due_date) {
+          let medication_due_date = new Date(end_date);
+          medication_due_date.setDate(medication_due_date.getDate() + 60);
+          this.failureIconModal(
+            this.$t("myMedication.modal.dueDatePassedTitle"),
+            this.$t("myMedication.modal.dueDatePassedText", {
+              due_date: this.getLongDateFromDate(medication_due_date),
+            }),
+            "m-info",
+            this.$t("ok"),
+            "break-spaces"
+          );
+          return;
+        } else {
+          this.confirmIconModal(
+            this.$t("myMedication.modal.confirmRequestTitle"),
+            this.$t("myMedication.modal.confirmRequestText"),
+            "m-pill",
+            this.$t("myMedication.modal.pickupHospital"),
+            this.$t("myMedication.modal.deliveryToPatientLocation")
+          ).then((res) => {
+            if (res.value) {
+              this.showMedicationModal(false);
+            } else if (res.dismiss === "cancel") {
+              this.deliveryRequestModal().then((res) => {
+                if (res.value) {
+                  this.deliveryDetails = res.value;
+                  this.showMedicationModal(true);
+                }
+              });
+            }
+          });
+        }
       } else {
         this.failureIconModal(
           this.$t("myMedication.modal.refillNotAllowedTitle"),

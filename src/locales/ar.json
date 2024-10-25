@@ -317,7 +317,6 @@
     "pleaseWait": "انتظر من فضلك",
     "minutes": "دقائق",
     "policyAcceptance": "يرجى قبول السياسة الفورية"
-
   },
   "appointmentDetail": {
     "heading": "تفاصيل الموعد",
@@ -602,11 +601,13 @@
       "refillNotAllowedTitle": "إعادة التعبئة غير ممکنة",
       "refillNotAllowedText": "لإتمام عملية الطلب يرجى حجز موعد",
       "refillRequestPendingTitle": "طلب إعادة التعبئة معلق",
-      "refillRequestPendingText": "لقد قمت بطلب إعادة تعبئة الدواء الخاص بك. سنقوم بمراجعة طلبك وإعادة تعبئة الدواء الخاص بك.",
+      "refillRequestPendingText": "عزيزي العميل، لديك طلب قيد المعالجة بالفعل.",
       "confirmRequestTitle": "تأكيد الطلب",
       "confirmRequestText": "يمكنك ان ترسل إلينا طلباً لإعادة ملء الادوية، عند اكمال دورة العلاج الخاصة بك ومدتها شهرين.. هل ترغب بالمتابعة؟",
-      "pickupHospital": "استلام الدواء من المستشفى",
-      "deliveryToPatientLocation": "توصيل الدواء إلى موقع المريض",
+      "dueDatePassedTitle": "طلب إعادة التعبئة غير مسموح",
+      "dueDatePassedText": "عميلنا الكريم ، نأسف إن وقت استحقاق الدواء لم يحن بعد، حيث إن موعد طلب صرف الدواء قبل الاستحقاق ب 5 أيام فقط \n\n تاريخ الاستحقاق: {due_date}",
+      "pickupHospital": "الاستلام من المستشفى",
+      "deliveryToPatientLocation": "التوصيل لمكان السكن",
       "nameIsRequired": "الاسم مطلوب",
       "phoneIsRequired": "رقم الهاتف مطلوب",
       "addressIsRequired": "العنوان مطلوب",
@@ -703,7 +704,6 @@
     "reportAlreadyRequest": "تم تقديم الطلب بالفعل. يرجى الانتظار حتى يقوم المسؤول بمعالجة طلبك.",
     "preferredLanguage": "اختر اللغة المفضلة:",
     "selectLanguage": "اختر اللغة أولاً"
-
   },
   "noData": "لا يوجد بيانات",
   "noRecord": "لا يوجد سجلات",
