@@ -504,18 +504,6 @@ export default {
               <div class="delivery-request-form-heading">
               </div>
               <div class="delivery-request-form-item">
-                <label for="delivery-request-request-name">${this.$t(
-                  "myMedication.modal.patientName"
-                )}</label>
-                <input id="delivery-request-request-name" class="swal2-input">
-              </div>
-              <div class="delivery-request-form-item">
-                <label for="delivery-request-request-phone">${this.$t(
-                  "myMedication.modal.patientPhone"
-                )}</label>
-                <input id="delivery-request-request-phone" class="swal2-input">
-              </div>
-              <div class="delivery-request-form-item">
                 <label for="delivery-request-request-address">${this.$t(
                   "myMedication.modal.patientAddress"
                 )}</label>
@@ -524,41 +512,19 @@ export default {
             `,
         focusConfirm: false,
         preConfirm: () => {
-          let name = document.getElementById(
-            "delivery-request-request-name"
-          ).value;
-          let phone = document.getElementById(
-            "delivery-request-request-phone"
-          ).value;
           let address = document.getElementById(
             "delivery-request-request-address"
           ).value;
 
-          name = name.trim();
-          phone = phone.trim();
           address = address.trim();
 
-          if (!name) {
-            this.$swal.showValidationMessage(
-              this.$t("myMedication.modal.nameIsRequired")
-            );
-          } else if (!phone) {
-            this.$swal.showValidationMessage(
-              this.$t("myMedication.modal.phoneIsRequired")
-            );
-          } else if (!address) {
+          if (!address) {
             this.$swal.showValidationMessage(
               this.$t("myMedication.modal.addressIsRequired")
             );
           }
 
           return {
-            delivery_name: document.getElementById(
-              "delivery-request-request-name"
-            ).value,
-            delivery_phone: document.getElementById(
-              "delivery-request-request-phone"
-            ).value,
             delivery_address: document.getElementById(
               "delivery-request-request-address"
             ).value,
