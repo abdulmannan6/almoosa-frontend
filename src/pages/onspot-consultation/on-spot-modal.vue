@@ -34,8 +34,11 @@
           <h2 class="swal2-title" id="swal2-title" style="display: flex"></h2>
         </div>
         <div class="d-flex flex-column align-items-center">
+          <h4 class="primary-text">
+            {{ this.$i18n.locale === "ar" ? this.primaryTextAr : this.primaryText }}
+          </h4>
           <h5 class="secondary-text">
-            {{ $t("onspotConsultation.startCall") }}
+            {{ this.$i18n.locale === "ar" ? this.secondaryTextAr : this.secondaryText }}
           </h5>
           <h5>
             {{ $t("onspotConsultation.pleaseWait") }}
@@ -67,6 +70,10 @@ export default {
       timer: null,
       timeLeft: 300,
       waitTime: 300,
+      primaryText: "",
+      secondaryText: "",
+      primaryTextAr: "",
+      secondaryTextAr: "",
     };
   },
   computed: {
@@ -115,6 +122,10 @@ export default {
           let config = JSON.parse(data[0].value);
           if (config) {
             this.waitTime = config.wait_time * 60;
+            this.primaryText = config.primary_text;
+            this.secondaryText = config.secondary_text;
+            this.primaryTextAr = config.primary_text_ar;
+            this.secondaryTextAr = config.secondary_text_ar;
           }
         } else {
           this.failureToast(response.data.message);

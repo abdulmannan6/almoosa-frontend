@@ -108,7 +108,11 @@
 
 <script>
 import { mapActions, mapGetters } from "vuex";
-import { medicationService, systemConfigService } from "../../services";
+import {
+  medicationService,
+  systemConfigService,
+  appointmentService,
+} from "../../services";
 export default {
   data() {
     return {
@@ -127,6 +131,7 @@ export default {
       medicationRefillConfig: null,
       allowedTenureInMonth: 0,
       medicationDueDate: null,
+      instructions: "",
     };
   },
   mounted() {
@@ -138,10 +143,14 @@ export default {
     this.fetchMedications();
     this.fetchMedicationRequest();
     this.fetchMedicationRefillConfig();
+    this.fetchMedicalInstructions();
   },
   computed: {
     ...mapGetters("user", ["getUserInfo"]),
-    ...mapGetters("myMedication", ["getSelectedMedicationSession"]),
+    ...mapGetters("myMedication", [
+      "getSelectedMedicationSession",
+      "getInstruction",
+    ]),
     getPendingRequest() {
       return (
         !this.medicationRequests ||
@@ -166,7 +175,7 @@ export default {
     },
   },
   methods: {
-    ...mapActions("myMedication", ["setSelectedMedication"]),
+    ...mapActions("myMedication", ["setSelectedMedication", "setInstruction"]),
     fetchMedicationRefillConfig() {
       systemConfigService
         .fetchConfig("?title=MEDICATION_REFILL")
@@ -195,6 +204,38 @@ export default {
         .finally(() => {
           // this.checkRefillAllowed();
         });
+    },
+    fetchMedicalInstructions() {
+      appointmentService
+        .getAppointmentInstructions("?title=MEDICATION_REFILL")
+        .then(
+          (res) => {
+            let response = res.data;
+            if (response.status) {
+              if (
+                response.data &&
+                response.data.items &&
+                response.data.items.length
+              ) {
+                this.instructions = response.data.items[0].value;
+                this.instructions = JSON.parse(this.instructions);
+                this.setInstruction(this.instructions);
+                console.log("Ins are", this.instructions);
+              }
+            } else {
+              this.failureToast(response.message);
+            }
+          },
+          (error) => {
+            console.error(error);
+            if (!this.isAPIAborted(error))
+              this.failureToast(
+                error.response &&
+                  error.response.data &&
+                  error.response.data.message
+              );
+          }
+        );
     },
     checkRefillAllowed() {
       let booked_date = new Date(this.getSelectedMedicationSession.booked_date);
@@ -356,6 +397,7 @@ export default {
       );
     },
     showRequestRefillModal() {
+      let instructionModal = this.getInstruction;
       if (this.getPendingRequest.length) {
         this.failureIconModal(
           this.$t("myMedication.modal.refillRequestPendingTitle"),
@@ -385,12 +427,18 @@ export default {
 
         if (current_date < due_date) {
           let medication_due_date = new Date(end_date);
+          let dueDateMessageTemplate =
+            instructionModal[
+              this.getLocaleKey("due_date_passed", "", "_ar", "lower")
+            ];
+          let dueDateMessage = dueDateMessageTemplate.replace(
+            "{date}",
+            this.getLongDateFromDate(medication_due_date)
+          );
           medication_due_date.setDate(medication_due_date.getDate() + 60);
           this.failureIconModal(
             this.$t("myMedication.modal.dueDatePassedTitle"),
-            this.$t("myMedication.modal.dueDatePassedText", {
-              due_date: this.getLongDateFromDate(medication_due_date),
-            }),
+            dueDateMessage,
             "m-info",
             this.$t("ok"),
             "break-spaces"
@@ -399,7 +447,9 @@ export default {
         } else {
           this.confirmIconModal(
             this.$t("myMedication.modal.confirmRequestTitle"),
-            this.$t("myMedication.modal.confirmRequestText"),
+            instructionModal[
+              this.getLocaleKey("refill_allowed", "", "_ar", "lower")
+            ],
             "m-pill",
             this.$t("myMedication.modal.pickupHospital"),
             this.$t("myMedication.modal.deliveryToPatientLocation")
@@ -419,7 +469,9 @@ export default {
       } else {
         this.failureIconModal(
           this.$t("myMedication.modal.refillNotAllowedTitle"),
-          this.$t("myMedication.modal.refillNotAllowedText"),
+          instructionModal[
+            this.getLocaleKey("refill_not_allowed", "", "_ar", "lower")
+          ],
           "m-info"
         );
         return;
