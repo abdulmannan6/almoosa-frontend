@@ -425,17 +425,17 @@ export default {
         let current_date = new Date();
         let due_date = new Date(this.medicationDueDate);
 
-        if (current_date < due_date) {
+        if (current_date > due_date) {
           let medication_due_date = new Date(end_date);
           let dueDateMessageTemplate =
             instructionModal[
               this.getLocaleKey("due_date_passed", "", "_ar", "lower")
             ];
+          medication_due_date.setDate(medication_due_date.getDate() + 60);
           let dueDateMessage = dueDateMessageTemplate.replace(
             "{date}",
             this.getLongDateFromDate(medication_due_date)
           );
-          medication_due_date.setDate(medication_due_date.getDate() + 60);
           this.failureIconModal(
             this.$t("myMedication.modal.dueDatePassedTitle"),
             dueDateMessage,

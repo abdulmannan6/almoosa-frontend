@@ -508,8 +508,8 @@ export default {
         getLongMonthDayFromDate(date) {
             return this.dateFormatter(date, 'MMMM, D dddd')
         },
-        getLongDateFromDate(date) {
-            return this.dateFormatter(date, 'D MMMM YYYY')
+        getLongDateFromDate(date, utc = true) {
+            return this.dateFormatter(date, 'D MMMM YYYY', utc)
         },
         getLongDateAndTimeFromDate(date, utc = false) {
             return this.dateFormatter(date, 'DD MMMM YYYY - hh:mm A', utc)
