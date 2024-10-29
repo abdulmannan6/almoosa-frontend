@@ -402,7 +402,7 @@ export default {
         this.failureIconModal(
           this.$t("myMedication.modal.refillRequestPendingTitle"),
           this.$t("myMedication.modal.refillRequestPendingText"),
-          "m-info"
+          "m-payment-failure"
         );
         return;
       } else if (this.insuranceObj.is_refill_allowed) {
@@ -439,7 +439,7 @@ export default {
           this.failureIconModal(
             this.$t("myMedication.modal.dueDatePassedTitle"),
             dueDateMessage,
-            "m-info",
+            "m-payment-failure",
             this.$t("ok"),
             "break-spaces"
           );
@@ -472,7 +472,7 @@ export default {
           instructionModal[
             this.getLocaleKey("refill_not_allowed", "", "_ar", "lower")
           ],
-          "m-info"
+          "m-payment-failure"
         );
         return;
       }
