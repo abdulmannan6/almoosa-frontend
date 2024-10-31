@@ -424,6 +424,7 @@ export default {
         });
         let current_date = new Date();
         let due_date = new Date(this.medicationDueDate);
+        this.insuranceObj.due_date = due_date
 
         if (current_date < due_date) {
           let medication_due_date = new Date(end_date);
