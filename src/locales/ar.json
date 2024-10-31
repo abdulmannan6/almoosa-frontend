@@ -690,6 +690,7 @@
     "newReportRequest": "طلب تقرير جديد",
     "doctorName": "اسم الدكتور",
     "speciality": "تخصص",
+    "submitted": "تم تقديم طلبك بنجاح",
     "issuedDate": "تاريخ الإصدار",
     "reportId": "معرّف التقرير",
     "areYouSure": "هل أنت متأكد من أنك تريد طلب تقرير؟",

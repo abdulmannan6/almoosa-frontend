@@ -147,18 +147,25 @@
                         <div class="last-update-on w200">
                           {{ $t("detailMedical.comments") }}
                         </div>
-                        <b-list-group
-                          v-if="request.comments && request.comments.length > 0"
-                          class="w200"
-                        >
-                          <b-list-group-item
-                            v-for="(com, index) in request.comments"
-                            :key="index"
-                            class="comment-items date-time w200"
+                        <template>
+                          <b-list-group
+                            v-if="
+                              request.comments && request.comments.length > 0
+                            "
+                            class="w200"
                           >
-                            {{ com.comment }}
-                          </b-list-group-item>
-                        </b-list-group>
+                            <b-list-group-item
+                              v-for="(com, index) in request.comments"
+                              :key="index"
+                              class="comment-items date-time w200"
+                            >
+                              {{ com.comment }}
+                            </b-list-group-item>
+                          </b-list-group>
+                          <div v-else class="date-time w200">
+                            {{ $t("noData") }}
+                          </div>
+                        </template>
                         <!-- comments section end -->
                         <button class="btn btn-conditional start-call-button">
                           {{
@@ -269,6 +276,7 @@ export default {
         })
         .then((response) => {
           if (response.data.status) {
+            this.successToast(this.$t("detailMedical.submitted"));
             this.getDetailMedicalReportRequest();
           } else {
             this.failureToast(response.data.message);
