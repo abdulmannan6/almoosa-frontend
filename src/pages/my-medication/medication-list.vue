@@ -407,12 +407,16 @@ export default {
         return;
       } else if (this.insuranceObj.is_refill_allowed) {
         let end_date = null;
+        let due_date = null;
         this.medicationList.forEach((item) => {
           if (!end_date) end_date = item.end_date;
+          if (!due_date) due_date = item.due_date;
           let t_medicationDueDate = new Date(this.medicationDueDate);
           let t_end_date = new Date(end_date);
+          let t_due_date = new Date(due_date);
           let t_item_next_req_date = new Date(item.next_req_date);
           let t_item_end_date = new Date(item.end_date);
+          let t_item_due_date = new Date(item.due_date);
 
           if (t_medicationDueDate < t_item_next_req_date) {
             this.medicationDueDate = item.next_req_date;
@@ -421,21 +425,23 @@ export default {
           if (t_end_date < t_item_end_date) {
             end_date = item.end_date;
           }
+
+          if (t_due_date < t_item_due_date) {
+            due_date = item.due_date;
+          }
         });
         let current_date = new Date();
-        let due_date = new Date(this.medicationDueDate);
+        let next_req_date = new Date(this.medicationDueDate);
         this.insuranceObj.due_date = due_date
 
-        if (current_date < due_date) {
-          let medication_due_date = new Date(end_date);
+        if (current_date < next_req_date) {
           let dueDateMessageTemplate =
             instructionModal[
               this.getLocaleKey("due_date_passed", "", "_ar", "lower")
             ];
-          medication_due_date.setDate(medication_due_date.getDate() + 60);
           let dueDateMessage = dueDateMessageTemplate.replace(
             "{date}",
-            this.getLongDateFromDate(medication_due_date)
+            this.getLongDateFromDate(due_date)
           );
           this.failureIconModal(
             this.$t("myMedication.modal.dueDatePassedTitle"),
