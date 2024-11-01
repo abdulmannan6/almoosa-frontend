@@ -331,7 +331,7 @@ export default {
                 confirmButtonColor: "#4466f2"
             });
         },
-        failureIconModal(title, text, icon = 'm-payment-failure', confirmText = this.$t("ok")) {
+        failureIconModal(title, text, icon = 'm-payment-failure', confirmText = this.$t("ok"), customClass = "") {
             const imagePath = require("../assets/images/" + icon + ".svg")
             this.$swal({
                 title: title || this.$t('error.somethingWentWrong'),
@@ -340,7 +340,7 @@ export default {
                 confirmButtonColor: "#4466f2",
                 imageUrl: imagePath,
                 customClass: {
-                    container: 'swal-custom-icon-top-padding',
+                    container: 'swal-custom-icon-top-padding ' + customClass,
                 }
             });
         },
@@ -508,8 +508,8 @@ export default {
         getLongMonthDayFromDate(date) {
             return this.dateFormatter(date, 'MMMM, D dddd')
         },
-        getLongDateFromDate(date) {
-            return this.dateFormatter(date, 'D MMMM YYYY')
+        getLongDateFromDate(date, utc = true) {
+            return this.dateFormatter(date, 'D MMMM YYYY', utc)
         },
         getLongDateAndTimeFromDate(date, utc = false) {
             return this.dateFormatter(date, 'DD MMMM YYYY - hh:mm A', utc)
@@ -533,6 +533,16 @@ export default {
         },
         getYears(date) {
             return this.moment().diff(date, 'years')
+        },
+        getMonthAndYear(dateString) {
+            // Parse the date string with Moment.js
+            const date = this.moment(dateString);
+
+            // Get the month and year from the parsed date
+            const month = date.format('MM'); // Full month name (e.g., 'August')
+            const year = date.format('YYYY');  // 4-digit year (e.g., '2024')
+
+            return { month, year };
         },
         translateNumber(num) {
             let strNum = num + '';
@@ -604,25 +614,33 @@ export default {
                 }
             })
         },
-        getFullName(user, prepend = "", locale = null) {
+        getFullName(user, prepend = "", inLang = '') {
             if (!user) {
                 return 'N/A'
             }
+
+            let forcedLocale = inLang == 'en' ? '' : '_ar';
+            let firstNameKey = 'first_name';
+            let middleNameKey = 'middle_name';
+            let familyNameKey = 'family_name';
+
+            let translatedFirstNameKey = inLang ? firstNameKey + forcedLocale : this.getLocaleKey(firstNameKey);
+            let translatedMiddleNameKey = inLang ? middleNameKey + forcedLocale : this.getLocaleKey(middleNameKey);
+            let translatedFamilyNameKey = inLang ? familyNameKey + forcedLocale : this.getLocaleKey(familyNameKey);
+
             let parseName = (name) => name ? name + " " : "";
-            let fullName = "";
-            if (locale != null) {
-                fullName = user['first_name' + locale] + " " + user['middle_name' + locale] + " " + user['family_name' + locale];
-            } else {
-                fullName = parseName(user[this.getLocaleKey('first_name')]) + parseName(user[this.getLocaleKey('middle_name')]) + parseName(user[this.getLocaleKey('family_name')]);
-            }
+            let fullName = parseName(user[translatedFirstNameKey]) + parseName(user[translatedMiddleNameKey]) + parseName(user[translatedFamilyNameKey]);
+
             if (!fullName) {
-                fullName = parseName(user.first_name) + parseName(user.middle_name) + parseName(user.family_name)
+                fullName = (user.first_name) + parseName(user.middle_name) + parseName(user.family_name)
             }
             if (prepend) {
                 fullName = prepend + " " + fullName.trim();
             } else {
                 if (fullName && user.role_id == 4) {
-                    fullName = this.$t('dr') + " " + fullName.trim();
+                    const dr = this.$t('dr');
+                    if (!fullName.includes(dr))
+                        fullName = dr + " " + fullName.trim();
                 }
             }
             return fullName || 'N/A';

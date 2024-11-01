@@ -5,6 +5,7 @@ export default {
     state: {
         selectedMedication: null,
         selectedMedicationSession: null,
+        instructions: null
     },
     actions: {
         setSelectedMedication({ commit }, data) {
@@ -12,6 +13,9 @@ export default {
         },
         setSelectedMedicationSession({ commit }, data) {
             commit('SET_SELECTED_MEDICATION_SESSION', data)
+        },
+        setInstruction({ commit }, data) {
+            commit('SET_INSTRUCTION', data)
         },
     },
     mutations: {
@@ -21,9 +25,13 @@ export default {
         SET_SELECTED_MEDICATION_SESSION(state, selectedMedicationSession) {
             Vue.set(state, 'selectedMedicationSession', selectedMedicationSession)
         },
+        SET_INSTRUCTION(state, intructions) {
+            state.intructions = intructions;
+        },
     },
     getters: {
         getSelectedMedication: (state) => state.selectedMedication,
         getSelectedMedicationSession: (state) => state.selectedMedicationSession,
+        getInstruction: (state) => state.intructions,
     }
 };

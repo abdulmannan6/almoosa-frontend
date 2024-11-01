@@ -23,6 +23,34 @@
                       : "N/A"
                   }}
                 </div>
+                <div class="doctor-rating">
+                  <div class="star-container">
+                    <div class="value">
+                      <div class="rating-container disable-hover">
+                        <div class="fa fa-star star"></div>
+                        <div class="fa fa-star star"></div>
+                        <div class="fa fa-star star"></div>
+                        <div class="fa fa-star star"></div>
+                        <div class="fa fa-star star"></div>
+                        <div
+                          class="rating-filled"
+                          :style="
+                            'width: ' + (doctor.rating / 5 || 0) * 100 + '%'
+                          "
+                        >
+                          <div class="fa fa-star star active"></div>
+                          <div class="fa fa-star star active"></div>
+                          <div class="fa fa-star star active"></div>
+                          <div class="fa fa-star star active"></div>
+                          <div class="fa fa-star star active"></div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <span @click="openReviewModal()">{{
+                    $t("doctorDetail.viewReviews")
+                  }}</span>
+                </div>
               </div>
               <div
                 class="doctor-details-card-header-right-location"
@@ -57,7 +85,9 @@
                       <ash-datepicker
                         v-model="selectedDate"
                         @input="bookingDateChanged"
-                        disableDate="forward"
+                        disableDate="custom"
+                        :dateToCompare="availabilityDates"
+                        @month-change="handlePanelChange"
                       />
                     </div>
                     <div class="row">
@@ -190,7 +220,10 @@
                           {{ $t("doctorList.timeSlots") }}
                         </div>
                         <div class="time-slots-container">
-                          <div class="no-data" v-if="timeslots == null">
+                          <div class="no-data" v-if="!selectedDate">
+                            {{ $t("doctorList.selectDate") }}
+                          </div>
+                          <div class="no-data" v-else-if="timeslots == null">
                             {{ this.$t("loading") }}
                           </div>
                           <template v-else-if="timeslots.length">
@@ -260,10 +293,10 @@
                       <template v-if="doctor[getLocaleKey('expertise')]">
                         <div
                           class="hospital-address"
-                          v-for="expertise in doctor[
+                          v-for="(expertise, eindex) in doctor[
                             getLocaleKey('expertise')
                           ].split(',')"
-                          :key="'expertise-' + expertise.trim()"
+                          :key="'expertise-' + eindex + '-' + expertise.trim()"
                         >
                           {{ expertise }}
                         </div>
@@ -284,7 +317,11 @@
                             doctor.nationality[getLocaleKey("nationality")]) ||
                           "N/A"
                         }}
-                        <span v-if="doctor.nationality && doctor.nationality.flag_url">
+                        <span
+                          v-if="
+                            doctor.nationality && doctor.nationality.flag_url
+                          "
+                        >
                           <b-img
                             class="flag"
                             :src="doctor.nationality.flag_url"
@@ -372,6 +409,7 @@
         </div>
       </div>
     </div>
+    <review-modal />
   </div>
 </template>
 
@@ -384,6 +422,7 @@ import {
 } from "../../services";
 import { swiper, swiperSlide } from "vue-awesome-swiper";
 import "swiper/dist/css/swiper.css";
+import reviewsModal from "./reviews-modal.vue";
 export default {
   data() {
     return {
@@ -396,6 +435,7 @@ export default {
       isBookingFlow: false,
       clinics: [],
       selectedClinic: {},
+      availabilityDates: [],
       swiperOption: {
         direction: "vertical",
         slidesPerView: 1,
@@ -418,6 +458,7 @@ export default {
       "getBookingMethod",
       "getBookingClinic",
       "getBookingNearestDate",
+      "getSelectedDoctorRating",
     ]),
     ...mapGetters("user", ["getUserInfo"]),
     shouldShowLocation() {
@@ -433,11 +474,27 @@ export default {
       return this.getBookingClinic && this.getBookingClinic.id;
     },
   },
+  watch: {
+    selectedDate(value, oldValue) {
+      if (value) {
+        let dateParts = this.getMonthAndYear(value);
+        if (oldValue) {
+          if (value.month !== oldValue.month || value.year !== oldValue.year) {
+            this.fetchCalendarAvaiability(dateParts);
+          }
+        } else {
+          this.fetchCalendarAvaiability(dateParts);
+        }
+      }
+    },
+  },
   components: {
     swiper,
     swiperSlide,
+    "review-modal": reviewsModal,
   },
   mounted() {
+    this.setSelectedDoctorRating({});
     if (!this.getBookingDoctor) {
       this.navigateTo("Doctor List");
     }
@@ -452,6 +509,7 @@ export default {
     }
 
     this.initializeData();
+    // this.fetchCalendarAvaiability(this.getMonthAndYear(this.selectedDate));
   },
   methods: {
     ...mapActions("appointment", [
@@ -464,18 +522,36 @@ export default {
       "resetBookAppointment",
       "setPaymentObject",
       "setBookingNearestDate",
-      "setBookingMethod"
+      "setBookingMethod",
+      "setSelectedDoctorRating",
     ]),
+    async fetchCalendarAvaiability(dateParts) {
+      let method = this.getBookingMethod.toLowerCase();
+      if (method == "home-healthcare") {
+        method = "onsite";
+      }
+      this.setLoadingState(true);
+      const doctorId = this.getBookingDoctor.id;
+      const appointmentType = method.toUpperCase();
+      const locationId = this.selectedClinic ? this.selectedClinic.id : null;
+      const month = dateParts.month;
+      const year = dateParts.year;
+      const response = await appointmentService.fetchMonthAvailability(
+        doctorId,
+        appointmentType,
+        locationId,
+        month,
+        year
+      );
+      this.$set(this, "availabilityDates", response.data.data.items);
+      this.setLoadingState(false);
+    },
+    handlePanelChange(dateParts) {
+      this.fetchCalendarAvaiability(dateParts);
+    },
     ...mapActions("user", ["updateUserInfo"]),
     initializeData() {
       this.doctor = this.getBookingDoctor;
-      this.selectedDate = this.removeDateTime(
-        this.getBookingNearestDate || this.getBookingDate
-      );
-      const bookingMethod =
-        typeof this.getBookingMethod === "string"
-          ? this.getBookingMethod.toLowerCase()
-          : "";
       userService
         .getProfileById(this.getBookingDoctor.id)
         .then((res) => {
@@ -483,19 +559,24 @@ export default {
           if (response.status) {
             let profile = response.data.items[0];
             if (profile) {
+              const rating = profile.rating === null ? 0 : profile.rating;
               this.doctor = {
                 ...profile,
                 id: this.getBookingDoctor.id,
                 profile_photo_url: this.getBookingDoctor.profile_photo_url,
                 speciality: this.getBookingDoctor.speciality,
                 speciality_ar: this.getBookingDoctor.speciality_ar,
+                rating: rating,
               };
             }
-            if (bookingMethod == "online") {
+            if (this.getBookingMethod == "online") {
               if (this.doctor && this.isBookingFlow) {
                 this.fetchTimeslots();
               }
-            } else if (bookingMethod == "onsite" || bookingMethod == 'home-healthcare') {
+            } else if (
+              this.getBookingMethod == "onsite" ||
+              this.getBookingMethod == "home-healthcare"
+            ) {
               if (!this.isClinicSelected) {
                 appointmentService.getClinicsV1().then((res) => {
                   let response = res.data;
@@ -518,6 +599,7 @@ export default {
           }
         })
         .catch((error) => {
+          console.error(error);
           if (!this.isAPIAborted(error))
             this.failureToast(
               error.response &&
@@ -534,6 +616,32 @@ export default {
       this.selectedDate = val;
       this.fetchTimeslots();
     },
+    openReviewModal() {
+      let doctor_id = this.getBookingDoctor.id;
+      appointmentService.getDoctorRating(doctor_id).then(
+        (res) => {
+          let response = res.data;
+          if (response.status) {
+            this.setSelectedDoctorRating(response.data);
+            this.$bvModal.show("ReviewCustomModal");
+          } else {
+            this.failureToast(response.message);
+          }
+        },
+        (error) => {
+          console.error(error);
+          if (!this.isAPIAborted(error))
+            this.failureToast(
+              error.response &&
+                error.response.data &&
+                error.response.data.message
+            );
+        }
+      );
+    },
+    hideReviewRequestModal() {
+      this.$bvModal.hide("ReviewCustomModal");
+    },
     fetchTimeslots() {
       this.selectedTimeSlotIndex = null;
       let method = this.getBookingMethod || "";
@@ -546,12 +654,7 @@ export default {
       }
 
       appointmentService
-        .fetchTimeslots(
-          this.doctor.id,
-          this.selectedDate,
-          method,
-          location_id
-        )
+        .fetchTimeslots(this.doctor.id, this.selectedDate, method, location_id)
         .then(
           (res) => {
             let response = res.data;
@@ -677,6 +780,7 @@ export default {
               }
             },
             (error) => {
+              console.error(error);
               if (!this.isAPIAborted(error))
                 this.failureToast(
                   error.response &&
@@ -727,8 +831,8 @@ export default {
         payLater: true,
       };
       this.setPaymentObject(obj);
-      if(this.getBookingMethod == "home-healthcare"){
-        this.setBookingMethod('onsite')
+      if (this.getBookingMethod == "home-healthcare") {
+        this.setBookingMethod("onsite");
       }
       this.navigateTo("Book Appointment");
     },
@@ -777,9 +881,36 @@ export default {
 </script>
 
 <style lang="scss" scoped>
+.doctor-rating :deep(.vue-star-rating-rating-text) {
+  display: none !important;
+}
+
+.doctor-rating {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.doctor-rating > span {
+  cursor: pointer;
+  color: var(--theme-secondary);
+}
+
+.doctor-rating > span:hover {
+  cursor: pointer;
+  color: #55b047;
+}
+
 .flag {
   width: 2.5rem;
 }
+
+.booking-date ::v-deep .btn-light {
+  color: #343a40 !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+}
+
 .custom-login-input-groups {
   padding: 0.4rem 0.7rem;
 
@@ -797,4 +928,55 @@ export default {
 
   max-width: 22.875rem;
 }
+.rating-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: fit-content;
+    margin: auto;
+    position: relative;
+    .star {
+        width: 2rem;
+        height: 2rem;
+        min-width: 2rem;
+        font-size: 1.25rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        color: #d8d8d8;
+    }
+    &:not(.disable-hover) {
+        &:hover .star {
+            color: #55b047;
+
+        }
+        .star:hover ~ .star {
+            color: #d8d8d8;
+        }
+    }
+    .star.active {
+      color: #55b047;
+    }
+}
+.rating-container {
+  .star {
+    width: 1.5rem;
+    height: 1.5rem;
+    min-width: 1.5rem;
+    font-size: 1.5rem;
+  }
+
+  .rating-filled {
+    position: absolute;
+    display: flex;
+    overflow: hidden;
+    left: 0;
+  }
+}
+
+.rtl .rating-filled {
+  flex-direction: row-reverse;
+}
+
 </style>

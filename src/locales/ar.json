@@ -233,6 +233,7 @@
     "search": "تفتيش",
     "changeLanguage": "تغيير اللغة",
     "viewProfile": "الملف التعريفي",
+    "myReviews": "تعليقاتي",
     "changePassword": "تغير كلمة المرور",
     "switchMyProfile": "قم بالتبديل إلى ملف التعريف الخاص بي",
     "oldPassword": "كلمة المرور القديمة",
@@ -278,6 +279,7 @@
     "View Appointments": "عرض المواعيد",
     "View Inpatients": "عرض في المرضى",
     "Critical Results": "النتائج الهامة",
+    "Ovr": "أوف آر",
     "Feedback": "ملاحظـــــــــاتك",
     "next": "التالي",
     "back": "خلف",
@@ -287,7 +289,8 @@
       "Discover the best doctors in Almoosa Health Group": "اكتشف أفضل الأطباء في مجموعة الموسى الصحية",
       "View your complete upcoming appointments": "عرض كامل المواعيد القادمة الخاصة بك",
       "View your all inpatients data here": "عرض جميع بيانات المرضى الداخليين الخاصة بك هنا",
-      "View your all critical outpatients data here": "جميع بيانات المرضى الخارجيين الهامة هنا"
+      "View your all critical outpatients data here": "جميع بيانات المرضى الخارجيين الهامة هنا",
+      "View your all ovr patients data here": "عرض جميع بيانات مرضى أوف آر الخاصة بك هنا"
     }
   },
   "upcomingAppointment": {
@@ -307,6 +310,14 @@
       "confirmText": "هل أنت متأكد من إلغاء موعدك؟"
     }
   },
+  "onspotConsultation": {
+    "iAgree": "أنا موافق",
+    "instructions": "تعليمات",
+    "startCall": "جارٍ بدء مكالمة الفيديو....",
+    "pleaseWait": "انتظر من فضلك",
+    "minutes": "دقائق",
+    "policyAcceptance": "يرجى قبول السياسة الفورية"
+  },
   "appointmentDetail": {
     "heading": "تفاصيل الموعد",
     "subHeading": "عرض المواعيد السابقة",
@@ -324,7 +335,8 @@
     "caseHistory": "التاريخ المرضي لـ الحالة",
     "consultation": "التشاور",
     "treatmentDate": "تاريخ العلاج",
-    "treatmentType": "نوع العلاج"
+    "treatmentType": "نوع العلاج",
+    "noComment": "لم يتم تقديم أي تعليق"
   },
   "symptoms": {
     "symptom": "أعراض",
@@ -374,6 +386,7 @@
     "search": "ابحث عن طبيبك",
     "bookingDate": "تاريخ الحجز",
     "timeSlots": "المواعيد المتاحة",
+    "selectDate": "يرجى تحديد تاريخ لعرض الفترات الزمنية المتاحة.",
     "bookAppointment": "حجز موعد",
     "viewDetails": "عن طبيبك",
     "physicianList": "قائمة الأطباء",
@@ -399,7 +412,9 @@
     "expertise": "مجالات الخبرة",
     "nationality": "الجنسية",
     "languages": "اللغات",
-    "ageGroups": "الفئات العمرية للمريض"
+    "ageGroups": "الفئات العمرية للمريض",
+    "reviews": "التعليقات",
+    "viewReviews": "عرض التعليقات"
   },
   "promotions": {
     "title": "قائمة العروض الترويجية",
@@ -582,7 +597,23 @@
       "afternoon": "بعد الظهر",
       "afternoonText": "اختر من فترات الظهيرة",
       "evening": "اخر النهار",
-      "eveningText": "اختر من فترات المساء"
+      "eveningText": "اختر من فترات المساء",
+      "refillNotAllowedTitle": "إعادة التعبئة غير ممکنة",
+      "refillNotAllowedText": "لإتمام عملية الطلب يرجى حجز موعد",
+      "refillRequestPendingTitle": "طلب إعادة التعبئة معلق",
+      "refillRequestPendingText": "عزيزي العميل، لديك طلب قيد المعالجة بالفعل.",
+      "confirmRequestTitle": "تأكيد الطلب",
+      "confirmRequestText": "يمكنك ان ترسل إلينا طلباً لإعادة ملء الادوية، عند اكمال دورة العلاج الخاصة بك ومدتها شهرين.. هل ترغب بالمتابعة؟",
+      "dueDatePassedTitle": "طلب إعادة التعبئة غير مسموح",
+      "dueDatePassedText": "عميلنا الكريم ، نأسف إن وقت استحقاق الدواء لم يحن بعد، حيث إن موعد طلب صرف الدواء قبل الاستحقاق ب 5 أيام فقط \n\n تاريخ الاستحقاق: {due_date}",
+      "pickupHospital": "الاستلام من المستشفى",
+      "deliveryToPatientLocation": "التوصيل لمكان السكن",
+      "nameIsRequired": "الاسم مطلوب",
+      "phoneIsRequired": "رقم الهاتف مطلوب",
+      "addressIsRequired": "العنوان مطلوب",
+      "patientName": "اسم المريض",
+      "patientPhone": "رقم الهاتف",
+      "patientAddress": "العنوان"
     }
   },
   "servicesPackages": {
@@ -674,7 +705,6 @@
     "reportAlreadyRequest": "تم تقديم الطلب بالفعل. يرجى الانتظار حتى يقوم المسؤول بمعالجة طلبك.",
     "preferredLanguage": "اختر اللغة المفضلة:",
     "selectLanguage": "اختر اللغة أولاً"
-
   },
   "noData": "لا يوجد بيانات",
   "noRecord": "لا يوجد سجلات",

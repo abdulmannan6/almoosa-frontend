@@ -16,6 +16,7 @@ export const appointmentService = {
     updateAppointment,
     cancelAppointment,
     getTodayAppointment,
+    getDoctorRating,
     ratePhysician,
     getAppointmentHistory,
     createPayment,
@@ -27,7 +28,9 @@ export const appointmentService = {
     getSymptomsSpecialitiesSuggested,
     oneStepCheckout,
     joinTeleConsultation,
-    ringPatient
+    ringPatient,
+    fetchCurrentDoctorRating,
+    fetchMonthAvailability
 }
 
 function getUpcomingAppointemnts(id) {
@@ -84,10 +87,10 @@ function getSymptomsSpecialitiesV1() {
         url: apiPath.appointment.specialitiesV1.url
     })
 }
-function findDoctors(speciality, date, clinic, bookingType, currentLang) {
+function findDoctors(speciality, clinic, bookingType, currentLang) {
     return axios({
-        method: apiPath.appointment.findDoctors(speciality, date, clinic, bookingType, currentLang).method,
-        url: apiPath.appointment.findDoctors(speciality, date, clinic, bookingType, currentLang).url
+        method: apiPath.appointment.findDoctors(speciality, clinic, bookingType, currentLang).method,
+        url: apiPath.appointment.findDoctors(speciality, clinic, bookingType, currentLang).url
     })
 }
 
@@ -149,6 +152,20 @@ function getTodayAppointment(id) {
     return axios({
         method: apiPath.appointment.todayAppointment(id).method,
         url: apiPath.appointment.todayAppointment(id).url,
+    })
+}
+
+function getDoctorRating(id) {
+    return axios({
+        method: apiPath.appointment.doctorRating(id).method,
+        url: apiPath.appointment.doctorRating(id).url,
+    })
+}
+
+function fetchCurrentDoctorRating(query) {
+    return axios({
+        method: apiPath.appointment.currentDoctorRating(query).method,
+        url: apiPath.appointment.currentDoctorRating(query).url,
     })
 }
 
@@ -235,5 +252,11 @@ function ringPatient(data) {
         method: apiPath.appointment.ringPatient.method,
         url: apiPath.appointment.ringPatient.url,
         data
+    })
+}
+function fetchMonthAvailability(doctor, type, location_id, month, year) {
+    return axios({
+        method: apiPath.appointment.fetchMonthAvailability(doctor, type, location_id, month, year).method,
+        url: apiPath.appointment.fetchMonthAvailability(doctor, type, location_id, month, year).url
     })
 }
