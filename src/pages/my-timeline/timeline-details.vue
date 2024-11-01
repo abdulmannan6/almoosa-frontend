@@ -100,7 +100,9 @@
                   <div>
                     <img
                       @click="
-                        dischargeSummaryAvailable ? viewReport() : showModal()
+                        dischargeSummaryAvailable
+                          ? viewReport('discharge-summary')
+                          : showModal()
                       "
                       src="../../assets/images/stats.svg"
                       alt=""
@@ -109,7 +111,7 @@
                     <img
                       @click="
                         dischargeSummaryAvailable
-                          ? downloadReport()
+                          ? downloadReport('discharge-summary')
                           : showModal()
                       "
                       src="../../assets/images/download.svg"
@@ -160,7 +162,10 @@ export default {
     checkDischargeSummary() {
       medicalReportsService
         .checkDischargeSummaryAvailability(
-          `?${this.dischargeReportParams(this.getSelectedTimeline)}`
+          `?${this.reportQueryParams(
+            this.getSelectedTimeline,
+            "discharge-summary"
+          )}`
         )
         .then(
           (response) => {
@@ -248,20 +253,20 @@ export default {
           }
         );
     },
-    dischargeReportParams(timeline) {
-      return `visit_no=${timeline.visit_no}&reportName=${timeline.episode_status}_${timeline.visit_no}_Discharge Summary`;
+    reportQueryParams(timeline, reportType) {
+      return `visit_no=${timeline.visit_no}&reportName=${timeline.episode_status}_${timeline.visit_no}_${reportType}`;
     },
-    downloadReport() {
+    downloadReport(reportType) {
       const url = this.reportUrl(
-        "discharge-summary",
-        this.dischargeReportParams(this.getSelectedTimeline)
+        reportType,
+        this.reportQueryParams(this.getSelectedTimeline, reportType)
       );
       window.open(url, "_self");
     },
-    viewReport() {
+    viewReport(reportType) {
       const url = this.reportUrl(
-        "discharge-summary",
-        this.dischargeReportParams(this.getSelectedTimeline),
+        reportType,
+        this.reportQueryParams(this.getSelectedTimeline, reportType),
         "pdf"
       );
 
