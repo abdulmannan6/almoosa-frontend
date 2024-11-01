@@ -566,6 +566,8 @@
     "appointmentSession": "جلسة التعيين",
     "episode": "حلقة",
     "dischargeSummary": "تقرير ملخص الخروج",
+    "escortForm": "تقرير المرافق",
+    "dischargeInstruction": "تعليمات الخروج",
     "dischargeSummaryNATitle": "ملخص الخروج",
     "dischargeSummaryNAText": "لم يتم تحميل ملخص الخروج الآن. يرجى المحاولة مرة أخرى لاحقًا"
   },

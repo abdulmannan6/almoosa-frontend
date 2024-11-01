@@ -122,6 +122,82 @@
                 </a>
               </b-card-header>
             </b-card>
+            <b-card
+              no-body
+              class="transparent mb-2"
+              v-if="sections && sections.length && this.escortFormAvailable"
+            >
+              <b-card-header
+                header-tag="header"
+                class="p-1 accordion-tab"
+                role="tab"
+              >
+                <a block v-b-toggle="'accordion-9999'" class="btn">
+                  {{ $t("myTimeline.escortForm") }}
+                  <div>
+                    <img
+                      @click="
+                        escortFormAvailable
+                          ? viewReport('escort')
+                          : showModal()
+                      "
+                      src="../../assets/images/stats.svg"
+                      alt=""
+                      class="icon-image sm"
+                    />
+                    <img
+                      @click="
+                        escortFormAvailable
+                          ? downloadReport('escort')
+                          : showModal()
+                      "
+                      src="../../assets/images/download.svg"
+                      alt=""
+                      class="icon-image sm"
+                    />
+                  </div>
+                </a>
+              </b-card-header>
+            </b-card>
+
+
+            <b-card
+              no-body
+              class="transparent mb-2"
+              v-if="sections && sections.length && this.dischargeInstructionAvailable"
+            >
+              <b-card-header
+                header-tag="header"
+                class="p-1 accordion-tab"
+                role="tab"
+              >
+                <a block v-b-toggle="'accordion-9999'" class="btn">
+                  {{ $t("myTimeline.dischargeInstruction") }}
+                  <div>
+                    <img
+                      @click="
+                        escortFormAvailable
+                          ? viewReport('discharge-instruction')
+                          : showModal()
+                      "
+                      src="../../assets/images/stats.svg"
+                      alt=""
+                      class="icon-image sm"
+                    />
+                    <img
+                      @click="
+                        escortFormAvailable
+                          ? downloadReport('discharge-instruction')
+                          : showModal()
+                      "
+                      src="../../assets/images/download.svg"
+                      alt=""
+                      class="icon-image sm"
+                    />
+                  </div>
+                </a>
+              </b-card-header>
+            </b-card>
           </template>
         </div>
         <div v-else class="no-data mt-5">
@@ -142,6 +218,8 @@ export default {
       parsedDetails: null,
       sections: null,
       dischargeSummaryAvailable: false,
+      escortFormAvailable: false,
+      dischargeInstructionAvailable: false,
     };
   },
   computed: {
@@ -157,6 +235,8 @@ export default {
     if (this.getSelectedTimeline.episode_status == "IP") {
       this.checkDischargeSummary();
     }
+    this.checkEscortForm();
+    this.checkDischargeInstruction();
   },
   methods: {
     checkDischargeSummary() {
@@ -173,6 +253,52 @@ export default {
               this.dischargeSummaryAvailable = true;
             } else {
               this.dischargeSummaryAvailable = false;
+            }
+          },
+          (error) => {
+            if (!this.isAPIAborted(error))
+              this.failureToast(
+                error.response &&
+                  error.response.data &&
+                  error.response.data.message
+              );
+          }
+        );
+    },
+    checkEscortForm() {
+      medicalReportsService
+        .checkEscortFormAvailability(
+          `?${this.reportQueryParams(this.getSelectedTimeline, "escort")}`
+        )
+        .then(
+          (response) => {
+            if (response.data.status) {
+              this.escortFormAvailable = true;
+            } else {
+              this.escortFormAvailable = false;
+            }
+          },
+          (error) => {
+            if (!this.isAPIAborted(error))
+              this.failureToast(
+                error.response &&
+                  error.response.data &&
+                  error.response.data.message
+              );
+          }
+        );
+    },
+    checkDischargeInstruction() {
+      medicalReportsService
+        .checkDischargeInstructionAvailability(
+          `?${this.reportQueryParams(this.getSelectedTimeline, "discharge-instruction")}`
+        )
+        .then(
+          (response) => {
+            if (response.data.status) {
+              this.dischargeInstructionAvailable = true;
+            } else {
+              this.dischargeInstructionAvailable = false;
             }
           },
           (error) => {
