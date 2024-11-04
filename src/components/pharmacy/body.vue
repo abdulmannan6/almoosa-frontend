@@ -1,0 +1,247 @@
+<template>
+  <div>
+    <div class="page-wrapper" :class="layoutobj">
+      <div
+        class="page-header"
+      >
+        <Header />
+      </div>
+      <div class="page-body-wrapper">
+        <div class="bg-overlay"></div>
+        <div
+          class="page-body"
+        >
+        <div class="categories-container">
+          <div class="categories-wrapper">
+            <div class="particular-category" v-for="(category,index) of categories" :key="index">
+              <div class="icon">
+                <img :src="category.icon" alt="">
+              </div>
+              <div class="category-title">
+                {{ $t(category.title) }}
+              </div>
+            </div>
+          </div>
+        </div>
+          <transition name="fadeIn" enter-active-class="animated fadeIn">
+            <router-view class="view"></router-view>
+          </transition>
+        </div>
+        <Footer />
+      </div>
+      <TapTop />
+    </div>
+  </div>
+</template>
+
+<script>
+import { mapActions, mapGetters, mapState } from "vuex";
+import { layoutClasses } from "../../constants/layout";
+import Header from "./header";
+import Sidebar from "../sidebar.vue";
+import Footer from "../footer";
+import TapTop from "../taptop";
+import { userService } from "../../services";
+
+export default {
+  name: "pharmacy-body",
+  // props:['sidebar_toggle_var'],
+  components: {
+    Header,
+    Sidebar,
+    Footer,
+    TapTop,
+  },
+  data() {
+    return {
+      mobileheader_toggle_var: false,
+      sidebar_toggle_var: false,
+      horizontal_Sidebar: true,
+      resized: false,
+      layoutobj: {},
+      categories: [
+  { title: 'personal-care', icon: require('../../assets/images/categories/personal-care.svg') },
+  { title: 'treatment-and-medicine', icon: require('../../assets/images/categories/treatment-and-medicine.svg') },
+  { title: 'vitamins', icon: require('../../assets/images/categories/vitamins.svg') },
+  { title: 'health-and-wellness', icon: require('../../assets/images/categories/Healthcare.svg') },
+  { title: 'beauty-care', icon: require('../../assets/images/categories/Beauty.svg') },
+  { title: 'mother-and-baby', icon: require('../../assets/images/categories/Pregnant.svg') }
+]
+    };
+  },
+  computed: {
+    ...mapState({
+      menuItems: (state) => state.menu.data,
+      layout: (state) => state.layout.layout,
+      togglesidebar: (state) => state.menu.togglesidebar,
+      activeoverlay: (state) => state.menu.activeoverlay,
+    }),
+    ...mapGetters("user", ["getUserInfo"]),
+    layoutobject: {
+      get: function () {
+        return JSON.parse(
+          JSON.stringify(
+            layoutClasses.find(
+              (item) => Object.keys(item).pop() === this.layout.settings.layout
+            )
+          )
+        )[this.layout.settings.layout];
+      },
+      set: function () {
+        this.layoutobj = layoutClasses.find(
+          (item) => Object.keys(item).pop() === this.layout.settings.layout
+        );
+        this.layoutobj = JSON.parse(JSON.stringify(this.layoutobj))[
+          this.layout.settings.layout
+        ];
+        return this.layoutobj;
+      },
+    },
+  },
+  watch: {
+    $route(route) {
+      this.menuItems.filter((items) => {
+        if (items.path === this.$route.path)
+          this.$store.dispatch("menu/setActiveRoute", items);
+        if (!items.children) return false;
+        items.children.filter((subItems) => {
+          if (subItems.path === this.$route.path)
+            this.$store.dispatch("menu/setActiveRoute", subItems);
+          if (!subItems.children) return false;
+          subItems.children.filter((subSubItems) => {
+            if (subSubItems.path === this.$route.path)
+              this.$store.dispatch("menu/setActiveRoute", subSubItems);
+          });
+        });
+      });
+      this.layoutobj = layoutClasses.find(
+        (item) => Object.keys(item).pop() === this.layout.settings.layout
+      );
+      this.setLayoutObject();
+      this.$store.dispatch("menu/setNavLinkActive", { path: route.path });
+      this.checkTermsAndConditions();
+    },
+    sidebar_toggle_var: function () {
+      this.resized =
+        this.width <= 991 ? !this.sidebar_toggle_var : this.sidebar_toggle_var;
+    },
+  },
+  created() {
+    window.addEventListener("resize", this.handleResize);
+    this.handleResize();
+    this.resized = this.sidebar_toggle_var;
+    this.$store.dispatch("layout/set");
+    this.layout.settings.layout = this.$route.query.layout
+      ? this.$route.query.layout
+      : "Dubai";
+    this.layoutobj = layoutClasses.find(
+      (item) => Object.keys(item).pop() === this.layout.settings.layout
+    );
+    this.layoutobj = JSON.parse(JSON.stringify(this.layoutobj))[
+      this.layout.settings.layout
+    ];
+    this.$store.dispatch("menu/setNavLinkActive", { path: this.$route.path });
+    this.checkTermsAndConditions();
+  },
+  methods: {
+    ...mapActions("user", ["setUserInfo"]),
+    checkTermsAndConditions() {
+      let userInfo = userService.currentUser();
+      this.setUserInfo(userInfo);
+      if (!userInfo.is_privacy_agreed && !this.isDoctor) {
+        this.navigateTo("Terms and Condition");
+      }
+    },
+    setLayoutObject() {
+      if (
+        (window.innerWidth < 991 &&
+          this.layout.settings.layout === "LosAngeles") ||
+        (window.innerWidth < 991 &&
+          this.layout.settings.layout === "Singapore") ||
+        (window.innerWidth < 991 && this.layout.settings.layout === "Barcelona")
+      ) {
+        const newlayout = JSON.parse(
+          JSON.stringify(this.layoutobj).replace(
+            "horizontal-wrapper",
+            "compact-wrapper"
+          )
+        );
+        this.layoutobj = JSON.parse(JSON.stringify(newlayout))[
+          this.layout.settings.layout
+        ];
+      } else {
+        this.layoutobj = JSON.parse(JSON.stringify(this.layoutobj))[
+          this.layout.settings.layout
+        ];
+      }
+    },
+    sidebar_toggle(value) {
+      this.sidebar_toggle_var = !value;
+    },
+    mobiletoggle_toggle(value) {
+      this.mobileheader_toggle_var = value;
+    },
+    handleResize() {
+      this.$store.dispatch("menu/resizetoggle");
+    },
+    removeoverlay() {
+      this.$store.state.menu.activeoverlay = false;
+      if (window.innerWidth < 991) {
+        this.$store.state.menu.togglesidebar = false;
+      }
+      this.menuItems.filter((menuItem) => {
+        menuItem.active = false;
+      });
+    },
+    hidesecondmenu() {
+      if (this.layoutobject.split(" ").includes("compact-sidebar")) {
+        this.menuItems.filter((menuItem) => {
+          menuItem.active = false;
+        });
+      }
+      this.$store.state.menu.togglesidebar = true;
+    },
+  },
+};
+</script>
+
+<style lang="scss" scoped>
+  .categories-container{
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    padding-top: 1em;
+
+    .categories-wrapper{
+      margin: auto;
+      display: flex;
+      gap: 1em;
+
+      .particular-category{
+        padding: .6em 1em;
+        display: flex;
+        gap: .5em;
+        align-items: center;
+        background: rgba(248, 248, 248, 1);
+        border-radius: 200px;
+        cursor: pointer;
+
+        .icon{
+          width: 28px;
+          height: 28px;
+
+          img{
+            width: 100%;
+            height: 100%;
+          }
+        }
+
+        .category-title{
+          font-size: 16px;
+          font-weight: 400;
+          color: #1E445C;
+        }
+      }
+    }
+  }
+</style>

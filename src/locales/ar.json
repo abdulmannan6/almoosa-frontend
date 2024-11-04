@@ -280,6 +280,7 @@
     "View Inpatients": "عرض في المرضى",
     "Critical Results": "النتائج الهامة",
     "Feedback": "ملاحظـــــــــاتك",
+    "Al Moosa Pharmacy": "الموسہ فارمیسی",
     "next": "التالي",
     "back": "خلف",
     "Contact Us": "تواصل معنا",
@@ -789,5 +790,16 @@
   "enterMessage": "أدخل رسالة",
   "noOneJoined": "لم ينضم أحد",
   "virtualConsultationNote": "الموعد الافتراضي عن بعد لايتطلب حضور للعيادة ،موافق ؟",
-  "medicalFile": "الملف الطبي"
+  "medicalFile": "الملف الطبي",
+  "search-for-products": "البحث عن المنتجات",
+  "notifications": "إشعارات",
+  "my-favorites": "المفضلة",
+  "add-to-cart": "أضف إلى السلة",
+  "my-account": "حسابي",
+  "personal-care": "العناية الشخصية",
+  "treatment-and-medicine": "العلاج والدواء",
+  "health-and-wellness": "الصحة والعافية",
+  "vitamins": "الفيتامينات",
+  "beauty-care": "عناية بالجمال",
+  "mother-and-baby": "الأم والطفل"
 }

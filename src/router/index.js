@@ -34,7 +34,7 @@ import doctorList from "../pages/appointment/doctor-list";
 
 import myOnspotModule from "../pages/onspot-consultation"
 import OnSpotConsultation from "../pages/onspot-consultation/onspot-consultation"
-import ZoomNativeConnect  from "../pages/onspot-consultation/zoom-connect-native"
+import ZoomNativeConnect from "../pages/onspot-consultation/zoom-connect-native"
 
 import doctorDetails from "../pages/appointment/doctor-details";
 import selectPaymentMethod from "../pages/appointment/select-payment-method";
@@ -113,6 +113,8 @@ import medicalSessionList from "../pages/medical-reports/medical-session-list";
 import detailMedicalList from "../pages/medical-reports/detail-medical-list";
 
 import medicalFileList from "../pages/medical-file/medical-file-list";
+import PharmacyBody from '../components/pharmacy/body.vue';
+import PharmacyDashboard from '../pages/pharmacy/dashboard.vue';
 
 Vue.use(Router);
 
@@ -1053,6 +1055,20 @@ const routes = [
         ],
       },
     ],
+  },
+  {
+    path: '/pharmacy',
+    component: PharmacyBody,
+    children: [
+      {
+        path: 'dashboard',
+        component: PharmacyDashboard,
+        name: 'Pharmacy Dashboard',
+        meta: {
+          public: true
+        }
+      }
+    ]
   },
   {
     path: "*",

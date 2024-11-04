@@ -281,6 +281,7 @@
     "Critical Results": "Critical Results",
     "Contact Us": "Contact Us",
     "Feedback": "Feedback",
+    "Al Moosa Pharmacy": "Al Moosa Pharmacy",
     "next": "Next",
     "back": "Back",
     "home": "Go To Home",
@@ -791,5 +792,16 @@
   "enterMessage": "Enter Message",
   "noOneJoined": "No one joined",
   "virtualConsultationNote": "Appointments available remotely do not require on-site attendance, do you agree?",
-  "medicalFile": "Medical File"
+  "medicalFile": "Medical File",
+  "search-for-products": "Search for products",
+  "notifications": "Notifications",
+  "my-favorites": "My Favorites",
+  "add-to-cart": "Add to cart",
+  "my-account": "My Account",
+  "personal-care": "Personal care",
+  "treatment-and-medicine": "Treatment & Medicine",
+  "health-and-wellness": "Health & Wellness",
+  "vitamins": "Vitamins",
+  "beauty-care": "Beauty Care",
+  "mother-and-baby": "Mother & Baby"
 }

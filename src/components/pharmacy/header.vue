@@ -1,0 +1,316 @@
+<template>
+  <div class="header-wrapper standard-width row">
+    <div class="left-section">
+      <div class="header-logo-wrapper">
+      <div class="logo">
+        <router-link to="/">
+          <img src="../../assets/images/logo/ash-green-logo.svg" alt />
+        </router-link>
+      </div>
+    </div>
+    <div class="search-field-wrapper">
+      <div class="icon">
+        <img src="../../assets/images/header/white-search.svg"/>
+      </div>
+      <div class="field">
+        <input type="text" :placeholder="$t('search-for-products')">
+      </div>
+    </div>
+    </div>
+    <div class="right-section">
+      <div class="menu-wrapper">
+        <div class="particular-menu">
+          <div class="menu-icon">
+            <img src="../../assets/images/header/white-bell.svg" alt="">
+          </div>
+          <div class="menu-text">
+            {{ $t('notifications') }}
+          </div>
+        </div>
+        <div class="particular-menu">
+          <div class="menu-icon">
+            <img src="../../assets/images/header/white-heart.svg" alt="">
+          </div>
+          <div class="menu-text">
+            {{ $t('my-favorites') }}
+          </div>
+        </div>
+        <div class="particular-menu">
+          <div class="menu-icon">
+            <img src="../../assets/images/header/white-cart.svg" alt="">
+          </div>
+          <div class="menu-text">
+            {{ $t('add-to-cart') }}
+          </div>
+        </div>
+        <div class="particular-menu">
+          <div class="menu-icon">
+            <img src="../../assets/images/header/white-user.svg" alt="">
+          </div>
+          <div class="menu-text">
+            {{ $t('my-account') }}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<style lang="scss" scoped>
+.left-section{
+  display: flex;
+  gap: 2.5em;
+  align-items: center;
+  .search-field-wrapper{
+    width: 620px;
+    height: 56px;
+    padding: 0 1em;
+    background: #1C1C27;
+    border-radius: 8px;
+    display: flex;
+    gap: .5em;
+    align-items: center;
+
+    .field{
+      width: 100%;
+      height: 100%;
+
+      input{
+        width: 100%;
+        height: 100%;
+        border: none;
+        outline: none;
+        background: transparent;
+        color: white;
+  }
+  }
+  }
+}
+
+.right-section{
+  .menu-wrapper{
+    display: flex;
+    gap: 1em;
+
+    .particular-menu{
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      /* gap: .2em; */
+      .menu-text{
+        color: white;
+        font-size: 12px;
+        font-weight: 500;
+      }
+    }
+  }
+}
+</style>
+<script>
+let body = document.getElementsByTagName("body")[0];
+import { mapActions, mapGetters, mapState } from "vuex";
+import { userService } from "../../services";
+import Notifications from "../notifications";
+import ChangePasswordModal from "../../pages/change-password-modal.vue";
+export default {
+  name: "Search",
+  data() {
+    return {
+      terms: "",
+      searchOpen: false,
+      searchResult: false,
+      searchResultEmpty: false,
+      close_sidebar_var: false,
+      clicked: false,
+      mobile_toggle: false,
+      mobile_search: false,
+      openbonusUI: false,
+      openLevelmenu: false,
+      openlanguage: false,
+      mobile_accordian: false,
+      mixLayout: "light-only",
+      layoutType: "ltr",
+      isFullScreen: false,
+      currentRouteName: "default",
+      showProfileDropdown: false,
+    };
+  },
+  components: {
+    Notifications,
+    ChangePasswordModal,
+  },
+  computed: {
+    ...mapState({
+      menuItems: (state) => state.menu.searchData,
+      megamenuItems: (state) => state.menu.megamenu,
+      isSideBarOpen: (state) => state.menu.togglesidebar,
+    }),
+    ...mapGetters("user", ["getUserInfo"]),
+  },
+  mounted() {
+    let layout = "ltr";
+    if (userService.getSelectedLayout()) {
+      layout = userService.getSelectedLayout();
+    } else if (this.currentAppLang == "ar") {
+      layout = "rtl";
+    }
+    this.toggleLayout(layout);
+    this.currentRouteName = this.$route.name;
+  },
+  methods: {
+    ...mapActions("user", ["removeUserInfo", "setUserInfo", "updateUserInfo"]),
+    async checkUserLanguage() {
+      if (this.getUserInfo.app_language != this.currentAppLang) {
+        await userService.changeLanguage(this.currentAppLang);
+      }
+    },
+    toggleProfileDropdown(event, status) {
+      event.preventDefault();
+      if (status != undefined) {
+        this.showProfileDropdown = status;
+      } else {
+        this.showProfileDropdown = !this.showProfileDropdown;
+      }
+    },
+    changePassword() {
+      this.$bvModal.show("changePasswordCustomModal");
+    },
+    toggle_sidebar() {
+      this.$store.dispatch("menu/opensidebar");
+    },
+    setNavActive(item) {
+      this.$store.dispatch("menu/setNavLinkActive", item);
+    },
+    openlangpicker() {
+      this.openlanguage = !this.openlanguage;
+    },
+    openlevelmenu() {
+      this.openLevelmenu = !this.openLevelmenu;
+    },
+    openmegamenu() {
+      this.openbonusUI = !this.openbonusUI;
+    },
+    closeBonusUI() {
+      this.openbonusUI = false;
+    },
+    search_open() {
+      this.searchOpen = true;
+    },
+    search_close() {
+      this.searchOpen = false;
+    },
+    searchterm: function () {
+      this.$store.dispatch("menu/searchTerm", this.terms);
+    },
+    changeLocale(locale) {
+      this.setLang(locale);
+    },
+    mobileaccordian() {
+      this.mobile_accordian = !this.mobile_accordian;
+    },
+    addFix() {
+      body.classList.add("offcanvas");
+      this.searchResult = true;
+    },
+    removeFix() {
+      body.classList.remove("offcanvas");
+      this.searchResult = false;
+      this.terms = "";
+    },
+    toggle_fullscreen() {
+      if (
+        (document.fullScreenElement && document.fullScreenElement !== null) ||
+        (!document.mozFullScreen && !document.webkitIsFullScreen)
+      ) {
+        if (document.documentElement.requestFullScreen) {
+          document.documentElement.requestFullScreen();
+        } else if (document.documentElement.mozRequestFullScreen) {
+          document.documentElement.mozRequestFullScreen();
+        } else if (document.documentElement.webkitRequestFullScreen) {
+          document.documentElement.webkitRequestFullScreen(
+            Element.ALLOW_KEYBOARD_INPUT
+          );
+        }
+      } else {
+        if (document.cancelFullScreen) {
+          document.cancelFullScreen();
+        } else if (document.mozCancelFullScreen) {
+          document.mozCancelFullScreen();
+        } else if (document.webkitCancelFullScreen) {
+          document.webkitCancelFullScreen();
+        }
+      }
+      this.isFullScreen = !this.isFullScreen;
+    },
+    customizeMixLayout(val) {
+      this.mixLayout = val;
+      this.$store.dispatch("layout/setLayout", val);
+    },
+    async toggleLayout(layout) {
+      if (layout) {
+        this.layoutType = layout;
+      } else {
+        this.layoutType = this.layoutType == "ltr" ? "rtl" : "ltr";
+      }
+      let isArabic = this.layoutType == "rtl";
+      const currentAppLang = isArabic ? "ar" : "en";
+      try {
+        if (this.getUserInfo.app_language != currentAppLang)
+          await this.changeLanguage(currentAppLang);
+        this.$i18n.locale = currentAppLang;
+        this.$store.dispatch("layout/setLayoutType", this.layoutType);
+        userService.setSelectedLayout(this.layoutType);
+      } catch (error) {
+        this.failureToast();
+      }
+    },
+    async changeLanguage(currentAppLang) {
+      await userService.changeLanguage(currentAppLang);
+      this.updateUserInfo({
+        app_language: currentAppLang,
+      });
+    },
+    async logout() {
+      this.$root.$refs.appointmentModule &&
+        this.$root.$refs.appointmentModule.destroyObjects();
+      await userService.logout();
+      this.removeUserInfo();
+      this.removeFCMToken();
+      this.navigateTo({ name: "Login Dashboard" });
+    },
+    viewProfile() {
+      if (this.$route.name != "Profile") this.navigateTo("Profile");
+    },
+    myReviews() {
+      console.log(this.$route.name);
+      if (this.$route.name != "My Reviews") this.navigateTo("My Reviews");
+    },
+    switchToMyProfile() {
+      let guardianInfo = { ...userService.getGuardianInfo() };
+      userService.removeGuardianInfo();
+      this.setUserInfo(guardianInfo);
+      this.navigateTo("default");
+    },
+    loadComponent(path, external = false) {
+      if (external) {
+        window.open(path, "_blank");
+        return;
+      }
+      if (!this.isSideBarOpen) this.toggle_sidebar();
+      this.setNavActive({ path });
+      if (this.$route.path != path) this.$router.push(path);
+    },
+  },
+  watch: {
+    menuItems: function () {
+      this.terms ? this.addFix() : this.removeFix();
+      if (!this.menuItems.length) this.searchResultEmpty = true;
+      else this.searchResultEmpty = false;
+    },
+    $route: function (route) {
+      this.currentRouteName = route.name;
+    },
+  },
+};
+</script>
