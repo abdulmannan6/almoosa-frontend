@@ -1,69 +1,336 @@
 <template>
-    <!-- <div class="pharmacy-dashboard-main">
+    <div class="pharmacy-dashboard-main">
         <div class="sections-wrapper">
+            <div class="section services-section">
+            <div class="section-header">
+                <div class="header-left">
+                    <span>
+                        {{ $t('our-services') }}
+                    </span>
+                </div>
+                <div class="header-right">
+                    <span class="view-all">
+                        {{ $t('view-all') }}
+                    </span>
+                </div>
+            </div>
+            <div class="services-wrapper">
+                <div class="service-card">
+                    <div class="image-section">
+                        <div class="image-background">
+                            <img src="../../assets/images/pharmacy/green-half-eclipse.svg" alt="">
+                        </div>
+                        <div class="person-image">
+                            <img src="../../assets/images/pharmacy/female-doctor.svg" alt="">
+                        </div>
+                    </div>
+                    <div class="consult-part">
+                        <div class="top-part">
+                            <div class="icon">
+                                <img src="../../assets/images/pharmacy/strethoscope-primary.svg" alt="">
+                            </div>
+                            <div class="heading">
+                                <span>{{ $t('consult-a-doctor') }}</span>
+                            </div>
+                        </div>
+                        <div class="bottom-part">
+                            <div class="go-button">
+                                <button>{{ $t('go') }}</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="service-card">
+                    <div class="image-section">
+                        <div class="image-background">
+                            <img src="../../assets/images/pharmacy/blue-half-eclipse.svg" alt="">
+                        </div>
+                        <div class="person-image">
+                            <img src="../../assets/images/pharmacy/male-doctor.svg" alt="">
+                        </div>
+                    </div>
+                    <div class="consult-part">
+                        <div class="top-part">
+                            <div class="icon">
+                                <img src="../../assets/images/pharmacy/whatsapp.svg" alt="">
+                            </div>
+                            <div class="heading">
+                                <span>{{ $t('consult-a-pharmacist') }}</span>
+                            </div>
+                        </div>
+                        <div class="bottom-part">
+                            <div class="go-button">
+                                <button>{{ $t('go') }}</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
             <div class="section brands-section">
-        <div class="section-header">
-            <div class="header-left">
-                <span>
-                {{$t('brands')}}
-            </span>
+                <div class="section-header">
+                    <div class="header-left">
+                        <span>
+                            {{ $t('brands') }}
+                        </span>
+                    </div>
+                    <div class="header-right">
+                        <span class="view-all">
+                            {{ $t('view-all') }}
+                        </span>
+                    </div>
+                </div>
+                <div class="brands-wrapper">
+                    <div class="particular-brand" v-for="brand of [1, 1, 1, 1, 1, 1]">
+                        <div class="brand-circle">
+                            <div class="image">
+                                <img src="../../assets/images/categories/aramox.png" alt="">
+                            </div>
+                        </div>
+                        <div class="brand-title">
+                            aramox
+                        </div>
+                    </div>
+                </div>
             </div>
-            <div class="header-right">
-                <span class="view-all">
-                    {{$t('view-all')}}
-                </span>
+            <div class="section symptoms-section">
+                <div class="section-header">
+                    <div class="header-left">
+                        <span>
+                            {{ $t('symptoms.symptom') }}
+                        </span>
+                    </div>
+                    <div class="header-right">
+                        <span class="view-all">
+                            {{ $t('view-all') }}
+                        </span>
+                    </div>
+                </div>
+                <div class="symptoms-wrapper">
+                    <div class="particular-symptom" v-for="symptom of symptoms">
+                        {{ symptom.title }}
+                    </div>
+                </div>
             </div>
         </div>
-        <div class="brands-wrapper"></div>
     </div>
-        </div>
-    </div> -->
 </template>
 
 <script>
-    export default{
-        name: 'pharmacy-dashboard',
+export default {
+    name: 'pharmacy-dashboard',
+    data() {
+        return {
+            symptoms: [
+                { title: 'headache' },
+                { title: 'asthma' },
+                { title: 'Flu' },
+                { title: 'Allergies' },
+                { title: 'Dry Eyes' },
+                { title: 'Insomnia' },
+                { title: 'Muscle & Joint Pain' },
+            ]
+        }
     }
+}
 </script>
 
 <style lang="scss" scoped>
-    .pharmacy-dashboard-main{
-        width: 100%;
+.pharmacy-dashboard-main {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 2em;
+
+    .sections-wrapper {
+        max-width: var(--standard-max-width) !important;
+        width: 100% !important;
+        margin: auto;
         display: flex;
         flex-direction: column;
-        gap: 2em;
+        gap: 3em;
 
-        .sections-wrapper{
-            width: 100%;
-            .section{
+        .section {
             width: 100%;
             display: flex;
             flex-direction: column;
             gap: 1em;
 
-            .section-header{
+            .section-header {
                 width: 100%;
                 display: flex;
                 justify-content: space-between;
                 align-items: center;
 
-                .header-left{
-                    .heading span{
+                .header-left {
+                    span {
                         font-size: 20px;
                         color: #1E445C;
                         font-weight: 600;
                     }
                 }
 
-                .header-right{
-                    .view-all{
+                .header-right {
+                    .view-all {
                         font-size: 16px;
                         font-weight: 400;
                         color: #56B654;
+                        cursor: pointer;
                     }
                 }
             }
         }
+
+        .brands-section {
+            .brands-wrapper {
+                width: 100%;
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+                gap: 1em;
+
+                .particular-brand {
+                    display: flex;
+                    flex-direction: column;
+                    gap: 1em;
+                    align-items: center;
+
+                    .brand-circle {
+                        width: 150px;
+                        height: 150px;
+                        border-radius: 50%;
+                        border: 2px solid #6AB654;
+                        display: flex;
+                        justify-content: center;
+                        align-items: center;
+
+                        .image {
+                            width: 130px;
+                            height: 60px;
+
+                            img {
+                                width: 100%;
+                                height: 100%;
+                            }
+                        }
+                    }
+
+                    .brand-title {
+                        font-size: 24px;
+                        font-weight: 400;
+                        text-transform: uppercase;
+                        color: #6AB654;
+                    }
+                }
+            }
+        }
+
+        .symptoms-section {
+            padding-top: 2em;
+
+            .symptoms-wrapper {
+                width: 100%;
+                display: flex;
+                justify-content: space-between;
+                gap: 1em;
+
+                .particular-symptom {
+                    padding: 0 2em;
+                    height: 48px;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    border: 1px solid #6AB654;
+                    font-size: 16px;
+                    font-weight: 400;
+                    border-radius: 15px;
+                    text-transform: uppercase;
+                }
+            }
+        }
+
+        .services-section{
+            .services-wrapper{
+                width: 100%;
+                display: flex;
+                gap: 1em;
+                justify-content: space-between;
+
+                .service-card{
+                    width: 49%;
+                    height: 150px;
+                    border: 1px solid #6AB654;
+                    border-radius: 20px;
+                    display: flex;
+                    gap: 1em;
+                    align-items: center;
+
+                    .image-section{
+                        height: 100%;
+                        position: relative;
+                        .image-background{
+                            height: 100%;
+
+                            img{
+                                height: 100%;
+                            }
+                        }
+
+                        .person-image{
+                            position: absolute;
+                            top: 5px;
+                            left: 20px;
+                        }
+                    }
+                    .consult-part{
+                        display: flex;
+                        flex-direction: column;
+                        gap: 1em;
+
+                        .top-part{
+                            display: flex;
+                            gap: .5em;
+                            align-items: center;
+
+                            .icon{
+
+                                padding-top: .5em;
+
+                                img{
+                                    width: 27px;
+                                    height: 27px;
+                                }
+                            }
+
+                            .heading span{
+                                font-size: 24px;
+                                font-weight: 600;
+                                color: #1E445C;
+                            }
+                        }
+
+                        .bottom-part{
+                            .go-button{
+                                button{
+                                    width: 155px;
+                                    height: 36px;
+                                    font-size: 20px;
+                                    font-weight: 500;
+                                    color: white;
+                                    background: #6AB654;
+                                    border-radius: 200px;
+                                    border: none;
+                                    outline: none;
+                                    display: flex;
+                                    align-items: center;
+                                    justify-content: center;
+                                    cursor: pointer;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
+}
 </style>
