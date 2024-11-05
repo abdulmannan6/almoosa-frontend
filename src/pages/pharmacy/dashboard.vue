@@ -392,6 +392,7 @@ export default {
                     display: flex;
                     /* grid-template-columns: repeat(auto-fit, minmax(200px, 300px)); */
                     gap: 1em;
+                    /* flex-wrap: wrap; */
 
                     .particular-product{
                         width: calc(100% / 6);

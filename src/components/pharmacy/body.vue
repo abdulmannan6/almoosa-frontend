@@ -247,5 +247,8 @@ export default {
 
   .page-body{
     padding-bottom: 2rem !important;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
   }
 </style>

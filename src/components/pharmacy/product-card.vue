@@ -115,7 +115,7 @@
                 text-transform: uppercase;
                 font-size: 12px;
                 font-weight: 400;
-                padding: .5em .8em;
+                padding: .5em 1em;
 
                 &.pre-order{
                     background: #6AB654;

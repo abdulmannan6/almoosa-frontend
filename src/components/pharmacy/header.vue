@@ -2,20 +2,20 @@
   <div class="header-wrapper standard-width row">
     <div class="left-section">
       <div class="header-logo-wrapper">
-      <div class="logo">
-        <router-link to="/">
-          <img src="../../assets/images/logo/ash-green-logo.svg" alt />
-        </router-link>
+        <div class="logo">
+          <router-link to="/">
+            <img src="../../assets/images/logo/ash-green-logo.svg" alt />
+          </router-link>
+        </div>
       </div>
-    </div>
-    <div class="search-field-wrapper">
-      <div class="icon">
-        <img src="../../assets/images/header/white-search.svg"/>
+      <div class="search-field-wrapper">
+        <div class="icon">
+          <img src="../../assets/images/header/white-search.svg" />
+        </div>
+        <div class="field">
+          <input type="text" :placeholder="$t('search-for-products')">
+        </div>
       </div>
-      <div class="field">
-        <input type="text" :placeholder="$t('search-for-products')">
-      </div>
-    </div>
     </div>
     <div class="right-section">
       <div class="menu-wrapper">
@@ -31,7 +31,7 @@
           <div class="menu-icon">
             <img src="../../assets/images/header/white-heart.svg" alt="">
           </div>
-          <div class="menu-text">
+          <div class="menu-text" @click="goToMyFavs()">
             {{ $t('my-favorites') }}
           </div>
         </div>
@@ -57,11 +57,12 @@
 </template>
 
 <style lang="scss" scoped>
-.left-section{
+.left-section {
   display: flex;
   gap: 2.5em;
   align-items: center;
-  .search-field-wrapper{
+
+  .search-field-wrapper {
     width: 620px;
     height: 56px;
     padding: 0 1em;
@@ -71,34 +72,35 @@
     gap: .5em;
     align-items: center;
 
-    .field{
+    .field {
       width: 100%;
       height: 100%;
 
-      input{
+      input {
         width: 100%;
         height: 100%;
         border: none;
         outline: none;
         background: transparent;
         color: white;
-  }
-  }
+      }
+    }
   }
 }
 
-.right-section{
-  .menu-wrapper{
+.right-section {
+  .menu-wrapper {
     display: flex;
     gap: 1em;
 
-    .particular-menu{
+    .particular-menu {
       display: flex;
       flex-direction: column;
       align-items: center;
       cursor: pointer;
+
       /* gap: .2em; */
-      .menu-text{
+      .menu-text {
         color: white;
         font-size: 12px;
         font-weight: 500;
@@ -164,6 +166,9 @@ export default {
       if (this.getUserInfo.app_language != this.currentAppLang) {
         await userService.changeLanguage(this.currentAppLang);
       }
+    },
+    goToMyFavs() {
+      this.navigateTo('My Favorites')
     },
     toggleProfileDropdown(event, status) {
       event.preventDefault();

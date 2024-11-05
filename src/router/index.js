@@ -1067,7 +1067,15 @@ const routes = [
         meta: {
           public: true
         }
-      }
+      },
+      {
+        path: 'my-favorites',
+        component: MyFavorites,
+        name: 'My Favorites',
+        meta: {
+          public: true
+        }
+      },
     ]
   },
   {
@@ -1089,6 +1097,7 @@ const router = new Router({
 
 import { resetCancellation } from "../services/axios";
 import OnspotConsultation from "../pages/onspot-consultation/onspot-consultation.vue";
+import MyFavorites from "../pages/pharmacy/my-favorites.vue";
 
 router.beforeEach((to, from, next) => {
   resetCancellation();
