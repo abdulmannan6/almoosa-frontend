@@ -809,5 +809,18 @@
   "our-services": "Our services",
   "consult-a-doctor": "Consult a Doctor",
   "go": "Go",
-  "consult-a-pharmacist": "Consult a Pharmacist"
+  "consult-a-pharmacist": "Consult a Pharmacist",
+  "best-sellers": "Best Sellers",
+  "new-arrival": "New Arrival",
+  "selected-for-you": "Selected For You",
+  "recently-viewed": "Recently Viewed",
+  "trending-now": "Trending Now",
+  "exclusive-products": "Exclusive Products",
+  "medical-devices": "Medical Devices",
+  "pre-order-items": "Pre-Order Items",
+  "limited-stock": "Limited Stock",
+  "sold-out": "Sold Out",
+  "pre-order": "Pre Order",
+  "prescription-needed": "Prescription Needed",
+  "remaining-quantity": "Remaining Quantity"
 }

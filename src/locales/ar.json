@@ -807,5 +807,18 @@
   "our-services": "خدماتنا",
   "consult-a-doctor": "استشارة الطبيب",
   "go": "يذهب",
-  "consult-a-pharmacist": "استشر الصيدلي"
+  "consult-a-pharmacist": "استشر الصيدلي",
+  "best-sellers": "أفضل البائعين",
+  "new-arrival": "وصول جديد",
+  "selected-for-you": "مُختار لك",
+  "recently-viewed": "تمت مشاهدته مؤخرًا",
+  "trending-now": "شائع الآن",
+  "exclusive-products": "منتجات حصرية",
+  "medical-devices": "الأجهزة الطبية",
+  "pre-order-items": "أصناف الطلب المسبق",
+  "limited-stock": "مخزون محدود",
+  "sold-out": "نفدت الكمية",
+  "pre-order": "طلب مسبق",
+  "prescription-needed": "يُطلب وصفة طبية",
+  "remaining-quantity": "الكمية المتبقية"
 }

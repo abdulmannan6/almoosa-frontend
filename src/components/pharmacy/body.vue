@@ -244,4 +244,8 @@ export default {
       }
     }
   }
+
+  .page-body{
+    padding-bottom: 2rem !important;
+  }
 </style>

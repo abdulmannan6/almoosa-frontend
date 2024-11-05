@@ -2,71 +2,71 @@
     <div class="pharmacy-dashboard-main">
         <div class="sections-wrapper">
             <div class="section services-section">
-            <div class="section-header">
-                <div class="header-left">
-                    <span>
-                        {{ $t('our-services') }}
-                    </span>
+                <div class="section-header">
+                    <div class="header-left">
+                        <span>
+                            {{ $t('our-services') }}
+                        </span>
+                    </div>
+                    <div class="header-right">
+                        <span class="view-all">
+                            {{ $t('view-all') }}
+                        </span>
+                    </div>
                 </div>
-                <div class="header-right">
-                    <span class="view-all">
-                        {{ $t('view-all') }}
-                    </span>
+                <div class="services-wrapper">
+                    <div class="service-card">
+                        <div class="image-section">
+                            <div class="image-background">
+                                <img src="../../assets/images/pharmacy/green-half-eclipse.svg" alt="">
+                            </div>
+                            <div class="person-image">
+                                <img src="../../assets/images/pharmacy/female-doctor.svg" alt="">
+                            </div>
+                        </div>
+                        <div class="consult-part">
+                            <div class="top-part">
+                                <div class="icon">
+                                    <img src="../../assets/images/pharmacy/strethoscope-primary.svg" alt="">
+                                </div>
+                                <div class="heading">
+                                    <span>{{ $t('consult-a-doctor') }}</span>
+                                </div>
+                            </div>
+                            <div class="bottom-part">
+                                <div class="go-button">
+                                    <button>{{ $t('go') }}</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="service-card">
+                        <div class="image-section">
+                            <div class="image-background">
+                                <img src="../../assets/images/pharmacy/blue-half-eclipse.svg" alt="">
+                            </div>
+                            <div class="person-image">
+                                <img src="../../assets/images/pharmacy/male-doctor.svg" alt="">
+                            </div>
+                        </div>
+                        <div class="consult-part">
+                            <div class="top-part">
+                                <div class="icon">
+                                    <img src="../../assets/images/pharmacy/whatsapp.svg" alt="">
+                                </div>
+                                <div class="heading">
+                                    <span>{{ $t('consult-a-pharmacist') }}</span>
+                                </div>
+                            </div>
+                            <div class="bottom-part">
+                                <div class="go-button">
+                                    <button>{{ $t('go') }}</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
-            <div class="services-wrapper">
-                <div class="service-card">
-                    <div class="image-section">
-                        <div class="image-background">
-                            <img src="../../assets/images/pharmacy/green-half-eclipse.svg" alt="">
-                        </div>
-                        <div class="person-image">
-                            <img src="../../assets/images/pharmacy/female-doctor.svg" alt="">
-                        </div>
-                    </div>
-                    <div class="consult-part">
-                        <div class="top-part">
-                            <div class="icon">
-                                <img src="../../assets/images/pharmacy/strethoscope-primary.svg" alt="">
-                            </div>
-                            <div class="heading">
-                                <span>{{ $t('consult-a-doctor') }}</span>
-                            </div>
-                        </div>
-                        <div class="bottom-part">
-                            <div class="go-button">
-                                <button>{{ $t('go') }}</button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="service-card">
-                    <div class="image-section">
-                        <div class="image-background">
-                            <img src="../../assets/images/pharmacy/blue-half-eclipse.svg" alt="">
-                        </div>
-                        <div class="person-image">
-                            <img src="../../assets/images/pharmacy/male-doctor.svg" alt="">
-                        </div>
-                    </div>
-                    <div class="consult-part">
-                        <div class="top-part">
-                            <div class="icon">
-                                <img src="../../assets/images/pharmacy/whatsapp.svg" alt="">
-                            </div>
-                            <div class="heading">
-                                <span>{{ $t('consult-a-pharmacist') }}</span>
-                            </div>
-                        </div>
-                        <div class="bottom-part">
-                            <div class="go-button">
-                                <button>{{ $t('go') }}</button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
             <div class="section brands-section">
                 <div class="section-header">
                     <div class="header-left">
@@ -112,13 +112,39 @@
                     </div>
                 </div>
             </div>
+            <div class="product-sections">
+                <div class="section product-section" v-for="section of productSections">
+                    <div class="section-header">
+                        <div class="header-left">
+                            <span>
+                                {{ $t(section.title) }}
+                            </span>
+                        </div>
+                        <div class="header-right">
+                            <span class="view-all">
+                                {{ $t('view-all') }}
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="products-wrapper">
+                        <div class="particular-product" v-for="product of products">
+                            <productCard :title="product.title" :price="product.price" :prescriptionNeeded="product.prescriptionNeeded" :remainingQuantity="product.remainingQuantity" :image="product.image" :status="product.status" :isFavorite="product.isFavorite"/>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 </template>
 
 <script>
+import productCard from '../../components/pharmacy/product-card.vue';
 export default {
     name: 'pharmacy-dashboard',
+    components: {
+        productCard
+    },
     data() {
         return {
             symptoms: [
@@ -129,6 +155,24 @@ export default {
                 { title: 'Dry Eyes' },
                 { title: 'Insomnia' },
                 { title: 'Muscle & Joint Pain' },
+            ],
+            products: [
+                {title: 'Rennie Fast & Effective AntaciDS AntaciDS', price: 12.55, status: 'sold-out', image: require('../../assets/images/pharmacy/claritin medicine.png'), isFavorite: false, prescriptionNeeded: true},
+                {title: 'Clarinase Repetabs, 5 mg/120 mg', price: 12.55, status: 'pre-order', image: require('../../assets/images/pharmacy/claritin medicine.png'), isFavorite: false, prescriptionNeeded: true},
+                {title: 'Strepsils Lozenge 24pcs Honey & Lemon', price: 12.55, status: 'sold-out', image: require('../../assets/images/pharmacy/claritin medicine.png'), isFavorite: true},
+                {title: 'Bronchicare Plus Syrup 150 ml', price: 12.55, status: 'limited-stock', image: require('../../assets/images/pharmacy/claritin medicine.png'), isFavorite: true, remainingQuantity: 5},
+                {title: 'Voltaren Emulgel 1% 100 gm', price: 12.55, status: 'sold-out', image: require('../../assets/images/pharmacy/claritin medicine.png'), isFavorite: false},
+                {title: 'Epimag Sachet 10pcs 5 gm', price: 12.55, status: 'sold-out', image: require('../../assets/images/pharmacy/claritin medicine.png'), isFavorite: true},
+            ],
+            productSections: [
+                {title: 'best-sellers'},
+                {title: 'new-arrival'},
+                {title: 'selected-for-you'},
+                {title: 'recently-viewed'},
+                {title: 'trending-now'},
+                {title: 'exclusive-products'},
+                {title: 'medical-devices'},
+                {title: 'pre-order-items'},
             ]
         }
     }
@@ -204,12 +248,13 @@ export default {
                         align-items: center;
 
                         .image {
-                            width: 130px;
-                            height: 60px;
+                            width: 120px;
+                            height: 56px;
 
                             img {
                                 width: 100%;
                                 height: 100%;
+                                object-fit: cover;
                             }
                         }
                     }
@@ -248,14 +293,14 @@ export default {
             }
         }
 
-        .services-section{
-            .services-wrapper{
+        .services-section {
+            .services-wrapper {
                 width: 100%;
                 display: flex;
                 gap: 1em;
                 justify-content: space-between;
 
-                .service-card{
+                .service-card {
                     width: 49%;
                     height: 150px;
                     border: 1px solid #6AB654;
@@ -264,53 +309,55 @@ export default {
                     gap: 1em;
                     align-items: center;
 
-                    .image-section{
+                    .image-section {
                         height: 100%;
                         position: relative;
-                        .image-background{
+
+                        .image-background {
                             height: 100%;
 
-                            img{
+                            img {
                                 height: 100%;
                             }
                         }
 
-                        .person-image{
+                        .person-image {
                             position: absolute;
                             top: 5px;
                             left: 20px;
                         }
                     }
-                    .consult-part{
+
+                    .consult-part {
                         display: flex;
                         flex-direction: column;
                         gap: 1em;
 
-                        .top-part{
+                        .top-part {
                             display: flex;
                             gap: .5em;
                             align-items: center;
 
-                            .icon{
+                            .icon {
 
                                 padding-top: .5em;
 
-                                img{
+                                img {
                                     width: 27px;
                                     height: 27px;
                                 }
                             }
 
-                            .heading span{
+                            .heading span {
                                 font-size: 24px;
                                 font-weight: 600;
                                 color: #1E445C;
                             }
                         }
 
-                        .bottom-part{
-                            .go-button{
-                                button{
+                        .bottom-part {
+                            .go-button {
+                                button {
                                     width: 155px;
                                     height: 36px;
                                     font-size: 20px;
@@ -331,6 +378,27 @@ export default {
                 }
             }
         }
+
+        .product-sections{
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 3em;
+
+            .product-section{
+                width: 100%;
+                .products-wrapper{
+                    width: 100%;
+                    display: flex;
+                    /* grid-template-columns: repeat(auto-fit, minmax(200px, 300px)); */
+                    gap: 1em;
+
+                    .particular-product{
+                        width: calc(100% / 6);
+                    }
+                }
+            }
+        }
     }
 }
-</style>
+</style>z
