@@ -568,6 +568,7 @@
     "dischargeSummary": "تقرير ملخص الخروج",
     "escortForm": "تقرير المرافق",
     "dischargeInstruction": "تعليمات الخروج",
+    "patientEducation": "التثقيف الصحي للمريض",
     "dischargeSummaryNATitle": "ملخص الخروج",
     "dischargeSummaryNAText": "لم يتم تحميل ملخص الخروج الآن. يرجى المحاولة مرة أخرى لاحقًا"
   },

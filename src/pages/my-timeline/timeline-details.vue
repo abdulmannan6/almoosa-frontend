@@ -87,7 +87,8 @@
               v-if="
                 sections &&
                 sections.length &&
-                getSelectedTimeline.episode_status == 'IP'
+                getSelectedTimeline.episode_status == 'IP' &&
+                this.dischargeSummaryAvailable
               "
             >
               <b-card-header
@@ -99,21 +100,13 @@
                   {{ $t("myTimeline.dischargeSummary") }}
                   <div>
                     <img
-                      @click="
-                        dischargeSummaryAvailable
-                          ? viewReport('discharge-summary')
-                          : showModal()
-                      "
+                      @click="viewReport('discharge-summary')"
                       src="../../assets/images/stats.svg"
                       alt=""
                       class="icon-image sm"
                     />
                     <img
-                      @click="
-                        dischargeSummaryAvailable
-                          ? downloadReport('discharge-summary')
-                          : showModal()
-                      "
+                      @click="downloadReport('discharge-summary')"
                       src="../../assets/images/download.svg"
                       alt=""
                       class="icon-image sm"
@@ -136,21 +129,13 @@
                   {{ $t("myTimeline.escortForm") }}
                   <div>
                     <img
-                      @click="
-                        escortFormAvailable
-                          ? viewReport('escort')
-                          : showModal()
-                      "
+                      @click="viewReport('escort')"
                       src="../../assets/images/stats.svg"
                       alt=""
                       class="icon-image sm"
                     />
                     <img
-                      @click="
-                        escortFormAvailable
-                          ? downloadReport('escort')
-                          : showModal()
-                      "
+                      @click="downloadReport('escort')"
                       src="../../assets/images/download.svg"
                       alt=""
                       class="icon-image sm"
@@ -160,11 +145,14 @@
               </b-card-header>
             </b-card>
 
-
             <b-card
               no-body
               class="transparent mb-2"
-              v-if="sections && sections.length && this.dischargeInstructionAvailable"
+              v-if="
+                sections &&
+                sections.length &&
+                this.dischargeInstructionAvailable
+              "
             >
               <b-card-header
                 header-tag="header"
@@ -175,21 +163,45 @@
                   {{ $t("myTimeline.dischargeInstruction") }}
                   <div>
                     <img
-                      @click="
-                        escortFormAvailable
-                          ? viewReport('discharge-instruction')
-                          : showModal()
-                      "
+                      @click="viewReport('discharge-instruction')"
                       src="../../assets/images/stats.svg"
                       alt=""
                       class="icon-image sm"
                     />
                     <img
-                      @click="
-                        escortFormAvailable
-                          ? downloadReport('discharge-instruction')
-                          : showModal()
-                      "
+                      @click="downloadReport('discharge-instruction')"
+                      src="../../assets/images/download.svg"
+                      alt=""
+                      class="icon-image sm"
+                    />
+                  </div>
+                </a>
+              </b-card-header>
+            </b-card>
+
+            <b-card
+              no-body
+              class="transparent mb-2"
+              v-if="
+                sections && sections.length && this.patientEducationAvailable
+              "
+            >
+              <b-card-header
+                header-tag="header"
+                class="p-1 accordion-tab"
+                role="tab"
+              >
+                <a block v-b-toggle="'accordion-9999'" class="btn">
+                  {{ $t("myTimeline.patientEducation") }}
+                  <div>
+                    <img
+                      @click="viewReport('patient-education')"
+                      src="../../assets/images/stats.svg"
+                      alt=""
+                      class="icon-image sm"
+                    />
+                    <img
+                      @click="downloadReport('patient-education')"
                       src="../../assets/images/download.svg"
                       alt=""
                       class="icon-image sm"
@@ -220,6 +232,7 @@ export default {
       dischargeSummaryAvailable: false,
       escortFormAvailable: false,
       dischargeInstructionAvailable: false,
+      patientEducationAvailable: false,
     };
   },
   computed: {
@@ -237,6 +250,7 @@ export default {
     }
     this.checkEscortForm();
     this.checkDischargeInstruction();
+    this.checkPatientEducation();
   },
   methods: {
     checkDischargeSummary() {
@@ -291,7 +305,10 @@ export default {
     checkDischargeInstruction() {
       medicalReportsService
         .checkDischargeInstructionAvailability(
-          `?${this.reportQueryParams(this.getSelectedTimeline, "discharge-instruction")}`
+          `?${this.reportQueryParams(
+            this.getSelectedTimeline,
+            "discharge-instruction"
+          )}`
         )
         .then(
           (response) => {
@@ -299,6 +316,32 @@ export default {
               this.dischargeInstructionAvailable = true;
             } else {
               this.dischargeInstructionAvailable = false;
+            }
+          },
+          (error) => {
+            if (!this.isAPIAborted(error))
+              this.failureToast(
+                error.response &&
+                  error.response.data &&
+                  error.response.data.message
+              );
+          }
+        );
+    },
+    checkPatientEducation() {
+      medicalReportsService
+        .checkPatientEducationAvailability(
+          `?${this.reportQueryParams(
+            this.getSelectedTimeline,
+            "patient-education"
+          )}`
+        )
+        .then(
+          (response) => {
+            if (response.data.status) {
+              this.patientEducationAvailable = true;
+            } else {
+              this.patientEducationAvailable = false;
             }
           },
           (error) => {

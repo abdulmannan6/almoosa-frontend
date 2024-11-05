@@ -189,6 +189,7 @@ export const apiPath = {
         checkDischargeSummaryAvailability: (query) => getApiObject("get", "medical-reports/is-discharge-summary-available" + query),
         checkEscortFormAvailability: (query) => getApiObject("get", "medical-reports/is-escort-available" + query),
         checkDischargeInstructionAvailability: (query) => getApiObject("get", "medical-reports/is-discharge-instruction-available" + query),
+        checkPatientEducationAvailability: (query) => getApiObject("get", "medical-reports/is-patient-education-available" + query),
         download: (en, type, query) => getApiObject("get", `medical-reports/download/${en}/${type}` + query),
     },
 };

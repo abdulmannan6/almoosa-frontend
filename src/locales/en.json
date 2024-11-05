@@ -571,6 +571,7 @@
     "episode": "Episode",
     "dischargeSummary": "Discharge Summary Report",
     "escortForm": "Escort/Murafeq Report",
+    "patientEducation": "Patient Education",
     "dischargeInstruction": "Discharge Instruction",
     "dischargeSummaryNATitle": "Discharge Summary",
     "dischargeSummaryNAText": "Discharge Summary is not uploaded right now. Please try again later"
