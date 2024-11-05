@@ -279,6 +279,7 @@
     "View Appointments": "عرض المواعيد",
     "View Inpatients": "عرض في المرضى",
     "Critical Results": "النتائج الهامة",
+    "Ovr": "أوف آر",
     "Feedback": "ملاحظـــــــــاتك",
     "next": "التالي",
     "back": "خلف",
@@ -288,7 +289,8 @@
       "Discover the best doctors in Almoosa Health Group": "اكتشف أفضل الأطباء في مجموعة الموسى الصحية",
       "View your complete upcoming appointments": "عرض كامل المواعيد القادمة الخاصة بك",
       "View your all inpatients data here": "عرض جميع بيانات المرضى الداخليين الخاصة بك هنا",
-      "View your all critical outpatients data here": "جميع بيانات المرضى الخارجيين الهامة هنا"
+      "View your all critical outpatients data here": "جميع بيانات المرضى الخارجيين الهامة هنا",
+      "View your all ovr patients data here": "عرض جميع بيانات مرضى أوف آر الخاصة بك هنا"
     }
   },
   "upcomingAppointment": {
@@ -315,7 +317,6 @@
     "pleaseWait": "انتظر من فضلك",
     "minutes": "دقائق",
     "policyAcceptance": "يرجى قبول السياسة الفورية"
-
   },
   "appointmentDetail": {
     "heading": "تفاصيل الموعد",
@@ -564,7 +565,7 @@
     "viewDetails": "عرض التفاصيل",
     "appointmentSession": "جلسة التعيين",
     "episode": "حلقة",
-    "dischargeSummary": "تنزيل تقرير ملخص الخروج",
+    "dischargeSummary": "تقرير ملخص الخروج",
     "dischargeSummaryNATitle": "ملخص الخروج",
     "dischargeSummaryNAText": "لم يتم تحميل ملخص الخروج الآن. يرجى المحاولة مرة أخرى لاحقًا"
   },
@@ -596,7 +597,23 @@
       "afternoon": "بعد الظهر",
       "afternoonText": "اختر من فترات الظهيرة",
       "evening": "اخر النهار",
-      "eveningText": "اختر من فترات المساء"
+      "eveningText": "اختر من فترات المساء",
+      "refillNotAllowedTitle": "إعادة التعبئة غير ممکنة",
+      "refillNotAllowedText": "لإتمام عملية الطلب يرجى حجز موعد",
+      "refillRequestPendingTitle": "طلب إعادة التعبئة معلق",
+      "refillRequestPendingText": "عزيزي العميل، لديك طلب قيد المعالجة بالفعل.",
+      "confirmRequestTitle": "تأكيد الطلب",
+      "confirmRequestText": "يمكنك ان ترسل إلينا طلباً لإعادة ملء الادوية، عند اكمال دورة العلاج الخاصة بك ومدتها شهرين.. هل ترغب بالمتابعة؟",
+      "dueDatePassedTitle": "طلب إعادة التعبئة غير مسموح",
+      "dueDatePassedText": "عميلنا الكريم ، نأسف إن وقت استحقاق الدواء لم يحن بعد، حيث إن موعد طلب صرف الدواء قبل الاستحقاق ب 5 أيام فقط \n\n تاريخ الاستحقاق: {due_date}",
+      "pickupHospital": "الاستلام من المستشفى",
+      "deliveryToPatientLocation": "التوصيل لمكان السكن",
+      "nameIsRequired": "الاسم مطلوب",
+      "phoneIsRequired": "رقم الهاتف مطلوب",
+      "addressIsRequired": "العنوان مطلوب",
+      "patientName": "اسم المريض",
+      "patientPhone": "رقم الهاتف",
+      "patientAddress": "العنوان"
     }
   },
   "servicesPackages": {
@@ -673,20 +690,21 @@
     "newReportRequest": "طلب تقرير جديد",
     "doctorName": "اسم الدكتور",
     "speciality": "تخصص",
+    "submitted": "تم تقديم طلبك بنجاح",
     "issuedDate": "تاريخ الإصدار",
     "reportId": "معرّف التقرير",
     "areYouSure": "هل أنت متأكد من أنك تريد طلب تقرير؟",
     "requestStatus": "حالة الطلب",
     "pending": "قيد الانتظار",
+    "in-progress": "قيد المعالجة",
     "approved": "تمت الموافقة",
     "rejected": "تم الرفض",
-    "comments": "تعليقات",
+    "comments": "سبب الرفض",
     "requestSubmitted": "تم تقديم الطلب في",
     "requestUpdated": "آخر تحديث في",
     "reportAlreadyRequest": "تم تقديم الطلب بالفعل. يرجى الانتظار حتى يقوم المسؤول بمعالجة طلبك.",
     "preferredLanguage": "اختر اللغة المفضلة:",
     "selectLanguage": "اختر اللغة أولاً"
-
   },
   "noData": "لا يوجد بيانات",
   "noRecord": "لا يوجد سجلات",

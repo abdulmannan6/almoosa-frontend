@@ -92,6 +92,7 @@ import LoginDashboard from "../pages/authentication/login_dashboard";
 
 import CriticalCare from "../pages/critical-care";
 import InPatients from "../pages/in-patients";
+import Ovr from "../pages/ovr";
 
 import TermsAndCondition from "../pages/authentication/terms-and-condition";
 
@@ -558,6 +559,14 @@ const routes = [
         component: CriticalCare,
         meta: {
           title: "Critical Results Patients - Reports | Almoosa Health Group",
+        },
+      },
+      {
+        path: "ovr",
+        name: "Ovr",
+        component: Ovr,
+        meta: {
+          title: "Ovr - Reports | Almoosa Health Group",
         },
       },
       {
