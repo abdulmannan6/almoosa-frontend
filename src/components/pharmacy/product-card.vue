@@ -24,17 +24,17 @@
         </div>
         <div class="product-detail">
             <div class="remaining-quantity">
-                <span v-if="status === 'limited-stock'">remaining quantity {{ remainingQuantity }}</span>
+                <span v-if="status === 'limited-stock'">{{ $t('remaining-quantity') }} {{ remainingQuantity }}</span>
             </div>
             <div class="product-title">
                 <span>{{ getTitle(title) }}</span>
             </div>
             <div class="prescription-req">
-                <span v-if="prescriptionNeeded">Prescription Needed</span>
+                <span v-if="prescriptionNeeded">{{ $t('prescription-needed') }}</span>
             </div>
             <div class="bottom-section">
                 <div class="notify-availability-btn" v-if="status === 'sold-out'">
-                <button>Notify When Available</button>
+                <button>{{ $t('notify-when-available') }}</button>
             </div>
                 <div class="price-section" v-else>
                     <div class="price">

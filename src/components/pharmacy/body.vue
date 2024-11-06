@@ -13,7 +13,7 @@
         >
         <div class="categories-container">
           <div class="categories-wrapper">
-            <div class="particular-category active" v-for="(category,index) of categories" :key="index" @click="goToCategoryProducts(category)">
+            <div class="particular-category" v-for="(category,index) of categories" :key="index" @click="goToCategoryProducts(category)">
               <div class="icon">
                 <!-- <img :src="category.icon" alt=""> -->
                  <component :is="category.icon"/>
@@ -230,7 +230,7 @@ export default {
         border-radius: 200px;
         cursor: pointer;
 
-        &.active{
+        &:hover{
           background: #6AB654;
 
           .category-title{

@@ -1078,17 +1078,23 @@ const routes = [
         }
       },
       {
-        path: '/categorized-products',
+        path: 'categorized-products',
         component: CategorizedProducts,
         name: 'Categorized Products',
         meta: { public: true }
       },
       {
-        path: '/brands-listing',
+        path: 'brands-listing',
         component: BrandsListing,
         name: 'Brands Listing',
         meta: { public: true }
-      }
+      },
+      {
+        path: 'product-detail',
+        component: ProductDetail,
+        name: 'Product Detail',
+        meta: { public: true }
+      },
     ]
   },
   {
@@ -1112,6 +1118,7 @@ import { resetCancellation } from "../services/axios";
 import OnspotConsultation from "../pages/onspot-consultation/onspot-consultation.vue";
 import MyFavorites from "../pages/pharmacy/my-favorites.vue";
 import BrandsListing from "../pages/pharmacy/brands-listing.vue";
+import ProductDetail from "../pages/pharmacy/product-detail.vue";
 
 router.beforeEach((to, from, next) => {
   resetCancellation();

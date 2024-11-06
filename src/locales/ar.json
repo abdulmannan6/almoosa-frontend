@@ -822,5 +822,10 @@
   "prescription-needed": "يُطلب وصفة طبية",
   "remaining-quantity": "الكمية المتبقية",
   "favorite-products": "المنتجات المفضلة",
-  "products": "منتجات"
+  "products": "منتجات",
+  "notify-when-available": "إخطار عندما تكون متاحة",
+  "device": "جهاز",
+  "paracetamol-bp": "باراسيتامول بي بي",
+  "points": "نقاط",
+  "buy-now": "اشتري الآن"
 }

@@ -824,5 +824,10 @@
   "prescription-needed": "Prescription Needed",
   "remaining-quantity": "Remaining Quantity",
   "favorite-products": "Favorite Products",
-  "products": "Products"
+  "products": "Products",
+  "notify-when-available": "Notify When Available",
+  "device": "Device",
+  "paracetamol-bp": "Paracetamol BP",
+  "points": "Points",
+  "buy-now": "Buy Now"
 }
