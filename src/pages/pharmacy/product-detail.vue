@@ -169,7 +169,7 @@ import ProductCard from '../../components/pharmacy/product-card.vue';
                         isOpened: false
                     },
                     {
-                        question: 'Product Description',
+                        question: '12-hour formula and non-drowsy effect',
                         answer: [
                             'Get the long-lasting relief you need with Clarinase Repetabs. These tablets reduce your allergy or common cold symptoms by stopping the effects of a substance called ""histamine"", which is produced by the body when you are allergic to something',
                             'Get the long-lasting relief you need with Clarinase Repetabs. These tablets reduce your allergy or common cold symptoms by stopping the effects of a substance called ""histamine"", which is produced by the body when you are allergic to something',
@@ -179,7 +179,7 @@ import ProductCard from '../../components/pharmacy/product-card.vue';
                         isOpened: false
                     },
                     {
-                        question: 'Product Description',
+                        question: 'Features and benefits:',
                         answer: [
                             'Get the long-lasting relief you need with Clarinase Repetabs. These tablets reduce your allergy or common cold symptoms by stopping the effects of a substance called ""histamine"", which is produced by the body when you are allergic to something',
                             'Get the long-lasting relief you need with Clarinase Repetabs. These tablets reduce your allergy or common cold symptoms by stopping the effects of a substance called ""histamine"", which is produced by the body when you are allergic to something',
@@ -189,7 +189,7 @@ import ProductCard from '../../components/pharmacy/product-card.vue';
                         isOpened: false
                     },
                     {
-                        question: 'Product Description',
+                        question: 'Always handy for when you need relief on the go',
                         answer: [
                             'Get the long-lasting relief you need with Clarinase Repetabs. These tablets reduce your allergy or common cold symptoms by stopping the effects of a substance called ""histamine"", which is produced by the body when you are allergic to something',
                             'Get the long-lasting relief you need with Clarinase Repetabs. These tablets reduce your allergy or common cold symptoms by stopping the effects of a substance called ""histamine"", which is produced by the body when you are allergic to something',
@@ -448,7 +448,7 @@ import ProductCard from '../../components/pharmacy/product-card.vue';
             width: 100%;
             display: flex;
             flex-direction: column;
-            gap: 1em;
+            /* gap: .5em; */
 
             .particular-description{
                 width: 100%;
@@ -497,6 +497,7 @@ import ProductCard from '../../components/pharmacy/product-card.vue';
                         opacity: 1;
                         padding: 1em;
                         border: 1px solid #E2E8F0;
+                        margin-bottom: 1em;
                     }
                      
                     ul{
