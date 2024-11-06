@@ -829,5 +829,6 @@
   "device": "Device",
   "paracetamol-bp": "Paracetamol BP",
   "points": "Points",
-  "buy-now": "Buy Now"
+  "buy-now": "Buy Now",
+  "description": "Description"
 }

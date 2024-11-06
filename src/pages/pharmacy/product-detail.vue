@@ -12,6 +12,9 @@
                         <div class="product-title">
                         <span>Dementile 10 MG for dementia</span>
                     </div>
+                    <div class="pre-order-btn action-btn">
+                        <button class="blue">{{ $t('pre-order') }}</button>
+                    </div>
                     <div class="notify-availability">
                         <div class="btn-wrapper">
                             <button>{{ $t('notify-when-available') }}</button>
@@ -78,9 +81,87 @@
                     </div>
                 </div>
             </div>
+            <div class="relevant-images">
+                <div class="particular-image" v-for="(image,index) of [1,1,1]" :key="index" :class="{active: index == 0}">
+                    <div class="image-container">
+                        <img src="../../assets/images/pharmacy/claritin medicine.png" alt="">
+                    </div>
+                </div>
+            </div>
+
+            <div class="description-section">
+                <div class="description-header">
+                    <div class="heading">
+                        <span>{{ $t('description') }}</span>
+                    </div>
+                </div>
+                <div class="description-wrapper">
+                    <div class="particular-description" v-for="(description,index) of descriptions">
+                        <div class="question-part" @click="toggleAnswerDescription(index)">
+                        <div class="q-left">
+                            <div class="question-text">
+                                <span>{{ description.question }}</span>
+                            </div>
+                        </div>
+                        <div class="q-right">
+                            <div class="arrow-icon" :class="{'opened' : description.isOpened}">
+                                <img src="../../assets/images/pharmacy/down-arrow.svg" alt="">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="answer-part" :ref="`description_${index}`" :class="{opened: description.isOpened}">
+                        <div class="w300" v-if="description.length == 1">{{ description.answer[0] }}</div>
+                        <ul v-else>
+                            <li v-for="answer of description.answer" class="w300">{{ answer }}</li>
+                        </ul>
+                    </div>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 </template>
+
+
+<script>
+    export default{
+        data(){
+            return{
+                descriptions: [
+                    {
+                        question: 'What are Clarinase Repetabs and what are they used for?',
+                        answer: [
+                            'Clarinase Repetabs help to alleviate your allergy or common cold symptoms by stopping the effects of histamine, which is produced by the body when you are allergic to something. This medicine is a combination of loratadine, which is an antihistamine, as well as pseudoephedrine sulfate, a decongestant that helps clear nasal congestion.'
+                        ],
+                        isOpened: false
+                    },
+                    {
+                        question: 'Product Description',
+                        answer: [
+                            'Get the long-lasting relief you need with Clarinase Repetabs. These tablets reduce your allergy or common cold symptoms by stopping the effects of a substance called ""histamine"", which is produced by the body when you are allergic to something',
+                            'Get the long-lasting relief you need with Clarinase Repetabs. These tablets reduce your allergy or common cold symptoms by stopping the effects of a substance called ""histamine"", which is produced by the body when you are allergic to something',
+                            'Get the long-lasting relief you need with Clarinase Repetabs. These tablets reduce your allergy or common cold symptoms by stopping the effects of a substance called ""histamine"", which is produced by the body when you are allergic to something',
+                            'Get the long-lasting relief you need with Clarinase Repetabs. These tablets reduce your allergy or common cold symptoms by stopping the effects of a substance called ""histamine"", which is produced by the body when you are allergic to something',
+                        ],
+                        isOpened: false
+                    },
+                ]
+            }
+        },
+        methods: {
+            toggleAnswerDescription(index){
+                if(!this.descriptions[index].isOpened){
+                    const height = this.$refs[`description_${index}`][0].scrollHeight;
+                    this.$refs[`description_${index}`][0].style.maxHeight = `${height}px`;
+                }else{
+                    this.$refs[`description_${index}`][0].style.maxHeight = 0;
+                }
+
+                this.descriptions[index].isOpened = !this.descriptions[index].isOpened;
+            },
+        }
+    }
+</script>
 
 <style lang="scss" scoped>
 .product-detail-main {
@@ -100,7 +181,7 @@
         .product-detail{
             width: 100%;
             display: flex;
-            gap: 1em;
+            gap: 3em;
 
             .product-image-section{
                 width: 50%;
@@ -130,7 +211,7 @@
                 width: 100%;
                 display: flex;
                 flex-direction: column;
-                gap: 1em;
+                gap: 1.5em;
 
                 .product-title{
                     color: #1E445C;
@@ -223,6 +304,10 @@
                     font-weight: 700;
                     color: #1C1C27;
                 }
+
+                .operator-icon{
+                    cursor: pointer;
+                }
             }
 
             .action-btn{
@@ -237,6 +322,134 @@
                     background: #6AB654;
                     border: none;
                     outline: none;
+
+                    &.blue{
+                        background: #1E445C;
+                        font-size: 17px;
+                        font-weight: 700;
+                    }
+                }
+            }
+        }
+
+        .relevant-images{
+            width: 100%;
+            display: flex;
+            gap: 1em;
+            flex-wrap: wrap;
+
+            .particular-image{
+                width: 110px;
+                height: 110px;
+                border: 1px solid #E2E8F0;
+                border-radius: 12px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                cursor: pointer;
+
+                &.active{
+                    border: 2px solid #6AB654;
+                }
+
+                .image-container{
+                    width: 70%;
+                    height: 50px;
+
+                    img{
+                        width: 70px;
+                        max-height: 100%;
+                        object-fit: cover;
+                    }
+                }
+            }
+        }
+    }
+
+    .description-section{
+        display: flex;
+        flex-direction: column;
+        gap: 1em;
+
+        .description-header{
+            width: 100%;
+            border-bottom: 3px solid #6AB654;
+            padding-bottom: 1em;
+            .heading span{
+                font-size: 32px;
+                font-weight: 400;
+                color: #6AB654;
+            }
+        }
+
+        .description-wrapper{
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 1em;
+
+            .particular-description{
+                width: 100%;
+                display: flex;
+                flex-direction: column;
+                gap: 1em;
+                .question-part, .answer-part{
+                    width: 100%;
+                    border: 1px solid #E2E8F0;
+                    border-radius: 10px;
+                    padding: 1em;
+                    .q-left{
+                        .question-text{
+                            font-size: 16px;
+                            font-weight: 600;
+                            color: #1E445C;
+                        }
+                    }
+                }
+
+                .question-part{
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                    cursor: pointer;
+
+                    .arrow-icon{
+                        /* transition: rotate 1s; */
+                        &.opened{
+                            rotate: 180deg;
+                        }
+                    }
+                }
+
+                .answer-part{
+                    max-height: 0;
+                    font-size: 16px;
+                    font-weight: 400;
+                    color: #1E445C;
+                    transition: all .5s;
+                    overflow-y: hidden;
+                    padding: 0;
+
+                    &.opened{
+                        opacity: 1;
+                        padding: 1em;
+                    }
+                     
+                    ul{
+                        padding-inline-start: 1.5em;
+                      li{
+                        list-style-type: none;
+                        position: relative;
+                      }
+
+                      li::before {
+                        content: "\2022";
+                        font-size: 16px;
+                        color: #1E445C;
+                        position: absolute;
+                        left: -1em;
+                    }
+                    }
                 }
             }
         }
