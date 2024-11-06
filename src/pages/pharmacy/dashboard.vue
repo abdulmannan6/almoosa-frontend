@@ -75,7 +75,7 @@
                         </span>
                     </div>
                     <div class="header-right">
-                        <span class="view-all">
+                        <span class="view-all" @click="goToBrandsListing()">
                             {{ $t('view-all') }}
                         </span>
                     </div>
@@ -174,6 +174,11 @@ export default {
                 {title: 'medical-devices'},
                 {title: 'pre-order-items'},
             ]
+        }
+    },
+    methods: {
+        goToBrandsListing(){
+            this.navigateTo('Brands Listing');
         }
     }
 }

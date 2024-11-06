@@ -13,7 +13,7 @@
         >
         <div class="categories-container">
           <div class="categories-wrapper">
-            <div class="particular-category" v-for="(category,index) of categories" :key="index" @click="goToCategoryProducts(category)">
+            <div class="particular-category active" v-for="(category,index) of categories" :key="index" @click="goToCategoryProducts(category)">
               <div class="icon">
                 <!-- <img :src="category.icon" alt=""> -->
                  <component :is="category.icon"/>
@@ -236,11 +236,21 @@ export default {
           .category-title{
             color: white;
           }
+
+          .icon svg /deep/ path{
+            stroke: white;
+            fill: white;
+          }
         }
 
         .icon{
           width: 28px;
           height: 28px;
+
+          svg{
+            width: 28px;
+            height: 28px;
+          }
         }
 
         .category-title{
@@ -253,7 +263,7 @@ export default {
   }
 
   .page-body{
-    padding-bottom: 2rem !important;
+    padding-bottom: 6rem !important;
     display: flex;
     flex-direction: column;
     gap: 1.5rem;

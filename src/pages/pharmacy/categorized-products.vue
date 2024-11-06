@@ -9,7 +9,7 @@
             <div class="section-header">
                 <div class="header-left">
                     <span>
-                        {{ $t('Products') }}
+                        {{ $t('products') }}
                     </span>
                 </div>
             </div>
