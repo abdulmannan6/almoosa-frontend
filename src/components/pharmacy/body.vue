@@ -13,9 +13,10 @@
         >
         <div class="categories-container">
           <div class="categories-wrapper">
-            <div class="particular-category" v-for="(category,index) of categories" :key="index">
+            <div class="particular-category" v-for="(category,index) of categories" :key="index" @click="goToCategoryProducts(category)">
               <div class="icon">
-                <img :src="category.icon" alt="">
+                <!-- <img :src="category.icon" alt=""> -->
+                 <component :is="category.icon"/>
               </div>
               <div class="category-title">
                 {{ $t(category.title) }}
@@ -60,12 +61,12 @@ export default {
       resized: false,
       layoutobj: {},
       categories: [
-  { title: 'personal-care', icon: require('../../assets/images/categories/personal-care.svg') },
-  { title: 'treatment-and-medicine', icon: require('../../assets/images/categories/treatment-and-medicine.svg') },
-  { title: 'vitamins', icon: require('../../assets/images/categories/vitamins.svg') },
-  { title: 'health-and-wellness', icon: require('../../assets/images/categories/Healthcare.svg') },
-  { title: 'beauty-care', icon: require('../../assets/images/categories/Beauty.svg') },
-  { title: 'mother-and-baby', icon: require('../../assets/images/categories/Pregnant.svg') }
+  { title: 'personal-care', icon: 'personal-care-svg' },
+  { title: 'treatment-and-medicine', icon: 'treatment-and-medicine-svg' },
+  { title: 'vitamins', icon: 'vitamins-svg' },
+  { title: 'health-and-wellness', icon: 'healthcare-svg' },
+  { title: 'beauty-care', icon: 'beauty-svg' },
+  { title: 'mother-and-baby', icon: 'pregnant-svg' }
 ]
     };
   },
@@ -201,6 +202,9 @@ export default {
       }
       this.$store.state.menu.togglesidebar = true;
     },
+    goToCategoryProducts(category){
+      this.$router.push({ name: 'Categorized Products', query: { ...category } })
+    }
   },
 };
 </script>
@@ -226,14 +230,17 @@ export default {
         border-radius: 200px;
         cursor: pointer;
 
+        &.active{
+          background: #6AB654;
+
+          .category-title{
+            color: white;
+          }
+        }
+
         .icon{
           width: 28px;
           height: 28px;
-
-          img{
-            width: 100%;
-            height: 100%;
-          }
         }
 
         .category-title{

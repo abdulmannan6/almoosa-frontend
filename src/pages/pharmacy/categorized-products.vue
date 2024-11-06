@@ -2,7 +2,7 @@
     <div class="my-favorites-main">
         <div class="my-favorites-header">
             <div class="heading">
-                <span>{{ $t('Personal Care Product') }}</span>
+                <span>{{ $t(categoryTitle) }}</span>
             </div>
         </div>
         <div class="section product-section">
@@ -94,6 +94,11 @@ export default {
     components: {
         ProductCard
     },
+    watch: {
+    '$route.query'(category) {
+        this.categoryTitle = category.title; 
+    }
+  },
     data() {
         return {
             products: [
@@ -105,7 +110,11 @@ export default {
                 { title: 'Epimag Sachet 10pcs 5 gm', price: 12.55, status: 'sold-out', image: require('../../assets/images/pharmacy/claritin medicine.png'), isFavorite: true },
                 // { title: 'Epimag Sachet 10pcs 5 gm', price: 12.55, status: 'sold-out', image: require('../../assets/images/pharmacy/claritin medicine.png'), isFavorite: true },
             ],
+            categoryTitle: ''
         }
     },
+    mounted(){
+        this.categoryTitle = this.$route.query.title;
+    }
 }
 </script>
