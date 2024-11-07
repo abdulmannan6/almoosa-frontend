@@ -14,7 +14,7 @@
                 </div>
             </div>
             <div class="symptoms-wrapper">
-                <div class="particular-symptom" v-for="(symptom,index) of symptoms" :key="index">
+                <div class="particular-symptom" v-for="(symptom,index) of symptoms" :key="index" @click="goToSymptomProducts(symptom.title)">
                     <div class="symptom-title">
                         <span>{{symptom.title}}</span>
                     </div>
@@ -41,6 +41,11 @@
                 { title: 'Insomnia' },
                 { title: 'Muscle & Joint Pain' },
             ],
+            }
+        },
+        methods: {
+            goToSymptomProducts(title){
+                this.$router.push({ name: 'Categorized Products', query: { title } })
             }
         }
     }

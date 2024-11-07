@@ -101,13 +101,13 @@
                         </span>
                     </div>
                     <div class="header-right">
-                        <span class="view-all">
+                        <span class="view-all" @click="goToSymptomsListing()">
                             {{ $t('view-all') }}
                         </span>
                     </div>
                 </div>
                 <div class="symptoms-wrapper">
-                    <div class="particular-symptom" v-for="symptom of symptoms">
+                    <div class="particular-symptom" v-for="symptom of symptoms" @click="goToSymptomProducts(symptom.title)">
                         {{ symptom.title }}
                     </div>
                 </div>
@@ -179,6 +179,13 @@ export default {
     methods: {
         goToBrandsListing(){
             this.navigateTo('Brands Listing');
+        },
+
+        goToSymptomsListing(){
+            this.navigateTo('Symptoms Listing')
+        },
+        goToSymptomProducts(title){
+                this.$router.push({ name: 'Categorized Products', query: { title } })
         }
     }
 }
@@ -294,6 +301,7 @@ export default {
                     font-weight: 400;
                     border-radius: 15px;
                     text-transform: uppercase;
+                    cursor: pointer;
                 }
             }
         }

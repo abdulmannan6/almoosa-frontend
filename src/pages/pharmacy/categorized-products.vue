@@ -76,6 +76,7 @@
             color: white;
             font-size: 20px;
             font-weight: 400;
+            text-transform: capitalize;
         }
     }
 }
