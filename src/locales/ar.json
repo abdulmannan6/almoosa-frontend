@@ -830,5 +830,10 @@
   "buy-now": "اشتري الآن",
   "description": "وصف",
   "similar-products": "منتجات مماثلة",
-  "offers": "العروض"
+  "offers": "العروض",
+  "free-shipping": "ًالشحن مجانا",
+  "add-more-products": "إضافة المزيد من المنتجات",
+  "add-images": "إضافة الصور",
+  "you-can-upload-5-images": "يمكنك تحميل ما يصل إلى 5 صور",
+  "add-prescription": "إضافة وصفة طبية"
 }

@@ -40,7 +40,7 @@
                     <div class="price">
                         SAR {{ price }}
                     </div>
-                    <div class="add-button">
+                    <div class="add-button" @click="goToAddToCart()">
                         <img src="../../assets/images/pharmacy/add_circle.svg" alt="">
                     </div>
                 </div>
@@ -85,6 +85,9 @@
         methods: {
             getTitle(title){
                 return title.length > 30 ? title.slice(0,30) + '...' : title
+            },
+            goToAddToCart(){
+                this.navigateTo('Add To Cart');
             }
         },
         mounted(){

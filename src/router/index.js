@@ -1107,6 +1107,12 @@ const routes = [
         name: 'Symptoms Listing',
         meta: { public: true }
       },
+      {
+        path: 'add-to-cart',
+        component: AddToCart,
+        name: 'Add To Cart',
+        meta: { public: true }
+      },
     ]
   },
   {
@@ -1133,6 +1139,7 @@ import BrandsListing from "../pages/pharmacy/brands-listing.vue";
 import ProductDetail from "../pages/pharmacy/product-detail.vue";
 import OffersListing from "../pages/pharmacy/offers-listing.vue";
 import SymptomsListing from "../pages/pharmacy/symptoms-listing.vue";
+import AddToCart from "../pages/pharmacy/add-to-cart.vue";
 
 router.beforeEach((to, from, next) => {
   resetCancellation();
