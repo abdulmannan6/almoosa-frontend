@@ -5,7 +5,7 @@
                 <span>{{ $t('my-favorites') }}</span>
             </div>
         </div>
-        <div class="section product-section">
+        <div class="product-section">
             <div class="section-header">
                 <div class="header-left">
                     <span>
@@ -57,18 +57,13 @@
 
         .products-wrapper {
             width: 100%;
-            display: flex;
-            /* grid-template-columns: repeat(auto-fit, minmax(200px, 300px)); */
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
             gap: 1em;
-            /* flex-wrap: wrap; */
-
-            .particular-product {
-                width: calc(100% / 6);
-            }
         }
     }
 
-    .my-favorites-header{
+    .my-favorites-header {
         width: 100%;
         height: 70px;
         display: flex;
@@ -77,7 +72,7 @@
         border-radius: 10px;
         padding: 0 2em;
 
-        .heading span{
+        .heading span {
             color: white;
             font-size: 20px;
             font-weight: 400;

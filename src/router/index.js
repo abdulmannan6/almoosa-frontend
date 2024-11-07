@@ -1095,6 +1095,18 @@ const routes = [
         name: 'Product Detail',
         meta: { public: true }
       },
+      {
+        path: 'offers-listing',
+        component: OffersListing,
+        name: 'Offers Listing',
+        meta: { public: true }
+      },
+      {
+        path: 'symptoms-listing',
+        component: SymptomsListing,
+        name: 'Symptoms Listing',
+        meta: { public: true }
+      },
     ]
   },
   {
@@ -1119,6 +1131,8 @@ import OnspotConsultation from "../pages/onspot-consultation/onspot-consultation
 import MyFavorites from "../pages/pharmacy/my-favorites.vue";
 import BrandsListing from "../pages/pharmacy/brands-listing.vue";
 import ProductDetail from "../pages/pharmacy/product-detail.vue";
+import OffersListing from "../pages/pharmacy/offers-listing.vue";
+import SymptomsListing from "../pages/pharmacy/symptoms-listing.vue";
 
 router.beforeEach((to, from, next) => {
   resetCancellation();

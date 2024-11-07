@@ -26,7 +26,7 @@
             <div class="remaining-quantity">
                 <span v-if="status === 'limited-stock'">{{ $t('remaining-quantity') }} {{ remainingQuantity }}</span>
             </div>
-            <div class="product-title">
+            <div class="product-title w300">
                 <span>{{ getTitle(title) }}</span>
             </div>
             <div class="prescription-req">
@@ -176,7 +176,7 @@
 
         .product-title {
             font-size: 14px;
-            font-weight: 400;
+            /* font-weight: 400; */
             text-transform: uppercase;
             color: #1E445C;
             /* line-height: 1px; */

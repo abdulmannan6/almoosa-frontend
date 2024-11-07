@@ -305,6 +305,10 @@ export default {
                 gap: 1em;
                 justify-content: space-between;
 
+                @media screen and (max-width: 880px){
+                    flex-wrap: wrap;
+                }
+
                 .service-card {
                     width: 49%;
                     height: 150px;
@@ -313,6 +317,11 @@ export default {
                     display: flex;
                     gap: 1em;
                     align-items: center;
+                    border-left: none;
+
+                    @media screen and (max-width: 880px){
+                        width: 100%;
+                    }
 
                     .image-section {
                         height: 100%;
@@ -323,6 +332,8 @@ export default {
 
                             img {
                                 height: 100%;
+                                border-top-left-radius: 20px;
+                                border-bottom-left-radius: 20px;
                             }
                         }
 
@@ -394,14 +405,9 @@ export default {
                 width: 100%;
                 .products-wrapper{
                     width: 100%;
-                    display: flex;
-                    /* grid-template-columns: repeat(auto-fit, minmax(200px, 300px)); */
+                    display: grid;
+                    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
                     gap: 1em;
-                    /* flex-wrap: wrap; */
-
-                    .particular-product{
-                        width: calc(100% / 6);
-                    }
                 }
             }
         }

@@ -10,79 +10,79 @@
                 <div class="product-information">
                     <div class="info-wrapper">
                         <div class="product-title">
-                        <span>Dementile 10 MG for dementia</span>
-                    </div>
-                    <div class="pre-order-btn action-btn">
-                        <button class="blue">{{ $t('pre-order') }}</button>
-                    </div>
-                    <div class="notify-availability">
-                        <div class="btn-wrapper">
-                            <button>{{ $t('notify-when-available') }}</button>
+                            <span>Dementile 10 MG for dementia</span>
                         </div>
-                    </div>
-                    <div class="btn-group">
-                        <div class="iconed-button green">
-                            <div class="icon">
-                                <img src="../../assets/images/pharmacy/award_star.svg" alt="">
-                            </div>
-                            <div class="btn-title">
-                                +10 Points
+                        <div class="pre-order-btn action-btn">
+                            <button class="blue">{{ $t('pre-order') }}</button>
+                        </div>
+                        <div class="notify-availability">
+                            <div class="btn-wrapper">
+                                <button>{{ $t('notify-when-available') }}</button>
                             </div>
                         </div>
-                        <div class="iconed-button">
-                            <div class="icon">
-                                <img src="../../assets/images/pharmacy/medical-device.svg" alt="">
+                        <div class="btn-group">
+                            <div class="iconed-button green">
+                                <div class="icon">
+                                    <img src="../../assets/images/pharmacy/award_star.svg" alt="">
+                                </div>
+                                <div class="btn-title">
+                                    +10 Points
+                                </div>
                             </div>
-                            <div class="btn-title">
-                                {{ $t('device') }}
+                            <div class="iconed-button">
+                                <div class="icon">
+                                    <img src="../../assets/images/pharmacy/medical-device.svg" alt="">
+                                </div>
+                                <div class="btn-title">
+                                    {{ $t('device') }}
+                                </div>
                             </div>
-                        </div>
-                        <div class="iconed-button">
-                            <div class="icon">
-                                <img src="../../assets/images/pharmacy/paracetamol.svg" alt="">
-                            </div>
-                            <div class="btn-title">
-                                {{ $t('paracetamol-bp') }}
-                            </div>
-                        </div>
-                    </div>
-                    <div class="brand-info">
-                        <span class="brand-title">
-                            {{ $t('brand') }}:
-                        </span>
-                        <span class="brand-name">
-                            tabuk
-                        </span>
-                    </div>
-                    <div class="price-info">
-                        <div class="price">
-                            <span>SAR  355.96</span>
-                        </div>
-                    </div>
-                    <div class="btn-group">
-                        <div class="quantify-box">
-                            <div class="operator-icon">
-                                <img src="../../assets/images/pharmacy/plus-operator.svg" alt="">
-                            </div>
-                            <div class="quantity">
-                                <span>1</span>
-                            </div>
-                            <div class="operator-icon">
-                                <img src="../../assets/images/pharmacy/minus-operator.svg" alt="">
+                            <div class="iconed-button">
+                                <div class="icon">
+                                    <img src="../../assets/images/pharmacy/paracetamol.svg" alt="">
+                                </div>
+                                <div class="btn-title">
+                                    {{ $t('paracetamol-bp') }}
+                                </div>
                             </div>
                         </div>
-                        <div class="action-btn">
-                            <button>{{ $t('add-to-cart') }}</button>
+                        <div class="brand-info">
+                            <span class="brand-title">
+                                {{ $t('brand') }}:
+                            </span>
+                            <span class="brand-name">
+                                tabuk
+                            </span>
                         </div>
-                        <div class="action-btn">
-                            <button>{{ $t('buy-now') }}</button>
+                        <div class="price-info">
+                            <div class="price">
+                                <span>SAR 355.96</span>
+                            </div>
                         </div>
-                    </div>
+                        <div class="btn-group">
+                            <div class="quantify-box">
+                                <div class="operator-icon">
+                                    <img src="../../assets/images/pharmacy/plus-operator.svg" alt="">
+                                </div>
+                                <div class="quantity">
+                                    <span>1</span>
+                                </div>
+                                <div class="operator-icon">
+                                    <img src="../../assets/images/pharmacy/minus-operator.svg" alt="">
+                                </div>
+                            </div>
+                            <div class="action-btn">
+                                <button>{{ $t('add-to-cart') }}</button>
+                            </div>
+                            <div class="action-btn">
+                                <button>{{ $t('buy-now') }}</button>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
             <div class="relevant-images">
-                <div class="particular-image" v-for="(image,index) of [1,1,1]" :key="index" :class="{active: index == 0}">
+                <div class="particular-image" v-for="(image,index) of [1,1,1]" :key="index" :class="{ active: index == 0 }">
                     <div class="image-container">
                         <img src="../../assets/images/pharmacy/claritin medicine.png" alt="">
                     </div>
@@ -96,46 +96,47 @@
                     </div>
                 </div>
                 <div class="description-wrapper">
-                    <div class="particular-description" v-for="(description,index) of descriptions">
+                    <div class="particular-description" v-for="(description, index) of descriptions">
                         <div class="question-part" @click="toggleAnswerDescription(index)">
-                        <div class="q-left">
-                            <div class="question-text">
-                                <span>{{ description.question }}</span>
+                            <div class="q-left">
+                                <div class="question-text">
+                                    <span>{{ description.question }}</span>
+                                </div>
+                            </div>
+                            <div class="q-right">
+                                <div class="arrow-icon" :class="{ 'opened': description.isOpened }">
+                                    <img src="../../assets/images/pharmacy/down-arrow.svg" alt="">
+                                </div>
                             </div>
                         </div>
-                        <div class="q-right">
-                            <div class="arrow-icon" :class="{'opened' : description.isOpened}">
-                                <img src="../../assets/images/pharmacy/down-arrow.svg" alt="">
-                            </div>
+                        <div class="answer-part" :ref="`description_${index}`" :class="{ opened: description.isOpened }">
+                            <div class="w300" v-if="description.length == 1">{{ description.answer[0] }}</div>
+                            <ul v-else>
+                                <li v-for="answer of description.answer" class="w300">{{ answer }}</li>
+                            </ul>
                         </div>
-                    </div>
-                    <div class="answer-part" :ref="`description_${index}`" :class="{opened: description.isOpened}">
-                        <div class="w300" v-if="description.length == 1">{{ description.answer[0] }}</div>
-                        <ul v-else>
-                            <li v-for="answer of description.answer" class="w300">{{ answer }}</li>
-                        </ul>
-                    </div>
                     </div>
                 </div>
             </div>
 
             <div class="product-section">
-            <div class="section-header">
-                <div class="header-left">
-                    <span>
-                        {{ $t('similar-products') }}
-                    </span>
+                <div class="section-header">
+                    <div class="header-left">
+                        <span>
+                            {{ $t('similar-products') }}
+                        </span>
+                    </div>
                 </div>
-            </div>
 
-            <div class="products-wrapper">
-                <div class="particular-product" v-for="product of products">
-                    <ProductCard :title="product.title" :price="product.price"
-                        :prescriptionNeeded="product.prescriptionNeeded" :remainingQuantity="product.remainingQuantity"
-                        :image="product.image" :status="product.status" :isFavorite="product.isFavorite" />
+                <div class="products-wrapper">
+                    <div class="particular-product" v-for="product of products">
+                        <ProductCard :title="product.title" :price="product.price"
+                            :prescriptionNeeded="product.prescriptionNeeded"
+                            :remainingQuantity="product.remainingQuantity" :image="product.image"
+                            :status="product.status" :isFavorite="product.isFavorite" />
+                    </div>
                 </div>
             </div>
-        </div>
         </div>
     </div>
 </template>
@@ -144,62 +145,62 @@
 <script>
 import ProductCard from '../../components/pharmacy/product-card.vue';
 
-    export default{
-        components: {
-            ProductCard
-        },
-        data(){
-            return{
-                descriptions: [
-                    {
-                        question: 'What are Clarinase Repetabs and what are they used for?',
-                        answer: [
-                            'Clarinase Repetabs help to alleviate your allergy or common cold symptoms by stopping the effects of histamine, which is produced by the body when you are allergic to something. This medicine is a combination of loratadine, which is an antihistamine, as well as pseudoephedrine sulfate, a decongestant that helps clear nasal congestion.'
-                        ],
-                        isOpened: false
-                    },
-                    {
-                        question: 'Product Description',
-                        answer: [
-                            'Get the long-lasting relief you need with Clarinase Repetabs. These tablets reduce your allergy or common cold symptoms by stopping the effects of a substance called ""histamine"", which is produced by the body when you are allergic to something',
-                            'Get the long-lasting relief you need with Clarinase Repetabs. These tablets reduce your allergy or common cold symptoms by stopping the effects of a substance called ""histamine"", which is produced by the body when you are allergic to something',
-                            'Get the long-lasting relief you need with Clarinase Repetabs. These tablets reduce your allergy or common cold symptoms by stopping the effects of a substance called ""histamine"", which is produced by the body when you are allergic to something',
-                            'Get the long-lasting relief you need with Clarinase Repetabs. These tablets reduce your allergy or common cold symptoms by stopping the effects of a substance called ""histamine"", which is produced by the body when you are allergic to something',
-                        ],
-                        isOpened: false
-                    },
-                    {
-                        question: '12-hour formula and non-drowsy effect',
-                        answer: [
-                            'Get the long-lasting relief you need with Clarinase Repetabs. These tablets reduce your allergy or common cold symptoms by stopping the effects of a substance called ""histamine"", which is produced by the body when you are allergic to something',
-                            'Get the long-lasting relief you need with Clarinase Repetabs. These tablets reduce your allergy or common cold symptoms by stopping the effects of a substance called ""histamine"", which is produced by the body when you are allergic to something',
-                            'Get the long-lasting relief you need with Clarinase Repetabs. These tablets reduce your allergy or common cold symptoms by stopping the effects of a substance called ""histamine"", which is produced by the body when you are allergic to something',
-                            'Get the long-lasting relief you need with Clarinase Repetabs. These tablets reduce your allergy or common cold symptoms by stopping the effects of a substance called ""histamine"", which is produced by the body when you are allergic to something',
-                        ],
-                        isOpened: false
-                    },
-                    {
-                        question: 'Features and benefits:',
-                        answer: [
-                            'Get the long-lasting relief you need with Clarinase Repetabs. These tablets reduce your allergy or common cold symptoms by stopping the effects of a substance called ""histamine"", which is produced by the body when you are allergic to something',
-                            'Get the long-lasting relief you need with Clarinase Repetabs. These tablets reduce your allergy or common cold symptoms by stopping the effects of a substance called ""histamine"", which is produced by the body when you are allergic to something',
-                            'Get the long-lasting relief you need with Clarinase Repetabs. These tablets reduce your allergy or common cold symptoms by stopping the effects of a substance called ""histamine"", which is produced by the body when you are allergic to something',
-                            'Get the long-lasting relief you need with Clarinase Repetabs. These tablets reduce your allergy or common cold symptoms by stopping the effects of a substance called ""histamine"", which is produced by the body when you are allergic to something',
-                        ],
-                        isOpened: false
-                    },
-                    {
-                        question: 'Always handy for when you need relief on the go',
-                        answer: [
-                            'Get the long-lasting relief you need with Clarinase Repetabs. These tablets reduce your allergy or common cold symptoms by stopping the effects of a substance called ""histamine"", which is produced by the body when you are allergic to something',
-                            'Get the long-lasting relief you need with Clarinase Repetabs. These tablets reduce your allergy or common cold symptoms by stopping the effects of a substance called ""histamine"", which is produced by the body when you are allergic to something',
-                            'Get the long-lasting relief you need with Clarinase Repetabs. These tablets reduce your allergy or common cold symptoms by stopping the effects of a substance called ""histamine"", which is produced by the body when you are allergic to something',
-                            'Get the long-lasting relief you need with Clarinase Repetabs. These tablets reduce your allergy or common cold symptoms by stopping the effects of a substance called ""histamine"", which is produced by the body when you are allergic to something',
-                        ],
-                        isOpened: false
-                    },
-                ],
-                products: [
+export default {
+    components: {
+        ProductCard
+    },
+    data() {
+        return {
+            descriptions: [
+                {
+                    question: 'What are Clarinase Repetabs and what are they used for?',
+                    answer: [
+                        'Clarinase Repetabs help to alleviate your allergy or common cold symptoms by stopping the effects of histamine, which is produced by the body when you are allergic to something. This medicine is a combination of loratadine, which is an antihistamine, as well as pseudoephedrine sulfate, a decongestant that helps clear nasal congestion.'
+                    ],
+                    isOpened: false
+                },
+                {
+                    question: 'Product Description',
+                    answer: [
+                        'Get the long-lasting relief you need with Clarinase Repetabs. These tablets reduce your allergy or common cold symptoms by stopping the effects of a substance called ""histamine"", which is produced by the body when you are allergic to something',
+                        'Get the long-lasting relief you need with Clarinase Repetabs. These tablets reduce your allergy or common cold symptoms by stopping the effects of a substance called ""histamine"", which is produced by the body when you are allergic to something',
+                        'Get the long-lasting relief you need with Clarinase Repetabs. These tablets reduce your allergy or common cold symptoms by stopping the effects of a substance called ""histamine"", which is produced by the body when you are allergic to something',
+                        'Get the long-lasting relief you need with Clarinase Repetabs. These tablets reduce your allergy or common cold symptoms by stopping the effects of a substance called ""histamine"", which is produced by the body when you are allergic to something',
+                    ],
+                    isOpened: false
+                },
+                {
+                    question: '12-hour formula and non-drowsy effect',
+                    answer: [
+                        'Get the long-lasting relief you need with Clarinase Repetabs. These tablets reduce your allergy or common cold symptoms by stopping the effects of a substance called ""histamine"", which is produced by the body when you are allergic to something',
+                        'Get the long-lasting relief you need with Clarinase Repetabs. These tablets reduce your allergy or common cold symptoms by stopping the effects of a substance called ""histamine"", which is produced by the body when you are allergic to something',
+                        'Get the long-lasting relief you need with Clarinase Repetabs. These tablets reduce your allergy or common cold symptoms by stopping the effects of a substance called ""histamine"", which is produced by the body when you are allergic to something',
+                        'Get the long-lasting relief you need with Clarinase Repetabs. These tablets reduce your allergy or common cold symptoms by stopping the effects of a substance called ""histamine"", which is produced by the body when you are allergic to something',
+                    ],
+                    isOpened: false
+                },
+                {
+                    question: 'Features and benefits:',
+                    answer: [
+                        'Get the long-lasting relief you need with Clarinase Repetabs. These tablets reduce your allergy or common cold symptoms by stopping the effects of a substance called ""histamine"", which is produced by the body when you are allergic to something',
+                        'Get the long-lasting relief you need with Clarinase Repetabs. These tablets reduce your allergy or common cold symptoms by stopping the effects of a substance called ""histamine"", which is produced by the body when you are allergic to something',
+                        'Get the long-lasting relief you need with Clarinase Repetabs. These tablets reduce your allergy or common cold symptoms by stopping the effects of a substance called ""histamine"", which is produced by the body when you are allergic to something',
+                        'Get the long-lasting relief you need with Clarinase Repetabs. These tablets reduce your allergy or common cold symptoms by stopping the effects of a substance called ""histamine"", which is produced by the body when you are allergic to something',
+                    ],
+                    isOpened: false
+                },
+                {
+                    question: 'Always handy for when you need relief on the go',
+                    answer: [
+                        'Get the long-lasting relief you need with Clarinase Repetabs. These tablets reduce your allergy or common cold symptoms by stopping the effects of a substance called ""histamine"", which is produced by the body when you are allergic to something',
+                        'Get the long-lasting relief you need with Clarinase Repetabs. These tablets reduce your allergy or common cold symptoms by stopping the effects of a substance called ""histamine"", which is produced by the body when you are allergic to something',
+                        'Get the long-lasting relief you need with Clarinase Repetabs. These tablets reduce your allergy or common cold symptoms by stopping the effects of a substance called ""histamine"", which is produced by the body when you are allergic to something',
+                        'Get the long-lasting relief you need with Clarinase Repetabs. These tablets reduce your allergy or common cold symptoms by stopping the effects of a substance called ""histamine"", which is produced by the body when you are allergic to something',
+                    ],
+                    isOpened: false
+                },
+            ],
+            products: [
                 { title: 'Rennie Fast & Effective AntaciDS AntaciDS', price: 12.55, status: 'sold-out', image: require('../../assets/images/pharmacy/claritin medicine.png'), isFavorite: true, prescriptionNeeded: true },
                 { title: 'Clarinase Repetabs, 5 mg/120 mg', price: 12.55, status: 'pre-order', image: require('../../assets/images/pharmacy/claritin medicine.png'), isFavorite: true, prescriptionNeeded: true },
                 { title: 'Strepsils Lozenge 24pcs Honey & Lemon', price: 12.55, status: 'sold-out', image: require('../../assets/images/pharmacy/claritin medicine.png'), isFavorite: true },
@@ -208,21 +209,21 @@ import ProductCard from '../../components/pharmacy/product-card.vue';
                 { title: 'Epimag Sachet 10pcs 5 gm', price: 12.55, status: 'sold-out', image: require('../../assets/images/pharmacy/claritin medicine.png'), isFavorite: true },
                 // { title: 'Epimag Sachet 10pcs 5 gm', price: 12.55, status: 'sold-out', image: require('../../assets/images/pharmacy/claritin medicine.png'), isFavorite: true },
             ],
-            }
-        },
-        methods: {
-            toggleAnswerDescription(index){
-                if(!this.descriptions[index].isOpened){
-                    const height = this.$refs[`description_${index}`][0].scrollHeight;
-                    this.$refs[`description_${index}`][0].style.maxHeight = `${height}px`;
-                }else{
-                    this.$refs[`description_${index}`][0].style.maxHeight = 0;
-                }
-
-                this.descriptions[index].isOpened = !this.descriptions[index].isOpened;
-            },
         }
+    },
+    methods: {
+        toggleAnswerDescription(index) {
+            if (!this.descriptions[index].isOpened) {
+                const height = this.$refs[`description_${index}`][0].scrollHeight;
+                this.$refs[`description_${index}`][0].style.maxHeight = `${height}px`;
+            } else {
+                this.$refs[`description_${index}`][0].style.maxHeight = 0;
+            }
+
+            this.descriptions[index].isOpened = !this.descriptions[index].isOpened;
+        },
     }
+}
 </script>
 
 <style lang="scss" scoped>
@@ -234,18 +235,18 @@ import ProductCard from '../../components/pharmacy/product-card.vue';
     flex-direction: column;
     gap: 2em;
 
-    .product-info-section{
+    .product-info-section {
         padding-top: 3em;
         display: flex;
         flex-direction: column;
         gap: 1em;
-        
-        .product-detail{
+
+        .product-detail {
             width: 100%;
             display: flex;
             gap: 3em;
 
-            .product-image-section{
+            .product-image-section {
                 width: 50%;
                 height: 510px;
                 border: 1px solid #E2E8F0;
@@ -253,11 +254,11 @@ import ProductCard from '../../components/pharmacy/product-card.vue';
                 display: flex;
                 justify-content: center;
                 align-items: center;
-                
-                .product-image{
+
+                .product-image {
                     width: 85%;
-                    
-                    img{
+
+                    img {
                         width: 100%;
                         max-height: 400px;
                         object-fit: cover;
@@ -266,16 +267,16 @@ import ProductCard from '../../components/pharmacy/product-card.vue';
             }
         }
 
-        .product-information{
+        .product-information {
             width: 50%;
 
-            .info-wrapper{
+            .info-wrapper {
                 width: 100%;
                 display: flex;
                 flex-direction: column;
                 gap: 1.5em;
 
-                .product-title{
+                .product-title {
                     color: #1E445C;
                     font-size: 40px;
                     font-weight: 400;
@@ -284,9 +285,9 @@ import ProductCard from '../../components/pharmacy/product-card.vue';
                 }
             }
 
-            .notify-availability{
-                .btn-wrapper{
-                    button{
+            .notify-availability {
+                .btn-wrapper {
+                    button {
                         height: 48px;
                         padding: 0 1em;
                         border: 1px solid #6AB654;
@@ -295,17 +296,17 @@ import ProductCard from '../../components/pharmacy/product-card.vue';
                         font-weight: 400;
                         color: #6AB654;
                         background: transparent;
-                        outline: none; 
+                        outline: none;
                     }
                 }
             }
 
-            .btn-group{
+            .btn-group {
                 width: 100%;
                 display: flex;
                 gap: 1em;
 
-                .iconed-button{
+                .iconed-button {
                     height: 50px;
                     display: flex;
                     gap: .5em;
@@ -314,11 +315,11 @@ import ProductCard from '../../components/pharmacy/product-card.vue';
                     padding: 0 1em;
                     background: #1E445C;
 
-                    &.green{
+                    &.green {
                         background: #6AB654;
                     }
 
-                    .btn-title{
+                    .btn-title {
                         font-size: 16px;
                         font-weight: 400;
                         color: white;
@@ -326,25 +327,25 @@ import ProductCard from '../../components/pharmacy/product-card.vue';
                 }
             }
 
-            .brand-info{
+            .brand-info {
                 display: flex;
                 gap: 2em;
                 align-items: center;
 
-                span{
+                span {
                     font-size: 24px;
                     font-weight: 400;
                     color: #FF6B02;
                     text-transform: uppercase;
 
-                    &.brand-name{
+                    &.brand-name {
                         color: #6AB654;
                     }
                 }
             }
 
-            .price-info{
-                .price{
+            .price-info {
+                .price {
                     font-size: 40px;
                     font-weight: 400;
                     color: #6AB654;
@@ -352,7 +353,7 @@ import ProductCard from '../../components/pharmacy/product-card.vue';
                 }
             }
 
-            .quantify-box{
+            .quantify-box {
                 padding: 0 1.5em;
                 height: 52px;
                 border: 1px solid #6AB654;
@@ -361,19 +362,19 @@ import ProductCard from '../../components/pharmacy/product-card.vue';
                 align-items: center;
                 border-radius: 200px;
 
-                .quantity{
+                .quantity {
                     font-size: 18px;
                     font-weight: 700;
                     color: #1C1C27;
                 }
 
-                .operator-icon{
+                .operator-icon {
                     cursor: pointer;
                 }
             }
 
-            .action-btn{
-                button{
+            .action-btn {
+                button {
                     width: 210px;
                     height: 52px;
                     font-size: 17px;
@@ -385,7 +386,7 @@ import ProductCard from '../../components/pharmacy/product-card.vue';
                     border: none;
                     outline: none;
 
-                    &.blue{
+                    &.blue {
                         background: #1E445C;
                         font-size: 17px;
                         font-weight: 700;
@@ -394,13 +395,13 @@ import ProductCard from '../../components/pharmacy/product-card.vue';
             }
         }
 
-        .relevant-images{
+        .relevant-images {
             width: 100%;
             display: flex;
             gap: 1em;
             flex-wrap: wrap;
 
-            .particular-image{
+            .particular-image {
                 width: 110px;
                 height: 110px;
                 border: 1px solid #E2E8F0;
@@ -410,15 +411,15 @@ import ProductCard from '../../components/pharmacy/product-card.vue';
                 justify-content: center;
                 cursor: pointer;
 
-                &.active{
+                &.active {
                     border: 2px solid #6AB654;
                 }
 
-                .image-container{
+                .image-container {
                     width: 70%;
                     height: 50px;
 
-                    img{
+                    img {
                         width: 70px;
                         max-height: 100%;
                         object-fit: cover;
@@ -428,39 +429,43 @@ import ProductCard from '../../components/pharmacy/product-card.vue';
         }
     }
 
-    .description-section{
+    .description-section {
         display: flex;
         flex-direction: column;
         gap: 1em;
 
-        .description-header{
+        .description-header {
             width: 100%;
             border-bottom: 3px solid #6AB654;
             padding-bottom: 1em;
-            .heading span{
+
+            .heading span {
                 font-size: 32px;
                 font-weight: 400;
                 color: #6AB654;
             }
         }
 
-        .description-wrapper{
+        .description-wrapper {
             width: 100%;
             display: flex;
             flex-direction: column;
             /* gap: .5em; */
 
-            .particular-description{
+            .particular-description {
                 width: 100%;
                 display: flex;
                 flex-direction: column;
                 gap: 1em;
-                .question-part, .answer-part{
+
+                .question-part,
+                .answer-part {
                     width: 100%;
                     border-radius: 10px;
                     padding: 1em;
-                    .q-left{
-                        .question-text{
+
+                    .q-left {
+                        .question-text {
                             font-size: 16px;
                             font-weight: 600;
                             color: #1E445C;
@@ -468,22 +473,23 @@ import ProductCard from '../../components/pharmacy/product-card.vue';
                     }
                 }
 
-                .question-part{
+                .question-part {
                     display: flex;
                     justify-content: space-between;
                     align-items: center;
                     cursor: pointer;
                     border: 1px solid #E2E8F0;
 
-                    .arrow-icon{
+                    .arrow-icon {
+
                         /* transition: rotate 1s; */
-                        &.opened{
+                        &.opened {
                             rotate: 180deg;
                         }
                     }
                 }
 
-                .answer-part{
+                .answer-part {
                     max-height: 0;
                     font-size: 16px;
                     font-weight: 400;
@@ -493,27 +499,28 @@ import ProductCard from '../../components/pharmacy/product-card.vue';
                     padding: 0;
                     border: 1px solid transparent;
 
-                    &.opened{
+                    &.opened {
                         opacity: 1;
                         padding: 1em;
                         border: 1px solid #E2E8F0;
                         margin-bottom: 1em;
                     }
-                     
-                    ul{
-                        padding-inline-start: 1.5em;
-                      li{
-                        list-style-type: none;
-                        position: relative;
-                      }
 
-                      li::before {
-                        content: "\2022";
-                        font-size: 16px;
-                        color: #1E445C;
-                        position: absolute;
-                        left: -1em;
-                    }
+                    ul {
+                        padding-inline-start: 1.5em;
+
+                        li {
+                            list-style-type: none;
+                            position: relative;
+                        }
+
+                        li::before {
+                            content: "\2022";
+                            font-size: 16px;
+                            color: #1E445C;
+                            position: absolute;
+                            left: -1em;
+                        }
                     }
                 }
             }
@@ -544,14 +551,9 @@ import ProductCard from '../../components/pharmacy/product-card.vue';
 
         .products-wrapper {
             width: 100%;
-            display: flex;
-            /* grid-template-columns: repeat(auto-fit, minmax(200px, 300px)); */
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
             gap: 1em;
-            /* flex-wrap: wrap; */
-
-            .particular-product {
-                width: calc(100% / 6);
-            }
         }
     }
 }
