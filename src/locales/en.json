@@ -837,5 +837,16 @@
   "add-more-products": "Add More Products",
   "add-images": "Add Images",
   "you-can-upload-5-images": "You Can Upload Upto 5 Images",
-  "add-prescription": "Add Prescription"
+  "add-prescription": "Add Prescription",
+  "prescription-description": "*Some medications require a prescription. Please upload your prescription to proceed with checkout.",
+  "coupon-code": "Coupon Code",
+  "voucher-applied": "Voucher Applied",
+  "cashback-rewarded-to-you": "Cashback rewarded to you",
+  "wallet": "Wallet",
+  "use-wallet": "Use Wallet",
+  "use-full-amount": "Use Full Amount",
+  "use-partial": "Use Partial",
+  "payment-summary": "Payment Summary",
+  "total-amount": "Total Amount",
+  "select-delivery-method": "Select Delivery Method"
 }

@@ -835,5 +835,16 @@
   "add-more-products": "إضافة المزيد من المنتجات",
   "add-images": "إضافة الصور",
   "you-can-upload-5-images": "يمكنك تحميل ما يصل إلى 5 صور",
-  "add-prescription": "إضافة وصفة طبية"
+  "add-prescription": "إضافة وصفة طبية",
+  "prescription-description": "بعض الأدوية تتطلب وصفة طبية. يرجى تحميل الوصفة الطبية الخاصة بك لمتابعة عملية الدفع.",
+  "coupon-code": "رمز القسيمة",
+  "voucher-applied": "تم تطبيق القسيمة!",
+  "cashback-rewarded-to-you": "استرداد النقود يكافأ لك",
+  "wallet": "محفظة",
+  "use-wallet": "استخدم المحفظة",
+  "use-full-amount": "استخدم المبلغ الكامل",
+  "use-partial": "استخدام جزئي",
+  "payment-summary": "ملخص الدفع",
+  "total-amount": "المبلغ الإجمالي",
+  "select-delivery-method": "حدد طريقة التسليم"
 }

@@ -71,7 +71,7 @@
                             <div class="heading">
                                 <span>{{ $t('add-prescription') }}</span>
                             </div>
-                            <div class="description">
+                            <div class="description w300">
                                 <span>{{ $t('you-can-upload-5-images') }}</span>
                             </div>
                         </div>
@@ -86,8 +86,127 @@
                             <img src="../../assets/images/pharmacy/info-green-icon.svg" alt="">
                         </div>
                         <div class="description">
-                            *Some medications require a prescription. Please upload your prescription to
-                            proceed with checkout.
+                            {{ $t('prescription-description') }}
+                        </div>
+                    </div>
+                    <div class="prescription-images">
+                        <div class="images-wrapper">
+                            <div class="particular-prescription" v-for="image of [1, 1, 1, 1]">
+                                <div class="presc-image">
+                                    <img src="../../assets/images/pharmacy/dummy-prescription.png" alt="">
+                                </div>
+                                <div class="delete-icon">
+                                    <img src="../../assets/images/pharmacy/delete-icon.svg" alt="">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="coupon-section">
+                    <div class="coupon-code-field">
+                        <label for="">{{ $t('coupon-code') }}</label>
+                        <div class="field-container">
+                            <div class="field-part">
+                                <input type="text">
+                            </div>
+                            <div class="add-btn">
+                                <button>{{ 'add' }}</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="coupon-reward-section">
+                        <div class="reward-detail">
+                            <div class="reward-icon">
+                                <img src="../../assets/images/pharmacy/reward-green-svg.svg" alt="">
+                            </div>
+                            <div class="reward-text">
+                                10% Cashback rewarded to you
+                            </div>
+                        </div>
+                        <div class="divider"></div>
+                        <div class="voucher-implication">
+                            <div class="left-part">
+                                <div class="check-icon">
+                                    <img src="../../assets/images/pharmacy/dark-blue-check.svg" alt="">
+                                </div>
+                                <div class="verify-text w300">
+                                    {{ $t('voucher-applied') }}
+                                </div>
+                            </div>
+                            <div class="right-part">
+                                <div class="remove-coupon w300">
+                                    Remove
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="wallet-section">
+                        <div class="heading">
+                            <span>{{ $t('wallet') }}</span>
+                        </div>
+                        <div class="wallet-usage-part">
+                            <div class="radio-field">
+                                <div class="radio">
+                                    <input type="radio" name="" id="">
+                                </div>
+                                <label for="" class="w300">{{ $t('use-wallet') }}</label>
+                            </div>
+                            <div class="payment-type">
+                                <div class="left-part">
+                                    <div class="radio-field">
+                                        <div class="radio"><input type="radio" name="" id=""></div>
+                                        <label for="" class="w300 disabled">{{ $t('use-full-amount') }}</label>
+                                    </div>
+                                </div>
+                                <div class="right-part">
+                                    <div class="total-amount">
+                                        <span>SAR 20.03</span>
+                                    </div>
+                                    <div class="radio-field">
+                                        <div class="radio"><input type="radio" name="" id=""></div>
+                                        <label for="" class="w300 disabled">{{ $t('use-partial') }}</label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="wallet-field">
+                                <div class="field-container">
+                                    <div class="field-part">
+                                        <input type="text">
+                                    </div>
+                                    <div class="add-btn">
+                                        <button>{{ 'add' }}</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="payment-summary">
+                        <div class="heading">
+                            <span>{{ $t('payment-summary') }}</span>
+                        </div>
+
+                        <div class="summary-items w300">
+                            <div class="particular-summary-item" v-for="summary of summaryItems">
+                                <div class="item-name">
+                                    <span>{{ summary.title }}</span>
+                                </div>
+                                <div class="item-amount">
+                                    <span>{{ summary.amount }}</span>
+                                </div>
+                            </div>
+                            <div class="total-amount w500">
+                                <div class="title">
+                                    <span>{{ $t("total-amount") }}</span>
+                                </div>
+                                <div class="amount">
+                                    <span>SAR 192.82</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="delivery-method-btn">
+                            <button>{{ $t('select-delivery-method') }}</button>
                         </div>
                     </div>
                 </div>
@@ -95,6 +214,22 @@
         </div>
     </div>
 </template>
+
+<script>
+export default {
+    name: 'add-to-cart',
+    data() {
+        return {
+            summaryItems: [
+                { title: 'Subtotal (Excel. VAT)', amount: '186.31' },
+                { title: 'Subtotal (Incl. VAT)', amount: '214.25' },
+                { title: 'Total VAT', amount: '27.94' },
+                { title: 'Coupon Discount (10%)', amount: '21.43' },
+            ]
+        }
+    }
+}
+</script>
 
 <style lang="scss" scoped>
 .add-to-cart-main {
@@ -345,6 +480,328 @@
                         color: #1C1C27;
                         display: flex;
                         gap: .5em;
+                    }
+                }
+
+                .prescription-images {
+                    width: 100%;
+                    background: #F9F9F9;
+                    padding: 1.3em;
+
+                    .images-wrapper {
+                        width: 100%;
+                        display: flex;
+                        gap: 1em;
+
+                        .particular-prescription {
+                            width: 65px;
+                            height: 75px;
+                            position: relative;
+
+                            .presc-image {
+                                width: 100%;
+                                height: 100%;
+
+                                img {
+                                    width: 100%;
+                                    height: 100%;
+                                    object-fit: cover;
+                                }
+                            }
+
+                            .delete-icon {
+                                width: 20px;
+                                height: 19px;
+                                position: absolute;
+                                right: -5px;
+                                top: -1.2em;
+
+                                img {
+                                    width: 100%;
+                                    height: 100%;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            .coupon-section {
+                width: 100%;
+                display: flex;
+                flex-direction: column;
+                gap: 1em;
+
+                .coupon-code-field {
+                    width: 100%;
+                    display: flex;
+                    flex-direction: column;
+                    gap: 1em;
+
+                    label {
+                        font-size: 20px;
+                        font-weight: 400;
+                        color: #1E445C;
+                    }
+
+                    .field-container {
+                        width: 100%;
+                        display: flex;
+
+                        .field-part {
+                            width: 100%;
+                            height: 45px;
+                            border: 1px solid #E2E8F0;
+                            border-top-left-radius: 6px;
+                            border-bottom-left-radius: 6px;
+                            padding: .1em .1em .1em 1em;
+
+                            input {
+                                border: none;
+                                outline: none;
+                                width: 100%;
+                                height: 100%;
+                            }
+                        }
+
+                        .add-btn {
+                            button {
+                                text-transform: uppercase;
+                                background: #1E445C;
+                                font-size: 14px;
+                                font-weight: 400;
+                                border-top-right-radius: 6px;
+                                border-bottom-right-radius: 6px;
+                                width: 110px;
+                                height: 45px;
+                                border: none;
+                                outline: none;
+                                color: white;
+                            }
+                        }
+                    }
+                }
+
+                .coupon-reward-section {
+                    width: 100%;
+                    border: 1px solid #F2F2F7;
+                    padding: 1em;
+                    display: flex;
+                    flex-direction: column;
+                    gap: 1em;
+                    border-radius: 6px;
+
+                    .reward-detail {
+                        width: 100%;
+                        display: flex;
+                        gap: 1em;
+                        align-items: center;
+
+                        .reward-text {
+                            font-size: 14px;
+                            font-weight: 400;
+                            color: #6AB654;
+                        }
+
+                        .reward-icon {
+                            width: 24px;
+                            height: 24px;
+
+                            img {
+                                width: 100%;
+                                height: 100%;
+                            }
+                        }
+                    }
+
+                    .divider {
+                        border-top: 1px dashed #E5E5EA;
+                    }
+
+                    .voucher-implication {
+                        width: 100%;
+                        display: flex;
+                        justify-content: space-between;
+
+                        .left-part {
+                            display: flex;
+                            gap: 1em;
+                            align-items: center;
+
+                            .verify-text {
+                                font-size: 14px;
+                                color: #1E445C;
+                                font-weight: 400;
+                            }
+                        }
+
+                        .right-part {
+                            .remove-coupon {
+                                font-size: 14px;
+                                font-weight: 400;
+                                color: #FF6B6B;
+                            }
+                        }
+                    }
+                }
+
+                .wallet-section {
+                    width: 100%;
+                    display: flex;
+                    flex-direction: column;
+                    gap: 1em;
+
+                    .heading {
+                        font-size: 20px;
+                        font-weight: 400;
+                        color: #1E445C;
+                    }
+
+                    .wallet-usage-part {
+                        width: 100%;
+                        display: flex;
+                        flex-direction: column;
+                        gap: 1em;
+
+                        .radio-field {
+                            display: flex;
+                            gap: 1em;
+                            align-items: center;
+
+                            .radio {
+                                input[type="radio"] {
+                                    width: 20px;
+                                    height: 20px;
+                                    opacity: 1 !important;
+                                    /* accent-color: #6AB654; */
+                                    outline: none;
+                                    border: none;
+                                }
+                            }
+
+                            label {
+                                font-size: 16px;
+                                font-weight: 400;
+                                color: black;
+                            }
+                        }
+
+                        .payment-type {
+                            width: 100%;
+                            display: flex;
+                            justify-content: space-between;
+
+                            .right-part {
+                                display: flex;
+                                gap: 2em;
+                                align-items: center;
+
+                                .total-amount {
+                                    color: #6AB654;
+                                    font-weight: 400;
+                                    font-size: 16px;
+                                }
+                            }
+                        }
+                    }
+
+                    .wallet-field {
+                        width: 100%;
+                        display: flex;
+                        flex-direction: column;
+                        gap: 1em;
+
+                        .field-container {
+                            width: 100%;
+                            display: flex;
+
+                            .field-part {
+                                width: 100%;
+                                height: 45px;
+                                border: 1px solid #E2E8F0;
+                                border-top-left-radius: 6px;
+                                border-bottom-left-radius: 6px;
+                                padding: .1em .1em .1em 1em;
+
+                                input {
+                                    border: none;
+                                    outline: none;
+                                    width: 100%;
+                                    height: 100%;
+                                }
+                            }
+
+                            .add-btn {
+                                button {
+                                    text-transform: uppercase;
+                                    background: #1E445C;
+                                    font-size: 14px;
+                                    font-weight: 400;
+                                    border-top-right-radius: 6px;
+                                    border-bottom-right-radius: 6px;
+                                    width: 110px;
+                                    height: 45px;
+                                    border: none;
+                                    outline: none;
+                                    color: white;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            .payment-summary {
+                width: 100%;
+                display: flex;
+                flex-direction: column;
+                gap: 1.5em;
+
+                .heading {
+                    font-size: 20px;
+                    font-weight: 400;
+                    color: #1E445C;
+                }
+
+                .summary-items {
+                    width: 100%;
+                    display: flex;
+                    flex-direction: column;
+                    gap: 1em;
+
+                    .particular-summary-item {
+                        width: 100%;
+                        display: flex;
+                        justify-content: space-between;
+                        align-items: center;
+                        font-size: 16px;
+                        font-weight: 400;
+                        color: #1C1C27;
+                    }
+
+                    .total-amount {
+                        width: 100%;
+                        display: flex;
+                        justify-content: space-between;
+                        color: #6AB654;
+                        font-size: 24px;
+                        font-weight: bold;
+                    }
+                }
+
+                .delivery-method-btn {
+                    width: 100%;
+
+                    button {
+                        width: 100%;
+                        height: 56px;
+                        border-radius: 9px;
+                        font-size: 16px;
+                        font-weight: 400;
+                        background: #1E445C;
+                        outline: none;
+                        border: none;
+                        color: white;
                     }
                 }
             }
