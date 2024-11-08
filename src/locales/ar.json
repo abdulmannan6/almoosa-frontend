@@ -860,5 +860,9 @@
   "schedule-warning": "يمكنك جدولة طلبك خلال 5 أيام، وبعد ذلك لن تكون الجدولة ممكنة.",
   "change": "يتغير",
   "select-payment-method": "حدد طريقة الدفع",
-  "checkout": "الدفع"
+  "checkout": "الدفع",
+  "thank-you": "شكرًا لك",
+  "Your Order will be delivered with invoice": "سيتم تسليم طلبك مع الفاتورة",
+  "You can track the delivery in the order section": "يمكنك تتبع التسليم في قسم الطلب",
+  "go-to-shop": "اذهب إلى المتجر"
 }

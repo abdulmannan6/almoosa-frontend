@@ -862,5 +862,9 @@
   "schedule-warning": "You can schedule your order within 5 days, after which scheduling will not be possible.",
   "change": "Change",
   "select-payment-method": "Select Payment Method",
-  "checkout": "Checkout"
+  "checkout": "Checkout",
+  "Your Order will be delivered with invoice": "Your Order will be delivered with invoice",
+  "You can track the delivery in the order section": "You can track the delivery in the order section.",
+  "thank-you": "Thank you",
+  "go-to-shop": "Go to Shop"
 }

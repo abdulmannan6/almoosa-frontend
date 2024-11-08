@@ -168,7 +168,7 @@
                             </div>
                         </div>
                         <div class="delivery-method-btn">
-                            <button>{{ $t('checkout') }}</button>
+                            <button @click="placeOrder()">{{ $t('checkout') }}</button>
                         </div>
                     </div>
             </div>
@@ -188,6 +188,11 @@ export default {
                 { title: 'Coupon Discount (10%)', amount: '21.43' },
                 { title: 'Shipping Charges', amount: '21.43' },
             ],
+        }
+    },
+    methods: {
+        placeOrder(){
+            this.navigateTo('Order Placed')
         }
     }
 }
