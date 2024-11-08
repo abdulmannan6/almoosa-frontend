@@ -103,18 +103,18 @@
                     </div>
                 </div>
                 <div class="coupon-section">
-                    <div class="coupon-code-field">
+                    <div class="coupon-code-field" v-if="!couponAdded">
                         <label for="">{{ $t('coupon-code') }}</label>
                         <div class="field-container">
                             <div class="field-part">
                                 <input type="text">
                             </div>
                             <div class="add-btn">
-                                <button>{{ 'add' }}</button>
+                                <button @click="toggleCoupon()">{{ 'add' }}</button>
                             </div>
                         </div>
                     </div>
-                    <div class="coupon-reward-section">
+                    <div class="coupon-reward-section" v-else>
                         <div class="reward-detail">
                             <div class="reward-icon">
                                 <img src="../../assets/images/pharmacy/reward-green-svg.svg" alt="">
@@ -134,7 +134,7 @@
                                 </div>
                             </div>
                             <div class="right-part">
-                                <div class="remove-coupon w300">
+                                <div class="remove-coupon w300" @click="toggleCoupon()">
                                     Remove
                                 </div>
                             </div>
@@ -206,7 +206,7 @@
                             </div>
                         </div>
                         <div class="delivery-method-btn">
-                            <button>{{ $t('select-delivery-method') }}</button>
+                            <button @click="goToDeliveryMethod()">{{ $t('select-delivery-method') }}</button>
                         </div>
                     </div>
                 </div>
@@ -225,7 +225,16 @@ export default {
                 { title: 'Subtotal (Incl. VAT)', amount: '214.25' },
                 { title: 'Total VAT', amount: '27.94' },
                 { title: 'Coupon Discount (10%)', amount: '21.43' },
-            ]
+            ],
+            couponAdded: false
+        }
+    },
+    methods: {
+        toggleCoupon(){
+            this.couponAdded = !this.couponAdded;
+        },
+        goToDeliveryMethod(){
+            this.navigateTo('Delivery Method')
         }
     }
 }
@@ -640,6 +649,7 @@ export default {
                                 font-size: 14px;
                                 font-weight: 400;
                                 color: #FF6B6B;
+                                cursor: pointer;
                             }
                         }
                     }

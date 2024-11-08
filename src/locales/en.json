@@ -848,5 +848,19 @@
   "use-partial": "Use Partial",
   "payment-summary": "Payment Summary",
   "total-amount": "Total Amount",
-  "select-delivery-method": "Select Delivery Method"
+  "select-delivery-method": "Select Delivery Method",
+  "choose-your-preffered-option": "Choose Your Preferred Option",
+  "northen-pharmacy": "The pickup will be from the northern pharmacy Gate 4.",
+  "pickup": "Pickup",
+  "home-delivery": "Home Delivery",
+  "regular-pickup": "Regular pick up",
+  "pickup-now": "Pick up Now",
+  "select-option": "Select Option",
+  "select-pickup-time": "Select Pickup Time",
+  "date": "Date",
+  "time": "Time",
+  "schedule-warning": "You can schedule your order within 5 days, after which scheduling will not be possible.",
+  "change": "Change",
+  "select-payment-method": "Select Payment Method",
+  "checkout": "Checkout"
 }

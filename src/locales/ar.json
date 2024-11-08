@@ -846,5 +846,19 @@
   "use-partial": "استخدام جزئي",
   "payment-summary": "ملخص الدفع",
   "total-amount": "المبلغ الإجمالي",
-  "select-delivery-method": "حدد طريقة التسليم"
+  "select-delivery-method": "حدد طريقة التسليم",
+  "choose-your-preffered-option": "اختر خيارك المفضل",
+  "northen-pharmacy": "الإستلام سيكون من الصيدلية الشمالية بوابة 4.",
+  "pickup": "الاستلام",
+  "home-delivery": "التوصيل إلى المنزل",
+  "regular-pickup": "الاستلام المنتظم",
+  "pickup-now": "استلم الآن",
+  "select-option": "حدد الخيار",
+  "select-pickup-time": "حدد وقت الاستلام",
+    "date": "التاريخ",
+  "time": "الوقت",
+  "schedule-warning": "يمكنك جدولة طلبك خلال 5 أيام، وبعد ذلك لن تكون الجدولة ممكنة.",
+  "change": "يتغير",
+  "select-payment-method": "حدد طريقة الدفع",
+  "checkout": "الدفع"
 }
