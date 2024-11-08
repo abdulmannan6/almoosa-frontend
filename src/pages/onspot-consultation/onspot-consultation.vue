@@ -19,14 +19,15 @@
       </div>
       <div
         class="cmsText"
-        v-html="onSpotConsultationCMS[getLocaleKey('long_text')]"
+        v-html="
+          getComputedHTML(onSpotConsultationCMS[getLocaleKey('long_text')])
+        "
       ></div>
 
       <div v-if="isWebView" class="instruction-text">
         {{ $t("onspotConsultation.instructions") }}
       </div>
       <div class="instruction-card-container">
-        <p class="cmsText" v-html="localizedText"></p>
         <div class="checkbox-container mt-5" v-if="!isWebView">
           <b-form-checkbox
             id="agree-checkbox"
@@ -64,6 +65,8 @@ export default {
     return {
       agree: false,
       onSpotConsultationCMS: null,
+      username: "",
+      mrn_number: "",
     };
   },
   components: {
@@ -72,19 +75,13 @@ export default {
   computed: {
     ...mapGetters("user", ["getUserInfo"]),
     ...mapGetters("appointment", ["getOnspotConsultation"]),
-    localizedText() {
-      if (this.onSpotConsultationCMS) {
-        return this.$i18n.locale === "ar"
-          ? this.onSpotConsultationCMS.long_text_ar
-          : this.onSpotConsultationCMS.long_text;
-      }
-      return "";
-    },
   },
   mounted() {
     this.initializeSocket();
     this.setAppLanguageFromRoute();
     this.getCmsPage("onspot_policy");
+    this.username = this.$route.query.username || "";
+    this.mrn_number = this.$route.query.mrn || "";
   },
   beforeDestroy() {
     this.removeSocketListners();
@@ -92,6 +89,19 @@ export default {
   watch: {},
   methods: {
     ...mapActions("user", ["updateUserInfo", "setUserInfo"]),
+    getComputedHTML(html) {
+      if (this.getUserInfo) {
+        html = html.replace(
+          "{mrn}",
+          this.mrn_number || this.translateNumber(this.getUserInfo.mrn_number)
+        );
+        html = html.replace(
+          "{username}",
+          this.username || this.getFullName(this.getUserInfo)
+        );
+      }
+      return html;
+    },
     getCmsPage(type) {
       cmsPagesService.fetchCmsPages("?type=" + type).then(
         (res) => {
