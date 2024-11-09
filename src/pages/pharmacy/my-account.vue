@@ -92,7 +92,7 @@ export default {
                 .particular-tab {
                     width: 100%;
                     height: 48px;
-                    padding: 0 1em;
+                    padding: 0 1.5em;
                     border-radius: 12px;
                     display: flex;
                     align-items: center;
