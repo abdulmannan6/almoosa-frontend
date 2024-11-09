@@ -868,5 +868,9 @@
   "go-to-shop": "اذهب إلى المتجر",
   "my-orders": "طلباتي",
   "addresses": "العناوين",
-  "change-password": "تغيير كلمة المرور"
+  "change-password": "تغيير كلمة المرور",
+  "name": "الاسم",
+  "national-id": "الهوية الوطنية",
+  "email": "البريد الإلكتروني",
+  "phone-no": "رقم الهاتف"
 }

@@ -23,15 +23,71 @@
                 <div class="heading">
                 <span>{{ $t(activeTab) }}</span>
             </div>
-            <div class="update-btn">
+            <div class="update-btn" v-if="activeTab == 'my-account'">
                 <button>{{ $t('update') }}</button>
             </div>
             </div>
 
-            <div class="fields-section">
-                <div class="field-wrapper">
+            <div class="profile-section" v-if="activeTab == 'my-account'">
+                <div class="fields-wrapper">
                     <div class="input-field">
-                        <label for=""></label>
+                        <label for="">{{ $t('name') }}</label>
+                        <div class="field-wrap">
+                            <div class="field">
+                                <input type="text" :placeholder="'Abdul Rehman'">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="input-field">
+                        <label for="">{{ $t('national-id') }}</label>
+                        <div class="field-wrap">
+                            <div class="field">
+                                <input type="text" :placeholder="'3475634538547'">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="input-field">
+                        <label for="">{{ $t('email') }}</label>
+                        <div class="field-wrap">
+                            <div class="field">
+                                <input type="text" :placeholder="'abdulrahman@gmail.com'">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="input-field">
+                        <label for="">{{ $t('phone-no') }}</label>
+                        <div class="field-wrap">
+                            <div class="field">
+                                <input type="text" :placeholder="'+966 1472364342'">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="input-field">
+                        <label for="">{{ $t('gender') }}</label>
+                        <div class="field-wrap">
+                            <div class="field">
+                                <input type="text" :placeholder="'Male'">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="input-field">
+                        <label for="">{{ $t('age') }}</label>
+                        <div class="field-wrap">
+                            <div class="field">
+                                <input type="text" :placeholder="'18'">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="my-orders-section" v-else>
+                <div class="my-orders-tabs">
+                    <div class="tabs-wrapper">
+                        <div class="particular-tab">
+                            <div class="tab-title">
+                                <span>{{ $t('active') }}</span>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -49,7 +105,14 @@ export default {
                 { title: 'addresses' },
                 { title: 'change-password' },
             ],
-            activeTab: 'my-account'
+            orderTabs: [
+                {title: 'active'},
+                {title: 'completed'},
+                {title: 'cancelled'},
+                {title: 'rejected'},
+            ],
+            activeTab: 'my-account',
+            activeOrderTab: 'active'
         }
     },
     methods: {
@@ -149,6 +212,54 @@ export default {
                 background: #1E445C;
             }
         }
+        }
+
+        .profile-section{
+            width: 100%;
+
+            .fields-wrapper{
+                width: 100%;
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(calc(50% - 1em), 1fr));
+                gap: 3em 2em;
+
+                .input-field{
+                    width: 100%;
+                    display: flex;
+                    flex-direction: column;
+                    gap: 1.5em;
+
+                    label{
+                        color: #1E445C;
+                        font-size: 14px;
+                        font-weight: 400;
+                    }
+
+                    .field-wrap{
+                        width: 100%;
+                        display: flex;
+                        flex-direction: column;
+
+                        .field{
+                            width: 100%;
+                            height: 45px;
+                            border: 1px solid #E2E8F0;
+                            border-radius: 8px;
+                            padding: .1em 1em;
+
+                            input{
+                                width: 100%;
+                                height: 100%;
+                                color: #808D9E;
+                                font-size: 14px;
+                                font-weight: 400;
+                                border: none;
+                                outline: none;
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
 }

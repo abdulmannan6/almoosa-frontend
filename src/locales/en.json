@@ -870,5 +870,9 @@
   "go-to-shop": "Go to Shop",
   "my-orders": "My Orders",
   "addresses": "Addresses",
-  "change-password": "Change Password"
+  "change-password": "Change Password",
+  "name": "Name",
+  "national-id": "National ID",
+  "email": "Email",
+  "phone-no": "Phone no"
 }
