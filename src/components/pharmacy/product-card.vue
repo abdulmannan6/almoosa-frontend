@@ -17,7 +17,7 @@
                 <img src="../../assets/images/pharmacy/green-filled-heart.svg" alt="" v-else>
             </div>
         </div>
-        <div class="product-image-wrapper">
+        <div class="product-image-wrapper" @click="goToProductDetail()">
             <div class="product-image">
             <img :src="image" alt="">
         </div>
@@ -88,6 +88,9 @@
             },
             goToAddToCart(){
                 this.navigateTo('Add To Cart');
+            },
+            goToProductDetail(){
+                this.navigateTo('Product Detail');
             }
         },
         mounted(){

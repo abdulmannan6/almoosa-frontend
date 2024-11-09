@@ -182,6 +182,7 @@
     }
   },
   "profile": {
+    "profile": "Profile",
     "updateSuccess": "Profile updated successfully",
     "uploadPicture": "Upload Picture",
     "address": "Address",
@@ -866,5 +867,8 @@
   "Your Order will be delivered with invoice": "Your Order will be delivered with invoice",
   "You can track the delivery in the order section": "You can track the delivery in the order section.",
   "thank-you": "Thank you",
-  "go-to-shop": "Go to Shop"
+  "go-to-shop": "Go to Shop",
+  "my-orders": "My Orders",
+  "addresses": "Addresses",
+  "change-password": "Change Password"
 }

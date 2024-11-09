@@ -182,6 +182,7 @@
     }
   },
   "profile": {
+    "profile": "حساب تعريفي",
     "updateSuccess": "تم تحديث الملف الشخصي بنجاح",
     "uploadPicture": "تحميل الصورة",
     "address": "العنوان",
@@ -864,5 +865,8 @@
   "thank-you": "شكرًا لك",
   "Your Order will be delivered with invoice": "سيتم تسليم طلبك مع الفاتورة",
   "You can track the delivery in the order section": "يمكنك تتبع التسليم في قسم الطلب",
-  "go-to-shop": "اذهب إلى المتجر"
+  "go-to-shop": "اذهب إلى المتجر",
+  "my-orders": "طلباتي",
+  "addresses": "العناوين",
+  "change-password": "تغيير كلمة المرور"
 }

@@ -1125,6 +1125,12 @@ const routes = [
         name: 'Order Placed',
         meta: { public: true }
       },
+      {
+        path: 'my-account',
+        component: MyAccount,
+        name: 'My Account',
+        meta: { public: true }
+      },
     ]
   },
   {
@@ -1154,6 +1160,7 @@ import SymptomsListing from "../pages/pharmacy/symptoms-listing.vue";
 import AddToCart from "../pages/pharmacy/add-to-cart.vue";
 import DeliveryMethod from "../pages/pharmacy/delivery-method.vue";
 import OrderPlaced from "../pages/pharmacy/order-placed.vue";
+import MyAccount from "../pages/pharmacy/my-account.vue";
 
 router.beforeEach((to, from, next) => {
   resetCancellation();

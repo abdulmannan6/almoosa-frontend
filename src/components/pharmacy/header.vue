@@ -43,7 +43,7 @@
             {{ $t('add-to-cart') }}
           </div>
         </div>
-        <div class="particular-menu">
+        <div class="particular-menu" @click="goToMyAccount()">
           <div class="menu-icon">
             <img src="../../assets/images/header/white-user.svg" alt="">
           </div>
@@ -166,6 +166,9 @@ export default {
       if (this.getUserInfo.app_language != this.currentAppLang) {
         await userService.changeLanguage(this.currentAppLang);
       }
+    },
+    goToMyAccount(){
+      this.navigateTo('My Account');
     },
     goToMyFavs() {
       this.navigateTo('My Favorites')
