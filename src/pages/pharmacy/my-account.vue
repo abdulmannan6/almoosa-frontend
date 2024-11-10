@@ -6,12 +6,14 @@
             </div>
             <div class="tabs-section">
                 <div class="tabs-wrapper">
-                    <div class="particular-tab" v-for="tab of tabs" @click="handleChangeTab(tab.title)" :class="{active: tab.title == activeTab}">
+                    <div class="particular-tab" v-for="tab of tabs" @click="handleChangeTab(tab.title)"
+                        :class="{ active: tab.title == activeTab }">
                         <div class="tab-title">
                             <span>{{ $t(tab.title) }}</span>
                         </div>
                         <div class="arrow-icon">
-                            <img src="../../assets/images/pharmacy/dark-blue-right-arrow.svg" alt="" v-if="tab.title != activeTab">
+                            <img src="../../assets/images/pharmacy/dark-blue-right-arrow.svg" alt=""
+                                v-if="tab.title != activeTab">
                             <img src="../../assets/images/pharmacy/right-arrow-green-icon.svg" alt="" v-else>
                         </div>
                     </div>
@@ -21,11 +23,11 @@
         <div class="right-section">
             <div class="section-header">
                 <div class="heading">
-                <span>{{ $t(activeTab) }}</span>
-            </div>
-            <div class="update-btn" v-if="activeTab == 'my-account'">
-                <button>{{ $t('update') }}</button>
-            </div>
+                    <span>{{ $t(activeTab) }}</span>
+                </div>
+                <div class="update-btn" v-if="activeTab == 'my-account'">
+                    <button>{{ $t('update') }}</button>
+                </div>
             </div>
 
             <div class="profile-section" v-if="activeTab == 'my-account'">
@@ -83,7 +85,9 @@
             <div class="my-orders-section" v-else>
                 <div class="my-orders-tabs">
                     <div class="tabs-wrapper">
-                        <div class="particular-tab" v-for="orderTab of orderTabs" :class="{active: orderTab.title == activeOrderTab}" @click="changeOrderTab(orderTab.title)">
+                        <div class="particular-tab" v-for="orderTab of orderTabs"
+                            :class="{ active: orderTab.title == activeOrderTab }"
+                            @click="changeOrderTab(orderTab.title)">
                             <div class="tab-title">
                                 <span>{{ $t(orderTab.title) }}</span>
                             </div>
@@ -91,7 +95,7 @@
                     </div>
                 </div>
                 <div class="orders-wrapper">
-                    <div class="particular-order">
+                    <div class="particular-order" v-for="order of orders">
                         <div class="upper-section">
                             <div class="info-part">
                                 <div class="title w300">
@@ -106,7 +110,7 @@
                                     <span>{{ $t('delivery-mode') }}</span>
                                 </div>
                                 <div class="info">
-                                    <span>{{ $t('fast-delivery') }}</span>
+                                    <span>{{ $t(order.delivery) }}</span>
                                 </div>
                             </div>
                             <div class="info-part">
@@ -114,20 +118,73 @@
                                     <span>{{ $t('order-status') }}</span>
                                 </div>
                                 <div class="info">
-                                    <span>{{ $t('active') }}</span>
+                                    <span>{{ $t(order.status) }}</span>
                                 </div>
                             </div>
-                            <div class="reorder-btn">
+                            <div class="capsule-btn">
                                 <span class="text w300">{{ $t('reorder') }}</span>
                                 <!-- <div class="reset-icon"> -->
-                                    <img src="../../assets/images/pharmacy/reset-green-icon.svg" alt="">
+                                <img src="../../assets/images/pharmacy/reset-green-icon.svg" alt="">
                                 <!-- </div> -->
                             </div>
-                            <div class="reorder-btn">
+                            <div class="capsule-btn view">
                                 <span class="text w300">{{ $t('view') }}</span>
                             </div>
                         </div>
-                        <div class="lower-section"></div>
+                        <div class="lower-section">
+                            <div class="address-section">
+                                <div class="address-section-left-section">
+                                    <div class="location-icon">
+                                        <img src="../../assets/images/pharmacy/green-location.svg" alt="">
+                                    </div>
+                                </div>
+                                <div class="address-section-right-section">
+                                    <div class="heading">
+                                        <span>{{ $t('address') }}</span>
+                                    </div>
+                                    <div class="address w300">
+                                        Mohammed bin Abdul-Aziz Street، Level 29, Olaya Towers, Tower B Intersection of
+                                        Olaya Street &, Riyadh
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="order-schedule-section">
+                                    <div class="schedule-wrapper">
+                                        <div class="particular-schedule">
+                                            <div class="calendar-icon">
+                                                <img src="../../assets/images/pharmacy/green-calendar.svg" alt="">
+                                            </div>
+                                            <div class="schedule">
+                                                <div class="heading">
+                                                <span>{{ $t('Order Create Date & Time: ') }}</span>
+                                            </div>
+                                            <div class="schedule-text w300">22 jun 2024,  01:30PM</div>
+                                            </div>
+                                        </div>
+                                        <div class="particular-schedule">
+                                            <div class="calendar-icon">
+                                                <img src="../../assets/images/pharmacy/green-calendar.svg" alt="">
+                                            </div>
+                                            <div class="schedule">
+                                                <div class="heading">
+                                                <span>{{ $t('Order Schedule Date & Time:') }}</span>
+                                            </div>
+                                            <div class="schedule-text w300">22 jun 2024,  01:30PM</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="order-amount-section">
+                                    <div class="info-part">
+                                <div class="title w300">
+                                    <span>{{ $t('paid-amount') }}</span>
+                                </div>
+                                <div class="info prominant">
+                                    <span>SAR 300.00</span>
+                                </div>
+                            </div>
+                                </div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -146,23 +203,52 @@ export default {
                 { title: 'change-password' },
             ],
             orderTabs: [
-                {title: 'active'},
-                {title: 'completed'},
-                {title: 'cancelled'},
-                {title: 'rejected'},
+                { title: 'active' },
+                { title: 'completed' },
+                { title: 'cancelled' },
+                { title: 'rejected' },
             ],
             activeTab: 'my-account',
-            activeOrderTab: 'active'
+            activeOrderTab: 'active',
+            activeOrders: [
+                {status: 'active', delivery: 'normal-delivery'},
+                {status: 'processing', delivery: 'normal-delivery'},
+                {status: 'processing', delivery: 'pickup'},
+            ],
+            completedOrders: [
+                {status: 'processing', delivery: 'pickup'}
+            ],
+            cancelledOrders: [
+                {status: 'cancelled', delivery: 'pickup'},
+            ],
+            rejectedOrders: [
+                {status: 'rejected', delivery: 'fast-delivery'}
+            ]
         }
     },
     methods: {
-        handleChangeTab(tab){
+        handleChangeTab(tab) {
             this.activeTab = tab;
         },
-        changeOrderTab(tab){
+        changeOrderTab(tab) {
             this.activeOrderTab = tab;
         }
+    },
+    computed: {
+        orders(){
+            switch(this.activeOrderTab){
+                case 'active':
+                    return this.activeOrders;
+                case 'completed':
+                    return this.completedOrders;
+                case 'cancelled':
+                    return this.cancelledOrders;
+                default:
+                    return this.rejectedOrders;
+            
+        }
     }
+}
 }
 </script>
 
@@ -227,70 +313,71 @@ export default {
         }
     }
 
-    .right-section{
+    .right-section {
         width: 70%;
         display: flex;
         flex-direction: column;
         gap: 3.5em;
 
-        .section-header{
+        .section-header {
             width: 100%;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            .heading{
-            font-size: 20px;
-            font-weight: 400;
-            color: #1E445C;
-        }
 
-        .update-btn{
-            button{
-                width: 160px;
-                height: 56px;
-                font-size: 16px;
+            .heading {
+                font-size: 20px;
                 font-weight: 400;
-                color: white;
-                border-radius: 9px;
-                background: #1E445C;
+                color: #1E445C;
+            }
+
+            .update-btn {
+                button {
+                    width: 160px;
+                    height: 56px;
+                    font-size: 16px;
+                    font-weight: 400;
+                    color: white;
+                    border-radius: 9px;
+                    background: #1E445C;
+                }
             }
         }
-        }
 
-        .profile-section{
+        .profile-section {
             width: 100%;
 
-            .fields-wrapper{
+            .fields-wrapper {
                 width: 100%;
                 display: grid;
                 grid-template-columns: repeat(auto-fit, minmax(calc(50% - 1em), 1fr));
                 gap: 3em 2em;
 
-                .input-field{
+                .input-field {
                     width: 100%;
                     display: flex;
                     flex-direction: column;
                     gap: 1.5em;
 
-                    label{
+                    label {
                         color: #1E445C;
                         font-size: 14px;
                         font-weight: 400;
                     }
 
-                    .field-wrap{
+                    .field-wrap {
                         width: 100%;
                         display: flex;
                         flex-direction: column;
 
-                        .field{
+                        .field {
                             width: 100%;
                             height: 45px;
                             border: 1px solid #E2E8F0;
                             border-radius: 8px;
                             padding: .1em 1em;
 
-                            input{
+                            input {
                                 width: 100%;
                                 height: 100%;
                                 color: #808D9E;
@@ -305,49 +392,51 @@ export default {
             }
         }
 
-        .my-orders-section{
+        .my-orders-section {
             width: 100%;
             display: flex;
             flex-direction: column;
             gap: 1.5em;
 
-            .my-orders-tabs{
+            .my-orders-tabs {
                 width: 100%;
-                .tabs-wrapper{
+
+                .tabs-wrapper {
                     width: 100%;
                     display: flex;
-                    .particular-tab{
-                    width: 110px;
-                    display: flex;
-                    justify-content: center;
-                    cursor: pointer;
-                    border-bottom: 3px solid #E2E8F0;
 
-                    .tab-title{
-                        font-size: 16px;
-                        font-weight: 400;
-                        color: #808D9E;
-                        padding-bottom: 1em;
-                    }
+                    .particular-tab {
+                        width: 110px;
+                        display: flex;
+                        justify-content: center;
+                        cursor: pointer;
+                        border-bottom: 3px solid #E2E8F0;
 
-                    &.active{
-                        border-bottom: 3px solid #6AB654;
+                        .tab-title {
+                            font-size: 16px;
+                            font-weight: 400;
+                            color: #808D9E;
+                            padding-bottom: 1em;
+                        }
 
-                        .tab-title{
-                            color: #6AB654;
+                        &.active {
+                            border-bottom: 3px solid #6AB654;
+
+                            .tab-title {
+                                color: #6AB654;
+                            }
                         }
                     }
                 }
-                }
             }
 
-            .orders-wrapper{
+            .orders-wrapper {
                 width: 100%;
                 display: flex;
                 flex-direction: column;
                 gap: 1em;
 
-                .particular-order{
+                .particular-order {
                     width: 100%;
                     display: flex;
                     flex-direction: column;
@@ -356,33 +445,34 @@ export default {
                     border-radius: 12px;
                     border: 1px solid #E2E8F0;
 
-                    .upper-section{
+                    .info-part {
+                        .title {
+                            font-size: 10px;
+                            font-weight: 400;
+                            color: #4C4C4C;
+                        }
+
+                        .info {
+                            color: #6AB654;
+                            ;
+                            font-size: 10px;
+                            font-weight: 400;
+
+                            &.prominant {
+                                color: #1E445C;
+                                font-size: 12px;
+                            }
+                        }
+                    }
+                    .upper-section {
                         width: 100%;
                         display: flex;
                         justify-content: space-between;
                         align-items: flex-start;
 
-                        .info-part{
-                            .title{
-                                font-size: 10px;
-                                font-weight: 400;
-                                color: #4C4C4C;
-                            }
 
-                            .info{
-                                color: #6AB654;;
-                                font-size: 10px;
-                                font-weight: 400;
-
-                                &.prominant{
-                                    color: #1E445C;
-                                    font-size: 12px;
-                                }
-                            }
-                        }
-
-                        .reorder-btn{
-                            width: 78px;
+                        .capsule-btn {
+                            padding: 0 1em;
                             height: 24px;
                             display: flex;
                             justify-content: center;
@@ -391,11 +481,82 @@ export default {
                             border: 1px solid #6AB654;
                             border-radius: 200px;
 
-                            .text{
+                            &.view {
+                                padding: 0 2em;
+                            }
+
+                            .text {
                                 color: #1E445C;
                                 font-size: 10px;
                                 font-weight: 400;
                             }
+                        }
+                    }
+
+                    .lower-section {
+                        width: 100%;
+                        display: flex;
+                        justify-content: space-between;
+                        align-items: center;
+
+                        .address-section {
+                            width: 40%;
+                            display: flex;
+                            gap: .8em;
+                            /* align-items: center; */
+                            color: #4C4C4C;
+
+                            &-right-section {
+                                width: 100%;
+                                display: flex;
+                                flex-direction: column;
+
+                                .heading {
+                                    font-size: 12px;
+                                    font-weight: 400;
+                                }
+
+                                .address {
+                                    width: 100%;
+                                    word-wrap: break-word;
+                                }
+                            }
+
+                            &-left-section {
+                                padding: 0;
+                            }
+                        }
+
+                        .order-schedule-section {
+                            width: 40%;
+
+                            .schedule-wrapper{
+                                width: 100%;
+                                display: flex;
+                                flex-direction: column;
+                                gap: .5em;
+                                .particular-schedule {
+                                    font-size: 10px;
+                                    font-weight: 400;
+                                    color: #4C4C4C;
+                                    display: flex;
+                                    gap: 1em;
+                                    align-items: center;
+    
+                                    .schedule{
+                                        display: flex;
+                                        gap: .5em;
+                                    }
+
+                                    .calendar-icon{
+                                        img{
+                                            width: 13.5px;
+                                            height: 13.5px;
+                                        }
+                                    }
+                                }
+                            }
+
                         }
                     }
                 }

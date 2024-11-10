@@ -877,5 +877,17 @@
   "phone-no": "Phone no",
   "active": "Active",
   "completed": "Completed",
-  "cancelled": "Cancelled"
+  "cancelled": "Cancelled",
+  "order-id": "Order ID",
+  "delivery-mode": "Delivery Mode",
+  "fast-delivery": "Fast Delivery",
+  "normal-delivery": "Normal Delivery",
+  "reorder": "Reorder",
+  "view": "View",
+  "order-status": "Order status",
+  "address": "Address",
+  "Order Create Date & Time:": "Order Create Date & Time :",
+  "Order Schedule Date & Time:": "Order Schedule Date & Time :",
+  "paid-amount": "Paid Amount",
+  "processing": "Processing"
 }

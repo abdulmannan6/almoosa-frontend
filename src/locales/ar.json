@@ -875,5 +875,17 @@
   "phone-no": "رقم الهاتف",
   "active": "فعال",
   "completed": "مكتمل",
-  "cancelled": "ملغي"
+  "cancelled": "ملغي",
+  "order-id": "رقم الطلب",
+  "delivery-mode": "طريقة التوصيل",
+  "fast-delivery": "التوصيل السريع",
+  "reorder": "إعادة الطلب",
+  "view": "عرض",
+  "order-status": "حالة الطلب",
+  "address": "عنوان",
+  "Order Create Date & Time:": "تاريخ ووقت إنشاء الطلب:",
+  "Order Schedule Date & Time:": "تاريخ ووقت جدولة الطلب:",
+  "paid-amount": "المبلغ المدفوع",
+  "processing": "يعالج",
+  "normal-delivery": "الولادة الطبيعية"
 }
