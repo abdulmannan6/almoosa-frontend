@@ -90,6 +90,46 @@
                         </div>
                     </div>
                 </div>
+                <div class="orders-wrapper">
+                    <div class="particular-order">
+                        <div class="upper-section">
+                            <div class="info-part">
+                                <div class="title w300">
+                                    <span>{{ $t('order-id') }}</span>
+                                </div>
+                                <div class="info prominant">
+                                    <span>#46568799</span>
+                                </div>
+                            </div>
+                            <div class="info-part">
+                                <div class="title w300">
+                                    <span>{{ $t('delivery-mode') }}</span>
+                                </div>
+                                <div class="info">
+                                    <span>{{ $t('fast-delivery') }}</span>
+                                </div>
+                            </div>
+                            <div class="info-part">
+                                <div class="title w300">
+                                    <span>{{ $t('order-status') }}</span>
+                                </div>
+                                <div class="info">
+                                    <span>{{ $t('active') }}</span>
+                                </div>
+                            </div>
+                            <div class="reorder-btn">
+                                <span class="text w300">{{ $t('reorder') }}</span>
+                                <!-- <div class="reset-icon"> -->
+                                    <img src="../../assets/images/pharmacy/reset-green-icon.svg" alt="">
+                                <!-- </div> -->
+                            </div>
+                            <div class="reorder-btn">
+                                <span class="text w300">{{ $t('view') }}</span>
+                            </div>
+                        </div>
+                        <div class="lower-section"></div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -298,6 +338,66 @@ export default {
                         }
                     }
                 }
+                }
+            }
+
+            .orders-wrapper{
+                width: 100%;
+                display: flex;
+                flex-direction: column;
+                gap: 1em;
+
+                .particular-order{
+                    width: 100%;
+                    display: flex;
+                    flex-direction: column;
+                    gap: 1em;
+                    padding: 1em;
+                    border-radius: 12px;
+                    border: 1px solid #E2E8F0;
+
+                    .upper-section{
+                        width: 100%;
+                        display: flex;
+                        justify-content: space-between;
+                        align-items: flex-start;
+
+                        .info-part{
+                            .title{
+                                font-size: 10px;
+                                font-weight: 400;
+                                color: #4C4C4C;
+                            }
+
+                            .info{
+                                color: #6AB654;;
+                                font-size: 10px;
+                                font-weight: 400;
+
+                                &.prominant{
+                                    color: #1E445C;
+                                    font-size: 12px;
+                                }
+                            }
+                        }
+
+                        .reorder-btn{
+                            width: 78px;
+                            height: 24px;
+                            display: flex;
+                            justify-content: center;
+                            align-items: center;
+                            gap: .5em;
+                            border: 1px solid #6AB654;
+                            border-radius: 200px;
+
+                            .text{
+                                color: #1E445C;
+                                font-size: 10px;
+                                font-weight: 400;
+                            }
+                        }
+                    }
                 }
             }
         }
