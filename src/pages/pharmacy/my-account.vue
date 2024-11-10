@@ -83,9 +83,9 @@
             <div class="my-orders-section" v-else>
                 <div class="my-orders-tabs">
                     <div class="tabs-wrapper">
-                        <div class="particular-tab">
+                        <div class="particular-tab" v-for="orderTab of orderTabs" :class="{active: orderTab.title == activeOrderTab}" @click="changeOrderTab(orderTab.title)">
                             <div class="tab-title">
-                                <span>{{ $t('active') }}</span>
+                                <span>{{ $t(orderTab.title) }}</span>
                             </div>
                         </div>
                     </div>
@@ -118,6 +118,9 @@ export default {
     methods: {
         handleChangeTab(tab){
             this.activeTab = tab;
+        },
+        changeOrderTab(tab){
+            this.activeOrderTab = tab;
         }
     }
 }
@@ -258,6 +261,43 @@ export default {
                             }
                         }
                     }
+                }
+            }
+        }
+
+        .my-orders-section{
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5em;
+
+            .my-orders-tabs{
+                width: 100%;
+                .tabs-wrapper{
+                    width: 100%;
+                    display: flex;
+                    .particular-tab{
+                    width: 110px;
+                    display: flex;
+                    justify-content: center;
+                    cursor: pointer;
+                    border-bottom: 3px solid #E2E8F0;
+
+                    .tab-title{
+                        font-size: 16px;
+                        font-weight: 400;
+                        color: #808D9E;
+                        padding-bottom: 1em;
+                    }
+
+                    &.active{
+                        border-bottom: 3px solid #6AB654;
+
+                        .tab-title{
+                            color: #6AB654;
+                        }
+                    }
+                }
                 }
             }
         }

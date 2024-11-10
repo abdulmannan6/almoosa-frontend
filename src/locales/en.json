@@ -874,5 +874,8 @@
   "name": "Name",
   "national-id": "National ID",
   "email": "Email",
-  "phone-no": "Phone no"
+  "phone-no": "Phone no",
+  "active": "Active",
+  "completed": "Completed",
+  "cancelled": "Cancelled"
 }
