@@ -888,5 +888,14 @@
   "paid-amount": "المبلغ المدفوع",
   "processing": "يعالج",
   "normal-delivery": "الولادة الطبيعية",
-  "add-new": "إضافة جديد"
+  "add-new": "إضافة جديد",
+  "save":"يحفظ",
+  "address-name": "اسم العنوان",
+  "street": "الشارع",
+  "city": "المدينة",
+  "state": "الولاية",
+  "country": "الدولة",
+  "old-password": "كلمة المرور القديمة",
+  "new-password": "كلمة المرور الجديدة",
+  "confirm-password": "تأكيد كلمة المرور"
 }

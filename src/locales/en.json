@@ -890,5 +890,14 @@
   "Order Schedule Date & Time:": "Order Schedule Date & Time :",
   "paid-amount": "Paid Amount",
   "processing": "Processing",
-  "add-new": "Add New"
+  "add-new": "Add New",
+  "save": "Save",
+  "address-name": "Address Name",
+  "street": "Street",
+  "city": "City",
+  "state": "State",
+  "country": "Country",
+  "old-password": "Old Password",
+  "new-password": "New Password",
+  "confirm-password": "Confirm Password"
 }

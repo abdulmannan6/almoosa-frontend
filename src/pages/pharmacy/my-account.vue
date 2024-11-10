@@ -25,12 +25,28 @@
                 <div class="heading">
                     <span>{{ $t(activeTab) }}</span>
                 </div>
-                <div class="update-btn" v-if="activeTab == 'my-account'">
-                    <button>{{ $t('update') }}</button>
+
+                <div class="action-buttons w400">
+
+                    <!-- Update my account button -->
+                    <div class="update-btn" v-if="activeTab == 'my-account'">
+                        <button>{{ $t('update') }}</button>
+                    </div>
+    
+                    <!-- Add new address button -->
+                    <div class="update-btn small" v-if="activeTab == 'addresses' && !addAddressMode">
+                        <button @click="toggleAddAddressMode()">{{ $t('add-new') }}</button>
+                    </div>
+    
+                    <!-- Submit or cancel new address -->
+                     <div class="update-btn small green" v-if="addAddressMode">
+                        <button @click="toggleAddAddressMode()">{{ $t('save') }}</button>
+                     </div>
+                     <div class="update-btn small gray" v-if="addAddressMode">
+                        <button @click="toggleAddAddressMode()">{{ $t('cancel') }}</button>
+                     </div>
                 </div>
-                <div class="update-btn small" v-if="activeTab == 'addresses'">
-                    <button>{{ $t('add-new') }}</button>
-                </div>
+
             </div>
 
             <div class="profile-section" v-if="activeTab == 'my-account'">
@@ -192,7 +208,7 @@
                 </div>
             </div>
             <div class="address-section" v-else-if="activeTab == 'addresses'">
-                <div class="address-wrapper">
+                <div class="address-wrapper" v-if="!addAddressMode">
                     <div class="particular-address" v-for="address of addresses">
                         <div class="particular-address-left-part">
                             <div class="address-type">
@@ -210,6 +226,96 @@
                                 <img src="../../assets/images/pharmacy/green-pencil.svg" alt="">
                             </div>
                         </div>
+                    </div>
+                </div>
+                <div class="add-address-section" v-if="addAddressMode">
+                    <div class="map-section">
+                        <div class="map-container">
+                            <img src="../../assets/images/pharmacy/dummy-gmap.png" alt="">
+                        </div>
+                    </div>
+
+                    <div class="fields-wrapper less-gap">
+                    <div class="input-field">
+                        <label for="">{{ $t('address') }}</label>
+                        <div class="field-wrap">
+                            <div class="field">
+                                <input type="text" :placeholder="'Balad, Al Al Munawarah'">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="input-field">
+                        <label for="">{{ $t('address-name') }}</label>
+                        <div class="field-wrap">
+                            <div class="field">
+                                <input type="text" :placeholder="'Home 2'">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="input-field">
+                        <label for="">{{ $t('street') }}</label>
+                        <div class="field-wrap">
+                            <div class="field">
+                                <input type="text" :placeholder="'Street no 2'">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="input-field">
+                        <label for="">{{ $t('city') }}</label>
+                        <div class="field-wrap">
+                            <div class="field">
+                                <input type="text" :placeholder="'Al Madinah Balad'">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="input-field">
+                        <label for="">{{ $t('state') }}</label>
+                        <div class="field-wrap">
+                            <div class="field">
+                                <input type="text" :placeholder="'Madinah'">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="input-field">
+                        <label for="">{{ $t('country') }}</label>
+                        <div class="field-wrap">
+                            <div class="field">
+                                <input type="text" :placeholder="'Saudi Arabia'">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                </div>
+            </div>
+            <div class="change-password-section" v-else>
+                <div class="fields-wrapper less-gap change-password">
+                    <div class="input-field">
+                        <label for="">{{ $t('old-password') }}</label>
+                        <div class="field-wrap">
+                            <div class="field">
+                                <input type="password" placeholder="******************">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="input-field">
+                        <label for="">{{ $t('new-password') }}</label>
+                        <div class="field-wrap">
+                            <div class="field">
+                                <input type="password" placeholder="******************">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="input-field">
+                        <label for="">{{ $t('confirm-password') }}</label>
+                        <div class="field-wrap">
+                            <div class="field">
+                                <input type="password" placeholder="******************">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="update-btn small green">
+                        <button>{{ $t('save') }}</button>
                     </div>
                 </div>
             </div>
@@ -235,6 +341,7 @@ export default {
             ],
             activeTab: 'my-account',
             activeOrderTab: 'active',
+            addAddressMode: false,
             activeOrders: [
                 {status: 'active', delivery: 'normal-delivery'},
                 {status: 'processing', delivery: 'normal-delivery'},
@@ -262,6 +369,9 @@ export default {
         },
         changeOrderTab(tab) {
             this.activeOrderTab = tab;
+        },
+        toggleAddAddressMode(){
+            this.addAddressMode = !this.addAddressMode;
         }
     },
     computed: {
@@ -360,7 +470,13 @@ export default {
                 color: #1E445C;
             }
 
-            .update-btn {
+            .action-buttons{
+                display: flex;
+                gap: 1em;
+            }
+        }
+
+        .update-btn {
                 button {
                     width: 160px;
                     height: 56px;
@@ -377,17 +493,44 @@ export default {
                             height: 40px;
                         }
                     }
+                    &.green{
+                        button{
+                            background: #6AB654;
+                        }
+                    }
+
+                    &.gray{
+                        button{
+                            background: none;
+                        color: #808D9E;
+                        border: 1px solid #E2E8F0;
+                        }
+                    }
             }
-        }
 
-        .profile-section {
-            width: 100%;
-
-            .fields-wrapper {
+        .fields-wrapper {
                 width: 100%;
                 display: grid;
                 grid-template-columns: repeat(auto-fit, minmax(calc(50% - 1em), 1fr));
                 gap: 3em 2em;
+
+                &.less-gap{
+                    gap: .8em 2em;
+
+                    .input-field{
+                        gap: .5em;
+                    }
+                }
+
+                &.change-password{
+                    display: flex;
+                    flex-direction: column;
+                    gap: 1em;
+
+                    .input-field{
+                        width: 440px;
+                    }
+                }
 
                 .input-field {
                     width: 100%;
@@ -426,6 +569,9 @@ export default {
                     }
                 }
             }
+
+        .profile-section {
+            width: 100%;
         }
 
         .my-orders-section {
@@ -643,6 +789,32 @@ export default {
                                 width: 100%;
                                 height: 100%;
                             }
+                        }
+                    }
+                }
+            }
+
+            .add-address-section{
+                width: 100%;
+                display: flex;
+                flex-direction: column;
+                gap: 2em;
+
+                .map-section{
+                    width: 100%;
+                    .map-container{
+                        width: 100%;
+                        height: 380px;
+
+                        img{
+                            width: 100%;
+                            height: 100%;
+                            object-fit: cover;
+                        }
+
+                        canvas{
+                            width: 100%;
+                            height: 100%;
                         }
                     }
                 }
