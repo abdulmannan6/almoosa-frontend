@@ -28,6 +28,9 @@
                 <div class="update-btn" v-if="activeTab == 'my-account'">
                     <button>{{ $t('update') }}</button>
                 </div>
+                <div class="update-btn small" v-if="activeTab == 'addresses'">
+                    <button>{{ $t('add-new') }}</button>
+                </div>
             </div>
 
             <div class="profile-section" v-if="activeTab == 'my-account'">
@@ -82,7 +85,7 @@
                     </div>
                 </div>
             </div>
-            <div class="my-orders-section" v-else>
+            <div class="my-orders-section" v-else-if="activeTab == 'my-orders'">
                 <div class="my-orders-tabs">
                     <div class="tabs-wrapper">
                         <div class="particular-tab" v-for="orderTab of orderTabs"
@@ -188,6 +191,28 @@
                     </div>
                 </div>
             </div>
+            <div class="address-section" v-else-if="activeTab == 'addresses'">
+                <div class="address-wrapper">
+                    <div class="particular-address" v-for="address of addresses">
+                        <div class="particular-address-left-part">
+                            <div class="address-type">
+                                <span>{{ address.type }}</span>
+                            </div>
+                            <div class="street-address w300">
+                                <span>Flat no. 25, Building no. 12, Street no. 17 Dammam, Saudi Arabia</span>
+                            </div>
+                        </div>
+                        <div class="particular-address-right-part">
+                            <div class="delete-icon">
+                                <img src="../../assets/images/pharmacy/delete-icon.svg" alt="">
+                            </div>
+                            <div class="icon">
+                                <img src="../../assets/images/pharmacy/green-pencil.svg" alt="">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 </template>
@@ -223,6 +248,11 @@ export default {
             ],
             rejectedOrders: [
                 {status: 'rejected', delivery: 'fast-delivery'}
+            ],
+            addresses: [
+                {type: 'AL-KHOBAR Asharqia'},
+                {type: 'Home'},
+                {type: 'Work'},
             ]
         }
     },
@@ -244,8 +274,7 @@ export default {
                 case 'cancelled':
                     return this.cancelledOrders;
                 default:
-                    return this.rejectedOrders;
-            
+                    return this.rejectedOrders; 
         }
     }
 }
@@ -340,7 +369,14 @@ export default {
                     color: white;
                     border-radius: 9px;
                     background: #1E445C;
+                    border: none;
+                    outline: none;
                 }
+                &.small{
+                        button{
+                            height: 40px;
+                        }
+                    }
             }
         }
 
@@ -557,6 +593,56 @@ export default {
                                 }
                             }
 
+                        }
+                    }
+                }
+            }
+        }
+
+        .address-section{
+            width: 100%;
+
+            .address-wrapper{
+                width: 100%;
+                display: flex;
+                flex-direction: column;
+                gap: 1.5em;
+
+                .particular-address{
+                    width: 100%;
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+
+                    &-left-part{
+                        display: flex;
+                        flex-direction: column;
+                        gap: .2em;
+                        color: #1E445C;
+                        font-weight: 400;
+
+                        .address-type{
+                            font-size: 16px;
+                        }
+
+                        .address{
+                            font-size: 15px;
+                        }
+                    }
+
+                    &-right-part{
+                        display: flex;
+                        gap: 1em;
+                        align-items: center;
+
+                        .icon{
+                            width: 19px;
+                            height: 19px;
+
+                            img{
+                                width: 100%;
+                                height: 100%;
+                            }
                         }
                     }
                 }
