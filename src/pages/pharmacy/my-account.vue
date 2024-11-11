@@ -146,7 +146,7 @@
                                 <img src="../../assets/images/pharmacy/reset-green-icon.svg" alt="">
                                 <!-- </div> -->
                             </div>
-                            <div class="capsule-btn view">
+                            <div class="capsule-btn view" @click="goToOrderDetail(order.status)">
                                 <span class="text w300">{{ $t('view') }}</span>
                             </div>
                         </div>
@@ -323,6 +323,8 @@
     </div>
 </template>
 <script>
+import { query } from 'vue-analytics';
+
 export default {
     name: 'my-account',
     data() {
@@ -372,6 +374,9 @@ export default {
         },
         toggleAddAddressMode(){
             this.addAddressMode = !this.addAddressMode;
+        },
+        goToOrderDetail(status){
+            this.$router.push({name: 'Order Detail'}, {query: {status}});
         }
     },
     computed: {
@@ -652,7 +657,6 @@ export default {
                         justify-content: space-between;
                         align-items: flex-start;
 
-
                         .capsule-btn {
                             padding: 0 1em;
                             height: 24px;
@@ -662,6 +666,7 @@ export default {
                             gap: .5em;
                             border: 1px solid #6AB654;
                             border-radius: 200px;
+                            cursor: pointer;
 
                             &.view {
                                 padding: 0 2em;

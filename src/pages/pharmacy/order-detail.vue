@@ -1,0 +1,847 @@
+<template>
+    <div class="order-detail-main">
+        <div class="header-section">
+            <div class="back-navigation">
+                <div class="arrow-icon">
+                    <img src="../../assets/images/pharmacy/chevron_backward.svg" alt="">
+                </div>
+                <div class="navigation-text">
+                    <span>{{ $t('back') }}</span>
+                </div>
+            </div>
+            <div class="heading">
+                <span>{{ $t('active-order') }}</span>
+            </div>
+            <div></div>
+        </div>
+        <div class="content-section">
+            <div class="content-section-left-part">
+                <div class="section-heading">
+                    <span>{{ $t('order-status') }}</span>
+                </div>
+                <div class="order-progress-section">
+                    <div class="progress-wrapper">
+                        <div class="particular-progress" v-for="(progress, index) of progresses">
+                            <div class="particular-progress-left-part">
+                                <div class="progress-date w300">
+                                    <span v-if="progress.status !== 'pending'">8 July</span>
+                                </div>
+                                <div class="progress-box" :class="progress.status">
+                                    <div class="circle-wrapper">
+                                        <div class="circle"></div>
+                                    </div>
+                                    <div class="line" :class="{ pending: progresses[index + 1].status == 'pending' }"
+                                        v-if="index !== progresses.length - 1"></div>
+                                </div>
+                            </div>
+                            <div class="particular-progress-right-part" :class="progress.status">
+                                <div class="progress-name">
+                                    <span>{{ $t(progress.title) }}</span>
+                                </div>
+                                <div class="description w300">
+                                    {{ $t(progress.description) }}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="products-listing">
+                    <div class="heading">
+                        <span>{{ $t('products') }}</span>
+                    </div>
+                    <div class="particular-product" v-for="product of [1, 1, 1]">
+                        <div class="product-detail">
+                            <div class="product-image">
+                                <img src="../../assets/images/pharmacy/claritin medicine.png" alt="">
+                            </div>
+                            <div class="product-desc">
+                                <div class="product-title w300">
+                                    <span>Blood Pressure Monitor Arm Wide Cuff N85</span>
+                                </div>
+                                <div class="product-price">
+                                    <span>SAR 157.96</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="product-quantity">
+                            <span>1x</span>
+                        </div>
+                    </div>
+                </div>
+                <template v-if="isOrderCancelled">
+                    <div class="delivery-address-section">
+                        <div class="delivery-address-header">
+                            <div class="heading">
+                                <span>{{ $t('delivery-address') }}</span>
+                            </div>
+                        </div>
+    
+                        <div class="address-detail">
+                            <div class="region-name">
+                                <span>AL-KHOBAR Asharqia</span>
+                            </div>
+                            <div class="street-address w300">
+                                Flat no. 25, Building no. 12, Street no. 17, Dammam, Saudi Arabia
+                            </div>
+                        </div>
+                    </div>
+    
+                    <div class="pickup-time-section">
+                        <div class="heading">
+                            <span>{{ $t('order-schedule') }}</span>
+                        </div>
+                        <div class="input-field">
+                            <label for="">{{ $t('Order Created Date & Time:') }}</label>
+                            <div class="field-part">
+                                <div class="input">Thursday, 1-Aug-2024</div>
+                            </div>
+                        </div>
+                        <div class="input-field">
+                            <label for="">{{ $t('Order Schedule Date and Time:') }}</label>
+                            <div class="field-part">
+                                <div class="input">Thursday, 1-Aug-2024</div>
+                            </div>
+                        </div>
+                    </div>
+    
+                    <div class="payment-summary">
+                        <div class="heading">
+                            <span>{{ $t('payment-summary') }}</span>
+                        </div>
+    
+                        <div class="summary-items w300" v-if="isOrderCancelled">
+                            <div class="particular-summary-item" v-for="(summary, index) of summaryItems"
+                                :class="{ divider: index == 3 }">
+                                <div class="item-name">
+                                    <span>{{ summary.title }}</span>
+                                </div>
+                                <div class="item-amount">
+                                    <span>{{ summary.amount }}</span>
+                                </div>
+                            </div>
+                            <div class="total-amount w500">
+                                <div class="title">
+                                    <span>{{ $t("total-amount") }}</span>
+                                </div>
+                                <div class="amount">
+                                    <span>SAR 192.82</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </template>
+
+            </div>
+            <div class="content-section-right-part">
+                <template v-if="!isOrderCancelled">
+                    <div class="delivery-address-section">
+                        <div class="delivery-address-header">
+                            <div class="heading">
+                                <span>{{ $t('delivery-address') }}</span>
+                            </div>
+                        </div>
+    
+                        <div class="address-detail">
+                            <div class="region-name">
+                                <span>AL-KHOBAR Asharqia</span>
+                            </div>
+                            <div class="street-address w300">
+                                Flat no. 25, Building no. 12, Street no. 17, Dammam, Saudi Arabia
+                            </div>
+                        </div>
+                    </div>
+    
+                    <div class="pickup-time-section">
+                        <div class="heading">
+                            <span>{{ $t('order-schedule') }}</span>
+                        </div>
+                        <div class="input-field">
+                            <label for="">{{ $t('Order Created Date & Time:') }}</label>
+                            <div class="field-part">
+                                <div class="input">Thursday, 1-Aug-2024</div>
+                            </div>
+                        </div>
+                        <div class="input-field">
+                            <label for="">{{ $t('Order Schedule Date and Time:') }}</label>
+                            <div class="field-part">
+                                <div class="input">Thursday, 1-Aug-2024</div>
+                            </div>
+                        </div>
+                    </div>
+    
+                    <div class="payment-summary">
+                        <div class="heading">
+                            <span>{{ $t('payment-summary') }}</span>
+                        </div>
+    
+                        <div class="summary-items w300" v-if="!isOrderCancelled">
+                            <div class="particular-summary-item" v-for="(summary, index) of summaryItems"
+                                :class="{ divider: index == 3 }">
+                                <div class="item-name">
+                                    <span>{{ summary.title }}</span>
+                                </div>
+                                <div class="item-amount">
+                                    <span>{{ summary.amount }}</span>
+                                </div>
+                            </div>
+                            <div class="total-amount w500">
+                                <div class="title">
+                                    <span>{{ $t("total-amount") }}</span>
+                                </div>
+                                <div class="amount">
+                                    <span>SAR 192.82</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </template>
+
+                <div class="cancel-reason-section" v-else>
+                        <div class="heading">
+                            <span>{{ $t('select-any-reason') }}</span>
+                        </div>
+    
+                        <div class="options-wrapper">
+                            <div class="particular-option w300" v-for="reason of cancellationReasons">
+                                <div class="checkbox-field">
+                                    <input type="checkbox" name="" id="">
+                                </div>
+                                <label for="">{{ $t(reason.title) }}</label>
+                            </div>
+                        </div>
+
+                        <div class="other-reason-field">
+                            <textarea name="" id="" rows="7"></textarea>
+                        </div>
+                </div>
+
+                <div class="cancel-btn">
+                    <button @click="cancelOrder()">{{ $t('cancel') }}</button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</template>
+
+<script>
+export default {
+    name: 'order-detail',
+    data() {
+        return {
+            progresses: [
+                { title: 'order-placed', description: 'We have received your order on', status: 'done' },
+                { title: 'order-confirmed', description: 'We have been confirmed on', status: 'done' },
+                { title: 'order-processed', description: 'We are preparing your order', status: 'active' },
+                { title: 'ready-to-ship', description: 'Your order is ready for shipping', status: 'pending' },
+                { title: 'out-to-delivery', description: 'Your order is out for delivery', status: 'pending' },
+            ],
+            summaryItems: [
+                { title: 'Subtotal (Excel. VAT)', amount: '186.31' },
+                { title: 'Subtotal (Incl. VAT)', amount: '214.25' },
+                { title: 'Total VAT', amount: '27.94' },
+                { title: 'Coupon Discount (10%)', amount: '21.43' },
+                { title: 'Shipping Charges', amount: '21.43' },
+            ],
+            cancellationReasons: [
+                {title: 'select-any-reason'},
+                {title: 'wrong-item-order'},
+                {title: 'doctor-change-prescription'},
+                {title: 'order-too-many-medicine'},
+                {title: 'other'},
+            ],
+            isOrderCancelled: false
+        }
+    },
+    methods: {
+        cancelOrder(){
+            this.isOrderCancelled = true;
+        }
+    }
+}
+</script>
+
+<style lang="scss" scoped>
+.order-detail-main {
+    max-width: var(--standard-max-width) !important;
+    width: 100% !important;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 2em;
+
+    .header-section {
+        width: 100%;
+        display: flex;
+        justify-content: space-between;
+
+        .back-navigation {
+            display: flex;
+            gap: 1em;
+            align-items: center;
+
+            .navigation-text {
+                span {
+                    font-size: 24px;
+                    font-weight: 400;
+                    color: #6AB654;
+                }
+            }
+
+            .arrow-icon {
+                padding-top: .4em;
+            }
+        }
+
+        .heading {
+            font-size: 24px;
+            font-weight: 400;
+            color: #6AB654;
+        }
+    }
+
+    .content-section {
+        width: 100%;
+        display: flex;
+        gap: 2em;
+
+        &-left-part {
+            width: 50%;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5em;
+
+            .section-heading {
+                color: #1E445C;
+                font-size: 20px;
+                font-weight: 400;
+            }
+
+            .order-progress-section {
+                .progress-wrapper {
+                    display: flex;
+                    flex-direction: column;
+
+                    .particular-progress {
+                        display: flex;
+                        gap: 1.5em;
+
+                        &-left-part {
+                            display: flex;
+                            gap: 1em;
+
+                            .progress-date {
+                                width: 40px;
+                                color: #6AB654;
+                                font-size: 14px;
+                                font-weight: 400;
+                                margin-top: -.5em;
+                            }
+
+                            .progress-box {
+                                display: flex;
+                                flex-direction: column;
+                                align-items: center;
+
+                                &.active {
+                                    margin-left: -4px;
+
+                                    .circle-wrapper {
+                                        width: 24px;
+                                        height: 24px;
+                                        display: flex;
+                                        justify-content: center;
+                                        align-items: center;
+                                        border-radius: 50%;
+                                        border: 1px solid #6AB654;
+                                    }
+                                }
+
+                                &.pending {
+                                    .circle-wrapper {
+                                        .circle {
+                                            background: #1E445C;
+                                        }
+                                    }
+                                }
+
+                                .circle-wrapper {
+                                    .circle {
+                                        width: 16px;
+                                        height: 16px;
+                                        border-radius: 50%;
+                                        background: #6AB654;
+                                    }
+                                }
+
+                                .line {
+                                    height: 80px;
+                                    border-left: 2px solid #6AB654;
+
+                                    &.pending {
+                                        border-left: 2px solid #1E445C;
+                                    }
+                                }
+                            }
+                        }
+
+                        &-right-part {
+                            display: flex;
+                            flex-direction: column;
+                            margin-top: -.6em;
+
+                            &.pending {
+                                .progress-name {
+                                    color: #808D9E;
+                                }
+                            }
+
+                            .progress-name {
+                                font-size: 16px;
+                                font-weight: 400;
+                                color: #313131;
+                            }
+
+                            .description {
+                                font-size: 14px;
+                                font-weight: 400;
+                                color: #808D9E;
+                            }
+                        }
+                    }
+                }
+            }
+
+            .products-listing {
+                width: 100%;
+                display: flex;
+                flex-direction: column;
+                gap: 1em;
+                padding-top: 2em;
+
+                .heading{
+                    font-size: 20px;
+                    font-weight: 400;
+                    color: #1E445C;
+                }
+
+                .particular-product {
+                    width: 100%;
+                    border: 1px solid #E2E8F0;
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                    padding: 1em 1.5em;
+                    border-radius: 12px;
+
+                    .product-detail {
+                        display: flex;
+                        gap: 1em;
+                        align-items: center;
+
+                        .product-image {
+                            width: 70px;
+                            height: 65px;
+                            display: flex;
+                            align-items: center;
+
+                            img {
+                                max-width: 100%;
+                                max-height: 100%;
+                            }
+                        }
+
+                        .product-desc {
+                            display: flex;
+                            flex-direction: column;
+                            /* gap: .5em; */
+
+                            .product-title {
+                                font-size: 14px;
+                                font-weight: 400;
+                                color: #1E445C;
+                            }
+
+                            .product-price {
+                                font-size: 16px;
+                                font-weight: 400;
+                                color: #6AB654;
+                            }
+                        }
+                    }
+
+                    .product-quantity {
+                        font-size: 20px;
+                        font-weight: 400;
+                        color: #6AB654;
+                    }
+                }
+
+            }
+
+            .delivery-address-section {
+                width: 100%;
+                display: flex;
+                flex-direction: column;
+                gap: 1em;
+
+                .delivery-address-header {
+                    width: 100%;
+                    display: flex;
+                    justify-content: space-between;
+
+                    .heading {
+                        font-size: 20px;
+                        font-weight: 400;
+                        color: #1E445C;
+                    }
+
+                    .change-address {
+                        display: flex;
+                        gap: .1em;
+
+                        .change-text {
+                            color: #6AB654;
+                            font-size: 16px;
+                            font-weight: 400;
+                        }
+                    }
+                }
+
+                .address-detail {
+                    width: 100%;
+                    display: flex;
+                    flex-direction: column;
+                    gap: .5em;
+
+                    .region-name {
+                        color: #6AB654;
+                        font-size: 14px;
+                        font-weight: 400;
+                    }
+
+                    .street-address {
+                        font-size: 15px;
+                        font-weight: 400;
+                        color: #1E445C;
+                    }
+                }
+            }
+
+            .payment-summary {
+                width: 100%;
+                display: flex;
+                flex-direction: column;
+                gap: 1.5em;
+                padding-top: 2em;
+
+                .heading {
+                    font-size: 20px;
+                    font-weight: 400;
+                    color: #1E445C;
+                }
+
+                .summary-items {
+                    width: 100%;
+                    display: flex;
+                    flex-direction: column;
+                    gap: 1em;
+
+                    .particular-summary-item {
+                        width: 100%;
+                        display: flex;
+                        justify-content: space-between;
+                        align-items: center;
+                        font-size: 16px;
+                        font-weight: 400;
+                        color: #1C1C27;
+
+                        &.divider {
+                            border-bottom: 1px solid #E2E8F0;
+                            padding-bottom: 1.5em;
+                            margin-bottom: .5em;
+                        }
+                    }
+
+                    .total-amount {
+                        width: 100%;
+                        display: flex;
+                        justify-content: space-between;
+                        color: #6AB654;
+                        font-size: 24px;
+                        font-weight: bold;
+                    }
+                }
+            }
+
+            .pickup-time-section {
+                width: 100%;
+                display: flex;
+                flex-direction: column;
+                gap: 1em;
+
+                .heading {
+                    font-size: 20px;
+                    font-weight: 400;
+                    color: #1E445C;
+                }
+
+                .input-field {
+                    width: 100%;
+                    display: flex;
+                    flex-direction: column;
+                    gap: .5em;
+
+                    label {
+                        color: #1E445C;
+                        font-size: 15px;
+                        font-weight: 400;
+                    }
+
+                    .field-part {
+                        width: 100%;
+                        display: flex;
+                        align-items: center;
+                        height: 48px;
+                        border: 1px solid #E2E8F0;
+                        border-radius: 8px;
+                        padding: 0 1em;
+
+                        .input {
+                            width: 100%;
+                            height: 100%;
+                            color: #1C1C27;
+                            font-size: 16px;
+                            font-weight: 400;
+                            display: flex;
+                            align-items: center;
+                        }
+                    }
+                }
+            }
+
+        }
+
+        &-right-part {
+            width: 50%;
+            display: flex;
+            flex-direction: column;
+            gap: 1em;
+
+            .delivery-address-section {
+                width: 100%;
+                display: flex;
+                flex-direction: column;
+                gap: 1em;
+
+                .delivery-address-header {
+                    width: 100%;
+                    display: flex;
+                    justify-content: space-between;
+
+                    .heading {
+                        font-size: 20px;
+                        font-weight: 400;
+                        color: #1E445C;
+                    }
+
+                    .change-address {
+                        display: flex;
+                        gap: .1em;
+
+                        .change-text {
+                            color: #6AB654;
+                            font-size: 16px;
+                            font-weight: 400;
+                        }
+                    }
+                }
+
+                .address-detail {
+                    width: 100%;
+                    display: flex;
+                    flex-direction: column;
+                    gap: .5em;
+
+                    .region-name {
+                        color: #6AB654;
+                        font-size: 14px;
+                        font-weight: 400;
+                    }
+
+                    .street-address {
+                        font-size: 15px;
+                        font-weight: 400;
+                        color: #1E445C;
+                    }
+                }
+            }
+
+            .payment-summary {
+                width: 100%;
+                display: flex;
+                flex-direction: column;
+                gap: 1.5em;
+                padding-top: 2em;
+
+                .heading {
+                    font-size: 20px;
+                    font-weight: 400;
+                    color: #1E445C;
+                }
+
+                .summary-items {
+                    width: 100%;
+                    display: flex;
+                    flex-direction: column;
+                    gap: 1em;
+
+                    .particular-summary-item {
+                        width: 100%;
+                        display: flex;
+                        justify-content: space-between;
+                        align-items: center;
+                        font-size: 16px;
+                        font-weight: 400;
+                        color: #1C1C27;
+
+                        &.divider {
+                            border-bottom: 1px solid #E2E8F0;
+                            padding-bottom: 1.5em;
+                            margin-bottom: .5em;
+                        }
+                    }
+
+                    .total-amount {
+                        width: 100%;
+                        display: flex;
+                        justify-content: space-between;
+                        color: #6AB654;
+                        font-size: 24px;
+                        font-weight: bold;
+                    }
+                }
+
+            }
+            .cancel-btn {
+                width: 100%;
+
+                button {
+                    width: 100%;
+                    height: 56px;
+                    border-radius: 9px;
+                    font-size: 16px;
+                    font-weight: 400;
+                    background: #FF6B6B;
+                    outline: none;
+                    border: none;
+                    color: white;
+                }
+            }
+
+            .pickup-time-section {
+                width: 100%;
+                display: flex;
+                flex-direction: column;
+                gap: 1em;
+
+                .heading {
+                    font-size: 20px;
+                    font-weight: 400;
+                    color: #1E445C;
+                }
+
+                .input-field {
+                    width: 100%;
+                    display: flex;
+                    flex-direction: column;
+                    gap: .5em;
+
+                    label {
+                        color: #1E445C;
+                        font-size: 15px;
+                        font-weight: 400;
+                    }
+
+                    .field-part {
+                        width: 100%;
+                        display: flex;
+                        align-items: center;
+                        height: 48px;
+                        border: 1px solid #E2E8F0;
+                        border-radius: 8px;
+                        padding: 0 1em;
+
+                        .input {
+                            width: 100%;
+                            height: 100%;
+                            color: #1C1C27;
+                            font-size: 16px;
+                            font-weight: 400;
+                            display: flex;
+                            align-items: center;
+                        }
+                    }
+                }
+            }
+
+            .cancel-reason-section{
+                width: 100%;
+                display: flex;
+                flex-direction: column;
+                gap: 1.5em;
+
+                .heading{
+                    font-size: 20px;
+                    font-weight: 400;
+                    color: #1E445C;
+                }
+
+                .options-wrapper{
+                    width: 100%;
+                    display: flex;
+                    flex-direction: column;
+                    gap: 1em;
+
+                    .particular-option{
+                        display: flex;
+                        gap: 1em;
+                        align-items: center;
+
+                        .checkbox-field{
+                            input{
+                                width: 16px;
+                                height: 16px;
+                            }
+                        }
+
+                        label{
+                            font-size: 14px;
+                            font-weight: 400;
+                            color: #1E445C;
+                        }
+                    }
+                }
+
+                .other-reason-field{
+                    width: 100%;
+                    font-size: 14px;
+                    border: 1px solid #E5E5EA;
+                    border-radius: 5px;
+                    padding: .1em;
+                    
+                    textarea{
+                        width: 100%;
+                        border: none;
+                        outline: none;
+                        resize: none;
+                        outline: none;
+                        padding: .5em 1em;
+                        color: #E5E5EA;
+                    }
+                }
+            }
+        }
+    }
+}
+</style>

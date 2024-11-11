@@ -6,7 +6,7 @@
                     <img src="../../assets/images/pharmacy/chevron_backward.svg" alt="">
                 </div>
                 <div class="navigation-text">
-                    <span>Back</span>
+                    <span>{{$t('back')}}</span>
                 </div>
             </div>
         </div>
