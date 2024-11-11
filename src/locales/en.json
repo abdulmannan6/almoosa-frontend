@@ -570,9 +570,9 @@
     "appointmentSession": "Appointment Session",
     "episode": "Episode",
     "dischargeSummary": "Discharge Summary Report",
-    "escortForm": "Escort/Murafeq Report",
-    "patientEducation": "Patient Education",
-    "dischargeInstruction": "Discharge Instruction",
+    "escortForm": "Escort Availability Report",
+    "patientEducation": "Patient Education Report",
+    "dischargeInstruction": "Discharge Instruction Report",
     "dischargeSummaryNATitle": "Discharge Summary",
     "dischargeSummaryNAText": "Discharge Summary is not uploaded right now. Please try again later"
   },

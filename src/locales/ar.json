@@ -567,8 +567,8 @@
     "episode": "حلقة",
     "dischargeSummary": "تقرير ملخص الخروج",
     "escortForm": "تقرير المرافق",
-    "dischargeInstruction": "تعليمات الخروج",
-    "patientEducation": "التثقيف الصحي للمريض",
+    "dischargeInstruction": "تقرير تعليمات الخروج",
+    "patientEducation": "التثقيف الطبي",
     "dischargeSummaryNATitle": "ملخص الخروج",
     "dischargeSummaryNAText": "لم يتم تحميل ملخص الخروج الآن. يرجى المحاولة مرة أخرى لاحقًا"
   },
