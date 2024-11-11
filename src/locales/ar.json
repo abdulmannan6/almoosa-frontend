@@ -916,5 +916,9 @@
   "doctor-change-prescription": "تغيير وصفة الطبيب",
   "order-too-many-medicine": "طلب الكثير من الأدوية",
   "other": "أخرى",
-  "write-your-issue-here": "اكتب مشكلتك هنا ..."
+  "write-your-issue-here": "اكتب مشكلتك هنا ...",
+  "cancel-your-order": "إلغاء طلبك",
+  "rejected-order": "الطلبات المرفوضة",
+  "cancelled-order": "الطلبات الملغاة",
+  "completed-order": "الطلبات المكتملة"
 }

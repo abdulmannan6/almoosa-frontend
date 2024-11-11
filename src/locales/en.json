@@ -918,5 +918,9 @@
   "doctor-change-prescription": "Doctor Change Prescription",
   "order-too-many-medicine": "Order too many Medicine",
   "other": "Other",
-  "write-your-issue-here": "Write Your issue here..."
+  "write-your-issue-here": "Write Your issue here...",
+  "cancel-order": "Cancel Order",
+  "rejected-order": "Rejected Orders",
+  "cancelled-order": "Cancelled Orders",
+  "completed-order": "Completed Orders"
 }

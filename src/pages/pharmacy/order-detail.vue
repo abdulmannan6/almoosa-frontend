@@ -10,7 +10,9 @@
                 </div>
             </div>
             <div class="heading">
-                <span>{{ $t('active-order') }}</span>
+                <span v-if="isOrderCancelled">{{ $t('cancel-your-order') }}</span>
+                <span v-else-if="(orderStatus == 'active' || orderStatus == 'completed')">{{ $t(`${orderStatus}-order`) }}</span>
+                <span v-else class="danger">{{ $t(`${orderStatus}-order`) }}</span>
             </div>
             <div></div>
         </div>
@@ -19,7 +21,26 @@
                 <div class="section-heading">
                     <span>{{ $t('order-status') }}</span>
                 </div>
-                <div class="order-progress-section">
+                <div class="rejection-section">
+                    <div class="heading-section">
+                        <span>{{ $t('order-rejected') }}</span>
+                    </div>
+                    <div class="rejection-reasons">
+                        <div class="title">
+                            <span>{{ $t('rejection-reasons') }}</span>
+                        </div>
+                        <div class="reason">
+                            <span>{{ $t('prescription-invalid') }}</span>
+                        </div>
+                        <div class="description w300">
+                            We regret to inform you that your submitted prescription is invalid. Please provide a valid prescription from a licensed healthcare provider.
+                        </div>
+                    </div>
+                    <div class="admin-support">
+                        <div class="left-part"></div>
+                    </div>
+                </div>
+                <div class="order-progress-section" v-if="orderStatus !== 'rejected'">
                     <div class="progress-wrapper">
                         <div class="particular-progress" v-for="(progress, index) of progresses">
                             <div class="particular-progress-left-part">
@@ -216,7 +237,7 @@
                 </div>
 
                 <div class="cancel-btn">
-                    <button @click="cancelOrder()">{{ $t('cancel') }}</button>
+                    <button @click="cancelOrder()" v-if="orderStatus == 'active'">{{ $t('cancel') }}</button>
                 </div>
 
             </div>
@@ -250,12 +271,20 @@ export default {
                 {title: 'order-too-many-medicine'},
                 {title: 'other'},
             ],
+            orderStatus: '',
             isOrderCancelled: false
         }
     },
     methods: {
         cancelOrder(){
             this.isOrderCancelled = true;
+        }
+    },
+    mounted(){
+        const { status: orderStatus } = this.$route.query;
+        this.orderStatus = orderStatus;
+        if(this.orderStatus === 'completed'){
+            this.progresses = [...this.progresses].map((progress) => ({...progress,status: 'done'}));
         }
     }
 }
@@ -297,6 +326,10 @@ export default {
             font-size: 24px;
             font-weight: 400;
             color: #6AB654;
+
+            span.danger{
+                color: #FF6B6B;
+            }
         }
     }
 
@@ -315,6 +348,40 @@ export default {
                 color: #1E445C;
                 font-size: 20px;
                 font-weight: 400;
+            }
+
+            .rejection-section{
+                width: 100%;
+                display: flex;
+                flex-direction: column;
+                gap: 1em;
+
+                .heading-section{
+                    span{
+                        font-size: 24px;
+                        font-weight: 400;
+                        color: #FF6B6B;
+                    }
+                }
+
+                .rejection-reasons{
+                    display: flex;
+                    flex-direction: column;
+
+                    .title,.reason{
+                        font-size: 16px;
+                        font-weight: 400;
+                        color: #FF6B6B;
+                    }
+
+                    .title{
+                        color: #6AB654;
+                    }
+
+                    .description{
+                        padding-top: .5em;
+                    }
+                }
             }
 
             .order-progress-section {

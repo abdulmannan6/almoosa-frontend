@@ -346,11 +346,13 @@ export default {
             addAddressMode: false,
             activeOrders: [
                 {status: 'active', delivery: 'normal-delivery'},
-                {status: 'processing', delivery: 'normal-delivery'},
-                {status: 'processing', delivery: 'pickup'},
+                {status: 'active', delivery: 'normal-delivery'},
+                {status: 'active', delivery: 'normal-delivery'},
+                // {status: 'completed', delivery: 'normal-delivery'},
+                // {status: 'completed', delivery: 'pickup'},
             ],
             completedOrders: [
-                {status: 'processing', delivery: 'pickup'}
+                {status: 'completed', delivery: 'pickup'}
             ],
             cancelledOrders: [
                 {status: 'cancelled', delivery: 'pickup'},
@@ -376,7 +378,7 @@ export default {
             this.addAddressMode = !this.addAddressMode;
         },
         goToOrderDetail(status){
-            this.$router.push({name: 'Order Detail'}, {query: {status}});
+            this.$router.push({name: 'Order Detail', query: {status}});
         }
     },
     computed: {
