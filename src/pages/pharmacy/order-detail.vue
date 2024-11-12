@@ -33,7 +33,7 @@
                             <span>{{ $t('prescription-invalid') }}</span>
                         </div>
                         <div class="description w300">
-                            We regret to inform you that your submitted prescription is invalid. Please provide a valid prescription from a licensed healthcare provider.
+                            {{ $t('invalid-prescription-description') }}
                         </div>
                     </div>
                     <div class="admin-support-section">

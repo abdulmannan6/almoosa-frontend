@@ -1,5 +1,35 @@
 <template>
     <div class="pharmacy-dashboard-main">
+        <div class="sliders-wrapper">
+            <div class="main-slider">
+                <swiper :options="swiperOptions" class="swiper">
+                    <swiper-slide v-for="(image, index) in images" :key="index">
+                        <img :src="image.image" alt="Slider Image" />
+                    </swiper-slide>
+                </swiper>
+            </div>
+            <div class="section offers-section">
+                <div class="header">
+                    <div class="header-left">
+                        <span>
+                            {{ $t('offers') }}
+                        </span>
+                    </div>
+                    <div class="header-right">
+                        <span class="view-all" @click="goToOffersListing()">
+                            {{ $t('view-all') }}
+                        </span>
+                    </div>
+                </div>
+                <div class="main-slider">
+                <swiper :options="swiperOptions" class="swiper">
+                    <swiper-slide v-for="(image, index) in offers" :key="index">
+                        <img :src="image" alt="Slider Image" />
+                    </swiper-slide>
+                </swiper>
+            </div>
+            </div>
+        </div>
         <div class="sections-wrapper">
             <div class="section services-section">
                 <div class="section-header">
@@ -8,11 +38,11 @@
                             {{ $t('our-services') }}
                         </span>
                     </div>
-                    <div class="header-right">
+                    <!-- <div class="header-right">
                         <span class="view-all">
                             {{ $t('view-all') }}
                         </span>
-                    </div>
+                    </div> -->
                 </div>
                 <div class="services-wrapper">
                     <div class="service-card">
@@ -107,7 +137,8 @@
                     </div>
                 </div>
                 <div class="symptoms-wrapper">
-                    <div class="particular-symptom" v-for="symptom of symptoms" @click="goToSymptomProducts(symptom.title)">
+                    <div class="particular-symptom" v-for="symptom of symptoms"
+                        @click="goToSymptomProducts(symptom.title)">
                         {{ symptom.title }}
                     </div>
                 </div>
@@ -129,7 +160,10 @@
 
                     <div class="products-wrapper">
                         <div class="particular-product" v-for="product of products">
-                            <productCard :title="product.title" :price="product.price" :prescriptionNeeded="product.prescriptionNeeded" :remainingQuantity="product.remainingQuantity" :image="product.image" :status="product.status" :isFavorite="product.isFavorite"/>
+                            <productCard :title="product.title" :price="product.price"
+                                :prescriptionNeeded="product.prescriptionNeeded"
+                                :remainingQuantity="product.remainingQuantity" :image="product.image"
+                                :status="product.status" :isFavorite="product.isFavorite" />
                         </div>
                     </div>
                 </div>
@@ -140,10 +174,14 @@
 
 <script>
 import productCard from '../../components/pharmacy/product-card.vue';
+import { swiper, swiperSlide } from "vue-awesome-swiper";
+import "swiper/dist/css/swiper.css";
 export default {
     name: 'pharmacy-dashboard',
     components: {
-        productCard
+        productCard,
+        swiper,
+        swiperSlide,
     },
     data() {
         return {
@@ -157,37 +195,67 @@ export default {
                 { title: 'Muscle & Joint Pain' },
             ],
             products: [
-                {title: 'Rennie Fast & Effective AntaciDS AntaciDS', price: 12.55, status: 'sold-out', image: require('../../assets/images/pharmacy/claritin medicine.png'), isFavorite: false, prescriptionNeeded: true},
-                {title: 'Clarinase Repetabs, 5 mg/120 mg', price: 12.55, status: 'pre-order', image: require('../../assets/images/pharmacy/claritin medicine.png'), isFavorite: false, prescriptionNeeded: true},
-                {title: 'Strepsils Lozenge 24pcs Honey & Lemon', price: 12.55, status: 'sold-out', image: require('../../assets/images/pharmacy/claritin medicine.png'), isFavorite: true},
-                {title: 'Bronchicare Plus Syrup 150 ml', price: 12.55, status: 'limited-stock', image: require('../../assets/images/pharmacy/claritin medicine.png'), isFavorite: true, remainingQuantity: 5},
-                {title: 'Voltaren Emulgel 1% 100 gm', price: 12.55, status: 'sold-out', image: require('../../assets/images/pharmacy/claritin medicine.png'), isFavorite: false},
-                {title: 'Epimag Sachet 10pcs 5 gm', price: 12.55, status: 'sold-out', image: require('../../assets/images/pharmacy/claritin medicine.png'), isFavorite: true},
+                { title: 'Rennie Fast & Effective AntaciDS AntaciDS', price: 12.55, status: 'sold-out', image: require('../../assets/images/pharmacy/claritin medicine.png'), isFavorite: false, prescriptionNeeded: true },
+                { title: 'Clarinase Repetabs, 5 mg/120 mg', price: 12.55, status: 'pre-order', image: require('../../assets/images/pharmacy/claritin medicine.png'), isFavorite: false, prescriptionNeeded: true },
+                { title: 'Strepsils Lozenge 24pcs Honey & Lemon', price: 12.55, status: 'sold-out', image: require('../../assets/images/pharmacy/claritin medicine.png'), isFavorite: true },
+                { title: 'Bronchicare Plus Syrup 150 ml', price: 12.55, status: 'limited-stock', image: require('../../assets/images/pharmacy/claritin medicine.png'), isFavorite: true, remainingQuantity: 5 },
+                { title: 'Voltaren Emulgel 1% 100 gm', price: 12.55, status: 'sold-out', image: require('../../assets/images/pharmacy/claritin medicine.png'), isFavorite: false },
+                { title: 'Epimag Sachet 10pcs 5 gm', price: 12.55, status: 'sold-out', image: require('../../assets/images/pharmacy/claritin medicine.png'), isFavorite: true },
             ],
             productSections: [
-                {title: 'best-sellers'},
-                {title: 'new-arrival'},
-                {title: 'selected-for-you'},
-                {title: 'recently-viewed'},
-                {title: 'trending-now'},
-                {title: 'exclusive-products'},
-                {title: 'medical-devices'},
-                {title: 'pre-order-items'},
-            ]
+                { title: 'best-sellers' },
+                { title: 'new-arrival' },
+                { title: 'selected-for-you' },
+                { title: 'recently-viewed' },
+                { title: 'trending-now' },
+                { title: 'exclusive-products' },
+                { title: 'medical-devices' },
+                { title: 'pre-order-items' },
+            ],
+            images: [
+                { image: require('../../assets/images/pharmacy/main-slider-dummy.svg'), id: 1 },
+                { image: require('../../assets/images/pharmacy/main-slider-dummy1.svg'), id: 2 },
+                { image: require('../../assets/images/pharmacy/main-slider-dummy1.svg'), id: 2 },
+                { image: require('../../assets/images/pharmacy/main-slider-dummy1.svg'), id: 2 },
+            ],
+            offers: [
+                require('../../assets/images/pharmacy/claritin offer.svg'),
+                require('../../assets/images/pharmacy/bicycodal offer.svg'),
+                require('../../assets/images/pharmacy/bicycodal offer.svg'),
+                require('../../assets/images/pharmacy/claritin offer.svg'),
+            ],
+            swiperOptions: {
+                loop: true,
+                spaceBetween: 20,
+                autoPlay: {
+                    // delay: 3000
+                },
+                slidesPerView: 2,
+                effect: 'slide',
+                // direction: 'horizontal'
+            }
         }
     },
     methods: {
-        goToBrandsListing(){
+        goToBrandsListing() {
             this.navigateTo('Brands Listing');
         },
 
-        goToSymptomsListing(){
+        goToSymptomsListing() {
             this.navigateTo('Symptoms Listing')
         },
-        goToSymptomProducts(title){
-                this.$router.push({ name: 'Categorized Products', query: { title } })
+        goToSymptomProducts(title) {
+            this.$router.push({ name: 'Categorized Products', query: { title } })
+        },
+        goToOffersListing(){
+            this.navigateTo('Offers Listing')
         }
-    }
+    },
+    computed: {
+        swiper() {
+            return this.$refs.mySwiper.swiper
+        }
+    },
 }
 </script>
 
@@ -197,6 +265,45 @@ export default {
     display: flex;
     flex-direction: column;
     gap: 2em;
+
+    .swiper-slide img {
+        width: 100%;
+        /* height: 350px; */
+    }
+
+    .offers-section {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        gap: 1em;
+        padding-top: 2em;
+
+        .header {
+            max-width: var(--standard-max-width) !important;
+            width: 100% !important;
+            margin: auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+
+            .header-left {
+                span {
+                    font-size: 20px;
+                    color: #1E445C;
+                    font-weight: 600;
+                }
+            }
+
+            .header-right {
+                .view-all {
+                    font-size: 16px;
+                    font-weight: 400;
+                    color: #56B654;
+                    cursor: pointer;
+                }
+            }
+        }
+    }
 
     .sections-wrapper {
         max-width: var(--standard-max-width) !important;
@@ -238,6 +345,7 @@ export default {
         }
 
         .brands-section {
+            padding-top: 2em;
             .brands-wrapper {
                 width: 100%;
                 display: grid;
@@ -313,7 +421,7 @@ export default {
                 gap: 1em;
                 justify-content: space-between;
 
-                @media screen and (max-width: 880px){
+                @media screen and (max-width: 880px) {
                     flex-wrap: wrap;
                 }
 
@@ -327,7 +435,7 @@ export default {
                     align-items: center;
                     border-left: none;
 
-                    @media screen and (max-width: 880px){
+                    @media screen and (max-width: 880px) {
                         width: 100%;
                     }
 
@@ -403,15 +511,16 @@ export default {
             }
         }
 
-        .product-sections{
+        .product-sections {
             width: 100%;
             display: flex;
             flex-direction: column;
             gap: 3em;
 
-            .product-section{
+            .product-section {
                 width: 100%;
-                .products-wrapper{
+
+                .products-wrapper {
                     width: 100%;
                     display: grid;
                     grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
