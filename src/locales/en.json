@@ -930,5 +930,7 @@
   "admin-support": "Admin Support",
   "see-msg-and-reply": "See Message And reply",
   "cant-decide": "Can't decide?",
-  "mins-ago": "{minutes} mint ago"
+  "mins-ago": "{minutes} mint ago",
+  "me": "Me",
+  "chats": "Chats"
 }

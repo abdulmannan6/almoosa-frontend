@@ -928,5 +928,7 @@
   "admin-support": "دعم الإدارة",
   "see-msg-and-reply": "عرض الرسالة والرد",
   "cant-decide": "لا يمكنك اتخاذ القرار؟",
-  "mins-ago": "{minutes} دقيقة مضت"
+  "mins-ago": "{minutes} دقيقة مضت",
+  "me": "أنا",
+  "chats": "الدردشات"
 }

@@ -11,7 +11,8 @@
             </div>
             <div class="heading">
                 <span v-if="isOrderCancelled">{{ $t('cancel-your-order') }}</span>
-                <span v-else-if="(orderStatus == 'active' || orderStatus == 'completed')">{{ $t(`${orderStatus}-order`) }}</span>
+                <span v-else-if="(orderStatus == 'active' || orderStatus == 'completed')">{{ $t(`${orderStatus}-order`)
+                    }}</span>
                 <span v-else class="danger">{{ $t(`${orderStatus}-order`) }}</span>
             </div>
             <div></div>
@@ -46,9 +47,9 @@
                                     {{ $t('admin-support') }}
                                 </div>
                                 <div class="last-msg-time">
-                                    {{ $t('mins-ago', {minutes: 10}) }}
+                                    {{ $t('mins-ago', { minutes: 10 }) }}
                                 </div>
-                                <div class="see-msgs">
+                                <div class="see-msgs" @click="toggleChat()">
                                     {{ $t('see-msg-and-reply') }}
                                 </div>
                             </div>
@@ -140,7 +141,7 @@
                                 <span>{{ $t('delivery-address') }}</span>
                             </div>
                         </div>
-    
+
                         <div class="address-detail">
                             <div class="region-name">
                                 <span>AL-KHOBAR Asharqia</span>
@@ -150,7 +151,7 @@
                             </div>
                         </div>
                     </div>
-    
+
                     <div class="pickup-time-section">
                         <div class="heading">
                             <span>{{ $t('order-schedule') }}</span>
@@ -168,12 +169,12 @@
                             </div>
                         </div>
                     </div>
-    
+
                     <div class="payment-summary">
                         <div class="heading">
                             <span>{{ $t('payment-summary') }}</span>
                         </div>
-    
+
                         <div class="summary-items w300" v-if="isOrderCancelled">
                             <div class="particular-summary-item" v-for="(summary, index) of summaryItems"
                                 :class="{ divider: index == 3 }">
@@ -198,74 +199,128 @@
 
             </div>
             <div class="content-section-right-part">
-                <template v-if="!isOrderCancelled">
-                    <div class="delivery-address-section">
-                        <div class="delivery-address-header">
-                            <div class="heading">
-                                <span>{{ $t('delivery-address') }}</span>
-                            </div>
-                        </div>
-    
-                        <div class="address-detail">
-                            <div class="region-name">
-                                <span>AL-KHOBAR Asharqia</span>
-                            </div>
-                            <div class="street-address w300">
-                                Flat no. 25, Building no. 12, Street no. 17, Dammam, Saudi Arabia
-                            </div>
-                        </div>
+                <div class="chat-section" v-if="isChatOpen">
+                    <div class="heading">
+                        <span>{{ $t('chats') }}</span>
                     </div>
-    
-                    <div class="pickup-time-section">
-                        <div class="heading">
-                            <span>{{ $t('order-schedule') }}</span>
-                        </div>
-                        <div class="input-field">
-                            <label for="">{{ $t('Order Created Date & Time:') }}</label>
-                            <div class="field-part">
-                                <div class="input">Thursday, 1-Aug-2024</div>
-                            </div>
-                        </div>
-                        <div class="input-field">
-                            <label for="">{{ $t('Order Schedule Date and Time:') }}</label>
-                            <div class="field-part">
-                                <div class="input">Thursday, 1-Aug-2024</div>
-                            </div>
-                        </div>
-                    </div>
-    
-                    <div class="payment-summary">
-                        <div class="heading">
-                            <span>{{ $t('payment-summary') }}</span>
-                        </div>
-    
-                        <div class="summary-items w300" v-if="!isOrderCancelled">
-                            <div class="particular-summary-item" v-for="(summary, index) of summaryItems"
-                                :class="{ divider: index == 3 }">
-                                <div class="item-name">
-                                    <span>{{ summary.title }}</span>
+                    <div class="chat-wrapper">
+                        <div class="particular-chat">
+                            <div class="chat-header">
+                                <div class="profile-image">
+                                    <img src="../../assets/images/pharmacy/admin-support.svg" alt="">
                                 </div>
-                                <div class="item-amount">
-                                    <span>{{ summary.amount }}</span>
+                                <div class="personal-detail w300">
+                                    <div class="account-name">{{ $t('admin-support') }}</div>
+                                    <div class="online-status">{{ $t('mins-ago', { minutes: 10 }) }}</div>
                                 </div>
                             </div>
-                            <div class="total-amount w500">
-                                <div class="title">
-                                    <span>{{ $t("total-amount") }}</span>
-                                </div>
-                                <div class="amount">
-                                    <span>SAR 192.82</span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </template>
 
-                <div class="cancel-reason-section" v-else>
+                            <div class="message-section w300">
+                                <div class="message">
+                                    {{ $t('invalid-prescription-description') }}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="particular-chat">
+                            <div class="chat-header">
+                                <div class="profile-image">
+                                    <img src="../../assets/images/pharmacy/arab-man-image.png" alt="">
+                                </div>
+                                <div class="personal-detail w300">
+                                    <div class="account-name">{{ $t('me') }}</div>
+                                    <div class="online-status">{{ $t('mins-ago', { minutes: 10 }) }}</div>
+                                </div>
+                            </div>
+
+                            <div class="message-section w300">
+                                <div class="message">
+                                    {{ $t('invalid-prescription-description') }}
+                                </div>
+                                <div class="images">
+                                    <div class="images-wrapper">
+                                        <div class="particular-prescription" v-for="image of [1, 1, 1, 1]">
+                                            <div class="presc-image">
+                                                <img src="../../assets/images/pharmacy/dummy-prescription.png" alt="">
+                                            </div>
+                                            <div class="delete-icon">
+                                                <img src="../../assets/images/pharmacy/delete-icon.svg" alt="">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <template v-else>
+                    <template v-if="!isOrderCancelled">
+                        <div class="delivery-address-section">
+                            <div class="delivery-address-header">
+                                <div class="heading">
+                                    <span>{{ $t('delivery-address') }}</span>
+                                </div>
+                            </div>
+
+                            <div class="address-detail">
+                                <div class="region-name">
+                                    <span>AL-KHOBAR Asharqia</span>
+                                </div>
+                                <div class="street-address w300">
+                                    Flat no. 25, Building no. 12, Street no. 17, Dammam, Saudi Arabia
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="pickup-time-section">
+                            <div class="heading">
+                                <span>{{ $t('order-schedule') }}</span>
+                            </div>
+                            <div class="input-field">
+                                <label for="">{{ $t('Order Created Date & Time:') }}</label>
+                                <div class="field-part">
+                                    <div class="input">Thursday, 1-Aug-2024</div>
+                                </div>
+                            </div>
+                            <div class="input-field">
+                                <label for="">{{ $t('Order Schedule Date and Time:') }}</label>
+                                <div class="field-part">
+                                    <div class="input">Thursday, 1-Aug-2024</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="payment-summary">
+                            <div class="heading">
+                                <span>{{ $t('payment-summary') }}</span>
+                            </div>
+
+                            <div class="summary-items w300" v-if="!isOrderCancelled">
+                                <div class="particular-summary-item" v-for="(summary, index) of summaryItems"
+                                    :class="{ divider: index == 3 }">
+                                    <div class="item-name">
+                                        <span>{{ summary.title }}</span>
+                                    </div>
+                                    <div class="item-amount">
+                                        <span>{{ summary.amount }}</span>
+                                    </div>
+                                </div>
+                                <div class="total-amount w500">
+                                    <div class="title">
+                                        <span>{{ $t("total-amount") }}</span>
+                                    </div>
+                                    <div class="amount">
+                                        <span>SAR 192.82</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </template>
+
+                    <div class="cancel-reason-section" v-else>
                         <div class="heading">
                             <span>{{ $t('select-any-reason') }}</span>
                         </div>
-    
+
                         <div class="options-wrapper">
                             <div class="particular-option w300" v-for="reason of cancellationReasons">
                                 <div class="checkbox-field">
@@ -278,11 +333,12 @@
                         <div class="other-reason-field">
                             <textarea name="" id="" rows="7"></textarea>
                         </div>
-                </div>
+                    </div>
 
-                <div class="cancel-btn">
-                    <button @click="cancelOrder()" v-if="orderStatus == 'active'">{{ $t('cancel') }}</button>
-                </div>
+                    <div class="cancel-btn">
+                        <button @click="cancelOrder()" v-if="orderStatus == 'active'">{{ $t('cancel') }}</button>
+                    </div>
+                </template>
 
             </div>
         </div>
@@ -308,30 +364,34 @@ export default {
                 { title: 'Coupon Discount (10%)', amount: '21.43' },
                 { title: 'Shipping Charges', amount: '21.43' },
             ],
+            isChatOpen: false,
             cancellationReasons: [
-                {title: 'select-any-reason'},
-                {title: 'wrong-item-order'},
-                {title: 'doctor-change-prescription'},
-                {title: 'order-too-many-medicine'},
-                {title: 'other'},
+                { title: 'select-any-reason' },
+                { title: 'wrong-item-order' },
+                { title: 'doctor-change-prescription' },
+                { title: 'order-too-many-medicine' },
+                { title: 'other' },
             ],
             orderStatus: '',
             isOrderCancelled: false
         }
     },
     methods: {
-        cancelOrder(){
+        cancelOrder() {
             this.isOrderCancelled = true;
         },
-        goBack(){
+        goBack() {
             this.$router.go(-1);
+        },
+        toggleChat() {
+            this.isChatOpen = !this.isChatOpen;
         }
     },
-    mounted(){
+    mounted() {
         const { status: orderStatus } = this.$route.query;
         this.orderStatus = orderStatus;
-        if(this.orderStatus === 'completed'){
-            this.progresses = [...this.progresses].map((progress) => ({...progress,status: 'done'}));
+        if (this.orderStatus === 'completed') {
+            this.progresses = [...this.progresses].map((progress) => ({ ...progress, status: 'done' }));
         }
     }
 }
@@ -375,7 +435,7 @@ export default {
             font-weight: 400;
             color: #6AB654;
 
-            span.danger{
+            span.danger {
                 color: #FF6B6B;
             }
         }
@@ -398,40 +458,41 @@ export default {
                 font-weight: 400;
             }
 
-            .rejection-section{
+            .rejection-section {
                 width: 100%;
                 display: flex;
                 flex-direction: column;
                 gap: 1em;
 
-                .heading-section{
-                    span{
+                .heading-section {
+                    span {
                         font-size: 24px;
                         font-weight: 400;
                         color: #FF6B6B;
                     }
                 }
 
-                .rejection-reasons{
+                .rejection-reasons {
                     display: flex;
                     flex-direction: column;
 
-                    .title,.reason{
+                    .title,
+                    .reason {
                         font-size: 16px;
                         font-weight: 400;
                         color: #FF6B6B;
                     }
 
-                    .title{
+                    .title {
                         color: #6AB654;
                     }
 
-                    .description{
+                    .description {
                         padding-top: .5em;
                     }
                 }
 
-                .admin-support-section{
+                .admin-support-section {
                     width: 100%;
                     padding: .5em 1em;
                     display: flex;
@@ -440,28 +501,29 @@ export default {
                     border: 1px solid #E2E8F0;
                     border-radius: 12px;
                     cursor: pointer;
-                    &-left-part{
+
+                    &-left-part {
                         display: flex;
                         gap: 1.5em;
                         align-items: center;
 
-                        .detail-part{
+                        .detail-part {
                             display: flex;
                             flex-direction: column;
 
-                            .admin-support{
+                            .admin-support {
                                 font-size: 16px;
                                 font-weight: 400;
                                 color: #1E445C;
                             }
 
-                            .last-msg-time{
+                            .last-msg-time {
                                 color: #808D9E;
                                 font-size: 12px;
                                 font-weight: 400;
                             }
 
-                            .see-msgs{
+                            .see-msgs {
                                 font-size: 14px;
                                 font-weight: 400;
                                 color: #6AB654;
@@ -471,17 +533,18 @@ export default {
                     }
                 }
 
-                .cant-decide-section{
+                .cant-decide-section {
                     width: 100%;
                     display: flex;
                     flex-direction: column;
                     gap: 1.5em;
 
-                    .capsules-wrapper{
+                    .capsules-wrapper {
                         width: 100%;
                         display: flex;
                         gap: 1em;
-                        .particular-capsule{
+
+                        .particular-capsule {
                             width: 50%;
                             height: 42px;
                             display: flex;
@@ -492,13 +555,14 @@ export default {
                             border-radius: 200px;
                             cursor: pointer;
 
-                            .icon-part{
-                                img{
+                            .icon-part {
+                                img {
                                     width: 18px;
                                     height: 18px;
                                 }
                             }
-                            .title{
+
+                            .title {
                                 font-size: 14px;
                                 font-weight: 600;
                                 color: #1E445C;
@@ -610,7 +674,7 @@ export default {
                 gap: 1em;
                 padding-top: 2em;
 
-                .heading{
+                .heading {
                     font-size: 20px;
                     font-weight: 400;
                     color: #1E445C;
@@ -868,6 +932,122 @@ export default {
                 }
             }
 
+            .chat-section {
+                width: 100%;
+                display: flex;
+                flex-direction: column;
+                gap: 1em;
+
+                .heading {
+                    font-size: 20px;
+                    font-weight: 400;
+                    color: #1E445C;
+                }
+
+                .chat-wrapper {
+                    width: 100%;
+                    display: flex;
+                    flex-direction: column;
+                    gap: 1em;
+
+                    .particular-chat {
+                        width: 100%;
+                        display: flex;
+                        flex-direction: column;
+                        gap: 1em;
+                        border: 1px solid #E2E8F0;
+                        border-radius: 12px;
+                        padding: 1em 1.5em;
+
+                        .chat-header {
+                            display: flex;
+                            align-items: center;
+                            gap: 1em;
+
+                            .profile-image {
+                                width: 38px;
+                                height: 38px;
+
+                                img {
+                                    width: 100%;
+                                    height: 100%;
+                                    border-radius: 50%;
+                                }
+                            }
+
+                            .personal-detail {
+                                .account-name {
+                                    font-size: 16px;
+                                    font-weight: 400;
+                                    color: #1E445C;
+                                }
+
+                                .online-status {
+                                    font-size: 12px;
+                                    font-weight: 400;
+                                    color: #808D9E;
+                                }
+                            }
+                        }
+
+                        .message-section {
+                            width: 100%;
+                            display: flex;
+                            flex-direction: column;
+                            gap: .5em;
+
+                            .text-message {
+                                font-size: 16px;
+                                font-weight: 400;
+                                color: #1C1C27;
+                            }
+
+                            .images {
+                                max-width: 100%;
+                                background: #F9F9F9;
+                                padding: 1.3em;
+
+                                .images-wrapper {
+                                    width: 100%;
+                                    display: flex;
+                                    gap: 1em;
+
+                                    .particular-prescription {
+                                        width: 65px;
+                                        height: 75px;
+                                        position: relative;
+
+                                        .presc-image {
+                                            width: 100%;
+                                            height: 100%;
+
+                                            img {
+                                                width: 100%;
+                                                height: 100%;
+                                                object-fit: cover;
+                                            }
+                                        }
+
+                                        .delete-icon {
+                                            width: 20px;
+                                            height: 19px;
+                                            position: absolute;
+                                            right: -5px;
+                                            top: -1.2em;
+
+                                            img {
+                                                width: 100%;
+                                                height: 100%;
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
             .payment-summary {
                 width: 100%;
                 display: flex;
@@ -914,6 +1094,7 @@ export default {
                 }
 
             }
+
             .cancel-btn {
                 width: 100%;
 
@@ -976,37 +1157,37 @@ export default {
                 }
             }
 
-            .cancel-reason-section{
+            .cancel-reason-section {
                 width: 100%;
                 display: flex;
                 flex-direction: column;
                 gap: 1.5em;
 
-                .heading{
+                .heading {
                     font-size: 20px;
                     font-weight: 400;
                     color: #1E445C;
                 }
 
-                .options-wrapper{
+                .options-wrapper {
                     width: 100%;
                     display: flex;
                     flex-direction: column;
                     gap: 1em;
 
-                    .particular-option{
+                    .particular-option {
                         display: flex;
                         gap: 1em;
                         align-items: center;
 
-                        .checkbox-field{
-                            input{
+                        .checkbox-field {
+                            input {
                                 width: 16px;
                                 height: 16px;
                             }
                         }
 
-                        label{
+                        label {
                             font-size: 14px;
                             font-weight: 400;
                             color: #1E445C;
@@ -1014,14 +1195,14 @@ export default {
                     }
                 }
 
-                .other-reason-field{
+                .other-reason-field {
                     width: 100%;
                     font-size: 14px;
                     border: 1px solid #E5E5EA;
                     border-radius: 5px;
                     padding: .1em;
-                    
-                    textarea{
+
+                    textarea {
                         width: 100%;
                         border: none;
                         outline: none;
