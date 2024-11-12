@@ -230,7 +230,7 @@ export default {
                 autoPlay: {
                     // delay: 3000
                 },
-                slidesPerView: 2,
+                slidesPerView: 1.5,
                 effect: 'slide',
                 // direction: 'horizontal'
             }
