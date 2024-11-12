@@ -152,7 +152,7 @@
                             </span>
                         </div>
                         <div class="header-right">
-                            <span class="view-all">
+                            <span class="view-all" @click="goToCategorizedProducts()">
                                 {{ $t('view-all') }}
                             </span>
                         </div>
@@ -249,6 +249,9 @@ export default {
         },
         goToOffersListing(){
             this.navigateTo('Offers Listing')
+        },
+        goToCategorizedProducts(){
+            this.$router.push({name: 'Categorized Products', query: {title: 'Products'}})
         }
     },
     computed: {
