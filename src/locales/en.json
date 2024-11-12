@@ -922,5 +922,13 @@
   "cancel-order": "Cancel Order",
   "rejected-order": "Rejected Orders",
   "cancelled-order": "Cancelled Orders",
-  "completed-order": "Completed Orders"
+  "completed-order": "Completed Orders",
+  "order-rejected": "Order Rejected",
+  "rejection-reasons": "Rejection reasons",
+  "prescription-invalid": "Prescription is invalid",
+  "invalid-prescription-description": "We regret to inform you that your submitted prescription is invalid. Please provide a valid prescription from a licensed healthcare provider.",
+  "admin-support": "Admin Support",
+  "see-msg-and-reply": "See Message And reply",
+  "cant-decide": "Can't decide?",
+  "mins-ago": "{minutes} mint ago"
 }

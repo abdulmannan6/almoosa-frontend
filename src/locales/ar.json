@@ -920,5 +920,13 @@
   "cancel-your-order": "إلغاء طلبك",
   "rejected-order": "الطلبات المرفوضة",
   "cancelled-order": "الطلبات الملغاة",
-  "completed-order": "الطلبات المكتملة"
+  "completed-order": "الطلبات المكتملة",
+  "order-rejected": "الطلب مرفوض",
+  "rejection-reasons": "أسباب الرفض",
+  "prescription-invalid": "الوصفة الطبية غير صالحة",
+  "invalid-prescription-description": "نأسف لإبلاغك بأن الوصفة الطبية المقدمة غير صالحة. يرجى تقديم وصفة طبية صالحة من مقدم رعاية صحية مرخص.",
+  "admin-support": "دعم الإدارة",
+  "see-msg-and-reply": "عرض الرسالة والرد",
+  "cant-decide": "لا يمكنك اتخاذ القرار؟",
+  "mins-ago": "{minutes} دقيقة مضت"
 }

@@ -1,7 +1,7 @@
 <template>
     <div class="order-detail-main">
         <div class="header-section">
-            <div class="back-navigation">
+            <div class="back-navigation" @click="goBack()">
                 <div class="arrow-icon">
                     <img src="../../assets/images/pharmacy/chevron_backward.svg" alt="">
                 </div>
@@ -36,8 +36,52 @@
                             We regret to inform you that your submitted prescription is invalid. Please provide a valid prescription from a licensed healthcare provider.
                         </div>
                     </div>
-                    <div class="admin-support">
-                        <div class="left-part"></div>
+                    <div class="admin-support-section">
+                        <div class="admin-support-section-left-part">
+                            <div class="admin-support-icon">
+                                <img src="../../assets/images/pharmacy/admin-support.svg" alt="">
+                            </div>
+                            <div class="detail-part w300">
+                                <div class="admin-support">
+                                    {{ $t('admin-support') }}
+                                </div>
+                                <div class="last-msg-time">
+                                    {{ $t('mins-ago', {minutes: 10}) }}
+                                </div>
+                                <div class="see-msgs">
+                                    {{ $t('see-msg-and-reply') }}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="admin-support-section-right-part">
+                            <div class="arrow-icon">
+                                <img src="../../assets/images/pharmacy/right-black-arrow.svg" alt="">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="cant-decide-section">
+                        <div class="heading">
+                            <span>{{ $t('cant-decide') }}</span>
+                        </div>
+                        <div class="capsules-wrapper">
+                            <div class="particular-capsule">
+                                <div class="icon-part">
+                                    <img src="../../assets/images/pharmacy/strethoscope-primary.svg" alt="">
+                                </div>
+                                <div class="title">
+                                    {{ $t('consult-a-doctor') }}
+                                </div>
+                            </div>
+                            <div class="particular-capsule">
+                                <div class="icon-part">
+                                    <img src="../../assets/images/pharmacy/whatsapp.svg" alt="">
+                                </div>
+                                <div class="title">
+                                    {{ $t('consult-a-pharmacist') }}
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
                 <div class="order-progress-section" v-if="orderStatus !== 'rejected'">
@@ -278,6 +322,9 @@ export default {
     methods: {
         cancelOrder(){
             this.isOrderCancelled = true;
+        },
+        goBack(){
+            this.$router.go(-1);
         }
     },
     mounted(){
@@ -308,6 +355,7 @@ export default {
             display: flex;
             gap: 1em;
             align-items: center;
+            cursor: pointer;
 
             .navigation-text {
                 span {
@@ -380,6 +428,82 @@ export default {
 
                     .description{
                         padding-top: .5em;
+                    }
+                }
+
+                .admin-support-section{
+                    width: 100%;
+                    padding: .5em 1em;
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                    border: 1px solid #E2E8F0;
+                    border-radius: 12px;
+                    cursor: pointer;
+                    &-left-part{
+                        display: flex;
+                        gap: 1.5em;
+                        align-items: center;
+
+                        .detail-part{
+                            display: flex;
+                            flex-direction: column;
+
+                            .admin-support{
+                                font-size: 16px;
+                                font-weight: 400;
+                                color: #1E445C;
+                            }
+
+                            .last-msg-time{
+                                color: #808D9E;
+                                font-size: 12px;
+                                font-weight: 400;
+                            }
+
+                            .see-msgs{
+                                font-size: 14px;
+                                font-weight: 400;
+                                color: #6AB654;
+                                padding-top: .2em;
+                            }
+                        }
+                    }
+                }
+
+                .cant-decide-section{
+                    width: 100%;
+                    display: flex;
+                    flex-direction: column;
+                    gap: 1.5em;
+
+                    .capsules-wrapper{
+                        width: 100%;
+                        display: flex;
+                        gap: 1em;
+                        .particular-capsule{
+                            width: 50%;
+                            height: 42px;
+                            display: flex;
+                            gap: .5em;
+                            align-items: center;
+                            justify-content: center;
+                            border: 1px solid #6AB654;
+                            border-radius: 200px;
+                            cursor: pointer;
+
+                            .icon-part{
+                                img{
+                                    width: 18px;
+                                    height: 18px;
+                                }
+                            }
+                            .title{
+                                font-size: 14px;
+                                font-weight: 600;
+                                color: #1E445C;
+                            }
+                        }
                     }
                 }
             }
