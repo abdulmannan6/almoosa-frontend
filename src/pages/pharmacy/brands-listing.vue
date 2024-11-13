@@ -95,7 +95,7 @@
                 .brand-title{
                     font-size: 24px;
                     font-weight: 400;
-                    color: #6AB654;
+                    color: var(--theme-default);
                     text-transform: uppercase;
                     text-align: center;
                     height: 54px;
@@ -109,7 +109,7 @@
         height: 70px;
         display: flex;
         align-items: center;
-        background: #6AB654;
+        background: var(--theme-default);
         border-radius: 10px;
         padding: 0 2em;
 

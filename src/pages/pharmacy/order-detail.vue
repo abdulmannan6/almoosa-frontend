@@ -421,7 +421,7 @@ export default {
                 span {
                     font-size: 24px;
                     font-weight: 400;
-                    color: #6AB654;
+                    color: var(--theme-default);
                 }
             }
 
@@ -433,7 +433,7 @@ export default {
         .heading {
             font-size: 24px;
             font-weight: 400;
-            color: #6AB654;
+            color: var(--theme-default);
 
             span.danger {
                 color: #FF6B6B;
@@ -484,7 +484,7 @@ export default {
                     }
 
                     .title {
-                        color: #6AB654;
+                        color: var(--theme-default);
                     }
 
                     .description {
@@ -526,7 +526,7 @@ export default {
                             .see-msgs {
                                 font-size: 14px;
                                 font-weight: 400;
-                                color: #6AB654;
+                                color: var(--theme-default);
                                 padding-top: .2em;
                             }
                         }
@@ -551,7 +551,7 @@ export default {
                             gap: .5em;
                             align-items: center;
                             justify-content: center;
-                            border: 1px solid #6AB654;
+                            border: 1px solid var(--theme-default);
                             border-radius: 200px;
                             cursor: pointer;
 
@@ -587,7 +587,7 @@ export default {
 
                             .progress-date {
                                 width: 40px;
-                                color: #6AB654;
+                                color: var(--theme-default);
                                 font-size: 14px;
                                 font-weight: 400;
                                 margin-top: -.5em;
@@ -608,7 +608,7 @@ export default {
                                         justify-content: center;
                                         align-items: center;
                                         border-radius: 50%;
-                                        border: 1px solid #6AB654;
+                                        border: 1px solid var(--theme-default);
                                     }
                                 }
 
@@ -625,13 +625,13 @@ export default {
                                         width: 16px;
                                         height: 16px;
                                         border-radius: 50%;
-                                        background: #6AB654;
+                                        background: var(--theme-default);
                                     }
                                 }
 
                                 .line {
                                     height: 80px;
-                                    border-left: 2px solid #6AB654;
+                                    border-left: 2px solid var(--theme-default);
 
                                     &.pending {
                                         border-left: 2px solid #1E445C;
@@ -720,7 +720,7 @@ export default {
                             .product-price {
                                 font-size: 16px;
                                 font-weight: 400;
-                                color: #6AB654;
+                                color: var(--theme-default);
                             }
                         }
                     }
@@ -728,7 +728,7 @@ export default {
                     .product-quantity {
                         font-size: 20px;
                         font-weight: 400;
-                        color: #6AB654;
+                        color: var(--theme-default);
                     }
                 }
 
@@ -756,7 +756,7 @@ export default {
                         gap: .1em;
 
                         .change-text {
-                            color: #6AB654;
+                            color: var(--theme-default);
                             font-size: 16px;
                             font-weight: 400;
                         }
@@ -770,7 +770,7 @@ export default {
                     gap: .5em;
 
                     .region-name {
-                        color: #6AB654;
+                        color: var(--theme-default);
                         font-size: 14px;
                         font-weight: 400;
                     }
@@ -822,7 +822,7 @@ export default {
                         width: 100%;
                         display: flex;
                         justify-content: space-between;
-                        color: #6AB654;
+                        color: var(--theme-default);
                         font-size: 24px;
                         font-weight: bold;
                     }
@@ -905,7 +905,7 @@ export default {
                         gap: .1em;
 
                         .change-text {
-                            color: #6AB654;
+                            color: var(--theme-default);
                             font-size: 16px;
                             font-weight: 400;
                         }
@@ -919,7 +919,7 @@ export default {
                     gap: .5em;
 
                     .region-name {
-                        color: #6AB654;
+                        color: var(--theme-default);
                         font-size: 14px;
                         font-weight: 400;
                     }
@@ -1087,7 +1087,7 @@ export default {
                         width: 100%;
                         display: flex;
                         justify-content: space-between;
-                        color: #6AB654;
+                        color: var(--theme-default);
                         font-size: 24px;
                         font-weight: bold;
                     }

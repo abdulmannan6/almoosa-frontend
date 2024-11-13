@@ -124,7 +124,7 @@
                 padding: .5em 1em;
 
                 &.pre-order{
-                    background: #6AB654;
+                    background: var(--theme-default);
                 }
 
                 &.limited-stock{
@@ -177,7 +177,7 @@
         }
 
         .prescription-req {
-            color: #6AB654;
+            color: var(--theme-default);
         }
 
         .product-title {
@@ -199,14 +199,14 @@
                     width: 100%;
                     height: 25px;
                     border-radius: 200px;
-                    color: #6AB654;
+                    color: var(--theme-default);
                     font-size: 10px;
                     font-weight: 400;
-                    border: 1px solid #6AB654;
+                    border: 1px solid var(--theme-default);
                     background: transparent;
 
                     &:hover {
-                        background: #6AB654;
+                        background: var(--theme-default);
                         color: white;
                     }
                 }
@@ -221,7 +221,7 @@
                 .price{
                     font-size: 16px;
                     font-weight: 400;
-                    color: #6AB654;
+                    color: var(--theme-default);
                 }
             }
         }

@@ -80,7 +80,7 @@
 
                     span{
                         width: 100px;
-                        color: #6AB654;
+                        color: var(--theme-default);
                     }
                 }
 
@@ -100,11 +100,11 @@
                             outline: none;
                             font-size: 16px;
                             /* font-weight: 600; */
-                            color: #6AB654;
+                            color: var(--theme-default);
                             background: transparent;
 
                             &.delivery-btn{
-                                background: #6AB654;
+                                background: var(--theme-default);
                                 color: white;
                                 border: none;
                             }

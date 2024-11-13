@@ -253,7 +253,7 @@ export default {
                             background: #F9F9F9;
 
                             &.active {
-                                border: 1px solid #6AB654;
+                                border: 1px solid var(--theme-default);
                                 background: transparent;
                             }
 
@@ -280,7 +280,7 @@ export default {
                     align-items: center;
                     padding: .5em 1em;
                     background: rgba(106, 182, 84, 0.2);
-                    border: 1px solid #6ab654;
+                    border: 1px solid var(--theme-default);
                     border-radius: 10px;
 
                     .description {
@@ -368,7 +368,7 @@ export default {
                         gap: .1em;
 
                         .change-text {
-                            color: #6AB654;
+                            color: var(--theme-default);
                             font-size: 16px;
                             font-weight: 400;
                         }
@@ -382,7 +382,7 @@ export default {
                     gap: .5em;
 
                     .region-name {
-                        color: #6AB654;
+                        color: var(--theme-default);
                         font-size: 14px;
                         font-weight: 400;
                     }
@@ -424,14 +424,14 @@ export default {
                         cursor: pointer;
 
                         &.active{
-                            border: 1px solid #6AB654;
+                            border: 1px solid var(--theme-default);
                         }
 
                         .radio-field {
                             input[type="radio"] {
                                 width: 20px;
                                 height: 20px;
-                                /* accent-color: #6AB654; */
+                                /* accent-color: var(--theme-default); */
                                 border: none;
                                 outline: none;
                             }
@@ -500,7 +500,7 @@ export default {
                         width: 100%;
                         display: flex;
                         justify-content: space-between;
-                        color: #6AB654;
+                        color: var(--theme-default);
                         font-size: 24px;
                         font-weight: bold;
                     }
@@ -533,7 +533,7 @@ export default {
                             font-weight: 400;
 
                             .return-policy{
-                                color: #6AB654;
+                                color: var(--theme-default);
                             }
                         }
                     }

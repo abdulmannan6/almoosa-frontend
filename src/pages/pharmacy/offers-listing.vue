@@ -42,6 +42,8 @@
     </div>
 </template>
 
+<script></script>
+
 <style lang="scss" scoped>
 .offers-listing-main {
     max-width: var(--standard-max-width) !important;
@@ -56,7 +58,7 @@
         height: 70px;
         display: flex;
         align-items: center;
-        background: #6AB654;
+        background: var(--theme-default);
         border-radius: 10px;
         padding: 0 2em;
 
@@ -113,7 +115,7 @@
                     /* gap: 1em; */
 
                     .offer-label{
-                        color: #6AB654;
+                        color: var(--theme-default);
                         font-size: 16px;
                         font-weight: 500;
                     }
@@ -136,7 +138,7 @@
                         button{
                             width: 90px;
                             height: 25px;
-                            background: #6AB654;
+                            background: var(--theme-default);
                             color: white;
                             font-size: 10px;
                             font-weight: 400;

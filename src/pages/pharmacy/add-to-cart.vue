@@ -274,7 +274,7 @@ export default {
                 span {
                     font-size: 24px;
                     font-weight: 400;
-                    color: #6AB654;
+                    color: var(--theme-default);
                 }
             }
 
@@ -312,7 +312,7 @@ export default {
                     align-items: center;
                     padding: .5em 1em;
                     background: rgba(106, 182, 84, 0.2);
-                    border: 1px solid #6ab654;
+                    border: 1px solid var(--theme-default);
                     border-radius: 10px;
 
                     .offer-description {
@@ -323,7 +323,7 @@ export default {
                         gap: .5em;
 
                         .amount {
-                            color: #6AB654;
+                            color: var(--theme-default);
                         }
                     }
                 }
@@ -374,7 +374,7 @@ export default {
                             .product-price {
                                 font-size: 16px;
                                 font-weight: 400;
-                                color: #6AB654;
+                                color: var(--theme-default);
                             }
                         }
                     }
@@ -402,9 +402,9 @@ export default {
                                 display: flex;
                                 justify-content: center;
                                 align-items: center;
-                                border: 1px solid #6AB654;
+                                border: 1px solid var(--theme-default);
                                 font-size: 16px;
-                                color: #6AB654;
+                                color: var(--theme-default);
                                 cursor: pointer;
                             }
 
@@ -426,8 +426,8 @@ export default {
                         height: 56px;
                         font-size: 16px;
                         font-weight: 400;
-                        color: #6AB654;
-                        border: 2px solid #6AB654;
+                        color: var(--theme-default);
+                        border: 2px solid var(--theme-default);
                         border-radius: 9px;
                         background: transparent;
                         outline: none;
@@ -475,7 +475,7 @@ export default {
                     .right {
                         .add-images-btn {
                             button {
-                                background: #6AB654;
+                                background: var(--theme-default);
                                 width: 126px;
                                 height: 36px;
                                 color: white;
@@ -493,7 +493,7 @@ export default {
                     align-items: center;
                     padding: .5em 1em;
                     background: rgba(106, 182, 84, 0.2);
-                    border: 1px solid #6ab654;
+                    border: 1px solid var(--theme-default);
                     border-radius: 10px;
 
                     .description {
@@ -622,7 +622,7 @@ export default {
                         .reward-text {
                             font-size: 14px;
                             font-weight: 400;
-                            color: #6AB654;
+                            color: var(--theme-default);
                         }
 
                         .reward-icon {
@@ -696,7 +696,7 @@ export default {
                                     width: 20px;
                                     height: 20px;
                                     opacity: 1 !important;
-                                    /* accent-color: #6AB654; */
+                                    /* accent-color: var(--theme-default); */
                                     outline: none;
                                     border: none;
                                 }
@@ -720,7 +720,7 @@ export default {
                                 align-items: center;
 
                                 .total-amount {
-                                    color: #6AB654;
+                                    color: var(--theme-default);
                                     font-weight: 400;
                                     font-size: 16px;
                                 }
@@ -806,7 +806,7 @@ export default {
                         width: 100%;
                         display: flex;
                         justify-content: space-between;
-                        color: #6AB654;
+                        color: var(--theme-default);
                         font-size: 24px;
                         font-weight: bold;
                     }

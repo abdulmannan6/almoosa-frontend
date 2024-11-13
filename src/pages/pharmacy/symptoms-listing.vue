@@ -64,7 +64,7 @@
         height: 70px;
         display: flex;
         align-items: center;
-        background: #6AB654;
+        background: var(--theme-default);
         border-radius: 10px;
         padding: 0 2em;
 
@@ -104,7 +104,7 @@
             gap: 1em;
 
             .particular-symptom{
-                border: 2px solid #6AB654;
+                border: 2px solid var(--theme-default);
                 border-radius: 15px;
                 height: 60px;
                 padding: 0 1em;
@@ -115,7 +115,7 @@
 
                 .symptom-title{
                     span{
-                        color: #6AB654;
+                        color: var(--theme-default);
                         text-transform: uppercase;
                         font-size: 16px;
                         font-weight: 400;

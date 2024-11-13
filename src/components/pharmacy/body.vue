@@ -231,7 +231,7 @@ export default {
         cursor: pointer;
 
         &:hover{
-          background: #6AB654;
+          background: var(--theme-default);
 
           .category-title{
             color: white;

@@ -290,11 +290,11 @@ export default {
                     button {
                         height: 48px;
                         padding: 0 1em;
-                        border: 1px solid #6AB654;
+                        border: 1px solid var(--theme-default);
                         border-radius: 200px;
                         font-size: 14px;
                         font-weight: 400;
-                        color: #6AB654;
+                        color: var(--theme-default);
                         background: transparent;
                         outline: none;
                     }
@@ -316,7 +316,7 @@ export default {
                     background: #1E445C;
 
                     &.green {
-                        background: #6AB654;
+                        background: var(--theme-default);
                     }
 
                     .btn-title {
@@ -339,7 +339,7 @@ export default {
                     text-transform: uppercase;
 
                     &.brand-name {
-                        color: #6AB654;
+                        color: var(--theme-default);
                     }
                 }
             }
@@ -348,7 +348,7 @@ export default {
                 .price {
                     font-size: 40px;
                     font-weight: 400;
-                    color: #6AB654;
+                    color: var(--theme-default);
                     margin-top: -.5em;
                 }
             }
@@ -356,7 +356,7 @@ export default {
             .quantify-box {
                 padding: 0 1.5em;
                 height: 52px;
-                border: 1px solid #6AB654;
+                border: 1px solid var(--theme-default);
                 display: flex;
                 gap: 2em;
                 align-items: center;
@@ -382,7 +382,7 @@ export default {
                     color: white;
                     text-transform: capitalize;
                     border-radius: 200px;
-                    background: #6AB654;
+                    background: var(--theme-default);
                     border: none;
                     outline: none;
 
@@ -412,7 +412,7 @@ export default {
                 cursor: pointer;
 
                 &.active {
-                    border: 2px solid #6AB654;
+                    border: 2px solid var(--theme-default);
                 }
 
                 .image-container {
@@ -436,13 +436,13 @@ export default {
 
         .description-header {
             width: 100%;
-            border-bottom: 3px solid #6AB654;
+            border-bottom: 3px solid var(--theme-default);
             padding-bottom: 1em;
 
             .heading span {
                 font-size: 32px;
                 font-weight: 400;
-                color: #6AB654;
+                color: var(--theme-default);
             }
         }
 

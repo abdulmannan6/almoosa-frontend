@@ -67,7 +67,7 @@
                 width: 100%;
                 font-size: 24px;
                 font-weight: 400;
-                color: #6AB654;
+                color: var(--theme-default);
                 text-align: center;
             }
 
@@ -83,7 +83,7 @@
                 flex-wrap: wrap;
 
                 span{
-                    color: #6AB654;
+                    color: var(--theme-default);
                 }
             }
         }

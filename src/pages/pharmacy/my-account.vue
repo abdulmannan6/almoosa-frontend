@@ -445,7 +445,7 @@ export default {
                     }
 
                     &.active {
-                        background: #6AB654;
+                        background: var(--theme-default);
                         border: none;
 
                         .tab-title {
@@ -502,7 +502,7 @@ export default {
                     }
                     &.green{
                         button{
-                            background: #6AB654;
+                            background: var(--theme-default);
                         }
                     }
 
@@ -609,10 +609,10 @@ export default {
                         }
 
                         &.active {
-                            border-bottom: 3px solid #6AB654;
+                            border-bottom: 3px solid var(--theme-default);
 
                             .tab-title {
-                                color: #6AB654;
+                                color: var(--theme-default);
                             }
                         }
                     }
@@ -642,7 +642,7 @@ export default {
                         }
 
                         .info {
-                            color: #6AB654;
+                            color: var(--theme-default);
                             ;
                             font-size: 10px;
                             font-weight: 400;
@@ -666,7 +666,7 @@ export default {
                             justify-content: center;
                             align-items: center;
                             gap: .5em;
-                            border: 1px solid #6AB654;
+                            border: 1px solid var(--theme-default);
                             border-radius: 200px;
                             cursor: pointer;
 

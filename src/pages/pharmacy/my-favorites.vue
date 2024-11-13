@@ -68,7 +68,7 @@
         height: 70px;
         display: flex;
         align-items: center;
-        background: #6AB654;
+        background: var(--theme-default);
         border-radius: 10px;
         padding: 0 2em;
 
