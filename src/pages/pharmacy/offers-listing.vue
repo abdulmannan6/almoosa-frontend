@@ -72,7 +72,7 @@
             font-weight: 400;
         }
     }
-}
+} 
 
 .offers-section {
     width: 100%;

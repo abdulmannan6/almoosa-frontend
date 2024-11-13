@@ -22,7 +22,7 @@
                         </div>
                         <div class="offer-description">
                             <span class="w300">Add items worth</span>
-                            <span class="amount">SAR 292.18</span>
+                            <span class="amount w500">SAR 292.18</span>
                             <span class="w300">to your cart for free delivery. Enjoy Shipping!</span>
                         </div>
                     </div>
@@ -289,11 +289,19 @@ export default {
         display: flex;
         gap: 2em;
 
+        @media screen  and (max-width:730px){
+           flex-direction: column;
+     }
+
+
         .cart-left {
             width: 50%;
             display: flex;
             flex-direction: column;
             gap: 1em;
+            @media screen  and (max-width:730px){
+            width: 100%;
+     }
 
             .shipping-detail {
                 display: flex;
@@ -319,10 +327,11 @@ export default {
                         font-size: 16px;
                         font-weight: 400;
                         color: #1C1C27;
-                        display: flex;
-                        gap: .5em;
-
+                        // display: flex;
+                        // gap: .5em;
+                
                         .amount {
+                            padding-inline:10px;
                             color: var(--theme-default);
                         }
                     }
@@ -441,7 +450,10 @@ export default {
             display: flex;
             flex-direction: column;
             gap: 1em;
-
+            @media screen  and (max-width:730px){
+            width: 100%;
+     }
+      
             .prescription-section {
                 width: 100%;
                 display: flex;
