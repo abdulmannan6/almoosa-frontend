@@ -301,7 +301,7 @@ export default {
                 .view-all {
                     font-size: 16px;
                     font-weight: 400;
-                    color: #56B654;
+                    color: var(--theme-default)4;
                     cursor: pointer;
                 }
             }
@@ -340,7 +340,7 @@ export default {
                     .view-all {
                         font-size: 16px;
                         font-weight: 400;
-                        color: #56B654;
+                        color: var(--theme-default)4;
                         cursor: pointer;
                     }
                 }
@@ -365,7 +365,7 @@ export default {
                         width: 150px;
                         height: 150px;
                         border-radius: 50%;
-                        border: 2px solid #6AB654;
+                        border: 2px solid var(--theme-default);
                         display: flex;
                         justify-content: center;
                         align-items: center;
@@ -386,7 +386,7 @@ export default {
                         font-size: 24px;
                         font-weight: 400;
                         text-transform: uppercase;
-                        color: #6AB654;
+                        color: var(--theme-default);
                     }
                 }
             }
@@ -400,6 +400,10 @@ export default {
                 display: flex;
                 justify-content: space-between;
                 gap: 1em;
+                @media screen and ( max-width:1420px){
+          flex-wrap: wrap;
+           justify-content: start;
+                }
 
                 .particular-symptom {
                     padding: 0 2em;
@@ -407,12 +411,16 @@ export default {
                     display: flex;
                     align-items: center;
                     justify-content: center;
-                    border: 1px solid #6AB654;
+                    border: 1px solid var(--theme-default);
                     font-size: 16px;
                     font-weight: 400;
                     border-radius: 15px;
                     text-transform: uppercase;
                     cursor: pointer;
+                    @media screen and ( max-width:360px){
+          width: 100%;
+                }
+
                 }
             }
         }
@@ -425,26 +433,43 @@ export default {
                 justify-content: space-between;
 
                 @media screen and (max-width: 880px) {
-                    flex-wrap: wrap;
+                    flex-direction: column;
                 }
 
                 .service-card {
                     width: 49%;
                     height: 150px;
-                    border: 1px solid #6AB654;
+                    border: 1px solid var(--theme-default);
                     border-radius: 20px;
                     display: flex;
                     gap: 1em;
                     align-items: center;
                     border-left: none;
 
-                    @media screen and (max-width: 880px) {
+                    @media screen and (max-width:880px) {
                         width: 100%;
+                     
+                        border-left: 1px solid var(--theme-default);
+
                     }
+                    @media screen and (max-width:470px) {
+                        width: 100%;
+                        justify-content: center;
+                        border: 1px solid var(--theme-default);
+                        border-left: 1px solid var(--theme-default);
+
+                    }
+                
 
                     .image-section {
                         height: 100%;
                         position: relative;
+                        
+                        @media screen and (max-width:470px) {
+                    display: none;
+
+                    }
+                    
 
                         .image-background {
                             height: 100%;
@@ -452,7 +477,7 @@ export default {
                             img {
                                 height: 100%;
                                 border-top-left-radius: 20px;
-                                border-bottom-left-radius: 20px;
+                                border-bottom-left-radius: 20px;   
                             }
                         }
 
@@ -498,7 +523,7 @@ export default {
                                     font-size: 20px;
                                     font-weight: 500;
                                     color: white;
-                                    background: #6AB654;
+                                    background: var(--theme-default);
                                     border-radius: 200px;
                                     border: none;
                                     outline: none;
