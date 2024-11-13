@@ -6,7 +6,7 @@
                     <span>{{ $t('free-shipping') }}</span>
                 </div>
                 <div class="description w300">
-                    You are SAR 292.18 behind for free delivery. Add more items, to get free Shipping or go for Delivery Method.
+                    You are <span class="w500">SAR 292.18</span> behind for free delivery. Add more items, to get free Shipping or go for Delivery Method.
                 </div>
 
                 <div class="action-buttons w300">
@@ -43,7 +43,12 @@
         position: fixed;
         top: 0;
         left: 0;
+        padding: 0 1em;
         background: rgba(0,0,0,0.3);
+        @media screen and (max-width:490px){
+           
+           width: 100%;
+          }
 
         .main-wrapper{
             width: 100%;
@@ -75,8 +80,8 @@
                     font-weight: 400;
                     color: #1C1C27;
                     text-align: center;
-                    display: flex;
-                    gap: .5em;
+                    // display: flex;
+                    // gap: .5em;
 
                     span{
                         width: 100px;
@@ -88,9 +93,16 @@
                     width: 100%;
                     display: flex;
                     gap: 1em;
-
+           @media screen and (max-width:490px){
+            flex-direction: column;
+            width: 100%;
+           }
                     .particular-button{
                         width: 50%;
+                        @media screen and (max-width:490px){
+           
+            width: 100%;
+           }
 
                         button{
                             width: 100%;
