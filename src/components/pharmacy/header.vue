@@ -263,15 +263,15 @@ export default {
       }
       let isArabic = this.layoutType == "rtl";
       const currentAppLang = isArabic ? "ar" : "en";
-      try {
-        if (this.getUserInfo.app_language != currentAppLang)
+      // try {
+        // if (this.getUserInfo.app_language != currentAppLang)
           await this.changeLanguage(currentAppLang);
         this.$i18n.locale = currentAppLang;
         this.$store.dispatch("layout/setLayoutType", this.layoutType);
         userService.setSelectedLayout(this.layoutType);
-      } catch (error) {
-        this.failureToast();
-      }
+      // } catch (error) {
+      //   this.failureToast();
+      // }
     },
     async changeLanguage(currentAppLang) {
       await userService.changeLanguage(currentAppLang);
@@ -309,6 +309,14 @@ export default {
       this.setNavActive({ path });
       if (this.$route.path != path) this.$router.push(path);
     },
+  },
+  mounted(){
+    const lang = this.$i18n.locale;
+    if(lang == 'ar'){
+      document.dir = 'rtl';
+    }else{
+      document.dir = 'ltr'
+    }
   },
   watch: {
     menuItems: function () {
