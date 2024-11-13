@@ -110,7 +110,7 @@
                                 <input type="text">
                             </div>
                             <div class="add-btn">
-                                <button @click="toggleCoupon()">{{ 'add' }}</button>
+                                <button @click="toggleCoupon()">{{ $t('add') }}</button>
                             </div>
                         </div>
                     </div>
@@ -120,7 +120,7 @@
                                 <img src="../../assets/images/pharmacy/reward-green-svg.svg" alt="">
                             </div>
                             <div class="reward-text">
-                                10% Cashback rewarded to you
+                                {{ $t('cashback-rewarded-to-you', {cashback: 10}) }}
                             </div>
                         </div>
                         <div class="divider"></div>
@@ -135,7 +135,7 @@
                             </div>
                             <div class="right-part">
                                 <div class="remove-coupon w300" @click="toggleCoupon()">
-                                    Remove
+                                    {{ $t('remove') }}
                                 </div>
                             </div>
                         </div>
@@ -175,7 +175,7 @@
                                         <input type="text">
                                     </div>
                                     <div class="add-btn">
-                                        <button>{{ 'add' }}</button>
+                                        <button>{{ $t('add') }}</button>
                                     </div>
                                 </div>
                             </div>
@@ -280,6 +280,10 @@ export default {
 
             .arrow-icon {
                 padding-top: .4em;
+
+                :dir(rtl){
+                    rotate: 180deg;
+                }
             }
         }
     }
@@ -574,8 +578,8 @@ export default {
                             width: 100%;
                             height: 45px;
                             border: 1px solid #E2E8F0;
-                            border-top-left-radius: 6px;
-                            border-bottom-left-radius: 6px;
+                            border-start-start-radius: 6px;
+                            border-end-start-radius: 6px;
                             padding: .1em .1em .1em 1em;
 
                             input {
@@ -592,8 +596,8 @@ export default {
                                 background: #1E445C;
                                 font-size: 14px;
                                 font-weight: 400;
-                                border-top-right-radius: 6px;
-                                border-bottom-right-radius: 6px;
+                                border-start-end-radius: 6px;
+                                border-end-end-radius: 6px;
                                 width: 110px;
                                 height: 45px;
                                 border: none;
@@ -742,8 +746,8 @@ export default {
                                 width: 100%;
                                 height: 45px;
                                 border: 1px solid #E2E8F0;
-                                border-top-left-radius: 6px;
-                                border-bottom-left-radius: 6px;
+                                border-start-start-radius: 6px;
+                                border-end-start-radius: 6px;
                                 padding: .1em .1em .1em 1em;
 
                                 input {
@@ -760,8 +764,8 @@ export default {
                                     background: #1E445C;
                                     font-size: 14px;
                                     font-weight: 400;
-                                    border-top-right-radius: 6px;
-                                    border-bottom-right-radius: 6px;
+                                    border-start-end-radius: 6px;
+                                    border-end-end-radius: 6px;
                                     width: 110px;
                                     height: 45px;
                                     border: none;
