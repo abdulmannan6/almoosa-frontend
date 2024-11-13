@@ -14,21 +14,21 @@
                 </div>
             </div>
             <div class="offers-wrapper">
-                <div class="particular-offer" v-for="offer of [1,1,1,1]">
+                <div class="particular-offer" v-for="offer of [1, 1, 1, 1]">
                     <div class="offer-left">
                         <div class="offer-detail">
                             <div class="offer-label">
-                        <span>Special Offer</span>
-                    </div>
-                    <div class="offer-title">
-                        <span>Claritin® Tablets</span>
-                    </div>
-                    <div class="offer-discount w300">
-                        <span>Get 20% off</span>
-                    </div>
-                    <div class="purchase-btn">
-                        <button>Purchase Now</button>
-                    </div>
+                                <span>{{ $t('special-offer') }}</span>
+                            </div>
+                            <div class="offer-title">
+                                <span>Claritin® Tablets</span>
+                            </div>
+                            <div class="offer-discount w300">
+                                <span>Get 20% off</span>
+                            </div>
+                            <div class="purchase-btn">
+                                <button>{{ $t('purchase-Now') }} </button>
+                            </div>
                         </div>
                     </div>
                     <div class="offer-right">
@@ -52,6 +52,10 @@
     display: flex;
     flex-direction: column;
     gap: 2em;
+
+    @media screen and (max-width:350px) {
+        margin: 0 .9rem;
+    }
 
     .offers-listing-header {
         width: 100%;
@@ -91,14 +95,26 @@
         }
     }
 
-    .offers-wrapper{
+    .offers-wrapper {
         width: 100%;
         display: flex;
         /* grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); */
         gap: 1.5em 1em;
         flex-wrap: wrap;
 
-        .particular-offer{
+        @media screen and (max-width:1420px) {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+
+        }
+
+        @media screen and (max-width:1420px) {
+
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+
+        }
+
+        .particular-offer {
             width: calc((100% - 2em) / 3);
             background-image: url(../../assets/images/pharmacy/offers-background.svg);
             /* background-size: cover; */
@@ -108,34 +124,54 @@
             display: flex;
             justify-content: space-between;
 
-            .offer-left{
-                .offer-detail{
+            @media screen and (max-width:1420px) {
+                width: auto;
+                background-size: cover
+            }
+
+            // @media screen and (max-width:1420px){
+            //         // /* grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); */
+            //              width: auto;
+            //            }
+            //            @media screen and (max-width:1098px){
+            //               width: 49%;
+            //             background-size: cover; 
+
+            //            }
+
+            .offer-left {
+                .offer-detail {
                     display: flex;
                     flex-direction: column;
                     /* gap: 1em; */
 
-                    .offer-label{
+                    .offer-label {
                         color: var(--theme-default);
                         font-size: 16px;
                         font-weight: 500;
                     }
 
-                    .offer-title{
+                    .offer-title {
                         font-size: 24px;
                         font-weight: 500;
                         color: white;
                         margin-top: -.3em;
+                        @media screen and (max-width:380px){
+                        font-size: 18px;
+          
+           }
                     }
 
-                    .offer-discount{
+                    .offer-discount {
                         color: white;
                         font-size: 12px;
                         font-weight: 400;
                     }
 
-                    .purchase-btn{
+                    .purchase-btn {
                         padding-top: 1.5em;
-                        button{
+
+                        button {
                             width: 90px;
                             height: 25px;
                             background: var(--theme-default);
@@ -150,16 +186,18 @@
                 }
             }
 
-            .offer-right{
+            .offer-right {
                 height: 100%;
                 display: flex;
                 align-items: center;
-                .product-image{
+
+                .product-image {
                     width: 120px;
                     height: 120px;
                     display: flex;
                     align-items: center;
-                    img{
+
+                    img {
                         max-height: 100%;
                         max-width: 100%;
                         object-fit: cover;

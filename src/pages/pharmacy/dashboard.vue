@@ -340,7 +340,7 @@ export default {
                     .view-all {
                         font-size: 16px;
                         font-weight: 400;
-                        color: var(--theme-default)4;
+                        color: var(--theme-default);
                         cursor: pointer;
                     }
                 }
