@@ -932,5 +932,7 @@
   "cant-decide": "Can't decide?",
   "mins-ago": "{minutes} mint ago",
   "me": "Me",
-  "chats": "Chats"
+  "chats": "Chats",
+  "go-to-delivery-method": "Go to Delivery Method",
+  "add-more-items": "Add more Items"
 }

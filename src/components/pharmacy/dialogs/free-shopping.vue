@@ -1,0 +1,117 @@
+<template>
+    <div class="free-shipping-main">
+        <div class="main-wrapper">
+            <div class="dialog">
+                <div class="heading">
+                    <span>{{ $t('free-shipping') }}</span>
+                </div>
+                <div class="description w300">
+                    You are SAR 292.18 behind for free delivery. Add more items, to get free Shipping or go for Delivery Method.
+                </div>
+
+                <div class="action-buttons w300">
+                    <div class="particular-button">
+                        <button @click="handleClose()">{{ $t('add-more-items') }}</button>
+                    </div>
+                    <div class="particular-button">
+                        <button class="delivery-btn" @click="goToDeliveryMethods()">{{ $t('go-to-delivery-method') }}</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</template>
+
+<script>
+    export default{
+        name: 'free-shipping-dialog',
+        methods: {
+            handleClose(){
+                this.$emit('handleClose', false);
+            },
+            goToDeliveryMethods(){
+                this.navigateTo('Delivery Method');
+            }
+        }
+    }
+</script>
+
+<style lang="scss" scoped>
+    .free-shipping-main{
+        width: 100%;
+        height: 100vh;
+        position: absolute;
+        top: 0;
+        left: 0;
+        background: rgba(0,0,0,0.3);
+
+        .main-wrapper{
+            width: 100%;
+            height: 100%;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+
+            .dialog{
+                width: 430px;
+                padding: 1.5em 1em;
+                background: white;
+                display: flex;
+                flex-direction: column;
+                gap: 2em;
+                border-radius: 24px;
+
+                .heading{
+                    width: 100%;
+                    text-align: center;
+                    font-size: 16px;
+                    font-weight: 400;
+                    color: #090909;
+                }
+
+                .description{
+                    font-size: 16px;
+                    font-weight: 400;
+                    color: #1C1C27;
+                    text-align: center;
+                    display: flex;
+                    gap: .5em;
+
+                    span{
+                        width: 100px;
+                        color: #6AB654;
+                    }
+                }
+
+                .action-buttons{
+                    width: 100%;
+                    display: flex;
+                    gap: 1em;
+
+                    .particular-button{
+                        width: 50%;
+
+                        button{
+                            width: 100%;
+                            height: 50px;
+                            border: 1px solid #E2E8F0;
+                            border-radius: 200px;
+                            outline: none;
+                            font-size: 16px;
+                            /* font-weight: 600; */
+                            color: #6AB654;
+                            background: transparent;
+
+                            &.delivery-btn{
+                                background: #6AB654;
+                                color: white;
+                                border: none;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+</style>

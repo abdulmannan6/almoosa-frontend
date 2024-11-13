@@ -212,12 +212,19 @@
                 </div>
             </div>
         </div>
+        <div class="free-shipping-dialog" v-if="openFreeShippingDialog">
+            <freeShipping @handleClose="handleCloseFreeShippingDialog"/>
+        </div>
     </div>
 </template>
 
 <script>
+import freeShipping from '../../components/pharmacy/dialogs/free-shopping.vue';
 export default {
     name: 'add-to-cart',
+    components: {
+        freeShipping
+    },
     data() {
         return {
             summaryItems: [
@@ -226,7 +233,8 @@ export default {
                 { title: 'Total VAT', amount: '27.94' },
                 { title: 'Coupon Discount (10%)', amount: '21.43' },
             ],
-            couponAdded: false
+            couponAdded: false,
+            openFreeShippingDialog: false,
         }
     },
     methods: {
@@ -234,7 +242,12 @@ export default {
             this.couponAdded = !this.couponAdded;
         },
         goToDeliveryMethod(){
-            this.navigateTo('Delivery Method')
+            // this.navigateTo('Delivery Method')
+            this.openFreeShippingDialog = true;
+            window.scrollTo(0,0)
+        },
+        handleCloseFreeShippingDialog(openFreeShippingDialog){
+            this.openFreeShippingDialog = openFreeShippingDialog;
         }
     }
 }
