@@ -310,6 +310,12 @@
       "confirmText": "هل أنت متأكد من إلغاء موعدك؟"
     }
   },
+  "queueSystem": {
+    "queueSystemTag": "نظام الطابور",
+    "selectOption": "اختر الخيار",
+    "walkin": "المشي في",
+    "appointment": "موعد"
+  },
   "onspotConsultation": {
     "iAgree": "أنا موافق",
     "instructions": "تعليمات",

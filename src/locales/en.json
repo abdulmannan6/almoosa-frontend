@@ -259,6 +259,7 @@
     "Book a Consultation": "Book a Consultation",
     "My Profile": "My Profile",
     "Medical File": "Medical File",
+    "Queue System": "Queue System",
     "Check Symptoms": "Check Symptoms",
     "View Family Member": " Family&nbsp;Member",
     "Upcoming Appointment": "Upcoming Appointment",
@@ -310,6 +311,15 @@
       "confirm": "Hey, Wait!",
       "confirmText": "Are you sure, you want to cancel your appointment?"
     }
+  },
+  "queueSystem": {
+    "queueSystemTag": "Queue System",
+    "selectOption": "Select Option",
+    "walkin": "Walk-in",
+    "appointment": "Appointment",
+    "deparmtents": "Deparmtents",
+    "findSpecialist": "Find specialist by selecting department",
+    "searchDepartment": "Search Department"
   },
   "onspotConsultation": {
     "iAgree": "I Agree",

@@ -63,9 +63,7 @@
               {{ $t("modules.Ovr") }}
               <div class="sub-title">
                 {{
-                  $t(
-                    "modules.description.View your all ovr patients data here"
-                  )
+                  $t("modules.description.View your all ovr patients data here")
                 }}
               </div>
             </div>
@@ -286,8 +284,10 @@
               :class="{ uniques: item.unique }"
               :key="'dashboard-item-' + index"
               @click="
-                item.link
-                  ? navigateTo(item.link, item.param, item.external)
+                item.link === 'queue-system' // Check if the item is the 'Queue System'
+                  ? openQueueSystemModal() // Open the modal
+                  : item.link
+                  ? navigateTo(item.link, item.param, item.external) // Existing navigation logic
                   : navigateTo('Coming Soon')
               "
             >
@@ -303,6 +303,7 @@
         </div>
       </div>
     </template>
+    <queue-system-modal />
   </div>
 </template>
 
@@ -310,11 +311,13 @@
 import { mapActions, mapGetters } from "vuex";
 import { appointmentService, userService } from "../services";
 import { swiper, swiperSlide } from "vue-awesome-swiper";
+import queueSystemModal from "../pages/queue-system/queue-system-modal.vue";
 import "swiper/dist/css/swiper.css";
 export default {
   components: {
     swiper,
     swiperSlide,
+    "queue-system-modal": queueSystemModal,
   },
   data() {
     return {
@@ -367,6 +370,11 @@ export default {
           icon: "medical-file-svg",
           link: "Medical File",
           unique: true,
+        },
+        {
+          text: "Queue System",
+          icon: "queue-svg",
+          link: "queue-system",
         },
         {
           text: "Health Education",
@@ -455,6 +463,7 @@ export default {
     }
     this.fetchBanner();
     this.fetchBanners();
+    this.setBookingSpeciality(null);
   },
   computed: {
     ...mapGetters("user", ["getUserInfo", "getMainBanner"]),
@@ -466,6 +475,7 @@ export default {
       "setDoctorsList",
       "setTeleConsultation",
       "setSelectedAppointment",
+      "setBookingSpeciality",
     ]),
     ...mapActions("user", ["setMainBanner"]),
     fetchBanner() {
@@ -516,6 +526,13 @@ export default {
           }
         );
       }
+    },
+    openQueueSystemModal() {
+      console.log("Opening the Modal");
+      this.$bvModal.show("queueSystemCustomModal");
+    },
+    hideQueueSystemModal() {
+      this.$bvModal.hide("queueSystemCustomModal");
     },
     onSpotConsultation() {
       this.navigateTo("OnSpot Lobby");
@@ -685,8 +702,7 @@ export default {
 
 .custom-width {
   // width: 320px !important;
-  flex: 1 1 calc(25% - 20px); 
+  flex: 1 1 calc(25% - 20px);
   box-sizing: border-box;
 }
-
 </style>

@@ -3,7 +3,9 @@ import { apiPath } from "../constants/apiPath";
 
 export const systemConfigService = {
     fetchConfig,
-    encryptMrn
+    encryptMrn,
+    fetchQueue,
+
 };
 
 function fetchConfig(query) {
@@ -16,5 +18,11 @@ function encryptMrn(mrn) {
     return axios({
         method: apiPath.systemConfig.encryptMrn(mrn).method,
         url: apiPath.systemConfig.encryptMrn(mrn).url
+    })
+}
+function fetchQueue(query) {
+    return axios({
+        method: apiPath.systemConfig.fetchQueueConfig(query).method,
+        url: apiPath.systemConfig.fetchQueueConfig(query).url,
     })
 }
