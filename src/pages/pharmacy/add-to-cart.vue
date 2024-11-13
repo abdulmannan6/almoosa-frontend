@@ -244,7 +244,7 @@ export default {
         goToDeliveryMethod(){
             // this.navigateTo('Delivery Method')
             this.openFreeShippingDialog = true;
-            window.scrollTo(0,0)
+            // window.scrollTo(0,0)
         },
         handleCloseFreeShippingDialog(openFreeShippingDialog){
             this.openFreeShippingDialog = openFreeShippingDialog;
