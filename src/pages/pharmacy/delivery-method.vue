@@ -7,7 +7,7 @@
                         <div class="heading">
                             <span>{{ $t('choose-your-preffered-option') }}</span>
                         </div>
-                        <div class="options-wrapper w300">
+                        <div class="options-wrapper w200">
                             <div class="particular-option">
                                 <div class="radio-field">
                                     <input type="radio" name="" id="">
@@ -29,7 +29,7 @@
                             <div class="info-icon">
                                 <img src="../../assets/images/pharmacy/info-green-icon.svg" alt="">
                             </div>
-                            <div class="description w300">
+                            <div class="description w200">
                                 {{ $t('northen-pharmacy') }}
                             </div>
                         </div>
@@ -38,7 +38,7 @@
                         <div class="heading">
                             <span>{{ $t('select-option') }}</span>
                         </div>
-                        <div class="options-wrapper w300">
+                        <div class="options-wrapper w200">
                             <div class="particular-option">
                                 <div class="radio-field">
                                     <input type="radio" name="" id="">
@@ -83,7 +83,7 @@
                             <div class="info-icon">
                                 <img src="../../assets/images/pharmacy/info-green-icon.svg" alt="">
                             </div>
-                            <div class="description w300">
+                            <div class="description w200">
                                 {{ $t('schedule-warning') }}
                             </div>
                         </div>
@@ -97,7 +97,7 @@
                         <div class="heading">
                             <span>{{ $t('choose-your-preffered-option') }}</span>
                         </div>
-                        <div class="change-address w300">
+                        <div class="change-address w200">
                             <div class="icon">
                                 <img src="../../assets/images/pharmacy/green-pencil.svg" alt="">
                             </div>
@@ -109,7 +109,7 @@
                         <div class="region-name">
                             <span>AL-KHOBAR Asharqia</span>
                         </div>
-                        <div class="street-address w300">
+                        <div class="street-address w200">
                             Flat no. 25, Building no. 12, Street no. 17, Dammam, Saudi Arabia
                         </div>
                     </div>
@@ -138,7 +138,7 @@
                             <span>{{ $t('payment-summary') }}</span>
                         </div>
 
-                        <div class="summary-items w300">
+                        <div class="summary-items w200">
                             <div class="particular-summary-item" v-for="(summary,index) of summaryItems" :class="{divider: index == 3}">
                                 <div class="item-name">
                                     <span>{{ summary.title }}</span>
@@ -160,7 +160,7 @@
                             <div class="checkbox-field">
                                 <input type="checkbox" name="" id="">
                             </div>
-                            <div class="text-part w300">
+                            <div class="text-part w200">
                                 <span>I acknowledge that I have reviewed and accept the.</span>
                                 <span class="return-policy">
                                     Return Policy
@@ -168,7 +168,7 @@
                             </div>
                         </div>
                         <div class="delivery-method-btn">
-                            <button @click="placeOrder()">{{ $t('checkout') }}</button>
+                            <button @click="placeOrder()" class="w500">{{ $t('checkout') }}</button>
                         </div>
                     </div>
             </div>

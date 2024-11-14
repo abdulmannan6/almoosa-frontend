@@ -5,7 +5,7 @@
                 <div class="heading">
                     <span>{{ $t('free-shipping') }}</span>
                 </div>
-                <div class="description w300">
+                <div class="description w200">
                     You are <span class="w500">SAR 292.18</span> behind for free delivery. Add more items, to get free Shipping or go for Delivery Method.
                 </div>
 

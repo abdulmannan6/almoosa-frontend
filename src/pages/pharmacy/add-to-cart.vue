@@ -20,10 +20,10 @@
                         <div class="info-icon">
                             <img src="../../assets/images/pharmacy/info-green-icon.svg" alt="">
                         </div>
-                        <div class="offer-description">
-                            <span class="w300">Add items worth</span>
+                        <div class="offer-description w200">
+                            <span>Add items worth</span>
                             <span class="amount w500">SAR 292.18</span>
-                            <span class="w300">to your cart for free delivery. Enjoy Shipping!</span>
+                            <span>to your cart for free delivery. Enjoy Shipping!</span>
                         </div>
                     </div>
                 </div>
@@ -71,7 +71,7 @@
                             <div class="heading">
                                 <span>{{ $t('add-prescription') }}</span>
                             </div>
-                            <div class="description w300">
+                            <div class="description w200">
                                 <span>{{ $t('you-can-upload-5-images') }}</span>
                             </div>
                         </div>
@@ -85,7 +85,7 @@
                         <div class="info-icon">
                             <img src="../../assets/images/pharmacy/info-green-icon.svg" alt="">
                         </div>
-                        <div class="description">
+                        <div class="description w200">
                             {{ $t('prescription-description') }}
                         </div>
                     </div>
@@ -145,12 +145,12 @@
                         <div class="heading">
                             <span>{{ $t('wallet') }}</span>
                         </div>
-                        <div class="wallet-usage-part">
+                        <div class="wallet-usage-part w200">
                             <div class="radio-field">
                                 <div class="radio">
                                     <input type="radio" name="" id="">
                                 </div>
-                                <label for="" class="w300">{{ $t('use-wallet') }}</label>
+                                <label>{{ $t('use-wallet') }}</label>
                             </div>
                             <div class="payment-type">
                                 <div class="left-part">
@@ -160,7 +160,7 @@
                                     </div>
                                 </div>
                                 <div class="right-part">
-                                    <div class="total-amount">
+                                    <div class="total-amount w500">
                                         <span>SAR 20.03</span>
                                     </div>
                                     <div class="radio-field">
@@ -174,7 +174,7 @@
                                     <div class="field-part">
                                         <input type="text">
                                     </div>
-                                    <div class="add-btn">
+                                    <div class="add-btn w500">
                                         <button>{{ $t('add') }}</button>
                                     </div>
                                 </div>
@@ -187,7 +187,7 @@
                             <span>{{ $t('payment-summary') }}</span>
                         </div>
 
-                        <div class="summary-items w300">
+                        <div class="summary-items w200">
                             <div class="particular-summary-item" v-for="summary of summaryItems">
                                 <div class="item-name">
                                     <span>{{ $t(summary.title, {discount: 10}) }}</span>
@@ -206,7 +206,7 @@
                             </div>
                         </div>
                         <div class="delivery-method-btn">
-                            <button @click="goToDeliveryMethod()">{{ $t('select-delivery-method') }}</button>
+                            <button @click="goToDeliveryMethod()" class="w500">{{ $t('select-delivery-method') }}</button>
                         </div>
                     </div>
                 </div>
@@ -334,9 +334,8 @@ export default {
                         color: #1C1C27;
 
                         .amount {
-                            padding-inline:10px;
+                            padding-inline: .2em;
                             color: var(--theme-default);
-                            margin: 0 .5em;
                         }
                     }
                 }
