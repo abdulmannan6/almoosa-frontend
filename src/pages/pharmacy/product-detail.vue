@@ -99,7 +99,7 @@
                     <div class="particular-description" v-for="(description, index) of descriptions">
                         <div class="question-part" @click="toggleAnswerDescription(index)">
                             <div class="q-left">
-                                <div class="question-text">
+                                <div class="question-text w500">
                                     <span>{{ description.question }}</span>
                                 </div>
                             </div>
@@ -110,7 +110,7 @@
                             </div>
                         </div>
                         <div class="answer-part" :ref="`description_${index}`" :class="{ opened: description.isOpened }">
-                            <div class="w300" v-if="description.length == 1">{{ description.answer[0] }}</div>
+                            <div class="w200" v-if="description.length == 1">{{ description.answer[0] }}</div>
                             <ul v-else>
                                 <li v-for="answer of description.answer" class="w300">{{ answer }}</li>
                             </ul>
@@ -277,7 +277,7 @@ export default {
                 gap: 1.5em;
 
                 .product-title {
-                    color: #1E445C;
+                    color: var(--theme-secondary);
                     font-size: 40px;
                     font-weight: 400;
                     word-wrap: break-word;
@@ -313,7 +313,7 @@ export default {
                     align-items: center;
                     border-radius: 200px;
                     padding: 0 1em;
-                    background: #1E445C;
+                    background: var(--theme-secondary);
 
                     &.green {
                         background: var(--theme-default);
@@ -387,7 +387,7 @@ export default {
                     outline: none;
 
                     &.blue {
-                        background: #1E445C;
+                        background: var(--theme-secondary);
                         font-size: 17px;
                         font-weight: 700;
                     }
@@ -468,8 +468,8 @@ export default {
                     .q-left {
                         .question-text {
                             font-size: 16px;
-                            font-weight: 600;
-                            color: #1E445C;
+                            font-weight: 400;
+                            color: var(--theme-secondary);
                         }
                     }
                 }
@@ -494,7 +494,7 @@ export default {
                     max-height: 0;
                     font-size: 16px;
                     font-weight: 400;
-                    color: #1E445C;
+                    color: var(--theme-secondary);
                     transition: all .5s;
                     overflow-y: hidden;
                     padding: 0;
@@ -514,12 +514,14 @@ export default {
                         li {
                             list-style-type: none;
                             position: relative;
+                            font-size: 16px;
+                            font-weight: 400;
                         }
 
                         li::before {
                             content: "\2022";
                             font-size: 16px;
-                            color: #1E445C;
+                            color: var(--theme-secondary);
                             position: absolute;
                             left: -1em;
                         }
@@ -545,7 +547,7 @@ export default {
             .header-left {
                 span {
                     font-size: 20px;
-                    color: #1E445C;
+                    color: var(--theme-secondary);
                     font-weight: 600;
                 }
             }

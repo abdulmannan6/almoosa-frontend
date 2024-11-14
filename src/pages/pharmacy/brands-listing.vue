@@ -21,7 +21,7 @@
                             <img src="../../assets/images/categories/aramox.png" alt="">
                         </div>
                     </div>
-                    <div class="brand-title">
+                    <div class="brand-title w200">
                         <span>{{ brand.title }}</span>
                     </div>
                 </div>
