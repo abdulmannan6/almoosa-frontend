@@ -50,6 +50,9 @@
           <div class="menu-text">
             {{ $t('my-account') }}
           </div>
+          <div class="sub-menu-section">
+            
+          </div>
         </div>
       </div>
     </div>
@@ -98,12 +101,25 @@
       flex-direction: column;
       align-items: center;
       cursor: pointer;
+      position: relative;
 
       /* gap: .2em; */
       .menu-text {
         color: white;
         font-size: 12px;
         font-weight: 400;
+      }
+
+      .sub-menu-section{
+        width: 200px;
+        background: white;
+        box-shadow: 0px 12px 17px 0px #0F0F0F80;
+        border-radius: 17px;
+        padding-inline: .5em;
+        padding-block: .5em;
+        position: absolute;
+        top: 5em;
+        left: -15px;
       }
     }
   }
