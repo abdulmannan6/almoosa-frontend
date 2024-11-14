@@ -941,5 +941,6 @@
   "Subtotal (Excel. VAT)": "Subtotal (Excel. VAT)",
   "Subtotal (Incl. VAT)": "Subtotal (Incl. VAT)",
   "Total VAT": "Total VAT",
-  "Coupon Discount": "Coupon Discount {discount}%"
+  "Coupon Discount": "Coupon Discount {discount}%",
+  "brand": "Brand"
 }

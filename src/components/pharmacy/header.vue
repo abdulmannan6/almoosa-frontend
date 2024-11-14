@@ -88,15 +88,15 @@
             {{ $t('add-to-cart') }}
           </div>
         </div>
-        <div class="particular-menu" @click="goToMyAccount()">
+        <div class="particular-menu" @click="toggleMyAccountDialog()" ref="myAccount">
           <div class="menu-icon">
             <img src="../../assets/images/header/white-user.svg" alt="">
           </div>
           <div class="menu-text">
             {{ $t('my-account') }}
           </div>
-          <div class="sub-menu-section">
-               <h2 class="profile">My Profile</h2>
+          <div class="sub-menu-section" v-if="showMyAccountDialog">
+               <h2 class="profile" @click="goToMyAccount()">My Profile</h2>
                <h2 class="logout">Logout</h2>
           </div>
         </div>
@@ -297,6 +297,8 @@ export default {
       isFullScreen: false,
       currentRouteName: "default",
       showProfileDropdown: false,
+      showMyAccountDialog: false,
+      showNotificationsDialog: false
     };
   },
   components: {
@@ -327,6 +329,17 @@ export default {
       if (this.getUserInfo.app_language != this.currentAppLang) {
         await userService.changeLanguage(this.currentAppLang);
       }
+    },
+    handleClickOutside(){
+      if (this.showMyAccountDialog && !this.$refs.myAccount.contains(event.target)) {
+        this.showMyAccountDialog = false;
+      }
+      if (this.showNotificationsDialog && !this.$refs.notifications.contains(event.target)) {
+        this.showNotificationsDialog = false;
+      }
+    },
+    toggleMyAccountDialog(){
+      this.showMyAccountDialog = !this.showMyAccountDialog;
     },
     goToMyAccount(){
       this.navigateTo('My Account');
@@ -472,6 +485,7 @@ export default {
     },
   },
   mounted(){
+    document.addEventListener('click', this.handleClickOutside);
     const lang = this.$i18n.locale;
     if(lang == 'ar'){
       document.dir = 'rtl';
@@ -491,3 +505,99 @@ export default {
   },
 };
 </script>
+
+<style lang="scss" scoped>
+.left-section {
+  display: flex;
+  gap: 2.5em;
+  align-items: center;
+
+  .search-field-wrapper {
+    width: 620px;
+    height: 56px;
+    padding: 0 1em;
+    background: #1C1C27;
+    border-radius: 8px;
+    display: flex;
+    gap: .5em;
+    align-items: center;
+
+    .field {
+      width: 100%;
+      height: 100%;
+
+      input {
+        width: 100%;
+        height: 100%;
+        border: none;
+        outline: none;
+        background: transparent;
+        color: white;
+      }
+    }
+  }
+}
+
+.right-section {
+  .menu-wrapper {
+    display: flex;
+    gap: 1em;
+
+    .particular-menu {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      // cursor: pointer;
+      position: relative;
+
+      /* gap: .2em; */
+      .menu-text {
+        color: white;
+        font-size: 12px;
+        font-weight: 400;
+      }
+
+      .sub-menu-section{
+        width: 203px;
+        height: 118px;
+        background: white;
+        box-shadow: 0px 12px 17px 0px #0F0F0F80;
+        border-radius: 17px;
+        padding-inline: .5em;
+        padding-block: .5em;
+        position: absolute;
+        top: 5em;
+        left: -15px;
+
+        .profile{
+            color: #6AB654;
+            font-size: 16px;
+            font-weight: 400;
+            background-color: #F9F9F9;
+            border: none;
+            border-radius: 10px;
+            width: 183px;
+            height: 43px;
+           padding: 10px;
+           cursor: pointer;
+        }
+        .logout{
+          color: #FF6B6B;
+            font-size: 16px;
+            font-weight: 400;
+            background-color: #F9F9F9;
+            border: none;
+            border-radius: 10px;
+            width: 183px;
+            height: 43px;
+           padding: 10px;
+           cursor: pointer;
+
+
+        }
+                
+      }
+    }
+  }
+}
+</style>
