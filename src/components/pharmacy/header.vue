@@ -29,8 +29,8 @@
           <div class="sub-notification-section" v-if="showNotificationsDialog">
             <div class="notification-list">
               <div class="notification-header">
-                <h3>Your Order Has been rejected </h3>
-                <span>1min ago</span>
+                <h3>     {{ $t('your-order-rejected') }}</h3>
+                <span>1{{ $t('min-ago') }}</span>
               </div>
               <div class="content">
                 <p>

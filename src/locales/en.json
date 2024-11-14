@@ -4,7 +4,7 @@
     "somethingWentWrong": "Something Went Wrong! Please Try Again Later"
   },
   "login": {
-    "heading": "Sign in to account",
+    "heading": "Sign in to account",     
     "subheading": "Enter your email & password to login",
     "fields": {
       "emailLabel": "Username",
@@ -942,5 +942,7 @@
   "Subtotal (Incl. VAT)": "Subtotal (Incl. VAT)",
   "Total VAT": "Total VAT",
   "Coupon Discount": "Coupon Discount {discount}%",
-  "brand": "Brand"
+  "brand": "Brand",
+  "your-order-rejected":"Your Order Has been rejected ",
+  "min-ago":"min ago"
 }
