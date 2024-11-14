@@ -15,7 +15,7 @@
             </div>
 
             <div class="brands-wrapper">
-                <div class="particular-brand" v-for="brand of brands">
+                <div class="particular-brand" v-for="brand of brands">    
                     <div class="brand-logo-section">
                         <div class="brand-logo">
                             <img src="../../assets/images/categories/aramox.png" alt="">

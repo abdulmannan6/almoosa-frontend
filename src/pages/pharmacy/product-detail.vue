@@ -245,6 +245,11 @@ export default {
             width: 100%;
             display: flex;
             gap: 3em;
+            
+                        @media screen and (max-width:1200px){
+                            flex-direction: column;
+                            gap:.5em;
+                        }
 
             .product-image-section {
                 width: 50%;
@@ -254,7 +259,9 @@ export default {
                 display: flex;
                 justify-content: center;
                 align-items: center;
-
+                @media screen and (max-width:1200px){
+                          width: 100%;
+                        }
                 .product-image {
                     width: 85%;
 
@@ -269,6 +276,9 @@ export default {
 
         .product-information {
             width: 50%;
+            @media screen and (max-width:1200px){
+                          width: 100%;
+                        }
 
             .info-wrapper {
                 width: 100%;

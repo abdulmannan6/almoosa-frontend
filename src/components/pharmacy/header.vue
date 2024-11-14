@@ -51,7 +51,8 @@
             {{ $t('my-account') }}
           </div>
           <div class="sub-menu-section">
-            
+               <h2 class="profile">My Profile</h2>
+               <h2 class="logout">Logout</h2>
           </div>
         </div>
       </div>
@@ -100,7 +101,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      cursor: pointer;
+      // cursor: pointer;
       position: relative;
 
       /* gap: .2em; */
@@ -111,7 +112,8 @@
       }
 
       .sub-menu-section{
-        width: 200px;
+        width: 203px;
+        height: 118px;
         background: white;
         box-shadow: 0px 12px 17px 0px #0F0F0F80;
         border-radius: 17px;
@@ -120,6 +122,34 @@
         position: absolute;
         top: 5em;
         left: -15px;
+
+        .profile{
+            color: #6AB654;
+            font-size: 16px;
+            font-weight: 400;
+            background-color: #F9F9F9;
+            border: none;
+            border-radius: 10px;
+            width: 183px;
+            height: 43px;
+           padding: 10px;
+           cursor: pointer;
+        }
+        .logout{
+          color: #FF6B6B;
+            font-size: 16px;
+            font-weight: 400;
+            background-color: #F9F9F9;
+            border: none;
+            border-radius: 10px;
+            width: 183px;
+            height: 43px;
+           padding: 10px;
+           cursor: pointer;
+
+
+        }
+                
       }
     }
   }

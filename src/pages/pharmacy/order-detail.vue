@@ -692,8 +692,8 @@ export default {
                     .product-detail {
                         display: flex;
                         gap: 1em;
-                        align-items: center;
-
+                        align-items: center;  
+                      
                         .product-image {
                             width: 70px;
                             height: 65px;
