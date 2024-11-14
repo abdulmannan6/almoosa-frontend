@@ -26,6 +26,51 @@
           <div class="menu-text">
             {{ $t('notifications') }}
           </div>
+          <div class="sub-notification-section">
+                   <div class="notification-list">
+                    <div class="notification-header">
+                       <h3>Your Order Has been rejected </h3>
+                       <span>1min ago</span>
+                    </div>
+                   <div class="content">
+                    <p>
+                      We regret to inform you that your submitted prescription is invalid. Please provide a valid prescription from a licensed healthcare provider.
+
+                    </p>
+                   </div>
+                        <button class="consultation-btn">Go for Consultation</button>   
+                   </div>
+
+                   <div class="notification-list">
+                    <div class="notification-header header-green">
+                       <h3>Your Order Has been rejected </h3>
+                       <span> 5min ago</span>
+                    </div>
+                   <div class="content">
+                    <p>
+                      Your medicine order #1239448734 has been placed successfully. Expected delivery by 10-Aug-2024.
+
+                    </p>
+                   </div>
+                        
+                   </div>
+                   <div class="notification-list">
+                    <div class="notification-header header-green">
+                       <h3>Your Order Has been rejected </h3>
+                       <span > 12min ago</span>
+                    </div>
+                   <div class="content">
+                    <p>
+                      Your medicine order #1239448734 has been placed successfully. Expected delivery by 10-Aug-2024.
+
+                    </p>
+                   </div>
+                        
+                   </div>
+
+          </div>
+
+
         </div>
         <div class="particular-menu">
           <div class="menu-icon">
@@ -110,6 +155,76 @@
         font-size: 12px;
         font-weight: 400;
       }
+
+      .sub-notification-section{
+        width: 414px;
+        height: 420px;
+        background: white;
+        box-shadow: 0px 12px 17px 0px #0F0F0F80;
+        border-radius: 17px;
+        padding-inline: .5em;
+        padding-block: .5em;
+        position: absolute;
+        top: 5em;
+        left: -15px;
+         .notification-list{
+                  padding: 10px;
+                  background-color: #F9F9F9;
+                  border-radius: 17px;
+                  margin-block:7px;
+       .notification-header{
+            display: flex;
+           align-items: center;
+           justify-content: space-between;
+         &.header-green{
+          h3{
+            color:#6AB654;
+          }
+         }
+          h3{
+
+            color: #FF6B6B;
+               font-size: 16px;
+               font-weight: 400;
+          }
+
+
+
+               span{
+                color: #808D9E;
+               font-size: 12px;
+               font-weight: 400
+               }
+       }
+       .content{
+                 p{
+            color: #1C1C27;
+            font-size: 12px;
+            font-weight: 400;
+                 }
+          }
+.consultation-btn{
+       display: flex;
+       align-items: center;
+       justify-content: center;
+       background-color: #6AB654;
+       width: 370px;
+       height: 25px;
+       border: none;
+       outline: none;
+       color: white;
+       cursor: pointer;
+       border-radius: 24px;
+       font-size: 10px;
+
+
+}
+
+         }
+         
+                
+      }
+
 
       .sub-menu-section{
         width: 203px;
