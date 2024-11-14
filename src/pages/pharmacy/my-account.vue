@@ -590,10 +590,11 @@ export default {
 
                 .input-field {
                     width: 440px;
-                    @media screen and (max-width:1100px) {
-                 width: 100%;
 
-            }    
+                    @media screen and (max-width:1100px) {
+                        width: 100%;
+
+                    }
                 }
             }
 
@@ -766,6 +767,7 @@ export default {
                         display: flex;
                         justify-content: space-between;
                         align-items: center;
+                        gap: 15px;
 
                         @media screen and (max-width:600px) {
                             flex-direction: column;
@@ -773,10 +775,10 @@ export default {
                         }
 
                         .address-section {
-                            width: 40%;
+                            width: 100%;
                             display: flex;
                             gap: .8em;
-                            /* align-items: center; */
+                            // /* align-items: center; */
                             color: #4C4C4C;
 
                             @media screen and (max-width:600px) {
@@ -805,7 +807,7 @@ export default {
                         }
 
                         .order-schedule-section {
-                            width: 40%;
+                            width: 60%;
 
                             @media screen and (max-width:600px) {
 
@@ -843,22 +845,23 @@ export default {
                             }
 
                         }
-                        
+
                         .order-amount-section {
 
-width: 100%;
+                            width: 100%;
 
-@media screen and (max-width:600px) {
+                            @media screen and (max-width:600px) {
 
-    width: 100%;   
-}     
-.info-part{
-    display: flex;
-    gap: 10px;
-    flex-direction: row
-}
+                                width: 100%;
+                            }
 
-}
+                            .info-part {
+                                display: flex;
+                                gap: 10px;
+                                flex-direction: row
+                            }
+
+                        }
                     }
                 }
             }
@@ -878,24 +881,29 @@ width: 100%;
                     display: flex;
                     justify-content: space-between;
                     align-items: center;
-          @media screen and (max-width:510px){
-                 gap: 10px;
-          }
+
+                    @media screen and (max-width:510px) {
+                        gap: 10px;
+                    }
+
                     &-left-part {
                         display: flex;
                         flex-direction: column;
                         gap: .2em;
                         color: #1E445C;
                         font-weight: 400;
-                        @media screen and (max-width:510px){
-                 gap:.4em;
-          }
+
+                        @media screen and (max-width:510px) {
+                            gap: .4em;
+                        }
+
                         .address-type {
                             font-size: 16px;
-                            @media screen and (max-width:510px){
-                 font-size: 14px;
-          }
-               
+
+                            @media screen and (max-width:510px) {
+                                font-size: 14px;
+                            }
+
                         }
 
                         .address {
