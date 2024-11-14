@@ -19,54 +19,55 @@
     </div>
     <div class="right-section">
       <div class="menu-wrapper w200">
-        <div class="particular-menu">
+        <div class="particular-menu" ref="notifications" @click="toggleNotificationsDialog()">
           <div class="menu-icon">
             <img src="../../assets/images/header/white-bell.svg" alt="">
           </div>
           <div class="menu-text">
             {{ $t('notifications') }}
           </div>
-          <div class="sub-notification-section">
-                   <div class="notification-list">
-                    <div class="notification-header">
-                       <h3>Your Order Has been rejected </h3>
-                       <span>1min ago</span>
-                    </div>
-                   <div class="content">
-                    <p>
-                      We regret to inform you that your submitted prescription is invalid. Please provide a valid prescription from a licensed healthcare provider.
+          <div class="sub-notification-section" v-if="showNotificationsDialog">
+            <div class="notification-list">
+              <div class="notification-header">
+                <h3>Your Order Has been rejected </h3>
+                <span>1min ago</span>
+              </div>
+              <div class="content">
+                <p>
+                  We regret to inform you that your submitted prescription is invalid. Please provide a valid
+                  prescription from a licensed healthcare provider.
 
-                    </p>
-                   </div>
-                        <button class="consultation-btn">Go for Consultation</button>   
-                   </div>
+                </p>
+              </div>
+              <button class="consultation-btn">Go for Consultation</button>
+            </div>
 
-                   <div class="notification-list">
-                    <div class="notification-header header-green">
-                       <h3>Your Order Has been rejected </h3>
-                       <span> 5min ago</span>
-                    </div>
-                   <div class="content">
-                    <p>
-                      Your medicine order #1239448734 has been placed successfully. Expected delivery by 10-Aug-2024.
+            <div class="notification-list">
+              <div class="notification-header header-green">
+                <h3>Your Order Has been rejected </h3>
+                <span> 5min ago</span>
+              </div>
+              <div class="content">
+                <p>
+                  Your medicine order #1239448734 has been placed successfully. Expected delivery by 10-Aug-2024.
 
-                    </p>
-                   </div>
-                        
-                   </div>
-                   <div class="notification-list">
-                    <div class="notification-header header-green">
-                       <h3>Your Order Has been rejected </h3>
-                       <span > 12min ago</span>
-                    </div>
-                   <div class="content">
-                    <p>
-                      Your medicine order #1239448734 has been placed successfully. Expected delivery by 10-Aug-2024.
+                </p>
+              </div>
 
-                    </p>
-                   </div>
-                        
-                   </div>
+            </div>
+            <div class="notification-list">
+              <div class="notification-header header-green">
+                <h3>Your Order Has been rejected </h3>
+                <span> 12min ago</span>
+              </div>
+              <div class="content">
+                <p>
+                  Your medicine order #1239448734 has been placed successfully. Expected delivery by 10-Aug-2024.
+
+                </p>
+              </div>
+
+            </div>
 
           </div>
 
@@ -96,8 +97,8 @@
             {{ $t('my-account') }}
           </div>
           <div class="sub-menu-section" v-if="showMyAccountDialog">
-               <h2 class="profile" @click="goToMyAccount()">My Profile</h2>
-               <h2 class="logout">Logout</h2>
+            <h2 class="profile" @click="goToMyAccount()">{{ $t('my-profile') }}</h2>
+            <h2 class="logout">{{$t('logout')}}</h2>
           </div>
         </div>
       </div>
@@ -156,7 +157,7 @@
         font-weight: 400;
       }
 
-      .sub-notification-section{
+      .sub-notification-section {
         width: 414px;
         height: 420px;
         background: white;
@@ -167,66 +168,72 @@
         position: absolute;
         top: 5em;
         left: -15px;
-         .notification-list{
-                  padding: 10px;
-                  background-color: #F9F9F9;
-                  border-radius: 17px;
-                  margin-block:7px;
-       .notification-header{
+
+        .notification-list {
+          padding: 10px;
+          background-color: #F9F9F9;
+          border-radius: 17px;
+          margin-block: 7px;
+
+          .notification-header {
             display: flex;
-           align-items: center;
-           justify-content: space-between;
-         &.header-green{
-          h3{
-            color:#6AB654;
+            align-items: center;
+            justify-content: space-between;
+
+            &.header-green {
+              h3 {
+                color: #6AB654;
+              }
+            }
+
+            h3 {
+
+              color: #FF6B6B;
+              font-size: 16px;
+              font-weight: 400;
+            }
+
+
+
+            span {
+              color: #808D9E;
+              font-size: 12px;
+              font-weight: 400
+            }
           }
-         }
-          h3{
 
-            color: #FF6B6B;
-               font-size: 16px;
-               font-weight: 400;
+          .content {
+            p {
+              color: #1C1C27;
+              font-size: 12px;
+              font-weight: 400;
+            }
           }
 
+          .consultation-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #6AB654;
+            width: 370px;
+            height: 25px;
+            border: none;
+            outline: none;
+            color: white;
+            cursor: pointer;
+            border-radius: 24px;
+            font-size: 10px;
 
 
-               span{
-                color: #808D9E;
-               font-size: 12px;
-               font-weight: 400
-               }
-       }
-       .content{
-                 p{
-            color: #1C1C27;
-            font-size: 12px;
-            font-weight: 400;
-                 }
           }
-.consultation-btn{
-       display: flex;
-       align-items: center;
-       justify-content: center;
-       background-color: #6AB654;
-       width: 370px;
-       height: 25px;
-       border: none;
-       outline: none;
-       color: white;
-       cursor: pointer;
-       border-radius: 24px;
-       font-size: 10px;
+
+        }
 
 
-}
-
-         }
-         
-                
       }
 
 
-      .sub-menu-section{
+      .sub-menu-section {
         width: 203px;
         height: 118px;
         background: white;
@@ -238,33 +245,34 @@
         top: 5em;
         left: -15px;
 
-        .profile{
-            color: #6AB654;
-            font-size: 16px;
-            font-weight: 400;
-            background-color: #F9F9F9;
-            border: none;
-            border-radius: 10px;
-            width: 183px;
-            height: 43px;
-           padding: 10px;
-           cursor: pointer;
+        .profile {
+          color: #6AB654;
+          font-size: 16px;
+          font-weight: 400;
+          background-color: #F9F9F9;
+          border: none;
+          border-radius: 10px;
+          width: 183px;
+          height: 43px;
+          padding: 10px;
+          cursor: pointer;
         }
-        .logout{
+
+        .logout {
           color: #FF6B6B;
-            font-size: 16px;
-            font-weight: 400;
-            background-color: #F9F9F9;
-            border: none;
-            border-radius: 10px;
-            width: 183px;
-            height: 43px;
-           padding: 10px;
-           cursor: pointer;
+          font-size: 16px;
+          font-weight: 400;
+          background-color: #F9F9F9;
+          border: none;
+          border-radius: 10px;
+          width: 183px;
+          height: 43px;
+          padding: 10px;
+          cursor: pointer;
 
 
         }
-                
+
       }
     }
   }
@@ -330,7 +338,7 @@ export default {
         await userService.changeLanguage(this.currentAppLang);
       }
     },
-    handleClickOutside(){
+    handleClickOutside() {
       if (this.showMyAccountDialog && !this.$refs.myAccount.contains(event.target)) {
         this.showMyAccountDialog = false;
       }
@@ -338,10 +346,13 @@ export default {
         this.showNotificationsDialog = false;
       }
     },
-    toggleMyAccountDialog(){
+    toggleMyAccountDialog() {
       this.showMyAccountDialog = !this.showMyAccountDialog;
     },
-    goToMyAccount(){
+    toggleNotificationsDialog() {
+      this.showNotificationsDialog = !this.showNotificationsDialog;
+    },
+    goToMyAccount() {
       this.navigateTo('My Account');
     },
     goToMyFavs() {
@@ -438,11 +449,11 @@ export default {
       let isArabic = this.layoutType == "rtl";
       const currentAppLang = isArabic ? "ar" : "en";
       // try {
-        // if (this.getUserInfo.app_language != currentAppLang)
-          await this.changeLanguage(currentAppLang);
-        this.$i18n.locale = currentAppLang;
-        this.$store.dispatch("layout/setLayoutType", this.layoutType);
-        userService.setSelectedLayout(this.layoutType);
+      // if (this.getUserInfo.app_language != currentAppLang)
+      await this.changeLanguage(currentAppLang);
+      this.$i18n.locale = currentAppLang;
+      this.$store.dispatch("layout/setLayoutType", this.layoutType);
+      userService.setSelectedLayout(this.layoutType);
       // } catch (error) {
       //   this.failureToast();
       // }
@@ -484,12 +495,12 @@ export default {
       if (this.$route.path != path) this.$router.push(path);
     },
   },
-  mounted(){
+  mounted() {
     document.addEventListener('click', this.handleClickOutside);
     const lang = this.$i18n.locale;
-    if(lang == 'ar'){
+    if (lang == 'ar') {
       document.dir = 'rtl';
-    }else{
+    } else {
       document.dir = 'ltr'
     }
   },
@@ -555,9 +566,10 @@ export default {
         color: white;
         font-size: 12px;
         font-weight: 400;
+        cursor: pointer;
       }
 
-      .sub-menu-section{
+      .sub-menu-section {
         width: 203px;
         height: 118px;
         background: white;
@@ -569,33 +581,34 @@ export default {
         top: 5em;
         left: -15px;
 
-        .profile{
-            color: #6AB654;
-            font-size: 16px;
-            font-weight: 400;
-            background-color: #F9F9F9;
-            border: none;
-            border-radius: 10px;
-            width: 183px;
-            height: 43px;
-           padding: 10px;
-           cursor: pointer;
+        .profile {
+          color: #6AB654;
+          font-size: 16px;
+          font-weight: 400;
+          background-color: #F9F9F9;
+          border: none;
+          border-radius: 10px;
+          width: 183px;
+          height: 43px;
+          padding: 10px;
+          cursor: pointer;
         }
-        .logout{
+
+        .logout {
           color: #FF6B6B;
-            font-size: 16px;
-            font-weight: 400;
-            background-color: #F9F9F9;
-            border: none;
-            border-radius: 10px;
-            width: 183px;
-            height: 43px;
-           padding: 10px;
-           cursor: pointer;
+          font-size: 16px;
+          font-weight: 400;
+          background-color: #F9F9F9;
+          border: none;
+          border-radius: 10px;
+          width: 183px;
+          height: 43px;
+          padding: 10px;
+          cursor: pointer;
 
 
         }
-                
+
       }
     }
   }
