@@ -26,7 +26,7 @@
           <div class="menu-text">
             {{ $t('notifications') }}
           </div>
-          <div class="sub-notification-section" v-if="showNotificationsDialog">
+          <div class="sub-notification-section" v-if="showNotificationsDialog" @click.stop>
             <div class="notification-list">
               <div class="notification-header">
                 <h3>     {{ $t('your-order-rejected') }}</h3>
@@ -96,9 +96,9 @@
           <div class="menu-text">
             {{ $t('my-account') }}
           </div>
-          <div class="sub-menu-section" v-if="showMyAccountDialog">
+          <div class="sub-menu-section" v-if="showMyAccountDialog" @click.stop>
             <h2 class="profile" @click="goToMyAccount()">{{ $t('my-profile') }}</h2>
-            <h2 class="logout">{{$t('logout')}}</h2>
+            <h2 class="logout">{{$t('header.logOut')}}</h2>
           </div>
         </div>
       </div>
@@ -339,6 +339,7 @@ export default {
       }
     },
     handleClickOutside() {
+      console.log(this.$refs.myAccount, 'my-account')
       if (this.showMyAccountDialog && !this.$refs.myAccount.contains(event.target)) {
         this.showMyAccountDialog = false;
       }
