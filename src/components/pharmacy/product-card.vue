@@ -110,18 +110,18 @@
         width: 100%;
         display: flex;
         justify-content: space-between;
-        padding-right: .8em;
-
+        padding-inline-end: .8em;
         .offer-label-wrapper {
             .offer-label {
                 background: #B90000;
-                border-top-left-radius: 15px;
-                border-bottom-right-radius: 15px;
+                border-start-start-radius: 15px;
+                border-end-end-radius: 15px;
                 color: white;
                 text-transform: uppercase;
                 font-size: 12px;
                 font-weight: 400;
-                padding: .5em 1em;
+                padding-block: .5em;
+                padding-inline: 1em;
 
                 &.pre-order{
                     background: var(--theme-default);
@@ -133,7 +133,7 @@
             }
 
             .fav-icon {
-                padding-top: .5em;
+                padding-block-start: .5em;
             }
         }
     }
@@ -147,7 +147,7 @@
         .product-image {
         width: 70%;
         height: 100%;
-        padding-top: 1em;
+        padding-block-start: 1em;
 
         img {
             width: 100%;

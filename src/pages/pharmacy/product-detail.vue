@@ -20,7 +20,7 @@
                                 <button>{{ $t('notify-when-available') }}</button>
                             </div>
                         </div>
-                        <div class="btn-group">
+                        <div class="btn-group w200">
                             <div class="iconed-button green">
                                 <div class="icon">
                                     <img src="../../assets/images/pharmacy/award_star.svg" alt="">
@@ -59,7 +59,7 @@
                                 <span>SAR 355.96</span>
                             </div>
                         </div>
-                        <div class="btn-group">
+                        <div class="btn-group w200">
                             <div class="quantify-box">
                                 <div class="operator-icon">
                                     <img src="../../assets/images/pharmacy/plus-operator.svg" alt="">
@@ -378,7 +378,7 @@ export default {
                     width: 210px;
                     height: 52px;
                     font-size: 17px;
-                    font-weight: 700;
+                    font-weight: 400;
                     color: white;
                     text-transform: capitalize;
                     border-radius: 200px;
@@ -437,7 +437,7 @@ export default {
         .description-header {
             width: 100%;
             border-bottom: 3px solid var(--theme-default);
-            padding-bottom: 1em;
+            padding-block-end: 1em;
 
             .heading span {
                 font-size: 32px;
@@ -462,7 +462,8 @@ export default {
                 .answer-part {
                     width: 100%;
                     border-radius: 10px;
-                    padding: 1em;
+                    padding-inline: 1em;
+                    padding-block: 1em;
 
                     .q-left {
                         .question-text {
@@ -501,7 +502,8 @@ export default {
 
                     &.opened {
                         opacity: 1;
-                        padding: 1em;
+                        padding-inline: 1em;
+                        padding-block: 1em;
                         border: 1px solid #E2E8F0;
                         margin-bottom: 1em;
                     }

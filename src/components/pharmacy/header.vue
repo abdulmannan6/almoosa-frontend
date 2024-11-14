@@ -3,7 +3,7 @@
     <div class="left-section">
       <div class="header-logo-wrapper">
         <div class="logo">
-          <router-link to="/">
+          <router-link to="/pharmacy/dashboard">
             <img src="../../assets/images/logo/ash-green-logo.svg" alt />
           </router-link>
         </div>
@@ -18,7 +18,7 @@
       </div>
     </div>
     <div class="right-section">
-      <div class="menu-wrapper">
+      <div class="menu-wrapper w200">
         <div class="particular-menu">
           <div class="menu-icon">
             <img src="../../assets/images/header/white-bell.svg" alt="">
@@ -103,7 +103,7 @@
       .menu-text {
         color: white;
         font-size: 12px;
-        font-weight: 500;
+        font-weight: 400;
       }
     }
   }
