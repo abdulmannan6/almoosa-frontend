@@ -34,36 +34,34 @@
               </div>
               <div class="content">
                 <p>
-                  We regret to inform you that your submitted prescription is invalid. Please provide a valid
-                  prescription from a licensed healthcare provider.
+                     {{ $t('cancel-register-content') }}
 
                 </p>
               </div>
-              <button class="consultation-btn">Go for Consultation</button>
+              <button class="consultation-btn">{{ $t('go-consultation') }}</button>
             </div>
 
             <div class="notification-list">
               <div class="notification-header header-green">
-                <h3>Your Order Has been rejected </h3>
-                <span> 5min ago</span>
+                <h3>{{ $t('order-placed-successfully') }}</h3>
+                <span> 5{{ $t('min-ago') }}</span>
               </div>
               <div class="content">
                 <p>
-                  Your medicine order #1239448734 has been placed successfully. Expected delivery by 10-Aug-2024.
-
+                {{ $t('order-successfully-places') }}  
                 </p>
               </div>
 
             </div>
+     
             <div class="notification-list">
               <div class="notification-header header-green">
-                <h3>Your Order Has been rejected </h3>
-                <span> 12min ago</span>
+                <h3>{{ $t('order-placed-successfully') }}</h3>
+                <span> 12{{ $t('min-ago') }}</span>
               </div>
               <div class="content">
                 <p>
-                  Your medicine order #1239448734 has been placed successfully. Expected delivery by 10-Aug-2024.
-
+                {{ $t('order-successfully-places') }}  
                 </p>
               </div>
 
