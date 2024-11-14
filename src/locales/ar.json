@@ -840,7 +840,7 @@
   "prescription-description": "بعض الأدوية تتطلب وصفة طبية. يرجى تحميل الوصفة الطبية الخاصة بك لمتابعة عملية الدفع.",
   "coupon-code": "رمز القسيمة",
   "voucher-applied": "تم تطبيق القسيمة!",
-  "cashback-rewarded-to-you": "استرداد النقود يكافأ لك",
+  "cashback-rewarded-to-you": "استرداد النقود يكافأ لك {cashback}%",
   "wallet": "محفظة",
   "use-wallet": "استخدم المحفظة",
   "use-full-amount": "استخدم المبلغ الكامل",
@@ -934,6 +934,7 @@
     "go-to-delivery-method": "انتقل إلى طريقة التوصيل",
   "add-more-items": "أضف المزيد من العناصر",
   "purchase-Now":"شراء الآن",
-  "special-offer": "عرض خاص"
+  "special-offer": "عرض خاص",
+  "add": "يضيف"
 
 }

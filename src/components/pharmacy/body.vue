@@ -60,6 +60,7 @@ export default {
       horizontal_Sidebar: true,
       resized: false,
       layoutobj: {},
+      layoutType: 'ltr',
       categories: [
   { title: 'personal-care', icon: 'personal-care-svg' },
   { title: 'treatment-and-medicine', icon: 'treatment-and-medicine-svg' },
@@ -144,6 +145,10 @@ export default {
     this.$store.dispatch("menu/setNavLinkActive", { path: this.$route.path });
     this.checkTermsAndConditions();
   },
+  mounted(){
+    this.layoutType = this.$i18n.locale == "en" ? "ltr" : "rtl";
+    this.switchLanguage("ltr");
+  },
   methods: {
     ...mapActions("user", ["setUserInfo"]),
     checkTermsAndConditions() {
@@ -176,32 +181,24 @@ export default {
         ];
       }
     },
-    sidebar_toggle(value) {
-      this.sidebar_toggle_var = !value;
-    },
-    mobiletoggle_toggle(value) {
-      this.mobileheader_toggle_var = value;
-    },
+    // sidebar_toggle(value) {
+    //   this.sidebar_toggle_var = !value;
+    // },
+    // mobiletoggle_toggle(value) {
+    //   this.mobileheader_toggle_var = value;
+    // },
     handleResize() {
       this.$store.dispatch("menu/resizetoggle");
     },
-    removeoverlay() {
-      this.$store.state.menu.activeoverlay = false;
-      if (window.innerWidth < 991) {
-        this.$store.state.menu.togglesidebar = false;
-      }
-      this.menuItems.filter((menuItem) => {
-        menuItem.active = false;
-      });
-    },
-    hidesecondmenu() {
-      if (this.layoutobject.split(" ").includes("compact-sidebar")) {
-        this.menuItems.filter((menuItem) => {
-          menuItem.active = false;
-        });
-      }
-      this.$store.state.menu.togglesidebar = true;
-    },
+    // removeoverlay() {
+    //   this.$store.state.menu.activeoverlay = false;
+    //   if (window.innerWidth < 991) {
+    //     this.$store.state.menu.togglesidebar = false;
+    //   }
+    //   this.menuItems.filter((menuItem) => {
+    //     menuItem.active = false;
+    //   });
+    // },
     goToCategoryProducts(category){
       this.$router.push({ name: 'Categorized Products', query: { ...category } })
     }

@@ -842,7 +842,6 @@
   "prescription-description": "*Some medications require a prescription. Please upload your prescription to proceed with checkout.",
   "coupon-code": "Coupon Code",
   "voucher-applied": "Voucher Applied",
-  "cashback-rewarded-to-you": "Cashback rewarded to you",
   "wallet": "Wallet",
   "use-wallet": "Use Wallet",
   "use-full-amount": "Use Full Amount",
@@ -936,6 +935,7 @@
   "go-to-delivery-method": "Go to Delivery Method",
   "add-more-items": "Add more Items",
   "purchase-Now":"Purchase Now",
-  "special-offer": "Special Offer"
-
+  "special-offer": "Special Offer",
+  "add": "Add",
+  "cashback-rewarded-to-you": "{cashback}% Cashback rewarded to you"
 }
