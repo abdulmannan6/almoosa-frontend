@@ -939,6 +939,6 @@
   "Subtotal (Excel. VAT)": "المجموع الفرعي (ضريبة القيمة المضافة إكسيل)",
   "Subtotal (Incl. VAT)": "المجموع الفرعي (شامل ضريبة القيمة المضافة)",
   "Total VAT": "إجمالي ضريبة القيمة المضافة",
-  "Coupon Discount": "خصم الكوبون {discount}%"
-
+  "Coupon Discount": "خصم الكوبون {discount}%",
+  "brand": "ماركة"
 }

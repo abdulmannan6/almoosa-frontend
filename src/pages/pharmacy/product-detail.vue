@@ -512,7 +512,7 @@ export default {
 
                     &.opened {
                         opacity: 1;
-                        padding-inline: 1em;
+                        padding-inline: 2em;
                         padding-block: 1em;
                         border: 1px solid #E2E8F0;
                         margin-bottom: 1em;
