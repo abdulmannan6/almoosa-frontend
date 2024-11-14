@@ -12,7 +12,7 @@
           class="page-body"
         >
         <div class="categories-container">
-          <div class="categories-wrapper">
+          <div class="categories-wrapper w200">
             <div class="particular-category" v-for="(category,index) of categories" :key="index" @click="goToCategoryProducts(category)">
               <div class="icon">
                 <!-- <img :src="category.icon" alt=""> -->

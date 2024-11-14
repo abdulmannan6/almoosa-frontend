@@ -15,19 +15,19 @@
                             {{ $t('offers') }}
                         </span>
                     </div>
-                    <div class="header-right">
+                    <div class="header-right w200">
                         <span class="view-all" @click="goToOffersListing()">
                             {{ $t('view-all') }}
                         </span>
                     </div>
                 </div>
                 <div class="main-slider">
-                <swiper :options="swiperOptions" class="swiper">
-                    <swiper-slide v-for="(image, index) in offers" :key="index">
-                        <img :src="image" alt="Slider Image" />
-                    </swiper-slide>
-                </swiper>
-            </div>
+                    <swiper :options="swiperOptions" class="swiper">
+                        <swiper-slide v-for="(image, index) in offers" :key="index">
+                            <img :src="image" alt="Slider Image" />
+                        </swiper-slide>
+                    </swiper>
+                </div>
             </div>
         </div>
         <div class="sections-wrapper">
@@ -38,7 +38,7 @@
                             {{ $t('our-services') }}
                         </span>
                     </div>
-                    <!-- <div class="header-right">
+                    <!-- <div class="header-right w200">
                         <span class="view-all">
                             {{ $t('view-all') }}
                         </span>
@@ -104,13 +104,13 @@
                             {{ $t('brands') }}
                         </span>
                     </div>
-                    <div class="header-right">
+                    <div class="header-right w200">
                         <span class="view-all" @click="goToBrandsListing()">
                             {{ $t('view-all') }}
                         </span>
                     </div>
                 </div>
-                <div class="brands-wrapper">
+                <div class="brands-wrapper w300">
                     <div class="particular-brand" v-for="brand of [1, 1, 1, 1, 1, 1]">
                         <div class="brand-circle">
                             <div class="image">
@@ -130,13 +130,13 @@
                             {{ $t('symptoms.symptom') }}
                         </span>
                     </div>
-                    <div class="header-right">
+                    <div class="header-right w200">
                         <span class="view-all" @click="goToSymptomsListing()">
                             {{ $t('view-all') }}
                         </span>
                     </div>
                 </div>
-                <div class="symptoms-wrapper">
+                <div class="symptoms-wrapper w200">
                     <div class="particular-symptom" v-for="symptom of symptoms"
                         @click="goToSymptomProducts(symptom.title)">
                         {{ symptom.title }}
@@ -151,7 +151,7 @@
                                 {{ $t(section.title) }}
                             </span>
                         </div>
-                        <div class="header-right">
+                        <div class="header-right w200">
                             <span class="view-all" @click="goToCategorizedProducts()">
                                 {{ $t('view-all') }}
                             </span>
@@ -247,11 +247,11 @@ export default {
         goToSymptomProducts(title) {
             this.$router.push({ name: 'Categorized Products', query: { title } })
         },
-        goToOffersListing(){
+        goToOffersListing() {
             this.navigateTo('Offers Listing')
         },
-        goToCategorizedProducts(){
-            this.$router.push({name: 'Categorized Products', query: {title: 'Products'}})
+        goToCategorizedProducts() {
+            this.$router.push({ name: 'Categorized Products', query: { title: 'Products' } })
         }
     },
     computed: {
@@ -274,6 +274,13 @@ export default {
         /* height: 350px; */
     }
 
+    .view-all {
+        font-size: 16px;
+        font-weight: 400;
+        color: var(--theme-default);
+        cursor: pointer;
+    }
+
     .offers-section {
         width: 100%;
         display: flex;
@@ -294,15 +301,6 @@ export default {
                     font-size: 20px;
                     color: #1E445C;
                     font-weight: 600;
-                }
-            }
-
-            .header-right {
-                .view-all {
-                    font-size: 16px;
-                    font-weight: 400;
-                    color: var(--theme-default)4;
-                    cursor: pointer;
                 }
             }
         }
@@ -335,20 +333,12 @@ export default {
                         font-weight: 600;
                     }
                 }
-
-                .header-right {
-                    .view-all {
-                        font-size: 16px;
-                        font-weight: 400;
-                        color: var(--theme-default);
-                        cursor: pointer;
-                    }
-                }
             }
         }
 
         .brands-section {
             padding-top: 2em;
+
             .brands-wrapper {
                 width: 100%;
                 display: grid;
@@ -384,7 +374,7 @@ export default {
 
                     .brand-title {
                         font-size: 24px;
-                        font-weight: 400;
+                        font-weight: 500;
                         text-transform: uppercase;
                         color: var(--theme-default);
                     }
@@ -400,9 +390,10 @@ export default {
                 display: flex;
                 justify-content: space-between;
                 gap: 1em;
-                @media screen and ( max-width:1420px){
-          flex-wrap: wrap;
-           justify-content: start;
+
+                @media screen and (max-width:1420px) {
+                    flex-wrap: wrap;
+                    justify-content: start;
                 }
 
                 .particular-symptom {
@@ -411,15 +402,17 @@ export default {
                     display: flex;
                     align-items: center;
                     justify-content: center;
-                    border: 1px solid var(--theme-default);
+                    border: 2px solid var(--theme-default);
                     font-size: 16px;
                     font-weight: 400;
                     border-radius: 15px;
+                    color: var(--theme-default);
                     text-transform: uppercase;
                     cursor: pointer;
-                    @media screen and ( max-width:360px){
-          width: 100%;
-                }
+
+                    @media screen and (max-width:360px) {
+                        width: 100%;
+                    }
 
                 }
             }
@@ -448,10 +441,11 @@ export default {
 
                     @media screen and (max-width:880px) {
                         width: 100%;
-                     
+
                         border-left: 1px solid var(--theme-default);
 
                     }
+
                     @media screen and (max-width:470px) {
                         width: 100%;
                         justify-content: center;
@@ -459,25 +453,29 @@ export default {
                         border-left: 1px solid var(--theme-default);
 
                     }
-                
+
 
                     .image-section {
                         height: 100%;
                         position: relative;
-                        
-                        @media screen and (max-width:470px) {
-                    display: none;
 
-                    }
-                    
+                        @media screen and (max-width:470px) {
+                            display: none;
+
+                        }
+
 
                         .image-background {
                             height: 100%;
 
+                            &:dir(rtl) {
+                                rotate: 180deg;
+                            }
+
                             img {
                                 height: 100%;
                                 border-top-left-radius: 20px;
-                                border-bottom-left-radius: 20px;   
+                                border-bottom-left-radius: 20px;
                             }
                         }
 

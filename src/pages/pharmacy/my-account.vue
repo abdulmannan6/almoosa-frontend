@@ -444,6 +444,14 @@ export default {
                         color: #1E445C;
                     }
 
+                    .arrow-icon{
+                        img{
+                            &:dir(rtl){
+                            rotate: 180deg;
+                        }
+                        }
+                    }
+
                     &.active {
                         background: var(--theme-default);
                         border: none;

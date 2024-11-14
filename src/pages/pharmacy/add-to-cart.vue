@@ -190,7 +190,7 @@
                         <div class="summary-items w300">
                             <div class="particular-summary-item" v-for="summary of summaryItems">
                                 <div class="item-name">
-                                    <span>{{ summary.title }}</span>
+                                    <span>{{ $t(summary.title, {discount: 10}) }}</span>
                                 </div>
                                 <div class="item-amount">
                                     <span>{{ summary.amount }}</span>
@@ -231,7 +231,7 @@ export default {
                 { title: 'Subtotal (Excel. VAT)', amount: '186.31' },
                 { title: 'Subtotal (Incl. VAT)', amount: '214.25' },
                 { title: 'Total VAT', amount: '27.94' },
-                { title: 'Coupon Discount (10%)', amount: '21.43' },
+                { title: 'Coupon Discount', amount: '21.43' },
             ],
             couponAdded: false,
             openFreeShippingDialog: false,
@@ -322,7 +322,8 @@ export default {
                     display: flex;
                     gap: 1em;
                     align-items: center;
-                    padding: .5em 1em;
+                    padding-block: .5em;
+                    padding-inline: 1em;
                     background: rgba(106, 182, 84, 0.2);
                     border: 1px solid var(--theme-default);
                     border-radius: 10px;
@@ -331,12 +332,11 @@ export default {
                         font-size: 16px;
                         font-weight: 400;
                         color: #1C1C27;
-                        // display: flex;
-                        // gap: .5em;
-                
+
                         .amount {
                             padding-inline:10px;
                             color: var(--theme-default);
+                            margin: 0 .5em;
                         }
                     }
                 }

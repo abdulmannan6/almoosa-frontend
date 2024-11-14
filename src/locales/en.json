@@ -937,5 +937,9 @@
   "purchase-Now":"Purchase Now",
   "special-offer": "Special Offer",
   "add": "Add",
-  "cashback-rewarded-to-you": "{cashback}% Cashback rewarded to you"
+  "cashback-rewarded-to-you": "{cashback}% Cashback rewarded to you",
+  "Subtotal (Excel. VAT)": "Subtotal (Excel. VAT)",
+  "Subtotal (Incl. VAT)": "Subtotal (Incl. VAT)",
+  "Total VAT": "Total VAT",
+  "Coupon Discount": "Coupon Discount {discount}%"
 }
