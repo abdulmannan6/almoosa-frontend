@@ -261,6 +261,7 @@ export default {
                                 input[type="radio"] {
                                     width: 20px;
                                     height: 20px;
+                                    accent-color: var(--theme-default-accent-color);
                                 }
                             }
 
@@ -431,7 +432,7 @@ export default {
                             input[type="radio"] {
                                 width: 20px;
                                 height: 20px;
-                                /* accent-color: var(--theme-default); */
+                                accent-color: var(--theme-default-accent-color);
                                 border: none;
                                 outline: none;
                             }
@@ -520,6 +521,7 @@ export default {
                             input[type="checkbox"]{
                                 width: 16px;
                                 height: 16px;
+                                accent-color: var(--theme-default-accent-color);
                                 /* margin-top: .8em; */
                             }
                         }

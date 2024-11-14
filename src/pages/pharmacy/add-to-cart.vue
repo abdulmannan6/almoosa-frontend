@@ -711,7 +711,7 @@ export default {
                                     width: 20px;
                                     height: 20px;
                                     opacity: 1 !important;
-                                    /* accent-color: var(--theme-default); */
+                                    accent-color: var(--theme-default-accent-color);
                                     outline: none;
                                     border: none;
                                 }
