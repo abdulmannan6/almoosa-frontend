@@ -33,12 +33,16 @@
 <style lang="scss" scoped>
 .brands-main {
     max-width: var(--standard-max-width) !important;
-    width: 100% !important;
+    // width: 100% !important;
     margin: auto;
     display: flex;
     flex-direction: column;
     gap: 2em;
+    @media screen and (max-width:1000px) {
+            margin: 1rem;
+            }
 
+    
     .brands-section {
         width: 100%;
         display: flex;
@@ -60,19 +64,29 @@
             }
         }
 
-        .brands-wrapper{
-            width: 100%;
+        .brands-wrapper {
+            // width: 100%;
             display: flex;
             gap: 2.5em 1em;
             flex-wrap: wrap;
 
-            .particular-brand{
+            @media screen and (max-width:1000px) {
+               display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            }
+
+
+
+            .particular-brand {
                 display: flex;
                 flex-direction: column;
                 gap: 1em;
                 width: calc((100% - 5em) / 6);
                 justify-content: center;
-                .brand-logo-section{
+                @media screen and (max-width:1000px) {
+                         width: auto;
+            }
+                .brand-logo-section {
                     width: 100%;
                     height: 160px;
                     border: 1px solid #E2E8F0;
@@ -80,31 +94,39 @@
                     display: flex;
                     align-items: center;
                     justify-content: center;
+           
 
-                    .brand-logo{
+
+                    .brand-logo {
                         width: 120px;
                         height: 60px;
 
-                        img{
-                        max-width: 100%;
-                        max-height: 100%;
-                        object-fit: cover;
-                    }
+                        img {
+                            max-width: 100%;
+                            max-height: 100%;
+                            object-fit: cover;
+                        }
                     }
                 }
-                .brand-title{
+
+                .brand-title {
                     font-size: 24px;
                     font-weight: 400;
                     color: var(--theme-default);
                     text-transform: uppercase;
                     text-align: center;
                     height: 54px;
+                    @media screen and (max-width:1000px) {
+    //    width: 260px;
+            }
+
+
                 }
             }
         }
     }
 
-    .brands-header{
+    .brands-header {
         width: 100%;
         height: 70px;
         display: flex;
@@ -113,7 +135,7 @@
         border-radius: 10px;
         padding: 0 2em;
 
-        .heading span{
+        .heading span {
             color: white;
             font-size: 20px;
             font-weight: 400;
@@ -128,18 +150,18 @@ export default {
     data() {
         return {
             brands: [
-                {title: 'TABUK'},
-                {title: 'AMAROXS'},
-                {title: 'BIO-REMEDY'},
-                {title: 'AXANTIA'},
-                {title: 'ARABIO'},
-                {title: 'BOSTON ONCOLOGY'},
-                {title: 'Austin Pharma'},
-                {title: 'Beurer'},
-                {title: 'CareApex'},
-                {title: 'DermaGen'},
-                {title: 'Hilton Pharma'},
-                {title: 'Martin dow'},
+                { title: 'TABUK' },
+                { title: 'AMAROXS' },
+                { title: 'BIO-REMEDY' },
+                { title: 'AXANTIA' },
+                { title: 'ARABIO' },
+                { title: 'BOSTON ONCOLOGY' },
+                { title: 'Austin Pharma' },
+                { title: 'Beurer' },
+                { title: 'CareApex' },
+                { title: 'DermaGen' },
+                { title: 'Hilton Pharma' },
+                { title: 'Martin dow' },
             ]
         }
     },

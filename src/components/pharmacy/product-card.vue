@@ -181,6 +181,7 @@
         }
 
         .product-title {
+            height: 48px;
             font-size: 14px;
             /* font-weight: 400; */
             text-transform: uppercase;

@@ -32,19 +32,19 @@
                     <div class="update-btn" v-if="activeTab == 'my-account'">
                         <button>{{ $t('update') }}</button>
                     </div>
-    
+
                     <!-- Add new address button -->
                     <div class="update-btn small" v-if="activeTab == 'addresses' && !addAddressMode">
                         <button @click="toggleAddAddressMode()">{{ $t('add-new') }}</button>
                     </div>
-    
+
                     <!-- Submit or cancel new address -->
-                     <div class="update-btn small green" v-if="addAddressMode">
+                    <div class="update-btn small green" v-if="addAddressMode">
                         <button @click="toggleAddAddressMode()">{{ $t('save') }}</button>
-                     </div>
-                     <div class="update-btn small gray" v-if="addAddressMode">
+                    </div>
+                    <div class="update-btn small gray" v-if="addAddressMode">
                         <button @click="toggleAddAddressMode()">{{ $t('cancel') }}</button>
-                     </div>
+                    </div>
                 </div>
 
             </div>
@@ -168,41 +168,41 @@
                                 </div>
                             </div>
                             <div class="order-schedule-section">
-                                    <div class="schedule-wrapper">
-                                        <div class="particular-schedule">
-                                            <div class="calendar-icon">
-                                                <img src="../../assets/images/pharmacy/green-calendar.svg" alt="">
-                                            </div>
-                                            <div class="schedule">
-                                                <div class="heading">
+                                <div class="schedule-wrapper">
+                                    <div class="particular-schedule">
+                                        <div class="calendar-icon">
+                                            <img src="../../assets/images/pharmacy/green-calendar.svg" alt="">
+                                        </div>
+                                        <div class="schedule">
+                                            <div class="heading">
                                                 <span>{{ $t('Order Create Date & Time: ') }}</span>
                                             </div>
-                                            <div class="schedule-text w300">22 jun 2024,  01:30PM</div>
-                                            </div>
+                                            <div class="schedule-text w300">22 jun 2024, 01:30PM</div>
                                         </div>
-                                        <div class="particular-schedule">
-                                            <div class="calendar-icon">
-                                                <img src="../../assets/images/pharmacy/green-calendar.svg" alt="">
-                                            </div>
-                                            <div class="schedule">
-                                                <div class="heading">
+                                    </div>
+                                    <div class="particular-schedule">
+                                        <div class="calendar-icon">
+                                            <img src="../../assets/images/pharmacy/green-calendar.svg" alt="">
+                                        </div>
+                                        <div class="schedule">
+                                            <div class="heading">
                                                 <span>{{ $t('Order Schedule Date & Time:') }}</span>
                                             </div>
-                                            <div class="schedule-text w300">22 jun 2024,  01:30PM</div>
-                                            </div>
+                                            <div class="schedule-text w300">22 jun 2024, 01:30PM</div>
                                         </div>
                                     </div>
                                 </div>
-                                <div class="order-amount-section">
-                                    <div class="info-part">
-                                <div class="title w300">
-                                    <span>{{ $t('paid-amount') }}</span>
-                                </div>
-                                <div class="info prominant">
-                                    <span>SAR 300.00</span>
+                            </div>
+                            <div class="order-amount-section">
+                                <div class="info-part">
+                                    <div class="title w300">
+                                        <span>{{ $t('paid-amount') }}</span>
+                                    </div>
+                                    <div class="info prominant">
+                                        <span>SAR 300.00</span>
+                                    </div>
                                 </div>
                             </div>
-                                </div>
                         </div>
                     </div>
                 </div>
@@ -236,55 +236,55 @@
                     </div>
 
                     <div class="fields-wrapper less-gap">
-                    <div class="input-field">
-                        <label for="">{{ $t('address') }}</label>
-                        <div class="field-wrap">
-                            <div class="field">
-                                <input type="text" :placeholder="'Balad, Al Al Munawarah'">
+                        <div class="input-field">
+                            <label for="">{{ $t('address') }}</label>
+                            <div class="field-wrap">
+                                <div class="field">
+                                    <input type="text" :placeholder="'Balad, Al Al Munawarah'">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="input-field">
+                            <label for="">{{ $t('address-name') }}</label>
+                            <div class="field-wrap">
+                                <div class="field">
+                                    <input type="text" :placeholder="'Home 2'">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="input-field">
+                            <label for="">{{ $t('street') }}</label>
+                            <div class="field-wrap">
+                                <div class="field">
+                                    <input type="text" :placeholder="'Street no 2'">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="input-field">
+                            <label for="">{{ $t('city') }}</label>
+                            <div class="field-wrap">
+                                <div class="field">
+                                    <input type="text" :placeholder="'Al Madinah Balad'">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="input-field">
+                            <label for="">{{ $t('state') }}</label>
+                            <div class="field-wrap">
+                                <div class="field">
+                                    <input type="text" :placeholder="'Madinah'">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="input-field">
+                            <label for="">{{ $t('country') }}</label>
+                            <div class="field-wrap">
+                                <div class="field">
+                                    <input type="text" :placeholder="'Saudi Arabia'">
+                                </div>
                             </div>
                         </div>
                     </div>
-                    <div class="input-field">
-                        <label for="">{{ $t('address-name') }}</label>
-                        <div class="field-wrap">
-                            <div class="field">
-                                <input type="text" :placeholder="'Home 2'">
-                            </div>
-                        </div>
-                    </div>
-                    <div class="input-field">
-                        <label for="">{{ $t('street') }}</label>
-                        <div class="field-wrap">
-                            <div class="field">
-                                <input type="text" :placeholder="'Street no 2'">
-                            </div>
-                        </div>
-                    </div>
-                    <div class="input-field">
-                        <label for="">{{ $t('city') }}</label>
-                        <div class="field-wrap">
-                            <div class="field">
-                                <input type="text" :placeholder="'Al Madinah Balad'">
-                            </div>
-                        </div>
-                    </div>
-                    <div class="input-field">
-                        <label for="">{{ $t('state') }}</label>
-                        <div class="field-wrap">
-                            <div class="field">
-                                <input type="text" :placeholder="'Madinah'">
-                            </div>
-                        </div>
-                    </div>
-                    <div class="input-field">
-                        <label for="">{{ $t('country') }}</label>
-                        <div class="field-wrap">
-                            <div class="field">
-                                <input type="text" :placeholder="'Saudi Arabia'">
-                            </div>
-                        </div>
-                    </div>
-                </div>
                 </div>
             </div>
             <div class="change-password-section" v-else>
@@ -345,25 +345,25 @@ export default {
             activeOrderTab: 'active',
             addAddressMode: false,
             activeOrders: [
-                {status: 'active', delivery: 'normal-delivery'},
-                {status: 'active', delivery: 'normal-delivery'},
-                {status: 'active', delivery: 'normal-delivery'},
+                { status: 'active', delivery: 'normal-delivery' },
+                { status: 'active', delivery: 'normal-delivery' },
+                { status: 'active', delivery: 'normal-delivery' },
                 // {status: 'completed', delivery: 'normal-delivery'},
                 // {status: 'completed', delivery: 'pickup'},
             ],
             completedOrders: [
-                {status: 'completed', delivery: 'pickup'}
+                { status: 'completed', delivery: 'pickup' }
             ],
             cancelledOrders: [
-                {status: 'cancelled', delivery: 'pickup'},
+                { status: 'cancelled', delivery: 'pickup' },
             ],
             rejectedOrders: [
-                {status: 'rejected', delivery: 'fast-delivery'}
+                { status: 'rejected', delivery: 'fast-delivery' }
             ],
             addresses: [
-                {type: 'AL-KHOBAR Asharqia'},
-                {type: 'Home'},
-                {type: 'Work'},
+                { type: 'AL-KHOBAR Asharqia' },
+                { type: 'Home' },
+                { type: 'Work' },
             ]
         }
     },
@@ -374,16 +374,16 @@ export default {
         changeOrderTab(tab) {
             this.activeOrderTab = tab;
         },
-        toggleAddAddressMode(){
+        toggleAddAddressMode() {
             this.addAddressMode = !this.addAddressMode;
         },
-        goToOrderDetail(status){
-            this.$router.push({name: 'Order Detail', query: {status}});
+        goToOrderDetail(status) {
+            this.$router.push({ name: 'Order Detail', query: { status } });
         }
     },
     computed: {
-        orders(){
-            switch(this.activeOrderTab){
+        orders() {
+            switch (this.activeOrderTab) {
                 case 'active':
                     return this.activeOrders;
                 case 'completed':
@@ -391,10 +391,10 @@ export default {
                 case 'cancelled':
                     return this.cancelledOrders;
                 default:
-                    return this.rejectedOrders; 
+                    return this.rejectedOrders;
+            }
         }
     }
-}
 }
 </script>
 
@@ -406,11 +406,25 @@ export default {
     display: flex;
     gap: 2em;
 
+    @media screen and (max-width:1100px) {
+        flex-direction: column;
+
+    }
+
+    @media screen and (max-width:575.98px) {
+        padding-bottom: 3rem;
+    }
+
     .left-section {
         width: 30%;
         display: flex;
         flex-direction: column;
         gap: 1.5em;
+
+        @media screen and (max-width:1100px) {
+            width: 100%;
+
+        }
 
         .heading {
             font-size: 20px;
@@ -444,11 +458,11 @@ export default {
                         color: #1E445C;
                     }
 
-                    .arrow-icon{
-                        img{
-                            &:dir(rtl){
-                            rotate: 180deg;
-                        }
+                    .arrow-icon {
+                        img {
+                            &:dir(rtl) {
+                                rotate: 180deg;
+                            }
                         }
                     }
 
@@ -473,11 +487,22 @@ export default {
         flex-direction: column;
         gap: 3.5em;
 
+        @media screen and (max-width:1100px) {
+            width: 100%;
+        }
+
         .section-header {
             width: 100%;
             display: flex;
             justify-content: space-between;
             align-items: center;
+
+            @media screen and (max-width:500px) {
+                flex-direction: column;
+                gap: 10px;
+                align-items: start;
+
+            }
 
             .heading {
                 font-size: 20px;
@@ -485,105 +510,130 @@ export default {
                 color: #1E445C;
             }
 
-            .action-buttons{
+            .action-buttons {
                 display: flex;
                 gap: 1em;
+
+                @media screen and (max-width:350px) {
+                    width: 100%;
+
+                }
             }
         }
 
         .update-btn {
-                button {
-                    width: 160px;
-                    height: 56px;
-                    font-size: 16px;
-                    font-weight: 400;
-                    color: white;
-                    border-radius: 9px;
-                    background: #1E445C;
-                    border: none;
-                    outline: none;
-                }
-                &.small{
-                        button{
-                            height: 40px;
-                        }
-                    }
-                    &.green{
-                        button{
-                            background: var(--theme-default);
-                        }
-                    }
-
-                    &.gray{
-                        button{
-                            background: none;
-                        color: #808D9E;
-                        border: 1px solid #E2E8F0;
-                        }
-                    }
+            @media screen and (max-width:350px) {
+                width: 100%;
             }
 
+            button {
+                width: 160px;
+                height: 56px;
+                font-size: 16px;
+                font-weight: 400;
+                color: white;
+                border-radius: 9px;
+                background: #1E445C;
+                border: none;
+                outline: none;
+
+                @media screen and (max-width:350px) {
+                    width: 100%;
+                }
+            }
+
+            &.small {
+                button {
+                    height: 40px;
+                }
+            }
+
+            &.green {
+                button {
+                    background: var(--theme-default);
+                }
+            }
+
+            &.gray {
+                button {
+                    background: none;
+                    color: #808D9E;
+                    border: 1px solid #E2E8F0;
+                }
+            }
+        }
+
         .fields-wrapper {
-                width: 100%;
-                display: grid;
-                grid-template-columns: repeat(auto-fit, minmax(calc(50% - 1em), 1fr));
-                gap: 3em 2em;
+            width: 100%;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(calc(50% - 1em), 1fr));
+            gap: 3em 2em;
 
-                &.less-gap{
-                    gap: .8em 2em;
+            @media screen and (max-width:800px) {
+                gap: 1em 1em;
+                grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
 
-                    .input-field{
-                        gap: .5em;
-                    }
-                }
+            }
 
-                &.change-password{
-                    display: flex;
-                    flex-direction: column;
-                    gap: 1em;
-
-                    .input-field{
-                        width: 440px;
-                    }
-                }
+            &.less-gap {
+                gap: .8em 2em;
 
                 .input-field {
+                    gap: .5em;
+                }
+            }
+
+            &.change-password {
+                display: flex;
+                flex-direction: column;
+                gap: 1em;
+
+                .input-field {
+                    width: 440px;
+                    @media screen and (max-width:1100px) {
+                 width: 100%;
+
+            }    
+                }
+            }
+
+            .input-field {
+                width: 100%;
+                display: flex;
+                flex-direction: column;
+                gap: 1.5em;
+
+                label {
+                    color: #1E445C;
+                    font-size: 14px;
+                    font-weight: 400;
+                }
+
+                .field-wrap {
                     width: 100%;
                     display: flex;
                     flex-direction: column;
-                    gap: 1.5em;
 
-                    label {
-                        color: #1E445C;
-                        font-size: 14px;
-                        font-weight: 400;
-                    }
-
-                    .field-wrap {
+                    .field {
                         width: 100%;
-                        display: flex;
-                        flex-direction: column;
+                        height: 45px;
+                        border: 1px solid #E2E8F0;
+                        border-radius: 8px;
+                        padding: .1em 1em;
 
-                        .field {
+                        input {
                             width: 100%;
-                            height: 45px;
-                            border: 1px solid #E2E8F0;
-                            border-radius: 8px;
-                            padding: .1em 1em;
-
-                            input {
-                                width: 100%;
-                                height: 100%;
-                                color: #808D9E;
-                                font-size: 14px;
-                                font-weight: 400;
-                                border: none;
-                                outline: none;
-                            }
+                            height: 100%;
+                            color: #808D9E;
+                            font-size: 14px;
+                            font-weight: 400;
+                            border: none;
+                            outline: none;
                         }
                     }
                 }
             }
+        }
 
         .profile-section {
             width: 100%;
@@ -594,6 +644,10 @@ export default {
             display: flex;
             flex-direction: column;
             gap: 1.5em;
+
+            @media screen and (max-width:600px) {
+                width: 100%;
+            }
 
             .my-orders-tabs {
                 width: 100%;
@@ -642,6 +696,10 @@ export default {
                     border-radius: 12px;
                     border: 1px solid #E2E8F0;
 
+                    @media screen and (max-width:600px) {
+                        flex-direction: column;
+                    }
+
                     .info-part {
                         .title {
                             font-size: 10px;
@@ -661,11 +719,18 @@ export default {
                             }
                         }
                     }
+
                     .upper-section {
                         width: 100%;
                         display: flex;
                         justify-content: space-between;
                         align-items: flex-start;
+
+                        @media screen and (max-width:600px) {
+                            flex-direction: column;
+                            width: 100%;
+                            gap: 10px;
+                        }
 
                         .capsule-btn {
                             padding: 0 1em;
@@ -677,6 +742,12 @@ export default {
                             border: 1px solid var(--theme-default);
                             border-radius: 200px;
                             cursor: pointer;
+
+                            @media screen and (max-width:600px) {
+                                width: 100%;
+                                gap: 10px;
+                            }
+
 
                             &.view {
                                 padding: 0 2em;
@@ -696,12 +767,21 @@ export default {
                         justify-content: space-between;
                         align-items: center;
 
+                        @media screen and (max-width:600px) {
+                            flex-direction: column;
+                            width: 100%;
+                        }
+
                         .address-section {
                             width: 40%;
                             display: flex;
                             gap: .8em;
                             /* align-items: center; */
                             color: #4C4C4C;
+
+                            @media screen and (max-width:600px) {
+                                width: 100%;
+                            }
 
                             &-right-section {
                                 width: 100%;
@@ -727,11 +807,17 @@ export default {
                         .order-schedule-section {
                             width: 40%;
 
-                            .schedule-wrapper{
+                            @media screen and (max-width:600px) {
+
+                                width: 100%;
+                            }
+
+                            .schedule-wrapper {
                                 width: 100%;
                                 display: flex;
                                 flex-direction: column;
                                 gap: .5em;
+
                                 .particular-schedule {
                                     font-size: 10px;
                                     font-weight: 400;
@@ -739,68 +825,86 @@ export default {
                                     display: flex;
                                     gap: 1em;
                                     align-items: center;
-    
-                                    .schedule{
+
+                                    .schedule {
                                         display: flex;
                                         gap: .5em;
                                     }
 
-                                    .calendar-icon{
-                                        img{
+                                    .calendar-icon {
+                                        img {
                                             width: 13.5px;
                                             height: 13.5px;
                                         }
                                     }
                                 }
+
+
                             }
 
                         }
+                        
+                        .order-amount-section {
+
+width: 100%;
+
+@media screen and (max-width:600px) {
+
+    width: 100%;   
+}     
+.info-part{
+    display: flex;
+    gap: 10px;
+    flex-direction: row
+}
+
+}
                     }
                 }
             }
         }
 
-        .address-section{
+        .address-section {
             width: 100%;
 
-            .address-wrapper{
+            .address-wrapper {
                 width: 100%;
                 display: flex;
                 flex-direction: column;
                 gap: 1.5em;
 
-                .particular-address{
+                .particular-address {
                     width: 100%;
                     display: flex;
                     justify-content: space-between;
                     align-items: center;
 
-                    &-left-part{
+                    &-left-part {
                         display: flex;
                         flex-direction: column;
                         gap: .2em;
                         color: #1E445C;
                         font-weight: 400;
 
-                        .address-type{
+                        .address-type {
                             font-size: 16px;
                         }
 
-                        .address{
+                        .address {
                             font-size: 15px;
                         }
                     }
 
-                    &-right-part{
+                    &-right-part {
                         display: flex;
                         gap: 1em;
                         align-items: center;
 
-                        .icon{
+                        .icon {
                             width: 19px;
                             height: 19px;
 
-                            img{
+                            img {
                                 width: 100%;
                                 height: 100%;
                             }
@@ -809,25 +913,26 @@ export default {
                 }
             }
 
-            .add-address-section{
+            .add-address-section {
                 width: 100%;
                 display: flex;
                 flex-direction: column;
                 gap: 2em;
 
-                .map-section{
+                .map-section {
                     width: 100%;
-                    .map-container{
+
+                    .map-container {
                         width: 100%;
                         height: 380px;
 
-                        img{
+                        img {
                             width: 100%;
                             height: 100%;
                             object-fit: cover;
                         }
 
-                        canvas{
+                        canvas {
                             width: 100%;
                             height: 100%;
                         }

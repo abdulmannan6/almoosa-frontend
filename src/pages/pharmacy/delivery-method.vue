@@ -210,14 +210,21 @@ export default {
 
     .cart-section {
         width: 100%;
-        display: flex;
-        gap: 2em;
+        display: flex;   
+        gap: 2em;  
+        @media screen and (max-width:900px){
+            flex-direction: column;
+            gap: 1em;
+        }
 
         .cart-left {
             width: 50%;
             display: flex;
             flex-direction: column;
             gap: 1em;
+            @media screen and (max-width:900px){
+            width: 100%;
+        }
 
             .delivery-method-section {
                 width: 100%;
@@ -241,7 +248,10 @@ export default {
                         width: 100%;
                         display: flex;
                         gap: 1em;
-
+                        @media screen and (max-width:900px){
+            flex-direction: column;
+            width: 100%;
+        }
                         .particular-option {
                             width: 50%;
                             height: 56px;
@@ -251,7 +261,9 @@ export default {
                             gap: 2em;
                             align-items: center;
                             background: #F9F9F9;
-
+                            @media screen and (max-width:900px){
+            width: 100%;
+        }
                             &.active {
                                 border: 1px solid var(--theme-default);
                                 background: transparent;
@@ -345,6 +357,9 @@ export default {
             display: flex;
             flex-direction: column;
             gap: 1em;
+            @media screen and (max-width:900px){
+            width: 100%;
+        }
 
             .delivery-address-section {
                 width: 100%;
