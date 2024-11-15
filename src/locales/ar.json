@@ -936,9 +936,9 @@
   "purchase-Now":"شراء الآن",
   "special-offer": "عرض خاص",
   "add": "يضيف",
-  "Subtotal (Excel. VAT)": "المجموع الفرعي (ضريبة القيمة المضافة إكسيل)",
-  "Subtotal (Incl. VAT)": "المجموع الفرعي (شامل ضريبة القيمة المضافة)",
-  "Total VAT": "إجمالي ضريبة القيمة المضافة",
+  "Subtotal (Excel. VAT)": "المجموع الفرعي (VAT إكسيل)",
+  "Subtotal (Incl. VAT)": "المجموع الفرعي (شامل VAT)",
+  "Total VAT": "إجمالي VAT",
   "Coupon Discount": "خصم الكوبون {discount}%",
   "my-profile": "ملفي الشخصي",
   "brand": "ماركة",
@@ -951,5 +951,8 @@
  "remove": "يزيل",
 "add-items-worth": "أضف سلعًا بقيمة",
 "SAR": "ريال سعودي",
-"to-your-cart-for-free-delivery": "إلى سلة التسوق الخاصة بك للاستمتاع بالشحن المجاني! استمتع بالتسوق!"
+"to-your-cart-for-free-delivery": "إلى سلة التسوق الخاصة بك للاستمتاع بالشحن المجاني! استمتع بالتسوق!",
+"I acknowledge that I have reviewed and accept the.": "أقر بأنني قمت بمراجعة وقبول.",
+"return-policy": "سياسة العائدات"
+
 }

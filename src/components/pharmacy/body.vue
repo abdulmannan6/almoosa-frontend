@@ -264,5 +264,9 @@ export default {
     display: flex;
     flex-direction: column;
     gap: 1.5rem;
+
+    @media screen and (max-width: 575.98px){
+      margin-bottom: 5em;
+    }
   }
 </style>

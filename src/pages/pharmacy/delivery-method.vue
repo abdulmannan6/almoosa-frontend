@@ -161,9 +161,9 @@
                                 <input type="checkbox" name="" id="">
                             </div>
                             <div class="text-part w200">
-                                <span>I acknowledge that I have reviewed and accept the.</span>
+                                <span>{{ $t('I acknowledge that I have reviewed and accept the.') }}</span>
                                 <span class="return-policy">
-                                    Return Policy
+                                    {{ $t('return-policy') }}
                                 </span>
                             </div>
                         </div>
@@ -548,6 +548,10 @@ export default {
                             align-items: center;
                             font-size: 16px;
                             font-weight: 400;
+
+                            @media screen and (max-width: 620px){
+                                font-size: 14px;
+                            }
 
                             .return-policy{
                                 color: var(--theme-default);
