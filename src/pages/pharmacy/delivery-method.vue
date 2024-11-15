@@ -152,7 +152,7 @@
                                     <span>{{ $t("total-amount") }}</span>
                                 </div>
                                 <div class="amount">
-                                    <span>SAR 192.82</span>
+                                    <span>{{$t('SAR')}} 192.82</span>
                                 </div>
                             </div>
                         </div>

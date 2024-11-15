@@ -949,6 +949,9 @@
  "cancel-register-content":"We regret to inform you that your submitted prescription is invalid. Please provide a valid prescription from a licensed healthcare provider.",
  "go-consultation":"Go for Consultation",
  "order-successfully-places":"Your medicine order #1239448734 has been placed successfully. Expected delivery by 10-Aug-2024.",
- "order-placed-successfully":"Your Order #123948734 has been placed"
-
+ "order-placed-successfully":"Your Order #123948734 has been placed",
+ "remove": "Remove",
+ "add-items-worth": "Add items worth",
+ "SAR": "SAR",
+ "to-your-cart-for-free-delivery": "to your cart for free delivery. Enjoy Shipping!"
 }

@@ -125,7 +125,7 @@
                                     <span>Blood Pressure Monitor Arm Wide Cuff N85</span>
                                 </div>
                                 <div class="product-price">
-                                    <span>SAR 157.96</span>
+                                    <span>{{$t('SAR')}} 157.96</span>
                                 </div>
                             </div>
                         </div>
@@ -190,7 +190,7 @@
                                     <span>{{ $t("total-amount") }}</span>
                                 </div>
                                 <div class="amount">
-                                    <span>SAR 192.82</span>
+                                    <span>{{ $t('SAR') }} 192.82</span>
                                 </div>
                             </div>
                         </div>
@@ -309,7 +309,7 @@
                                         <span>{{ $t("total-amount") }}</span>
                                     </div>
                                     <div class="amount">
-                                        <span>SAR 192.82</span>
+                                        <span>{{$t('SAR')}} 192.82</span>
                                     </div>
                                 </div>
                             </div>

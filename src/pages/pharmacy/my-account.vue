@@ -199,7 +199,7 @@
                                         <span>{{ $t('paid-amount') }}</span>
                                     </div>
                                     <div class="info prominant">
-                                        <span>SAR 300.00</span>
+                                        <span>{{ $t('SAR') }} 300.00</span>
                                     </div>
                                 </div>
                             </div>

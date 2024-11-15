@@ -1,7 +1,7 @@
 <template>
     <div class="add-to-cart-main">
         <div class="back-navigation-section">
-            <div class="back-navigation">
+            <div class="back-navigation" @click="goBack()">
                 <div class="arrow-icon">
                     <img src="../../assets/images/pharmacy/chevron_backward.svg" alt="">
                 </div>
@@ -21,9 +21,9 @@
                             <img src="../../assets/images/pharmacy/info-green-icon.svg" alt="">
                         </div>
                         <div class="offer-description w200">
-                            <span>Add items worth</span>
-                            <span class="amount w500">SAR 292.18</span>
-                            <span>to your cart for free delivery. Enjoy Shipping!</span>
+                            <span>{{ $t('add-items-worth') }}</span>
+                            <span class="amount w500">{{$t('SAR')}} 292.18</span>
+                            <span>{{ $t('to-your-cart-for-free-delivery') }}</span>
                         </div>
                     </div>
                 </div>
@@ -34,11 +34,11 @@
                                 <img src="../../assets/images/pharmacy/claritin medicine.png" alt="">
                             </div>
                             <div class="product-desc">
-                                <div class="product-title w300">
+                                <div class="product-title w200">
                                     <span>Blood Pressure Monitor Arm Wide Cuff N85</span>
                                 </div>
                                 <div class="product-price">
-                                    <span>SAR 157.96</span>
+                                    <span>{{ $t('SAR') }} 157.96</span>
                                 </div>
                             </div>
                         </div>
@@ -46,7 +46,7 @@
                             <div class="delete-icon">
                                 <img src="../../assets/images/pharmacy/delete-icon.svg" alt="">
                             </div>
-                            <div class="quantity-section w300">
+                            <div class="quantity-section w200">
                                 <div class="operator">
                                     -
                                 </div>
@@ -129,12 +129,12 @@
                                 <div class="check-icon">
                                     <img src="../../assets/images/pharmacy/dark-blue-check.svg" alt="">
                                 </div>
-                                <div class="verify-text w300">
+                                <div class="verify-text w200">
                                     {{ $t('voucher-applied') }}
                                 </div>
                             </div>
                             <div class="right-part">
-                                <div class="remove-coupon w300" @click="toggleCoupon()">
+                                <div class="remove-coupon w200" @click="toggleCoupon()">
                                     {{ $t('remove') }}
                                 </div>
                             </div>
@@ -161,7 +161,7 @@
                                 </div>
                                 <div class="right-part">
                                     <div class="total-amount w500">
-                                        <span>SAR 20.03</span>
+                                        <span>{{ $t('SAR') }} 20.03</span>
                                     </div>
                                     <div class="radio-field">
                                         <div class="radio"><input type="radio" name="" id=""></div>
@@ -201,7 +201,7 @@
                                     <span>{{ $t("total-amount") }}</span>
                                 </div>
                                 <div class="amount">
-                                    <span>SAR 192.82</span>
+                                    <span>{{ $t('SAR') }} 192.82</span>
                                 </div>
                             </div>
                         </div>
@@ -241,6 +241,9 @@ export default {
         toggleCoupon(){
             this.couponAdded = !this.couponAdded;
         },
+        goBack(){
+            this.$router.back();
+        },
         goToDeliveryMethod(){
             // this.navigateTo('Delivery Method')
             this.openFreeShippingDialog = true;
@@ -269,6 +272,7 @@ export default {
             display: flex;
             gap: 1em;
             align-items: center;
+            cursor: pointer;
 
             .navigation-text {
                 span {

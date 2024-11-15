@@ -56,7 +56,7 @@
                         </div>
                         <div class="price-info">
                             <div class="price">
-                                <span>SAR 355.96</span>
+                                <span>{{$t('SAR')}} 355.96</span>
                             </div>
                         </div>
                         <div class="btn-group w200">

@@ -353,6 +353,7 @@ export default {
     },
     goToMyAccount() {
       this.navigateTo('My Account');
+      this.toggleMyAccountDialog();
     },
     goToMyFavs() {
       this.navigateTo('My Favorites')
