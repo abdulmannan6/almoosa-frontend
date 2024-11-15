@@ -335,7 +335,7 @@ export default {
                 width: 100%;
                 display: flex;
                 gap: 1em;
-                @media screen and (max-width:470px){
+                @media screen and (max-width:635px){
                     flex-direction: column;
                     gap:.5em;
                     width: 100%;
@@ -351,7 +351,7 @@ export default {
                     border-radius: 200px;
                     padding: 0 1em;
                     background: var(--theme-secondary);
-                    @media screen and (max-width:470px){
+                    @media screen and (max-width:635px){
                
                     width: 100%;
                     align-items: center;
@@ -379,7 +379,7 @@ export default {
                     font-weight: 400;
                     color: #FF6B02;
                     text-transform: uppercase;
-                    @media screen and (max-width:470px){
+                    @media screen and (max-width:635px){
                      font-size: 18px;
             }
 
@@ -395,7 +395,7 @@ export default {
                     font-weight: 400;
                     color: var(--theme-default);
                     margin-top: -.5em;
-                    @media screen and (max-width:470px){
+                    @media screen and (max-width:635px){
                 font-size: 24px;
             }
                 }
@@ -409,11 +409,11 @@ export default {
                 gap: 2em;
                 align-items: center;
                 border-radius: 200px;
-                @media screen and (max-width:470px){
+                @media screen and (max-width:635px){
                 
                 width: 100%;
                 align-items: center;
-                justify-content: center;
+                justify-content: space-between;
             }
 
                 .quantity {
@@ -429,7 +429,7 @@ export default {
 
             .action-btn 
             {
-                @media screen and (max-width:470px){
+                @media screen and (max-width:635px){
                 
                 width: 100%;
                 align-items: center;
@@ -446,7 +446,7 @@ export default {
                     background: var(--theme-default);
                     border: none;
                     outline: none;
-                    @media screen and (max-width:470px){
+                    @media screen and (max-width:635px){
                      height: 42px;
                     width: 100%;
                     align-items: center;
@@ -465,7 +465,12 @@ export default {
             width: 100%;
             display: flex;
             gap: 1em;
-            flex-wrap: wrap;
+            flex-wrap: wrap; 
+            @media screen and (max-width:405px){
+                    align-items: center;
+                    justify-content: center;
+                }
+
 
             .particular-image {
                 width: 110px;
@@ -476,7 +481,9 @@ export default {
                 align-items: center;
                 justify-content: center;
                 cursor: pointer;
-
+                @media screen and (max-width:405px){
+                    width: 80%;
+                }
                 &.active {
                     border: 2px solid var(--theme-default);
                 }
@@ -484,6 +491,11 @@ export default {
                 .image-container {
                     width: 70%;
                     height: 50px;
+                    @media screen and (max-width:405px){
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                }
 
                     img {
                         width: 70px;
