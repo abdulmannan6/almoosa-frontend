@@ -382,6 +382,7 @@ export default {
                     .change-address {
                         display: flex;
                         gap: .1em;
+                        cursor: pointer;
 
                         .change-text {
                             color: var(--theme-default);
