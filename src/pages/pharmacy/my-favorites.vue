@@ -72,6 +72,10 @@
         border-radius: 10px;
         padding: 0 2em;
 
+        @media screen and (max-width: 490px){
+            height: 60px;
+        }
+
         .heading span {
             color: white;
             font-size: 20px;

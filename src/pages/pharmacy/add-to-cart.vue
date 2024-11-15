@@ -534,6 +534,10 @@ export default {
                         display: flex;
                         gap: 1em;
 
+                        @media screen and (max-width: 390px){
+                            flex-wrap: wrap;
+                        }
+
                         .particular-prescription {
                             width: 65px;
                             height: 75px;
@@ -732,6 +736,7 @@ export default {
                             width: 100%;
                             display: flex;
                             justify-content: space-between;
+                            flex-wrap: wrap;
 
                             .right-part {
                                 display: flex;
@@ -828,6 +833,10 @@ export default {
                         color: var(--theme-default);
                         font-size: 24px;
                         font-weight: bold;
+
+                        @media screen and (max-width: 490px){
+                            font-size: 18px;
+                        }
                     }
                 }
 

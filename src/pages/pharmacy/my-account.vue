@@ -117,7 +117,7 @@
                     <div class="particular-order" v-for="order of orders">
                         <div class="upper-section">
                             <div class="info-part">
-                                <div class="title w300">
+                                <div class="title w200">
                                     <span>{{ $t('order-id') }}</span>
                                 </div>
                                 <div class="info prominant">
@@ -125,7 +125,7 @@
                                 </div>
                             </div>
                             <div class="info-part">
-                                <div class="title w300">
+                                <div class="title w200">
                                     <span>{{ $t('delivery-mode') }}</span>
                                 </div>
                                 <div class="info">
@@ -133,7 +133,7 @@
                                 </div>
                             </div>
                             <div class="info-part">
-                                <div class="title w300">
+                                <div class="title w200">
                                     <span>{{ $t('order-status') }}</span>
                                 </div>
                                 <div class="info">
@@ -141,13 +141,13 @@
                                 </div>
                             </div>
                             <div class="capsule-btn">
-                                <span class="text w300">{{ $t('reorder') }}</span>
+                                <span class="text w200">{{ $t('reorder') }}</span>
                                 <!-- <div class="reset-icon"> -->
                                 <img src="../../assets/images/pharmacy/reset-green-icon.svg" alt="">
                                 <!-- </div> -->
                             </div>
                             <div class="capsule-btn view" @click="goToOrderDetail(order.status)">
-                                <span class="text w300">{{ $t('view') }}</span>
+                                <span class="text w200">{{ $t('view') }}</span>
                             </div>
                         </div>
                         <div class="lower-section">
@@ -161,7 +161,7 @@
                                     <div class="heading">
                                         <span>{{ $t('address') }}</span>
                                     </div>
-                                    <div class="address w300">
+                                    <div class="address w200">
                                         Mohammed bin Abdul-Aziz Street، Level 29, Olaya Towers, Tower B Intersection of
                                         Olaya Street &, Riyadh
                                     </div>
@@ -177,7 +177,7 @@
                                             <div class="heading">
                                                 <span>{{ $t('Order Create Date & Time: ') }}</span>
                                             </div>
-                                            <div class="schedule-text w300">22 jun 2024, 01:30PM</div>
+                                            <div class="schedule-text w200">22 jun 2024, 01:30PM</div>
                                         </div>
                                     </div>
                                     <div class="particular-schedule">
@@ -188,14 +188,14 @@
                                             <div class="heading">
                                                 <span>{{ $t('Order Schedule Date & Time:') }}</span>
                                             </div>
-                                            <div class="schedule-text w300">22 jun 2024, 01:30PM</div>
+                                            <div class="schedule-text w200">22 jun 2024, 01:30PM</div>
                                         </div>
                                     </div>
                                 </div>
                             </div>
                             <div class="order-amount-section">
                                 <div class="info-part">
-                                    <div class="title w300">
+                                    <div class="title w200">
                                         <span>{{ $t('paid-amount') }}</span>
                                     </div>
                                     <div class="info prominant">
@@ -214,7 +214,7 @@
                             <div class="address-type">
                                 <span>{{ address.type }}</span>
                             </div>
-                            <div class="street-address w300">
+                            <div class="street-address w200">
                                 <span>Flat no. 25, Building no. 12, Street no. 17 Dammam, Saudi Arabia</span>
                             </div>
                         </div>
