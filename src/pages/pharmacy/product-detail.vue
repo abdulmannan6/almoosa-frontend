@@ -305,11 +305,8 @@ export default {
 
             .notify-availability {
                 .btn-wrapper {
-                    @media screen and (max-width:470px){
-                
+                    @media screen and (max-width:635px){
                     width: 100%;
-                    align-items: center;
-                    justify-content: center;
                 }
                     button {
                         height: 48px;
@@ -321,11 +318,9 @@ export default {
                         color: var(--theme-default);
                         background: transparent;
                         outline: none;
-                        @media screen and (max-width:470px){
+                        @media screen and (max-width:635px){
                 
                 width: 100%;
-                align-items: center;
-                justify-content: center;
             }
                     }
                 }
@@ -554,6 +549,7 @@ export default {
 
                 .question-part {
                     display: flex;
+                    gap: 1em;
                     justify-content: space-between;
                     align-items: center;
                     cursor: pointer;
