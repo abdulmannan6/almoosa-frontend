@@ -117,7 +117,7 @@
         .particular-offer {
             width: calc((100% - 2em) / 3);
             background-image: url(../../assets/images/pharmacy/offers-background.svg);
-            /* background-size: cover; */
+              background-size: cover; 
             background-repeat: no-repeat;
             border-radius: 15px;
             padding: 1em 1.5em;

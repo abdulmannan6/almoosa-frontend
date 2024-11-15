@@ -358,7 +358,10 @@ export default {
                     justify-content: space-between;
                     padding: 1em;
                     border-radius: 12px;
-
+                    @media screen and (max-width:535px){
+                
+                     gap: 10px;
+            }
                     .product-detail {
                         display: flex;
                         gap: 1em;
@@ -410,6 +413,10 @@ export default {
                             display: flex;
                             gap: 1em;
                             align-items: center;
+                            @media screen and (max-width:535px){
+                     flex-direction: column;
+                     gap: 3px;
+            }
 
                             .operator {
                                 width: 26px;

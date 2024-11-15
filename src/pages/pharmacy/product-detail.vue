@@ -262,9 +262,14 @@ export default {
                 @media screen and (max-width:1200px){
                           width: 100%;
                         }
+                        @media screen and (max-width:700px){
+                          height: auto;
+                        }
                 .product-image {
                     width: 85%;
-
+                    @media screen and (max-width:1200px){
+                          width: 100%;
+                        }
                     img {
                         width: 100%;
                         max-height: 400px;
@@ -279,10 +284,10 @@ export default {
             @media screen and (max-width:1200px){
                           width: 100%;
                         }
-
+      
             .info-wrapper {
                 width: 100%;
-                display: flex;
+                display: flex;    
                 flex-direction: column;
                 gap: 1.5em;
 
@@ -292,11 +297,20 @@ export default {
                     font-weight: 400;
                     word-wrap: break-word;
                     text-transform: uppercase;
+                    @media screen and (max-width:1200px){
+                  font-size: 24px;
+                        }
                 }
             }
 
             .notify-availability {
                 .btn-wrapper {
+                    @media screen and (max-width:470px){
+                
+                    width: 100%;
+                    align-items: center;
+                    justify-content: center;
+                }
                     button {
                         height: 48px;
                         padding: 0 1em;
@@ -307,6 +321,12 @@ export default {
                         color: var(--theme-default);
                         background: transparent;
                         outline: none;
+                        @media screen and (max-width:470px){
+                
+                width: 100%;
+                align-items: center;
+                justify-content: center;
+            }
                     }
                 }
             }
@@ -315,6 +335,13 @@ export default {
                 width: 100%;
                 display: flex;
                 gap: 1em;
+                @media screen and (max-width:470px){
+                    flex-direction: column;
+                    gap:.5em;
+                    width: 100%;
+                    align-items: center;
+                    justify-content: center;
+                }
 
                 .iconed-button {
                     height: 50px;
@@ -324,7 +351,12 @@ export default {
                     border-radius: 200px;
                     padding: 0 1em;
                     background: var(--theme-secondary);
-
+                    @media screen and (max-width:470px){
+               
+                    width: 100%;
+                    align-items: center;
+                    justify-content: center;
+                }
                     &.green {
                         background: var(--theme-default);
                     }
@@ -347,6 +379,9 @@ export default {
                     font-weight: 400;
                     color: #FF6B02;
                     text-transform: uppercase;
+                    @media screen and (max-width:470px){
+                     font-size: 18px;
+            }
 
                     &.brand-name {
                         color: var(--theme-default);
@@ -360,6 +395,9 @@ export default {
                     font-weight: 400;
                     color: var(--theme-default);
                     margin-top: -.5em;
+                    @media screen and (max-width:470px){
+                font-size: 24px;
+            }
                 }
             }
 
@@ -371,6 +409,12 @@ export default {
                 gap: 2em;
                 align-items: center;
                 border-radius: 200px;
+                @media screen and (max-width:470px){
+                
+                width: 100%;
+                align-items: center;
+                justify-content: center;
+            }
 
                 .quantity {
                     font-size: 18px;
@@ -383,7 +427,14 @@ export default {
                 }
             }
 
-            .action-btn {
+            .action-btn 
+            {
+                @media screen and (max-width:470px){
+                
+                width: 100%;
+                align-items: center;
+                justify-content: center;
+            }
                 button {
                     width: 210px;
                     height: 52px;
@@ -395,7 +446,12 @@ export default {
                     background: var(--theme-default);
                     border: none;
                     outline: none;
-
+                    @media screen and (max-width:470px){
+                     height: 42px;
+                    width: 100%;
+                    align-items: center;
+                    justify-content: center;
+                }
                     &.blue {
                         background: var(--theme-secondary);
                         font-size: 17px;
