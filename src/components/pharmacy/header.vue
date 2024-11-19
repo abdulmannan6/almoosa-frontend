@@ -38,7 +38,7 @@
 
                 </p>
               </div>
-              <button class="consultation-btn">{{ $t('go-consultation') }}</button>
+              <button class="consultation-btn" @click="goToOrderDetail()">{{ $t('go-consultation') }}</button>
             </div>
 
             <div class="notification-list">
@@ -71,11 +71,11 @@
 
 
         </div>
-        <div class="particular-menu">
+        <div class="particular-menu" @click="goToMyFavs()">
           <div class="menu-icon">
             <img src="../../assets/images/header/white-heart.svg" alt="">
           </div>
-          <div class="menu-text" @click="goToMyFavs()">
+          <div class="menu-text">
             {{ $t('my-favorites') }}
           </div>
         </div>
@@ -131,6 +131,10 @@
         outline: none;
         background: transparent;
         color: white;
+
+        &::placeholder{
+          color: white;
+        }
       }
     }
   }
@@ -145,7 +149,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      // cursor: pointer;
+      cursor: pointer;
       position: relative;
 
       /* gap: .2em; */
@@ -338,6 +342,10 @@ export default {
     },
     goToCart(){
       this.navigateTo('Add To Cart');
+    },
+    goToOrderDetail(){
+      this.$router.push({name: 'Order Detail', query: {status: 'rejected'}});
+      this.showNotificationsDialog = false;
     },
     handleClickOutside() {
       console.log(this.$refs.myAccount, 'my-account')

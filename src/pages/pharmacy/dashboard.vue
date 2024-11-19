@@ -241,11 +241,10 @@ export default {
                 loop: true,
                 spaceBetween: 20,
                 autoPlay: {
-                    // delay: 3000
+                    delay: 0,
+                    disableOnInteraction: false
                 },
                 slidesPerView: 1.5,
-                effect: 'slide',
-                // direction: 'horizontal'
             }
         }
     },
@@ -270,6 +269,8 @@ export default {
         swiper() {
             return this.$refs.mySwiper.swiper
         }
+    },
+    mounted(){
     }
 }
 </script>

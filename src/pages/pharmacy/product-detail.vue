@@ -34,7 +34,7 @@
                                     <img src="../../assets/images/pharmacy/award_star.svg" alt="">
                                 </div>
                                 <div class="btn-title">
-                                    +10 Points
+                                    {{ $t('plus-points', {points: 10}) }}
                                 </div>
                             </div>
                             <div class="iconed-button">

@@ -31,6 +31,7 @@
     display: flex;
     flex-direction: column;
     gap: 2em;
+    padding-block-start: 1em;
 
     .product-section {
         width: 100%;

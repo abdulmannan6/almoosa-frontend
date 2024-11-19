@@ -152,6 +152,7 @@
         width: 70%;
         height: 100%;
         padding-block-start: 1em;
+        cursor: pointer;
 
         img {
             width: 100%;
