@@ -4,18 +4,26 @@
             <div class="product-detail">
                 <div class="product-image-section">
                     <div class="product-image">
-                        <img src="../../assets/images/pharmacy/claritin medicine.png" alt="">
+                        <img :src="product.image" alt="">
                     </div>
                 </div>
                 <div class="product-information">
                     <div class="info-wrapper">
                         <div class="product-title">
-                            <span>Dementile 10 MG for dementia</span>
+                            <span>{{ product.title }}</span>
                         </div>
-                        <div class="pre-order-btn action-btn">
+                        <div class="limited-stock-section" v-if="product.status === 'limited-stock'">
+                            <div class="button-part">
+                                <button>{{ $t('limited-stock') }}</button>
+                            </div>
+                            <div class="rem-quantity">
+                                {{ $t('remaining-quantity') }}: {{ product.remainingQuantity }}
+                            </div>
+                        </div>
+                        <div class="pre-order-btn action-btn" v-if="product.status === 'pre-order'">
                             <button class="blue">{{ $t('pre-order') }}</button>
                         </div>
-                        <div class="notify-availability">
+                        <div class="notify-availability" v-if="product.status === 'sold-out'">
                             <div class="btn-wrapper">
                                 <button>{{ $t('notify-when-available') }}</button>
                             </div>
@@ -56,11 +64,11 @@
                         </div>
                         <div class="price-info">
                             <div class="price">
-                                <span>{{$t('SAR')}} 355.96</span>
+                                <span>{{$t('SAR')}} {{ product.price }}</span>
                             </div>
                         </div>
-                        <div class="btn-group w200">
-                            <div class="quantify-box">
+                        <div class="btn-group w200" v-if="product.status !== 'sold-out'">
+                            <div class="quantify-box" v-if="product.status !== 'pre-order'">
                                 <div class="operator-icon">
                                     <img src="../../assets/images/pharmacy/plus-operator.svg" alt="">
                                 </div>
@@ -71,7 +79,7 @@
                                     <img src="../../assets/images/pharmacy/minus-operator.svg" alt="">
                                 </div>
                             </div>
-                            <div class="action-btn">
+                            <div class="action-btn" v-if="product.status !== 'pre-order'">
                                 <button>{{ $t('add-to-cart') }}</button>
                             </div>
                             <div class="action-btn">
@@ -84,7 +92,7 @@
             <div class="relevant-images">
                 <div class="particular-image" v-for="(image,index) of [1,1,1]" :key="index" :class="{ active: index == 0 }">
                     <div class="image-container">
-                        <img src="../../assets/images/pharmacy/claritin medicine.png" alt="">
+                        <img :src="product.image" alt="">
                     </div>
                 </div>
             </div>
@@ -129,11 +137,8 @@
                 </div>
 
                 <div class="products-wrapper">
-                    <div class="particular-product" v-for="product of products">
-                        <ProductCard :title="product.title" :price="product.price"
-                            :prescriptionNeeded="product.prescriptionNeeded"
-                            :remainingQuantity="product.remainingQuantity" :image="product.image"
-                            :status="product.status" :isFavorite="product.isFavorite" />
+                    <div class="particular-product" v-for="product of productsData">
+                        <ProductCard :product="product" />
                     </div>
                 </div>
             </div>
@@ -147,7 +152,7 @@ import ProductCard from '../../components/pharmacy/product-card.vue';
 
 export default {
     components: {
-        ProductCard
+        ProductCard,
     },
     data() {
         return {
@@ -201,14 +206,22 @@ export default {
                 },
             ],
             products: [
-                { title: 'Rennie Fast & Effective AntaciDS AntaciDS', price: 12.55, status: 'sold-out', image: require('../../assets/images/pharmacy/claritin medicine.png'), isFavorite: true, prescriptionNeeded: true },
-                { title: 'Clarinase Repetabs, 5 mg/120 mg', price: 12.55, status: 'pre-order', image: require('../../assets/images/pharmacy/claritin medicine.png'), isFavorite: true, prescriptionNeeded: true },
-                { title: 'Strepsils Lozenge 24pcs Honey & Lemon', price: 12.55, status: 'sold-out', image: require('../../assets/images/pharmacy/claritin medicine.png'), isFavorite: true },
-                { title: 'Bronchicare Plus Syrup 150 ml', price: 12.55, status: 'limited-stock', image: require('../../assets/images/pharmacy/claritin medicine.png'), isFavorite: true, remainingQuantity: 5 },
-                { title: 'Voltaren Emulgel 1% 100 gm', price: 12.55, status: 'sold-out', image: require('../../assets/images/pharmacy/claritin medicine.png'), isFavorite: true },
-                { title: 'Epimag Sachet 10pcs 5 gm', price: 12.55, status: 'sold-out', image: require('../../assets/images/pharmacy/claritin medicine.png'), isFavorite: true },
-                // { title: 'Epimag Sachet 10pcs 5 gm', price: 12.55, status: 'sold-out', image: require('../../assets/images/pharmacy/claritin medicine.png'), isFavorite: true },
+                { title: 'Rennie Fast & Effective AntaciDS AntaciDS', price: 12.55, status: 'sold-out', image: require('../../assets/images/pharmacy/products/rennie.png'), isFavorite: false, prescriptionNeeded: true },
+                { title: 'Clarinase Repetabs, 5 mg/120 mg', price: 12.55, status: 'limited-stock', image: require('../../assets/images/pharmacy/products/claritin.png'), isFavorite: false, prescriptionNeeded: true },
+                { title: 'Strepsils Lozenge 24pcs Honey & Lemon', price: 12.55, status: 'sold-out', image: require('../../assets/images/pharmacy/products/strepsils.png'), isFavorite: true },
+                { title: 'Bronchicare Plus Syrup 150 ml', price: 12.55, status: 'limited-stock', image: require('../../assets/images/pharmacy/products/bronchicare.png'), isFavorite: true, remainingQuantity: 5 },
+                { title: 'Voltaren Emulgel 1% 100 gm', price: 12.55, status: 'sold-out', image: require('../../assets/images/pharmacy/products/voltaren.png'), isFavorite: false },
+                { title: 'Epimag Sachet 10pcs 5 gm', price: 12.55, status: 'sold-out', image: require('../../assets/images/pharmacy/products/epimag.png'), isFavorite: true },
             ],
+            pre_order_products: [
+                { title: 'Rennie Fast & Effective AntaciDS AntaciDS', price: 12.55, status: 'pre-order', image: require('../../assets/images/pharmacy/products/rennie.png'), isFavorite: false, prescriptionNeeded: true },
+                { title: 'Clarinase Repetabs, 5 mg/120 mg', price: 12.55, status: 'pre-order', image: require('../../assets/images/pharmacy/products/claritin.png'), isFavorite: false, prescriptionNeeded: true },
+                { title: 'Strepsils Lozenge 24pcs Honey & Lemon', price: 12.55, status: 'pre-order', image: require('../../assets/images/pharmacy/products/strepsils.png'), isFavorite: true },
+                { title: 'Bronchicare Plus Syrup 150 ml', price: 12.55, status: 'pre-order', image: require('../../assets/images/pharmacy/products/bronchicare.png'), isFavorite: true, remainingQuantity: 5 },
+                { title: 'Voltaren Emulgel 1% 100 gm', price: 12.55, status: 'pre-order', image: require('../../assets/images/pharmacy/products/voltaren.png'), isFavorite: false },
+                { title: 'Epimag Sachet 10pcs 5 gm', price: 12.55, status: 'pre-order', image: require('../../assets/images/pharmacy/products/epimag.png'), isFavorite: true },
+            ],
+            product: {}
         }
     },
     methods: {
@@ -222,6 +235,14 @@ export default {
 
             this.descriptions[index].isOpened = !this.descriptions[index].isOpened;
         },
+    },
+    computed: {
+        productsData(){
+            return this.product.status === 'pre-order' ? this.pre_order_products:this.products
+        }
+    },
+    mounted(){
+        this.product = this.$route.query;
     }
 }
 </script>
@@ -300,6 +321,34 @@ export default {
                     @media screen and (max-width:1200px){
                   font-size: 24px;
                         }
+                }
+
+                .limited-stock-section{
+                    display: flex;
+                    align-items: center;
+                    gap: 1em;
+
+                    .button-part{
+                        button{
+                            width: 180px;
+                            height: 50px;
+                            border-radius: 200px;
+                            background: #FF6B02;
+                            color: white;
+                            font-size: 16px;
+                            font-weight: 400;
+                            text-transform: uppercase;
+                            border: none;
+                            outline: none;
+                        }
+                    }
+
+                    .rem-quantity{
+                        font-size: 20px;
+                        font-weight: 400;
+                        text-transform: uppercase;
+                        color: #FF6B02;
+                    }
                 }
             }
 
@@ -424,6 +473,12 @@ export default {
 
             .action-btn 
             {
+
+                &.pre-order-btn{
+                    button{
+                        text-transform: uppercase;
+                    }
+                }
                 @media screen and (max-width:635px){
                 
                 width: 100%;

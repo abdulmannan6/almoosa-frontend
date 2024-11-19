@@ -2,43 +2,43 @@
     <div class="product-card">
         <div class="product-card-header">
             <div class="offer-label-wrapper">
-                <div class="offer-label" v-if="status === 'sold-out'" :class="status">
+                <div class="offer-label" v-if="product.status === 'sold-out'" :class="product.status">
                     {{ $t('sold-out') }}
                 </div>
-                <div class="offer-label" v-if="status === 'limited-stock'" :class="status">
+                <div class="offer-label" v-if="product.status === 'limited-stock'" :class="product.status">
                     {{ $t('limited-stock') }}
                 </div>
-                <div class="offer-label" v-if="status === 'pre-order'" :class="status">
+                <div class="offer-label" v-if="product.status === 'pre-order'" :class="product.status">
                     {{ $t('pre-order') }}
                 </div>
             </div>
             <div class="fav-icon">
-                <img src="../../assets/images/pharmacy/empty-gray-heart.svg" alt="" v-if="!isFavorite">
+                <img src="../../assets/images/pharmacy/empty-gray-heart.svg" alt="" v-if="!product.isFavorite">
                 <img src="../../assets/images/pharmacy/green-filled-heart.svg" alt="" v-else>
             </div>
         </div>
         <div class="product-image-wrapper" @click="goToProductDetail()">
             <div class="product-image">
-            <img :src="image" alt="">
+            <img :src="product.image" alt="">
         </div>
         </div>
         <div class="product-detail">
             <div class="remaining-quantity">
-                <span v-if="status === 'limited-stock'">{{ $t('remaining-quantity') }} {{ remainingQuantity }}</span>
+                <span v-if="product.status === 'limited-stock'">{{ $t('remaining-quantity') }} {{ product.remainingQuantity }}</span>
             </div>
             <div class="product-title w300">
-                <span>{{ getTitle(title) }}</span>
+                <span>{{ getTitle(product.title) }}</span>
             </div>
             <div class="prescription-req">
-                <span v-if="prescriptionNeeded">{{ $t('prescription-needed') }}</span>
+                <span v-if="product.prescriptionNeeded">{{ $t('prescription-needed') }}</span>
             </div>
             <div class="bottom-section">
-                <div class="notify-availability-btn" v-if="status === 'sold-out'">
+                <div class="notify-availability-btn" v-if="product.status === 'sold-out'">
                 <button>{{ $t('notify-when-available') }}</button>
             </div>
                 <div class="price-section" v-else>
                     <div class="price">
-                        SAR {{ price }}
+                        {{$t('SAR')}} {{ product.price }}
                     </div>
                     <div class="add-button" @click="goToAddToCart()">
                         <img src="../../assets/images/pharmacy/add_circle.svg" alt="">
@@ -53,32 +53,36 @@
     export default{
         name: 'productCard',
         props: {
-            title: {
-                type: String,
-                required: true
-            },
-            image: {
-                type: String,
-                required: true,
-            },
-            status: {
-                type: String,
-                required: true
-            },
-            price: {
-                type: Number,
-                required: true,
-            },
-            prescriptionNeeded: {
-                type: Boolean,
-                required: false
-            },
-            remainingQuantity: {
-                type: Number,
-                required: false
-            },
-            isFavorite: {
-                type: Boolean,
+            // title: {
+            //     type: String,
+            //     required: true
+            // },
+            // image: {
+            //     type: String,
+            //     required: true,
+            // },
+            // status: {
+            //     type: String,
+            //     required: true
+            // },
+            // price: {
+            //     type: Number,
+            //     required: true,
+            // },
+            // prescriptionNeeded: {
+            //     type: Boolean,
+            //     required: false
+            // },
+            // remainingQuantity: {
+            //     type: Number,
+            //     required: false
+            // },
+            // isFavorite: {
+            //     type: Boolean,
+            //     required: true
+            // },
+            product: {
+                type: Object,
                 required: true
             }
         },
@@ -89,8 +93,8 @@
             goToAddToCart(){
                 this.navigateTo('Add To Cart');
             },
-            goToProductDetail(){
-                this.navigateTo('Product Detail');
+            goToProductDetail(product){
+                this.$router.push({name: 'Product Detail', query: this.product});
             }
         },
         mounted(){
