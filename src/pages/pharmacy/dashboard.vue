@@ -111,14 +111,14 @@
                     </div>
                 </div>
                 <div class="brands-wrapper w300">
-                    <div class="particular-brand" v-for="brand of [1, 1, 1, 1, 1, 1]">
+                    <div class="particular-brand" v-for="brand of brands">
                         <div class="brand-circle">
                             <div class="image">
-                                <img src="../../assets/images/categories/aramox.png" alt="">
+                                <img :src="brand.image" alt="">
                             </div>
                         </div>
                         <div class="brand-title">
-                            aramox
+                            {{brand.title}}
                         </div>
                     </div>
                 </div>
@@ -194,13 +194,21 @@ export default {
                 { title: 'Insomnia' },
                 { title: 'Muscle & Joint Pain' },
             ],
+            brands: [
+                {image: require('../../assets/images/pharmacy/brands/tabuk.png'), title: 'tabuk'},
+                {image: require('../../assets/images/pharmacy/brands/aramox.png'), title: 'aramox'},
+                {image: require('../../assets/images/pharmacy/brands/bio-remedy.png'), title: 'bio remedy'},
+                {image: require('../../assets/images/pharmacy/brands/axantia.png'), title: 'axantia'},
+                {image: require('../../assets/images/pharmacy/brands/arabio.png'), title: 'arabio'},
+                {image: require('../../assets/images/pharmacy/brands/boston-oncology.png'), title: 'bostom oncology'},
+            ],
             products: [
-                { title: 'Rennie Fast & Effective AntaciDS AntaciDS', price: 12.55, status: 'sold-out', image: require('../../assets/images/pharmacy/claritin medicine.png'), isFavorite: false, prescriptionNeeded: true },
-                { title: 'Clarinase Repetabs, 5 mg/120 mg', price: 12.55, status: 'pre-order', image: require('../../assets/images/pharmacy/claritin medicine.png'), isFavorite: false, prescriptionNeeded: true },
-                { title: 'Strepsils Lozenge 24pcs Honey & Lemon', price: 12.55, status: 'sold-out', image: require('../../assets/images/pharmacy/claritin medicine.png'), isFavorite: true },
-                { title: 'Bronchicare Plus Syrup 150 ml', price: 12.55, status: 'limited-stock', image: require('../../assets/images/pharmacy/claritin medicine.png'), isFavorite: true, remainingQuantity: 5 },
-                { title: 'Voltaren Emulgel 1% 100 gm', price: 12.55, status: 'sold-out', image: require('../../assets/images/pharmacy/claritin medicine.png'), isFavorite: false },
-                { title: 'Epimag Sachet 10pcs 5 gm', price: 12.55, status: 'sold-out', image: require('../../assets/images/pharmacy/claritin medicine.png'), isFavorite: true },
+                { title: 'Rennie Fast & Effective AntaciDS AntaciDS', price: 12.55, status: 'sold-out', image: require('../../assets/images/pharmacy/products/rennie.png'), isFavorite: false, prescriptionNeeded: true },
+                { title: 'Clarinase Repetabs, 5 mg/120 mg', price: 12.55, status: 'pre-order', image: require('../../assets/images/pharmacy/products/claritin.png'), isFavorite: false, prescriptionNeeded: true },
+                { title: 'Strepsils Lozenge 24pcs Honey & Lemon', price: 12.55, status: 'sold-out', image: require('../../assets/images/pharmacy/products/strepsils.png'), isFavorite: true },
+                { title: 'Bronchicare Plus Syrup 150 ml', price: 12.55, status: 'limited-stock', image: require('../../assets/images/pharmacy/products/bronchicare.png'), isFavorite: true, remainingQuantity: 5 },
+                { title: 'Voltaren Emulgel 1% 100 gm', price: 12.55, status: 'sold-out', image: require('../../assets/images/pharmacy/products/voltaren.png'), isFavorite: false },
+                { title: 'Epimag Sachet 10pcs 5 gm', price: 12.55, status: 'sold-out', image: require('../../assets/images/pharmacy/products/epimag.png'), isFavorite: true },
             ],
             productSections: [
                 { title: 'best-sellers' },
@@ -377,6 +385,7 @@ export default {
                         font-weight: 500;
                         text-transform: uppercase;
                         color: var(--theme-default);
+                        text-align: center;
                     }
                 }
             }

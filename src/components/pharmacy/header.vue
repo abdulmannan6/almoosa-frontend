@@ -79,7 +79,7 @@
             {{ $t('my-favorites') }}
           </div>
         </div>
-        <div class="particular-menu">
+        <div class="particular-menu" @click="goToCart()">
           <div class="menu-icon">
             <img src="../../assets/images/header/white-cart.svg" alt="">
           </div>
@@ -335,6 +335,9 @@ export default {
       if (this.getUserInfo.app_language != this.currentAppLang) {
         await userService.changeLanguage(this.currentAppLang);
       }
+    },
+    goToCart(){
+      this.navigateTo('Add To Cart');
     },
     handleClickOutside() {
       console.log(this.$refs.myAccount, 'my-account')

@@ -18,7 +18,7 @@
                 <div class="particular-brand" v-for="brand of brands">    
                     <div class="brand-logo-section">
                         <div class="brand-logo">
-                            <img src="../../assets/images/categories/aramox.png" alt="">
+                            <img :src="brand.image" alt="">
                         </div>
                     </div>
                     <div class="brand-title w200">
@@ -150,18 +150,18 @@ export default {
     data() {
         return {
             brands: [
-                { title: 'TABUK' },
-                { title: 'AMAROXS' },
-                { title: 'BIO-REMEDY' },
-                { title: 'AXANTIA' },
-                { title: 'ARABIO' },
-                { title: 'BOSTON ONCOLOGY' },
-                { title: 'Austin Pharma' },
-                { title: 'Beurer' },
-                { title: 'CareApex' },
-                { title: 'DermaGen' },
-                { title: 'Hilton Pharma' },
-                { title: 'Martin dow' },
+                { title: 'TABUK', image: require('../../assets/images/pharmacy/brands/tabuk.png') },
+                { title: 'AMAROXS', image: require('../../assets/images/pharmacy/brands/aramox.png') },
+                { title: 'BIO-REMEDY', image: require('../../assets/images/pharmacy/brands/bio-remedy.png') },
+                { title: 'AXANTIA', image: require('../../assets/images/pharmacy/brands/axantia.png') },
+                { title: 'ARABIO', image: require('../../assets/images/pharmacy/brands/arabio.png') },
+                { title: 'BOSTON ONCOLOGY', image: require('../../assets/images/pharmacy/brands/boston-oncology.png') },
+                { title: 'Austin Pharma', image: require('../../assets/images/pharmacy/brands/tabuk.png') },
+                { title: 'Beurer', image: require('../../assets/images/pharmacy/brands/aramox.png') },
+                { title: 'CareApex', image: require('../../assets/images/pharmacy/brands/bio-remedy.png') },
+                { title: 'DermaGen', image: require('../../assets/images/pharmacy/brands/axantia.png') },
+                { title: 'Hilton Pharma', image: require('../../assets/images/pharmacy/brands/arabio.png') },
+                { title: 'Martin dow', image: require('../../assets/images/pharmacy/brands/boston-oncology.png') },
             ]
         }
     },
