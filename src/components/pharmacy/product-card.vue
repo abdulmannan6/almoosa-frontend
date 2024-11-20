@@ -208,6 +208,12 @@
                     font-weight: 400;
                     color: var(--theme-default);
                 }
+
+                .add-button{
+                    img{
+                        cursor: pointer;
+                    }
+                }
             }
         }
     }

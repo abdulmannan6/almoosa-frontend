@@ -262,7 +262,7 @@ export default {
 .product-detail-main {
     max-width: var(--standard-max-width) !important;
     width: 100% !important;
-    margin: auto;
+    margin: 0 auto;
     display: flex;
     flex-direction: column;
     gap: 2em;

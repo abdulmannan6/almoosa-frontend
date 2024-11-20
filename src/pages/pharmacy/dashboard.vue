@@ -111,7 +111,7 @@
                     </div>
                 </div>
                 <div class="brands-wrapper w300">
-                    <div class="particular-brand" v-for="brand of brands">
+                    <div class="particular-brand" v-for="brand of brands" @click="goToSymptomProducts(brand.title)">
                         <div class="brand-circle">
                             <div class="image">
                                 <img :src="brand.image" alt="">
@@ -362,7 +362,8 @@ export default {
                     display: flex;
                     flex-direction: column;
                     gap: 1em;
-                    align-items: center;
+                    /* align-items: center; */
+                    cursor: pointer;
 
                     .brand-circle {
                         width: 150px;

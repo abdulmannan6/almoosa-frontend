@@ -402,7 +402,7 @@ export default {
 .my-profile-main {
     max-width: var(--standard-max-width) !important;
     width: 100% !important;
-    margin: auto;
+    margin: 0 auto;
     display: flex;
     gap: 2em;
 
