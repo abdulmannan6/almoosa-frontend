@@ -91,7 +91,7 @@
                     </div>
                     <div class="prescription-images">
                         <div class="images-wrapper">
-                            <div class="particular-prescription" v-for="image of [1, 1, 1, 1]">
+                            <div class="particular-prescription" v-for="image of [1, 1, 1, 1]" @click="previewImage()">
                                 <div class="presc-image">
                                     <img src="../../assets/images/pharmacy/dummy-prescription.png" alt="">
                                 </div>
@@ -251,6 +251,9 @@ export default {
         },
         handleCloseFreeShippingDialog(openFreeShippingDialog){
             this.openFreeShippingDialog = openFreeShippingDialog;
+        },
+        previewImage(){
+            window.open(require('../../assets/images/pharmacy/dummy-prescription.png'), {target: '_blank'});
         }
     }
 }
@@ -553,6 +556,7 @@ export default {
                             .presc-image {
                                 width: 100%;
                                 height: 100%;
+                                cursor: pointer;
 
                                 img {
                                     width: 100%;
