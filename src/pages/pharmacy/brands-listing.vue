@@ -15,7 +15,7 @@
             </div>
 
             <div class="brands-wrapper">
-                <div class="particular-brand" v-for="brand of brands">    
+                <div class="particular-brand" v-for="brand of brands" @click="goToSymptomProducts(brand.title)">
                     <div class="brand-logo-section">
                         <div class="brand-logo">
                             <img :src="brand.image" alt="">
@@ -38,11 +38,12 @@
     display: flex;
     flex-direction: column;
     gap: 2em;
-    @media screen and (max-width:1000px) {
-            margin: 1rem;
-            }
 
-    
+    @media screen and (max-width:1000px) {
+        margin: 1rem;
+    }
+
+
     .brands-section {
         width: 100%;
         display: flex;
@@ -71,8 +72,8 @@
             flex-wrap: wrap;
 
             @media screen and (max-width:1000px) {
-               display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
             }
 
 
@@ -83,9 +84,12 @@
                 gap: 1em;
                 width: calc((100% - 5em) / 6);
                 justify-content: center;
+                cursor:pointer;
+
                 @media screen and (max-width:1000px) {
-                         width: auto;
-            }
+                    width: auto;
+                }
+
                 .brand-logo-section {
                     width: 100%;
                     height: 160px;
@@ -94,7 +98,7 @@
                     display: flex;
                     align-items: center;
                     justify-content: center;
-           
+
 
 
                     .brand-logo {
@@ -116,9 +120,10 @@
                     text-transform: uppercase;
                     text-align: center;
                     height: 54px;
+
                     @media screen and (max-width:1000px) {
-    //    width: 260px;
-            }
+                        //    width: 260px;
+                    }
 
 
                 }
@@ -165,5 +170,10 @@ export default {
             ]
         }
     },
+    methods: {
+        goToSymptomProducts(title) {
+            this.$router.push({ name: 'Categorized Products', query: { title } })
+        },
+    }
 }
 </script>

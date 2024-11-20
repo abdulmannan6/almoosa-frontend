@@ -29,6 +29,7 @@ import socket from './plugins/socket';
 socket.install(Vue)
 
 import VueAnalytics from 'vue-analytics';
+import VueCarousel from 'vue-carousel';
 
 // Configuration VueAnalytics
 Vue.use(VueAnalytics, {
@@ -49,6 +50,7 @@ Vue.component('perpage', PerPage)
 Vue.component('ash-datepicker', ASHDatePicker)
 Vue.component('date-picker', DatePicker)
 Vue.component('multiselect', Multiselect)
+Vue.use(VueCarousel)
 
 // Multi Language Add
 import en from './locales/en.json';

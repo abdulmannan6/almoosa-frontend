@@ -7,6 +7,12 @@
                         <img :src="image.image" alt="Slider Image" />
                     </swiper-slide>
                 </swiper>
+
+                <!-- <carousel>
+                    <slide data-index="0" data-name="MySlideName" v-for="(image,index) of images" :key="index">
+                        <img :src="image.image" alt="" />
+                    </slide>
+                </carousel> -->
             </div>
             <div class="section offers-section">
                 <div class="header">
@@ -111,14 +117,15 @@
                     </div>
                 </div>
                 <div class="brands-wrapper w300">
-                    <div class="particular-brand" v-for="brand of brands" @click="goToSymptomProducts(brand.title)">
+                    <div class="particular-brand" v-for="(brand, index) of brands"
+                        @click="goToSymptomProducts(brand.title)" :class="{ first: index === 0 }">
                         <div class="brand-circle">
                             <div class="image">
                                 <img :src="brand.image" alt="">
                             </div>
                         </div>
                         <div class="brand-title">
-                            {{brand.title}}
+                            {{ brand.title }}
                         </div>
                     </div>
                 </div>
@@ -159,7 +166,8 @@
                     </div>
 
                     <div class="products-wrapper">
-                        <div class="particular-product" v-for="product of section.title === 'pre-order-items' ? pre_order_products: products">
+                        <div class="particular-product"
+                            v-for="product of section.title === 'pre-order-items' ? pre_order_products : products">
                             <productCard :product="product" />
                         </div>
                     </div>
@@ -173,12 +181,15 @@
 import productCard from '../../components/pharmacy/product-card.vue';
 import { swiper, swiperSlide } from "vue-awesome-swiper";
 import "swiper/dist/css/swiper.css";
+import { Carousel, Slide } from 'vue-carousel';
 export default {
     name: 'pharmacy-dashboard',
     components: {
         productCard,
         swiper,
         swiperSlide,
+        Carousel,
+        Slide
     },
     data() {
         return {
@@ -192,12 +203,12 @@ export default {
                 { title: 'Muscle & Joint Pain' },
             ],
             brands: [
-                {image: require('../../assets/images/pharmacy/brands/tabuk.png'), title: 'tabuk'},
-                {image: require('../../assets/images/pharmacy/brands/aramox.png'), title: 'aramox'},
-                {image: require('../../assets/images/pharmacy/brands/bio-remedy.png'), title: 'bio remedy'},
-                {image: require('../../assets/images/pharmacy/brands/axantia.png'), title: 'axantia'},
-                {image: require('../../assets/images/pharmacy/brands/arabio.png'), title: 'arabio'},
-                {image: require('../../assets/images/pharmacy/brands/boston-oncology.png'), title: 'bostom oncology'},
+                { image: require('../../assets/images/pharmacy/brands/tabuk.png'), title: 'tabuk' },
+                { image: require('../../assets/images/pharmacy/brands/aramox.png'), title: 'aramox' },
+                { image: require('../../assets/images/pharmacy/brands/bio-remedy.png'), title: 'bio remedy' },
+                { image: require('../../assets/images/pharmacy/brands/axantia.png'), title: 'axantia' },
+                { image: require('../../assets/images/pharmacy/brands/arabio.png'), title: 'arabio' },
+                { image: require('../../assets/images/pharmacy/brands/boston-oncology.png'), title: 'bostom oncology' },
             ],
             products: [
                 { title: 'Rennie Fast & Effective AntaciDS AntaciDS', price: 12.55, status: 'sold-out', image: require('../../assets/images/pharmacy/products/rennie.png'), isFavorite: false, prescriptionNeeded: true },
@@ -349,16 +360,30 @@ export default {
 
             .brands-wrapper {
                 width: 100%;
-                display: grid;
-                grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+                display: flex;
+                justify-content: space-between;
                 gap: 1em;
 
+                @media screen and (max-width: 1280px) {
+                    display: grid;
+                    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+                }
+
                 .particular-brand {
+                    width: 150px;
                     display: flex;
                     flex-direction: column;
                     gap: 1em;
-                    /* align-items: center; */
+                    /* align-items: flex-end; */
                     cursor: pointer;
+
+                    @media screen and (max-width: 1280px){
+                        align-items: center;
+                    }
+
+                    @media screen and (max-width: 360px){
+                        width: 100%;
+                    }
 
                     .brand-circle {
                         width: 150px;
