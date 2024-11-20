@@ -25,7 +25,7 @@
                         </div>
                         <div class="notify-availability" v-if="product.status === 'sold-out'">
                             <div class="btn-wrapper">
-                                <button>{{ $t('notify-when-available') }}</button>
+                                <button :class="{notify}" @click="toggleNotifyAvailability()">{{ $t('notify-when-available') }}</button>
                             </div>
                         </div>
                         <div class="btn-group w200">
@@ -205,6 +205,7 @@ export default {
                     isOpened: false
                 },
             ],
+            notify: false,
             products: [
                 { title: 'Rennie Fast & Effective AntaciDS AntaciDS', price: 12.55, status: 'sold-out', image: require('../../assets/images/pharmacy/products/rennie.png'), isFavorite: false, prescriptionNeeded: true },
                 { title: 'Clarinase Repetabs, 5 mg/120 mg', price: 12.55, status: 'limited-stock', image: require('../../assets/images/pharmacy/products/claritin.png'), isFavorite: false, prescriptionNeeded: true },
@@ -224,6 +225,12 @@ export default {
             product: {}
         }
     },
+    watch: {
+        '$route.query'(product) {
+            this.product = product;
+            this.notify = this.product.notify;
+        }
+    },
     methods: {
         toggleAnswerDescription(index) {
             if (!this.descriptions[index].isOpened) {
@@ -235,6 +242,9 @@ export default {
 
             this.descriptions[index].isOpened = !this.descriptions[index].isOpened;
         },
+        toggleNotifyAvailability(){
+            this.notify = !this.notify;
+        }
     },
     computed: {
         productsData(){
@@ -243,6 +253,7 @@ export default {
     },
     mounted(){
         this.product = this.$route.query;
+        this.notify = this.product.notify;
     }
 }
 </script>
@@ -367,6 +378,11 @@ export default {
                         color: var(--theme-default);
                         background: transparent;
                         outline: none;
+
+                        &.notify{
+                            background: var(--theme-default);
+                            color: white;
+                        }
                         @media screen and (max-width:635px){
                 
                 width: 100%;

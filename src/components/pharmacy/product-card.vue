@@ -34,7 +34,7 @@
             </div>
             <div class="bottom-section">
                 <div class="notify-availability-btn" v-if="product.status === 'sold-out'">
-                <button>{{ $t('notify-when-available') }}</button>
+                <button @click="toggleNotifyAvailability()" :class="{notify}">{{ $t('notify-when-available') }}</button>
             </div>
                 <div class="price-section" v-else>
                     <div class="price">
@@ -52,38 +52,15 @@
 <script>
     export default{
         name: 'productCard',
+        data(){
+            return{
+                notify: false
+            }
+        },
         props: {
-            // title: {
-            //     type: String,
-            //     required: true
-            // },
-            // image: {
-            //     type: String,
-            //     required: true,
-            // },
-            // status: {
-            //     type: String,
-            //     required: true
-            // },
-            // price: {
-            //     type: Number,
-            //     required: true,
-            // },
-            // prescriptionNeeded: {
-            //     type: Boolean,
-            //     required: false
-            // },
-            // remainingQuantity: {
-            //     type: Number,
-            //     required: false
-            // },
-            // isFavorite: {
-            //     type: Boolean,
-            //     required: true
-            // },
             product: {
                 type: Object,
-                required: true
+                required: true,
             }
         },
         methods: {
@@ -94,13 +71,15 @@
                 this.navigateTo('Add To Cart');
             },
             goToProductDetail(product){
-                this.$router.push({name: 'Product Detail', query: this.product});
+                this.$router.push({name: 'Product Detail', query: {...this.product, notify: this.notify}});
+            },
+            toggleNotifyAvailability(){
+                this.notify = !this.notify;
             }
         },
         mounted(){
+            this.notify = this.product.notify;
         },
-        computed: {
-        }
     }
 </script>
 
@@ -211,7 +190,7 @@
                     border: 1px solid var(--theme-default);
                     background: transparent;
 
-                    &:hover {
+                    &.notify{
                         background: var(--theme-default);
                         color: white;
                     }
