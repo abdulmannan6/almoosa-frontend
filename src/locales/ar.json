@@ -314,7 +314,18 @@
     "queueSystemTag": "نظام الطابور",
     "selectOption": "اختر الخيار",
     "walkin": "المشي في",
-    "appointment": "موعد"
+    "appointment": "موعد",
+    "deparmtents": "الأقسام",
+    "findSpecialist": "ابحث عن متخصص من خلال اختيار القسم",
+    "searchDepartment": "البحث عن قسم",
+    "list": "قائمة التذاكر",
+    "newRequest": "طلب تذكرة جديدة",
+    "checkin": "تسجيل الوصول",
+    "tokenNo": "رقم التذكرة:",
+    "bookAppointment": "حجز موعد",
+    "tokenSuccess": "تم إنشاء الرمز بنجاح",
+    "regenerateTicket": "إعادة توليد التذكرة"
+
   },
   "onspotConsultation": {
     "iAgree": "أنا موافق",

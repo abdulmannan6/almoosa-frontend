@@ -81,6 +81,10 @@ export const apiPath = {
         oneStepCheckout: getApiObject("post", "payment/checkout-wizard/step-one"),
         joinTeleConsultation: getApiObject("post", "tele-consultation/token"),
         ringPatient: getApiObject("post", "tele-consultation/ring"),
+        getTicket: getApiObject("get", "patient-queue"),
+        walkinTicket: getApiObject("post", "patient-queue", "v1"),
+        appointmentTicket: getApiObject("post", "patient-queue"),
+        makeCheckin: getApiObject("post", "patient-queue/check-in"),
     },
 
     promotions: {

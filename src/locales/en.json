@@ -292,7 +292,6 @@
       "View your all inpatients data here": "View your all inpatients data here",
       "View your all critical outpatients data here": "View your all critical outpatients data here",
       "View your all ovr patients data here": "View your all OVR patients data here"
-
     }
   },
   "upcomingAppointment": {
@@ -319,7 +318,14 @@
     "appointment": "Appointment",
     "deparmtents": "Deparmtents",
     "findSpecialist": "Find specialist by selecting department",
-    "searchDepartment": "Search Department"
+    "searchDepartment": "Search Department",
+    "list": "Ticket List",
+    "newRequest": "New Ticket Request",
+    "checkin": "Check-in",
+    "tokenNo": "Token No:",
+    "bookAppointment": "Book Appointment",
+    "tokenSuccess": "Token generated successfully",
+    "regenerateTicket": "Regenerate Ticket"
   },
   "onspotConsultation": {
     "iAgree": "I Agree",

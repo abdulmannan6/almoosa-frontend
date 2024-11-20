@@ -49,17 +49,11 @@
                 : doctor.speciality_id || "N/A"
             }}
           </div>
-          <!-- <button
+          <button
             class="btn btn-primary make-appointment"
             @click="setSelectedDoctor(doctor)"
           >
-            {{ $t("doctorList.viewDetails") }}
-          </button> -->
-          <button
-            class="btn btn-primary make-appointment"
-            @click="navigateToDetials()"
-          >
-            {{ $t("doctorList.viewDetails") }}
+            {{ $t("queueSystem.bookAppointment") }}
           </button>
         </div>
       </template>
@@ -88,6 +82,8 @@ export default {
       "getBookingSelectedSpeciality",
       "getBookingMethod",
       "getBookingDate",
+      "getBookingDoctor",
+      "getTicketData"
     ]),
   },
   mounted() {
@@ -114,29 +110,47 @@ export default {
       "setBookingDate",
       "setBookingNearestDate",
       "setBookingMethod",
+      "setBookingSpeciality",
     ]),
-    navigateToDetials() {
-      console.log("doctor details screen");
-      this.navigateTo("Queue Details");
+
+    walkinTicket() {
+      let payload = {
+        type: "W",
+        department_id: this.getBookingSelectedSpeciality.id,
+        doctor_id: parseInt(this.getBookingDoctor.id),
+      };
+      // console.log("creating walk-in ticket data", payload);
+
+      appointmentService.walkinTicketV1(payload).then(
+        (response) => {
+          if (response.data.status) {
+            let data = response.data.data;
+            // Emit event to refresh ticket list
+            this.$root.$emit("refresh-ticket-list", data);
+            this.successToast(this.$t("queueSystem.tokenSuccess"));
+            this.navigateTo("Ticket List");
+
+          } else {
+            this.failureToast(response.data.message);
+          }
+        },
+        (error) => {
+          if (!this.isAPIAborted(error))
+            this.failureToast(
+              error.response &&
+                error.response.data &&
+                error.response.data.message
+            );
+        }
+      );
     },
     setSelectedDoctor(doctor) {
       this.setBookingDoctor(doctor);
-      this.setBookingStartTime(null);
-      this.setBookingEndTime(null);
-      this.setBookingAmount(100);
-
-      this.navigateTo(
-        this.isBookingFlow ? "Doctor Details" : "Specialist Details"
-      );
+      this.setBookingSpeciality(this.getBookingSelectedSpeciality);
+      // console.log("doctor dep id is", this.getBookingSelectedSpeciality.id);
+      // console.log("doctor is", this.getBookingDoctor.id);
+      this.walkinTicket();
     },
-
-    // selectBookingType(type) {
-    //   this.setBookingMethod(type);
-    //   this.navigateTo(
-    //     (this.isBookingFlow ? "Doctor Details" : "Specialist Details") +
-    //       (this.getIsGuest ? " Guest" : "")
-    //   );
-    // },
     fetchDoctorList() {
       let speciality = this.getBookingSelectedSpeciality.id;
       let clinic = null;

@@ -60,9 +60,11 @@ import radiologyReportReports from "../pages/radiology-reports/report-list";
 import radiologyReportDetails from "../pages/radiology-reports/report-detail";
 
 import patientWalkin from "../pages/queue-system/patient-walkin";
+import checkinDepartments from "../pages/queue-system/checkin-departments";
 import queueDoctors from "../pages/queue-system/queue-doctors";
 import queueDetails from "../pages/queue-system/queue-details";
 import queueAppointment from "../pages/queue-system/queue-appointment";
+import ticketList from "../pages/queue-system/ticket-list";
 
 
 
@@ -835,6 +837,14 @@ const routes = [
             },
           },
           {
+            path: "checkin-departments",
+            name: "Checkin Departments",
+            component: checkinDepartments,
+            meta: {
+              title: "Checkin Departments | Almoosa Health Group",
+            },
+          },
+          {
             path: "queue-doctors",
             name: "Queue Doctors",
             component: queueDoctors,
@@ -857,6 +867,15 @@ const routes = [
             component: queueAppointment,
             meta: {
               title: "Queue Appointment| Almoosa Health Group",
+            },
+          },
+          
+          {
+            path: "ticket-list",
+            name: "Ticket List",
+            component: ticketList,
+            meta: {
+              title: "Ticket List | Almoosa Health Group",
             },
           },
         ]

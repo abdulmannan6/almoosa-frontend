@@ -29,7 +29,8 @@ export default {
         isReschedule: false,
         teleConsultation: null,
         selectedOnspotConsultation: null,
-        paymentIntent: null
+        paymentIntent: null,
+        ticketData: null
     },
     actions: {
         resetBookAppointment({ commit }, data) {
@@ -101,6 +102,9 @@ export default {
         },
         setPaymentIntent({ commit }, data) {
             commit('SET_PAYMENT_INTENT', data)
+        },
+        setTicketData({ commit }, data) {
+            commit('SET_TICKET_DATA', data)
         }
     },
     mutations: {
@@ -164,7 +168,10 @@ export default {
         },
         SET_PAYMENT_INTENT(state, paymentIntent) {
             state.paymentIntent = paymentIntent;
-        }
+        },
+        SET_TICKET_DATA(state, ticketData) {
+            state.ticketData = ticketData;
+        },
     },
     getters: {
         getSelectedAppointment: (state) => state.selectedAppointment,
@@ -193,5 +200,6 @@ export default {
         getSelectedDoctorRating: (state) => state.seleclectedDoctor,
         getOnspotConsultation: (state) => state.selectedOnspotConsultation,
         getPaymentIntent: (state) => state.paymentIntent,
+        getTicketData: (state) => state.ticketData,
     }
 };

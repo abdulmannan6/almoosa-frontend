@@ -285,7 +285,7 @@
               :key="'dashboard-item-' + index"
               @click="
                 item.link === 'queue-system' // Check if the item is the 'Queue System'
-                  ? openQueueSystemModal() // Open the modal
+                  ? handleQueueSystemClick()
                   : item.link
                   ? navigateTo(item.link, item.param, item.external) // Existing navigation logic
                   : navigateTo('Coming Soon')
@@ -449,6 +449,7 @@ export default {
       banners: [],
       showButtons: true,
       showSlider: false,
+      ticketData: null,
     };
   },
   mounted() {
@@ -464,10 +465,11 @@ export default {
     this.fetchBanner();
     this.fetchBanners();
     this.setBookingSpeciality(null);
+    this.getTicket();
   },
   computed: {
     ...mapGetters("user", ["getUserInfo", "getMainBanner"]),
-    ...mapGetters("appointment", ["getBookingMethod"]),
+    ...mapGetters("appointment", ["getBookingMethod", "getTicketData"]),
   },
   methods: {
     ...mapActions("appointment", [
@@ -476,6 +478,7 @@ export default {
       "setTeleConsultation",
       "setSelectedAppointment",
       "setBookingSpeciality",
+      "setTicketData",
     ]),
     ...mapActions("user", ["setMainBanner"]),
     fetchBanner() {
@@ -564,6 +567,36 @@ export default {
       this.setSelectedAppointment(appointment);
       this.setTeleConsultation(teleConsultation.data.data);
       this.navigateTo("Connect Zoom Native");
+    },
+    getTicket() {
+      appointmentService.getTicketV1().then(
+        (response) => {
+          if (response.data.status) {
+            this.ticketData = response.data.data.items[0];
+            console.log("Patient Ticket is", this.ticketData);
+          } else {
+            this.failureToast(response.data.message);
+          }
+        },
+        (error) => {
+          if (!this.isAPIAborted(error))
+            this.failureToast(
+              error.response &&
+                error.response.data &&
+                error.response.data.message
+            );
+        }
+      );
+    },
+    handleQueueSystemClick() {
+      if (this.ticketData) {
+        // this.setTicketData(this.ticketData);
+        // console.log("Getting Ticket Data is", this.getTicketData);
+        this.navigateTo("Ticket List");
+      } else {
+        this.openQueueSystemModal();
+        // console.log("handling queue system modal");
+      }
     },
   },
 };
