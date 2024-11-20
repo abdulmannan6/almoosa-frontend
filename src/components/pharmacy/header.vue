@@ -13,7 +13,7 @@
           <img src="../../assets/images/header/white-search.svg" />
         </div>
         <div class="field">
-          <input type="text" :placeholder="$t('search-for-products')">
+          <input type="text" :placeholder="$t('search-for-products')" class="w300">
         </div>
       </div>
     </div>
@@ -131,9 +131,13 @@
         outline: none;
         background: transparent;
         color: white;
+        font-size: 14px;
+        font-weight: 500;
 
         &::placeholder{
           color: white;
+          font-size: 14px;
+          font-weight: 500;
         }
       }
     }
