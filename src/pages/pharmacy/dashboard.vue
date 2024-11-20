@@ -240,12 +240,14 @@ export default {
             swiperOptions: {
                 loop: true,
                 spaceBetween: 20,
-                autoPlay: {
-                    delay: 0,
-                    disableOnInteraction: false
-                },
                 slidesPerView: 1.5,
-            }
+                allowTouchMove: false,
+                autoplay: {
+                    delay: 1000,
+                    disableAfterInteraction: false,
+                    // stopOnLastSlide: true,
+                }
+            },
         }
     },
     methods: {
@@ -264,13 +266,6 @@ export default {
         goToCategorizedProducts() {
             this.$router.push({ name: 'Categorized Products', query: { title: 'Products' } })
         }
-    },
-    computed: {
-        swiper() {
-            return this.$refs.mySwiper.swiper
-        }
-    },
-    mounted(){
     }
 }
 </script>
