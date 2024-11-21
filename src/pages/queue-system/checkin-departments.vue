@@ -73,7 +73,11 @@
 </template>
 <script>
 import { mapActions, mapGetters } from "vuex";
-import { systemConfigService, userService } from "../../services";
+import {
+  systemConfigService,
+  appointmentService,
+  userService,
+} from "../../services";
 
 export default {
   data() {
@@ -104,14 +108,16 @@ export default {
     ]),
   },
   mounted() {
-    console.log(
-      "getting ticket data in checkin flow",
-      this.getTicketData.token
-    );
+    // console.log(
+    //   "getting ticket data in checkin flow",
+    //   this.getTicketData.token
+    // );
     if (!this.getTicketData) {
       this.navigateTo("Ticket List");
     }
-    this.fetchQueueSystem();
+    {
+      this.fetchQueueSystem();
+    }
   },
   methods: {
     ...mapActions("appointment", [
@@ -160,35 +166,27 @@ export default {
       console.log("Selected Department is:", department);
     },
 
-    // findSpecialist() {
-    //   if (!this.selectedDepartment) {
-    //     this.failureToast(this.$t("queueSystem.selectDepartment"));
-    //     return;
-    //   }
-    //   this.setBookingSpeciality(this.selectedDepartment);
-    //   console.log("Selected Doctor:", this.getBookingSelectedSpeciality.id);
-    //   //
-    //   this.navigateTo("Queue Doctors");
-    // },
 
     findSpecialist() {
-      let payload = {
-        token: this.getTicketData.token,
-        department_id: this.selectedDepartment,
-      };
-      // this.navigateTo("Ticket List");
-
-      console.log("check-in payload is", payload);
       if (!this.selectedDepartment) {
         this.failureToast(this.$t("queueSystem.selectDepartment"));
         return;
       }
-      return;
+      let payload = {
+        token: this.getTicketData.token,
+        department_id: this.selectedDepartment.id,
+      };
+
+      // console.log("check-in payload is", payload);
+
       appointmentService.makeCheckinV1(payload).then(
         (response) => {
           if (response.data.status) {
             let data = response.data.data;
-            console.log(" walk-in ticket data in response", data);
+            // console.log(" walk-in ticket data in response", data);
+            this.$root.$emit("refresh-ticket-list", data);
+            this.successToast(this.$t("queueSystem.tokenRegenerated"));
+            this.navigateTo("Ticket List");
           } else {
             this.failureToast(response.data.message);
           }

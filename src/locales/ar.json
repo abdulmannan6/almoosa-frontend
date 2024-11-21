@@ -324,7 +324,9 @@
     "tokenNo": "رقم التذكرة:",
     "bookAppointment": "حجز موعد",
     "tokenSuccess": "تم إنشاء الرمز بنجاح",
-    "regenerateTicket": "إعادة توليد التذكرة"
+    "regenerateTicket": "إعادة توليد التذكرة",
+    "tokenRegenerated": "تمت إعادة توليد التذكرة بنجاح"
+
 
   },
   "onspotConsultation": {
