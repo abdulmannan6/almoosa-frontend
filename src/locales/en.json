@@ -957,5 +957,7 @@
  "I acknowledge that I have reviewed and accept the.": "I acknowledge that I have reviewed and accept the.",
  "return-policy": "Return Policy",
  "plus-points": "{points}+ Points",
- "view-image": "View Image"
+ "view-image": "View Image",
+ "if-total-amount-gte-to": "If your total order amount is equal to or greater than",
+ "then-shopping-is-free": "then shipping is free."
 }

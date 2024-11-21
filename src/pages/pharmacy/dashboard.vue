@@ -32,7 +32,7 @@
                             <img :src="image" alt="Slider Image" />
                         </swiper-slide>
                     </swiper> -->
-                    <div class="slider-wrapper" ref="track" :style="{ width: `${images.length * 67}%` }">
+                    <div class="slider-wrapper" ref="track" :style="{ width: `${offers.length * 67}%` }">
                         <div class="slide" v-for="(slide, index) of offers" :key="index">
                             <img :src="slide" :alt="index">
                         </div>

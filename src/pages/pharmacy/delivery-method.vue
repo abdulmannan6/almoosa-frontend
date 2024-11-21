@@ -8,29 +8,42 @@
                             <span>{{ $t('choose-your-preffered-option') }}</span>
                         </div>
                         <div class="options-wrapper w200">
-                            <div class="particular-option">
+                            <div class="particular-option" :class="{ active: deliveryType === 'pickup' }"
+                                @click="onDeliveryTypeChange('pickup')">
                                 <div class="radio-field">
-                                    <input type="radio" name="" id="">
+                                    <input type="radio" name="delivery-type" :checked="deliveryType === 'pickup'">
                                 </div>
                                 <div class="option-title">
                                     <span>{{ $t('pickup') }}</span>
                                 </div>
                             </div>
-                            <div class="particular-option">
+                            <div class="particular-option" :class="{ active: deliveryType === 'home-delivery' }"
+                                @click="onDeliveryTypeChange('home-delivery')">
                                 <div class="radio-field">
-                                    <input type="radio" name="" id="">
+                                    <input type="radio" name="delivery-type"
+                                        :checked="deliveryType === 'home-delivery'">
                                 </div>
                                 <div class="option-title">
                                     <span>{{ $t('home-delivery') }}</span>
                                 </div>
                             </div>
                         </div>
-                        <div class="side-info">
+                        <div class="side-info pickup" v-if="deliveryType === 'pickup'">
                             <div class="info-icon">
                                 <img src="../../assets/images/pharmacy/info-green-icon.svg" alt="">
                             </div>
                             <div class="description w200">
                                 {{ $t('northen-pharmacy') }}
+                            </div>
+                        </div>
+                        <div class="side-info home-delivery" v-if="deliveryType === 'home-delivery'">
+                            <div class="info-icon">
+                                <img src="../../assets/images/pharmacy/info-green-icon.svg" alt="">
+                            </div>
+                            <div class="description w200">
+                                <span>{{ $t('if-total-amount-gte-to') }}</span>
+                                <span class="amount w500">{{ $t('SAR') }} 500</span>
+                                <span>{{ $t('then-shopping-is-free') }}</span>
                             </div>
                         </div>
                     </div>
@@ -39,25 +52,20 @@
                             <span>{{ $t('select-option') }}</span>
                         </div>
                         <div class="options-wrapper w200">
-                            <div class="particular-option">
+                            <div class="particular-option" v-for="option of subDeliveryTypes"
+                                :class="{ active: subDeliveryType === option }"
+                                @click="onSubDeliveryTypeChange(option)">
                                 <div class="radio-field">
-                                    <input type="radio" name="" id="">
+                                    <input type="radio" :checked="subDeliveryType === option">
                                 </div>
                                 <div class="option-title">
-                                    <span>{{ $t('regular-pickup') }}</span>
-                                </div>
-                            </div>
-                            <div class="particular-option">
-                                <div class="radio-field">
-                                    <input type="radio" name="" id="">
-                                </div>
-                                <div class="option-title">
-                                    <span>{{ $t('pickup-now') }}</span>
+                                    <span>{{ $t(option) }}</span>
                                 </div>
                             </div>
                         </div>
                     </div>
-                    <div class="pickup-time-section">
+                    <div class="pickup-time-section"
+                        v-if="subDeliveryType !== 'fast-delivery' && subDeliveryType !== 'pickup-now'">
                         <div class="heading">
                             <span>{{ $t('select-pickup-time') }}</span>
                         </div>
@@ -83,7 +91,8 @@
                             <div class="info-icon">
                                 <img src="../../assets/images/pharmacy/info-green-icon.svg" alt="">
                             </div>
-                            <div class="description w200">
+                            <div class="description w200"
+                                v-if="subDeliveryType !== 'fast-delivery' && subDeliveryType !== 'pickup-now'">
                                 {{ $t('schedule-warning') }}
                             </div>
                         </div>
@@ -92,7 +101,7 @@
             </div>
 
             <div class="cart-right">
-                <div class="delivery-address-section">
+                <div class="delivery-address-section" v-if="deliveryType === 'home-delivery'">
                     <div class="delivery-address-header">
                         <div class="heading">
                             <span>{{ $t('choose-your-preffered-option') }}</span>
@@ -120,7 +129,7 @@
                         <span>{{ $t('select-payment-method') }}</span>
                     </div>
                     <div class="methods-wrapper">
-                        <div class="particular-method" v-for="(method,index) of [1,1]" :class="{active: index == 0}">
+                        <div class="particular-method">
                             <div class="radio-field">
                                 <input type="radio" name="" id="">
                             </div>
@@ -134,43 +143,44 @@
                     </div>
                 </div>
                 <div class="payment-summary">
-                        <div class="heading">
-                            <span>{{ $t('payment-summary') }}</span>
-                        </div>
+                    <div class="heading">
+                        <span>{{ $t('payment-summary') }}</span>
+                    </div>
 
-                        <div class="summary-items w200">
-                            <div class="particular-summary-item" v-for="(summary,index) of summaryItems" :class="{divider: index == 3}">
-                                <div class="item-name">
-                                    <span>{{ summary.title }}</span>
-                                </div>
-                                <div class="item-amount">
-                                    <span>{{ summary.amount }}</span>
-                                </div>
+                    <div class="summary-items w200">
+                        <div class="particular-summary-item" v-for="(summary, index) of summaryItems"
+                            :class="{ divider: index == 3 }">
+                            <div class="item-name">
+                                <span>{{ summary.title }}</span>
                             </div>
-                            <div class="total-amount w500">
-                                <div class="title">
-                                    <span>{{ $t("total-amount") }}</span>
-                                </div>
-                                <div class="amount">
-                                    <span>{{$t('SAR')}} 192.82</span>
-                                </div>
+                            <div class="item-amount">
+                                <span>{{ summary.amount }}</span>
                             </div>
                         </div>
-                        <div class="conditions-section">
-                            <div class="checkbox-field">
-                                <input type="checkbox" name="" id="">
+                        <div class="total-amount w500">
+                            <div class="title">
+                                <span>{{ $t("total-amount") }}</span>
                             </div>
-                            <div class="text-part w200">
-                                <span>{{ $t('I acknowledge that I have reviewed and accept the.') }}</span>
-                                <span class="return-policy">
-                                    {{ $t('return-policy') }}
-                                </span>
+                            <div class="amount">
+                                <span>{{ $t('SAR') }} 192.82</span>
                             </div>
-                        </div>
-                        <div class="delivery-method-btn">
-                            <button @click="placeOrder()" class="w500">{{ $t('checkout') }}</button>
                         </div>
                     </div>
+                    <div class="conditions-section">
+                        <div class="checkbox-field">
+                            <input type="checkbox" name="" id="">
+                        </div>
+                        <div class="text-part w200">
+                            <span>{{ $t('I acknowledge that I have reviewed and accept the.') }}</span>
+                            <span class="return-policy">
+                                {{ $t('return-policy') }}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="delivery-method-btn">
+                        <button @click="placeOrder()" class="w500">{{ $t('checkout') }}</button>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -179,8 +189,8 @@
 <script>
 export default {
     name: 'delivery-method',
-    data(){
-        return{
+    data() {
+        return {
             summaryItems: [
                 { title: 'Subtotal (Excel. VAT)', amount: '186.31' },
                 { title: 'Subtotal (Incl. VAT)', amount: '214.25' },
@@ -188,11 +198,29 @@ export default {
                 { title: 'Coupon Discount (10%)', amount: '21.43' },
                 { title: 'Shipping Charges', amount: '21.43' },
             ],
+            paymentMethods: [
+                { icon: require('../../assets/images/pharmacy/tamara-logo.png') },
+                { icon: require('../../assets/images/pharmacy/hyper-pay.png') },
+            ],
+            deliveryType: 'pickup',
+            subDeliveryType: 'regular-pickup'
         }
     },
     methods: {
-        placeOrder(){
+        placeOrder() {
             this.navigateTo('Order Placed')
+        },
+        onDeliveryTypeChange(deliveryType) {
+            this.deliveryType = deliveryType;
+            this.subDeliveryType = deliveryType === 'pickup' ? 'regular-pickup' : 'normal-delivery';
+        },
+        onSubDeliveryTypeChange(subDeliveryType) {
+            this.subDeliveryType = subDeliveryType;
+        }
+    },
+    computed: {
+        subDeliveryTypes() {
+            return this.deliveryType === 'pickup' ? ['regular-pickup', 'pickup-now'] : ['normal-delivery', 'fast-delivery']
         }
     }
 }
@@ -210,9 +238,10 @@ export default {
 
     .cart-section {
         width: 100%;
-        display: flex;   
-        gap: 2em;  
-        @media screen and (max-width:900px){
+        display: flex;
+        gap: 2em;
+
+        @media screen and (max-width:900px) {
             flex-direction: column;
             gap: 1em;
         }
@@ -222,9 +251,10 @@ export default {
             display: flex;
             flex-direction: column;
             gap: 1em;
-            @media screen and (max-width:900px){
-            width: 100%;
-        }
+
+            @media screen and (max-width:900px) {
+                width: 100%;
+            }
 
             .delivery-method-section {
                 width: 100%;
@@ -248,10 +278,12 @@ export default {
                         width: 100%;
                         display: flex;
                         gap: 1em;
-                        @media screen and (max-width:900px){
-            flex-direction: column;
-            width: 100%;
-        }
+
+                        @media screen and (max-width:900px) {
+                            flex-direction: column;
+                            width: 100%;
+                        }
+
                         .particular-option {
                             width: 50%;
                             height: 56px;
@@ -261,12 +293,19 @@ export default {
                             gap: 2em;
                             align-items: center;
                             background: #F9F9F9;
-                            @media screen and (max-width:900px){
-            width: 100%;
-        }
+                            cursor: pointer;
+
+                            @media screen and (max-width:900px) {
+                                width: 100%;
+                            }
+
                             &.active {
                                 border: 1px solid var(--theme-default);
                                 background: transparent;
+
+                                .option-title {
+                                    color: var(--theme-default);
+                                }
                             }
 
                             .radio-field {
@@ -297,11 +336,14 @@ export default {
                     border-radius: 10px;
 
                     .description {
-                        font-size: 16px;
+                        font-size: 14px;
                         font-weight: 400;
                         color: #1C1C27;
-                        display: flex;
-                        gap: .5em;
+
+                        .amount {
+                            color: var(--theme-default);
+                            padding-inline: .3em;
+                        }
                     }
                 }
 
@@ -358,9 +400,10 @@ export default {
             display: flex;
             flex-direction: column;
             gap: 1em;
-            @media screen and (max-width:900px){
-            width: 100%;
-        }
+
+            @media screen and (max-width:900px) {
+                width: 100%;
+            }
 
             .delivery-address-section {
                 width: 100%;
@@ -440,7 +483,7 @@ export default {
                         border-radius: 10px;
                         cursor: pointer;
 
-                        &.active{
+                        &.active {
                             border: 1px solid var(--theme-default);
                         }
 
@@ -478,6 +521,7 @@ export default {
                     }
                 }
             }
+
             .payment-summary {
                 width: 100%;
                 display: flex;
@@ -506,7 +550,7 @@ export default {
                         font-weight: 400;
                         color: #1C1C27;
 
-                        &.divider{
+                        &.divider {
                             border-bottom: 1px solid #E2E8F0;
                             padding-bottom: 1.5em;
                             margin-bottom: .5em;
@@ -523,42 +567,43 @@ export default {
                     }
                 }
 
-                
-                .conditions-section{
-                        width: 100%;
-                        border: 1px solid #E2E8F0;
-                        border-radius: 10px;
-                        padding: .5em 1em;
-                        display: flex;
-                        gap: 1em;
 
-                        .checkbox-field{
-                            padding-top: .5em;
-                            input[type="checkbox"]{
-                                width: 16px;
-                                height: 16px;
-                                accent-color: var(--theme-default-accent-color);
-                                /* margin-top: .8em; */
-                            }
-                        }
+                .conditions-section {
+                    width: 100%;
+                    border: 1px solid #E2E8F0;
+                    border-radius: 10px;
+                    padding: .5em 1em;
+                    display: flex;
+                    gap: 1em;
 
-                        .text-part{
-                            color: #1C1C27;
-                            display: flex;
-                            gap: .5em;
-                            align-items: center;
-                            font-size: 16px;
-                            font-weight: 400;
+                    .checkbox-field {
+                        padding-top: .5em;
 
-                            @media screen and (max-width: 620px){
-                                font-size: 14px;
-                            }
-
-                            .return-policy{
-                                color: var(--theme-default);
-                            }
+                        input[type="checkbox"] {
+                            width: 16px;
+                            height: 16px;
+                            accent-color: var(--theme-default-accent-color);
+                            /* margin-top: .8em; */
                         }
                     }
+
+                    .text-part {
+                        color: #1C1C27;
+                        display: flex;
+                        gap: .5em;
+                        align-items: center;
+                        font-size: 16px;
+                        font-weight: 400;
+
+                        @media screen and (max-width: 620px) {
+                            font-size: 14px;
+                        }
+
+                        .return-policy {
+                            color: var(--theme-default);
+                        }
+                    }
+                }
 
                 .delivery-method-btn {
                     width: 100%;

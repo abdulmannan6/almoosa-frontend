@@ -955,6 +955,8 @@
 "I acknowledge that I have reviewed and accept the.": "أقر بأنني قمت بمراجعة وقبول.",
 "return-policy": "سياسة العائدات",
 "plus-points": "{points}+ نقاط",
-"view-image": "عرض الصورة"
+"view-image": "عرض الصورة",
+"if-total-amount-gte-to": "إذا كان إجمالي مبلغ طلبك يساوي أو يزيد عن",
+"then-shopping-is-free": "فإن الشحن مجاني."
 
 }
