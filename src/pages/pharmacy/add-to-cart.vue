@@ -28,22 +28,22 @@
                     </div>
                 </div>
                 <div class="products-listing">
-                    <div class="particular-product" v-for="product of [1, 1, 1]">
+                    <div class="particular-product" v-for="(product, index) of products">
                         <div class="product-detail">
                             <div class="product-image">
-                                <img src="../../assets/images/pharmacy/claritin medicine.png" alt="">
+                                <img :src="product.image" alt="">
                             </div>
                             <div class="product-desc">
                                 <div class="product-title w200">
-                                    <span>Blood Pressure Monitor Arm Wide Cuff N85</span>
+                                    <span>{{ product.title }}</span>
                                 </div>
                                 <div class="product-price">
-                                    <span>{{ $t('SAR') }} 157.96</span>
+                                    <span>{{ $t('SAR') }} {{ product.price }}</span>
                                 </div>
                             </div>
                         </div>
                         <div class="action-section">
-                            <div class="delete-icon">
+                            <div class="delete-icon" @click="deleteProduct(index)">
                                 <img src="../../assets/images/pharmacy/delete-icon.svg" alt="">
                             </div>
                             <div class="quantity-section w200">
@@ -243,6 +243,11 @@ export default {
                 { id: 2,image: require('../../assets/images/pharmacy/dummy-prescription.png') },
                 { id: 3,image: require('../../assets/images/pharmacy/dummy-prescription.png') }
             ],
+            products: [
+                { title: 'Bronchicare Plus Syrup 150 ml', price: 12.55, status: 'limited-stock', image: require('../../assets/images/pharmacy/products/bronchicare.png'), isFavorite: true, remainingQuantity: 5 },
+                { title: 'Voltaren Emulgel 1% 100 gm', price: 12.55, status: 'sold-out', image: require('../../assets/images/pharmacy/products/voltaren.png'), isFavorite: false },
+                { title: 'Epimag Sachet 10pcs 5 gm', price: 12.55, status: 'sold-out', image: require('../../assets/images/pharmacy/products/epimag.png'), isFavorite: true },
+            ],
             openImagePreview: false,
             imageToPreview: {},
             couponAdded: false,
@@ -255,6 +260,9 @@ export default {
         },
         goBack(){
             this.$router.back();
+        },
+        deleteProduct(index){
+            this.products.splice(index,1);
         },
         toggleImagePreview(imageToPreview){
             this.openImagePreview = !this.openImagePreview;

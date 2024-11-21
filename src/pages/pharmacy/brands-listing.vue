@@ -161,12 +161,12 @@ export default {
                 { title: 'AXANTIA', image: require('../../assets/images/pharmacy/brands/axantia.png') },
                 { title: 'ARABIO', image: require('../../assets/images/pharmacy/brands/arabio.png') },
                 { title: 'BOSTON ONCOLOGY', image: require('../../assets/images/pharmacy/brands/boston-oncology.png') },
-                { title: 'Austin Pharma', image: require('../../assets/images/pharmacy/brands/tabuk.png') },
-                { title: 'Beurer', image: require('../../assets/images/pharmacy/brands/aramox.png') },
-                { title: 'CareApex', image: require('../../assets/images/pharmacy/brands/bio-remedy.png') },
-                { title: 'DermaGen', image: require('../../assets/images/pharmacy/brands/axantia.png') },
-                { title: 'Hilton Pharma', image: require('../../assets/images/pharmacy/brands/arabio.png') },
-                { title: 'Martin dow', image: require('../../assets/images/pharmacy/brands/boston-oncology.png') },
+                { title: 'Austin Pharma', image: require('../../assets/images/pharmacy/brands/austin_pharma.png') },
+                { title: 'Beurer', image: require('../../assets/images/pharmacy/brands/beurer.png') },
+                { title: 'CareApex', image: require('../../assets/images/pharmacy/brands/careapex.png') },
+                { title: 'DermaGen', image: require('../../assets/images/pharmacy/brands/dermagen.png') },
+                { title: 'Hilton Pharma', image: require('../../assets/images/pharmacy/brands/hilton_pharma.png') },
+                { title: 'Martin dow', image: require('../../assets/images/pharmacy/brands/martin_dow.png') },
             ]
         }
     },

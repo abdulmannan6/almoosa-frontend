@@ -12,8 +12,8 @@
                     {{ $t('pre-order') }}
                 </div>
             </div>
-            <div class="fav-icon">
-                <img src="../../assets/images/pharmacy/empty-gray-heart.svg" alt="" v-if="!product.isFavorite">
+            <div class="fav-icon" @click="toggleFavorite">
+                <img src="../../assets/images/pharmacy/empty-gray-heart.svg" alt="" v-if="!isFavorite">
                 <img src="../../assets/images/pharmacy/green-filled-heart.svg" alt="" v-else>
             </div>
         </div>
@@ -40,7 +40,7 @@
                     <div class="price">
                         {{$t('SAR')}} {{ product.price }}
                     </div>
-                    <div class="add-button" @click="goToAddToCart()">
+                    <div class="add-button" @click="goToAddToCart()" v-if="product.status !== 'pre-order'">
                         <img src="../../assets/images/pharmacy/add_circle.svg" alt="">
                     </div>
                 </div>
@@ -54,7 +54,8 @@
         name: 'productCard',
         data(){
             return{
-                notify: false
+                notify: false,
+                isFavorite: false,
             }
         },
         props: {
@@ -75,10 +76,15 @@
             },
             toggleNotifyAvailability(){
                 this.notify = !this.notify;
+            },
+            toggleFavorite(){
+                console.log('toggle favorite', this.isFavorite)
+                this.isFavorite = !this.isFavorite;
             }
         },
         mounted(){
             this.notify = this.product.notify;
+            this.isFavorite = this.product.isFavorite;
         },
     }
 </script>
@@ -88,6 +94,11 @@
     border-radius: 15px;
     padding-bottom: .8em;
     border: 1px solid #E2E8F0;
+
+    .fav-icon {
+                padding-block-start: .5em;
+                cursor: pointer;
+            }
 
     .product-card-header {
         width: 100%;
@@ -113,10 +124,6 @@
                 &.limited-stock{
                     background: #FF6B02;
                 }
-            }
-
-            .fav-icon {
-                padding-block-start: .5em;
             }
         }
     }

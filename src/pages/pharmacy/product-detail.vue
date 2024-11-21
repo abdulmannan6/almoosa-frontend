@@ -80,10 +80,10 @@
                                 </div>
                             </div>
                             <div class="action-btn" v-if="product.status !== 'pre-order'">
-                                <button>{{ $t('add-to-cart') }}</button>
+                                <button @click="goToAddToCart">{{ $t('add-to-cart') }}</button>
                             </div>
                             <div class="action-btn">
-                                <button>{{ $t('buy-now') }}</button>
+                                <button @click="goToAddToCart">{{ $t('buy-now') }}</button>
                             </div>
                         </div>
                     </div>
@@ -241,6 +241,9 @@ export default {
             }
 
             this.descriptions[index].isOpened = !this.descriptions[index].isOpened;
+        },
+        goToAddToCart(){
+            this.navigateTo('Add To Cart');
         },
         toggleNotifyAvailability(){
             this.notify = !this.notify;
