@@ -1,12 +1,17 @@
 <template>
     <div class="pharmacy-dashboard-main">
         <div class="sliders-wrapper">
-            <div class="main-slider">
-                <swiper :options="swiperOptions" class="swiper">
+            <div class="slider-main" @scroll="handleScroll">
+                <!-- <swiper :options="swiperOptions" class="swiper">
                     <swiper-slide v-for="(image, index) in images" :key="index">
                         <img :src="image.image" alt="Slider Image" />
                     </swiper-slide>
-                </swiper>
+                </swiper> -->
+                <div class="slider-wrapper" ref="track" :style="{ width: `${images.length * 67}%` }">
+                    <div class="slide" v-for="(slide, index) of images" :key="index">
+                        <img :src="slide.image" :alt="index">
+                    </div>
+                </div>
             </div>
             <div class="section offers-section">
                 <div class="header">
@@ -21,12 +26,17 @@
                         </span>
                     </div>
                 </div>
-                <div class="main-slider">
-                    <swiper :options="swiperOptions" class="swiper">
+                <div class="slider-main">
+                    <!-- <swiper :options="swiperOptions" class="swiper">
                         <swiper-slide v-for="(image, index) in offers" :key="index">
                             <img :src="image" alt="Slider Image" />
                         </swiper-slide>
-                    </swiper>
+                    </swiper> -->
+                    <div class="slider-wrapper" ref="track" :style="{ width: `${images.length * 67}%` }">
+                        <div class="slide" v-for="(slide, index) of offers" :key="index">
+                            <img :src="slide" :alt="index">
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -233,14 +243,184 @@ export default {
             images: [
                 { image: require('../../assets/images/pharmacy/main-slider-dummy.svg'), id: 1 },
                 { image: require('../../assets/images/pharmacy/main-slider-dummy1.svg'), id: 2 },
+                { image: require('../../assets/images/pharmacy/main-slider-dummy.svg'), id: 1 },
                 { image: require('../../assets/images/pharmacy/main-slider-dummy1.svg'), id: 2 },
+                { image: require('../../assets/images/pharmacy/main-slider-dummy.svg'), id: 1 },
+                { image: require('../../assets/images/pharmacy/main-slider-dummy1.svg'), id: 2 },
+                { image: require('../../assets/images/pharmacy/main-slider-dummy.svg'), id: 1 },
+                { image: require('../../assets/images/pharmacy/main-slider-dummy1.svg'), id: 2 },
+                { image: require('../../assets/images/pharmacy/main-slider-dummy.svg'), id: 1 },
+                { image: require('../../assets/images/pharmacy/main-slider-dummy1.svg'), id: 2 },
+                { image: require('../../assets/images/pharmacy/main-slider-dummy.svg'), id: 1 },
+                { image: require('../../assets/images/pharmacy/main-slider-dummy1.svg'), id: 2 },
+                { image: require('../../assets/images/pharmacy/main-slider-dummy.svg'), id: 1 },
+                { image: require('../../assets/images/pharmacy/main-slider-dummy1.svg'), id: 2 },
+                { image: require('../../assets/images/pharmacy/main-slider-dummy.svg'), id: 1 },
+                { image: require('../../assets/images/pharmacy/main-slider-dummy1.svg'), id: 2 },
+                { image: require('../../assets/images/pharmacy/main-slider-dummy.svg'), id: 1 },
+                { image: require('../../assets/images/pharmacy/main-slider-dummy1.svg'), id: 2 },
+                { image: require('../../assets/images/pharmacy/main-slider-dummy.svg'), id: 1 },
+                { image: require('../../assets/images/pharmacy/main-slider-dummy1.svg'), id: 2 },
+                { image: require('../../assets/images/pharmacy/main-slider-dummy.svg'), id: 1 },
+                { image: require('../../assets/images/pharmacy/main-slider-dummy1.svg'), id: 2 },
+                { image: require('../../assets/images/pharmacy/main-slider-dummy.svg'), id: 1 },
+                { image: require('../../assets/images/pharmacy/main-slider-dummy1.svg'), id: 2 },
+                { image: require('../../assets/images/pharmacy/main-slider-dummy.svg'), id: 1 },
+                { image: require('../../assets/images/pharmacy/main-slider-dummy1.svg'), id: 2 },
+                { image: require('../../assets/images/pharmacy/main-slider-dummy.svg'), id: 1 },
+                { image: require('../../assets/images/pharmacy/main-slider-dummy1.svg'), id: 2 },
+                { image: require('../../assets/images/pharmacy/main-slider-dummy.svg'), id: 1 },
+                { image: require('../../assets/images/pharmacy/main-slider-dummy1.svg'), id: 2 },
+                { image: require('../../assets/images/pharmacy/main-slider-dummy.svg'), id: 1 },
+                { image: require('../../assets/images/pharmacy/main-slider-dummy1.svg'), id: 2 },
+                { image: require('../../assets/images/pharmacy/main-slider-dummy.svg'), id: 1 },
+                { image: require('../../assets/images/pharmacy/main-slider-dummy1.svg'), id: 2 },
+                { image: require('../../assets/images/pharmacy/main-slider-dummy.svg'), id: 1 },
+                { image: require('../../assets/images/pharmacy/main-slider-dummy1.svg'), id: 2 },
+                { image: require('../../assets/images/pharmacy/main-slider-dummy.svg'), id: 1 },
+                { image: require('../../assets/images/pharmacy/main-slider-dummy1.svg'), id: 2 },
+                { image: require('../../assets/images/pharmacy/main-slider-dummy.svg'), id: 1 },
+                { image: require('../../assets/images/pharmacy/main-slider-dummy1.svg'), id: 2 },
+                { image: require('../../assets/images/pharmacy/main-slider-dummy.svg'), id: 1 },
+                { image: require('../../assets/images/pharmacy/main-slider-dummy1.svg'), id: 2 },
+                { image: require('../../assets/images/pharmacy/main-slider-dummy.svg'), id: 1 },
+                { image: require('../../assets/images/pharmacy/main-slider-dummy1.svg'), id: 2 },
+                { image: require('../../assets/images/pharmacy/main-slider-dummy.svg'), id: 1 },
+                { image: require('../../assets/images/pharmacy/main-slider-dummy1.svg'), id: 2 },
+                { image: require('../../assets/images/pharmacy/main-slider-dummy.svg'), id: 1 },
+                { image: require('../../assets/images/pharmacy/main-slider-dummy1.svg'), id: 2 },
+                { image: require('../../assets/images/pharmacy/main-slider-dummy.svg'), id: 1 },
+                { image: require('../../assets/images/pharmacy/main-slider-dummy1.svg'), id: 2 },
+                { image: require('../../assets/images/pharmacy/main-slider-dummy.svg'), id: 1 },
+                { image: require('../../assets/images/pharmacy/main-slider-dummy1.svg'), id: 2 },
+                { image: require('../../assets/images/pharmacy/main-slider-dummy.svg'), id: 1 },
+                { image: require('../../assets/images/pharmacy/main-slider-dummy1.svg'), id: 2 },
+                { image: require('../../assets/images/pharmacy/main-slider-dummy.svg'), id: 1 },
+                { image: require('../../assets/images/pharmacy/main-slider-dummy1.svg'), id: 2 },
+                { image: require('../../assets/images/pharmacy/main-slider-dummy.svg'), id: 1 },
+                { image: require('../../assets/images/pharmacy/main-slider-dummy1.svg'), id: 2 },
+                { image: require('../../assets/images/pharmacy/main-slider-dummy.svg'), id: 1 },
+                { image: require('../../assets/images/pharmacy/main-slider-dummy1.svg'), id: 2 },
+                { image: require('../../assets/images/pharmacy/main-slider-dummy.svg'), id: 1 },
+                { image: require('../../assets/images/pharmacy/main-slider-dummy1.svg'), id: 2 },
+                { image: require('../../assets/images/pharmacy/main-slider-dummy.svg'), id: 1 },
+                { image: require('../../assets/images/pharmacy/main-slider-dummy1.svg'), id: 2 },
+                { image: require('../../assets/images/pharmacy/main-slider-dummy.svg'), id: 1 },
+                { image: require('../../assets/images/pharmacy/main-slider-dummy1.svg'), id: 2 },
+                { image: require('../../assets/images/pharmacy/main-slider-dummy.svg'), id: 1 },
+                { image: require('../../assets/images/pharmacy/main-slider-dummy1.svg'), id: 2 },
+                { image: require('../../assets/images/pharmacy/main-slider-dummy.svg'), id: 1 },
+                { image: require('../../assets/images/pharmacy/main-slider-dummy1.svg'), id: 2 },
+                { image: require('../../assets/images/pharmacy/main-slider-dummy.svg'), id: 1 },
+                { image: require('../../assets/images/pharmacy/main-slider-dummy1.svg'), id: 2 },
+                { image: require('../../assets/images/pharmacy/main-slider-dummy.svg'), id: 1 },
+                { image: require('../../assets/images/pharmacy/main-slider-dummy1.svg'), id: 2 },
+                { image: require('../../assets/images/pharmacy/main-slider-dummy.svg'), id: 1 },
+                { image: require('../../assets/images/pharmacy/main-slider-dummy1.svg'), id: 2 },
+                { image: require('../../assets/images/pharmacy/main-slider-dummy.svg'), id: 1 },
                 { image: require('../../assets/images/pharmacy/main-slider-dummy1.svg'), id: 2 },
             ],
             offers: [
                 require('../../assets/images/pharmacy/claritin offer.svg'),
                 require('../../assets/images/pharmacy/bicycodal offer.svg'),
+                require('../../assets/images/pharmacy/claritin offer.svg'),
                 require('../../assets/images/pharmacy/bicycodal offer.svg'),
                 require('../../assets/images/pharmacy/claritin offer.svg'),
+                require('../../assets/images/pharmacy/bicycodal offer.svg'),
+                require('../../assets/images/pharmacy/claritin offer.svg'),
+                require('../../assets/images/pharmacy/bicycodal offer.svg'),
+                require('../../assets/images/pharmacy/claritin offer.svg'),
+                require('../../assets/images/pharmacy/bicycodal offer.svg'),
+                require('../../assets/images/pharmacy/claritin offer.svg'),
+                require('../../assets/images/pharmacy/bicycodal offer.svg'),
+                require('../../assets/images/pharmacy/claritin offer.svg'),
+                require('../../assets/images/pharmacy/bicycodal offer.svg'),
+                require('../../assets/images/pharmacy/claritin offer.svg'),
+                require('../../assets/images/pharmacy/bicycodal offer.svg'),
+                require('../../assets/images/pharmacy/claritin offer.svg'),
+                require('../../assets/images/pharmacy/bicycodal offer.svg'),
+                require('../../assets/images/pharmacy/claritin offer.svg'),
+                require('../../assets/images/pharmacy/bicycodal offer.svg'),
+                require('../../assets/images/pharmacy/claritin offer.svg'),
+                require('../../assets/images/pharmacy/bicycodal offer.svg'),
+                require('../../assets/images/pharmacy/claritin offer.svg'),
+                require('../../assets/images/pharmacy/bicycodal offer.svg'),
+                require('../../assets/images/pharmacy/claritin offer.svg'),
+                require('../../assets/images/pharmacy/bicycodal offer.svg'),
+                require('../../assets/images/pharmacy/claritin offer.svg'),
+                require('../../assets/images/pharmacy/bicycodal offer.svg'),
+                require('../../assets/images/pharmacy/claritin offer.svg'),
+                require('../../assets/images/pharmacy/bicycodal offer.svg'),
+                require('../../assets/images/pharmacy/claritin offer.svg'),
+                require('../../assets/images/pharmacy/bicycodal offer.svg'),
+                require('../../assets/images/pharmacy/claritin offer.svg'),
+                require('../../assets/images/pharmacy/bicycodal offer.svg'),
+                require('../../assets/images/pharmacy/claritin offer.svg'),
+                require('../../assets/images/pharmacy/bicycodal offer.svg'),
+                require('../../assets/images/pharmacy/claritin offer.svg'),
+                require('../../assets/images/pharmacy/bicycodal offer.svg'),
+                require('../../assets/images/pharmacy/claritin offer.svg'),
+                require('../../assets/images/pharmacy/bicycodal offer.svg'),
+                require('../../assets/images/pharmacy/claritin offer.svg'),
+                require('../../assets/images/pharmacy/bicycodal offer.svg'),
+                require('../../assets/images/pharmacy/claritin offer.svg'),
+                require('../../assets/images/pharmacy/bicycodal offer.svg'),
+                require('../../assets/images/pharmacy/claritin offer.svg'),
+                require('../../assets/images/pharmacy/bicycodal offer.svg'),
+                require('../../assets/images/pharmacy/claritin offer.svg'),
+                require('../../assets/images/pharmacy/bicycodal offer.svg'),
+                require('../../assets/images/pharmacy/claritin offer.svg'),
+                require('../../assets/images/pharmacy/bicycodal offer.svg'),
+                require('../../assets/images/pharmacy/claritin offer.svg'),
+                require('../../assets/images/pharmacy/bicycodal offer.svg'),
+                require('../../assets/images/pharmacy/claritin offer.svg'),
+                require('../../assets/images/pharmacy/bicycodal offer.svg'),
+                require('../../assets/images/pharmacy/claritin offer.svg'),
+                require('../../assets/images/pharmacy/bicycodal offer.svg'),
+                require('../../assets/images/pharmacy/claritin offer.svg'),
+                require('../../assets/images/pharmacy/bicycodal offer.svg'),
+                require('../../assets/images/pharmacy/claritin offer.svg'),
+                require('../../assets/images/pharmacy/bicycodal offer.svg'),
+                require('../../assets/images/pharmacy/claritin offer.svg'),
+                require('../../assets/images/pharmacy/bicycodal offer.svg'),
+                require('../../assets/images/pharmacy/claritin offer.svg'),
+                require('../../assets/images/pharmacy/bicycodal offer.svg'),
+                require('../../assets/images/pharmacy/claritin offer.svg'),
+                require('../../assets/images/pharmacy/bicycodal offer.svg'),
+                require('../../assets/images/pharmacy/claritin offer.svg'),
+                require('../../assets/images/pharmacy/bicycodal offer.svg'),
+                require('../../assets/images/pharmacy/claritin offer.svg'),
+                require('../../assets/images/pharmacy/bicycodal offer.svg'),
+                require('../../assets/images/pharmacy/claritin offer.svg'),
+                require('../../assets/images/pharmacy/bicycodal offer.svg'),
+                require('../../assets/images/pharmacy/claritin offer.svg'),
+                require('../../assets/images/pharmacy/bicycodal offer.svg'),
+                require('../../assets/images/pharmacy/claritin offer.svg'),
+                require('../../assets/images/pharmacy/bicycodal offer.svg'),
+                require('../../assets/images/pharmacy/claritin offer.svg'),
+                require('../../assets/images/pharmacy/bicycodal offer.svg'),
+                require('../../assets/images/pharmacy/claritin offer.svg'),
+                require('../../assets/images/pharmacy/bicycodal offer.svg'),
+                require('../../assets/images/pharmacy/claritin offer.svg'),
+                require('../../assets/images/pharmacy/bicycodal offer.svg'),
+                require('../../assets/images/pharmacy/claritin offer.svg'),
+                require('../../assets/images/pharmacy/bicycodal offer.svg'),
+                require('../../assets/images/pharmacy/claritin offer.svg'),
+                require('../../assets/images/pharmacy/bicycodal offer.svg'),
+                require('../../assets/images/pharmacy/claritin offer.svg'),
+                require('../../assets/images/pharmacy/bicycodal offer.svg'),
+                require('../../assets/images/pharmacy/claritin offer.svg'),
+                require('../../assets/images/pharmacy/bicycodal offer.svg'),
+                require('../../assets/images/pharmacy/claritin offer.svg'),
+                require('../../assets/images/pharmacy/bicycodal offer.svg'),
+                require('../../assets/images/pharmacy/claritin offer.svg'),
+                require('../../assets/images/pharmacy/bicycodal offer.svg'),
+                require('../../assets/images/pharmacy/claritin offer.svg'),
+                require('../../assets/images/pharmacy/bicycodal offer.svg'),
+                require('../../assets/images/pharmacy/claritin offer.svg'),
+                require('../../assets/images/pharmacy/bicycodal offer.svg'),
+                require('../../assets/images/pharmacy/claritin offer.svg'),
+                require('../../assets/images/pharmacy/bicycodal offer.svg'),
             ],
             swiperOptions: {
                 loop: true,
@@ -270,7 +450,18 @@ export default {
         },
         goToCategorizedProducts() {
             this.$router.push({ name: 'Categorized Products', query: { title: 'Products' } })
-        }
+        },
+        handleScroll(e) {
+            console.log(e, 'event');
+            console.log(this.$refs.track, 'track')
+        },
+    },
+    mounted() {
+        document.body.dir = 'ltr';
+        // document.querySelector('.slider-wrapper').style.animation = `marquee ${this.images.length * 5}s linear infinite`
+        setInterval(() => {
+            this.images.push(images[0]);
+        }, 15000);
     }
 }
 </script>
@@ -281,6 +472,40 @@ export default {
     display: flex;
     flex-direction: column;
     gap: 2em;
+
+    .slider-main {
+        width: 100%;
+
+        .slider-wrapper {
+            display: flex;
+            width: 300%;
+            gap: 1em;
+            animation: marquee 450s linear infinite;
+            /* Define animation */
+
+
+            .slide {
+                width: 67%;
+                /* background-color: seagreen; */
+
+                img {
+                    width: 100%;
+                }
+            }
+        }
+
+    }
+
+    @keyframes marquee {
+        0% {
+            transform: translateX(0);
+        }
+
+        100% {
+            transform: translateX(-100%);
+            /* Scroll to the left */
+        }
+    }
 
     .swiper-slide img {
         width: 100%;
