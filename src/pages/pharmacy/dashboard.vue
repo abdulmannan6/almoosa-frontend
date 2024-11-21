@@ -2,17 +2,11 @@
     <div class="pharmacy-dashboard-main">
         <div class="sliders-wrapper">
             <div class="main-slider">
-                <!-- <swiper :options="swiperOptions" class="swiper">
+                <swiper :options="swiperOptions" class="swiper">
                     <swiper-slide v-for="(image, index) in images" :key="index">
                         <img :src="image.image" alt="Slider Image" />
                     </swiper-slide>
-                </swiper> -->
-
-                <carousel :autoplay="true" :autoplayTimeout="0" :loop="true" :paginationEnabled="false" :minSwipeDistance="20">
-                    <slide data-index="0" data-name="MySlideName" v-for="(image,index) of images" :key="index">
-                        <img :src="image.image" alt="" />
-                    </slide>
-                </carousel>
+                </swiper>
             </div>
             <div class="section offers-section">
                 <div class="header">
@@ -377,11 +371,11 @@ export default {
                     /* align-items: flex-end; */
                     cursor: pointer;
 
-                    @media screen and (max-width: 1280px){
+                    @media screen and (max-width: 1280px) {
                         align-items: center;
                     }
 
-                    @media screen and (max-width: 360px){
+                    @media screen and (max-width: 360px) {
                         width: 100%;
                     }
 

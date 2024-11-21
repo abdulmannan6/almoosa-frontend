@@ -91,9 +91,9 @@
                     </div>
                     <div class="prescription-images">
                         <div class="images-wrapper">
-                            <div class="particular-prescription" v-for="image of [1, 1, 1, 1]" @click="previewImage()">
+                            <div class="particular-prescription" v-for="image of prescriptionImages" @click="toggleImagePreview(image)">
                                 <div class="presc-image">
-                                    <img src="../../assets/images/pharmacy/dummy-prescription.png" alt="">
+                                    <img :src="image.image" alt="">
                                 </div>
                                 <div class="delete-icon">
                                     <img src="../../assets/images/pharmacy/delete-icon.svg" alt="">
@@ -215,15 +215,20 @@
         <div class="free-shipping-dialog" v-if="openFreeShippingDialog">
             <freeShipping @handleClose="handleCloseFreeShippingDialog"/>
         </div>
+        <template v-if="openImagePreview">
+            <image-preview @on-close="toggleImagePreview" :imageToPreviewFirst="imageToPreview" :images="prescriptionImages"/>
+        </template>
     </div>
 </template>
 
 <script>
 import freeShipping from '../../components/pharmacy/dialogs/free-shopping.vue';
+import imagePreview from '../../components/pharmacy/image-preview.vue';
 export default {
     name: 'add-to-cart',
     components: {
-        freeShipping
+        freeShipping,
+        imagePreview
     },
     data() {
         return {
@@ -233,6 +238,13 @@ export default {
                 { title: 'Total VAT', amount: '27.94' },
                 { title: 'Coupon Discount', amount: '21.43' },
             ],
+            prescriptionImages: [
+                { id: 1,image: require('../../assets/images/pharmacy/dummy-prescription.png') },
+                { id: 2,image: require('../../assets/images/pharmacy/dummy-prescription.png') },
+                { id: 3,image: require('../../assets/images/pharmacy/dummy-prescription.png') }
+            ],
+            openImagePreview: false,
+            imageToPreview: {},
             couponAdded: false,
             openFreeShippingDialog: false,
         }
@@ -243,6 +255,10 @@ export default {
         },
         goBack(){
             this.$router.back();
+        },
+        toggleImagePreview(imageToPreview){
+            this.openImagePreview = !this.openImagePreview;
+            this.imageToPreview = imageToPreview;
         },
         goToDeliveryMethod(){
             // this.navigateTo('Delivery Method')
