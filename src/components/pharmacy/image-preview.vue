@@ -53,7 +53,7 @@ export default {
                 this.currentImage = this.images[this.currentImageCount - 1];
             }
         },
-        handleClose(){
+        handleClose() {
             this.$emit('on-close');
         },
         goNext() {
@@ -66,7 +66,7 @@ export default {
     mounted() {
         this.currentImage = this.imageToPreviewFirst;
         const index = this.images.findIndex(i => i.id === this.currentImage.id);
-        this.currentImageCount = index+1;
+        this.currentImageCount = index + 1;
         this.$el.focus();
     }
 }
@@ -96,7 +96,7 @@ export default {
             display: none;
         }
 
-        &::-moz-scrollbar{
+        &::-moz-scrollbar {
             display: none;
         }
     }
@@ -114,9 +114,10 @@ export default {
             color: white;
         }
 
-        .back-arrow{
+        .back-arrow {
             cursor: pointer;
-            &:dir(rtl){
+
+            &:dir(rtl) {
                 rotate: 180deg;
             }
         }
@@ -144,6 +145,10 @@ export default {
         width: 100%;
         display: flex;
         justify-content: center;
+
+        &:dir(rtl) {
+            direction: ltr;
+        }
 
         .content-part {
             display: flex;

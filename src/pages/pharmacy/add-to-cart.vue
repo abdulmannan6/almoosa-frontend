@@ -6,7 +6,7 @@
                     <img src="../../assets/images/pharmacy/chevron_backward.svg" alt="">
                 </div>
                 <div class="navigation-text">
-                    <span>{{$t('back')}}</span>
+                    <span>{{ $t('back') }}</span>
                 </div>
             </div>
         </div>
@@ -22,7 +22,7 @@
                         </div>
                         <div class="offer-description w200">
                             <span>{{ $t('add-items-worth') }}</span>
-                            <span class="amount w500">{{$t('SAR')}} 292.18</span>
+                            <span class="amount w500">{{ $t('SAR') }} 292.18</span>
                             <span>{{ $t('to-your-cart-for-free-delivery') }}</span>
                         </div>
                     </div>
@@ -91,7 +91,8 @@
                     </div>
                     <div class="prescription-images">
                         <div class="images-wrapper">
-                            <div class="particular-prescription" v-for="image of prescriptionImages" @click="toggleImagePreview(image)">
+                            <div class="particular-prescription" v-for="image of prescriptionImages"
+                                @click="toggleImagePreview(image)">
                                 <div class="presc-image">
                                     <img :src="image.image" alt="">
                                 </div>
@@ -120,7 +121,7 @@
                                 <img src="../../assets/images/pharmacy/reward-green-svg.svg" alt="">
                             </div>
                             <div class="reward-text">
-                                {{ $t('cashback-rewarded-to-you', {cashback: 10}) }}
+                                {{ $t('cashback-rewarded-to-you', { cashback: 10 }) }}
                             </div>
                         </div>
                         <div class="divider"></div>
@@ -146,26 +147,34 @@
                             <span>{{ $t('wallet') }}</span>
                         </div>
                         <div class="wallet-usage-part w200">
-                            <div class="radio-field">
+                            <div class="radio-field" @click="onChangePaymentType('wallet')">
                                 <div class="radio">
-                                    <input type="radio" name="" id="">
+                                    <input type="radio" :checked="paymentType === 'wallet'" id="use-wallet">
                                 </div>
-                                <label>{{ $t('use-wallet') }}</label>
+                                <label for="use-wallet">{{ $t('use-wallet') }}</label>
                             </div>
                             <div class="payment-type">
                                 <div class="left-part">
-                                    <div class="radio-field">
-                                        <div class="radio"><input type="radio" name="" id=""></div>
-                                        <label for="" class="w300 disabled">{{ $t('use-full-amount') }}</label>
+                                    <div class="radio-field" @click="onChangePaymentSubType('use-full-amount')">
+                                        <div class="radio"><input type="radio" :disabled="paymentType !== 'wallet'"
+                                                :checked="paymentSubType === 'use-full-amount'" id="use-full-amount" />
+                                        </div>
+                                        <label for="use-full-amount" class="w300"
+                                            :class="{ disabled: paymentType !== 'wallet' }">{{
+                                                $t('use-full-amount') }}</label>
                                     </div>
                                 </div>
                                 <div class="right-part">
                                     <div class="total-amount w500">
                                         <span>{{ $t('SAR') }} 20.03</span>
                                     </div>
-                                    <div class="radio-field">
-                                        <div class="radio"><input type="radio" name="" id=""></div>
-                                        <label for="" class="w300 disabled">{{ $t('use-partial') }}</label>
+                                    <div class="radio-field" @click="onChangePaymentSubType('use-partial')">
+                                        <div class="radio"><input type="radio" :disabled="paymentType !== 'wallet'"
+                                                id="use-partial" :checked="paymentSubType === 'use-partial'" />
+                                        </div>
+                                        <label for="use-partial" class="w300"
+                                            :class="{ disabled: paymentType !== 'wallet' }">{{
+                                                $t('use-partial') }}</label>
                                     </div>
                                 </div>
                             </div>
@@ -190,7 +199,7 @@
                         <div class="summary-items w200">
                             <div class="particular-summary-item" v-for="summary of summaryItems">
                                 <div class="item-name">
-                                    <span>{{ $t(summary.title, {discount: 10}) }}</span>
+                                    <span>{{ $t(summary.title, { discount: 10 }) }}</span>
                                 </div>
                                 <div class="item-amount">
                                     <span>{{ summary.amount }}</span>
@@ -206,17 +215,19 @@
                             </div>
                         </div>
                         <div class="delivery-method-btn">
-                            <button @click="goToDeliveryMethod()" class="w500">{{ $t('select-delivery-method') }}</button>
+                            <button @click="goToDeliveryMethod()" class="w500">{{ $t('select-delivery-method')
+                                }}</button>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
         <div class="free-shipping-dialog" v-if="openFreeShippingDialog">
-            <freeShipping @handleClose="handleCloseFreeShippingDialog"/>
+            <freeShipping @handleClose="handleCloseFreeShippingDialog" />
         </div>
         <template v-if="openImagePreview">
-            <image-preview @on-close="toggleImagePreview" :imageToPreviewFirst="imageToPreview" :images="prescriptionImages"/>
+            <image-preview @on-close="toggleImagePreview" :imageToPreviewFirst="imageToPreview"
+                :images="prescriptionImages" />
         </template>
     </div>
 </template>
@@ -239,9 +250,9 @@ export default {
                 { title: 'Coupon Discount', amount: '21.43' },
             ],
             prescriptionImages: [
-                { id: 1,image: require('../../assets/images/pharmacy/dummy-prescription.png') },
-                { id: 2,image: require('../../assets/images/pharmacy/dummy-prescription.png') },
-                { id: 3,image: require('../../assets/images/pharmacy/dummy-prescription.png') }
+                { id: 1, image: require('../../assets/images/pharmacy/dummy-prescription.png') },
+                { id: 2, image: require('../../assets/images/pharmacy/dummy-prescription.png') },
+                { id: 3, image: require('../../assets/images/pharmacy/dummy-prescription.png') }
             ],
             products: [
                 { title: 'Bronchicare Plus Syrup 150 ml', price: 12.55, status: 'limited-stock', image: require('../../assets/images/pharmacy/products/bronchicare.png'), isFavorite: true, remainingQuantity: 5 },
@@ -252,32 +263,40 @@ export default {
             imageToPreview: {},
             couponAdded: false,
             openFreeShippingDialog: false,
+            paymentType: '',
+            paymentSubType: '',
         }
     },
     methods: {
-        toggleCoupon(){
+        toggleCoupon() {
             this.couponAdded = !this.couponAdded;
         },
-        goBack(){
+        goBack() {
             this.$router.back();
         },
-        deleteProduct(index){
-            this.products.splice(index,1);
+        onChangePaymentType(paymentType) {
+            this.paymentType = paymentType;
         },
-        toggleImagePreview(imageToPreview){
+        onChangePaymentSubType(paymentSubType) {
+            this.paymentSubType = paymentSubType;
+        },
+        deleteProduct(index) {
+            this.products.splice(index, 1);
+        },
+        toggleImagePreview(imageToPreview) {
             this.openImagePreview = !this.openImagePreview;
             this.imageToPreview = imageToPreview;
         },
-        goToDeliveryMethod(){
+        goToDeliveryMethod() {
             // this.navigateTo('Delivery Method')
             this.openFreeShippingDialog = true;
             // window.scrollTo(0,0)
         },
-        handleCloseFreeShippingDialog(openFreeShippingDialog){
+        handleCloseFreeShippingDialog(openFreeShippingDialog) {
             this.openFreeShippingDialog = openFreeShippingDialog;
         },
-        previewImage(){
-            window.open(require('../../assets/images/pharmacy/dummy-prescription.png'), {target: '_blank'});
+        previewImage() {
+            window.open(require('../../assets/images/pharmacy/dummy-prescription.png'), { target: '_blank' });
         }
     }
 }
@@ -312,7 +331,7 @@ export default {
             .arrow-icon {
                 padding-top: .4em;
 
-                :dir(rtl){
+                :dir(rtl) {
                     rotate: 180deg;
                 }
             }
@@ -324,9 +343,9 @@ export default {
         display: flex;
         gap: 2em;
 
-        @media screen  and (max-width:730px){
-           flex-direction: column;
-     }
+        @media screen and (max-width:730px) {
+            flex-direction: column;
+        }
 
 
         .cart-left {
@@ -334,9 +353,10 @@ export default {
             display: flex;
             flex-direction: column;
             gap: 1em;
-            @media screen  and (max-width:730px){
-            width: 100%;
-     }
+
+            @media screen and (max-width:730px) {
+                width: 100%;
+            }
 
             .shipping-detail {
                 display: flex;
@@ -385,10 +405,12 @@ export default {
                     justify-content: space-between;
                     padding: 1em;
                     border-radius: 12px;
-                    @media screen and (max-width:535px){
-                
-                     gap: 10px;
-            }
+
+                    @media screen and (max-width:535px) {
+
+                        gap: 10px;
+                    }
+
                     .product-detail {
                         display: flex;
                         gap: 1em;
@@ -440,10 +462,11 @@ export default {
                             display: flex;
                             gap: 1em;
                             align-items: center;
-                            @media screen and (max-width:535px){
-                     flex-direction: column;
-                     gap: 3px;
-            }
+
+                            @media screen and (max-width:535px) {
+                                flex-direction: column;
+                                gap: 3px;
+                            }
 
                             .operator {
                                 width: 26px;
@@ -491,10 +514,11 @@ export default {
             display: flex;
             flex-direction: column;
             gap: 1em;
-            @media screen  and (max-width:730px){
-            width: 100%;
-     }
-      
+
+            @media screen and (max-width:730px) {
+                width: 100%;
+            }
+
             .prescription-section {
                 width: 100%;
                 display: flex;
@@ -568,7 +592,7 @@ export default {
                         display: flex;
                         gap: 1em;
 
-                        @media screen and (max-width: 390px){
+                        @media screen and (max-width: 390px) {
                             flex-wrap: wrap;
                         }
 
@@ -782,6 +806,7 @@ export default {
                                     color: var(--theme-default);
                                     font-weight: 400;
                                     font-size: 16px;
+                                    padding-bottom: .5em;
                                 }
                             }
                         }
@@ -869,7 +894,7 @@ export default {
                         font-size: 24px;
                         font-weight: bold;
 
-                        @media screen and (max-width: 490px){
+                        @media screen and (max-width: 490px) {
                             font-size: 18px;
                         }
                     }

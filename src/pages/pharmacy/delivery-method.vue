@@ -129,15 +129,17 @@
                         <span>{{ $t('select-payment-method') }}</span>
                     </div>
                     <div class="methods-wrapper">
-                        <div class="particular-method">
+                        <div class="particular-method" v-for="(paymentMethod, index) of paymentMethods" :key="index"
+                            @click="onChangePaymentMethod(paymentMethod.name)"
+                            :class="{ active: paymentMethod.name === currentPaymentMethod }">
                             <div class="radio-field">
-                                <input type="radio" name="" id="">
+                                <input type="radio" :checked="currentPaymentMethod === paymentMethod.name">
                             </div>
                             <div class="method-logo">
-                                <img src="../../assets/images/pharmacy/tamara-logo.png" alt="">
+                                <img :src="paymentMethod.icon" alt="">
                             </div>
-                            <div class="method-title">
-                                <span>Tamara Payment</span>
+                            <div class="method-title w200">
+                                <span>{{ paymentMethod.name }}</span>
                             </div>
                         </div>
                     </div>
@@ -198,9 +200,10 @@ export default {
                 { title: 'Coupon Discount (10%)', amount: '21.43' },
                 { title: 'Shipping Charges', amount: '21.43' },
             ],
+            currentPaymentMethod: '',
             paymentMethods: [
-                { icon: require('../../assets/images/pharmacy/tamara-logo.png') },
-                { icon: require('../../assets/images/pharmacy/hyper-pay.png') },
+                { icon: require('../../assets/images/pharmacy/tamara-logo.png'), name: 'Tamara Payment' },
+                { icon: require('../../assets/images/pharmacy/hyper-pay.png'), name: 'HyperPay' },
             ],
             deliveryType: 'pickup',
             subDeliveryType: 'regular-pickup'
@@ -209,6 +212,9 @@ export default {
     methods: {
         placeOrder() {
             this.navigateTo('Order Placed')
+        },
+        onChangePaymentMethod(paymentMethod) {
+            this.currentPaymentMethod = paymentMethod;
         },
         onDeliveryTypeChange(deliveryType) {
             this.deliveryType = deliveryType;
