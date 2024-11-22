@@ -205,6 +205,14 @@
                                     <span>{{ summary.amount }}</span>
                                 </div>
                             </div>
+                            <div class="particular-summary-item" v-if="couponAdded">
+                                <div class="item-name">
+                                    <span>{{ $t('Coupon Discount', { discount: 10 }) }}</span>
+                                </div>
+                                <div class="item-amount">
+                                    <span>{{ 21.43 }}</span>
+                                </div>
+                            </div>
                             <div class="total-amount w500">
                                 <div class="title">
                                     <span>{{ $t("total-amount") }}</span>
@@ -247,12 +255,13 @@ export default {
                 { title: 'Subtotal (Excel. VAT)', amount: '186.31' },
                 { title: 'Subtotal (Incl. VAT)', amount: '214.25' },
                 { title: 'Total VAT', amount: '27.94' },
-                { title: 'Coupon Discount', amount: '21.43' },
+                // { title: 'Coupon Discount', amount: '21.43' },
             ],
             prescriptionImages: [
                 { id: 1, image: require('../../assets/images/pharmacy/dummy-prescription.png') },
                 { id: 2, image: require('../../assets/images/pharmacy/dummy-prescription.png') },
-                { id: 3, image: require('../../assets/images/pharmacy/dummy-prescription.png') }
+                { id: 3, image: require('../../assets/images/pharmacy/dummy-prescription.png') },
+                { id: 3, image: require('../../assets/images/pharmacy/dummy-prescription.png') },
             ],
             products: [
                 { title: 'Bronchicare Plus Syrup 150 ml', price: 12.55, status: 'limited-stock', image: require('../../assets/images/pharmacy/products/bronchicare.png'), isFavorite: true, remainingQuantity: 5 },
