@@ -234,8 +234,8 @@
               class="consultation-section--blocks--single large tertiary flex-column-reverse"
               @click="onSpotConsultation()"
             >
-              <div class="title">
-                {{ $t("modules.On-spot Consultations") }}
+              <div class="title custom-color">
+                {{ $t("modules.RRT Consultations") }}
                 <div class="sub-title">
                   {{
                     $t(
@@ -685,8 +685,11 @@ export default {
 
 .custom-width {
   // width: 320px !important;
-  flex: 1 1 calc(25% - 20px); 
+  flex: 1 1 calc(25% - 20px);
   box-sizing: border-box;
 }
 
+.custom-color {
+  color: #dc3545 !important;
+}
 </style>
