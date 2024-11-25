@@ -266,6 +266,7 @@
     "Radiology Reports": "تقارير الأشعة",
     "My Medications": "الأدوية",
     "Medical Insurance": "التأمين الطبي",
+    "Queue System": "نظام الطوابير",
     "My Timelines": "تاريخك الطبي",
     "Health Education": "التثقيف الطبي",
     "View Promotions": "العروض و الخدمات",
@@ -325,9 +326,8 @@
     "bookAppointment": "حجز موعد",
     "tokenSuccess": "تم إنشاء الرمز بنجاح",
     "regenerateTicket": "إعادة توليد التذكرة",
-    "tokenRegenerated": "تمت إعادة توليد التذكرة بنجاح"
-
-
+    "tokenRegenerated": "تمت إعادة توليد التذكرة بنجاح",
+    "selectDepartment": "اختر القسم"
   },
   "onspotConsultation": {
     "iAgree": "أنا موافق",

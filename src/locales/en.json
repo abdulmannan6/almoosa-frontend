@@ -326,7 +326,8 @@
     "bookAppointment": "Book Appointment",
     "tokenSuccess": "Token generated successfully",
     "regenerateTicket": "Regenerate Ticket",
-    "tokenRegenerated": "Ticket regenerated successfully"
+    "tokenRegenerated": "Ticket regenerated successfully",
+    "selectDepartment": "Select Department"
   },
   "onspotConsultation": {
     "iAgree": "I Agree",

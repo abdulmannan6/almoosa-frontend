@@ -62,7 +62,6 @@ import radiologyReportDetails from "../pages/radiology-reports/report-detail";
 import patientWalkin from "../pages/queue-system/patient-walkin";
 import checkinDepartments from "../pages/queue-system/checkin-departments";
 import queueDoctors from "../pages/queue-system/queue-doctors";
-import queueDetails from "../pages/queue-system/queue-details";
 import queueAppointment from "../pages/queue-system/queue-appointment";
 import ticketList from "../pages/queue-system/ticket-list";
 
@@ -853,16 +852,7 @@ const routes = [
             },
           },
           {
-            path: "queue-details",
-            name: "Queue Details",
-            component: queueDetails,
-            meta: {
-              title: "Queue Detail| Almoosa Health Group",
-            },
-          },
-          
-          {
-            path: ":method/queue-appointment",
+            path: "queue-appointment",
             name: "Queue Appointment",
             component: queueAppointment,
             meta: {
