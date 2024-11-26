@@ -710,8 +710,8 @@
     "selectLanguage": "اختر اللغة أولاً"
   },
   "noData": "لا يوجد بيانات",
-  "noRadiologyReport": "لا توجد تقارير أشعة",
-  "noLabReports": "لا توجد تقارير مختبرية",
+  "noRadiologyReport": "لا توجد تقارير أشعة لعرضها!",
+  "noLabReports": "لا توجد تقارير مختبر لعرضها!",
   "noRecord": "لا يوجد سجلات",
   "cantJoinCall": "غير مسموح له بالانضمام إلى المكالمة",
   "cantJoinCallPaymetPending": "الدفع معلق لهذا الموعد. لا يمكن الانضمام إلى المكالمة",
