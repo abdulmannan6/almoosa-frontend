@@ -313,6 +313,7 @@
   },
   "queueSystem": {
     "queueSystemTag": "Queue System",
+    "createTicket": "Create Ticket",
     "selectOption": "Select Option",
     "walkin": "Walk-in",
     "appointment": "Appointment",

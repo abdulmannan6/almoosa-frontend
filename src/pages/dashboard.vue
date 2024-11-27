@@ -371,11 +371,7 @@ export default {
           link: "Medical File",
           unique: true,
         },
-        {
-          text: "Queue System",
-          icon: "queue-svg",
-          link: "queue-system",
-        },
+
         {
           text: "Health Education",
           icon: "atom-svg",
@@ -433,6 +429,11 @@ export default {
           text: "Feedback",
           icon: "feedback-svg",
           link: "Feedback",
+        },
+        {
+          text: "Queue System",
+          icon: "queue-svg",
+          link: "queue-system",
         },
       ],
       todayAppointments: null,
