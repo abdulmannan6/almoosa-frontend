@@ -53,7 +53,7 @@
             class="btn btn-primary make-appointment"
             @click="setSelectedDoctor(doctor)"
           >
-            {{ $t("queueSystem.bookAppointment") }}
+            {{ $t("queueSystem.createTicket") }}
           </button>
         </div>
       </template>

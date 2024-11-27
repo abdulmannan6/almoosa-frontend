@@ -314,6 +314,7 @@
   "queueSystem": {
     "queueSystemTag": "نظام الطابور",
     "selectOption": "اختر الخيار",
+    "createTicket": "إنشاء تذكرة",
     "walkin": "المشي في",
     "appointment": "موعد",
     "deparmtents": "الأقسام",
