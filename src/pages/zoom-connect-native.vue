@@ -424,7 +424,6 @@ export default {
       await this.client.leave();
     }
     ZoomVideo.destroyClient();
-    this.setSelectedOnspotConsultation({});
     next();
   },
   methods: {

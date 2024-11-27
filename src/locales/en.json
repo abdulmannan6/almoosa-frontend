@@ -570,6 +570,9 @@
     "appointmentSession": "Appointment Session",
     "episode": "Episode",
     "dischargeSummary": "Discharge Summary Report",
+    "escortForm": "Escort Availability Report",
+    "patientEducation": "Patient Education Report",
+    "dischargeInstruction": "Discharge Instruction Report",
     "dischargeSummaryNATitle": "Discharge Summary",
     "dischargeSummaryNAText": "Discharge Summary is not uploaded right now. Please try again later"
   },
@@ -711,6 +714,8 @@
     "selectLanguage": "Select Language First"
   },
   "noData": "No Data To Show",
+  "noRadiologyReport": "No Radiology Report(s) to preview!",
+  "noLabReports": "No Lab Report(s) to preview!",
   "noRecord": "No Record Found",
   "cantJoinCall": "Not allowed to join call",
   "cantJoinCallPaymetPending": "Payment is pending for this appointment. Cannot Join Call",
