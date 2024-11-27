@@ -465,7 +465,6 @@ export default {
     this.fetchBanner();
     this.fetchBanners();
     this.setBookingSpeciality(null);
-    this.getTicket();
   },
   computed: {
     ...mapGetters("user", ["getUserInfo", "getMainBanner"]),
@@ -568,17 +567,23 @@ export default {
       this.setTeleConsultation(teleConsultation.data.data);
       this.navigateTo("Connect Zoom Native");
     },
-    getTicket() {
+    handleQueueSystemClick() {
       appointmentService.getTicketV1().then(
         (response) => {
           if (response.data.status) {
             this.ticketData = response.data.data.items[0];
-            console.log("Patient Ticket is", this.ticketData);
+            if (this.ticketData) {
+              this.navigateTo("Ticket List");
+            } else {
+              this.openQueueSystemModal();
+            }
           } else {
+            this.openQueueSystemModal();
             this.failureToast(response.data.message);
           }
         },
         (error) => {
+          this.openQueueSystemModal();
           if (!this.isAPIAborted(error))
             this.failureToast(
               error.response &&
@@ -587,16 +592,6 @@ export default {
             );
         }
       );
-    },
-    handleQueueSystemClick() {
-      if (this.ticketData) {
-        // this.setTicketData(this.ticketData);
-        // console.log("Getting Ticket Data is", this.getTicketData);
-        this.navigateTo("Ticket List");
-      } else {
-        this.openQueueSystemModal();
-        // console.log("handling queue system modal");
-      }
     },
   },
 };

@@ -50,9 +50,12 @@
                 <div class="appointment-card default">
                   <div class="appointment-details appointment-flex">
                     <div class="doctor-name">
-                      <span>{{ $t("queueSystem.tokenNo") }}</span>
-                      <!-- {{ ticket[getLocaleKey("token")] || "N/A" }} -->
-                      {{ ticket.token }}
+                      <div>
+                        {{ ticket.department[getLocaleKey("title")] || "N/A" }}
+                      </div>
+                      <div>
+                        {{ $t("queueSystem.tokenNo") }} {{ ticket.token }}
+                      </div>
                       <div class="view-btn">
                         <button
                           class="btn btn-primary make-appointment"
