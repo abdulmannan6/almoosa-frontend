@@ -259,6 +259,7 @@
     "Book a Consultation": "Book a Consultation",
     "My Profile": "My Profile",
     "Medical File": "Medical File",
+    "Queue System": "Queue System",
     "Check Symptoms": "Check Symptoms",
     "View Family Member": " Family&nbsp;Member",
     "Upcoming Appointment": "Upcoming Appointment",
@@ -291,7 +292,6 @@
       "View your all inpatients data here": "View your all inpatients data here",
       "View your all critical outpatients data here": "View your all critical outpatients data here",
       "View your all ovr patients data here": "View your all OVR patients data here"
-
     }
   },
   "upcomingAppointment": {
@@ -310,6 +310,24 @@
       "confirm": "Hey, Wait!",
       "confirmText": "Are you sure, you want to cancel your appointment?"
     }
+  },
+  "queueSystem": {
+    "queueSystemTag": "Queue System",
+    "selectOption": "Select Option",
+    "walkin": "Walk-in",
+    "appointment": "Appointment",
+    "deparmtents": "Deparmtents",
+    "findSpecialist": "Find specialist by selecting department",
+    "searchDepartment": "Search Department",
+    "list": "Ticket List",
+    "newRequest": "New Ticket Request",
+    "checkin": "Check-in",
+    "tokenNo": "Token No:",
+    "bookAppointment": "Book Appointment",
+    "tokenSuccess": "Token generated successfully",
+    "regenerateTicket": "Regenerate Ticket",
+    "tokenRegenerated": "Ticket regenerated successfully",
+    "selectDepartment": "Select Department"
   },
   "onspotConsultation": {
     "iAgree": "I Agree",

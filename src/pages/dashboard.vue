@@ -63,9 +63,7 @@
               {{ $t("modules.Ovr") }}
               <div class="sub-title">
                 {{
-                  $t(
-                    "modules.description.View your all ovr patients data here"
-                  )
+                  $t("modules.description.View your all ovr patients data here")
                 }}
               </div>
             </div>
@@ -286,8 +284,10 @@
               :class="{ uniques: item.unique }"
               :key="'dashboard-item-' + index"
               @click="
-                item.link
-                  ? navigateTo(item.link, item.param, item.external)
+                item.link === 'queue-system' // Check if the item is the 'Queue System'
+                  ? handleQueueSystemClick()
+                  : item.link
+                  ? navigateTo(item.link, item.param, item.external) // Existing navigation logic
                   : navigateTo('Coming Soon')
               "
             >
@@ -303,6 +303,7 @@
         </div>
       </div>
     </template>
+    <queue-system-modal />
   </div>
 </template>
 
@@ -310,11 +311,13 @@
 import { mapActions, mapGetters } from "vuex";
 import { appointmentService, userService } from "../services";
 import { swiper, swiperSlide } from "vue-awesome-swiper";
+import queueSystemModal from "../pages/queue-system/queue-system-modal.vue";
 import "swiper/dist/css/swiper.css";
 export default {
   components: {
     swiper,
     swiperSlide,
+    "queue-system-modal": queueSystemModal,
   },
   data() {
     return {
@@ -367,6 +370,11 @@ export default {
           icon: "medical-file-svg",
           link: "Medical File",
           unique: true,
+        },
+        {
+          text: "Queue System",
+          icon: "queue-svg",
+          link: "queue-system",
         },
         {
           text: "Health Education",
@@ -441,6 +449,7 @@ export default {
       banners: [],
       showButtons: true,
       showSlider: false,
+      ticketData: null,
     };
   },
   mounted() {
@@ -455,10 +464,11 @@ export default {
     }
     this.fetchBanner();
     this.fetchBanners();
+    this.setBookingSpeciality(null);
   },
   computed: {
     ...mapGetters("user", ["getUserInfo", "getMainBanner"]),
-    ...mapGetters("appointment", ["getBookingMethod"]),
+    ...mapGetters("appointment", ["getBookingMethod", "getTicketData"]),
   },
   methods: {
     ...mapActions("appointment", [
@@ -466,6 +476,8 @@ export default {
       "setDoctorsList",
       "setTeleConsultation",
       "setSelectedAppointment",
+      "setBookingSpeciality",
+      "setTicketData",
     ]),
     ...mapActions("user", ["setMainBanner"]),
     fetchBanner() {
@@ -517,6 +529,13 @@ export default {
         );
       }
     },
+    openQueueSystemModal() {
+      console.log("Opening the Modal");
+      this.$bvModal.show("queueSystemCustomModal");
+    },
+    hideQueueSystemModal() {
+      this.$bvModal.hide("queueSystemCustomModal");
+    },
     onSpotConsultation() {
       this.navigateTo("OnSpot Lobby");
     },
@@ -547,6 +566,32 @@ export default {
       this.setSelectedAppointment(appointment);
       this.setTeleConsultation(teleConsultation.data.data);
       this.navigateTo("Connect Zoom Native");
+    },
+    handleQueueSystemClick() {
+      appointmentService.getTicketV1().then(
+        (response) => {
+          if (response.data.status) {
+            this.ticketData = response.data.data.items[0];
+            if (this.ticketData) {
+              this.navigateTo("Ticket List");
+            } else {
+              this.openQueueSystemModal();
+            }
+          } else {
+            this.openQueueSystemModal();
+            this.failureToast(response.data.message);
+          }
+        },
+        (error) => {
+          this.openQueueSystemModal();
+          if (!this.isAPIAborted(error))
+            this.failureToast(
+              error.response &&
+                error.response.data &&
+                error.response.data.message
+            );
+        }
+      );
     },
   },
 };
@@ -685,8 +730,7 @@ export default {
 
 .custom-width {
   // width: 320px !important;
-  flex: 1 1 calc(25% - 20px); 
+  flex: 1 1 calc(25% - 20px);
   box-sizing: border-box;
 }
-
 </style>

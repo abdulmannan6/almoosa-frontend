@@ -266,6 +266,7 @@
     "Radiology Reports": "تقارير الأشعة",
     "My Medications": "الأدوية",
     "Medical Insurance": "التأمين الطبي",
+    "Queue System": "نظام الطوابير",
     "My Timelines": "تاريخك الطبي",
     "Health Education": "التثقيف الطبي",
     "View Promotions": "العروض و الخدمات",
@@ -309,6 +310,24 @@
       "confirm": "مهلا انتظر!",
       "confirmText": "هل أنت متأكد من إلغاء موعدك؟"
     }
+  },
+  "queueSystem": {
+    "queueSystemTag": "نظام الطابور",
+    "selectOption": "اختر الخيار",
+    "walkin": "المشي في",
+    "appointment": "موعد",
+    "deparmtents": "الأقسام",
+    "findSpecialist": "ابحث عن متخصص من خلال اختيار القسم",
+    "searchDepartment": "البحث عن قسم",
+    "list": "قائمة التذاكر",
+    "newRequest": "طلب تذكرة جديدة",
+    "checkin": "تسجيل الوصول",
+    "tokenNo": "رقم التذكرة:",
+    "bookAppointment": "حجز موعد",
+    "tokenSuccess": "تم إنشاء الرمز بنجاح",
+    "regenerateTicket": "إعادة توليد التذكرة",
+    "tokenRegenerated": "تمت إعادة توليد التذكرة بنجاح",
+    "selectDepartment": "اختر القسم"
   },
   "onspotConsultation": {
     "iAgree": "أنا موافق",
