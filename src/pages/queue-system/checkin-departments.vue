@@ -13,7 +13,7 @@
         </div>
         <div class="heading-text">
           <div class="heading-title">
-            {{ $t("queueSystem.deparmtents") }}
+            {{ $t("queueSystem.searchDepartment") }}
           </div>
           <div class="heading-subTitle">
             {{ $t("queueSystem.findSpecialist") }}
