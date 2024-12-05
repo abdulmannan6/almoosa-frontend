@@ -1,5 +1,5 @@
 <template>
-  <div class="doctor-list-container page-body-container standard-width">
+  <div class="doctor-list-container page-body-container standard-width" v-show="!getLoading">
     <back-navigation
       :backLink="'Patient Walkin'"
       :title="$t('doctorList.physicianList')"
@@ -83,7 +83,7 @@ export default {
       "getBookingMethod",
       "getBookingDate",
       "getBookingDoctor",
-      "getTicketData"
+      "getTicketData",
     ]),
   },
   mounted() {
@@ -117,7 +117,9 @@ export default {
       let payload = {
         type: "W",
         department_id: this.getBookingSelectedSpeciality.id,
-        doctor_id: parseInt(this.getBookingDoctor.id),
+        doctor_id: this.getBookingDoctor
+          ? parseInt(this.getBookingDoctor.id)
+          : null,
       };
       // console.log("creating walk-in ticket data", payload);
 
@@ -129,7 +131,6 @@ export default {
             this.$root.$emit("refresh-ticket-list", data);
             this.successToast(this.$t("queueSystem.tokenSuccess"));
             this.navigateTo("Ticket List");
-
           } else {
             this.failureToast(response.data.message);
           }
@@ -147,8 +148,6 @@ export default {
     setSelectedDoctor(doctor) {
       this.setBookingDoctor(doctor);
       this.setBookingSpeciality(this.getBookingSelectedSpeciality);
-      // console.log("doctor dep id is", this.getBookingSelectedSpeciality.id);
-      // console.log("doctor is", this.getBookingDoctor.id);
       this.walkinTicket();
     },
     fetchDoctorList() {
@@ -164,6 +163,9 @@ export default {
             if (response.status) {
               this.setDoctorsList(response.data.items);
               this.filteredDoctors = [...response.data.items];
+              if (this.filteredDoctors.length === 0) {
+                this.walkinTicket();
+              }
             } else {
               this.filteredDoctors = [];
               this.failureToast(response.message);

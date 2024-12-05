@@ -7,11 +7,13 @@
     <div class="row">
       <div class="col-sm-12">
         <div class="add-new-ticket">
-          <div class="icon" @click="openQueueSystemModal()">
-            <img src="../../assets/images/add.svg" alt="add" />
-          </div>
-          <div class="text">
-            {{ $t("queueSystem.newRequest") }}
+          <div class="add-new-ticket-container" @click="openQueueSystemModal()">
+            <div class="icon">
+              <img src="../../assets/images/add.svg" alt="add" />
+            </div>
+            <div class="text">
+              {{ $t("queueSystem.newRequest") }}
+            </div>
           </div>
         </div>
       </div>
@@ -188,5 +190,12 @@ export default {
 .bar-code > img {
   width: 10rem !important;
   height: 4rem !important;
+}
+
+.add-new-ticket-container {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
 }
 </style>
