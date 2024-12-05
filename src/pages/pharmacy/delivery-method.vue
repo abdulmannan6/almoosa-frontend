@@ -1,7 +1,7 @@
 <template>
     <div class="delivery-method-main">
         <div class="cart-section">
-            <div class="cart-left">
+            <div class="cart-left" v-if="productStatus !== 'pre-order'">
                 <div class="delivery-method-section">
                     <div class="option-category">
                         <div class="heading">
@@ -100,7 +100,7 @@
                 </div>
             </div>
 
-            <div class="cart-right">
+            <div class="cart-right" :class="productStatus"> 
                 <div class="delivery-address-section" v-if="deliveryType === 'home-delivery'">
                     <div class="delivery-address-header">
                         <div class="heading">
@@ -150,7 +150,7 @@
                     </div>
 
                     <div class="summary-items w200">
-                        <div class="particular-summary-item" v-for="(summary, index) of summaryItems"
+                        <div class="particular-summary-item" v-for="(summary, index) of flatSummaryItems"
                             :class="{ divider: index == 3 }">
                             <div class="item-name">
                                 <span>{{ summary.title }}</span>
@@ -200,6 +200,7 @@ export default {
                 { title: 'Coupon Discount (10%)', amount: '21.43' },
                 { title: 'Shipping Charges', amount: '21.43' },
             ],
+            productStatus: '',
             currentPaymentMethod: '',
             paymentMethods: [
                 { icon: require('../../assets/images/pharmacy/tamara-logo.png'), name: 'Tamara Payment' },
@@ -224,9 +225,15 @@ export default {
             this.subDeliveryType = subDeliveryType;
         }
     },
+    mounted(){
+        this.productStatus = this.$route.query.productStatus;
+    },
     computed: {
         subDeliveryTypes() {
             return this.deliveryType === 'pickup' ? ['regular-pickup', 'pickup-now'] : ['normal-delivery', 'fast-delivery']
+        },
+        flatSummaryItems(){
+            return this.productStatus === 'pre-order' ? this.summaryItems.filter(i => i.title !== 'Coupon Discount (10%)') : this.summaryItems;
         }
     }
 }
@@ -406,6 +413,10 @@ export default {
             display: flex;
             flex-direction: column;
             gap: 1em;
+
+            &.pre-order{
+                margin: 0 auto;
+            }
 
             @media screen and (max-width:900px) {
                 width: 100%;

@@ -25,13 +25,22 @@
 <script>
     export default{
         name: 'free-shipping-dialog',
+        data(){
+            return{
+                productStatus: ''
+            }
+        },
         methods: {
             handleClose(){
                 this.$emit('handleClose', false);
             },
             goToDeliveryMethods(){
-                this.navigateTo('Delivery Method');
+                // this.navigateTo('Delivery Method');
+                this.$router.push({name: 'Delivery Method', query: {productStatus: this.productStatus}})
             }
+        },
+        mounted(){
+            this.productStatus = this.$route.query.productStatus;
         }
     }
 </script>

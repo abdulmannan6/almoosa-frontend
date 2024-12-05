@@ -28,7 +28,7 @@
                     </div>
                 </div>
                 <div class="products-listing">
-                    <div class="particular-product" v-for="(product, index) of products">
+                    <div class="particular-product" v-for="(product, index) of boughtProducts">
                         <div class="product-detail">
                             <div class="product-image">
                                 <img :src="product.image" alt="">
@@ -65,7 +65,7 @@
                 </div>
             </div>
             <div class="cart-right">
-                <div class="prescription-section">
+                <div class="prescription-section" v-if="productStatus !== 'pre-order'">
                     <div class="presc-header">
                         <div class="left">
                             <div class="heading">
@@ -103,44 +103,46 @@
                         </div>
                     </div>
                 </div>
-                <div class="coupon-section">
-                    <div class="coupon-code-field" v-if="!couponAdded">
-                        <label for="">{{ $t('coupon-code') }}</label>
-                        <div class="field-container">
-                            <div class="field-part">
-                                <input type="text">
-                            </div>
-                            <div class="add-btn">
-                                <button @click="toggleCoupon()">{{ $t('add') }}</button>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="coupon-reward-section" v-else>
-                        <div class="reward-detail">
-                            <div class="reward-icon">
-                                <img src="../../assets/images/pharmacy/reward-green-svg.svg" alt="">
-                            </div>
-                            <div class="reward-text">
-                                {{ $t('cashback-rewarded-to-you', { cashback: 10 }) }}
-                            </div>
-                        </div>
-                        <div class="divider"></div>
-                        <div class="voucher-implication">
-                            <div class="left-part">
-                                <div class="check-icon">
-                                    <img src="../../assets/images/pharmacy/dark-blue-check.svg" alt="">
+                <div class="coupon-section" >
+                    <template v-if="productStatus !== 'pre-order'">
+                        <div class="coupon-code-field" v-if="!couponAdded">
+                            <label for="">{{ $t('coupon-code') }}</label>
+                            <div class="field-container">
+                                <div class="field-part">
+                                    <input type="text">
                                 </div>
-                                <div class="verify-text w200">
-                                    {{ $t('voucher-applied') }}
-                                </div>
-                            </div>
-                            <div class="right-part">
-                                <div class="remove-coupon w200" @click="toggleCoupon()">
-                                    {{ $t('remove') }}
+                                <div class="add-btn">
+                                    <button @click="toggleCoupon()">{{ $t('add') }}</button>
                                 </div>
                             </div>
                         </div>
-                    </div>
+                        <div class="coupon-reward-section" v-else>
+                            <div class="reward-detail">
+                                <div class="reward-icon">
+                                    <img src="../../assets/images/pharmacy/reward-green-svg.svg" alt="">
+                                </div>
+                                <div class="reward-text">
+                                    {{ $t('cashback-rewarded-to-you', { cashback: 10 }) }}
+                                </div>
+                            </div>
+                            <div class="divider"></div>
+                            <div class="voucher-implication">
+                                <div class="left-part">
+                                    <div class="check-icon">
+                                        <img src="../../assets/images/pharmacy/dark-blue-check.svg" alt="">
+                                    </div>
+                                    <div class="verify-text w200">
+                                        {{ $t('voucher-applied') }}
+                                    </div>
+                                </div>
+                                <div class="right-part">
+                                    <div class="remove-coupon w200" @click="toggleCoupon()">
+                                        {{ $t('remove') }}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </template>
 
                     <div class="wallet-section">
                         <div class="heading">
@@ -274,7 +276,12 @@ export default {
             openFreeShippingDialog: false,
             paymentType: '',
             paymentSubType: '',
+            productStatus: ''
         }
+    },
+    mounted(){
+        const { productStatus } = this.$route.query;
+        this.productStatus = productStatus;
     },
     methods: {
         toggleCoupon() {
@@ -306,6 +313,12 @@ export default {
         },
         previewImage() {
             window.open(require('../../assets/images/pharmacy/dummy-prescription.png'), { target: '_blank' });
+        }
+    },
+    computed: {
+        boughtProducts(){
+            console.log(this.productStatus, 'this.productStatus')
+            return this.productStatus === 'pre-order' ? [this.products[0]]: this.products;
         }
     }
 }

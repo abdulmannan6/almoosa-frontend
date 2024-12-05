@@ -243,7 +243,8 @@ export default {
             this.descriptions[index].isOpened = !this.descriptions[index].isOpened;
         },
         goToAddToCart(){
-            this.navigateTo('Add To Cart');
+            // this.navigateTo('Add To Cart');
+            this.$router.push({name: 'Add To Cart', query: {productStatus: this.product.status}})
         },
         toggleNotifyAvailability(){
             this.notify = !this.notify;
