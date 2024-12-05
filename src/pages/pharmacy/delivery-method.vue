@@ -168,7 +168,7 @@
                             </div>
                         </div>
                     </div>
-                    <div class="conditions-section">
+                    <div class="conditions-section" v-if="productStatus!=='pre-order'">
                         <div class="checkbox-field">
                             <input type="checkbox" name="" id="">
                         </div>
