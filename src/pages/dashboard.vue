@@ -67,8 +67,9 @@
                 }}
               </div>
             </div>
-            <div class="icon small-icon">
-              <user-report-svg />
+            <div class="icon small-icon png-sizing">
+              <!-- <ovr-module-svg /> -->
+              <img src="../assets/images/ovr-icon.png" alt="" />
             </div>
           </div>
         </div>
@@ -733,5 +734,9 @@ export default {
   // width: 320px !important;
   flex: 1 1 calc(25% - 20px);
   box-sizing: border-box;
+}
+
+.png-sizing > img {
+  height: 4rem;
 }
 </style>

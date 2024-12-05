@@ -20,6 +20,7 @@ import doctorLaptop from './modules/doctor-laptop'
 import remoteConsultation from './modules/remote-consultation.vue'
 import onSite from './modules/on-site.vue'
 import onSpot from './modules/on-spot.vue'
+import ovrModule  from './modules/ovr-module.vue'
 import medicalFile from './modules/medical-file.vue'
 import homeHealthcare from './modules/home-healthcare.vue'
 import doctor from './modules/doctor'
@@ -74,6 +75,7 @@ Vue.component('doctor-laptop-svg', doctorLaptop)
 Vue.component('remote-consultation-svg', remoteConsultation)
 Vue.component('on-site-svg', onSite)
 Vue.component('on-spot-svg', onSpot)
+Vue.component('ovr-module-svg', ovrModule)
 Vue.component('medical-file-svg', medicalFile)
 Vue.component('home-healthcare-svg', homeHealthcare)
 Vue.component('doctor-svg', doctor)
