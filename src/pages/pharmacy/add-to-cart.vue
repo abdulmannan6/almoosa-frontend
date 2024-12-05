@@ -305,7 +305,11 @@ export default {
         },
         goToDeliveryMethod() {
             // this.navigateTo('Delivery Method')
-            this.openFreeShippingDialog = true;
+            if( this.productStatus === 'pre-order'){
+                this.$router.push({name: "Delivery Method", query: {productStatus: this.productStatus}})
+            }else{
+                this.openFreeShippingDialog = true;
+            }
             // window.scrollTo(0,0)
         },
         handleCloseFreeShippingDialog(openFreeShippingDialog) {
