@@ -85,6 +85,8 @@ export const apiPath = {
         walkinTicket: getApiObject("post", "patient-queue", "v1"),
         appointmentTicket: getApiObject("post", "patient-queue"),
         makeCheckin: getApiObject("post", "patient-queue/check-in"),
+        getDepartments: getApiObject("get", "patient-queue/departments"),
+        getCheckinDepartments: getApiObject("get", "patient-queue/departments/checkin"),
     },
 
     promotions: {

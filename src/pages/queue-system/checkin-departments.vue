@@ -116,7 +116,7 @@ export default {
       this.navigateTo("Ticket List");
     }
     {
-      this.fetchQueueSystem();
+      this.fetchDepartment();
     }
   },
   methods: {
@@ -132,21 +132,13 @@ export default {
       "setBookingSpeciality",
       "setTicketData",
     ]),
-    fetchQueueSystem() {
-      systemConfigService.fetchQueue("?title=QUEUE_SYSTEM_CONFIG").then(
+    fetchDepartment() {
+      appointmentService.getCheckinDepartmentsV1().then(
         (response) => {
           if (response.data.status) {
             let data = response.data.data.items;
-            console.log("Data in patient queue system is", data);
-            this.systemConfig = { ...data[0] };
-            let config = JSON.parse(this.systemConfig.value);
-            if (config && config.checkin_departments) {
-              console.log(
-                "Departments from config is",
-                config.checkin_departments
-              );
-              this.departments = config.checkin_departments;
-            }
+            this.departments = data;
+            console.log("Fetch Department Data is", data);
           } else {
             this.failureToast(response.data.message);
           }
@@ -165,7 +157,6 @@ export default {
       this.selectedDepartment = department;
       console.log("Selected Department is:", department);
     },
-
 
     findSpecialist() {
       if (!this.selectedDepartment) {

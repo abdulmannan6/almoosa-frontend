@@ -73,7 +73,11 @@
 </template>
 <script>
 import { mapActions, mapGetters } from "vuex";
-import { systemConfigService, userService } from "../../services";
+import {
+  appointmentService,
+  systemConfigService,
+  userService,
+} from "../../services";
 
 export default {
   data() {
@@ -94,22 +98,17 @@ export default {
     ...mapGetters("appointment", ["getBookingSelectedSpeciality"]),
   },
   mounted() {
-    this.fetchQueueSystem();
+    this.fetchDepartment();
   },
   methods: {
     ...mapActions("appointment", ["setBookingSpeciality"]),
-    fetchQueueSystem() {
-      systemConfigService.fetchQueue("?title=QUEUE_SYSTEM_CONFIG").then(
+    fetchDepartment() {
+      appointmentService.getDepartmentsV1().then(
         (response) => {
           if (response.data.status) {
             let data = response.data.data.items;
-            console.log("Data in patient queue system is", data);
-            this.systemConfig = { ...data[0] };
-            let config = JSON.parse(this.systemConfig.value);
-            if (config && config.departments) {
-              console.log("Departments from config is", config.departments);
-              this.departments = config.departments; 
-            }
+            this.departments = data;
+            console.log("Fetch Department Data is", data);
           } else {
             this.failureToast(response.data.message);
           }
@@ -135,7 +134,7 @@ export default {
       }
       this.setBookingSpeciality(this.selectedDepartment);
       console.log("Selected Doctor:", this.getBookingSelectedSpeciality.id);
-      // 
+      //
       this.navigateTo("Queue Doctors");
     },
   },
