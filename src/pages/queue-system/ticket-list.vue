@@ -53,7 +53,7 @@
                   <div class="appointment-details appointment-flex">
                     <div class="doctor-name">
                       <div>
-                        {{ ticket.department[getLocaleKey("title")] || "N/A" }}
+                        {{ ticket.current_department[getLocaleKey("title")] || "N/A" }}
                       </div>
                       <div>
                         {{ $t("queueSystem.tokenNo") }} {{ ticket.token }}
