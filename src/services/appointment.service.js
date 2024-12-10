@@ -34,7 +34,10 @@ export const appointmentService = {
     getTicketV1,
     walkinTicketV1,
     appointmentTicketV1,
-    makeCheckinV1
+    makeCheckinV1,
+    getDepartmentsV1,
+    getCheckinDepartmentsV1,
+
 }
 
 function getUpcomingAppointemnts(id) {
@@ -290,5 +293,18 @@ function makeCheckinV1(data) {
         method: apiPath.appointment.makeCheckin.method,
         url: apiPath.appointment.makeCheckin.url,
         data
+    })
+}
+function getDepartmentsV1() {
+    return axios({
+        method: apiPath.appointment.getDepartments.method,
+        url: apiPath.appointment.getDepartments.url,
+    })
+}
+
+function getCheckinDepartmentsV1() {
+    return axios({
+        method: apiPath.appointment.getCheckinDepartments.method,
+        url: apiPath.appointment.getCheckinDepartments.url,
     })
 }
