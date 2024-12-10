@@ -25,6 +25,7 @@ import medicalFile from './modules/medical-file.vue'
 import homeHealthcare from './modules/home-healthcare.vue'
 import doctor from './modules/doctor'
 import family from './modules/family'
+import queue from './modules/queue'
 import healthShield from './modules/health-shield'
 import briefcase from './modules/briefcase'
 import heartCheckup from './modules/heart-checkup'
@@ -79,6 +80,7 @@ Vue.component('medical-file-svg', medicalFile)
 Vue.component('home-healthcare-svg', homeHealthcare)
 Vue.component('doctor-svg', doctor)
 Vue.component('family-svg', family)
+Vue.component('queue-svg', queue)
 Vue.component('health-shield-svg', healthShield)
 Vue.component('briefcase-svg', briefcase)
 Vue.component('heart-checkup-svg', heartCheckup)

@@ -255,10 +255,11 @@
     "Virtual Consultations": "Virtual Consultations",
     "Remote Consultations": "Remote Consultation",
     "On-site Consultations": "On-site Consultation",
-    "On-spot Consultations": "On-spot Consultation",
+    "RRT Consultations": "RRT",
     "Book a Consultation": "Book a Consultation",
     "My Profile": "My Profile",
     "Medical File": "Medical File",
+    "Queue System": "Queue System",
     "Check Symptoms": "Check Symptoms",
     "View Family Member": " Family&nbsp;Member",
     "Upcoming Appointment": "Upcoming Appointment",
@@ -291,7 +292,6 @@
       "View your all inpatients data here": "View your all inpatients data here",
       "View your all critical outpatients data here": "View your all critical outpatients data here",
       "View your all ovr patients data here": "View your all OVR patients data here"
-
     }
   },
   "upcomingAppointment": {
@@ -310,6 +310,25 @@
       "confirm": "Hey, Wait!",
       "confirmText": "Are you sure, you want to cancel your appointment?"
     }
+  },
+  "queueSystem": {
+    "queueSystemTag": "Queue System",
+    "createTicket": "Create Ticket",
+    "selectOption": "Select Option",
+    "walkin": "Walk-in",
+    "appointment": "Appointment",
+    "deparmtents": "Deparmtents",
+    "findSpecialist": "Find specialist by selecting department",
+    "searchDepartment": "Search for Department",
+    "list": "Ticket List",
+    "newRequest": "New Ticket Request",
+    "checkin": "Check-in",
+    "tokenNo": "Token No:",
+    "bookAppointment": "Book Appointment",
+    "tokenSuccess": "Token generated successfully",
+    "regenerateTicket": "Re-create the ticket",
+    "tokenRegenerated": "Ticket regenerated successfully",
+    "selectDepartment": "Select Department"
   },
   "onspotConsultation": {
     "iAgree": "I Agree",
@@ -570,6 +589,9 @@
     "appointmentSession": "Appointment Session",
     "episode": "Episode",
     "dischargeSummary": "Discharge Summary Report",
+    "escortForm": "Escort Availability Report",
+    "patientEducation": "Patient Education Report",
+    "dischargeInstruction": "Discharge Instruction Report",
     "dischargeSummaryNATitle": "Discharge Summary",
     "dischargeSummaryNAText": "Discharge Summary is not uploaded right now. Please try again later"
   },
@@ -711,6 +733,8 @@
     "selectLanguage": "Select Language First"
   },
   "noData": "No Data To Show",
+  "noRadiologyReport": "No Radiology Report(s) to preview!",
+  "noLabReports": "No Lab Report(s) to preview!",
   "noRecord": "No Record Found",
   "cantJoinCall": "Not allowed to join call",
   "cantJoinCallPaymetPending": "Payment is pending for this appointment. Cannot Join Call",

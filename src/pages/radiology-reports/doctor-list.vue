@@ -14,13 +14,13 @@
       <b-card-body class="py-0 px-3 mt-4">
         <div
           class="appointment-list"
-          :class="{ noData: !reportAppointments || !reportAppointments.length }"
+          :class="{ noRadiologyReport: !reportAppointments || !reportAppointments.length }"
         >
           <div class="loading no-data" v-if="reportAppointments == null">
             {{ $t("loading") }}
           </div>
           <div class="no-data" v-else-if="!reportAppointments.length">
-            {{ $t("noData") }}
+            {{ $t("noRadiologyReport") }}
           </div>
           <template v-else>
             <div

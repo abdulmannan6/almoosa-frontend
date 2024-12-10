@@ -255,7 +255,7 @@
     "Virtual Consultations": "موعد افتراضي",
     "Remote Consultations": "موعد عن بعد",
     "On-site Consultations": "موعد في العيادة",
-    "On-spot Consultations": "المشاورات على الفور",
+    "RRT Consultations": "فريق الاستجابة السريع",
     "Book a Consultation": "احجز استشارة",
     "Check Symptoms": "فاحص الاعراض",
     "My Profile": "ملفي الشخصي",
@@ -266,6 +266,7 @@
     "Radiology Reports": "تقارير الأشعة",
     "My Medications": "الأدوية",
     "Medical Insurance": "التأمين الطبي",
+    "Queue System": "نظام الطوابير",
     "My Timelines": "تاريخك الطبي",
     "Health Education": "التثقيف الطبي",
     "View Promotions": "العروض و الخدمات",
@@ -309,6 +310,25 @@
       "confirm": "مهلا انتظر!",
       "confirmText": "هل أنت متأكد من إلغاء موعدك؟"
     }
+  },
+  "queueSystem": {
+    "queueSystemTag": "نظام الطابور",
+    "selectOption": "اختر الخيار",
+    "createTicket": "إنشاء تذكرة",
+    "walkin": "المشي في",
+    "appointment": "موعد",
+    "deparmtents": "الأقسام",
+    "findSpecialist": "ابحث عن متخصص من خلال اختيار القسم",
+    "searchDepartment": "١بحث عن ١لقسم",
+    "list": "قائمة التذاكر",
+    "newRequest": "طلب تذكرة جديدة",
+    "checkin": "تسجيل الوصول",
+    "tokenNo": "رقم التذكرة:",
+    "bookAppointment": "حجز موعد",
+    "tokenSuccess": "تم إنشاء الرمز بنجاح",
+    "regenerateTicket": "إعادة إنشاء التذكرة",
+    "tokenRegenerated": "تمت إعادة توليد التذكرة بنجاح",
+    "selectDepartment": "اختر القسم"
   },
   "onspotConsultation": {
     "iAgree": "أنا موافق",
@@ -565,7 +585,10 @@
     "viewDetails": "عرض التفاصيل",
     "appointmentSession": "جلسة التعيين",
     "episode": "حلقة",
-    "dischargeSummary": "تقرير الخروج",
+    "dischargeSummary": "تقرير ملخص الخروج",
+    "escortForm": "تقرير المرافق",
+    "dischargeInstruction": "تقرير تعليمات الخروج",
+    "patientEducation": "التثقيف الطبي",
     "dischargeSummaryNATitle": "ملخص الخروج",
     "dischargeSummaryNAText": "لم يتم تحميل ملخص الخروج الآن. يرجى المحاولة مرة أخرى لاحقًا"
   },
@@ -707,6 +730,8 @@
     "selectLanguage": "اختر اللغة أولاً"
   },
   "noData": "لا يوجد بيانات",
+  "noRadiologyReport": "لا توجد تقارير أشعة لعرضها!",
+  "noLabReports": "لا توجد تقارير مختبر لعرضها!",
   "noRecord": "لا يوجد سجلات",
   "cantJoinCall": "غير مسموح له بالانضمام إلى المكالمة",
   "cantJoinCallPaymetPending": "الدفع معلق لهذا الموعد. لا يمكن الانضمام إلى المكالمة",
