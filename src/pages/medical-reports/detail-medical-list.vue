@@ -277,6 +277,7 @@ export default {
           doctor_name: this.getSelectedTimeline.doctor_name,
           department_id: this.getSelectedTimeline.department_id,
           doctor_id: this.getSelectedTimeline.doctor_id,
+          visit_date: this.getSelectedTimeline.start_date,
         })
         .then((response) => {
           if (response.data.status) {
