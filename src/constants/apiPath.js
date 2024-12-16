@@ -82,6 +82,7 @@ export const apiPath = {
         joinTeleConsultation: getApiObject("post", "tele-consultation/token"),
         ringPatient: getApiObject("post", "tele-consultation/ring"),
         getTicket: getApiObject("get", "patient-queue"),
+        getStatus: getApiObject("post", "patient-queue/token/status"),
         walkinTicket: getApiObject("post", "patient-queue", "v1"),
         appointmentTicket: getApiObject("post", "patient-queue"),
         makeCheckin: getApiObject("post", "patient-queue/check-in"),
