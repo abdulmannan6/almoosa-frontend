@@ -37,7 +37,8 @@ export const appointmentService = {
     makeCheckinV1,
     getDepartmentsV1,
     getCheckinDepartmentsV1,
-    getStatusV1
+    getStatusV1,
+    getQueueClinics
 }
 
 function getUpcomingAppointemnts(id) {
@@ -65,6 +66,13 @@ function getClinicsV1() {
     return axios({
         method: apiPath.appointment.clinicsV1.method,
         url: apiPath.appointment.clinicsV1.url
+    })
+}
+
+function getQueueClinics() {
+    return axios({
+        method: apiPath.appointment.queueClinics.method,
+        url: apiPath.appointment.queueClinics.url
     })
 }
 

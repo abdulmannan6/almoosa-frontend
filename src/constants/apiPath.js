@@ -39,6 +39,7 @@ export const apiPath = {
         homeHealthcare: getApiObject("get", "clinics/home-health-care", "v2"),
         subspecialities: (id) => getApiObject("get", "specialities/sub/" + id, 'v2'),
         clinicsV1: getApiObject("get", "clinics"),
+        queueClinics: getApiObject("get", "patient-queue/clinics"),
         specialities: (query) => getApiObject("get", "specialities/parent" + query, "v2"),
         specialitiesV1: getApiObject("get", "specialities"),
         symptomsSpecialitiesV1: getApiObject("get", "specialities/selected-questions"),
