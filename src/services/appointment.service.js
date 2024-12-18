@@ -303,10 +303,10 @@ function makeCheckinV1(data) {
         data
     })
 }
-function getDepartmentsV1() {
+function getDepartmentsV1(query) {
     return axios({
-        method: apiPath.appointment.getDepartments.method,
-        url: apiPath.appointment.getDepartments.url,
+        method: apiPath.appointment.getDepartments(query).method,
+        url: apiPath.appointment.getDepartments(query).url,
     })
 }
 
