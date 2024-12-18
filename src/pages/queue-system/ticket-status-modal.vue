@@ -36,8 +36,13 @@
           <div class="heading text-center">
             {{ $t("queueSystem.ticketDetails") }}
           </div>
+
+          <div class="barcode-container text-center my-2">
+            <img :src="ticket.bar_code" alt="" />
+          </div>
+
           <div class="status-container mt-2" v-if="status">
-            <div class="status-data">
+            <div class="status-data w-100">
               <h6 class="sub-heading">
                 <strong>
                   {{ $t("queueSystem.tokenNo") }}
@@ -54,12 +59,9 @@
                 <strong>
                   {{ $t("queueSystem.waitingTime") }}
                 </strong>
-                {{ status.estimated_waiting_time }} 
-                  {{ $t("queueSystem.minutes") }}
+                {{ status.estimated_waiting_time }}
+                {{ $t("queueSystem.minutes") }}
               </h6>
-            </div>
-            <div class="barcode-container">
-              <img :src="ticket.bar_code" alt="" />
             </div>
           </div>
           <div v-else>
@@ -105,7 +107,7 @@ export default {
   },
   methods: {
     closeModal() {
-      this.$emit("close"); 
+      this.$emit("close");
       this.$refs.ticketStatusModal.hide();
     },
   },
@@ -134,5 +136,10 @@ export default {
   display: flex;
   justify-content: space-between;
   align-items: center;
+}
+
+.status-data > .sub-heading {
+  display: flex;
+  justify-content: space-between;
 }
 </style>
