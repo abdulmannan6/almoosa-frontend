@@ -204,12 +204,11 @@ export default {
       return "";
     },
     getAppointments() {
-      // this.onsiteAppointments = [];
-      // this.virtualAppointments = [];
-      let userIdQueryParam = this.isDoctor
-        ? "doctor_id=" + this.getUserInfo.id
-        : "patient_id=" + this.getUserInfo.mrn_number;
-      appointmentService.getUpcomingAppointemnts(userIdQueryParam).then(
+      // let userIdQueryParam = this.isDoctor
+      //   ? "doctor_id=" + this.getUserInfo.id
+      //   : "patient_id=" + this.getUserInfo.mrn_number;
+      let query = "?type=onsite";
+      appointmentService.getQueueAppointemnts(query).then(
         (response) => {
           if (response.data.status) {
             // let data = response.data.data.items;
