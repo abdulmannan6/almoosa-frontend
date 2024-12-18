@@ -273,6 +273,11 @@ export default {
           visit_no: this.visit_no,
           appointment_id: this.getSelectedTimeline.id,
           preferred_language: this.selectedLanguage,
+          visit_type: this.getSelectedTimeline.episode_status,
+          doctor_name: this.getSelectedTimeline.doctor_name,
+          department_id: this.getSelectedTimeline.department_id,
+          doctor_id: this.getSelectedTimeline.doctor_id,
+          visit_date: this.getSelectedTimeline.start_date,
         })
         .then((response) => {
           if (response.data.status) {
