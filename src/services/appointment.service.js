@@ -38,7 +38,8 @@ export const appointmentService = {
     getDepartmentsV1,
     getCheckinDepartmentsV1,
     getStatusV1,
-    getQueueClinics
+    getQueueClinics,
+    getQueueAppointemnts
 }
 
 function getUpcomingAppointemnts(id) {
@@ -181,6 +182,12 @@ function fetchCurrentDoctorRating(query) {
     return axios({
         method: apiPath.appointment.currentDoctorRating(query).method,
         url: apiPath.appointment.currentDoctorRating(query).url,
+    })
+}
+function getQueueAppointemnts(query) {
+    return axios({
+        method: apiPath.appointment.queueAppointemnts(query).method,
+        url: apiPath.appointment.queueAppointemnts(query).url,
     })
 }
 
