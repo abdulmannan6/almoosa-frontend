@@ -90,10 +90,11 @@
     </div>
     <queue-system-modal />
     <ticket-status-modal
-      :status="selectedTicketStatus"
-      :ticket="ticketData"
-      @close="closeTicketStatusModal"
-    />
+  v-if="selectedTicketStatus && ticketData"
+  :status="selectedTicketStatus"
+  :ticket="ticketData"
+  @close="closeTicketStatusModal"
+/>
   </div>
 </template>
 
@@ -167,31 +168,32 @@ export default {
       );
     },
     async getStatus(ticket) {
-      let data = {
-        token: ticket.token,
-      };
-      await appointmentService.getStatusV1(data).then(
-        (response) => {
-          if (response.data.status) {
-            this.selectedTicketStatus = response.data.data;
-            this.ticketData = ticket;
-            this.setTicketData(ticket);
-            this.openTicketStatusModal();
-            this.startPollingStatus(ticket);
-          } else {
-            this.failureToast(response.data.message);
-          }
-        },
-        (error) => {
-          if (!this.isAPIAborted(error))
-            this.failureToast(
-              error.response &&
-                error.response.data &&
-                error.response.data.message
-            );
-        }
-      );
+  let data = {
+    token: ticket.token,
+  };
+  await appointmentService.getStatusV1(data).then(
+    (response) => {
+      if (response.data.status) {
+        this.selectedTicketStatus = response.data.data;
+        this.ticketData = ticket;
+        this.setTicketData(ticket);
+        this.$nextTick(() => {
+          this.openTicketStatusModal();
+          this.startPollingStatus(ticket);
+        });
+      } else {
+        this.failureToast(response.data.message);
+      }
     },
+    (error) => {
+      if (!this.isAPIAborted(error)) {
+        this.failureToast(
+          error.response && error.response.data && error.response.data.message
+        );
+      }
+    }
+  );
+},
     startPollingStatus(ticket) {
       this.clearPollingStatus();
 
