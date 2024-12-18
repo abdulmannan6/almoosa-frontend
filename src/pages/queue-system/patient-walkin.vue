@@ -184,7 +184,7 @@ export default {
     fetchDepartment(clinicId) {
       let query = `?clinic_id=${clinicId}`;
 
-      appointmentService.getSpecialities(query).then(
+      appointmentService.getDepartmentsV1(query).then(
         (response) => {
           if (response.data.status) {
             let data = response.data.data.items;
