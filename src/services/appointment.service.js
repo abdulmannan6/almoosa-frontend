@@ -30,7 +30,14 @@ export const appointmentService = {
     joinTeleConsultation,
     ringPatient,
     fetchCurrentDoctorRating,
-    fetchMonthAvailability
+    fetchMonthAvailability,
+    getTicketV1,
+    walkinTicketV1,
+    appointmentTicketV1,
+    makeCheckinV1,
+    getDepartmentsV1,
+    getCheckinDepartmentsV1,
+
 }
 
 function getUpcomingAppointemnts(id) {
@@ -40,7 +47,7 @@ function getUpcomingAppointemnts(id) {
     })
 }
 
-function getSubSpecialities(id){
+function getSubSpecialities(id) {
     return axios({
         method: apiPath.appointment.subspecialities(id).method,
         url: apiPath.appointment.subspecialities(id).url
@@ -62,7 +69,7 @@ function getClinicsV1() {
 }
 
 function getHomeHealthcare() {
-    return axios ({
+    return axios({
         method: apiPath.appointment.homeHealthcare.method,
         url: apiPath.appointment.homeHealthcare.url
     })
@@ -258,5 +265,46 @@ function fetchMonthAvailability(doctor, type, location_id, month, year) {
     return axios({
         method: apiPath.appointment.fetchMonthAvailability(doctor, type, location_id, month, year).method,
         url: apiPath.appointment.fetchMonthAvailability(doctor, type, location_id, month, year).url
+    })
+}
+function getTicketV1() {
+    return axios({
+        method: apiPath.appointment.getTicket.method,
+        url: apiPath.appointment.getTicket.url
+    })
+}
+function walkinTicketV1(data) {
+    return axios({
+        method: apiPath.appointment.walkinTicket.method,
+        url: apiPath.appointment.walkinTicket.url,
+        data
+    })
+}
+function appointmentTicketV1(data) {
+    return axios({
+        method: apiPath.appointment.appointmentTicket.method,
+        url: apiPath.appointment.appointmentTicket.url,
+        data
+    })
+}
+
+function makeCheckinV1(data) {
+    return axios({
+        method: apiPath.appointment.makeCheckin.method,
+        url: apiPath.appointment.makeCheckin.url,
+        data
+    })
+}
+function getDepartmentsV1() {
+    return axios({
+        method: apiPath.appointment.getDepartments.method,
+        url: apiPath.appointment.getDepartments.url,
+    })
+}
+
+function getCheckinDepartmentsV1() {
+    return axios({
+        method: apiPath.appointment.getCheckinDepartments.method,
+        url: apiPath.appointment.getCheckinDepartments.url,
     })
 }

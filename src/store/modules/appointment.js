@@ -4,7 +4,7 @@ export default {
     namespaced: true,
     state: {
         selectedAppointment: null,
-        seleclectedDoctor:null,
+        seleclectedDoctor: null,
         booking: {
             type: null,
             speciality: null,
@@ -28,7 +28,9 @@ export default {
         doctorsList: null,
         isReschedule: false,
         teleConsultation: null,
-        selectedOnspotConsultation: null
+        selectedOnspotConsultation: null,
+        paymentIntent: null,
+        ticketData: null
     },
     actions: {
         resetBookAppointment({ commit }, data) {
@@ -98,6 +100,12 @@ export default {
         setSelectedOnspotConsultation({ commit }, data) {
             commit('SET_SELECTED_ONSPOTCONSULTATION', data)
         },
+        setPaymentIntent({ commit }, data) {
+            commit('SET_PAYMENT_INTENT', data)
+        },
+        setTicketData({ commit }, data) {
+            commit('SET_TICKET_DATA', data)
+        }
     },
     mutations: {
         RESET_BOOK_APPOINTMENT(state, booking) {
@@ -158,6 +166,12 @@ export default {
         SET_SELECTED_DOCTOR_RATING(state, seleclectedDoctor) {
             Vue.set(state, 'seleclectedDoctor', seleclectedDoctor)
         },
+        SET_PAYMENT_INTENT(state, paymentIntent) {
+            state.paymentIntent = paymentIntent;
+        },
+        SET_TICKET_DATA(state, ticketData) {
+            state.ticketData = ticketData;
+        },
     },
     getters: {
         getSelectedAppointment: (state) => state.selectedAppointment,
@@ -185,5 +199,7 @@ export default {
         getTeleConsultation: (state) => state.teleConsultation,
         getSelectedDoctorRating: (state) => state.seleclectedDoctor,
         getOnspotConsultation: (state) => state.selectedOnspotConsultation,
+        getPaymentIntent: (state) => state.paymentIntent,
+        getTicketData: (state) => state.ticketData,
     }
 };

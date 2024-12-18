@@ -775,8 +775,8 @@ export default {
 
             return diff <= allowedMinutes;
         },
-        reportUrl(type, query) {
-            return `${process.env.VUE_APP_SERVER}api/v1/medical-reports/download/${this.currentAppLang}/${type}?${query}`;
+        reportUrl(type, query, method = 'download') {
+            return `${process.env.VUE_APP_SERVER}api/v1/medical-reports/${method}/${this.currentAppLang}/${type}?${query}`;
         }
     },
 }

@@ -50,19 +50,36 @@
                     {{ sickLeave[getLocaleKey("incharge")] }}
                   </div>
                 </div>
-                <div class="appointment-status">
+                <div class="appointment-status unset">
                   <div class="appointment-time-span">
                     {{ formatDate(sickLeave.leave_from) }}
                     -
                     {{ formatDate(sickLeave.leave_to) }}
                   </div>
                 </div>
-                <a
-                  class="btn btn-conditional start-call-button"
-                  :href="reportUrl('sick', reportParams(sickLeave))"
-                >
-                  {{ $t("download") }}
-                </a>
+                <div class="start-call-button">
+                  <a
+                    :href="reportUrl('sick', reportParams(sickLeave), 'pdf')"
+                    target="_blank"
+                    class="mx-1"
+                  >
+                    <img
+                      src="../../assets/images/stats.svg"
+                      alt="download-img"
+                      class="icon-image"
+                    />
+                  </a>
+                  <a
+                    :href="reportUrl('sick', reportParams(sickLeave))"
+                    class="mx-1"
+                  >
+                    <img
+                      src="../../assets/images/download.svg"
+                      alt="download-img"
+                      class="icon-image"
+                    />
+                  </a>
+                </div>
               </div>
             </div>
           </div>
@@ -122,6 +139,7 @@ export default {
 .appointment-status.unset {
   .appointment-time-span {
     position: unset !important;
+    white-space: normal;
   }
 }
 </style>

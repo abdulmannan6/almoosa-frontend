@@ -847,7 +847,7 @@ export default {
     }
   },
   methods: {
-    ...mapActions("appointment", ["setPaymentObject"]),
+    ...mapActions("appointment", ["setPaymentObject", "setPaymentIntent"]),
     ...mapActions("user", ["updateUserInfo"]),
     oneStepCheckout() {
       let tamara_amount = this.selectedInstallment ? +this.getAmountPayable : 0;
@@ -889,15 +889,8 @@ export default {
         hyperpay_amount: hyperpay_amount.toFixed(2),
       };
 
-      const encryptedToken = encryptString(JSON.stringify(obj));
-      let payload = {
-        token: encryptedToken,
-      };
-      localStorage.setItem(
-        "oneStepCheckoutObject",
-        JSON.stringify({ token: encryptedToken })
-      );
-      appointmentService.oneStepCheckout(payload).then(
+      localStorage.setItem("oneStepCheckoutObject", JSON.stringify(obj));
+      appointmentService.oneStepCheckout(obj).then(
         (res) => {
           let response = res.data;
           if (response.status) {
@@ -905,14 +898,6 @@ export default {
             this.tamaraUrl = response.data;
             if (this.tamaraUrl.checkout_url) {
               this.setLoadingState(true);
-              // let obj = {
-              //   ...this.getPaymentObject,
-              //   url: this.tamaraUrl.checkout_url,
-              // };
-              // obj.method = null;
-
-              // this.setPaymentObject(obj);
-              // this.navigateTo("Pay Now");
               window.open(this.tamaraUrl.checkout_url, "_self");
             }
           } else {
@@ -1388,61 +1373,31 @@ export default {
     getPaymentVerifyObject() {
       return {
         appointment_id: this.getSelectedAppointment.id,
-        service_value: this.paymentAmountResponse.Amount || 0,
-        service_discount: this.paymentAmountResponse.Discount || 0,
-        service_tax: this.paymentAmountResponse.ServiceTax || 0,
-        service_net_amount: this.paymentAmountResponse.NetAmount || 0,
-        patient_amount: this.paymentAmountResponse.PatientShare || 0,
-        patient_tax: this.paymentAmountResponse.PatientTax || 0,
-        patient_share_total:
-          (+this.paymentAmount.PatientShare || 0) +
-          (+this.paymentAmount.PatientTax || 0),
-        is_free_consultation: this.paymentAmountResponse.FreeConsultation || 0,
+        package_id: null,
+        is_package: false,
+        patient_id: this.getUserInfo.id,
         patient_scheme_id: this.selectedInsurance
           ? this.selectedInsurance.scheme_id
           : 1,
         wallet_payment_amount: this.getWalletDeductionAmount(),
         gateway_payment_amount: this.getAmountPayable,
-        gateway_payment_ref: "GATEWAY TRX REF",
-        receipt_date: this.formatReceiptDateTime(new Date()),
-        discount_type: this.selectedDiscountType,
-        discount:
-          this.selectedDiscountType == "loyalty"
-            ? this.selectedLoyaltyPoints
-            : this.selectedPromotion
-            ? this.selectedPromotion.promo_code
-            : null,
-        package_id: 0,
         promo_code: this.selectedPromotion
           ? this.selectedPromotion.promo_code
           : null,
-        patient_id: this.getUserInfo.id,
       };
     },
     getPackagePaymentVerifyObject() {
       return {
-        appointment_id: 0,
-        service_value: 0,
-        service_discount: 0,
-        service_tax: 0,
-        service_net_amount: 0,
-        patient_amount: 0,
-        patient_tax: 0,
-        patient_share_total: 0,
-        is_free_consultation: 0,
+        appointment_id: null,
+        package_id: this.getPaymentObject.appointment_id,
+        is_package: true,
+        patient_id: this.getUserInfo.id,
         patient_scheme_id: 1,
         wallet_payment_amount: this.getWalletDeductionAmount(),
         gateway_payment_amount: this.getAmountPayable,
-        gateway_payment_ref: "",
-        receipt_date: this.formatReceiptDateTime(new Date()),
-        discount_type: "",
-        discount: "",
-        package_id: this.getPaymentObject.appointment_id,
         promo_code: this.selectedPromotion
           ? this.selectedPromotion.promo_code
           : null,
-        is_package: true,
-        patient_id: this.getUserInfo.id,
       };
     },
     async createAppointmentPayment(paymentObj, isFree = false) {
@@ -1453,23 +1408,20 @@ export default {
       let paymentVerifyObject = this.getPaymentVerifyObject();
       paymentVerifyObject.is_first_appointment_free = isFree;
 
-      const encryptedToken = encryptString(JSON.stringify(paymentVerifyObject));
-      let payload = {
-        token: encryptedToken,
-      };
-      localStorage.setItem("paymentVerifyObject", JSON.stringify(payload));
-      // localStorage.setItem(
-      //   "paymentVerifyObject",
-      //   JSON.stringify(paymentVerifyObject)
-      // );
+      localStorage.setItem(
+        "paymentVerifyObject",
+        JSON.stringify(paymentVerifyObject)
+      );
+
       if (this.getAmountPayable != 0 && !isFree) {
         await appointmentService
-          .initializePayment(payload)
+          .initializePayment(paymentVerifyObject)
           .then((response) => {
             if (response.data && response.data.status) {
               if (paymentObj) {
                 this.setPaymentObject(paymentObj);
               }
+              this.setPaymentIntent(response.data.data);
               this.navigateTo("Pay Now");
             } else this.failureToast(response.data && response.data.message);
           })
@@ -1507,20 +1459,14 @@ export default {
         let paymentVerifyObject = this.getPackagePaymentVerifyObject();
         paymentVerifyObject.is_first_appointment_free = false;
 
-        const encryptedToken = encryptString(
+        localStorage.setItem(
+          "paymentVerifyObject",
           JSON.stringify(paymentVerifyObject)
         );
-        let payload = {
-          token: encryptedToken,
-        };
-        localStorage.setItem("paymentVerifyObject", JSON.stringify(payload));
-        // localStorage.setItem(
-        //   "paymentVerifyObject",
-        //   JSON.stringify(paymentVerifyObject)
-        // );
+
         if (this.getAmountPayable != 0 && !isFree) {
           await appointmentService
-            .initializePayment(payload)
+            .initializePayment(paymentVerifyObject)
             .then((response) => {
               if (response.data && response.data.status) {
                 if (paymentObj) {

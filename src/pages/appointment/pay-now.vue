@@ -1,7 +1,7 @@
 <template>
   <div class="connect-container full-height-container d-flex iframe-loading">
     <iframe
-      v-if="getPaymentObject"
+      v-if="getPaymentIntent"
       @load="iframeIsLoaded"
       :src="getIframeUrl"
       class="full-height-container mt-0 w-100"
@@ -14,7 +14,6 @@
   
   <script>
 import { mapGetters } from "vuex";
-import { userService } from "../../services";
 export default {
   data() {
     return {
@@ -33,48 +32,18 @@ export default {
     },
   },
   computed: {
-    ...mapGetters("appointment", [
-      "getPaymentObject",
-      "getSelectedAppointment",
-    ]),
+    ...mapGetters("appointment", ["getPaymentIntent"]),
     ...mapGetters("user", ["getUserInfo"]),
     getIframeUrl() {
-      if (this.getPaymentObject && this.getPaymentObject.otherPayment) {
-        return this.getPaymentObject.url;
+      if (this.getPaymentIntent) {
+        return this.getPaymentIntent.checkout_url;
       }
-      return (
-        process.env.VUE_APP_API_V2_BASE_URL +
-        "api/v1/payments?amount=" +
-        this.getPaymentObject.payableAmount +
-        "&currency=" +
-        this.getPaymentObject.currency +
-        (this.getPaymentObject.method
-          ? "&method=" + this.getPaymentObject.method
-          : "") +
-        (this.getPaymentObject.otherPayment
-          ? "&package_id="
-          : "&appointment_id=") +
-        this.getPaymentObject.appointment_id +
-        "&platform=web" +
-        (this.getPaymentObject.otherPayment
-          ? "&is_package=true"
-          : "&doctor_id=" +
-            (this.getSelectedAppointment
-              ? this.getSelectedAppointment.doctor_id
-              : "")) +
-        "&patient_id=" +
-        this.getUserInfo.id
-      );
     },
   },
   mounted() {
-    if (!this.getPaymentObject || !this.getPaymentObject.amount) {
+    if (!this.getPaymentIntent || !this.getPaymentIntent.checkout_url) {
       this.navigateTo("Upcoming Appointment");
-      return;
     }
-    if (!this.getPaymentObject.otherPayment)
-      userService.setBooking(this.getSelectedAppointment);
-    this.setLoadingState(true);
   },
 };
 </script>

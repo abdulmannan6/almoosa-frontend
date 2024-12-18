@@ -34,7 +34,7 @@ import doctorList from "../pages/appointment/doctor-list";
 
 import myOnspotModule from "../pages/onspot-consultation"
 import OnSpotConsultation from "../pages/onspot-consultation/onspot-consultation"
-import ZoomNativeConnect  from "../pages/onspot-consultation/zoom-connect-native"
+import ZoomNativeConnect from "../pages/onspot-consultation/zoom-connect-native"
 
 import doctorDetails from "../pages/appointment/doctor-details";
 import selectPaymentMethod from "../pages/appointment/select-payment-method";
@@ -58,6 +58,15 @@ import radiologyReportModule from "../pages/radiology-reports";
 import radiologyReportDoctors from "../pages/radiology-reports/doctor-list";
 import radiologyReportReports from "../pages/radiology-reports/report-list";
 import radiologyReportDetails from "../pages/radiology-reports/report-detail";
+
+import patientWalkin from "../pages/queue-system/patient-walkin";
+import checkinDepartments from "../pages/queue-system/checkin-departments";
+import queueDoctors from "../pages/queue-system/queue-doctors";
+import queueAppointment from "../pages/queue-system/queue-appointment";
+import ticketList from "../pages/queue-system/ticket-list";
+
+
+
 
 import healthEducationModule from "../pages/health-education";
 import healthEducationList from "../pages/health-education/health-education-list";
@@ -92,6 +101,7 @@ import LoginDashboard from "../pages/authentication/login_dashboard";
 
 import CriticalCare from "../pages/critical-care";
 import InPatients from "../pages/in-patients";
+import Ovr from "../pages/ovr";
 
 import TermsAndCondition from "../pages/authentication/terms-and-condition";
 
@@ -561,6 +571,14 @@ const routes = [
         },
       },
       {
+        path: "ovr",
+        name: "Ovr",
+        component: Ovr,
+        meta: {
+          title: "Ovr - Reports | Almoosa Health Group",
+        },
+      },
+      {
         path: "inpatients",
         name: "InPatients",
         component: InPatients,
@@ -805,7 +823,53 @@ const routes = [
           title: "All Notifications | Almoosa Health Group",
         },
       },
-      // notification-settings-route
+      {
+        path: "queue",
+        component: RouterViewModule,
+        children: [
+          {
+            path: "departments",
+            name: "Patient Walkin",
+            component: patientWalkin,
+            meta: {
+              title: "Patient Walk-in | Almoosa Health Group",
+            },
+          },
+          {
+            path: "checkin-departments",
+            name: "Checkin Departments",
+            component: checkinDepartments,
+            meta: {
+              title: "Checkin Departments | Almoosa Health Group",
+            },
+          },
+          {
+            path: "queue-doctors",
+            name: "Queue Doctors",
+            component: queueDoctors,
+            meta: {
+              title: "Queue Doctor | Almoosa Health Group",
+            },
+          },
+          {
+            path: "queue-appointment",
+            name: "Queue Appointment",
+            component: queueAppointment,
+            meta: {
+              title: "Queue Appointment| Almoosa Health Group",
+            },
+          },
+          
+          {
+            path: "ticket-list",
+            name: "Ticket List",
+            component: ticketList,
+            meta: {
+              title: "Ticket List | Almoosa Health Group",
+            },
+          },
+        ]
+      },
       {
         path: "notifications-settings",
         name: "Notifications Settings",

@@ -89,7 +89,7 @@ export default {
     return {
       selectedLanguage: null,
       languageOptions: [
-        { value: "ar", text: "Arabic", textAr: "عربي" },
+        { value: "ar", text: "Arabic", textAr: "العربية" },
         { value: "en", text: "English", textAr: "إنجليزي" },
         { value: "both", text: "Both", textAr: "كلاهما" },
       ],

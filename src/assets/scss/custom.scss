@@ -1394,7 +1394,15 @@ input[type="date"]::-webkit-calendar-picker-indicator {
     }
   }
 }
-
+.icon-image {
+  width: 3.5rem;
+  &.sm {
+    width: 3rem;
+  }
+  @media (max-width: 575px) {
+    width: 2.5rem;
+  }
+}
 .booking-time-slots {
   margin-top: 3.75rem;
   .time-slots-container {
