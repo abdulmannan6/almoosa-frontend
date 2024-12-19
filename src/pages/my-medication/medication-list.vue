@@ -361,6 +361,7 @@ export default {
           "_ar"
         ),
         end_date: this.getSelectedMedicationSession.end_date,
+        visit_date: this.getSelectedMedicationSession.start_time,
         is_delivery: delivery,
         ...this.insuranceObj,
       };
