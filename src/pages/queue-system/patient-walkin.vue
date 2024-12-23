@@ -34,6 +34,62 @@
           ></b-form-input>
         </div>
       </div>
+      <div
+        class="location-section find-specialist-container-section block-section"
+      >
+        <div class="heading-section">
+          <div class="heading-icon">
+            <location-svg />
+          </div>
+          <div class="heading-text">
+            <div class="heading-title">
+              {{ $t("findSpecialist.chooseLocation") }}
+            </div>
+          </div>
+        </div>
+        <div class="body-section">
+          <div class="location-card-container">
+            <div
+              class="location-card"
+              :class="{
+                active: selectedClinic.id == clinic.id,
+              }"
+              v-for="clinic in clinics"
+              :key="'find-specialist-clinic-' + clinic.id"
+              @click="setSelectedClinic(clinic)"
+            >
+              <div class="location-card-details">
+                <div class="location-card-details-image">
+                  <img :src="getImageUrl(clinic.image)" alt="clinic-image" />
+                </div>
+                <div class="location-card-details-info">
+                  <div class="location-card-details-info-name">
+                    {{ clinic[getLocaleKey("title")] }}
+                  </div>
+                  <div class="location-card-details-info-address">
+                    {{ clinic[getLocaleKey("address")] }}
+                  </div>
+                  <div class="location-card-details-info-timing">
+                    {{ clinic[getLocaleKey("timing")] }}
+                  </div>
+                </div>
+              </div>
+              <div class="location-card-map" v-if="false">
+                <img
+                  :src="getImageUrl(clinic.map_image)"
+                  alt="clinic-map-image"
+                />
+              </div>
+            </div>
+            <div class="loading pt-0 no-data" v-if="clinics == null">
+              {{ $t("loading") }}
+            </div>
+            <div class="no-data pt-0" v-else-if="!clinics || !clinics.length">
+              {{ $t("noData") }}
+            </div>
+          </div>
+        </div>
+      </div>
       <div class="body-section">
         <div class="specialities-container">
           <div
@@ -56,8 +112,8 @@
           <div class="loading pt-0 no-data" v-if="departments == null">
             {{ $t("loading") }}
           </div>
-          <div class="no-data pt-0" v-else-if="!filteredDepartments.length">
-            {{ $t("noRecord") }}
+          <div class="no-data pt-0" v-else-if="!departments.length">
+            {{ $t("selectAnyDepartment") }}
           </div>
         </div>
       </div>
@@ -86,6 +142,8 @@ export default {
       searchQuery: "",
       selectedDepartment: null,
       backRoute: "default",
+      clinics: [],
+      selectedClinic: {},
     };
   },
   computed: {
@@ -98,12 +156,35 @@ export default {
     ...mapGetters("appointment", ["getBookingSelectedSpeciality"]),
   },
   mounted() {
-    this.fetchDepartment();
+    this.fetchClinics();
   },
   methods: {
     ...mapActions("appointment", ["setBookingSpeciality"]),
-    fetchDepartment() {
-      appointmentService.getDepartmentsV1().then(
+    fetchClinics() {
+      appointmentService.getQueueClinics().then(
+        (response) => {
+          if (response.data.status) {
+            this.clinics = response.data.data.items;
+            console.log("fetching clinics", this.clinics);
+          } else {
+            this.failureToast(response.data.message);
+          }
+        },
+        (error) => {
+          if (!this.isAPIAborted(error))
+            this.failureToast(
+              error.response &&
+                error.response.data &&
+                error.response.data.message
+            );
+        }
+      );
+    },
+
+    fetchDepartment(clinicId) {
+      let query = `?clinic_id=${clinicId}`;
+
+      appointmentService.getDepartmentsV1(query).then(
         (response) => {
           if (response.data.status) {
             let data = response.data.data.items;
@@ -122,6 +203,11 @@ export default {
             );
         }
       );
+    },
+    setSelectedClinic(clinic) {
+      this.selectedClinic = clinic;
+      console.log("Selected clinic is:", clinic);
+      this.fetchDepartment(clinic.id);
     },
     selectDepartment(department) {
       this.selectedDepartment = department;

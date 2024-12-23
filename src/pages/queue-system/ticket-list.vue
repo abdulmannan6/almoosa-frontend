@@ -1,6 +1,6 @@
 <template>
   <div
-    class="my-medical-insurance-container standard-width page-body-container login-form"
+    class="ticket-list-container standard-width page-body-container login-form"
   >
     <back-navigation :title="$t('queueSystem.list')" backLink="default" />
 
@@ -49,26 +49,36 @@
                     {{ getTimeFromDate(ticket.created_at, true) }}
                   </div>
                 </div>
-                <div class="appointment-card default">
-                  <div class="appointment-details appointment-flex">
+                <div class="appointment-card default w-100">
+                  <div class="appointment-details">
                     <div class="doctor-name">
-                      <div>
-                        {{ ticket.current_department[getLocaleKey("title")] || "N/A" }}
+                      {{
+                        ticket.current_department[getLocaleKey("title")] ||
+                        "N/A"
+                      }}
+                    </div>
+                    <div class="token-container my-3">
+                      <div class="token doctor-name">
+                        <b> {{ $t("queueSystem.tokenNo") }} </b>
+                        {{ ticket.token }}
                       </div>
-                      <div>
-                        {{ $t("queueSystem.tokenNo") }} {{ ticket.token }}
-                      </div>
-                      <div class="view-btn">
-                        <button
-                          class="btn btn-primary make-appointment"
-                          @click="makeClickedCheckin(ticket)"
-                        >
-                          {{ $t("queueSystem.checkin") }}
-                        </button>
+                      <div class="bar-code">
+                        <img :src="ticket.bar_code" alt="" />
                       </div>
                     </div>
-                    <div class="bar-code">
-                      <img :src="ticket.bar_code" alt="" />
+                    <div class="view-btn">
+                      <button
+                        class="btn btn-primary make-appointment"
+                        @click="makeClickedCheckin(ticket)"
+                      >
+                        {{ $t("queueSystem.checkin") }}
+                      </button>
+                      <button
+                        class="btn btn-secondary make-appointment"
+                        @click="getStatus(ticket)"
+                      >
+                        {{ $t("queueSystem.viewDetails") }}
+                      </button>
                     </div>
                   </div>
                 </div>
@@ -79,6 +89,12 @@
       </div>
     </div>
     <queue-system-modal />
+    <ticket-status-modal
+  v-if="selectedTicketStatus && ticketData"
+  :status="selectedTicketStatus"
+  :ticket="ticketData"
+  @close="closeTicketStatusModal"
+/>
   </div>
 </template>
 
@@ -86,24 +102,29 @@
 import { mapActions, mapGetters } from "vuex";
 import { appointmentService } from "../../services";
 import queueSystemModal from "@/pages/queue-system/queue-system-modal.vue";
+import ticketStatusModal from "@/pages/queue-system/ticket-status-modal.vue";
 
 export default {
   components: {
     "queue-system-modal": queueSystemModal,
+    "ticket-status-modal": ticketStatusModal,
   },
   data() {
     return {
       ticketList: null,
+      selectedTicketStatus: null,
+      statusInterval: null,
+      ticketData: null,
     };
   },
   mounted() {
-    // console.log("Current route is:", this.$route.name);
+    
     this.getTicket();
     this.$root.$on("refresh-ticket-list", this.getTicket);
   },
   beforeDestroy() {
-    // Remove listener to avoid memory leaks
     this.$root.$off("refresh-ticket-list", this.getTicket);
+    this.clearPollingStatus(); 
   },
   computed: {
     ...mapGetters("appointment", [
@@ -132,7 +153,6 @@ export default {
           if (response.data.status) {
             let data = response.data.data.items;
             this.ticketList = [...data];
-            // console.log("Patient Ticket is", this.ticketList);
           } else {
             this.failureToast(response.data.message);
           }
@@ -147,55 +167,128 @@ export default {
         }
       );
     },
+    async getStatus(ticket) {
+  let data = {
+    token: ticket.token,
+  };
+  await appointmentService.getStatusV1(data).then(
+    (response) => {
+      if (response.data.status) {
+        this.selectedTicketStatus = response.data.data;
+        this.ticketData = ticket;
+        this.setTicketData(ticket);
+        this.$nextTick(() => {
+          this.openTicketStatusModal();
+          this.startPollingStatus(ticket);
+        });
+      } else {
+        this.failureToast(response.data.message);
+      }
+    },
+    (error) => {
+      if (!this.isAPIAborted(error)) {
+        this.failureToast(
+          error.response && error.response.data && error.response.data.message
+        );
+      }
+    }
+  );
+},
+    startPollingStatus(ticket) {
+      this.clearPollingStatus();
+
+      this.statusInterval = setInterval(() => {
+        console.log("Polling ticket status...");
+        this.getStatus(ticket);
+      }, 60000); 
+    },
+    clearPollingStatus() {
+      if (this.statusInterval) {
+        clearInterval(this.statusInterval);
+        this.statusInterval = null;
+      }
+    },
+    closeTicketStatusModal() {
+      this.clearPollingStatus(); 
+      this.selectedTicketStatus = null; 
+    },
+
     makeClickedCheckin(ticket) {
-      console.log("check-in payload is", ticket);
       this.setTicketData(ticket);
       console.log("getting ticket data", this.getTicketData);
       this.navigateTo("Checkin Departments");
     },
     openQueueSystemModal() {
-      //   console.log("Opening the modal in ticket list");
       this.$bvModal.show("queueSystemCustomModal");
+    },
+    openTicketStatusModal() {
+      this.$bvModal.show("ticketStatusCustomModal");
     },
   },
 };
 </script>
 
 <style lang="scss">
-.add-new-ticket {
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
-  gap: 0.5rem;
-}
+.ticket-list-container {
+  .add-new-ticket {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 0.5rem;
+  }
 
-.add-new-ticket > .icon {
-  cursor: pointer;
-}
+  .add-new-ticket > .icon {
+    cursor: pointer;
+  }
 
-.appointment-time-span {
-  position: unset !important;
-}
+  .appointment-time-span {
+    position: unset !important;
+  }
 
-.appointment-flex {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
+  .appointment-flex {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
 
-.view-btn {
-  margin-top: 0.5rem;
-}
+  .view-btn {
+    margin-top: 0.5rem;
+    display: flex;
+    gap: 0.5rem;
+    @media (max-width: 768px) {
+      & > button {
+        flex: 1;
+      }
+    }
+  }
+  .icon {
+    width: 3rem;
+    aspect-ratio: 1;
+    img {
+      width: 100%;
+    }
+  }
 
-.bar-code > img {
-  width: 10rem !important;
-  height: 4rem !important;
-}
+  .bar-code > img {
+    width: 8rem !important;
+    height: 3rem !important;
+    @media (min-width: 992px) {
+      width: 12rem !important;
+      height: 4rem !important;
+    }
+  }
 
-.add-new-ticket-container {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  cursor: pointer;
+  .add-new-ticket-container {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+  }
+  .token-container {
+    display: flex;
+    gap: 1rem;
+    justify-content: space-between;
+    align-items: center;
+  }
 }
 </style>

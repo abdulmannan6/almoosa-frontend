@@ -37,7 +37,9 @@ export const appointmentService = {
     makeCheckinV1,
     getDepartmentsV1,
     getCheckinDepartmentsV1,
-
+    getStatusV1,
+    getQueueClinics,
+    getQueueAppointemnts
 }
 
 function getUpcomingAppointemnts(id) {
@@ -65,6 +67,13 @@ function getClinicsV1() {
     return axios({
         method: apiPath.appointment.clinicsV1.method,
         url: apiPath.appointment.clinicsV1.url
+    })
+}
+
+function getQueueClinics() {
+    return axios({
+        method: apiPath.appointment.queueClinics.method,
+        url: apiPath.appointment.queueClinics.url
     })
 }
 
@@ -173,6 +182,12 @@ function fetchCurrentDoctorRating(query) {
     return axios({
         method: apiPath.appointment.currentDoctorRating(query).method,
         url: apiPath.appointment.currentDoctorRating(query).url,
+    })
+}
+function getQueueAppointemnts(query) {
+    return axios({
+        method: apiPath.appointment.queueAppointemnts(query).method,
+        url: apiPath.appointment.queueAppointemnts(query).url,
     })
 }
 
@@ -295,10 +310,10 @@ function makeCheckinV1(data) {
         data
     })
 }
-function getDepartmentsV1() {
+function getDepartmentsV1(query) {
     return axios({
-        method: apiPath.appointment.getDepartments.method,
-        url: apiPath.appointment.getDepartments.url,
+        method: apiPath.appointment.getDepartments(query).method,
+        url: apiPath.appointment.getDepartments(query).url,
     })
 }
 
@@ -306,5 +321,12 @@ function getCheckinDepartmentsV1() {
     return axios({
         method: apiPath.appointment.getCheckinDepartments.method,
         url: apiPath.appointment.getCheckinDepartments.url,
+    })
+}
+function getStatusV1(data) {
+    return axios({
+        method: apiPath.appointment.getStatus.method,
+        url: apiPath.appointment.getStatus.url,
+        data
     })
 }
