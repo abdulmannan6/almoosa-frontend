@@ -13,7 +13,6 @@
                     </span>
                 </div>
             </div>
-
             <div class="products-wrapper">
                 <div class="particular-product" v-for="product of products">
                     <ProductCard :product="product" />

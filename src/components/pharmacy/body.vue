@@ -12,17 +12,17 @@
           class="page-body"
         >
         <div class="categories-container">
-          <div class="categories-wrapper w200">
+          <!-- <div class="categories-wrapper w200">
             <div class="particular-category" v-for="(category,index) of categories" :key="index" @click="goToCategoryProducts(category)">
-              <div class="icon">
+              <div class="icon"> -->
                 <!-- <img :src="category.icon" alt=""> -->
-                 <component :is="category.icon"/>
+                 <!-- <component :is="category.icon"/>
               </div>
               <div class="category-title">
                 {{ $t(category.title) }}
               </div>
             </div>
-          </div>
+          </div> -->
         </div>
           <transition name="fadeIn" enter-active-class="animated fadeIn">
             <router-view class="view"></router-view>

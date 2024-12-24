@@ -7,11 +7,11 @@
                         <img :src="image.image" alt="Slider Image" />
                     </swiper-slide>
                 </swiper> -->
-                <div class="slider-wrapper" ref="track" :style="{ width: `${images.length * 67}%` }">
+                <!-- <div class="slider-wrapper" ref="track" :style="{ width: `${images.length * 67}%` }">
                     <div class="slide" v-for="(slide, index) of images" :key="index">
                         <img :src="slide.image" :alt="index">
                     </div>
-                </div>
+                </div> -->
             </div>
             <div class="section offers-section">
                 <div class="header">
@@ -110,6 +110,41 @@
                     </div>
                 </div>
             </div>
+<!-- this is brand section -->
+<div class="section brands-section">
+                <div class="section-header">
+                    <div class="header-left">
+                        <span>
+                            {{ $t('Categories') }}
+                        </span>
+                    </div>
+                    <div class="header-right w200">
+                        <span class="view-all" @click="goToBrandsListing()">
+                            {{ $t('view-all') }}
+                        </span>
+                    </div>
+                </div>
+                <div class="brands-wrapper w300">
+                    <div class="particular-brand" v-for="(brand, index) of categories"
+                        @click="goToSymptomProducts(brand.title)" :class="{ first: index === 0 }">
+                        <div class="brand-circle">
+                            <div class="brand-image">
+                                <img :src="brand.image" alt="">
+                            </div>
+                        </div>
+                        <div class="brand-title">
+                            {{ brand.title }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+
+
+
+
+
             <div class="section brands-section">
                 <div class="section-header">
                     <div class="header-left">
@@ -208,6 +243,15 @@ export default {
                 { title: 'Dry Eyes' },
                 { title: 'Insomnia' },
                 { title: 'Muscle & Joint Pain' },
+            ],
+
+            categories: [
+                { image: require('../../assets/images/pharmacy/Patient.svg'), title: 'Personal Care' },
+                { image: require('../../assets/images/pharmacy/Syringe.svg'), title: 'Medicine & Treatment' },
+                { image: require('../../assets/images/pharmacy/Supplement.svg'), title: 'Vitamins' },
+                { image: require('../../assets/images/pharmacy/axabtia.svg'), title: 'AXANTIA' },
+                { image: require('../../assets/images/pharmacy/Healthcare.svg'), title: 'Health & Wellness' },
+                { image: require('../../assets/images/pharmacy/Beauty.svg'), title: 'Beauty' },
             ],
             brands: [
                 { image: require('../../assets/images/pharmacy/brands/tabuk.png'), title: 'tabuk' },
@@ -615,7 +659,12 @@ export default {
                         display: flex;
                         justify-content: center;
                         align-items: center;
-
+                          .brand-image{
+                            object-fit: cover;
+                            display: flex;
+                            align-items: center;
+                            justify-content: center;
+                          }
                         .image {
                             width: 120px;
                             height: 56px;
