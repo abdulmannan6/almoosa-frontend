@@ -54,14 +54,17 @@
                         </span>
                     </div> -->
                 </div>
+
                 <div class="services-wrapper">
                     <div class="service-card">
                         <div class="image-section">
                             <div class="image-background">
-                                <img src="../../assets/images/pharmacy/green-half-eclipse.svg" alt="">
+                                <img src="../../assets/images/pharmacy/services-man.png" alt="">
+
+                                <!-- <img src="../../assets/images/pharmacy/green-half-eclipse.svg" alt=""> -->
                             </div>
                             <div class="person-image">
-                                <img src="../../assets/images/pharmacy/female-doctor.svg" alt="">
+                                <!-- <img src="../../assets/images/pharmacy/female-doctor.svg" alt=""> -->
                             </div>
                         </div>
                         <div class="consult-part">
