@@ -24,9 +24,18 @@
             </div>
           </div> -->
         </div>
-          <transition name="fadeIn" enter-active-class="animated fadeIn">
+          <!-- <transition name="fadeIn" enter-active-class="animated fadeIn">
+            <div @click="switchLanguage" class="language-switcher">
+          {{ layoutType == "ltr" ? "ع" : "En" }}
+        </div>
             <router-view class="view"></router-view>
-          </transition>
+          </transition> -->
+          <div>
+        <div  @click="switchLanguage" class="language-switcher">
+          {{ layoutType == "ltr" ? "ع" : "En" }}
+        </div>
+        <router-view></router-view>
+      </div>
         </div>
         <Footer />
       </div>
@@ -59,6 +68,7 @@ export default {
       sidebar_toggle_var: false,
       horizontal_Sidebar: true,
       resized: false,
+      layoutType: "ltr",
       layoutobj: {},
       layoutType: 'ltr',
       categories: [
@@ -150,6 +160,19 @@ export default {
     this.switchLanguage("ltr");
   },
   methods: {
+
+    switchLanguage() {
+      const layout=null
+      if (layout) {
+        this.layoutType = layout;
+      } else {
+        this.layoutType = this.layoutType == "ltr" ? "rtl" : "ltr";
+      }
+      this.$store.dispatch("layout/setLayoutType", this.layoutType);
+      this.$i18n.locale = this.layoutType == "rtl" ? "ar" : "en";
+    },
+
+
     ...mapActions("user", ["setUserInfo"]),
     checkTermsAndConditions() {
       let userInfo = userService.currentUser();
@@ -258,7 +281,16 @@ export default {
       }
     }
   }
-
+  .language-switcher {
+  position: absolute;
+  right: -5px;
+  top: 0.5rem;
+  background: var(--theme-default);
+  padding: 1rem;
+  border-radius: 5px;
+  color: var(--light);
+  cursor: pointer;
+}
   .page-body{
     padding-bottom: 6rem !important;
     display: flex;

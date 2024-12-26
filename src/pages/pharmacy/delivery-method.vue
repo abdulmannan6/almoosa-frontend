@@ -144,7 +144,47 @@
                         </div>
                     </div>
                 </div>
+
+
+
+                <!-- this is the payement summery from the add to cart section  -->
                 <div class="payment-summary">
+                        <div class="heading">
+                            <span>{{ $t('Order Summary') }}</span>
+                        </div>
+
+                        <div class="summary-items w200">
+                            <div class="particular-summary-item" v-for="summary of summaryItems">
+                                <div class="item-name">
+                                    <span>{{ $t(summary.title, { discount: 10 }) }}</span>
+                                </div>
+                                <div class="item-amount">
+                                    <span>{{ summary.amount }}</span>
+                                </div>
+                            </div>
+                            <div class="particular-summary-item" v-if="couponAdded">
+                                <div class="item-name">
+                                    <span>{{ $t('Coupon Discount', { discount: 10 }) }}</span>
+                                </div>
+                                <div class="item-amount">
+                                    <span>{{ 21.43 }}</span>
+                                </div>
+                            </div>
+                            <div class="total-amount w500">
+                                <div class="title">
+                                    <span>{{ $t("total") }}</span>
+                                </div>
+                                <div class="amount">
+                                    <span>{{ $t('SAR') }} 192.82</span>
+                                </div>
+                            </div>
+                        </div>
+                      
+                    </div>
+                
+
+                    <!-- this section is from this component -->
+                <!-- <div class="payment-summary">
                     <div class="heading">
                         <span>{{ $t('payment-summary') }}</span>
                     </div>
@@ -168,7 +208,11 @@
                             </div>
                         </div>
                     </div>
-                    <div class="conditions-section" v-if="productStatus!=='pre-order'">
+                   
+                </div> -->
+
+           <!-- these are the condition and button that have seprate style from the payment summary  -->
+                <div class="conditions-section" v-if="productStatus!=='pre-order'">
                         <div class="checkbox-field">
                             <input type="checkbox" name="" id="">
                         </div>
@@ -182,7 +226,7 @@
                     <div class="delivery-method-btn">
                         <button @click="placeOrder()" class="w500">{{ $t('checkout') }}</button>
                     </div>
-                </div>
+
             </div>
         </div>
     </div>
@@ -198,7 +242,7 @@ export default {
                 { title: 'Subtotal (Incl. VAT)', amount: '214.25' },
                 { title: 'Total VAT', amount: '27.94' },
                 { title: 'Coupon Discount (10%)', amount: '21.43' },
-                { title: 'Shipping Charges', amount: '21.43' },
+            
             ],
             productStatus: '',
             currentPaymentMethod: '',
@@ -539,25 +583,76 @@ export default {
                 }
             }
 
+            // .payment-summary {
+            //     width: 100%;
+            //     display: flex;
+            //     flex-direction: column;
+            //     gap: 1.5em;
+            //     padding-top: 2em;
+
+            //     .heading {
+            //         font-size: 20px;
+            //         font-weight: 400;
+            //         color: #1E445C;
+            //     }
+
+            //     .summary-items {
+            //         width: 100%;
+            //         display: flex;
+            //         flex-direction: column;
+            //         gap: 1em;
+
+            //         .particular-summary-item {
+            //             width: 100%;
+            //             display: flex;
+            //             justify-content: space-between;
+            //             align-items: center;
+            //             font-size: 16px;
+            //             font-weight: 400;
+            //             color: #1C1C27;
+
+            //             &.divider {
+            //                 border-bottom: 1px solid #E2E8F0;
+            //                 padding-bottom: 1.5em;
+            //                 margin-bottom: .5em;
+            //             }
+            //         }
+
+            //         .total-amount {
+            //             width: 100%;
+            //             display: flex;
+            //             justify-content: space-between;
+            //             color: var(--theme-default);
+            //             font-size: 24px;
+            //             font-weight: bold;
+            //         }
+            //     }
+
+
+            // }
             .payment-summary {
+                border: 1px solid #6AB654;
+                border-radius: 9px;
                 width: 100%;
                 display: flex;
                 flex-direction: column;
-                gap: 1.5em;
-                padding-top: 2em;
+                // gap: 1.5em;
 
                 .heading {
                     font-size: 20px;
                     font-weight: 400;
-                    color: #1E445C;
+                    color: white;
+                    background-color: #1E445C;
+                    border-radius: 9px 9px 0px 0px;
+                    padding: 10px 15px 10px 25px;
+
                 }
 
                 .summary-items {
                     width: 100%;
                     display: flex;
                     flex-direction: column;
-                    gap: 1em;
-
+                    // gap: 1em;
                     .particular-summary-item {
                         width: 100%;
                         display: flex;
@@ -566,26 +661,33 @@ export default {
                         font-size: 16px;
                         font-weight: 400;
                         color: #1C1C27;
+                        padding: 10px;
+                        padding: 10px 15px 10px 25px;
 
-                        &.divider {
-                            border-bottom: 1px solid #E2E8F0;
-                            padding-bottom: 1.5em;
-                            margin-bottom: .5em;
-                        }
                     }
 
                     .total-amount {
                         width: 100%;
                         display: flex;
                         justify-content: space-between;
-                        color: var(--theme-default);
-                        font-size: 24px;
+                        color: white;
+                        background-color: #6AB654;
+                        font-size: 16px;
                         font-weight: bold;
+                        border-radius: 0px 0px 9px 9px;
+                        padding: 10px 15px 10px 25px;
+
+
+                        @media screen and (max-width: 490px) {
+                            font-size: 18px;
+                        }
                     }
                 }
+            }
 
-
-                .conditions-section {
+    /// these atre the style from the conditno serction and the relevent button 
+            
+            .conditions-section {
                     width: 100%;
                     border: 1px solid #E2E8F0;
                     border-radius: 10px;
@@ -618,6 +720,8 @@ export default {
 
                         .return-policy {
                             color: var(--theme-default);
+                            font-size: 16px ;
+                            font-weight: 400;
                         }
                     }
                 }
@@ -637,7 +741,6 @@ export default {
                         color: white;
                     }
                 }
-            }
         }
     }
 }

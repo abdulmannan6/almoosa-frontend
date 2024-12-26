@@ -193,9 +193,22 @@
                         </div>
                     </div>
 
+                    <div class="presc-side-info">
+                        <div class="info-icon">
+                            <img src="../../assets/images/pharmacy/info-green-icon.svg" alt="">
+                        </div>
+                        <div class="description w200">
+                            <!-- {{ $t('Add items worth SAR 292.18 to your cart for free delivery. Enjoy Shipping!') }} -->
+                            <span>{{ $t('add-items-worth') }}</span>
+                            <span  style="color: #6AB654;" class="amount w500">{{ $t('SAR') }} 292.18</span>
+                            <span>{{ $t('to-your-cart-for-free-delivery') }}</span>
+                        </div>
+                    </div>
+
+
                     <div class="payment-summary">
                         <div class="heading">
-                            <span>{{ $t('payment-summary') }}</span>
+                            <span>{{ $t('Order Summary') }}</span>
                         </div>
 
                         <div class="summary-items w200">
@@ -217,18 +230,23 @@
                             </div>
                             <div class="total-amount w500">
                                 <div class="title">
-                                    <span>{{ $t("total-amount") }}</span>
+                                    <span>{{ $t("total") }}</span>
                                 </div>
                                 <div class="amount">
                                     <span>{{ $t('SAR') }} 192.82</span>
                                 </div>
                             </div>
                         </div>
-                        <div class="delivery-method-btn">
+                      
+                    </div>
+                      <div class="only-text">
+                         <span>{{$t('*Some medications require a prescription. Please upload your prescription to proceed with checkout.') }}</span>
+                      </div>
+                    <div class="delivery-method-btn">
                             <button @click="goToDeliveryMethod()" class="w500">{{ $t('select-delivery-method')
                                 }}</button>
                         </div>
-                    </div>
+
                 </div>
             </div>
         </div>
@@ -883,8 +901,26 @@ export default {
                     }
                 }
             }
+               .presc-side-info {
+                    display: flex;
+                    gap: 1em;
+                    align-items: center;
+                    padding: .5em 1em;
+                    background: rgba(106, 182, 84, 0.2);
+                    border: 1px solid var(--theme-default);
+                    border-radius: 10px;
 
+                    .description {
+                        font-size: 16px;
+                        font-weight: 400;
+                        color: #1C1C27;
+                        display: flex;
+                        gap: .5em;
+                    }
+                }
             .payment-summary {
+                border: 1px solid #6AB654;
+                border-radius: 9px;
                 width: 100%;
                 display: flex;
                 flex-direction: column;
@@ -893,7 +929,11 @@ export default {
                 .heading {
                     font-size: 20px;
                     font-weight: 400;
-                    color: #1E445C;
+                    color: white;
+                    background-color: #1E445C;
+                    border-radius: 9px 9px 0px 0px;
+                    padding: 10px 15px 10px 25px;
+
                 }
 
                 .summary-items {
@@ -901,7 +941,6 @@ export default {
                     display: flex;
                     flex-direction: column;
                     gap: 1em;
-
                     .particular-summary-item {
                         width: 100%;
                         display: flex;
@@ -910,23 +949,31 @@ export default {
                         font-size: 16px;
                         font-weight: 400;
                         color: #1C1C27;
+                        padding: 10px;
+                        padding: 10px 15px 10px 25px;
+
                     }
 
                     .total-amount {
                         width: 100%;
                         display: flex;
                         justify-content: space-between;
-                        color: var(--theme-default);
-                        font-size: 24px;
+                        color: white;
+                        background-color: #6AB654;
+                        font-size: 16px;
                         font-weight: bold;
+                        border-radius: 0px 0px 9px 9px;
+                        padding: 10px 15px 10px 25px;
+
 
                         @media screen and (max-width: 490px) {
                             font-size: 18px;
                         }
                     }
                 }
+            }
 
-                .delivery-method-btn {
+            .delivery-method-btn {
                     width: 100%;
 
                     button {
@@ -941,7 +988,6 @@ export default {
                         color: white;
                     }
                 }
-            }
         }
     }
 }

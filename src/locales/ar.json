@@ -847,6 +847,7 @@
   "use-partial": "استخدام جزئي",
   "payment-summary": "ملخص الدفع",
   "total-amount": "المبلغ الإجمالي",
+  "total":"المجموع",
   "select-delivery-method": "حدد طريقة التسليم",
   "choose-your-preffered-option": "اختر خيارك المفضل",
   "northen-pharmacy": "الإستلام سيكون من الصيدلية الشمالية بوابة 4.",
@@ -957,6 +958,8 @@
 "plus-points": "{points}+ نقاط",
 "view-image": "عرض الصورة",
 "if-total-amount-gte-to": "إذا كان إجمالي مبلغ طلبك يساوي أو يزيد عن",
-"then-shopping-is-free": "فإن الشحن مجاني."
+"then-shopping-is-free": "فإن الشحن مجاني.",
+"Order Summary":"ملخص الطلب",
+ "Add items worth SAR 292.18 to your cart for free delivery. Enjoy Shipping!":"أضف منتجات بقيمة 292.18 ريال سعودي إلى سلة التسوق الخاصة بك للتوصيل المجاني. استمتع بالشحن!"
 
 }

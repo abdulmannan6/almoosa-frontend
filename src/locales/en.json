@@ -848,6 +848,7 @@
   "use-partial": "Use Partial",
   "payment-summary": "Payment Summary",
   "total-amount": "Total Amount",
+  "total":"Total",
   "select-delivery-method": "Select Delivery Method",
   "choose-your-preffered-option": "Choose Your Preferred Option",
   "northen-pharmacy": "The pickup will be from the northern pharmacy Gate 4.",
@@ -959,5 +960,8 @@
  "plus-points": "{points}+ Points",
  "view-image": "View Image",
  "if-total-amount-gte-to": "If your total order amount is equal to or greater than",
- "then-shopping-is-free": "then shipping is free."
+ "then-shopping-is-free": "then shipping is free.",
+ "Order Summary":"Order Summary",
+ "Add items worth SAR 292.18 to your cart for free delivery. Enjoy Shipping!":"Add items worth SAR 292.18 to your cart for free delivery. Enjoy Shipping!"
+
 }
