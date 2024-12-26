@@ -201,7 +201,7 @@
                             </span>
                         </div>
                         <div class="header-right w200">
-                            <span class="view-all" @click="goToCategorizedProducts()">
+                            <span class="view-all" @click="goToCategorizedProducts(section.title)">
                                 {{ $t('view-all') }}
                             </span>
                         </div>
@@ -495,8 +495,8 @@ export default {
         goToOffersListing() {
             this.navigateTo('Offers Listing')
         },
-        goToCategorizedProducts() {
-            this.$router.push({ name: 'Categorized Products', query: { title: 'Products' } })
+        goToCategorizedProducts(title) {
+            this.$router.push({ name: 'Categorized Products', query: { title } })
         },
         handleScroll(e) {
             console.log(e, 'event');
