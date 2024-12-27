@@ -389,7 +389,7 @@ export default {
                         }
                         @media screen and (max-width:635px){
                 
-                width: 100%;
+                width: 100%;   
             }
                     }
                 }

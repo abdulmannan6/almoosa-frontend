@@ -962,6 +962,8 @@
  "if-total-amount-gte-to": "If your total order amount is equal to or greater than",
  "then-shopping-is-free": "then shipping is free.",
  "Order Summary":"Order Summary",
- "Add items worth SAR 292.18 to your cart for free delivery. Enjoy Shipping!":"Add items worth SAR 292.18 to your cart for free delivery. Enjoy Shipping!"
-
+ "Add items worth SAR 292.18 to your cart for free delivery. Enjoy Shipping!":"Add items worth SAR 292.18 to your cart for free delivery. Enjoy Shipping!",
+ "select-delivery-time":"Select Delivery Time",
+ "It will be delivered between 2 - 4 hours and Additional charges of":"It will be delivered between 2 - 4 hours and Additional charges of",
+ "will be apply":"will be apply."
 }

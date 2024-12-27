@@ -63,11 +63,26 @@
                                 </div>
                             </div>
                         </div>
+                            
+                        
+                        <div class="side-info pickup" v-if="deliveryType === 'home-delivery' && subDeliveryType === 'fast-delivery'">
+                            <div class="info-icon">
+                                <img src="../../assets/images/pharmacy/info-green-icon.svg" alt="">
+                            </div>
+                            <div class="description w200">
+                                <span>{{ $t('It will be delivered between 2 - 4 hours and Additional charges of') }}</span>
+                                <span class="amount w500">{{ $t('SAR') }}20</span>
+                                <span>{{ $t('will be apply') }}</span>
+                            </div>
+                        </div>
+                        
+
                     </div>
                     <div class="pickup-time-section"
                         v-if="subDeliveryType !== 'fast-delivery' && subDeliveryType !== 'pickup-now'">
                         <div class="heading">
-                            <span>{{ $t('select-pickup-time') }}</span>
+                            <span v-if="deliveryType === 'home-delivery' && subDeliveryType === 'normal-delivery'">{{ $t('select-delivery-time') }}</span>
+                            <span v-else>{{ $t('select-pickup-time') }}</span>
                         </div>
                         <div class="input-field">
                             <label for="">{{ $t('date') }}</label>
@@ -104,7 +119,7 @@
                 <div class="delivery-address-section" v-if="deliveryType === 'home-delivery'">
                     <div class="delivery-address-header">
                         <div class="heading">
-                            <span>{{ $t('choose-your-preffered-option') }}</span>
+                            <span>{{ $t('address') }}</span>
                         </div>
                         <div class="change-address w200">
                             <div class="icon">

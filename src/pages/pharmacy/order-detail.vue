@@ -22,7 +22,7 @@
                 <div class="section-heading">
                     <span>{{ $t('order-status') }}</span>
                 </div>
-                <div class="rejection-section">
+                <div class="rejection-section" v-if="orderStatus === 'rejected'">
                     <div class="heading-section">
                         <span>{{ $t('order-rejected') }}</span>
                     </div>
