@@ -16,7 +16,7 @@
                     <div class="shipping-status">
                         <span>{{ $t('free-shipping') }}</span>
                     </div>
-                    <div class="free-shipping-offer">
+                    <!-- <div class="free-shipping-offer">
                         <div class="info-icon">
                             <img src="../../assets/images/pharmacy/info-green-icon.svg" alt="">
                         </div>
@@ -25,7 +25,7 @@
                             <span class="amount w500">{{ $t('SAR') }} 292.18</span>
                             <span>{{ $t('to-your-cart-for-free-delivery') }}</span>
                         </div>
-                    </div>
+                    </div> -->
                 </div>
                 <div class="products-listing">
                     <div class="particular-product" v-for="(product, index) of boughtProducts">

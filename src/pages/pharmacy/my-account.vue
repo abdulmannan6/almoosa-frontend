@@ -848,7 +848,7 @@ export default {
 
                         .order-amount-section {
 
-                            width: 100%;
+                            width: 35%;
 
                             @media screen and (max-width:600px) {
 
@@ -856,9 +856,17 @@ export default {
                             }
 
                             .info-part {
+                                // display: flex;
+                                // gap: 10px;
+                                // flex-direction: row
                                 display: flex;
-                                gap: 10px;
-                                flex-direction: row
+    gap: 10px;
+    justify-content: end;
+    -webkit-box-orient: horizontal;
+    -webkit-box-direction: normal;
+    -ms-flex-direction: row;
+    flex-direction: column;
+    align-items: end;
                             }
 
                         }

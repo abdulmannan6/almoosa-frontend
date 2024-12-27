@@ -217,7 +217,7 @@
                             <input type="checkbox" name="" id="">
                         </div>
                         <div class="text-part w200">
-                            <span>{{ $t('I acknowledge that I have reviewed and accept the.') }}</span>
+                            <span>{{ $t('I acknowledge that I have reviewed and accept the') }}</span>
                             <span class="return-policy">
                                 {{ $t('return-policy') }}
                             </span>
