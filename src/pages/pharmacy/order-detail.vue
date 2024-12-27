@@ -289,7 +289,50 @@
                             </div>
                         </div>
 
+
+
                         <div class="payment-summary">
+                        <div class="heading">
+                            <span>{{ $t('Order Summary') }}</span>
+                        </div>
+
+                        <div class="summary-items w200">
+                            <div class="particular-summary-item" v-for="summary of summaryItems">
+                                <div class="item-name">
+                                    <span>{{ $t(summary.title, { discount: 10 }) }}</span>
+                                </div>
+                                <div class="item-amount">
+                                    <span>{{ summary.amount }}</span>
+                                </div>
+                            </div>
+                            <div class="particular-summary-item" v-if="couponAdded">
+                                <div class="item-name">
+                                    <span>{{ $t('Coupon Discount', { discount: 10 }) }}</span>
+                                </div>
+                                <div class="item-amount">
+                                    <span>{{ 21.43 }}</span>
+                                </div>
+                            </div>
+                            <div class="total-amount w500">
+                                <div class="title">
+                                    <span>{{ $t("total") }}</span>
+                                </div>
+                                <div class="amount">
+                                    <span>{{ $t('SAR') }} 192.82</span>
+                                </div>
+                            </div>
+                        </div>
+                      
+                    </div>
+    
+
+
+                     <div class="cancel-btn">
+                       <button>{{ $t('cancel order') }} </button>
+                     </div>
+
+                        
+                        <!-- <div class="payment-summary">
                             <div class="heading">
                                 <span>{{ $t('payment-summary') }}</span>
                             </div>
@@ -313,7 +356,7 @@
                                     </div>
                                 </div>
                             </div>
-                        </div>
+                        </div> -->
                     </template>
 
                     <div class="cancel-reason-section" v-else>
@@ -783,52 +826,6 @@ export default {
                 }
             }
 
-            .payment-summary {
-                width: 100%;
-                display: flex;
-                flex-direction: column;
-                gap: 1.5em;
-                padding-top: 2em;
-
-                .heading {
-                    font-size: 20px;
-                    font-weight: 400;
-                    color: #1E445C;
-                }
-
-                .summary-items {
-                    width: 100%;
-                    display: flex;
-                    flex-direction: column;
-                    gap: 1em;
-
-                    .particular-summary-item {
-                        width: 100%;
-                        display: flex;
-                        justify-content: space-between;
-                        align-items: center;
-                        font-size: 16px;
-                        font-weight: 400;
-                        color: #1C1C27;
-
-                        &.divider {
-                            border-bottom: 1px solid #E2E8F0;
-                            padding-bottom: 1.5em;
-                            margin-bottom: .5em;
-                        }
-                    }
-
-                    .total-amount {
-                        width: 100%;
-                        display: flex;
-                        justify-content: space-between;
-                        color: var(--theme-default);
-                        font-size: 24px;
-                        font-weight: bold;
-                    }
-                }
-            }
-
             .pickup-time-section {
                 width: 100%;
                 display: flex;
@@ -1049,24 +1046,26 @@ export default {
             }
 
             .payment-summary {
+                border: 1px solid #6AB654;
+                border-radius: 9px;
                 width: 100%;
                 display: flex;
                 flex-direction: column;
-                gap: 1.5em;
-                padding-top: 2em;
-
+              
                 .heading {
                     font-size: 20px;
                     font-weight: 400;
-                    color: #1E445C;
+                    color: white;
+                    background-color: #1E445C;
+                    border-radius: 9px 9px 0px 0px;
+                    padding: 10px 15px 10px 25px;
+
                 }
 
                 .summary-items {
                     width: 100%;
                     display: flex;
                     flex-direction: column;
-                    gap: 1em;
-
                     .particular-summary-item {
                         width: 100%;
                         display: flex;
@@ -1075,24 +1074,28 @@ export default {
                         font-size: 16px;
                         font-weight: 400;
                         color: #1C1C27;
+                        padding: 10px;
+                        padding: 10px 15px 10px 25px;
 
-                        &.divider {
-                            border-bottom: 1px solid #E2E8F0;
-                            padding-bottom: 1.5em;
-                            margin-bottom: .5em;
-                        }
                     }
 
                     .total-amount {
                         width: 100%;
                         display: flex;
                         justify-content: space-between;
-                        color: var(--theme-default);
-                        font-size: 24px;
+                        color: white;
+                        background-color: #6AB654;
+                        font-size: 16px;
                         font-weight: bold;
+                        border-radius: 0px 0px 9px 9px;
+                        padding: 10px 15px 10px 25px;
+
+
+                        @media screen and (max-width: 490px) {
+                            font-size: 18px;
+                        }
                     }
                 }
-
             }
 
             .cancel-btn {
