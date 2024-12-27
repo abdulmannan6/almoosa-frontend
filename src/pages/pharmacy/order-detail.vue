@@ -37,7 +37,7 @@
                             {{ $t('invalid-prescription-description') }}
                         </div>
                     </div>
-                    <div class="admin-support-section">
+                    <div class="admin-support-section"  @click="toggleChat()">
                         <div class="admin-support-section-left-part">
                             <div class="admin-support-icon">
                                 <img src="../../assets/images/pharmacy/admin-support.svg" alt="">
@@ -49,7 +49,7 @@
                                 <div class="last-msg-time">
                                     {{ $t('mins-ago', { minutes: 10 }) }}
                                 </div>
-                                <div class="see-msgs" @click="toggleChat()">
+                                <div class="see-msgs">
                                     {{ $t('see-msg-and-reply') }}
                                 </div>
                             </div>
@@ -324,14 +324,7 @@
                         </div>
                       
                     </div>
-    
-
-
-                     <div class="cancel-btn">
-                       <button>{{ $t('cancel order') }} </button>
-                     </div>
-
-                        
+                    
                         <!-- <div class="payment-summary">
                             <div class="heading">
                                 <span>{{ $t('payment-summary') }}</span>
@@ -379,7 +372,7 @@
                     </div>
 
                     <div class="cancel-btn">
-                        <button @click="cancelOrder()" v-if="orderStatus == 'active'">{{ $t('cancel') }}</button>
+                        <button @click="cancelOrder()" v-if="orderStatus == 'active'">{{ $t('cancel-order') }}</button>
                     </div>
                 </template>
 
@@ -421,7 +414,11 @@ export default {
     },
     methods: {
         cancelOrder() {
-            this.isOrderCancelled = true;
+            if(this.isOrderCancelled){
+                this.$router.push({name: 'Pharmacy Dashboard'})
+            }else{
+                this.isOrderCancelled = true;
+            }
         },
         goBack() {
             this.$router.go(-1);

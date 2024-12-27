@@ -95,11 +95,11 @@ export default {
     data() {
         return {
             products: [
-                { title: 'Rennie Fast & Effective AntaciDS AntaciDS', price: 12.55, status: 'sold-out', image: require('../../assets/images/pharmacy/products/rennie.png'), isFavorite: false, prescriptionNeeded: true },
-                { title: 'Clarinase Repetabs, 5 mg/120 mg', price: 12.55, status: 'limited-stock', image: require('../../assets/images/pharmacy/products/claritin.png'), isFavorite: false, prescriptionNeeded: true },
+                { title: 'Rennie Fast & Effective AntaciDS AntaciDS', price: 12.55, status: 'sold-out', image: require('../../assets/images/pharmacy/products/rennie.png'), isFavorite: true, prescriptionNeeded: true },
+                { title: 'Clarinase Repetabs, 5 mg/120 mg', price: 12.55, status: 'limited-stock', image: require('../../assets/images/pharmacy/products/claritin.png'), isFavorite: true, prescriptionNeeded: true },
                 { title: 'Strepsils Lozenge 24pcs Honey & Lemon', price: 12.55, status: 'sold-out', image: require('../../assets/images/pharmacy/products/strepsils.png'), isFavorite: true },
                 { title: 'Bronchicare Plus Syrup 150 ml', price: 12.55, status: 'limited-stock', image: require('../../assets/images/pharmacy/products/bronchicare.png'), isFavorite: true, remainingQuantity: 5 },
-                { title: 'Voltaren Emulgel 1% 100 gm', price: 12.55, status: 'sold-out', image: require('../../assets/images/pharmacy/products/voltaren.png'), isFavorite: false },
+                { title: 'Voltaren Emulgel 1% 100 gm', price: 12.55, status: 'sold-out', image: require('../../assets/images/pharmacy/products/voltaren.png'), isFavorite: true },
                 { title: 'Epimag Sachet 10pcs 5 gm', price: 12.55, status: 'sold-out', image: require('../../assets/images/pharmacy/products/epimag.png'), isFavorite: true },
             ],
         }

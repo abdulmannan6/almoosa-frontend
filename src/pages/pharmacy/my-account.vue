@@ -140,7 +140,7 @@
                                     <span>{{ $t(order.status) }}</span>
                                 </div>
                             </div>
-                            <div class="capsule-btn">
+                            <div class="capsule-btn" @click="goToReorder()">
                                 <span class="text w200">{{ $t('reorder') }}</span>
                                 <!-- <div class="reset-icon"> -->
                                 <img src="../../assets/images/pharmacy/reset-green-icon.svg" alt="">
@@ -370,6 +370,9 @@ export default {
     methods: {
         handleChangeTab(tab) {
             this.activeTab = tab;
+        },
+        goToReorder(){            
+            this.$router.push({name: 'Add To Cart'})
         },
         changeOrderTab(tab) {
             this.activeOrderTab = tab;

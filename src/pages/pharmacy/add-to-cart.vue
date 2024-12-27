@@ -12,11 +12,11 @@
         </div>
         <div class="cart-section">
             <div class="cart-left">
-                <div class="shipping-detail">
+                <!-- <div class="shipping-detail">
                     <div class="shipping-status">
                         <span>{{ $t('free-shipping') }}</span>
                     </div>
-                    <!-- <div class="free-shipping-offer">
+                    <div class="free-shipping-offer">
                         <div class="info-icon">
                             <img src="../../assets/images/pharmacy/info-green-icon.svg" alt="">
                         </div>
@@ -25,12 +25,12 @@
                             <span class="amount w500">{{ $t('SAR') }} 292.18</span>
                             <span>{{ $t('to-your-cart-for-free-delivery') }}</span>
                         </div>
-                    </div> -->
-                </div>
+                    </div>
+                </div> -->
                 <div class="products-listing">
                     <div class="particular-product" v-for="(product, index) of boughtProducts">
                         <div class="product-detail">
-                            <div class="product-image">
+                            <div class="product-image" @click="goToProductDetail(product)">
                                 <img :src="product.image" alt="">
                             </div>
                             <div class="product-desc">
@@ -59,7 +59,7 @@
                             </div>
                         </div>
                     </div>
-                    <div class="add-more-btn">
+                    <div class="add-more-btn" @click="goToHome()">
                         <button>{{ $t('add-more-products') }}</button>
                     </div>
                 </div>
@@ -305,6 +305,12 @@ export default {
         toggleCoupon() {
             this.couponAdded = !this.couponAdded;
         },
+        goToProductDetail(product){
+            this.$router.push({name: 'Product Detail', query: {...product}});
+            },
+        goToHome(){
+            this.$router.push({name: 'Pharmacy Dashboard'})
+        },
         goBack() {
             this.$router.back();
         },
@@ -465,6 +471,7 @@ export default {
                             height: 65px;
                             display: flex;
                             align-items: center;
+                            cursor: pointer;
 
                             img {
                                 max-width: 100%;
