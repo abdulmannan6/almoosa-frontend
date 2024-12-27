@@ -326,10 +326,10 @@
                     </div>
     
 
-
+<!-- 
                      <div class="cancel-btn">
                        <button>{{ $t('cancel order') }} </button>
-                     </div>
+                     </div> -->
 
                         
                         <!-- <div class="payment-summary">
