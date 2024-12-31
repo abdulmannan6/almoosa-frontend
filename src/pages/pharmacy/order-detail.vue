@@ -446,6 +446,61 @@ export default {
     flex-direction: column;
     gap: 2em;
 
+
+
+    .payment-summary {
+                border: 1px solid #6AB654;
+                border-radius: 9px;
+                width: 100%;
+                display: flex;
+                flex-direction: column;
+              
+                .heading {
+                    font-size: 20px;
+                    font-weight: 400;
+                    color: white;
+                    background-color: #1E445C;
+                    border-radius: 9px 9px 0px 0px;
+                    padding: 10px 15px 10px 25px;
+
+                }
+
+                .summary-items {
+                    width: 100%;
+                    display: flex;
+                    flex-direction: column;
+                    .particular-summary-item {
+                        width: 100%;
+                        display: flex;
+                        justify-content: space-between;
+                        align-items: center;
+                        font-size: 16px;
+                        font-weight: 400;
+                        color: #1C1C27;
+                        padding: 10px;
+                        padding: 10px 15px 10px 25px;
+
+                    }
+
+                    .total-amount {
+                        width: 100%;
+                        display: flex;
+                        justify-content: space-between;
+                        color: white;
+                        background-color: #6AB654;
+                        font-size: 16px;
+                        font-weight: bold;
+                        border-radius: 0px 0px 9px 9px;
+                        padding: 10px 15px 10px 25px;
+
+
+                        @media screen and (max-width: 490px) {
+                            font-size: 18px;
+                        }
+                    }
+                }
+            }
+
     .header-section {
         width: 100%;
         display: flex;
@@ -1042,58 +1097,7 @@ export default {
                 }
             }
 
-            .payment-summary {
-                border: 1px solid #6AB654;
-                border-radius: 9px;
-                width: 100%;
-                display: flex;
-                flex-direction: column;
-              
-                .heading {
-                    font-size: 20px;
-                    font-weight: 400;
-                    color: white;
-                    background-color: #1E445C;
-                    border-radius: 9px 9px 0px 0px;
-                    padding: 10px 15px 10px 25px;
-
-                }
-
-                .summary-items {
-                    width: 100%;
-                    display: flex;
-                    flex-direction: column;
-                    .particular-summary-item {
-                        width: 100%;
-                        display: flex;
-                        justify-content: space-between;
-                        align-items: center;
-                        font-size: 16px;
-                        font-weight: 400;
-                        color: #1C1C27;
-                        padding: 10px;
-                        padding: 10px 15px 10px 25px;
-
-                    }
-
-                    .total-amount {
-                        width: 100%;
-                        display: flex;
-                        justify-content: space-between;
-                        color: white;
-                        background-color: #6AB654;
-                        font-size: 16px;
-                        font-weight: bold;
-                        border-radius: 0px 0px 9px 9px;
-                        padding: 10px 15px 10px 25px;
-
-
-                        @media screen and (max-width: 490px) {
-                            font-size: 18px;
-                        }
-                    }
-                }
-            }
+        
 
             .cancel-btn {
                 width: 100%;

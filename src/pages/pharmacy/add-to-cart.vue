@@ -197,11 +197,16 @@
                         <div class="info-icon">
                             <img src="../../assets/images/pharmacy/info-green-icon.svg" alt="">
                         </div>
-                        <div class="description w200">
-                            <!-- {{ $t('Add items worth SAR 292.18 to your cart for free delivery. Enjoy Shipping!') }} -->
+                        <!-- <div class="description w200">
                             <span>{{ $t('add-items-worth') }}</span>
                             <span  style="color: #6AB654;" class="amount w500">{{ $t('SAR') }} 292.18</span>
                             <span>{{ $t('to-your-cart-for-free-delivery') }}</span>
+                        </div> -->
+                        <div class="description w200">
+                            <span>{{ $t('add-items-worth') }}
+                            <span  style="color: #6AB654;" class="amount w500">{{ $t('SAR') }} 292.18</span>
+                            {{ $t('to-your-cart-for-free-delivery') }}
+                        </span>
                         </div>
                     </div>
 
