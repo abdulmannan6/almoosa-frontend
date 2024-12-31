@@ -47,13 +47,13 @@
                                 <img src="../../assets/images/pharmacy/delete-icon.svg" alt="">
                             </div>
                             <div class="quantity-section w200">
-                                <div class="operator">
+                                <div class="operator" @click="decreaseProductQuantity(index)">
                                     -
                                 </div>
                                 <div class="quantity">
-                                    <span>1</span>
+                                    <span>{{ product.quantity }}</span>
                                 </div>
-                                <div class="operator">
+                                <div class="operator" @click="increaseProductQuantity(index)">
                                     +
                                 </div>
                             </div>
@@ -284,9 +284,9 @@ export default {
                 { id: 3, image: require('../../assets/images/pharmacy/dummy-prescription.png') },
             ],
             products: [
-                { title: 'Bronchicare Plus Syrup 150 ml', price: 12.55, status: 'limited-stock', image: require('../../assets/images/pharmacy/products/bronchicare.png'), isFavorite: true, remainingQuantity: 5 },
-                { title: 'Voltaren Emulgel 1% 100 gm', price: 12.55, status: 'sold-out', image: require('../../assets/images/pharmacy/products/voltaren.png'), isFavorite: false },
-                { title: 'Epimag Sachet 10pcs 5 gm', price: 12.55, status: 'sold-out', image: require('../../assets/images/pharmacy/products/epimag.png'), isFavorite: true },
+                { title: 'Bronchicare Plus Syrup 150 ml', price: 12.55, status: 'limited-stock', image: require('../../assets/images/pharmacy/products/bronchicare.png'), isFavorite: true, remainingQuantity: 5, quantity: 1 },
+                { title: 'Voltaren Emulgel 1% 100 gm', price: 12.55, status: 'sold-out', image: require('../../assets/images/pharmacy/products/voltaren.png'), isFavorite: false, quantity: 1 },
+                { title: 'Epimag Sachet 10pcs 5 gm', price: 12.55, status: 'sold-out', image: require('../../assets/images/pharmacy/products/epimag.png'), isFavorite: true, quantity: 1 },
             ],
             openImagePreview: false,
             imageToPreview: {},
@@ -341,11 +341,17 @@ export default {
         },
         previewImage() {
             window.open(require('../../assets/images/pharmacy/dummy-prescription.png'), { target: '_blank' });
+        },
+        increaseProductQuantity(index){
+            this.products[index].quantity++;
+        },
+        decreaseProductQuantity(index){
+            if(this.products[index].quantity !== 1)
+            this.products[index].quantity--;
         }
     },
     computed: {
         boughtProducts(){
-            console.log(this.productStatus, 'this.productStatus')
             return this.productStatus === 'pre-order' ? [this.products[0]]: this.products;
         }
     }
