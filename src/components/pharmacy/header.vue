@@ -81,6 +81,7 @@
         </div>
         <div class="particular-menu" @click="goToCart()">
           <div class="menu-icon">
+            <span>5</span>
             <img src="../../assets/images/header/white-cart.svg" alt="">
           </div>
           <div class="menu-text">
@@ -156,6 +157,24 @@
       cursor: pointer;
       position: relative;
 
+   .menu-icon{
+    position: relative;
+    span{
+      position: absolute;
+      top: 0px;
+      left: 0px;
+      width: 16px;
+      height: 16px;
+      background: green;
+      border-radius: 50%;
+      display: flex;
+      justify-content: center;
+      align-items: start;
+      color: white;
+      font-size: 8px;
+      font-weight: 400;
+    }
+   }
       /* gap: .2em; */
       .menu-text {
         color: white;
