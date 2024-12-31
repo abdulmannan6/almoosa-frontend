@@ -116,6 +116,7 @@ import medicalFileList from "../pages/medical-file/medical-file-list";
 import PharmacyBody from '../components/pharmacy/body.vue';
 import PharmacyDashboard from '../pages/pharmacy/dashboard.vue';
 import CategorizedProducts from "../pages/pharmacy/categorized-products.vue";
+// import UserRegister from '../pages/authentication/user-register.vue';
 
 Vue.use(Router);
 
@@ -907,6 +908,15 @@ const routes = [
             ],
           },
           {
+            path: 'user-register',
+            component: UserRegister,
+            name: 'User Register',
+            meta: {
+              title: "User Register | Almoosa Health Group",
+              public: true,
+            },
+          },
+          {
             path: "terms-and-condition",
             name: "Terms and Condition",
             component: TermsAndCondition,
@@ -1168,6 +1178,7 @@ import DeliveryMethod from "../pages/pharmacy/delivery-method.vue";
 import OrderPlaced from "../pages/pharmacy/order-placed.vue";
 import MyAccount from "../pages/pharmacy/my-account.vue";
 import OrderDetail from "../pages/pharmacy/order-detail.vue";
+import UserRegister from "../pages/authentication/user-register.vue";
 
 router.beforeEach((to, from, next) => {
   resetCancellation();
