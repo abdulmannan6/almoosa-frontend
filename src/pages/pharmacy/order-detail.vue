@@ -66,7 +66,7 @@
                             <span>{{ $t('cant-decide') }}</span>
                         </div>
                         <div class="capsules-wrapper">
-                            <div class="particular-capsule">
+                            <div class="particular-capsule green">
                                 <div class="icon-part">
                                     <img src="../../assets/images/pharmacy/strethoscope-primary.svg" alt="">
                                 </div>
@@ -74,7 +74,7 @@
                                     {{ $t('consult-a-doctor') }}
                                 </div>
                             </div>
-                            <div class="particular-capsule">
+                            <div class="particular-capsule blue">
                                 <div class="icon-part">
                                     <img src="../../assets/images/pharmacy/whatsapp.svg" alt="">
                                 </div>
@@ -196,6 +196,106 @@
                         </div>
                     </div>
                 </template>
+                <template v-if="isChatOpen">
+                        <div class="delivery-address-section">
+                            <div class="delivery-address-header">
+                                <div class="heading">
+                                    <span>{{ $t('delivery-address') }}</span>
+                                </div>
+                            </div>
+
+                            <div class="address-detail">
+                                <div class="region-name">
+                                    <span>AL-KHOBAR Asharqia</span>
+                                </div>
+                                <div class="street-address w300">
+                                    Flat no. 25, Building no. 12, Street no. 17, Dammam, Saudi Arabia
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="pickup-time-section">
+                            <div class="heading">
+                                <span>{{ $t('order-schedule') }}</span>
+                            </div>
+                            <div class="input-field">
+                                <label for="">{{ $t('Order Created Date & Time:') }}</label>
+                                <div class="field-part">
+                                    <div class="input">Thursday, 1-Aug-2024</div>
+                                </div>
+                            </div>
+                            <div class="input-field">
+                                <label for="">{{ $t('Order Schedule Date and Time:') }}</label>
+                                <div class="field-part">
+                                    <div class="input">Thursday, 1-Aug-2024</div>
+                                </div>
+                            </div>
+                        </div>
+
+
+
+                        <div class="payment-summary">
+                        <div class="heading">
+                            <span>{{ $t('Order Summary') }}</span>
+                        </div>
+
+                        <div class="summary-items w200">
+                            <div class="particular-summary-item" v-for="summary of summaryItems">
+                                <div class="item-name">
+                                    <span>{{ $t(summary.title, { discount: 10 }) }}</span>
+                                </div>
+                                <div class="item-amount">
+                                    <span>{{ summary.amount }}</span>
+                                </div>
+                            </div>
+                            <div class="particular-summary-item" v-if="couponAdded">
+                                <div class="item-name">
+                                    <span>{{ $t('Coupon Discount', { discount: 10 }) }}</span>
+                                </div>
+                                <div class="item-amount">
+                                    <span>{{ 21.43 }}</span>
+                                </div>
+                            </div>
+                            <div class="total-amount w500">
+                                <div class="title">
+                                    <span>{{ $t("total") }}</span>
+                                </div>
+                                <div class="amount">
+                                    <span>{{ $t('SAR') }} 192.82</span>
+                                </div>
+                            </div>
+                        </div>
+                      
+                    </div>
+                    
+                        <!-- <div class="payment-summary">
+                            <div class="heading">
+                                <span>{{ $t('payment-summary') }}</span>
+                            </div>
+
+                            <div class="summary-items w300" v-if="!isOrderCancelled">
+                                <div class="particular-summary-item" v-for="(summary, index) of summaryItems"
+                                    :class="{ divider: index == 3 }">
+                                    <div class="item-name">
+                                        <span>{{ summary.title }}</span>
+                                    </div>
+                                    <div class="item-amount">
+                                        <span>{{ summary.amount }}</span>
+                                    </div>
+                                </div>
+                                <div class="total-amount w500">
+                                    <div class="title">
+                                        <span>{{ $t("total-amount") }}</span>
+                                    </div>
+                                    <div class="amount">
+                                        <span>{{$t('SAR')}} 192.82</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div> -->
+                    </template>
+
+
 
             </div>
             <div class="content-section-right-part">
@@ -379,7 +479,7 @@
             </div>
 
 
-            
+
         </div>
     </div>
 </template>
@@ -642,6 +742,7 @@ export default {
                         display: flex;
                         gap: 1em;
 
+
                         .particular-capsule {
                             width: 50%;
                             height: 42px;
@@ -652,7 +753,8 @@ export default {
                             border: 1px solid var(--theme-default);
                             border-radius: 200px;
                             cursor: pointer;
-
+                           
+                            
                             .icon-part {
                                 img {
                                     width: 18px;
@@ -666,6 +768,13 @@ export default {
                                 color: #1E445C;
                             }
                         }
+                        .green{
+                                background-color: #6AB654;
+                            }
+                            .blue{
+                                background-color: #1E445C;
+                            }
+
                     }
                 }
             }

@@ -110,8 +110,8 @@
                     </div>
                 </div>
             </div>
-<!-- this is brand section -->
-<div class="section brands-section">
+            <!-- this is brand section -->
+            <div class="section brands-section">
                 <div class="section-header">
                     <div class="header-left">
                         <span>
@@ -515,15 +515,17 @@ export default {
 
 <style lang="scss" scoped>
 .pharmacy-dashboard-main {
-    width: 100%;
+    max-width: var(--standard-max-width) !important;
+    width: 100% !important;
+    margin: auto;
     display: flex;
     flex-direction: column;
     gap: 2em;
 
     .slider-main {
-        width: 100%;
-
         .slider-wrapper {
+            width: 100%;
+            overflow: hidden;
             display: flex;
             width: 300%;
             gap: 1em;
@@ -659,12 +661,14 @@ export default {
                         display: flex;
                         justify-content: center;
                         align-items: center;
-                          .brand-image{
+
+                        .brand-image {
                             object-fit: cover;
                             display: flex;
                             align-items: center;
                             justify-content: center;
-                          }
+                        }
+
                         .image {
                             width: 120px;
                             height: 56px;
