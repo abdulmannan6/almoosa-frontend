@@ -332,7 +332,6 @@
     </div>
 </template>
 <script>
-import { query } from 'vue-analytics';
 
 export default {
     name: 'my-account',
@@ -376,15 +375,32 @@ export default {
             ]
         }
     },
+    watch: {
+    '$route.query': {
+      handler(query) {
+        const { tab = '', orderTab = ''} = query;
+        if(tab){
+            this.activeTab = tab;
+        }
+        if(orderTab){
+            this.activeOrderTab = orderTab;
+        }
+      },
+      immediate: true,
+      deep: true
+    }
+},
     methods: {
         handleChangeTab(tab) {
-            this.activeTab = tab;
+            // this.activeTab = tab;
+            this.$router.push({name: 'My Account', query: {tab, orderTab: this.activeOrderTab}});
         },
         goToReorder(){            
             this.$router.push({name: 'Add To Cart'})
         },
-        changeOrderTab(tab) {
-            this.activeOrderTab = tab;
+        changeOrderTab(orderTab) {
+            // this.activeOrderTab = orderTab;
+            this.$router.push({name: 'My Account', query: {tab: this.activeTab,orderTab}});
         },
         toggleAddAddressMode() {
             this.addAddressMode = !this.addAddressMode;
