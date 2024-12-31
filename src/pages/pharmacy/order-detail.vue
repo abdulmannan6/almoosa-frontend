@@ -61,7 +61,7 @@
                         </div>
                     </div>
 
-                    <div class="cant-decide-section">
+                    <div class="cant-decide-section" v-if="isChatOpen">
                         <div class="heading">
                             <span>{{ $t('cant-decide') }}</span>
                         </div>
@@ -377,6 +377,9 @@
                 </template>
 
             </div>
+
+
+            
         </div>
     </div>
 </template>

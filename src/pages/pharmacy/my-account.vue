@@ -211,12 +211,21 @@
                 <div class="address-wrapper" v-if="!addAddressMode">
                     <div class="particular-address" v-for="address of addresses">
                         <div class="particular-address-left-part">
-                            <div class="address-type">
+   
+                                <div class="radio-btn">
+                                <input type="radio" accentcolor="green">
+                              </div>
+                             
+                            <div class="second-left-part">
+                                <div class="address-type">
                                 <span>{{ address.type }}</span>
                             </div>
                             <div class="street-address w200">
                                 <span>Flat no. 25, Building no. 12, Street no. 17 Dammam, Saudi Arabia</span>
                             </div>
+                            </div>
+
+                           
                         </div>
                         <div class="particular-address-right-part">
                             <div class="delete-icon">
@@ -899,7 +908,7 @@ export default {
 
                     &-left-part {
                         display: flex;
-                        flex-direction: column;
+                        align-items: start;
                         gap: .2em;
                         color: #1E445C;
                         font-weight: 400;
@@ -907,7 +916,13 @@ export default {
                         @media screen and (max-width:510px) {
                             gap: .4em;
                         }
-
+                          
+                        .radio-btn{
+                            width: 20px;
+                            height: 20px;
+                            accent-color: green;
+                            cursor: pointer;
+                        }
                         .address-type {
                             font-size: 16px;
 
