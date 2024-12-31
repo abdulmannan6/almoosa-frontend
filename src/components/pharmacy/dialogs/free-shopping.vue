@@ -33,6 +33,7 @@
         methods: {
             handleClose(){
                 this.$emit('handleClose', false);
+                this.$router.push({name: 'Pharmacy Dashboard'})
             },
             goToDeliveryMethods(){
                 // this.navigateTo('Delivery Method');

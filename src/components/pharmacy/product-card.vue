@@ -78,7 +78,6 @@
                 this.notify = !this.notify;
             },
             toggleFavorite(){
-                console.log('toggle favorite', this.isFavorite)
                 this.isFavorite = !this.isFavorite;
             }
         },
