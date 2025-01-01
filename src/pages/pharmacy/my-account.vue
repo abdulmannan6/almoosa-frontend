@@ -932,14 +932,15 @@ export default {
                         @media screen and (max-width:510px) {
                             gap: .4em;
                         }
-                          
                         .radio-btn{
                              padding-top: 9px;
                             cursor: pointer;
                             input{
+                            cursor: pointer;
+
                                 width: 20px;
                                 height: 20px;
-                            accent-color: green;
+                                accent-color: green;
 
                             }
                         }
