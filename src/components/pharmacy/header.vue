@@ -77,6 +77,7 @@
           </div>
           <div class="menu-text">
             {{ $t('my-favorites') }}
+            {{productsAddedToCart}}
           </div>
         </div>
         <div class="particular-menu" @click="goToCart()">
@@ -305,7 +306,7 @@
 </style>
 <script>
 let body = document.getElementsByTagName("body")[0];
-import { mapActions, mapGetters, mapState } from "vuex";
+import { mapActions, mapGetters } from "vuex";
 import { userService } from "../../services";
 import Notifications from "../notifications";
 import ChangePasswordModal from "../../pages/change-password-modal.vue";
@@ -339,13 +340,8 @@ export default {
     ChangePasswordModal,
   },
   computed: {
-    ...mapState({
-      menuItems: (state) => state.menu.searchData,
-      megamenuItems: (state) => state.menu.megamenu,
-      isSideBarOpen: (state) => state.menu.togglesidebar,
-    }),
-    ...mapGetters("user", ["getUserInfo"]),
-  },
+    ...mapGetters("pharmacy", ['productsAddedToCart'])
+    },
   mounted() {
     let layout = "ltr";
     if (userService.getSelectedLayout()) {

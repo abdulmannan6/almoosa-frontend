@@ -33,7 +33,7 @@
                         </swiper-slide>
                     </swiper> -->
                     <div class="slider-wrapper" ref="track" :style="{ width: `${offers.length * 67}%` }">
-                        <div class="slide" v-for="(slide, index) of offers" :key="index">
+                        <div class="slide" v-for="(slide, index) of offers" :key="index" @click="goToProductDetail()">
                             <img :src="slide" :alt="index">
                         </div>
                     </div>
@@ -501,6 +501,9 @@ export default {
         handleScroll(e) {
             console.log(e, 'event');
             console.log(this.$refs.track, 'track')
+        },
+        goToProductDetail() {            
+            this.$router.push({ name: 'Product Detail', query: { ...this.products[1] } });
         },
     },
     mounted() {

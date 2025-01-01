@@ -19,12 +19,13 @@
         </div>
         <div class="product-image-wrapper" @click="goToProductDetail()">
             <div class="product-image">
-            <img :src="product.image" alt="">
-        </div>
+                <img :src="product.image" alt="">
+            </div>
         </div>
         <div class="product-detail">
             <div class="remaining-quantity">
-                <span v-if="product.status === 'limited-stock'">{{ $t('remaining-quantity') }} {{ product.remainingQuantity }}</span>
+                <span v-if="product.status === 'limited-stock'">{{ $t('remaining-quantity') }} {{
+                    product.remainingQuantity }}</span>
             </div>
             <div class="product-title w300">
                 <span>{{ getTitle(product.title) }}</span>
@@ -34,11 +35,12 @@
             </div>
             <div class="bottom-section">
                 <div class="notify-availability-btn" v-if="product.status === 'sold-out'">
-                <button @click="toggleNotifyAvailability()" :class="{notify}">{{ $t('notify-when-available') }}</button>
-            </div>
+                    <button @click="toggleNotifyAvailability()" :class="{ notify }">{{ $t('notify-when-available')
+                        }}</button>
+                </div>
                 <div class="price-section" v-else>
                     <div class="price">
-                        {{$t('SAR')}} {{ product.price }}
+                        {{ $t('SAR') }} {{ product.price }}
                     </div>
                     <div class="add-button" @click="goToAddToCart()" v-if="product.status !== 'pre-order'">
                         <img src="../../assets/images/pharmacy/add_circle.svg" alt="">
@@ -50,42 +52,44 @@
 </template>
 
 <script>
-    export default{
-        name: 'productCard',
-        data(){
-            return{
-                notify: false,
-                isFavorite: false,
-            }
+import { mapActions } from "vuex";
+export default {
+    name: 'productCard',
+    data() {
+        return {
+            notify: false,
+            isFavorite: false,
+        }
+    },
+    props: {
+        product: {
+            type: Object,
+            required: true,
+        }
+    },
+    methods: {
+        ...mapActions("pharmacy", ['addToCart', 'removeFromCart']),
+        getTitle(title) {
+            return title.length > 30 ? title.slice(0, 30) + '...' : title
         },
-        props: {
-            product: {
-                type: Object,
-                required: true,
-            }
+        goToAddToCart() {
+            this.navigateTo('Add To Cart');
         },
-        methods: {
-            getTitle(title){
-                return title.length > 30 ? title.slice(0,30) + '...' : title
-            },
-            goToAddToCart(){
-                this.navigateTo('Add To Cart');
-            },
-            goToProductDetail(product){
-                this.$router.push({name: 'Product Detail', query: {...this.product, notify: this.notify}});
-            },
-            toggleNotifyAvailability(){
-                this.notify = !this.notify;
-            },
-            toggleFavorite(){
-                this.isFavorite = !this.isFavorite;
-            }
+        goToProductDetail(product) {
+            this.$router.push({ name: 'Product Detail', query: { ...this.product, notify: this.notify } });
         },
-        mounted(){
-            this.notify = this.product.notify;
-            this.isFavorite = this.product.isFavorite;
+        toggleNotifyAvailability() {
+            this.notify = !this.notify;
         },
-    }
+        toggleFavorite() {
+            this.isFavorite = !this.isFavorite;
+        },
+    },
+    mounted() {
+        this.notify = this.product.notify;
+        this.isFavorite = this.product.isFavorite;
+    },
+}
 </script>
 
 <style lang="scss" scoped>
@@ -95,15 +99,16 @@
     border: 1px solid #E2E8F0;
 
     .fav-icon {
-                padding-block-start: .5em;
-                cursor: pointer;
-            }
+        padding-block-start: .5em;
+        cursor: pointer;
+    }
 
     .product-card-header {
         width: 100%;
         display: flex;
         justify-content: space-between;
         padding-inline-end: .8em;
+
         .offer-label-wrapper {
             .offer-label {
                 background: #B90000;
@@ -116,35 +121,35 @@
                 padding-block: .5em;
                 padding-inline: 1em;
 
-                &.pre-order{
+                &.pre-order {
                     background: var(--theme-default);
                 }
 
-                &.limited-stock{
+                &.limited-stock {
                     background: #FF6B02;
                 }
             }
         }
     }
 
-    .product-image-wrapper{
+    .product-image-wrapper {
         width: 100%;
         height: 110px;
         display: flex;
         justify-content: center;
 
         .product-image {
-        width: 70%;
-        height: 100%;
-        padding-block-start: 1em;
-        cursor: pointer;
+            width: 70%;
+            height: 100%;
+            padding-block-start: 1em;
+            cursor: pointer;
 
-        img {
-            width: 100%;
-            max-height: 100%;
-            object-fit: contain;
+            img {
+                width: 100%;
+                max-height: 100%;
+                object-fit: contain;
+            }
         }
-    }
     }
 
     .product-detail {
@@ -196,27 +201,27 @@
                     border: 1px solid var(--theme-default);
                     background: transparent;
 
-                    &.notify{
+                    &.notify {
                         background: var(--theme-default);
                         color: white;
                     }
                 }
             }
 
-            .price-section{
+            .price-section {
                 width: 100%;
                 display: flex;
                 justify-content: space-between;
                 align-items: center;
 
-                .price{
+                .price {
                     font-size: 16px;
                     font-weight: 400;
                     color: var(--theme-default);
                 }
 
-                .add-button{
-                    img{
+                .add-button {
+                    img {
                         cursor: pointer;
                     }
                 }
