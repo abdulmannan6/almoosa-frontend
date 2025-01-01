@@ -60,7 +60,7 @@
         </form>
 
         <div class="already-account">
-            <p class="para">{{$t("already-have-an-account?")}} <span>{{$t("login-here")}}</span> </p>
+            <p class="para">{{$t("already-have-an-account?")}} <span @click="navigateTo('Login')">{{$t("login-here")}}</span> </p>
         </div>
 
 
