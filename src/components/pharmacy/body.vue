@@ -1,41 +1,37 @@
 <template>
   <div>
     <div class="page-wrapper" :class="layoutobj">
-      <div
-        class="page-header"
-      >
+      <div class="page-header">
         <Header />
       </div>
       <div class="page-body-wrapper">
         <div class="bg-overlay"></div>
-        <div
-          class="page-body"
-        >
-        <div class="categories-container">
-          <!-- <div class="categories-wrapper w200">
+        <div class="page-body">
+          <div class="categories-container">
+            <!-- <div class="categories-wrapper w200">
             <div class="particular-category" v-for="(category,index) of categories" :key="index" @click="goToCategoryProducts(category)">
               <div class="icon"> -->
-                <!-- <img :src="category.icon" alt=""> -->
-                 <!-- <component :is="category.icon"/>
+            <!-- <img :src="category.icon" alt=""> -->
+            <!-- <component :is="category.icon"/>
               </div>
               <div class="category-title">
                 {{ $t(category.title) }}
               </div>
             </div>
           </div> -->
-        </div>
+          </div>
           <!-- <transition name="fadeIn" enter-active-class="animated fadeIn">
             <div @click="switchLanguage" class="language-switcher">
           {{ layoutType == "ltr" ? "ع" : "En" }}
         </div>
             <router-view class="view"></router-view>
           </transition> -->
-          <div>
-        <div  @click="switchLanguage" class="language-switcher">
-          {{ layoutType == "ltr" ? "ع" : "En" }}
-        </div>
-        <router-view></router-view>
-      </div>
+          <div class="page-container">
+            <div @click="switchLanguage" class="language-switcher">
+              {{ layoutType == "ltr" ? "ع" : "En" }}
+            </div>
+            <router-view></router-view>
+          </div>
         </div>
         <Footer />
       </div>
@@ -72,13 +68,13 @@ export default {
       layoutobj: {},
       layoutType: 'ltr',
       categories: [
-  { title: 'personal-care', icon: 'personal-care-svg' },
-  { title: 'treatment-and-medicine', icon: 'treatment-and-medicine-svg' },
-  { title: 'vitamins', icon: 'vitamins-svg' },
-  { title: 'health-and-wellness', icon: 'healthcare-svg' },
-  { title: 'beauty-care', icon: 'beauty-svg' },
-  { title: 'mother-and-baby', icon: 'pregnant-svg' }
-]
+        { title: 'personal-care', icon: 'personal-care-svg' },
+        { title: 'treatment-and-medicine', icon: 'treatment-and-medicine-svg' },
+        { title: 'vitamins', icon: 'vitamins-svg' },
+        { title: 'health-and-wellness', icon: 'healthcare-svg' },
+        { title: 'beauty-care', icon: 'beauty-svg' },
+        { title: 'mother-and-baby', icon: 'pregnant-svg' }
+      ]
     };
   },
   computed: {
@@ -155,14 +151,14 @@ export default {
     this.$store.dispatch("menu/setNavLinkActive", { path: this.$route.path });
     this.checkTermsAndConditions();
   },
-  mounted(){
+  mounted() {
     this.layoutType = this.$i18n.locale == "en" ? "ltr" : "rtl";
     this.switchLanguage("ltr");
   },
   methods: {
 
     switchLanguage() {
-      const layout=null
+      const layout = null
       if (layout) {
         this.layoutType = layout;
       } else {
@@ -222,7 +218,7 @@ export default {
     //     menuItem.active = false;
     //   });
     // },
-    goToCategoryProducts(category){
+    goToCategoryProducts(category) {
       this.$router.push({ name: 'Categorized Products', query: { ...category } })
     }
   },
@@ -230,58 +226,59 @@ export default {
 </script>
 
 <style lang="scss" scoped>
-  .categories-container{
-    width: 100%;
+.categories-container {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  padding-top: 1em;
+
+  .categories-wrapper {
+    margin: auto;
     display: flex;
-    justify-content: center;
-    padding-top: 1em;
+    gap: 1em;
 
-    .categories-wrapper{
-      margin: auto;
+    .particular-category {
+      padding: .6em 1em;
       display: flex;
-      gap: 1em;
+      gap: .5em;
+      align-items: center;
+      background: rgba(248, 248, 248, 1);
+      border-radius: 200px;
+      cursor: pointer;
 
-      .particular-category{
-        padding: .6em 1em;
-        display: flex;
-        gap: .5em;
-        align-items: center;
-        background: rgba(248, 248, 248, 1);
-        border-radius: 200px;
-        cursor: pointer;
+      &:hover {
+        background: var(--theme-default);
 
-        &:hover{
-          background: var(--theme-default);
-
-          .category-title{
-            color: white;
-          }
-
-          .icon svg /deep/ path{
-            stroke: white;
-            fill: white;
-          }
+        .category-title {
+          color: white;
         }
 
-        .icon{
+        .icon svg /deep/ path {
+          stroke: white;
+          fill: white;
+        }
+      }
+
+      .icon {
+        width: 28px;
+        height: 28px;
+
+        svg {
           width: 28px;
           height: 28px;
-
-          svg{
-            width: 28px;
-            height: 28px;
-          }
         }
+      }
 
-        .category-title{
-          font-size: 16px;
-          font-weight: 400;
-          color: #1E445C;
-        }
+      .category-title {
+        font-size: 16px;
+        font-weight: 400;
+        color: #1E445C;
       }
     }
   }
-  .language-switcher {
+}
+
+.language-switcher {
   position: absolute;
   right: -5px;
   top: 0.5rem;
@@ -291,14 +288,26 @@ export default {
   color: var(--light);
   cursor: pointer;
 }
-  .page-body{
-    padding-bottom: 6rem !important;
-    display: flex;
-    flex-direction: column;
-    gap: 1.5rem;
 
-    @media screen and (max-width: 575.98px){
-      margin-bottom: 5em;
-    }
+.page-body {
+  padding-bottom: 6rem !important;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+
+  @media screen and (max-width: 575.98px) {
+    margin-bottom: 5em;
   }
+
+  .page-container{
+    @media screen and (max-width: 1300px) {
+    padding-left: 1.5em;
+    padding-right: 1.5em;
+  }
+  @media screen and (max-width: 420px){
+    padding-left: 1em;
+    padding-right: 1em;
+  }
+  }
+}
 </style>

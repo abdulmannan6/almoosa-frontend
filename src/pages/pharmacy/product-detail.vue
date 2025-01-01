@@ -247,10 +247,12 @@ export default {
         },
         increaseQuantity(){
             this.quantity++;
+            // this.addToCart();
         },
         decreaseQuantity(){
             if(this.quantity != 1){
                 this.quantity--;
+                // this.removeFromCart();
             }
         },
         goToAddToCart(){

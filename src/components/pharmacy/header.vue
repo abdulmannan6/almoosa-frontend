@@ -550,6 +550,15 @@ export default {
 .header-wrapper{
   width: var(--standard-width) !important;
   margin: 0 auto;
+
+  @media screen and (max-width: 1300px) {
+    padding-left: 1.5em !important;
+    padding-right: 1.5em !important;
+  }
+  @media screen and (max-width: 420px){
+    padding-left: 1em !important;
+    padding-right: 1em !important;
+  }
 }
 .left-section {
   display: flex;
