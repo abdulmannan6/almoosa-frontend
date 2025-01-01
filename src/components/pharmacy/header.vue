@@ -97,7 +97,7 @@
           </div>
           <div class="sub-menu-section" v-if="showMyAccountDialog" @click.stop>
             <h2 class="profile" @click="goToMyAccount()">{{ $t('my-profile') }}</h2>
-            <h2 class="logout">{{$t('header.logOut')}}</h2>
+            <h2 class="logout" @click="navigateTo('Login Dashboard')">{{$t('header.logOut')}}</h2>
           </div>
         </div>
       </div>
