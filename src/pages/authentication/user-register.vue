@@ -1,6 +1,6 @@
 <template>
     <div class="user-register-main">
-    <div class="back">
+    <div class="back" @click="goBack()">
         <h2> <img src="../../assets/images/login/left-icon.svg" alt=""> {{$t("back")}}</h2>
     </div>
 
@@ -221,6 +221,11 @@ export default {
                     placeholder: "enterLoginId",
                 },
             ],
+        }
+    },
+    methods: {
+        goBack(){
+            this.$router.go(-1);
         }
     }
 }

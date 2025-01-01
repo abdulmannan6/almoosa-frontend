@@ -94,7 +94,7 @@
         </div>
         <div
           class="sign-up-link w200 col-md-12"
-          @click="navigateToRegister()"
+          @click="goToUserRegister()"
           v-if="!isDoctor"
         >
           {{ $t("login.dontHaveAccount") }}
@@ -312,6 +312,9 @@ export default {
       this.username = "";
       this.password = "";
     },
+    goToUserRegister(){
+      this.$router.push({name: 'User Register'});
+    }
   },
 };
 </script>

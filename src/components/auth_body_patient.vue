@@ -99,7 +99,7 @@
               <button class="btn btn-secondary" @click="navigateTo('Login')">
                 {{ $t("login.login") }}
               </button>
-              <button class="btn btn-primary" @click="navigateToRegister()">
+              <button class="btn btn-primary" @click="navigateTo('User Register')">
                 {{ $t("login.register") }}
               </button>
             </div>

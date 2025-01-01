@@ -544,6 +544,7 @@ export default {
                             }
 
                             .quantity {
+                                width: 15px;
                                 font-size: 16px;
                                 font-weight: 400;
                                 color: #090909;

@@ -69,13 +69,13 @@
                         </div>
                         <div class="btn-group w200" v-if="product.status !== 'sold-out'">
                             <div class="quantify-box" v-if="product.status !== 'pre-order'">
-                                <div class="operator-icon">
+                                <div class="operator-icon" @click="increaseQuantity()">
                                     <img src="../../assets/images/pharmacy/plus-operator.svg" alt="">
                                 </div>
                                 <div class="quantity">
-                                    <span>1</span>
+                                    <span>{{quantity}}</span>
                                 </div>
-                                <div class="operator-icon">
+                                <div class="operator-icon" @click="decreaseQuantity()">
                                     <img src="../../assets/images/pharmacy/minus-operator.svg" alt="">
                                 </div>
                             </div>
@@ -206,6 +206,7 @@ export default {
                 },
             ],
             notify: false,
+            quantity: 1,
             products: [
                 { title: 'Rennie Fast & Effective AntaciDS AntaciDS', price: 12.55, status: 'sold-out', image: require('../../assets/images/pharmacy/products/rennie.png'), isFavorite: false, prescriptionNeeded: true },
                 { title: 'Clarinase Repetabs, 5 mg/120 mg', price: 12.55, status: 'limited-stock', image: require('../../assets/images/pharmacy/products/claritin.png'), isFavorite: false, prescriptionNeeded: true },
@@ -241,6 +242,14 @@ export default {
             }
 
             this.descriptions[index].isOpened = !this.descriptions[index].isOpened;
+        },
+        increaseQuantity(){
+            this.quantity++;
+        },
+        decreaseQuantity(){
+            if(this.quantity != 1){
+                this.quantity--;
+            }
         },
         goToAddToCart(){
             // this.navigateTo('Add To Cart');
@@ -481,6 +490,7 @@ export default {
             }
 
                 .quantity {
+                    width: 15px;
                     font-size: 18px;
                     font-weight: 700;
                     color: #1C1C27;
