@@ -81,7 +81,7 @@
         </div>
         <div class="particular-menu" @click="goToCart()">
           <div class="menu-icon">
-            <span>3</span>
+            <!-- <span>3</span> -->
             <img src="../../assets/images/header/white-cart.svg" alt="">
           </div>
           <div class="menu-text">
