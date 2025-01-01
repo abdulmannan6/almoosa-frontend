@@ -967,5 +967,25 @@
  "select-delivery-time":"Select Delivery Time",
  "It will be delivered between 2 - 4 hours and Additional charges of":"It will be delivered between 2 - 4 hours and Additional charges of",
  "will be apply":"will be apply.",
- "cancel order":"Cancel order"
+ "cancel order":"Cancel order",
+ "welcome-to":"Welcome to",
+ "AlMoosa Specialist Hospital!":"AlMoosa Specialist Hospital!",
+ "To create your account, enter the required details.":"To create your account, enter the required details.",
+ "Register":"Register",
+ "already-have-an-account?":"Already have an account?",
+ "login-here":"Login here",
+ "enter-Name":"Enter Name",
+ "enter-Identity":"Enter Identity",
+ "enter-Email":"Enter Email",
+ "enter-Number":"Enter Number",
+ "enter-Password":"Enter Password",
+ "enter-Age":"Enter Age",
+ "male":"Male",
+ "female":"Female",
+ "select-Gender":"Select Gender"
+
+
+
+
+
 }

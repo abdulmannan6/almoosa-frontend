@@ -964,7 +964,31 @@
  "select-delivery-time":"حدد وقت التسليم",
  "It will be delivered between 2 - 4 hours and Additional charges of":"سيتم تسليمها بين 2 - 4 ساعات ورسوم إضافية",
  "will be apply":"سيتم تطبيقها.",
- "cancel order":"إلغاء الطلب"
+ "cancel order":"إلغاء الطلب"  ,
+ "welcome-to":" مرحبا بكم في",
+ "AlMoosa Specialist Hospital!":"مستشفى الموسى التخصصي!",
+ "To create your account, enter the required details.":"لإنشاء حسابك، قم بإدخال التفاصيل المطلوبة.",
+ "Register":"يسجل",
+ "already-have-an-account?":"هل لديك حساب بالفعل؟",
+ "login-here":"تسجيل الدخول هنا",
+ "enter-Name":"أدخل الاسم",
+ "enter-Identity":"أدخل الهوية",
+ "enter-Email":"أدخل البريد الإلكتروني",
+ "enter-Number":"أدخل الرقم",
+ "enter-Password":"أدخل كلمة المرور",
+ "enter-Age":"أدخل العمر",
+  "male":"ذكر",
+ "female":"أنثى",
+ "select-Gender":"حدد الجنس"
+
+
+ 
+
+
+
+
+
+
 
 
 }

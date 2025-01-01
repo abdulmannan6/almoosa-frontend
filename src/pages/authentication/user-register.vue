@@ -1,61 +1,66 @@
 <template>
     <div class="user-register-main">
+    <div class="back">
+        <h2> <img src="../../assets/images/login/left-icon.svg" alt=""> {{$t("back")}}</h2>
+    </div>
+
         <div class="heading">
-            <span>Welcome to </span>
-            <h2>AlMoosa Specialist Hospital!</h2>
+            <span> {{ $t("welcome-to") }} </span>
+            <h2>{{$t("AlMoosa Specialist Hospital!")}}</h2>
         </div>
 
         <div class="instruction-line">
-            <p>To create your account, enter the required details.</p>
+            <p>{{$t("To create your account, enter the required details.")}}</p>
         </div>
 
         <form action="">
             <div class="form">
                 <div class="form-fields">
                     <img src="../../assets/images/login/name.svg" alt="">
-                    <input type="text" placeholder="Enter Name">
+                    <input type="text"
+                     :placeholder="$t('enter-Name')">
                 </div>
                 <div class="form-fields">
                     <img src="../../assets/images/login/identity.svg" alt="">
-                    <input type="text" placeholder="Enter Identity">
+                    <input type="text" :placeholder="$t('enter-Identity')">
                 </div>
                 <div class="form-fields">
                     <img src="../../assets/images/login/email.svg" alt="">
-                    <input type="text" placeholder="Enter Email">
+                    <input type="text" :placeholder="$t('enter-Email')">
                 </div>
                 <div class="form-fields">
                     <img src="../../assets/images/login/phone.svg" alt="">
-                    <input type="text" placeholder="Enter Number">
+                    <input type="text" :placeholder="$t('enter-Number')">
                 </div>
                 <div class="form-fields">
                     <img src="../../assets/images/login/gender.svg" alt="">
-                    <!-- <input type="text" placeholder="Select Gender"> -->
+                    <!-- <input type="text" :placeholder="Select Gender"> -->
 
                     <select>
-                        <option value="volvo" selected style="color: gray;">Select Gender</option>
-                        <option value="saab">Male</option>
-                        <option value="opel">Female</option>
+                        <option value="volvo" selected style="color: gray;">{{$t("select-Gender")}}</option>
+                        <option value="saab">{{$t("male")}}</option>
+                        <option value="opel">{{$t("female")}}</option>
                     </select>
                 </div>
                 <div class="form-fields">
                     <img src="../../assets/images/login/age.svg" alt="">
-                    <input type="number" placeholder="Select Age">
+                    <input type="number" :placeholder="$t('enter-Age')">
                 </div>
                 <div class="form-fields">
                     <img src="../../assets/images/login/password.svg" alt="">
-                    <input type="text" placeholder="Enter Password">
+                    <input type="text" :placeholder="$t('enter-Password')">
                 </div>
 
             </div>
 
             <div class="submit">
-                <button>Register</button>
+                <button>{{$t("Register")}}</button>
             </div>
 
         </form>
 
         <div class="already-account">
-            <p class="para">Already have an account? <span>Login here</span> </p>
+            <p class="para">{{$t("already-have-an-account?")}} <span>{{$t("login-here")}}</span> </p>
         </div>
 
 
@@ -69,9 +74,28 @@
 .user-register-main {
     width: 100%;
     padding: 60px;
+    @media screen and (max-width:1200px) {
+          padding: 0px;
+            }
+            .back{
+               
+        h2 {
+            font-size: 24px;
+            font-weight: 400;
+            color: #6AB654;
+            img{
+                width: 19px;
+                height: 19px;
+            }
+
+        }
+            }
 
     .heading {
         padding-top: 6rem;
+        @media screen and (max-width:991px) {
+          padding-top: 0px;
+            }
 
         span {
             font-size: 25px;
@@ -117,7 +141,6 @@
                 border-radius: 18px;
                 background-color: #EFF4FF;
                 padding: .8rem .8rem;
-                margin-bottom: 1rem;
                 padding-left: 1.25rem;
 
                 img {
