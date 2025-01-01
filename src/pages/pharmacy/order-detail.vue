@@ -557,6 +557,7 @@ export default {
                 width: 100%;
                 display: flex;
                 flex-direction: column;
+                gap: .5rem;
               
                 .heading {
                     font-size: 20px;
@@ -580,8 +581,26 @@ export default {
                         font-size: 16px;
                         font-weight: 400;
                         color: #1C1C27;
-                        padding: 10px;
-                        padding: 10px 15px 10px 25px;
+                        padding-inline: 15px;
+                        padding-bottom: 10px;
+                        // padding: 10px 15px 10px 25px;
+                        .item-name{
+                            span{
+                                font-size: 14px;
+                          font-weight: 400;
+                          color: #1E445C;
+                            }
+                         
+                        }
+                          .item-amount{
+                            span{
+                                font-size: 14px;
+                          font-weight: 600;
+                          color: #1E445C;
+                            }
+                    
+
+                          }
 
                     }
 

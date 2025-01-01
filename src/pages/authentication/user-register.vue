@@ -1,8 +1,16 @@
 <template>
     <div class="user-register-main">
-    <div class="back" @click="goBack()">
+    <!-- <div class="back" @click="goBack()">
         <h2> <img src="../../assets/images/login/left-icon.svg" alt=""> {{$t("back")}}</h2>
-    </div>
+    </div> -->
+    <div class="back-navigation" @click="goBack()">
+                <div class="arrow-icon">
+                    <img src="../../assets/images/pharmacy/chevron_backward.svg" alt="">
+                </div>
+                <div class="navigation-text">
+                    <span>{{ $t('back') }}</span>
+                </div>
+            </div>
 
         <div class="heading">
             <span> {{ $t("welcome-to") }} </span>
@@ -77,19 +85,43 @@
     @media screen and (max-width:1200px) {
           padding: 0px;
             }
-            .back{
+        //     .back{  
+        //         cursor: pointer;
                
-        h2 {
-            font-size: 24px;
-            font-weight: 400;
-            color: #6AB654;
-            img{
-                width: 19px;
-                height: 19px;
+        // h2 {
+        //     font-size: 24px;
+        //     font-weight: 400;
+        //     color: #6AB654;
+        //     img{
+        //         width: 19px;
+        //         height: 19px;
+        //         margin-bottom: 3px;
+        //     }
+
+        // }
+        //     }
+        .back-navigation {
+            display: flex;
+            gap: 1em;
+            align-items: center;
+            cursor: pointer;
+
+            .navigation-text {
+                span {
+                    font-size: 24px;
+                    font-weight: 400;
+                    color: var(--theme-default);
+                }
             }
 
-        }
+            .arrow-icon {
+                padding-top: .4em;
+
+                :dir(rtl) {
+                    rotate: 180deg;
+                }
             }
+        }
 
     .heading {
         padding-top: 6rem;
