@@ -24,8 +24,7 @@
 
 <style lang="scss" scoped>
 .my-favorites-main {
-    max-width: var(--standard-max-width) !important;
-    width: 100% !important;
+    width: var(--standard-width) !important;
     margin: 0 auto;
     display: flex;
     flex-direction: column;

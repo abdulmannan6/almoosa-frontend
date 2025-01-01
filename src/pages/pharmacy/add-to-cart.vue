@@ -365,8 +365,7 @@ export default {
 
 <style lang="scss" scoped>
 .add-to-cart-main {
-    max-width: var(--standard-max-width) !important;
-    width: 100% !important;
+    width: var(--standard-width) !important;
     margin: 0 auto;
     display: flex;
     flex-direction: column;

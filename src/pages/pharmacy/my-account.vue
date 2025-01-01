@@ -428,8 +428,7 @@ export default {
 
 <style lang="scss" scoped>
 .my-profile-main {
-    max-width: var(--standard-max-width) !important;
-    width: 100% !important;
+    width: var(--standard-width) !important;
     margin: 0 auto;
     display: flex;
     gap: 2em;
