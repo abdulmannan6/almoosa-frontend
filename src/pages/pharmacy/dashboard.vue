@@ -518,8 +518,8 @@ export default {
 
 <style lang="scss" scoped>
 .pharmacy-dashboard-main {
-    max-width: var(--standard-max-width) !important;
-    width: 100% !important;
+    /* max-width: var(--standard-max-width) !important; */
+    width: var(--standard-width) !important;
     margin: auto;
     display: flex;
     flex-direction: column;
@@ -584,7 +584,7 @@ export default {
         padding-top: 2em;
 
         .header {
-            max-width: var(--standard-max-width) !important;
+            /* max-width: var(--standard-max-width) !important; */
             width: 100% !important;
             margin: auto;
             display: flex;
@@ -602,7 +602,7 @@ export default {
     }
 
     .sections-wrapper {
-        max-width: var(--standard-max-width) !important;
+        /* max-width: var(--standard-max-width) !important; */
         width: 100% !important;
         margin: auto;
         display: flex;

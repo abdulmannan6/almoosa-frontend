@@ -1,5 +1,5 @@
 <template>
-  <div class="header-wrapper standard-width row">
+  <div class="header-wrapper row">
     <div class="left-section">
       <div class="header-logo-wrapper">
         <div class="logo">
@@ -547,6 +547,10 @@ export default {
 </script>
 
 <style lang="scss" scoped>
+.header-wrapper{
+  width: var(--standard-width) !important;
+  margin: 0 auto;
+}
 .left-section {
   display: flex;
   gap: 2.5em;
