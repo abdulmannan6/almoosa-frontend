@@ -1,7 +1,7 @@
 export default{
     namespace: true,
     state: {
-        productsAddedToCart: []
+        productsAddedToCart: 0,
     },
     actions: {
         addToCart({ commit }, data) {
@@ -12,11 +12,11 @@ export default{
         },
     },
     mutations: {
-        ADD_TO_CART(state, product) {
-            Vue.set(state, 'productsAddedToCart', [...state.productsAddedToCart, product]);
+        ADD_TO_CART(state) {
+            Vue.set(state, 'productsAddedToCart', state.productsAddedToCart++);
         },
-        REMOVE_FROM_CART(state,product){
-            Vue.set(state, 'productsAddedToCart', [...state.productsAddedToCart])
+        REMOVE_FROM_CART(state){
+            Vue.set(state, 'productsAddedToCart', state.productsAddedToCart--)
         }
     },
     getters: {
