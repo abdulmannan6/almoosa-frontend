@@ -42,7 +42,7 @@
                     <div class="price">
                         {{ $t('SAR') }} {{ product.price }}
                     </div>
-                    <div class="add-button" @click="goToAddToCart()" v-if="product.status !== 'pre-order'">
+                    <div class="add-button" @click="addToCart" v-if="product.status !== 'pre-order'">
                         <img src="../../assets/images/pharmacy/add_circle.svg" alt="">
                     </div>
                 </div>
@@ -59,6 +59,7 @@ export default {
         return {
             notify: false,
             isFavorite: false,
+            addedToCart: false
         }
     },
     props: {

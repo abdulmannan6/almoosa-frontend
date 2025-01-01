@@ -80,7 +80,7 @@
                                 </div>
                             </div>
                             <div class="action-btn" v-if="product.status !== 'pre-order'">
-                                <button @click="goToAddToCart">{{ $t('add-to-cart') }}</button>
+                                <button @click="addToCart">{{ $t('add-to-cart') }}</button>
                             </div>
                             <div class="action-btn">
                                 <button @click="goToAddToCart">{{ $t('buy-now') }}</button>
@@ -149,6 +149,7 @@
 
 <script>
 import ProductCard from '../../components/pharmacy/product-card.vue';
+import { mapActions } from 'vuex';
 
 export default {
     components: {
@@ -233,6 +234,7 @@ export default {
         }
     },
     methods: {
+        ...mapActions("pharmacy", ['addToCart', 'removeFromCart']),
         toggleAnswerDescription(index) {
             if (!this.descriptions[index].isOpened) {
                 const height = this.$refs[`description_${index}`][0].scrollHeight;

@@ -77,12 +77,11 @@
           </div>
           <div class="menu-text">
             {{ $t('my-favorites') }}
-            {{productsAddedToCart}}
           </div>
         </div>
         <div class="particular-menu" @click="goToCart()">
           <div class="menu-icon">
-            <!-- <span>3</span> -->
+            <span v-if="productsAddedToCart">{{productsAddedToCart}}</span>
             <img src="../../assets/images/header/white-cart.svg" alt="">
           </div>
           <div class="menu-text">

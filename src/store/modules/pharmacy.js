@@ -1,5 +1,7 @@
+import Vue from "vue";
+
 export default{
-    namespace: true,
+    namespaced: true,
     state: {
         productsAddedToCart: 0,
     },
@@ -13,10 +15,10 @@ export default{
     },
     mutations: {
         ADD_TO_CART(state) {
-            Vue.set(state, 'productsAddedToCart', state.productsAddedToCart++);
+            state.productsAddedToCart++;
         },
         REMOVE_FROM_CART(state){
-            Vue.set(state, 'productsAddedToCart', state.productsAddedToCart--)
+            state.productsAddedToCart--;
         }
     },
     getters: {
