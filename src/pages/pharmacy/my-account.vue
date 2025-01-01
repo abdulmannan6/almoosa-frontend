@@ -925,7 +925,7 @@ export default {
                     &-left-part {
                         display: flex;
                         align-items: start;
-                        gap: .2em;
+                        gap: 2em;
                         color: #1E445C;
                         font-weight: 400;
 
@@ -934,10 +934,14 @@ export default {
                         }
                           
                         .radio-btn{
-                            width: 20px;
-                            height: 20px;
-                            accent-color: green;
+                             padding-top: 9px;
                             cursor: pointer;
+                            input{
+                                width: 20px;
+                                height: 20px;
+                            accent-color: green;
+
+                            }
                         }
                         .address-type {
                             font-size: 16px;
