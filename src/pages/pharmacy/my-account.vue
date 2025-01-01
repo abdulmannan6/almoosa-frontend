@@ -925,19 +925,24 @@ export default {
                     &-left-part {
                         display: flex;
                         align-items: start;
-                        gap: .2em;
+                        gap: 2em;
                         color: #1E445C;
                         font-weight: 400;
 
                         @media screen and (max-width:510px) {
                             gap: .4em;
                         }
-                          
                         .radio-btn{
-                            width: 20px;
-                            height: 20px;
-                            accent-color: green;
+                             padding-top: 9px;
                             cursor: pointer;
+                            input{
+                            cursor: pointer;
+
+                                width: 20px;
+                                height: 20px;
+                                accent-color: green;
+
+                            }
                         }
                         .address-type {
                             font-size: 16px;
