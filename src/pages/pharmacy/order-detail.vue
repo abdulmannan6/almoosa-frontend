@@ -765,7 +765,9 @@ export default {
                             .title {
                                 font-size: 14px;
                                 font-weight: 600;
-                                color: #1E445C;
+                                color: white;
+
+                                // color: #1E445C;
                             }
                         }
                         .green{
