@@ -169,10 +169,9 @@
                             </div>
                         </div>
                     </div>
-
                     <div class="payment-summary">
                         <div class="heading">
-                            <span>{{ $t('payment-summary') }}</span>
+                            <span>{{ $t('Order Summary') }}</span>
                         </div>
 
                         <div class="summary-items w300" v-if="isOrderCancelled">
@@ -231,8 +230,6 @@
                                 </div>
                             </div>
                         </div>
-
-
 
                         <div class="payment-summary">
                         <div class="heading">
@@ -554,7 +551,7 @@ export default {
     .payment-summary {
                 border: 1px solid #6AB654;
                 border-radius: 9px;
-                width: 100%;
+                width: 100%;      
                 display: flex;
                 flex-direction: column;
                 gap: .5rem;
@@ -581,9 +578,9 @@ export default {
                         font-size: 16px;
                         font-weight: 400;
                         color: #1C1C27;
-                        padding-inline: 15px;
-                        padding-bottom: 10px;
-                        // padding: 10px 15px 10px 25px;
+                        // padding-inline: 15px;
+                        // padding-bottom: 10px;
+                         padding: 6px 15px 6px 25px;
                         .item-name{
                             span{
                                 font-size: 14px;
