@@ -42,73 +42,20 @@
         </div>
         <div class="sections-wrapper">
             <div class="section services-section">
-                <div class="section-header">
+                <!-- <div class="section-header">
                     <div class="header-left">
                         <span>
                             {{ $t('our-services') }}
                         </span>
                     </div>
-                    <!-- <div class="header-right w200">
+                    <div class="header-right w200">
                         <span class="view-all">
                             {{ $t('view-all') }}
                         </span>
-                    </div> -->
-                </div>
-
-                <div class="services-wrapper">
-                    <div class="service-card">
-                        <div class="image-section">
-                            <div class="image-background">
-                                <img src="../../assets/images/pharmacy/services-man.png" alt="">
-
-                                <!-- <img src="../../assets/images/pharmacy/green-half-eclipse.svg" alt=""> -->
-                            </div>
-                            <div class="person-image">
-                                <!-- <img src="../../assets/images/pharmacy/female-doctor.svg" alt=""> -->
-                            </div>
-                        </div>
-                        <div class="consult-part">
-                            <div class="top-part">
-                                <div class="icon">
-                                    <img src="../../assets/images/pharmacy/strethoscope-primary.svg" alt="">
-                                </div>
-                                <div class="heading">
-                                    <span>{{ $t('consult-a-doctor') }}</span>
-                                </div>
-                            </div>
-                            <div class="bottom-part">
-                                <div class="go-button">
-                                    <button>{{ $t('go') }}</button>
-                                </div>
-                            </div>
-                        </div>
                     </div>
-                    <div class="service-card">
-                        <div class="image-section">
-                            <div class="image-background">
-                                <img src="../../assets/images/pharmacy/blue-half-eclipse.svg" alt="">
-                            </div>
-                            <div class="person-image">
-                                <img src="../../assets/images/pharmacy/male-doctor.svg" alt="">
-                            </div>
-                        </div>
-                        <div class="consult-part">
-                            <div class="top-part">
-                                <div class="icon">
-                                    <img src="../../assets/images/pharmacy/whatsapp.svg" alt="">
-                                </div>
-                                <div class="heading">
-                                    <span>{{ $t('consult-a-pharmacist') }}</span>
-                                </div>
-                            </div>
-                            <div class="bottom-part">
-                                <div class="go-button">
-                                    <button>{{ $t('go') }}</button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+                </div> -->
+
+           
             </div>
             <!-- this is brand section -->
             <div class="section brands-section">
@@ -128,7 +75,7 @@
                     <div class="particular-brand" v-for="(brand, index) of categories"
                         @click="goToSymptomProducts(brand.title)" :class="{ first: index === 0 }">
                         <div class="brand-circle">
-                            <div class="brand-image">
+                            <div class="category-image">
                                 <img :src="brand.image" alt="">
                             </div>
                         </div>
@@ -215,6 +162,105 @@
                     </div>
                 </div>
             </div>
+
+
+
+            <div class="section services-section">
+                <div class="section-header">
+                    <div class="header-left">
+                        <span>
+                            {{ $t('our-services') }}
+                        </span>
+                    </div>
+                    <!-- <div class="header-right w200">
+                        <span class="view-all">
+                            {{ $t('view-all') }}
+                        </span>
+                    </div> -->
+                </div>
+
+                <div class="services-wrapper">
+                    <div class="service-card">
+                        <div class="image-section">
+                            <div class="image-background">
+                                <img src="../../assets/images/pharmacy/services-man.png" alt="">
+
+                                <!-- <img src="../../assets/images/pharmacy/green-half-eclipse.svg" alt=""> -->
+                            </div>
+                            <div class="person-image">
+                                <!-- <img src="../../assets/images/pharmacy/female-doctor.svg" alt=""> -->
+                            </div>
+                        </div>
+                        <div class="consult-part">
+                            <div class="top-part">
+                                <div class="icon">
+                                    <img src="../../assets/images/pharmacy/strethoscope-primary.svg" alt="">
+                                </div>
+                                <div class="heading">
+                                    <span>{{ $t('consult-a-doctor') }}</span>
+                                </div>
+                            </div>
+                            <div class="bottom-part">
+                                <div class="go-button">
+                                    <button>{{ $t('go') }}</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="service-card">
+                        <div class="image-section">
+                            <div class="image-background">
+                                <img src="../../assets/images/pharmacy/blue-half-eclipse.svg" alt="">
+                            </div>
+                            <div class="person-image">
+                                <img src="../../assets/images/pharmacy/male-doctor.svg" alt="">
+                            </div>
+                        </div>
+                        <div class="consult-part">
+                            <div class="top-part">
+                                <div class="icon">
+                                    <img src="../../assets/images/pharmacy/whatsapp.svg" alt="">
+                                </div>
+                                <div class="heading">
+                                    <span>{{ $t('consult-a-pharmacist') }}</span>
+                                </div>
+                            </div>
+                            <div class="bottom-part">
+                                <div class="go-button">
+                                    <button>{{ $t('go') }}</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+            <div class="product-sections">
+                <div class="section product-section" v-for="section of lowerProductSections">
+                    <div class="section-header">
+                        <div class="header-left">
+                            <span>
+                                {{ $t(section.title) }}
+                            </span>
+                        </div>
+                        <div class="header-right w200">
+                            <span class="view-all" @click="goToCategorizedProducts(section.title)">
+                                {{ $t('view-all') }}
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="products-wrapper">
+                        <div class="particular-product"
+                            v-for="product of section.title === 'pre-order-items' ? pre_order_products : products">
+                            <productCard :product="product" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
         </div>
     </div>
 </template>
@@ -252,12 +298,16 @@ export default {
                 { image: require('../../assets/images/pharmacy/axabtia.svg'), title: 'AXANTIA' },
                 { image: require('../../assets/images/pharmacy/Healthcare.svg'), title: 'Health & Wellness' },
                 { image: require('../../assets/images/pharmacy/Beauty.svg'), title: 'Beauty' },
+                { image: require('../../assets/images/pharmacy/Beauty.svg'), title: 'Beauty' },
+                { image: require('../../assets/images/pharmacy/Beauty.svg'), title: 'Beauty' },
             ],
             brands: [
                 { image: require('../../assets/images/pharmacy/brands/tabuk.png'), title: 'tabuk' },
                 { image: require('../../assets/images/pharmacy/brands/aramox.png'), title: 'aramox' },
                 { image: require('../../assets/images/pharmacy/brands/bio-remedy.png'), title: 'bio remedy' },
                 { image: require('../../assets/images/pharmacy/brands/axantia.png'), title: 'axantia' },
+                { image: require('../../assets/images/pharmacy/brands/arabio.png'), title: 'arabio' },
+                { image: require('../../assets/images/pharmacy/brands/arabio.png'), title: 'arabio' },
                 { image: require('../../assets/images/pharmacy/brands/arabio.png'), title: 'arabio' },
                 { image: require('../../assets/images/pharmacy/brands/boston-oncology.png'), title: 'bostom oncology' },
             ],
@@ -280,7 +330,9 @@ export default {
             productSections: [
                 { title: 'best-sellers' },
                 { title: 'new-arrival' },
-                { title: 'selected-for-you' },
+            ],
+            lowerProductSections: [
+            { title: 'selected-for-you' },
                 { title: 'recently-viewed' },
                 { title: 'trending-now' },
                 { title: 'exclusive-products' },
@@ -525,6 +577,149 @@ export default {
     flex-direction: column;
     gap: 2em;
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+    .services-section {
+            .services-wrapper {
+                width: 100%;
+                display: flex;
+                gap: 1em;
+                justify-content: space-between;
+
+                @media screen and (max-width: 880px) {
+                    flex-direction: column;
+                }
+
+                .service-card {
+                    width: 49%;
+                    height: 150px;
+                    border: 1px solid var(--theme-default);
+                    border-radius: 20px;
+                    display: flex;
+                    gap: 1em;
+                    align-items: center;
+                    border-left: none;
+
+                    @media screen and (max-width:880px) {
+                        width: 100%;
+
+                        border-left: 1px solid var(--theme-default);
+
+                    }
+
+                    @media screen and (max-width:470px) {
+                        width: 100%;
+                        justify-content: center;
+                        border: 1px solid var(--theme-default);
+                        border-left: 1px solid var(--theme-default);
+
+                    }
+
+
+                    .image-section {
+                        height: 100%;
+                        position: relative;
+
+                        @media screen and (max-width:470px) {
+                            display: none;
+
+                        }
+
+
+                        .image-background {
+                            height: 100%;
+
+                            &:dir(rtl) {
+                                rotate: 180deg;
+                            }
+
+                            img {
+                                height: 100%;
+                                border-top-left-radius: 20px;
+                                border-bottom-left-radius: 20px;
+                            }
+                        }
+
+                        .person-image {
+                            position: absolute;
+                            top: 5px;
+                            left: 20px;
+                        }
+                    }
+
+                    .consult-part {
+                        display: flex;
+                        flex-direction: column;
+                        gap: 1em;
+
+                        .top-part {
+                            display: flex;
+                            gap: .5em;
+                            align-items: center;
+
+                            .icon {
+
+                                padding-top: .5em;
+
+                                img {
+                                    width: 27px;
+                                    height: 27px;
+                                }
+                            }
+
+                            .heading span {
+                                font-size: 24px;
+                                font-weight: 600;
+                                color: #1E445C;
+                            }
+                        }
+
+                        .bottom-part {
+                            .go-button {
+                                button {
+                                    width: 155px;
+                                    height: 36px;
+                                    font-size: 20px;
+                                    font-weight: 500;
+                                    color: white;
+                                    background: var(--theme-default);
+                                    border-radius: 200px;
+                                    border: none;
+                                    outline: none;
+                                    display: flex;
+                                    align-items: center;
+                                    justify-content: center;
+                                    cursor: pointer;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+
+
+
+
+
+
+
+
+
+
+
     .sliders-wrapper{
         width: 100%;
         overflow: hidden;
@@ -581,7 +776,7 @@ export default {
         display: flex;
         flex-direction: column;
         gap: 1em;
-        padding-top: 2em;
+        // padding-top: 2em;
 
         .header {
             /* max-width: var(--standard-max-width) !important; */
@@ -650,6 +845,8 @@ export default {
                     display: flex;
                     flex-direction: column;
                     gap: 1em;
+                    align-items: center;
+                    justify-content: center;
                     /* align-items: flex-end; */
                     cursor: pointer;
 
@@ -662,13 +859,25 @@ export default {
                     }
 
                     .brand-circle {
-                        width: 150px;
-                        height: 150px;
+                        width: 100px;
+                        height: 100px;
                         border-radius: 50%;
                         border: 2px solid var(--theme-default);
                         display: flex;
                         justify-content: center;
                         align-items: center;
+                        
+
+
+                    .category-image{
+                        object-fit: cover;
+                            display: flex;
+                            align-items: center;
+                            justify-content: center;
+                            img{
+                                width:40px;
+                                    }
+                    }
 
                         .brand-image {
                             object-fit: cover;
@@ -678,23 +887,27 @@ export default {
                         }
 
                         .image {
-                            width: 120px;
-                            height: 56px;
+                            max-width:90%;
+                            // width: 120px;
+                            // height: 56px;
 
                             img {
                                 width: 100%;
                                 height: 100%;
-                                object-fit: cover;
+                                // object-fit: cover;
+                                object-fit: contain;
                             }
                         }
                     }
 
                     .brand-title {
-                        font-size: 24px;
+                        word-wrap: break-word;
+                        font-size: 16px;
                         font-weight: 500;
                         text-transform: uppercase;
                         color: var(--theme-default);
                         text-align: center;
+                        height:50px;
                     }
                 }
             }

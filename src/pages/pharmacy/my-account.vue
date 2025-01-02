@@ -1000,7 +1000,6 @@ export default {
                             height: 100%;
                             object-fit: cover;
                         }
-
                         canvas {
                             width: 100%;
                             height: 100%;
