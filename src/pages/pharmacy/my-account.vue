@@ -915,7 +915,7 @@ export default {
                     width: 100%;
                     display: flex;
                     justify-content: space-between;
-                    align-items: center;
+                    align-items: start;
 
                     @media screen and (max-width:510px) {
                         gap: 10px;
@@ -936,7 +936,6 @@ export default {
                             cursor: pointer;
                             input{
                             cursor: pointer;
-
                                 width: 20px;
                                 height: 20px;
                                 accent-color: green;
@@ -961,7 +960,15 @@ export default {
                         display: flex;
                         gap: 1em;
                         align-items: center;
+                        .delete-icon{
+                            width: 19px;
+                            height: 19px;
 
+                            img {
+                                width: 100%;
+                                height: 100%;
+                            }
+                        }
                         .icon {
                             width: 19px;
                             height: 19px;

@@ -81,14 +81,15 @@
                             </div>
                         </div>
                     </div>
-                    <div class="presc-side-info">
+                    
+                    <!-- <div class="presc-side-info">
                         <div class="info-icon">
                             <img src="../../assets/images/pharmacy/info-green-icon.svg" alt="">
                         </div>
                         <div class="description w200">
                             {{ $t('prescription-description') }}
                         </div>
-                    </div>
+                    </div> -->
                     <div class="prescription-images">
                         <div class="images-wrapper">
                             <div class="particular-prescription" v-for="image of prescriptionImages"
@@ -966,9 +967,21 @@ export default {
                         align-items: center;
                         font-size: 16px;
                         font-weight: 400;
-                        color: #1C1C27;
+                        // color: #1C1C27;
                         padding: 10px;
-                        padding: 10px 15px 10px 25px;
+                        padding: 5px 15px 5px 25px;
+                        color: #1E445C;
+                        .item-name{
+                            font-size: 14px;
+                            font-weight: 400 ;
+                            color: #1E445C;
+                        }
+                        .item-amount{
+                          
+                            font-size: 15px;
+                            font-weight: 600 ;
+                        }
+                        
 
                     }
 
@@ -982,11 +995,11 @@ export default {
                         font-weight: bold;
                         border-radius: 0px 0px 9px 9px;
                         padding: 10px 15px 10px 25px;
-
-
                         @media screen and (max-width: 490px) {
                             font-size: 18px;
                         }
+                
+
                     }
                 }
             }
