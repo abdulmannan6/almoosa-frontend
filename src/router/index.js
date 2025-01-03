@@ -117,6 +117,7 @@ import PharmacyBody from '../components/pharmacy/body.vue';
 import PharmacyDashboard from '../pages/pharmacy/dashboard.vue';
 import CategorizedProducts from "../pages/pharmacy/categorized-products.vue";
 // import UserRegister from '../pages/authentication/user-register.vue';
+import CategoriesListing from "../pages/pharmacy/categories-listing.vue";
 
 Vue.use(Router);
 
@@ -1091,6 +1092,12 @@ const routes = [
         path: 'categorized-products',
         component: CategorizedProducts,
         name: 'Categorized Products',
+        meta: { public: true }
+      },
+      {
+        path: 'categories-listing',
+        component: CategoriesListing,
+        name: 'Categories Listing',
         meta: { public: true }
       },
       {
