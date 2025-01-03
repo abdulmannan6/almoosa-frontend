@@ -62,7 +62,7 @@
                 <div class="section-header">
                     <div class="header-left">
                         <span>
-                            {{ $t('Categories') }}
+                            {{ $t('Categories') }} 
                         </span>
                     </div>
                     <div class="header-right w200">

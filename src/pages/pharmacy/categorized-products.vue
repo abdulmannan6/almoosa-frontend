@@ -82,7 +82,7 @@
 <script>
 import ProductCard from '../../components/pharmacy/product-card.vue';
 
-export default {
+export default {  
     name: 'categorized-products',
     components: {
         ProductCard
