@@ -14,18 +14,21 @@
                 </div>
             </div>
 
-            <div class="brands-wrapper">
-                <div class="particular-brand" v-for="brand of brands" @click="goToSymptomProducts(brand.title)">
-                    <div class="brand-logo-section">
-                        <div class="brand-logo">
-                            <img :src="brand.image" alt="">
+            <div class="brands-wrapper w300">
+                    <div class="particular-brand" v-for="(brand, index) of brands"
+                        @click="goToSymptomProducts(brand.title)" :class="{ first: index === 0 }">
+                        <div class="brand-circle">
+                            <div class="image">
+                                <img :src="brand.image" alt="">
+                            </div>
+                        </div>
+                        <div class="brand-title">
+                            {{ brand.title }}
                         </div>
                     </div>
-                    <div class="brand-title w200">
-                        <span>{{ brand.title }}</span>
-                    </div>
                 </div>
-            </div>
+
+            
         </div>
     </div>
 </template>
@@ -65,69 +68,86 @@
         }
 
         .brands-wrapper {
-            // width: 100%;
-            display: flex;
-            gap: 2.5em 1em;
-            flex-wrap: wrap;
-
-            @media screen and (max-width:1000px) {
-                display: grid;
-                grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-            }
-
-
-
-            .particular-brand {
-                display: flex;
-                flex-direction: column;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
                 gap: 1em;
-                width: calc((100% - 5em) / 6);
-                justify-content: center;
-                cursor:pointer;
 
-                @media screen and (max-width:1000px) {
-                    width: auto;
+                @media screen and (max-width: 1280px) {
+                    display: grid;
+                    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
                 }
 
-                .brand-logo-section {
-                    width: 100%;
-                    height: 160px;
-                    border: 1px solid #E2E8F0;
-                    border-radius: 14px;
+                .particular-brand {
+                    width: 150px;
                     display: flex;
+                    flex-direction: column;
+                    gap: 1em;
                     align-items: center;
                     justify-content: center;
+                    /* align-items: flex-end; */
+                    cursor: pointer;
+
+                    @media screen and (max-width: 1280px) {
+                        align-items: center;
+                    }
+
+                    @media screen and (max-width: 360px) {
+                        width: 100%;
+                    }
+
+                    .brand-circle {
+                        width: 100px;
+                        height: 100px;
+                        border-radius: 50%;
+                        border: 2px solid var(--theme-default);
+                        display: flex;
+                        justify-content: center;
+                        align-items: center;
+                        
 
 
-
-                    .brand-logo {
-                        width: 120px;
-                        height: 60px;
-
-                        img {
-                            max-width: 100%;
-                            max-height: 100%;
+                    .category-image{
                             object-fit: cover;
+                            display: flex;
+                            align-items: center;
+                            justify-content: center;
+                            img{
+                                width:40px;
+                                    }
+                    }
+
+                        .brand-image {
+                            object-fit: cover;
+                            display: flex;
+                            align-items: center;
+                            justify-content: center;
+                        }
+
+                        .image {
+                            max-width:70%;
+                            // width: 120px;
+                            // height: 56px;
+
+                            img {
+                                width: 100%;
+                                height: 100%;
+                                // object-fit: cover;
+                                object-fit: contain;
+                            }
                         }
                     }
-                }
 
-                .brand-title {
-                    font-size: 24px;
-                    font-weight: 400;
-                    color: var(--theme-default);
-                    text-transform: uppercase;
-                    text-align: center;
-                    height: 54px;
-
-                    @media screen and (max-width:1000px) {
-                        //    width: 260px;
+                    .brand-title {
+                        word-wrap: break-word;
+                        font-size: 16px;
+                        font-weight: 500;
+                        text-transform: uppercase;
+                        color: var(--theme-default);
+                        text-align: center;
+                        height:50px;
                     }
-
-
                 }
             }
-        }
     }
 
     .brands-header {

@@ -66,7 +66,7 @@
                         </span>
                     </div>
                     <div class="header-right w200">
-                        <span class="view-all" @click="goToBrandsListing()">
+                        <span class="view-all" @click="navigateTo('Categories Listing')">
                             {{ $t('view-all') }}
                         </span>
                     </div>
@@ -85,12 +85,6 @@
                     </div>
                 </div>   
             </div>
-
-
-
-
-
-
 
             <div class="section brands-section">
                 <div class="section-header">
