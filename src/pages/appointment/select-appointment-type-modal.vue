@@ -152,7 +152,7 @@ export default {
     },
     handleSelection(item) {
       this.selectedType = item.type;
-      if(this.selectedType != 'online'){
+      if (this.selectedType != "online") {
         this.showOnlineConfirm = false;
       }
     },

@@ -40,6 +40,7 @@ export const apiPath = {
         subspecialities : (id) => getApiObject("get", "specialities/sub/" + id, 'v2'),
         clinicsV1: getApiObject("get", "clinics"),
         specialities: (query) => getApiObject("get", "specialities/parent" + query, "v2"),
+        clinicSpecialities: (query) => getApiObject("get", "specialities/search" + query, "v1"),
         specialitiesV1: getApiObject("get", "specialities"),
         symptomsSpecialitiesV1: getApiObject("get", "specialities/selected-questions"),
         findDoctors: (speciality, clinic, bookingType, currentLang) => {

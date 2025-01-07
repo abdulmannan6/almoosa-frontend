@@ -308,7 +308,7 @@ export default {
         this.getBookingMethod == "onsite"
           ? appointmentService.getClinicsV1()
           : null,
-        appointmentService.getSpecialities(this.getSpecialityQuery()),
+        appointmentService.getClinicSpecialities(this.getSpecialityQuery()),
       ])
         .then((res) => {
           if (this.getBookingMethod == "onsite") {

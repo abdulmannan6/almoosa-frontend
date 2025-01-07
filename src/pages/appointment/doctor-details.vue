@@ -376,11 +376,26 @@
               >
                 {{ $t("back") }}
               </button>
+              <button
+              v-if="!isBookingFlow"
+                class="btn btn-primary"
+                @click="openSelectAppointmentTypeModal"
+              >
+                {{ $t("doctorList.bookAppointment") }}
+              </button>
             </div>
           </div>
         </div>
       </div>
     </div>
+    <review-modal />
+    <select-appointment-type-modal
+      :doctorId="getBookingDoctor.id"
+      :clinicId="doctorClinic.id"
+      :appointmentType="getBookingMethod"
+      @select="selectBookingType"
+      @close="hideSelectAppointmentTypeModal"
+    />
   </div>
 </template>
 
@@ -393,6 +408,9 @@ import {
 } from "../../services";
 import { swiper, swiperSlide } from "vue-awesome-swiper";
 import "swiper/dist/css/swiper.css";
+import reviewsModal from "./reviews-modal.vue";
+import SelectAppointmentTypeModal from "./select-appointment-type-modal";
+
 export default {
   data() {
     return {
@@ -405,6 +423,7 @@ export default {
       isBookingFlow: false,
       clinics: [],
       selectedClinic: {},
+      doctorClinic:{},
       availabilityDates: [],
       swiperOption: {
         direction: "vertical",
@@ -460,6 +479,8 @@ export default {
   components: {
     swiper,
     swiperSlide,
+    "review-modal": reviewsModal,
+    "select-appointment-type-modal": SelectAppointmentTypeModal,
   },
   mounted() {
     if (!this.getBookingDoctor) {
@@ -511,6 +532,20 @@ export default {
     handlePanelChange(dateParts) {
       this.fetchCalendarAvaiability(dateParts);
     },
+    openSelectAppointmentTypeModal() {
+      this.$bvModal.show("selectAppointmentTypeCustomModal");
+    },
+    hideSelectAppointmentTypeModal() {
+      this.$bvModal.hide("selectAppointmentTypeCustomModal");
+    },
+    selectBookingType(type) {
+      this.setBookingMethod(type);
+      console.log("booking type is", type);
+      // this.navigateTo(
+      //   (this.isBookingFlow ? "Doctor Details" : "Specialist Details") +
+      //     (this.getIsGuest ? " Guest" : "")
+      // );
+    },
     ...mapActions("user", ["updateUserInfo"]),
     initializeData() {
       this.doctor = this.getBookingDoctor;
@@ -521,12 +556,19 @@ export default {
           if (response.status) {
             let profile = response.data.items[0];
             if (profile) {
+              const rating = profile.rating === null ? 0 : profile.rating;
+              const clinicId = profile.clinics[0].id;
+              console.log("Clinic id of Profile is:", clinicId);
               this.doctor = {
                 ...profile,
                 id: this.getBookingDoctor.id,
                 profile_photo_url: this.getBookingDoctor.profile_photo_url,
                 speciality: this.getBookingDoctor.speciality,
                 speciality_ar: this.getBookingDoctor.speciality_ar,
+                rating: rating,
+              };
+              this.doctorClinic = {
+                id: clinicId,
               };
             }
             if (this.getBookingMethod == "online") {
