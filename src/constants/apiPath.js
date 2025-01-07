@@ -40,6 +40,7 @@ export const apiPath = {
         subspecialities: (id) => getApiObject("get", "specialities/sub/" + id, 'v2'),
         clinicsV1: getApiObject("get", "clinics"),
         queueClinics: getApiObject("get", "patient-queue/clinics"),
+        searchSpecialities: (query) => getApiObject("get", "specialities/search" + query),
         specialities: (query) => getApiObject("get", "specialities/parent" + query, "v2"),
         specialitiesV1: getApiObject("get", "specialities"),
         symptomsSpecialitiesV1: getApiObject("get", "specialities/selected-questions"),
@@ -61,6 +62,19 @@ export const apiPath = {
                 queryString = '';
             }
             return getApiObject("get", "users/doctors" + queryString, "v2");
+        },
+        searchDoctors: (speciality, clinic, bookingType, currentLang) => {
+            let queryString = '?fetch_all=true';
+            if (speciality) {
+                queryString += "&speciality_id=" + speciality;
+            }
+            if (clinic) {
+                queryString += "&clinic_id=" + clinic;
+            }
+            if (bookingType) {
+                queryString += "&method=" + bookingType.toUpperCase();
+            }
+            return getApiObject("get", "find/doctors" + queryString);
         },
         fetchTimeslots: (doctor, date, type, location_id) => getApiObject("get", "timeslots/by-location?doctor_id=" + doctor + (date ? "&dated=" + date : '') + (type ? "&type=" + type : '') + (location_id ? "&location_id=" + location_id : ''), "v2"),
         fetchMonthAvailability: (doctor, type, location_id, month, year) => getApiObject("get", "appointments/doctor/calendar?doctor_id=" + doctor + (type ? "&appointment_type=" + type : '') + (location_id ? "&location_id=" + location_id : '') + (month ? "&month=" + month : '') + (year ? "&year=" + year : ''), "v2"),

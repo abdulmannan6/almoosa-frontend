@@ -52,8 +52,8 @@
           </div>
           <div class="doctor-speciality">
             {{
-              doctor.speciality
-                ? doctor.speciality[getLocaleKey("title")]
+              doctor.specialities && doctor.specialities.length
+                ? doctor.specialities.map((x) => x[getLocaleKey("title")]).join(",")
                 : doctor.speciality_id || "N/A"
             }}
           </div>
@@ -214,7 +214,7 @@ export default {
       }
 
       appointmentService
-        .findDoctors(speciality, clinic, method, this.currentAppLang)
+        .searchDoctors(speciality, clinic, method, this.currentAppLang)
         .then(
           (res) => {
             let response = res.data;

@@ -6,11 +6,13 @@ export const appointmentService = {
     getClinics,
     getClinicsV1,
     getHomeHealthcare,
+    searchSpecialities,
     getSpecialities,
     getSubSpecialities,
     getSpecialitiesV1,
     getSymptomsSpecialitiesV1,
     findDoctors,
+    searchDoctors,
     fetchTimeslots,
     createAppointment,
     updateAppointment,
@@ -84,6 +86,13 @@ function getHomeHealthcare() {
     })
 }
 
+function searchSpecialities(query) {
+    return axios({
+        method: apiPath.appointment.searchSpecialities(query).method,
+        url: apiPath.appointment.searchSpecialities(query).url
+    })
+}
+
 function getSpecialities(query) {
     return axios({
         method: apiPath.appointment.specialities(query).method,
@@ -107,6 +116,12 @@ function findDoctors(speciality, clinic, bookingType, currentLang) {
     return axios({
         method: apiPath.appointment.findDoctors(speciality, clinic, bookingType, currentLang).method,
         url: apiPath.appointment.findDoctors(speciality, clinic, bookingType, currentLang).url
+    })
+}
+function searchDoctors(speciality, clinic, bookingType, currentLang) {
+    return axios({
+        method: apiPath.appointment.searchDoctors(speciality, clinic, bookingType, currentLang).method,
+        url: apiPath.appointment.searchDoctors(speciality, clinic, bookingType, currentLang).url
     })
 }
 
