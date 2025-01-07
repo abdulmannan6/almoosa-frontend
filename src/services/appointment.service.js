@@ -39,7 +39,8 @@ export const appointmentService = {
     getCheckinDepartmentsV1,
     getStatusV1,
     getQueueClinics,
-    getQueueAppointemnts
+    getQueueAppointemnts,
+    getClinicSpecialities
 }
 
 function getUpcomingAppointemnts(id) {
@@ -282,26 +283,7 @@ function fetchMonthAvailability(doctor, type, location_id, month, year) {
         url: apiPath.appointment.fetchMonthAvailability(doctor, type, location_id, month, year).url
     })
 }
-function getTicketV1() {
-    return axios({
-        method: apiPath.appointment.getTicket.method,
-        url: apiPath.appointment.getTicket.url
-    })
-}
-function walkinTicketV1(data) {
-    return axios({
-        method: apiPath.appointment.walkinTicket.method,
-        url: apiPath.appointment.walkinTicket.url,
-        data
-    })
-}
-function appointmentTicketV1(data) {
-    return axios({
-        method: apiPath.appointment.appointmentTicket.method,
-        url: apiPath.appointment.appointmentTicket.url,
-        data
-    })
-}
+
 
 function makeCheckinV1(data) {
     return axios({
@@ -351,26 +333,6 @@ function appointmentTicketV1(data) {
     })
 }
 
-function makeCheckinV1(data) {
-    return axios({
-        method: apiPath.appointment.makeCheckin.method,
-        url: apiPath.appointment.makeCheckin.url,
-        data
-    })
-}
-function getDepartmentsV1(query) {
-    return axios({
-        method: apiPath.appointment.getDepartments(query).method,
-        url: apiPath.appointment.getDepartments(query).url,
-    })
-}
-
-function getCheckinDepartmentsV1() {
-    return axios({
-        method: apiPath.appointment.getCheckinDepartments.method,
-        url: apiPath.appointment.getCheckinDepartments.url,
-    })
-}
 
 function getClinicSpecialities(query) {
     return axios({
