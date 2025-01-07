@@ -4,7 +4,7 @@
       <div class="consultation-section page-body-container">
         <div class="consultation-section--blocks no-sub-title">
           <div
-            class="consultation-section--blocks--single large secondary"
+            class="consultation-section--blocks--single large secondary custom-secondary custom-width"
             @click="navigateTo('Upcoming Appointment', { method: 'online' })"
           >
             <div class="title">
@@ -22,7 +22,7 @@
             </div>
           </div>
           <div
-            class="consultation-section--blocks--single large primary"
+            class="consultation-section--blocks--single large primary custom-primary custom-width"
             @click="navigateTo('InPatients')"
           >
             <div class="title">
@@ -38,7 +38,7 @@
             </div>
           </div>
           <div
-            class="consultation-section--blocks--single large tertiary"
+            class="consultation-section--blocks--single large tertiary custom-tertiary custom-width"
             @click="navigateTo('Critical Results')"
           >
             <div class="title">
@@ -53,6 +53,23 @@
             </div>
             <div class="icon small-icon">
               <shield-svg />
+            </div>
+          </div>
+          <div
+            class="consultation-section--blocks--single large tertiary custom-tertiary custom-width"
+            @click="navigateTo('Ovr')"
+          >
+            <div class="title">
+              {{ $t("modules.Ovr") }}
+              <div class="sub-title">
+                {{
+                  $t("modules.description.View your all ovr patients data here")
+                }}
+              </div>
+            </div>
+            <div class="icon small-icon png-sizing">
+              <!-- <ovr-module-svg /> -->
+              <img src="../assets/images/ovr-icon.png" alt="" />
             </div>
           </div>
         </div>
@@ -174,6 +191,24 @@
             :class="{ one: getUserInfo.isDependent }"
           >
             <div
+              class="consultation-section--blocks--single large primary flex-column-reverse"
+              @click="findASpecialist('onsite')"
+            >
+              <div class="title">
+                {{ $t("modules.On-site Consultations") }}
+                <div class="sub-title">
+                  {{
+                    $t(
+                      "modules.description.Discover the best doctors in Almoosa Health Group"
+                    )
+                  }}
+                </div>
+              </div>
+              <div class="icon circle-shape">
+                <on-site-svg />
+              </div>
+            </div>
+            <div
               class="consultation-section--blocks--single large secondary flex-column-reverse"
               @click="findASpecialist('online')"
             >
@@ -195,29 +230,11 @@
               </div>
             </div>
             <div
-              class="consultation-section--blocks--single large primary flex-column-reverse"
-              @click="findASpecialist('onsite')"
-            >
-              <div class="title">
-                {{ $t("modules.On-site Consultations") }}
-                <div class="sub-title">
-                  {{
-                    $t(
-                      "modules.description.Discover the best doctors in Almoosa Health Group"
-                    )
-                  }}
-                </div>
-              </div>
-              <div class="icon circle-shape">
-                <on-site-svg />
-              </div>
-            </div>
-            <!-- <div
               class="consultation-section--blocks--single large tertiary flex-column-reverse"
-              @click="findSpecialist()"
+              @click="onSpotConsultation()"
             >
-              <div class="title">
-                {{ $t("modules.On-spot Consultations") }}
+              <div class="title custom-color">
+                {{ $t("modules.RRT Consultations") }}
                 <div class="sub-title">
                   {{
                     $t(
@@ -229,11 +246,11 @@
               <div class="icon circle-shape">
                 <on-spot-svg />
               </div>
-            </div> -->
+            </div>
             <!-- <div
               class="consultation-section--blocks--single large flex-column-reverse"
               v-if="!getUserInfo.isDependent"
-              @click="findSpecialist()"
+              @click="onSpotConsultation()"
             >
               <div class="title">
                 {{ $t("modules.Find Specialist") }}
@@ -268,8 +285,10 @@
               :class="{ uniques: item.unique }"
               :key="'dashboard-item-' + index"
               @click="
-                item.link
-                  ? navigateTo(item.link, item.param, item.external)
+                item.link === 'queue-system' // Check if the item is the 'Queue System'
+                  ? handleQueueSystemClick()
+                  : item.link
+                  ? navigateTo(item.link, item.param, item.external) // Existing navigation logic
                   : navigateTo('Coming Soon')
               "
             >
@@ -285,6 +304,7 @@
         </div>
       </div>
     </template>
+    <queue-system-modal />
   </div>
 </template>
 
@@ -292,11 +312,13 @@
 import { mapActions, mapGetters } from "vuex";
 import { appointmentService, userService } from "../services";
 import { swiper, swiperSlide } from "vue-awesome-swiper";
+import queueSystemModal from "../pages/queue-system/queue-system-modal.vue";
 import "swiper/dist/css/swiper.css";
 export default {
   components: {
     swiper,
     swiperSlide,
+    "queue-system-modal": queueSystemModal,
   },
   data() {
     return {
@@ -350,6 +372,7 @@ export default {
           link: "Medical File",
           unique: true,
         },
+
         {
           text: "Health Education",
           icon: "atom-svg",
@@ -394,6 +417,11 @@ export default {
           link: "Virtual Tour",
         },
         {
+          text: "Medical Reports",
+          icon: "heart-report-svg",
+          link: "Medical Sessions",
+        },
+        {
           text: "Sick Leave",
           icon: "hospital-svg",
           link: "Sick Leave",
@@ -402,6 +430,11 @@ export default {
           text: "Feedback",
           icon: "feedback-svg",
           link: "Feedback",
+        },
+        {
+          text: "Queue System",
+          icon: "queue-svg",
+          link: "queue-system",
         },
       ],
       todayAppointments: null,
@@ -418,6 +451,7 @@ export default {
       banners: [],
       showButtons: true,
       showSlider: false,
+      ticketData: null,
     };
   },
   mounted() {
@@ -432,10 +466,11 @@ export default {
     }
     this.fetchBanner();
     this.fetchBanners();
+    this.setBookingSpeciality(null);
   },
   computed: {
     ...mapGetters("user", ["getUserInfo", "getMainBanner"]),
-    ...mapGetters("appointment", ["getBookingMethod"]),
+    ...mapGetters("appointment", ["getBookingMethod", "getTicketData"]),
   },
   methods: {
     ...mapActions("appointment", [
@@ -443,6 +478,8 @@ export default {
       "setDoctorsList",
       "setTeleConsultation",
       "setSelectedAppointment",
+      "setBookingSpeciality",
+      "setTicketData",
     ]),
     ...mapActions("user", ["setMainBanner"]),
     fetchBanner() {
@@ -494,8 +531,15 @@ export default {
         );
       }
     },
-    findSpecialist() {
-      this.navigateTo("Find A Specialist");
+    openQueueSystemModal() {
+      console.log("Opening the Modal");
+      this.$bvModal.show("queueSystemCustomModal");
+    },
+    hideQueueSystemModal() {
+      this.$bvModal.hide("queueSystemCustomModal");
+    },
+    onSpotConsultation() {
+      this.navigateTo("OnSpot Lobby");
     },
     findASpecialist(type) {
       this.navigateTo("Find Specialist", { method: type });
@@ -524,6 +568,32 @@ export default {
       this.setSelectedAppointment(appointment);
       this.setTeleConsultation(teleConsultation.data.data);
       this.navigateTo("Connect Zoom Native");
+    },
+    handleQueueSystemClick() {
+      appointmentService.getTicketV1().then(
+        (response) => {
+          if (response.data.status) {
+            this.ticketData = response.data.data.items[0];
+            if (this.ticketData) {
+              this.navigateTo("Ticket List");
+            } else {
+              this.openQueueSystemModal();
+            }
+          } else {
+            this.openQueueSystemModal();
+            this.failureToast(response.data.message);
+          }
+        },
+        (error) => {
+          this.openQueueSystemModal();
+          if (!this.isAPIAborted(error))
+            this.failureToast(
+              error.response &&
+                error.response.data &&
+                error.response.data.message
+            );
+        }
+      );
     },
   },
 };
@@ -637,5 +707,40 @@ export default {
     bottom: 1rem;
     width: fit-content;
   }
+}
+
+.custom-secondary {
+  background: var(--theme-secondary);
+  .title {
+    color: #ffffff !important;
+  }
+}
+
+.custom-primary {
+  background: var(--theme-default);
+  .title {
+    color: #ffffff !important;
+  }
+}
+
+.custom-tertiary {
+  background: var(--theme-tertiary);
+  .title {
+    color: var(--theme-secondary) !important;
+  }
+}
+
+.custom-width {
+  // width: 320px !important;
+  flex: 1 1 calc(25% - 20px);
+  box-sizing: border-box;
+}
+
+.custom-color {
+  color: #dc3545 !important;
+}
+
+.png-sizing > img {
+  height: 4rem;
 }
 </style>

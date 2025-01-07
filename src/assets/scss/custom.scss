@@ -562,7 +562,7 @@ input[type="date"]::-webkit-calendar-picker-indicator {
           // background-color: $tertiary-color;
           .title {
             // color:  $tertiary-color;
-            color: #519A95;
+            color: #519a95;
           }
           .sub-title {
             color: $secondary-color;
@@ -1307,7 +1307,7 @@ input[type="date"]::-webkit-calendar-picker-indicator {
                 }
                 .value {
                   font-size: 1.238rem;
-                  gap: .2rem;
+                  gap: 0.2rem;
                   display: flex;
                   align-items: center;
                   line-height: 0.6em;
@@ -1394,7 +1394,15 @@ input[type="date"]::-webkit-calendar-picker-indicator {
     }
   }
 }
-
+.icon-image {
+  width: 3.5rem;
+  &.sm {
+    width: 3rem;
+  }
+  @media (max-width: 575px) {
+    width: 2.5rem;
+  }
+}
 .booking-time-slots {
   margin-top: 3.75rem;
   .time-slots-container {
@@ -1976,6 +1984,9 @@ input[type="date"]::-webkit-calendar-picker-indicator {
       color: $white;
     }
   }
+}
+.break-spaces {
+  white-space: break-spaces;
 }
 .swal2-container {
   &.one-line-equal-width-buttons {
@@ -2623,6 +2634,21 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 }
 .ash-logo {
   filter: brightness(10);
+}
+.delivery-request-form-item {
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1rem;
+  input {
+    margin: 0;
+  }
+  label {
+    margin: 0;
+    width: 50%;
+    text-align: right;
+  }
 }
 .vertical-swiper {
   height: 200px;

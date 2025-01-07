@@ -16,6 +16,7 @@ export const appointmentService = {
     updateAppointment,
     cancelAppointment,
     getTodayAppointment,
+    getDoctorRating,
     ratePhysician,
     getAppointmentHistory,
     createPayment,
@@ -36,8 +37,9 @@ export const appointmentService = {
     makeCheckinV1,
     getDepartmentsV1,
     getCheckinDepartmentsV1,
-    getClinicSpecialities,
-
+    getStatusV1,
+    getQueueClinics,
+    getQueueAppointemnts
 }
 
 function getUpcomingAppointemnts(id) {
@@ -47,7 +49,7 @@ function getUpcomingAppointemnts(id) {
     })
 }
 
-function getSubSpecialities(id){
+function getSubSpecialities(id) {
     return axios({
         method: apiPath.appointment.subspecialities(id).method,
         url: apiPath.appointment.subspecialities(id).url
@@ -68,8 +70,15 @@ function getClinicsV1() {
     })
 }
 
+function getQueueClinics() {
+    return axios({
+        method: apiPath.appointment.queueClinics.method,
+        url: apiPath.appointment.queueClinics.url
+    })
+}
+
 function getHomeHealthcare() {
-    return axios ({
+    return axios({
         method: apiPath.appointment.homeHealthcare.method,
         url: apiPath.appointment.homeHealthcare.url
     })
@@ -162,6 +171,26 @@ function getTodayAppointment(id) {
     })
 }
 
+function getDoctorRating(id) {
+    return axios({
+        method: apiPath.appointment.doctorRating(id).method,
+        url: apiPath.appointment.doctorRating(id).url,
+    })
+}
+
+function fetchCurrentDoctorRating(query) {
+    return axios({
+        method: apiPath.appointment.currentDoctorRating(query).method,
+        url: apiPath.appointment.currentDoctorRating(query).url,
+    })
+}
+function getQueueAppointemnts(query) {
+    return axios({
+        method: apiPath.appointment.queueAppointemnts(query).method,
+        url: apiPath.appointment.queueAppointemnts(query).url,
+    })
+}
+
 function ratePhysician(rating) {
     return axios({
         method: apiPath.appointment.ratePhysician.method,
@@ -251,6 +280,54 @@ function fetchMonthAvailability(doctor, type, location_id, month, year) {
     return axios({
         method: apiPath.appointment.fetchMonthAvailability(doctor, type, location_id, month, year).method,
         url: apiPath.appointment.fetchMonthAvailability(doctor, type, location_id, month, year).url
+    })
+}
+function getTicketV1() {
+    return axios({
+        method: apiPath.appointment.getTicket.method,
+        url: apiPath.appointment.getTicket.url
+    })
+}
+function walkinTicketV1(data) {
+    return axios({
+        method: apiPath.appointment.walkinTicket.method,
+        url: apiPath.appointment.walkinTicket.url,
+        data
+    })
+}
+function appointmentTicketV1(data) {
+    return axios({
+        method: apiPath.appointment.appointmentTicket.method,
+        url: apiPath.appointment.appointmentTicket.url,
+        data
+    })
+}
+
+function makeCheckinV1(data) {
+    return axios({
+        method: apiPath.appointment.makeCheckin.method,
+        url: apiPath.appointment.makeCheckin.url,
+        data
+    })
+}
+function getDepartmentsV1(query) {
+    return axios({
+        method: apiPath.appointment.getDepartments(query).method,
+        url: apiPath.appointment.getDepartments(query).url,
+    })
+}
+
+function getCheckinDepartmentsV1() {
+    return axios({
+        method: apiPath.appointment.getCheckinDepartments.method,
+        url: apiPath.appointment.getCheckinDepartments.url,
+    })
+}
+function getStatusV1(data) {
+    return axios({
+        method: apiPath.appointment.getStatus.method,
+        url: apiPath.appointment.getStatus.url,
+        data
     })
 }
 function getTicketV1() {
