@@ -450,6 +450,7 @@ export default {
     ...mapGetters("appointment", [
       "getBookingDoctor",
       "getBookingDate",
+      "getBookingSpeciality",
       "getBookingTimeslot",
       "getBookingStartTime",
       "getBookingEndTime",
@@ -796,10 +797,8 @@ export default {
         .createAppointment(
           this.getBookingMethod,
           this.getUserInfo,
-          this.getBookingDoctor,
-          this.getBookingDate,
           this.getBookingTimeslot,
-          this.getBookingAmount
+          this.getBookingSpeciality
         )
         .then(
           (res) => {

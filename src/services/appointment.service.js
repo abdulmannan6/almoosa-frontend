@@ -132,21 +132,14 @@ function fetchTimeslots(doctor, date, type, location_id) {
     })
 }
 
-function createAppointment(type, patient, doctor, date, timeslot, amount, promo) {
+function createAppointment(type, patient, timeslot, speciality) {
     let data = {
         "slot_id": timeslot.id,
         "mrn_number": patient.mrn_number,
         "type": type,
         "is_rescheduled": 0,
-        "reschedule_app_id": null
-    }
-    if (promo) {
-        if (promo == 'points') {
-            data.use_loyality = true;
-        } else {
-            data.use_loyality = false;
-            data.promo_code = promo;
-        }
+        "reschedule_app_id": null,
+        "speciality_id": speciality.id
     }
     return axios({
         method: apiPath.appointment.createAppointment.method,
