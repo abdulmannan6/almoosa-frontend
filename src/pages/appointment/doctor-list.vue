@@ -51,11 +51,7 @@
             {{ getFullName(doctor, $t("dr")) }}
           </div>
           <div class="doctor-speciality">
-            {{
-              doctor.specialities && doctor.specialities.length
-                ? doctor.specialities.map((x) => x[getLocaleKey("title")]).join(",")
-                : doctor.speciality_id || "N/A"
-            }}
+            {{ parseDoctorSpeciality(doctor) }}
           </div>
           <button
             class="btn btn-primary make-appointment"

@@ -777,6 +777,30 @@ export default {
         },
         reportUrl(type, query, method = 'download') {
             return `${process.env.VUE_APP_SERVER}api/v1/medical-reports/${method}/${this.currentAppLang}/${type}?${query}`;
-        }
+        },
+        parseDoctorSpeciality(doctor) {
+            let speciality = "N/A";
+            if (doctor.specialities && doctor.specialities.length) {
+                speciality = doctor.specialities
+                    .map((x) => x[this.getLocaleKey("title")])
+                    .join(", ");
+            } else if (doctor.speciality) {
+                speciality = doctor.speciality[this.getLocaleKey("title")];
+            } else if (doctor.speciality_id) {
+                speciality = doctor.speciality_id;
+            }
+
+            return speciality;
+        },
+        parseAppointmentSpeciality(appointment) {
+            let speciality = "N/A";
+            if (appointment.speciality) {
+                speciality = appointment.speciality[this.getLocaleKey("title")];
+            } else if (appointment.doctor && appointment.doctor.speciality) {
+                speciality = appointment.doctor.speciality[this.getLocaleKey("title")];
+            }
+
+            return speciality;
+        },
     },
 }
