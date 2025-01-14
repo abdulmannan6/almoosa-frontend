@@ -142,11 +142,7 @@
                           </div>
                         </template>
                         <div class="doctor-speciality" v-else>
-                          {{
-                            appointment.speciality
-                              ? appointment.speciality[getLocaleKey("title")]
-                              : appointment.doctor[getLocaleKey("speciality")]
-                          }}
+                          {{ parseAppointmentSpeciality(appointment) }}
                           {{
                             appointment.doctor.location
                               ? ", " + appointment.doctor.location
@@ -273,11 +269,7 @@
                           </div>
                         </template>
                         <div class="doctor-speciality" v-else>
-                          {{
-                            appointment.speciality
-                              ? appointment.speciality[getLocaleKey("title")]
-                              : appointment.doctor[getLocaleKey("speciality")]
-                          }}
+                          {{ parseAppointmentSpeciality(appointment) }}
                           {{
                             appointment.doctor.location
                               ? ", " + appointment.doctor.location
