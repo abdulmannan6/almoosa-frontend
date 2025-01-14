@@ -49,8 +49,10 @@
                 </div>
                 <div class="appointment-details">
                   <div class="doctor-name">
-                    {{
-                      appointment.doctor[getLocaleKey("speciality")] || "N/A"
+                      {{
+                      appointment.speciality
+                        ? appointment.speciality[getLocaleKey("title")]
+                        : appointment.doctor[getLocaleKey("speciality")]
                     }}
                   </div>
                   <div class="doctor-speciality">

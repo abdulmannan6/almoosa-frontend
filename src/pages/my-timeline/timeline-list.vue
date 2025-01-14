@@ -39,7 +39,7 @@
               </div>
               <div class="appointment-details">
                 <div class="doctor-name">
-                  {{ timeline[getLocaleKey("department")] || "N/A" }}
+                  {{ timeline[getLocaleKey("speciality")] || timeline[getLocaleKey("department")] || "N/A" }}
                 </div>
                 <div class="doctor-speciality">
                   {{ timeline[getLocaleKey("doctor_name")] }}
