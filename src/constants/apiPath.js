@@ -78,7 +78,7 @@ export const apiPath = {
         },
         fetchTimeslots: (doctor, date, type, location_id) => getApiObject("get", "timeslots/by-location?doctor_id=" + doctor + (date ? "&dated=" + date : '') + (type ? "&type=" + type : '') + (location_id ? "&location_id=" + location_id : ''), "v2"),
         fetchMonthAvailability: (doctor, type, location_id, month, year) => getApiObject("get", "appointments/doctor/calendar?doctor_id=" + doctor + (type ? "&appointment_type=" + type : '') + (location_id ? "&location_id=" + location_id : '') + (month ? "&month=" + month : '') + (year ? "&year=" + year : ''), "v2"),
-        createAppointment: getApiObject("post", "appointments", "v2"),
+        createAppointment: getApiObject("post", "appointments/create", "v2"),
         updateAppointment: getApiObject("post", "appointments/reschedule", "v2"),
         cancelAppointment: getApiObject("post", "appointments/cancel", "v2"),
         todayAppointment: (id) => getApiObject("get", "appointments/today?doctor_id=" + id, 'v2'),
