@@ -798,6 +798,8 @@ export default {
                 speciality = appointment.speciality[this.getLocaleKey("title")];
             } else if (appointment.doctor && appointment.doctor.speciality) {
                 speciality = appointment.doctor.speciality[this.getLocaleKey("title")];
+            } else if (appointment.department) {
+                speciality = appointment[this.getLocaleKey("department")];
             }
 
             return speciality;

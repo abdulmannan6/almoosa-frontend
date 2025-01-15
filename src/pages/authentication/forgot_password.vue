@@ -96,6 +96,7 @@ export default {
       authService
         .resendOtp({
           [this.usernameKey]: this.username,
+          role_id: 3,
         })
         .then(
           async (response) => {
