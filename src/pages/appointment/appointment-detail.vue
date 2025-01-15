@@ -85,15 +85,8 @@
                 <div class="appointment-detail--label">
                   {{ $t("appointmentDetail.medicalType") }}
                 </div>
-                <div class="appointment-detail--value" v-if="isDoctor">
+                <div class="appointment-detail--value">
                   {{ parseAppointmentSpeciality(details) }}
-                </div>
-                <div class="appointment-detail--value" v-else>
-                  {{
-                    details.doctor.speciality[getLocaleKey("title")] ||
-                    details.doctor[getLocaleKey("speciality")] ||
-                    "N/A"
-                  }}
                 </div>
               </div>
               <div class="appointment-detail--sepecialist">
