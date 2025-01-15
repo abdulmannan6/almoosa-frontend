@@ -205,6 +205,7 @@ export default {
       "setBookingDoctor",
       "setBookingAmount",
       "setBookingMethod",
+      "setBookingSpeciality",
       "setIsReschedule",
       "setPaymentObject",
       "setTeleConsultation",
@@ -320,6 +321,9 @@ export default {
       this.setBookingAmount(this.details.amount);
       this.setIsReschedule(this.details.id);
       this.setBookingMethod(this.details.type);
+      this.setBookingSpeciality(
+        this.details.speciality || this.details.doctor.speciality || null
+      );
       this.navigateTo("Doctor Details");
     },
     showCancelModal() {
