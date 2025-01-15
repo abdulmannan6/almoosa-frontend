@@ -86,7 +86,7 @@
                   {{ $t("appointmentDetail.medicalType") }}
                 </div>
                 <div class="appointment-detail--value" v-if="isDoctor">
-                  {{ doctorSpeciality }}
+                  {{ parseAppointmentSpeciality(details) }}
                 </div>
                 <div class="appointment-detail--value" v-else>
                   {{
@@ -392,11 +392,14 @@ export default {
     ...mapGetters("appointment", ["getSelectedAppointment", "getIsReschedule"]),
     ...mapGetters("user", ["getUserInfo"]),
     doctorSpeciality() {
-      return (
-        (this.getUserInfo.speciality &&
-          this.getUserInfo.speciality[this.getLocaleKey("title")]) ||
-        "N/A"
-      );
+      return this.getSelectedAppointment &&
+        this.getSelectedAppointment.speciality
+        ? this.getSelectedAppointment.speciality[this.getLocaleKey("title")]
+        : this.getUserInfo.speciality
+        ? this.getUserInfo.speciality[this.getLocaleKey("title")]
+        : this.getSelectedAppointment.department
+        ? this.getSelectedAppointment[this.getLocaleKey("department")]
+        : "N/A";
     },
   },
 };
