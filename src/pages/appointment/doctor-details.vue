@@ -19,8 +19,8 @@
                   {{
                     isBookingFlow || getIsReschedule
                       ? getBookingSpeciality[getLocaleKey("title")]
-                      : doctor.speciality
-                      ? doctor.speciality[getLocaleKey("title")] ||
+                      : doctor.default_speciality
+                      ? doctor.default_speciality[getLocaleKey("title")] ||
                         doctor[getLocaleKey("speciality")]
                       : "N/A"
                   }}
