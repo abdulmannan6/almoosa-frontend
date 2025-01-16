@@ -784,8 +784,8 @@ export default {
                 speciality = doctor.specialities
                     .map((x) => x[this.getLocaleKey("title")])
                     .join(", ");
-            } else if (doctor.speciality) {
-                speciality = doctor.speciality[this.getLocaleKey("title")];
+            } else if (doctor.default_speciality) {
+                speciality = doctor.default_speciality[this.getLocaleKey("title")];
             } else if (doctor.speciality_id) {
                 speciality = doctor.speciality_id;
             }
@@ -794,10 +794,10 @@ export default {
         },
         parseAppointmentSpeciality(appointment) {
             let speciality = "N/A";
-            if (appointment.speciality) {
-                speciality = appointment.speciality[this.getLocaleKey("title")];
-            } else if (appointment.doctor && appointment.doctor.speciality) {
-                speciality = appointment.doctor.speciality[this.getLocaleKey("title")];
+            if (appointment.app_speciality) {
+                speciality = appointment.app_speciality[this.getLocaleKey("title")];
+            } else if (appointment.doctor && appointment.doctor.default_speciality) {
+                speciality = appointment.doctor.default_speciality[this.getLocaleKey("title")];
             } else if (appointment.department) {
                 speciality = appointment[this.getLocaleKey("department")];
             }
