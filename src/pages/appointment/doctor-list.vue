@@ -18,7 +18,6 @@
           id="type-search"
           type="search"
           v-model="searchDoctorQuery"
-          :formatter="alphabetsOnly"
           debounce="1000"
         ></b-form-input>
       </div>
