@@ -19,10 +19,7 @@
                   {{
                     isBookingFlow || getIsReschedule
                       ? getBookingSelectedSpeciality[getLocaleKey("title")]
-                      : doctor.default_speciality
-                      ? doctor.default_speciality[getLocaleKey("title")] ||
-                        doctor[getLocaleKey("speciality")]
-                      : "N/A"
+                      : parseDoctorSpeciality(doctor)
                   }}
                 </div>
                 <div class="doctor-rating">

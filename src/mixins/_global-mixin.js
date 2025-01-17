@@ -780,14 +780,10 @@ export default {
         },
         parseDoctorSpeciality(doctor) {
             let speciality = "N/A";
-            if (doctor.specialities && doctor.specialities.length) {
-                speciality = doctor.specialities
-                    .map((x) => x[this.getLocaleKey("title")])
-                    .join(", ");
-            } else if (doctor.default_speciality) {
+            if (doctor.default_speciality) {
                 speciality = doctor.default_speciality[this.getLocaleKey("title")];
-            } else if (doctor.speciality_id) {
-                speciality = doctor.speciality_id;
+            } else if (appointment.department) {
+                speciality = appointment[this.getLocaleKey("department")];
             }
 
             return speciality;
