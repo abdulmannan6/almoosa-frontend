@@ -18,7 +18,7 @@
                 <div class="doctor-details-card-header-right-info-speciality">
                   {{
                     isBookingFlow || getIsReschedule
-                      ? getBookingSpeciality[getLocaleKey("title")]
+                      ? getBookingSelectedSpeciality[getLocaleKey("title")]
                       : doctor.default_speciality
                       ? doctor.default_speciality[getLocaleKey("title")] ||
                         doctor[getLocaleKey("speciality")]
@@ -452,7 +452,7 @@ export default {
     ...mapGetters("appointment", [
       "getBookingDoctor",
       "getBookingDate",
-      "getBookingSpeciality",
+      "getBookingSelectedSpeciality",
       "getBookingTimeslot",
       "getBookingStartTime",
       "getBookingEndTime",
@@ -800,7 +800,7 @@ export default {
           this.getBookingMethod,
           this.getUserInfo,
           this.getBookingTimeslot,
-          this.getBookingSpeciality
+          this.getBookingSelectedSpeciality
         )
         .then(
           (res) => {
