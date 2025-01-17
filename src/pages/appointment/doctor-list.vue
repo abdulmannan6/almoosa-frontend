@@ -19,6 +19,7 @@
           type="search"
           v-model="searchDoctorQuery"
           :formatter="alphabetsOnly"
+          debounce="1000"
         ></b-form-input>
       </div>
     </div>
@@ -62,6 +63,9 @@
         </div>
       </template>
     </div>
+    <div ref="sentinel" class="loading-sentinel no-data" style="opacity: 0">
+      {{ $t("loading") }}
+    </div>
     <nearest-availability-modal
       @select="selectNearestAvailability"
       @close="hideNearestAvailabilityModal"
@@ -84,6 +88,9 @@ export default {
       searchDoctorQuery: "",
       filteredDoctors: null,
       isBookingFlow: false,
+      currentPage: 1,
+      loadingMore: false,
+      allDoctorsFetched: false,
     };
   },
   components: {
@@ -119,14 +126,14 @@ export default {
     }
     this.setBookingDoctor(null);
     this.fetchDoctorList();
+    this.setupObserver();
   },
   watch: {
-    searchDoctorQuery(val) {
-      this.filteredDoctors = [
-        ...this.getDoctorsList.filter((x) =>
-          this.getFullName(x).toLowerCase().includes(val.toLowerCase())
-        ),
-      ];
+    searchDoctorQuery() {
+      this.filteredDoctors = [];
+      this.currentPage = 1;
+      this.allDoctorsFetched = false;
+      this.fetchDoctorList();
     },
   },
   methods: {
@@ -191,6 +198,9 @@ export default {
       );
     },
     fetchDoctorList() {
+      if (this.loadingMore || this.allDoctorsFetched) return;
+
+      this.loadingMore = true;
       let speciality = null;
       let clinic = null;
 
@@ -210,17 +220,35 @@ export default {
       }
 
       appointmentService
-        .searchDoctors(speciality, clinic, method, this.currentAppLang)
+        .searchDoctors(
+          speciality,
+          clinic,
+          method,
+          this.currentAppLang,
+          this.searchDoctorQuery,
+          12,
+          this.currentPage
+        )
         .then(
           (res) => {
             let response = res.data;
             if (response.status) {
-              this.setDoctorsList(response.data.items);
-              this.filteredDoctors = [...response.data.items];
+              const doctors = response.data.items;
+              if (doctors.length) {
+                this.filteredDoctors = [
+                  ...(this.filteredDoctors || []),
+                  ...doctors,
+                ];
+                this.currentPage++;
+                this.setDoctorsList(this.filteredDoctors);
+              }
+              this.allDoctorsFetched =
+                response.data.total_records <= this.filteredDoctors.length;
             } else {
               this.filteredDoctors = [];
               this.failureToast(response.message);
             }
+            this.loadingMore = false;
           },
           (error) => {
             this.filteredDoctors = [];
@@ -232,6 +260,20 @@ export default {
               );
           }
         );
+    },
+    setupObserver() {
+      const sentinel = this.$refs.sentinel;
+
+      if (!sentinel) return;
+
+      const observer = new IntersectionObserver((entries) => {
+        const target = entries[0];
+        if (target.isIntersecting) {
+          this.fetchDoctorList();
+        }
+      });
+
+      observer.observe(sentinel);
     },
   },
 };
