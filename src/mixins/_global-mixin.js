@@ -782,8 +782,8 @@ export default {
             let speciality = "N/A";
             if (doctor.default_speciality) {
                 speciality = doctor.default_speciality[this.getLocaleKey("title")];
-            } else if (appointment.department) {
-                speciality = appointment[this.getLocaleKey("department")];
+            } else if (doctor.department) {
+                speciality = doctor[this.getLocaleKey("department")];
             }
 
             return speciality;
