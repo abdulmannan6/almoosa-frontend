@@ -17,10 +17,9 @@
                 </div>
                 <div class="doctor-details-card-header-right-info-speciality">
                   {{
-                    doctor.speciality
-                      ? doctor.speciality[getLocaleKey("title")] ||
-                        doctor[getLocaleKey("speciality")]
-                      : "N/A"
+                    isBookingFlow || getIsReschedule
+                      ? getBookingSelectedSpeciality[getLocaleKey("title")]
+                      : parseDoctorSpeciality(doctor)
                   }}
                 </div>
                 <div class="doctor-rating">
@@ -467,6 +466,7 @@ export default {
     ...mapGetters("appointment", [
       "getBookingDoctor",
       "getBookingDate",
+      "getBookingSelectedSpeciality",
       "getBookingTimeslot",
       "getBookingStartTime",
       "getBookingEndTime",
@@ -829,10 +829,8 @@ export default {
         .createAppointment(
           this.getBookingMethod,
           this.getUserInfo,
-          this.getBookingDoctor,
-          this.getBookingDate,
           this.getBookingTimeslot,
-          this.getBookingAmount
+          this.getBookingSelectedSpeciality
         )
         .then(
           (res) => {
@@ -962,35 +960,34 @@ export default {
   max-width: 22.875rem;
 }
 .rating-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: fit-content;
+  margin: auto;
+  position: relative;
+  .star {
+    width: 2rem;
+    height: 2rem;
+    min-width: 2rem;
+    font-size: 1.25rem;
     display: flex;
     align-items: center;
     justify-content: center;
-    width: fit-content;
-    margin: auto;
-    position: relative;
-    .star {
-        width: 2rem;
-        height: 2rem;
-        min-width: 2rem;
-        font-size: 1.25rem;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        cursor: pointer;
-        color: #d8d8d8;
-    }
-    &:not(.disable-hover) {
-        &:hover .star {
-            color: #55b047;
-
-        }
-        .star:hover ~ .star {
-            color: #d8d8d8;
-        }
-    }
-    .star.active {
+    cursor: pointer;
+    color: #d8d8d8;
+  }
+  &:not(.disable-hover) {
+    &:hover .star {
       color: #55b047;
     }
+    .star:hover ~ .star {
+      color: #d8d8d8;
+    }
+  }
+  .star.active {
+    color: #55b047;
+  }
 }
 .rating-container {
   .star {
@@ -1011,5 +1008,4 @@ export default {
 .rtl .rating-filled {
   flex-direction: row-reverse;
 }
-
 </style>
