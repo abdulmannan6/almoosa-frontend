@@ -314,9 +314,22 @@ export default {
       this.setBookingAmount(this.details.amount);
       this.setIsReschedule(this.details.id);
       this.setBookingMethod(this.details.type);
-      this.setBookingSpeciality(
-        this.details.speciality || this.details.doctor.speciality || null
-      );
+      let speciality = null;
+      if (this.details.app_speciality) {
+        speciality = this.details.app_speciality;
+      } else if (
+        this.details.doctor &&
+        this.details.doctor.default_speciality
+      ) {
+        speciality = this.details.doctor.default_speciality;
+      } else {
+        speciality = {
+          id: this.details.department_id,
+          title: this.details.department,
+          title_ar: this.details.department_ar,
+        };
+      }
+      this.setBookingSpeciality(speciality);
       this.navigateTo("Doctor Details");
     },
     showCancelModal() {
