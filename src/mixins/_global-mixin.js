@@ -792,8 +792,12 @@ export default {
             let speciality = "N/A";
             if (appointment.app_speciality) {
                 speciality = appointment.app_speciality[this.getLocaleKey("title")];
+                if(appointment.location)
+                    speciality = `${speciality} (${appointment.location[this.getLocaleKey("title")]})`;
             } else if (appointment.doctor && appointment.doctor.default_speciality) {
                 speciality = appointment.doctor.default_speciality[this.getLocaleKey("title")];
+                if(appointment.location)
+                    speciality = `${speciality} (${appointment.location[this.getLocaleKey("title")]})`;
             } else if (appointment.department) {
                 speciality = appointment[this.getLocaleKey("department")];
             }
