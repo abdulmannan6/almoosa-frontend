@@ -1137,8 +1137,10 @@ const router = new Router({
 
 import { resetCancellation } from "../services/axios";
 import OnspotConsultation from "../pages/onspot-consultation/onspot-consultation.vue";
+let previousRoute = null;
 
 router.beforeEach((to, from, next) => {
+  previousRoute = from;
   resetCancellation();
   if (to.meta.title) document.title = to.meta.title;
   if (
@@ -1150,5 +1152,5 @@ router.beforeEach((to, from, next) => {
   }
   next({ name: "Login Dashboard" });
 });
-
+export { previousRoute };
 export default router;

@@ -189,8 +189,19 @@
     <div
       class="datetime-section find-specialist-container-section block-section"
     >
-      <button @click="findSpecialist" class="btn btn-secondary">
+      <button
+        v-if="!this.getBookingDoctor"
+        @click="findSpecialist"
+        class="btn btn-secondary"
+      >
         {{ $t("modules.Find Specialist") }}
+      </button>
+      <button
+        v-if="this.getBookingDoctor"
+        @click="findSlots"
+        class="btn btn-primary ml-3"
+      >
+        {{ $t("modules.Schedule Booking") }}
       </button>
     </div>
   </div>
@@ -203,6 +214,7 @@ export default {
   data() {
     return {
       clinics: null,
+      isBookingFlow: false,
       specialities: null,
       subSpecialities: null,
       selectedClinic: {},
@@ -217,6 +229,7 @@ export default {
   computed: {
     ...mapGetters("appointment", [
       "getBookingMethod",
+      "getBookingDoctor",
       "getBookingClinic",
       "getBookingDate",
       "getBookingSpeciality",
@@ -264,6 +277,8 @@ export default {
     if (!this.getBookingMethod) {
       this.navigateTo("default");
     }
+    // console.log("Booking Doctor is", this.getBookingDoctor);
+    // console.log("Booking Method is", this.getBookingMethod);
   },
   methods: {
     ...mapActions("appointment", [
@@ -273,6 +288,10 @@ export default {
       "setBookingDate",
       "setDoctorsList",
       "setBookingMethod",
+      "setBookingDoctor",
+      "setBookingStartTime",
+      "setBookingEndTime",
+      "setBookingAmount",
     ]),
     unselectSpeciality() {
       this.selectedSpeciality = {};
@@ -302,6 +321,10 @@ export default {
 
       if (this.selectedSpeciality && this.selectedSpeciality.sub_count) {
         query += "&parent_id=" + this.selectedSpeciality.id;
+      }
+
+      if (this.getBookingDoctor) {
+        query += "&user_id=" + this.getBookingDoctor.id;
       }
 
       return query;
@@ -439,6 +462,58 @@ export default {
     },
     setSelectedSubSpeciality(subSpeciality) {
       this.selectedSubSpeciality = subSpeciality;
+    },
+    findSlots() {
+      // console.log(this.getBookingMethod);
+      // console.log(this.getBookingDoctor);
+      // console.log(this.selectedClinic.id);
+      // console.log(this.selectedSpeciality.id);
+
+      if (this.getBookingMethod == "onsite" && !this.selectedClinic.id) {
+        this.failureToast(this.$t("findSpecialist.error.location"));
+        return;
+      }
+      if (!this.selectedSpeciality.id) {
+        this.failureToast(this.$t("findSpecialist.error.speciality"));
+        return;
+      }
+      if (
+        this.selectedSpeciality.sub_count > 0 &&
+        !this.selectedSubSpeciality.id
+      ) {
+        this.failureToast(this.$t("findSpecialist.error.subSpeciality"));
+        return;
+      }
+      if (
+        this.getBookingMethod != "onsite" &&
+        this.getBookingMethod != "home-healthcare"
+      ) {
+        this.selectedClinic = {};
+      }
+      this.setBookingClinic(this.selectedClinic);
+      this.setBookingSpeciality(this.selectedSpeciality);
+      this.setBookingSubSpeciality(this.selectedSubSpeciality);
+      this.setBookingDate(this.selectedDate);
+      this.setBookingDoctor(this.getBookingDoctor);
+      this.setBookingStartTime(null);
+      this.setBookingEndTime(null);
+      this.setBookingAmount(100);
+      // console.log(
+      //   "gong to doctor details timeslots page",
+      //   this.getBookingDoctor
+      // );
+      // this.isBookingFlow = true;
+      this.navigateTo("Doctor Details");
+
+      // this.navigateTo(
+      //   (this.isBookingFlow ? "Doctor Details" : "Specialist Details") +
+      //     (this.getIsGuest ? " Guest" : "")
+      // );
+      // if (this.getIsGuest) {
+      //   this.navigateTo("Doctor List Guest");
+      // } else {
+      //   this.navigateTo("Doctor List");
+      // }
     },
     findSpecialist() {
       if (this.getBookingMethod == "onsite" && !this.selectedClinic.id) {

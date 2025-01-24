@@ -392,19 +392,23 @@
                 class="btn"
                 :class="isBookingFlow ? 'btn-tertiary' : 'btn-secondary'"
                 @click="
-                  navigateTo(
-                    isBookingFlow
-                      ? getIsReschedule
-                        ? 'Appointment Detail'
-                        : 'Doctor List' + (getIsGuest ? ' Guest' : '')
-                      : 'Find A Specialist' + (getIsGuest ? ' Guest' : '')
-                  )
+                  isNewBookingFlow
+                    ? navigateTo(
+                        'Find Specialist' + (getIsGuest ? ' Guest' : '')
+                      )
+                    : navigateTo(
+                        isBookingFlow
+                          ? getIsReschedule
+                            ? 'Appointment Detail'
+                            : 'Doctor List' + (getIsGuest ? ' Guest' : '')
+                          : 'Find A Specialist' + (getIsGuest ? ' Guest' : '')
+                      )
                 "
               >
                 {{ $t("back") }}
               </button>
               <button
-              v-if="!isBookingFlow"
+                v-if="!isBookingFlow"
                 class="btn btn-primary"
                 @click="openSelectAppointmentTypeModal"
               >
@@ -437,6 +441,7 @@ import { swiper, swiperSlide } from "vue-awesome-swiper";
 import "swiper/dist/css/swiper.css";
 import reviewsModal from "./reviews-modal.vue";
 import SelectAppointmentTypeModal from "./select-appointment-type-modal";
+import { previousRoute } from "@/router";
 
 export default {
   data() {
@@ -448,6 +453,7 @@ export default {
       selectedTimeSlotIndex: null,
       neverShowLocation: true,
       isBookingFlow: false,
+      isNewBookingFlow: false,
       clinics: [],
       selectedClinic: {},
       doctorClinic:{},
@@ -473,6 +479,7 @@ export default {
       "getIsReschedule",
       "getSelectedAppointment",
       "getBookingMethod",
+      "getBookingDoctor",
       "getBookingClinic",
       "getBookingNearestDate",
       "getSelectedDoctorRating",
@@ -512,6 +519,12 @@ export default {
     "select-appointment-type-modal": SelectAppointmentTypeModal,
   },
   mounted() {
+    // console.log("Previous Route:", previousRoute.name || "No previous route");
+    // console.log("Current Route:", this.$route.name);
+    if (previousRoute.name == "Find Specialist") {
+      this.isNewBookingFlow = true;
+    }
+    // console.log("NEW BOOKING FLOW:", this.isNewBookingFlow);
     this.setSelectedDoctorRating({});
     if (!this.getBookingDoctor) {
       this.navigateTo("Doctor List");
@@ -541,6 +554,7 @@ export default {
       "setPaymentObject",
       "setBookingNearestDate",
       "setBookingMethod",
+      "setBookingDoctor",
       "setSelectedDoctorRating",
     ]),
     async fetchCalendarAvaiability(dateParts) {
@@ -571,7 +585,10 @@ export default {
     },
     selectBookingType(type) {
       this.setBookingMethod(type);
-      console.log("booking type is", type);
+      this.setBookingDoctor(this.getBookingDoctor);
+      // console.log("booking type is", this.getBookingMethod);
+      // console.log("Booking Doctor is", this.getBookingDoctor);
+      this.navigateTo("Find Specialist", { method: type });
       // this.navigateTo(
       //   (this.isBookingFlow ? "Doctor Details" : "Specialist Details") +
       //     (this.getIsGuest ? " Guest" : "")
@@ -589,7 +606,7 @@ export default {
             if (profile) {
               const rating = profile.rating === null ? 0 : profile.rating;
               const clinicId = profile.clinics[0].id;
-              console.log("Clinic id of Profile is:", clinicId);
+              // console.log("Clinic id of Profile is:", clinicId);
               this.doctor = {
                 ...profile,
                 id: this.getBookingDoctor.id,
