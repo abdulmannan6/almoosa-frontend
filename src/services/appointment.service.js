@@ -6,11 +6,13 @@ export const appointmentService = {
     getClinics,
     getClinicsV1,
     getHomeHealthcare,
+    searchSpecialities,
     getSpecialities,
     getSubSpecialities,
     getSpecialitiesV1,
     getSymptomsSpecialitiesV1,
     findDoctors,
+    searchDoctors,
     fetchTimeslots,
     createAppointment,
     updateAppointment,
@@ -84,6 +86,13 @@ function getHomeHealthcare() {
     })
 }
 
+function searchSpecialities(query) {
+    return axios({
+        method: apiPath.appointment.searchSpecialities(query).method,
+        url: apiPath.appointment.searchSpecialities(query).url
+    })
+}
+
 function getSpecialities(query) {
     return axios({
         method: apiPath.appointment.specialities(query).method,
@@ -109,6 +118,12 @@ function findDoctors(speciality, clinic, bookingType, currentLang) {
         url: apiPath.appointment.findDoctors(speciality, clinic, bookingType, currentLang).url
     })
 }
+function searchDoctors(speciality, clinic, bookingType, currentLang, query, limit, page) {
+    return axios({
+        method: apiPath.appointment.searchDoctors(speciality, clinic, bookingType, currentLang, query, limit, page).method,
+        url: apiPath.appointment.searchDoctors(speciality, clinic, bookingType, currentLang, query, limit, page).url
+    })
+}
 
 function fetchTimeslots(doctor, date, type, location_id) {
     return axios({
@@ -117,21 +132,14 @@ function fetchTimeslots(doctor, date, type, location_id) {
     })
 }
 
-function createAppointment(type, patient, doctor, date, timeslot, amount, promo) {
+function createAppointment(type, patient, timeslot, speciality) {
     let data = {
         "slot_id": timeslot.id,
         "mrn_number": patient.mrn_number,
         "type": type,
         "is_rescheduled": 0,
-        "reschedule_app_id": null
-    }
-    if (promo) {
-        if (promo == 'points') {
-            data.use_loyality = true;
-        } else {
-            data.use_loyality = false;
-            data.promo_code = promo;
-        }
+        "reschedule_app_id": null,
+        "speciality_id": speciality.id
     }
     return axios({
         method: apiPath.appointment.createAppointment.method,

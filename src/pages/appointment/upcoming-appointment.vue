@@ -142,15 +142,17 @@
                           </div>
                         </template>
                         <div class="doctor-speciality" v-else>
-                          {{ appointment.doctor[getLocaleKey("speciality")] }}
+                          {{ parseAppointmentSpeciality(appointment) }}
                           {{
                             appointment.doctor.location
                               ? ", " + appointment.doctor.location
                               : ""
                           }}
                           {{
-                            !appointment.doctor.speciality &&
-                            !appointment.doctor.location
+                            !(
+                              appointment.doctor.speciality ||
+                              appointment.speciality
+                            ) && !appointment.doctor.location
                               ? "N/A"
                               : ""
                           }}
@@ -267,18 +269,17 @@
                           </div>
                         </template>
                         <div class="doctor-speciality" v-else>
-                          {{
-                            appointment.doctor[getLocaleKey("speciality")] ||
-                            appointment[getLocaleKey("speciality")]
-                          }}
+                          {{ parseAppointmentSpeciality(appointment) }}
                           {{
                             appointment.doctor.location
                               ? ", " + appointment.doctor.location
                               : ""
                           }}
                           {{
-                            !appointment.doctor.speciality &&
-                            !appointment.doctor.location
+                            !(
+                              appointment.doctor.speciality ||
+                              appointment.speciality
+                            ) && !appointment.doctor.location
                               ? "N/A"
                               : ""
                           }}

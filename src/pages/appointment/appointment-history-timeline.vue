@@ -58,17 +58,13 @@
                         {{ $t("appointmentDetail.treatmentType") }}
                       </template>
                       <template v-else>
-                        {{
-                          timeline.doctor && timeline.doctor.speciality
-                            ? timeline.doctor.speciality.title
-                            : "N/A"
-                        }}
+                        {{ parseAppointmentSpeciality(timeline) }}
                         {{ $t("appointmentDetail.specialist") }}
                       </template>
                     </div>
                     <div class="appointment-detail-section-value mt-1">
                       <template v-if="isDoctor">
-                        {{ getLocaleKey(getUserInfo["department"]) || "N/A" }}
+                        {{ parseAppointmentSpeciality(timeline) }}
                       </template>
                       <template v-else>
                         {{ getFullName(timeline.doctor) }}

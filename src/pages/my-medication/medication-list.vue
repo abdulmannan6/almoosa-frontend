@@ -351,8 +351,11 @@ export default {
         patient_name_ar: this.getFullName(this.getUserInfo, null, "_ar"),
         phone_number: this.getUserInfo.phone_number,
         clinic_id:
-          this.getSelectedMedicationSession.doctor &&
-          this.getSelectedMedicationSession.doctor.speciality_id,
+          this.getSelectedMedicationSession.app_speciality_id ||
+          (this.getSelectedMedicationSession.doctor &&
+            this.getSelectedMedicationSession.doctor.default_speciality &&
+            this.getSelectedMedicationSession.doctor.default_speciality.id) ||
+          null,
         doctor_id: this.getSelectedMedicationSession.doctor_id,
         doctor_name: this.getFullName(this.getSelectedMedicationSession.doctor),
         doctor_name_ar: this.getFullName(
@@ -433,7 +436,7 @@ export default {
         });
         let current_date = new Date();
         let next_req_date = new Date(this.medicationDueDate);
-        this.insuranceObj.due_date = due_date
+        this.insuranceObj.due_date = due_date;
 
         if (current_date < next_req_date) {
           let dueDateMessageTemplate =
