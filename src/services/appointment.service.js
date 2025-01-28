@@ -42,7 +42,8 @@ export const appointmentService = {
     getStatusV1,
     getQueueClinics,
     getQueueAppointemnts,
-    getClinicSpecialities
+    getClinicSpecialities,
+    checkinAppointmentv2
 }
 
 function getUpcomingAppointemnts(id) {
@@ -300,6 +301,16 @@ function makeCheckinV1(data) {
         data
     })
 }
+
+function checkinAppointmentv2(data) {
+    return axios({
+        method: apiPath.appointment.checkinAppointment.method,
+        url: apiPath.appointment.checkinAppointment.url,
+        data
+    })
+}
+
+
 function getDepartmentsV1(query) {
     return axios({
         method: apiPath.appointment.getDepartments(query).method,

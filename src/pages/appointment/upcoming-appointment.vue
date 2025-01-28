@@ -300,12 +300,21 @@
                             }}
                           </template>
                           <template v-else>
-                            {{
-                              $t(
-                                "paymentStatus." +
-                                  appointment.status.toLowerCase()
-                              )
-                            }}
+                            <div class="checkin-container">
+                              {{
+                                $t(
+                                  "paymentStatus." +
+                                    appointment.status.toLowerCase()
+                                )
+                              }}
+                              <button
+                                v-if="appointment.type === 'ONSITE'"
+                                class="btn btn-primary checkin-button"
+                                @click.stop="handleCheckin(appointment)"
+                              >
+                                {{ $t("bookAppointment.checkIn") }}
+                              </button>
+                            </div>
                           </template>
                         </div>
                       </div>
@@ -324,12 +333,20 @@
         </b-card>
       </div>
     </div>
+    <checkin-appointment-modal
+      v-if="selectedAppointmentStatus && appointmentData"
+      :status="selectedAppointmentStatus"
+      :appointment="appointmentData"
+      @close="closeAppointmentModal"
+    />
   </div>
 </template>
 
 <script>
 import { mapActions, mapGetters } from "vuex";
 import { appointmentService } from "../../services";
+import checkinAppointmentModal from "./checkin-appointment-modal.vue";
+
 export default {
   data() {
     return {
@@ -345,12 +362,17 @@ export default {
       defaultEnd: null,
       totalOnsiteAppointments: [],
       totalVirtualAppointments: [],
+      selectedAppointmentStatus: null,
+      appointmentData: null,
     };
   },
   watch: {
     $route: function (val) {
       this.activeTab = val.params.method;
     },
+  },
+  components: {
+    "checkin-appointment-modal": checkinAppointmentModal,
   },
   mounted() {
     this.getAppointments();
@@ -383,6 +405,52 @@ export default {
       this.navigateTo("Upcoming Appointment", {
         method: x ? "onsite" : "online",
       });
+    },
+    handleCheckin(appointment) {
+      console.log("Check-in clicked for:", appointment);
+      if (appointment.status.toLowerCase() === "unpaid") {
+        this.setSelectedAppointment(appointment);
+        this.navigateTo("Select Payment Method");
+      } else {
+        let payload = {
+          mrn_number: appointment.mrn_number,
+          appointment_id: appointment.id,
+          is_free_follow_up: false,
+          hospital_id: appointment.hospital_id,
+          approval_no: "",
+        };
+        appointmentService.checkinAppointmentv2(payload).then(
+          (response) => {
+            if (response.data.status) {
+              let data = response.data.data;
+              this.selectedAppointmentStatus = data;
+              this.appointmentData = data;
+              this.$nextTick(() => {
+                this.openCheckinAppointmentModal();
+              });
+              // console.log(" walk-in ticket data in response", data);
+              this.successToast(response.data.message);
+            } else {
+              this.failureToast(response.data.message);
+            }
+          },
+          (error) => {
+            if (!this.isAPIAborted(error))
+              this.failureToast(
+                error.response &&
+                  error.response.data &&
+                  error.response.data.message
+              );
+          }
+        );
+      }
+    },
+    openCheckinAppointmentModal() {
+      console.log("Opening the Modal");
+      this.$bvModal.show("checkinAppointmentCustomModal");
+    },
+    closeAppointmentModal() {
+      this.selectedAppointmentStatus = null;
     },
     viewDetails(appointment) {
       this.setSelectedAppointment(appointment);
@@ -496,5 +564,12 @@ export default {
 
 .d-flex {
   justify-content: space-between;
+}
+
+.checkin-container {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 1rem;
 }
 </style>

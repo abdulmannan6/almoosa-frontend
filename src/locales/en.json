@@ -314,6 +314,9 @@
   },
   "queueSystem": {
     "queueSystemTag": "Queue System",
+    "billNo": "Bill No:",
+    "date": "Date:",
+    "appointmentDetails": "Appointment Details",
     "createTicket": "Create Ticket",
     "selectOption": "Select Option",
     "walkin": "Walk-in",
@@ -503,6 +506,7 @@
     "dateTime": "Date & Time",
     "payment": "Payment",
     "payNow": "Pay Now",
+    "checkIn": "Check-in",
     "payLater": "Pay Later",
     "modal": {
       "confirmed": "Appointment Confirmed",

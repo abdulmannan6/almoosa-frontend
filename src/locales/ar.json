@@ -314,6 +314,9 @@
   },
   "queueSystem": {
     "queueSystemTag": "نظام الانتظار",
+    "appointmentDetails": "تفاصيل الموعد",
+    "billNo": "رقم الفاتورة:",
+    "date": "التاريخ:",
     "selectOption": "اختر الخيار",
     "createTicket": "إنشاء تذكرة",
     "walkin": "دون موعد",
@@ -495,6 +498,7 @@
     "appointment": "نوع موعد",
     "onsite": "موعد في العيادة",
     "online": "موعد افتراضي",
+    "checkIn": "تسجيل الوصول",
     "virtual": "موعد افتراضي",
     "specialist": "الطبيب",
     "dateTime": "التاريخ والوقت",
