@@ -179,6 +179,14 @@
                                   appointment.status.toLowerCase()
                               )
                             }}
+                            <template v-if="shouldShowCheckin('online')">
+                              <button
+                                class="btn btn-primary checkin-button"
+                                @click.stop="handleCheckin(appointment)"
+                              >
+                                {{ $t("bookAppointment.checkIn") }}
+                              </button>
+                            </template>
                           </template>
                         </div>
                       </div>
@@ -307,13 +315,14 @@
                                     appointment.status.toLowerCase()
                                 )
                               }}
-                              <button
-                                v-if="appointment.type === 'ONSITE'"
-                                class="btn btn-primary checkin-button"
-                                @click.stop="handleCheckin(appointment)"
-                              >
-                                {{ $t("bookAppointment.checkIn") }}
-                              </button>
+                              <template v-if="shouldShowCheckin('onsite')">
+                                <button
+                                  class="btn btn-primary checkin-button"
+                                  @click.stop="handleCheckin(appointment)"
+                                >
+                                  {{ $t("bookAppointment.checkIn") }}
+                                </button>
+                              </template>
                             </div>
                           </template>
                         </div>
@@ -344,7 +353,7 @@
 
 <script>
 import { mapActions, mapGetters } from "vuex";
-import { appointmentService } from "../../services";
+import { appointmentService, systemConfigService } from "../../services";
 import checkinAppointmentModal from "./checkin-appointment-modal.vue";
 
 export default {
@@ -364,6 +373,7 @@ export default {
       totalVirtualAppointments: [],
       selectedAppointmentStatus: null,
       appointmentData: null,
+      appointmentConfig: null,
     };
   },
   watch: {
@@ -375,6 +385,7 @@ export default {
     "checkin-appointment-modal": checkinAppointmentModal,
   },
   mounted() {
+    this.fetchAppointmentConfig();
     this.getAppointments();
     this.checkScreenOffset();
     this.setSelectedAppointment(null);
@@ -392,6 +403,16 @@ export default {
         return "Medical File";
       }
     },
+    shouldShowCheckin() {
+      return (tabType) => {
+        if (!this.appointmentConfig || !this.appointmentConfig.checkin)
+          return false;
+
+        const type = this.appointmentConfig.checkin.type;
+        console.log("Type is:", type);
+        return type === "both" || type === tabType;
+      };
+    },
   },
   methods: {
     ...mapActions("appointment", ["setSelectedAppointment"]),
@@ -400,6 +421,28 @@ export default {
       if (appointment) {
         this.activeTab = appointment.type == "onsite" ? 1 : 0;
       }
+    },
+    fetchAppointmentConfig() {
+      systemConfigService.fetchConfig("?title=APPOINTMENT_CONFIG").then(
+        (response) => {
+          if (response.data.status) {
+            let data = response.data.data.items;
+            let config = JSON.parse(data[0].value);
+            this.appointmentConfig = config;
+            console.log("Appointment Config is:", this.appointmentConfig);
+          } else {
+            this.failureToast(response.data.messsage);
+          }
+        },
+        (error) => {
+          if (!this.isAPIAborted(error))
+            this.failureToast(
+              error.response &&
+                error.response.data &&
+                error.response.data.message
+            );
+        }
+      );
     },
     setActiveTab(x) {
       this.navigateTo("Upcoming Appointment", {
