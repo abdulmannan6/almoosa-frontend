@@ -37,17 +37,26 @@
             {{ $t("queueSystem.appointmentDetails") }}
           </div>
 
-          <!-- <div class="barcode-container text-center my-2">
-              <img :src="ticket.bar_code" alt="" />
-            </div> -->
 
-          <div class="status-container mt-2" v-if="status">
+          <div class="status-container mt-3" v-if="status">
             <div class="status-data w-100">
               <h6 class="sub-heading">
                 <strong>
-                  {{ $t("queueSystem.tokenNo") }}
+                  {{ $t("queueSystem.patientName") }}
                 </strong>
-                {{ status.tokenNo }}
+                {{ getFullName(this.getUserInfo) }}
+              </h6>
+              <h6 class="sub-heading">
+                <strong>
+                  {{ $t("queueSystem.doctorName") }}
+                </strong>
+                  {{ getFullName(appointment.doctor) }}
+              </h6>
+              <h6 class="sub-heading">
+                <strong>
+                  {{ $t("queueSystem.mrnNo") }}
+                </strong>
+                {{ appointment.mrn_number }}
               </h6>
               <h6 class="sub-heading">
                 <strong>
@@ -57,7 +66,7 @@
               </h6>
               <h6 class="sub-heading">
                 <strong>
-                  {{ $t("queueSystem.date") }}
+                  {{ $t("queueSystem.date&Time") }}
                 </strong>
                 {{ status.allocationDate }}
               </h6>
@@ -103,6 +112,7 @@ export default {
       "getSelectedAppointment",
       "getTicketData",
     ]),
+    ...mapGetters("user", ["getUserInfo"]),
   },
   methods: {
     closeModal() {
@@ -110,7 +120,9 @@ export default {
       this.$refs.checkinAppointmentModal.hide();
     },
   },
-  mounted() {},
+  mounted() {
+    // console.log("Appt. Data is:", this.status, this.status);
+  },
 };
 </script>
 

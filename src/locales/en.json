@@ -304,6 +304,7 @@
     "date": "Filter by Date",
     "from": "From",
     "to": "To",
+    "checkinRestriction": "Check-in is only allowed between {allowedBefore} and {allowedAfter}.",
     "selectDate": "Select Date",
     "modal": {
       "delete": "Appointment Cancelled",
@@ -315,7 +316,10 @@
   "queueSystem": {
     "queueSystemTag": "Queue System",
     "billNo": "Bill No:",
-    "date": "Date:",
+    "date&Time": "Date & Time:",
+    "patientName": "Patient Name",
+    "doctorName": "Doctor Name",
+    "mrnNo": "MRN Number",
     "appointmentDetails": "Appointment Details",
     "createTicket": "Create Ticket",
     "selectOption": "Select Option",
