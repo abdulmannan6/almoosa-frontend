@@ -42,6 +42,7 @@ export const apiPath = {
         queueClinics: getApiObject("get", "patient-queue/clinics"),
         searchSpecialities: (query) => getApiObject("get", "specialities/search" + query),
         specialities: (query) => getApiObject("get", "specialities/parent" + query, "v2"),
+        clinicSpecialities: (query) => getApiObject("get", "specialities/search" + query, "v1"),
         specialitiesV1: getApiObject("get", "specialities"),
         symptomsSpecialitiesV1: getApiObject("get", "specialities/selected-questions"),
         findDoctors: (speciality, clinic, bookingType, currentLang) => {
@@ -112,6 +113,7 @@ export const apiPath = {
         makeCheckin: getApiObject("post", "patient-queue/check-in"),
         getDepartments: (query) => getApiObject("get", "patient-queue/departments" + query),
         getCheckinDepartments: getApiObject("get", "patient-queue/departments/checkin"),
+        checkinAppointment: getApiObject("post", "appointments/check-in", "v2"),
     },
 
     promotions: {

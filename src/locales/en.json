@@ -253,6 +253,7 @@
   },
   "modules": {
     "Virtual Consultations": "Virtual Consultations",
+    "Schedule Booking": "Schedule A Booking",
     "Remote Consultations": "Remote Consultation",
     "On-site Consultations": "On-site Consultation",
     "RRT Consultations": "RRT",
@@ -303,6 +304,7 @@
     "date": "Filter by Date",
     "from": "From",
     "to": "To",
+    "checkinRestriction": "Check-in is only allowed between {allowedBefore} and {allowedAfter}.",
     "selectDate": "Select Date",
     "modal": {
       "delete": "Appointment Cancelled",
@@ -313,6 +315,12 @@
   },
   "queueSystem": {
     "queueSystemTag": "Queue System",
+    "billNo": "Bill No:",
+    "date&Time": "Date & Time:",
+    "patientName": "Patient Name",
+    "doctorName": "Doctor Name",
+    "mrnNo": "MRN Number",
+    "appointmentDetails": "Appointment Details",
     "createTicket": "Create Ticket",
     "selectOption": "Select Option",
     "walkin": "Walk-in",
@@ -502,6 +510,7 @@
     "dateTime": "Date & Time",
     "payment": "Payment",
     "payNow": "Pay Now",
+    "checkIn": "Check-in",
     "payLater": "Pay Later",
     "modal": {
       "confirmed": "Appointment Confirmed",
