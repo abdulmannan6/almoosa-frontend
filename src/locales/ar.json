@@ -303,6 +303,7 @@
     "from": "من",
     "to": "إلى",
     "checkinRestriction": "يُسمح بتسجيل الوصول فقط بين {allowedBefore} و {allowedAfter}.",
+    "appointmentPassed": "لقد انتهى موعد الحجز. لم يعد تسجيل الدخول ممكنًا. كان آخر وقت مسموح به لتسجيل الدخول {appointmentEnd}.",
     "selectDate": "حدد تاريخ",
     "virtual": "موعد افتراضي",
     "appointmentTimeline": "الجدول الزمني لتاريخ الموعد",

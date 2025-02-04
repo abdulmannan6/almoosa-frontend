@@ -305,6 +305,7 @@
     "from": "From",
     "to": "To",
     "checkinRestriction": "Check-in is only allowed between {allowedBefore} and {allowedAfter}.",
+    "appointmentPassed": "Appointment time has passed. Check-in is no longer possible. Last allowed check-in was {appointmentEnd}.",
     "selectDate": "Select Date",
     "modal": {
       "delete": "Appointment Cancelled",
