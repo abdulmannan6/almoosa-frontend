@@ -399,7 +399,7 @@ export default {
     },
     fetchDoctors(speciality_id) {
       appointmentService
-        .searchDoctors(speciality_id, null, null, null, this.currentAppLang)
+        .searchDoctors(speciality_id, null, null, this.currentAppLang)
         .then(
           (res) => {
             let response = res.data;
