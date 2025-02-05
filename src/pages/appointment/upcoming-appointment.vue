@@ -376,6 +376,9 @@ export default {
       appointmentConfig: null,
       checkinAppointment: false,
       allowedDuration: 0,
+      allowedDurationAfter: 0,
+      message_en: "",
+      message_ar: "",
     };
   },
   watch: {
@@ -392,6 +395,7 @@ export default {
     this.checkScreenOffset();
     this.setSelectedAppointment(null);
     this.activeTab = this.$route.params.method == "online" ? 0 : 1;
+    console.log("Language is", this.$i18n.locale);
   },
   computed: {
     ...mapGetters("appointment", ["getSelectedAppointment"]),
@@ -431,6 +435,11 @@ export default {
             let config = JSON.parse(data[0].value);
             this.appointmentConfig = config;
             this.allowedDuration = parseInt(config.checkin.allowed_duration); // Store allowed duration
+            this.allowedDurationAfter = parseInt(
+              config.checkin.allowed_duration_after
+            ); // Store allowed duration
+            this.message_en = config.checkin.message_en; // Store allowed duration
+            this.message_ar = config.checkin.message_ar; // Store allowed duration
           } else {
             this.failureToast(response.data.messsage);
           }
@@ -461,30 +470,34 @@ export default {
         !appointment.bill_number &&
         appointment.status.toLowerCase() === "unpaid"
       ) {
-        console.log("🚨 Appointment is unpaid. Redirecting to payment...");
+        console.log(" Appointment is unpaid. Redirecting to payment...");
         this.setSelectedAppointment(appointment);
         this.navigateTo("Select Payment Method");
         return;
       }
 
       const allowedDuration = this.allowedDuration; // 300 minutes (5 hours)
-      // console.log(`⏳ Allowed Check-in Duration: ${allowedDuration} minutes`);
+      const allowedDurationAfter = this.allowedDurationAfter;
+      console.log(`Allowed Check-in Duration Before: ${allowedDuration} minutes`);
+      console.log(`Allowed Check-in Duration After: ${allowedDurationAfter} minutes`);
 
       // Convert appointment times to Date objects
       const appointmentStart = new Date(appointment.start_time);
       const appointmentEnd = new Date(appointment.end_time);
-      // console.log("📅 Raw Appointment Start Time:", appointmentStart);
-      // console.log("📅 Raw Appointment End Time:", appointmentEnd);
+      console.log("Raw Appointment Start Time:", appointmentStart);
+      console.log("Raw Appointment End Time:", appointmentEnd);
 
       // Calculate allowed check-in time range
       const checkinStart = new Date(appointmentStart);
-      checkinStart.setMinutes(checkinStart.getMinutes() - allowedDuration); // 5 hours before start
+      checkinStart.setMinutes(checkinStart.getMinutes() - allowedDuration);
 
       const checkinEnd = new Date(appointmentEnd);
-      checkinEnd.setMinutes(checkinEnd.getMinutes() + allowedDuration); // 5 hours after end
+      checkinEnd.setMinutes(checkinEnd.getMinutes() + allowedDurationAfter);
 
       const now = new Date(); // Current time
-      console.log("🕒 Raw Current Time:", now);
+      console.log("Raw Current Time:", now);
+      console.log("Raw Current Time:", checkinStart);
+      console.log("Raw Current Time:", checkinEnd);
 
       // Format times for better readability
       const formattedCheckinStart =
@@ -497,27 +510,27 @@ export default {
       const formattedAppointmentEnd =
         this.getLongDateAndTimeFromDateUtc(appointmentEnd);
 
-      // console.log(
-      //   `✅ Formatted Appointment Start: ${formattedAppointmentStart}`
-      // );
-      // console.log(`✅ Formatted Appointment End: ${formattedAppointmentEnd}`);
-      // console.log(
-      //   `✅ Formatted Allowed Check-in Start: ${formattedCheckinStart}`
-      // );
-      // console.log(`✅ Formatted Allowed Check-in End: ${formattedCheckinEnd}`);
-      // console.log(`✅ Formatted Current Time: ${formattedNow}`);
+      console.log(
+        `Formatted Appointment Start: ${formattedAppointmentStart}`
+      );
+      console.log(`Formatted Appointment End: ${formattedAppointmentEnd}`);
+      console.log(
+        `Formatted Allowed Check-in Start: ${formattedCheckinStart}`
+      );
+      console.log(`Formatted Allowed Check-in End: ${formattedCheckinEnd}`);
+      console.log(`Formatted Current Time: ${formattedNow}`);
 
-      // console.log(`🔍 Checking if ${formattedNow} is within allowed range...`);
+      // console.log(` Checking if ${formattedNow} is within allowed range...`);
 
-      if (now > checkinEnd) {
-        // console.warn(`❌ Appointment time has passed. Check-in not allowed.`);
-        this.failureToast(
-          this.$t("upcomingAppointment.appointmentPassed", {
-            appointmentEnd: formattedCheckinEnd, // End time of appointment
-          })
-        );
-        return;
-      }
+      // if (now > checkinEnd) {
+      //   // console.warn(` Appointment time has passed. Check-in not allowed.`);
+      //   this.failureToast(
+      //     this.$t("upcomingAppointment.appointmentPassed", {
+      //       appointmentEnd: formattedCheckinEnd, // End time of appointment
+      //     })
+      //   );
+      //   return;
+      // }
 
       // Check if current time is within allowed check-in range
       if (
@@ -525,10 +538,10 @@ export default {
         (formattedNow >= formattedCheckinStart &&
           formattedNow <= formattedCheckinEnd)
       ) {
-        // console.log("✅ Check-in is ALLOWED! Proceeding...");
+        // console.log(" Check-in is ALLOWED! Proceeding...");
 
         if (appointment.bill_number) {
-          // console.log("📄 Bill exists. Opening Check-in Modal...");
+          // console.log(" Bill exists. Opening Check-in Modal...");
           this.selectedAppointmentStatus = {
             billNo: appointment.bill_number,
             allocationDate: this.getLongDateAndTimeFromDateUtc(
@@ -540,7 +553,7 @@ export default {
             this.openCheckinAppointmentModal();
           });
         } else {
-          // console.log("💳 No bill found. Making API request for check-in...");
+          // console.log(" No bill found. Making API request for check-in...");
           let payload = {
             mrn_number: appointment.mrn_number,
             appointment_id: appointment.id,
@@ -549,13 +562,13 @@ export default {
             approval_no: "",
           };
 
-          // console.log("📦 Check-in Payload:", payload);
+          // console.log(" Check-in Payload:", payload);
 
           appointmentService.checkinAppointmentv2(payload).then(
             (response) => {
               if (response.data.status) {
                 let data = response.data.data;
-                // console.log("✅ Check-in SUCCESS:", data);
+                // console.log(" Check-in SUCCESS:", data);
 
                 this.selectedAppointmentStatus = data;
 
@@ -566,14 +579,14 @@ export default {
                 this.successToast(response.data.message);
                 this.getAppointments();
               } else {
-                // console.warn("❌ Check-in FAILED:", response.data.message);
+                // console.warn(" Check-in FAILED:", response.data.message);
                 this.failureToast(response.data.message);
               }
             },
             (error) => {
               if (!this.isAPIAborted(error)) {
                 console.error(
-                  "🚨 API ERROR during check-in:",
+                  " API ERROR during check-in:",
                   error.response.data.message || error
                 );
                 this.failureToast(
@@ -585,14 +598,11 @@ export default {
         }
       } else {
         // console.warn(
-        //   `❌ Check-in RESTRICTED. Current time (${formattedNow}) is outside allowed range.`
+        //   ` Check-in RESTRICTED. Current time (${formattedNow}) is outside allowed range.`
         // );
-        this.failureToast(
-          this.$t("upcomingAppointment.checkinRestriction", {
-            allowedBefore: formattedCheckinStart, // Start of allowed check-in
-            allowedAfter: formattedCheckinEnd, // End of allowed check-in
-          })
-        );
+        const message =
+          this.$i18n.locale === "en" ? this.message_en : this.message_ar;
+        this.failureToast(message);
       }
     },
 
