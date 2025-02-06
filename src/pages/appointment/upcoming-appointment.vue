@@ -478,45 +478,53 @@ export default {
 
       const allowedDuration = this.allowedDuration; // 300 minutes (5 hours)
       const allowedDurationAfter = this.allowedDurationAfter;
-      console.log(`Allowed Check-in Duration Before: ${allowedDuration} minutes`);
-      console.log(`Allowed Check-in Duration After: ${allowedDurationAfter} minutes`);
+      console.log(
+        `Allowed Check-in Duration Before: ${allowedDuration} minutes`
+      );
+      console.log(
+        `Allowed Check-in Duration After: ${allowedDurationAfter} minutes`
+      );
 
-      // Convert appointment times to Date objects
       const appointmentStart = new Date(appointment.start_time);
       const appointmentEnd = new Date(appointment.end_time);
-      console.log("Raw Appointment Start Time:", appointmentStart);
-      console.log("Raw Appointment End Time:", appointmentEnd);
+
+      // Use toLocaleString to format the date and time based on UTC
+      const formattedStartTime = appointmentStart.toLocaleString("en-US", {
+        timeZone: "UTC",
+      });
+      const formattedEndTime = appointmentEnd.toLocaleString("en-US", {
+        timeZone: "UTC",
+      });
+
+      console.log("Formatted Start Time:", formattedStartTime);
+      console.log("Formatted End Time:", formattedEndTime);
 
       // Calculate allowed check-in time range
-      const checkinStart = new Date(appointmentStart);
+      const checkinStart = new Date(formattedStartTime);
       checkinStart.setMinutes(checkinStart.getMinutes() - allowedDuration);
 
-      const checkinEnd = new Date(appointmentEnd);
+      const checkinEnd = new Date(formattedEndTime);
       checkinEnd.setMinutes(checkinEnd.getMinutes() + allowedDurationAfter);
 
       const now = new Date(); // Current time
       console.log("Raw Current Time:", now);
-      console.log("Raw Current Time:", checkinStart);
-      console.log("Raw Current Time:", checkinEnd);
+      console.log("Raw Current Time Start:", checkinStart);
+      console.log("Raw Current Time End:", checkinEnd);
 
       // Format times for better readability
       const formattedCheckinStart =
-        this.getLongDateAndTimeFromDateUtc(checkinStart);
+        this.getLongDateAndTimeFromDate(checkinStart);
       const formattedCheckinEnd =
-        this.getLongDateAndTimeFromDateUtc(checkinEnd);
+        this.getLongDateAndTimeFromDate(checkinEnd);
       const formattedNow = this.getLongDateAndTimeFromDate(now);
       const formattedAppointmentStart =
         this.getLongDateAndTimeFromDateUtc(appointmentStart);
       const formattedAppointmentEnd =
         this.getLongDateAndTimeFromDateUtc(appointmentEnd);
 
-      console.log(
-        `Formatted Appointment Start: ${formattedAppointmentStart}`
-      );
+      console.log(`Formatted Appointment Start: ${formattedAppointmentStart}`);
       console.log(`Formatted Appointment End: ${formattedAppointmentEnd}`);
-      console.log(
-        `Formatted Allowed Check-in Start: ${formattedCheckinStart}`
-      );
+      console.log(`Formatted Allowed Check-in Start: ${formattedCheckinStart}`);
       console.log(`Formatted Allowed Check-in End: ${formattedCheckinEnd}`);
       console.log(`Formatted Current Time: ${formattedNow}`);
 
