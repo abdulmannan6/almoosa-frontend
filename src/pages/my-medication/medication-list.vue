@@ -503,16 +503,25 @@ export default {
     deliveryRequestModal() {
       const imagePath = require("../../assets/images/m-pill.svg");
 
+      let instructionModals = this.getInstruction;
+
+      let deliveryMessageTemplate =
+        instructionModals[
+          this.getLocaleKey("delivery_location", "", "_ar", "lower")
+        ];
       return this.$swal({
         title: this.$t("myMedication.modal.requestDeliveryTitle"),
-        confirmButtonText: this.$t("myMedication.modal.requestButton"),
+        confirmButtonText: this.$t("agree"),
         confirmButtonColor: "#4466f2",
+        cancelButtonText: this.$t("cancel"),
+        showCancelButton: true,
         imageUrl: imagePath,
         customClass: {
           container: "swal-custom-icon-top-padding",
         },
         html: `
               <div class="delivery-request-form-heading">
+                <h6><strong>${deliveryMessageTemplate} </strong></h6>
               </div>
               <div class="delivery-request-form-item">
                 <label for="delivery-request-request-address">${this.$t(
