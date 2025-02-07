@@ -465,7 +465,21 @@ export default {
 
       console.log("🔹 Starting Check-in Process for Appointment:", appointment);
 
-      // If the appointment is unpaid, redirect to payment screen immediately
+      // Step 1: If bill number exists, open Check-in Modal directly
+      if (appointment.bill_number) {
+        console.log("📄 Bill exists. Opening Check-in Modal...");
+        this.selectedAppointmentStatus = {
+          billNo: appointment.bill_number,
+          allocationDate: this.getLongDateAndTimeFromDateUtc(
+            appointment.start_time
+          ),
+        };
+
+        this.$nextTick(() => {
+          this.openCheckinAppointmentModal();
+        });
+        return;
+      }
       if (
         !appointment.bill_number &&
         appointment.status.toLowerCase() === "unpaid"
@@ -508,105 +522,71 @@ export default {
 
       const now = new Date(); // Current time
       console.log("Raw Current Time:", now);
-      console.log("Raw Current Time Start:", checkinStart);
-      console.log("Raw Current Time End:", checkinEnd);
+      console.log("Check-in Allowed From:", checkinStart);
+      console.log("Check-in Allowed Until:", checkinEnd);
 
       // Format times for better readability
       const formattedCheckinStart =
         this.getLongDateAndTimeFromDate(checkinStart);
-      const formattedCheckinEnd =
-        this.getLongDateAndTimeFromDate(checkinEnd);
+      const formattedCheckinEnd = this.getLongDateAndTimeFromDate(checkinEnd);
       const formattedNow = this.getLongDateAndTimeFromDate(now);
-      const formattedAppointmentStart =
-        this.getLongDateAndTimeFromDateUtc(appointmentStart);
-      const formattedAppointmentEnd =
-        this.getLongDateAndTimeFromDateUtc(appointmentEnd);
 
-      console.log(`Formatted Appointment Start: ${formattedAppointmentStart}`);
-      console.log(`Formatted Appointment End: ${formattedAppointmentEnd}`);
       console.log(`Formatted Allowed Check-in Start: ${formattedCheckinStart}`);
       console.log(`Formatted Allowed Check-in End: ${formattedCheckinEnd}`);
       console.log(`Formatted Current Time: ${formattedNow}`);
 
-      // console.log(` Checking if ${formattedNow} is within allowed range...`);
-
-      // if (now > checkinEnd) {
-      //   // console.warn(` Appointment time has passed. Check-in not allowed.`);
-      //   this.failureToast(
-      //     this.$t("upcomingAppointment.appointmentPassed", {
-      //       appointmentEnd: formattedCheckinEnd, // End time of appointment
-      //     })
-      //   );
-      //   return;
-      // }
-
-      // Check if current time is within allowed check-in range
+      // Step 3: Check if current time is within allowed check-in range
       if (
         (now >= checkinStart && now <= checkinEnd) ||
         (formattedNow >= formattedCheckinStart &&
           formattedNow <= formattedCheckinEnd)
-      ) {
+        ) {
         // console.log(" Check-in is ALLOWED! Proceeding...");
 
-        if (appointment.bill_number) {
-          // console.log(" Bill exists. Opening Check-in Modal...");
-          this.selectedAppointmentStatus = {
-            billNo: appointment.bill_number,
-            allocationDate: this.getLongDateAndTimeFromDateUtc(
-              appointment.start_time
-            ),
-          };
+        let payload = {
+          mrn_number: appointment.mrn_number,
+          appointment_id: appointment.id,
+          is_free_follow_up: false,
+          hospital_id: appointment.hospital_id,
+          approval_no: "",
+        };
 
-          this.$nextTick(() => {
-            this.openCheckinAppointmentModal();
-          });
-        } else {
-          // console.log(" No bill found. Making API request for check-in...");
-          let payload = {
-            mrn_number: appointment.mrn_number,
-            appointment_id: appointment.id,
-            is_free_follow_up: false,
-            hospital_id: appointment.hospital_id,
-            approval_no: "",
-          };
+        // console.log(" Check-in Payload:", payload);
 
-          // console.log(" Check-in Payload:", payload);
+        appointmentService.checkinAppointmentv2(payload).then(
+          (response) => {
+            if (response.data.status) {
+              let data = response.data.data;
+              // console.log(" Check-in SUCCESS:", data);
 
-          appointmentService.checkinAppointmentv2(payload).then(
-            (response) => {
-              if (response.data.status) {
-                let data = response.data.data;
-                // console.log(" Check-in SUCCESS:", data);
+              this.selectedAppointmentStatus = data;
 
-                this.selectedAppointmentStatus = data;
+              this.$nextTick(() => {
+                this.openCheckinAppointmentModal();
+              });
 
-                this.$nextTick(() => {
-                  this.openCheckinAppointmentModal();
-                });
-
-                this.successToast(response.data.message);
-                this.getAppointments();
-              } else {
-                // console.warn(" Check-in FAILED:", response.data.message);
-                this.failureToast(response.data.message);
-              }
-            },
-            (error) => {
-              if (!this.isAPIAborted(error)) {
-                console.error(
-                  " API ERROR during check-in:",
-                  error.response.data.message || error
-                );
-                this.failureToast(
-                  error.response.data.message || "Check-in failed."
-                );
-              }
+              this.successToast(response.data.message);
+              this.getAppointments();
+            } else {
+              // console.warn(" Check-in FAILED:", response.data.message);
+              this.failureToast(response.data.message);
             }
-          );
-        }
+          },
+          (error) => {
+            if (!this.isAPIAborted(error)) {
+              console.error(
+                " API ERROR during check-in:",
+                error.response.data.message || error
+              );
+              this.failureToast(
+                error.response.data.message || "Check-in failed."
+              );
+            }
+          }
+        );
       } else {
         // console.warn(
-        //   ` Check-in RESTRICTED. Current time (${formattedNow}) is outside allowed range.`
+        //   `🚫 Check-in RESTRICTED. Current time (${formattedNow}) is outside allowed range.`
         // );
         const message =
           this.$i18n.locale === "en" ? this.message_en : this.message_ar;
