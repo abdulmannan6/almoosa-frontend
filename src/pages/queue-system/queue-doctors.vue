@@ -1,5 +1,8 @@
 <template>
-  <div class="doctor-list-container page-body-container standard-width" v-show="!getLoading">
+  <div
+    class="doctor-list-container page-body-container standard-width"
+    v-show="!getLoading"
+  >
     <back-navigation
       :backLink="'Patient Walkin'"
       :title="$t('doctorList.physicianList')"
@@ -44,8 +47,10 @@
           </div>
           <div class="doctor-speciality">
             {{
-              doctor.speciality
-                ? doctor.speciality[getLocaleKey("title")]
+              getBookingSelectedSpeciality
+                ? getBookingSelectedSpeciality[getLocaleKey("title")]
+                : doctor.default_speciality
+                ? doctor.default_speciality[getLocaleKey("title")]
                 : doctor.speciality_id || "N/A"
             }}
           </div>
@@ -156,7 +161,7 @@ export default {
       let method = null;
 
       appointmentService
-        .findDoctors(speciality, clinic, method, this.currentAppLang)
+        .searchDoctors(speciality, clinic, method, this.currentAppLang)
         .then(
           (res) => {
             let response = res.data;
