@@ -6,7 +6,8 @@
                     <span>{{ $t('free-shipping') }}</span>
                 </div>
                 <div class="description w200">
-                    You are <span class="w500">SAR 292.18</span> behind for free delivery. Add more items, to get free Shipping or go for Delivery Method.
+                    You are <span class="w500">{{ $t('sar') }} 292.18</span> behind for free delivery. Add more items,
+                    to get free Shipping or go for Delivery Method.
                 </div>
 
                 <div class="action-buttons w300">
@@ -14,7 +15,8 @@
                         <button @click="handleClose()">{{ $t('add-more-items') }}</button>
                     </div>
                     <div class="particular-button">
-                        <button class="delivery-btn" @click="goToDeliveryMethods()">{{ $t('go-to-delivery-method') }}</button>
+                        <button class="delivery-btn" @click="goToDeliveryMethods()">{{ $t('go-to-delivery-method')
+                            }}</button>
                     </div>
                 </div>
             </div>
@@ -23,117 +25,121 @@
 </template>
 
 <script>
-    export default{
-        name: 'free-shipping-dialog',
-        data(){
-            return{
-                productStatus: ''
-            }
-        },
-        methods: {
-            handleClose(){
-                this.$emit('handleClose', false);
-                this.$router.push({name: 'Pharmacy Dashboard'})
-            },
-            goToDeliveryMethods(){
-                // this.navigateTo('Delivery Method');
-                this.$router.push({name: 'Delivery Method', query: {productStatus: this.productStatus}})
-            }
-        },
-        mounted(){
-            this.productStatus = this.$route.query.productStatus;
+export default {
+    name: 'free-shipping-dialog',
+    data() {
+        return {
+            productStatus: ''
         }
+    },
+    methods: {
+        handleClose() {
+            this.$emit('handleClose', false);
+            this.$router.push({ name: 'Pharmacy Dashboard' })
+        },
+        goToDeliveryMethods() {
+            // this.navigateTo('Delivery Method');
+            this.$router.push({ name: 'Delivery Method', query: { productStatus: this.productStatus } })
+        }
+    },
+    mounted() {
+        this.productStatus = this.$route.query.productStatus;
     }
+}
 </script>
 
 <style lang="scss" scoped>
-    .free-shipping-main{
+.free-shipping-main {
+    width: 100%;
+    height: 100vh;
+    position: fixed;
+    top: 0;
+    left: 0;
+    padding: 0 1em;
+    background: rgba(0, 0, 0, 0.3);
+
+    @media screen and (max-width:490px) {
+
         width: 100%;
-        height: 100vh;
-        position: fixed;
-        top: 0;
-        left: 0;
-        padding: 0 1em;
-        background: rgba(0,0,0,0.3);
-        @media screen and (max-width:490px){
-           
-           width: 100%;
-          }
+    }
 
-        .main-wrapper{
-            width: 100%;
-            height: 100%;
-            position: relative;
+    .main-wrapper {
+        width: 100%;
+        height: 100%;
+        position: relative;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+
+        .dialog {
+            width: 430px;
+            padding: 1.5em 1em;
+            background: white;
             display: flex;
-            justify-content: center;
-            align-items: center;
-
-            .dialog{
-                width: 430px;
-                padding: 1.5em 1em;
-                background: white;
-                display: flex;
-                flex-direction: column;
-                gap: 2em;
-                border-radius: 24px;
-
-                .heading{
-                    width: 100%;
-                    text-align: center;
-                    font-size: 16px;
-                    font-weight: 400;
-                    color: #090909;
-                }
-
-                .description{
-                    font-size: 16px;
-                    font-weight: 400;
-                    color: #1C1C27;
-                    text-align: center;
-                    // display: flex;
-                    // gap: .5em;
-
-                    span{
-                        width: 100px;
-                        color: var(--theme-default);
-                    }
-                }
-
-                .action-buttons{
-                    width: 100%;
-                    display: flex;
-                    gap: 1em;
-           @media screen and (max-width:490px){
             flex-direction: column;
-            width: 100%;
-           }
-                    .particular-button{
-                        width: 50%;
-                        @media screen and (max-width:490px){
-           
-            width: 100%;
-           }
+            gap: 2em;
+            border-radius: 24px;
 
-                        button{
-                            width: 100%;
-                            height: 50px;
-                            border: 1px solid #E2E8F0;
-                            border-radius: 200px;
-                            outline: none;
-                            font-size: 16px;
-                            /* font-weight: 600; */
-                            color: var(--theme-default);
-                            background: transparent;
+            .heading {
+                width: 100%;
+                text-align: center;
+                font-size: 16px;
+                font-weight: 400;
+                color: #090909;
+            }
 
-                            &.delivery-btn{
-                                background: var(--theme-default);
-                                color: white;
-                                border: none;
-                            }
+            .description {
+                font-size: 16px;
+                font-weight: 400;
+                color: #1C1C27;
+                text-align: center;
+                // display: flex;
+                // gap: .5em;
+
+                span {
+                    width: 100px;
+                    color: var(--theme-default);
+                }
+            }
+
+            .action-buttons {
+                width: 100%;
+                display: flex;
+                gap: 1em;
+
+                @media screen and (max-width:490px) {
+                    flex-direction: column;
+                    width: 100%;
+                }
+
+                .particular-button {
+                    width: 50%;
+
+                    @media screen and (max-width:490px) {
+
+                        width: 100%;
+                    }
+
+                    button {
+                        width: 100%;
+                        height: 50px;
+                        border: 1px solid #E2E8F0;
+                        border-radius: 200px;
+                        outline: none;
+                        font-size: 16px;
+                        /* font-weight: 600; */
+                        color: var(--theme-default);
+                        background: transparent;
+
+                        &.delivery-btn {
+                            background: var(--theme-default);
+                            color: white;
+                            border: none;
                         }
                     }
                 }
             }
         }
     }
+}
 </style>

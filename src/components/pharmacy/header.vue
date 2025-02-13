@@ -8,6 +8,8 @@
           </router-link>
         </div>
       </div>
+    </div>
+    <div class="middle-section">
       <div class="search-field-wrapper">
         <div class="icon">
           <img src="../../assets/images/header/white-search.svg" />
@@ -16,6 +18,7 @@
           <input type="text" :placeholder="$t('search-for-products')" class="w300">
         </div>
       </div>
+
     </div>
     <div class="right-section">
       <div class="menu-wrapper w200">
@@ -564,7 +567,9 @@ export default {
   display: flex;
   gap: 2.5em;
   align-items: center;
+}
 
+.middle-section{
   .search-field-wrapper {
     width: 620px;
     height: 56px;
