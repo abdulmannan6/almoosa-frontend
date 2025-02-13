@@ -121,7 +121,7 @@ export default {
     walkinTicket() {
       let payload = {
         type: "W",
-        department_id: this.getBookingSelectedSpeciality.id,
+        department_id: this.getBookingSelectedSpeciality.his_code,
         doctor_id: this.getBookingDoctor
           ? parseInt(this.getBookingDoctor.id)
           : null,
