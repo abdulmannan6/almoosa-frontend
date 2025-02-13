@@ -78,7 +78,7 @@
 
 
 
-<style lang="scss">
+<style lang="scss" scoped>
 .user-register-main {
     width: 100%;
     padding: 60px;
