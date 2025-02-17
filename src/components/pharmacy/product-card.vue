@@ -13,13 +13,13 @@
                 </div>
             </div>
             <div class="fav-icon" @click="toggleFavorite">
-                <img src="../../assets/images/pharmacy/empty-gray-heart.svg" alt="" v-if="!isFavorite">
+                <img src="../../assets/images/pharmacy/empty-gray-heart.svg" alt="" v-if="!product.IS_FAVORITE">
                 <img src="../../assets/images/pharmacy/green-filled-heart.svg" alt="" v-else>
             </div>
         </div>
         <div class="product-image-wrapper" @click="goToProductDetail()">
             <div class="product-image">
-                <img :src="product.image" alt="">
+                <img :src="'http://172.18.3.196:3000/' + product.IMAGE" alt="">
             </div>
         </div>
         <div class="product-detail">
@@ -28,7 +28,7 @@
                     product.remainingQuantity }}</span>
             </div>
             <div class="product-title w300">
-                <span>{{ getTitle(product.title) }}</span>
+                <span>{{ getTitle(product.VIEWPRODUCT_MEDICINE_NAME) }}</span>
             </div>
             <div class="prescription-req">
                 <span v-if="product.prescriptionNeeded">{{ $t('prescription-needed') }}</span>
@@ -71,7 +71,7 @@ export default {
     methods: {
         ...mapActions("pharmacy", ['addToCart', 'removeFromCart']),
         getTitle(title) {
-            return title.length > 30 ? title.slice(0, 30) + '...' : title
+            return false ? title.slice(0, 30) + '...' : title
         },
         goToAddToCart() {
             this.navigateTo('Add To Cart');

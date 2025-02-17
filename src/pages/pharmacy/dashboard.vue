@@ -55,14 +55,14 @@
                     </div>
                 </div> -->
 
-           
+
             </div>
             <!-- this is brand section -->
             <div class="section brands-section">
                 <div class="section-header">
                     <div class="header-left">
                         <span>
-                            {{ $t('Categories') }} 
+                            {{ $t('Categories') }}
                         </span>
                     </div>
                     <div class="header-right w200">
@@ -71,19 +71,19 @@
                         </span>
                     </div>
                 </div>
-                <div class="brands-wrapper w300">
+                <div class="brands-wrapper w300" :class="{short: categories.length < 4}">
                     <div class="particular-brand" v-for="(brand, index) of categories"
                         @click="goToSymptomProducts(brand.title)" :class="{ first: index === 0 }">
                         <div class="brand-circle">
                             <div class="category-image">
-                                <img :src="brand.image" alt="">
+                                <img :src="basePath + brand.IMAGE_URL" alt="">
                             </div>
                         </div>
                         <div class="brand-title">
-                            {{ brand.title }}
+                            {{ brand.NAME_EN }}
                         </div>
                     </div>
-                </div>   
+                </div>
             </div>
 
             <div class="section brands-section">
@@ -128,8 +128,8 @@
                 </div>
                 <div class="symptoms-wrapper w200">
                     <div class="particular-symptom" v-for="symptom of symptoms"
-                        @click="goToSymptomProducts(symptom.title)">
-                        {{ symptom.title }}
+                        @click="goToSymptomProducts(symptom.NAME_EN)">
+                        {{ symptom.NAME_EN }}
                     </div>
                 </div>
             </div>
@@ -148,9 +148,8 @@
                         </div>
                     </div>
 
-                    <div class="products-wrapper">
-                        <div class="particular-product"
-                            v-for="product of section.title === 'pre-order-items' ? pre_order_products : products">
+                    <div class="products-wrapper" :class="{short: section.products.length < 4}">
+                        <div class="particular-product" v-for="product of section.products">
                             <productCard :product="product" />
                         </div>
                     </div>
@@ -230,7 +229,7 @@
             </div>
 
 
-            <div class="product-sections">
+            <!-- <div class="product-sections">
                 <div class="section product-section" v-for="section of lowerProductSections">
                     <div class="section-header">
                         <div class="header-left">
@@ -252,7 +251,7 @@
                         </div>
                     </div>
                 </div>
-            </div>
+            </div> -->
 
 
         </div>
@@ -263,6 +262,7 @@
 import productCard from '../../components/pharmacy/product-card.vue';
 import { swiper, swiperSlide } from "vue-awesome-swiper";
 import "swiper/dist/css/swiper.css";
+import { EPharmacyService } from '../../services';
 import { Carousel, Slide } from 'vue-carousel';
 export default {
     name: 'pharmacy-dashboard',
@@ -284,7 +284,7 @@ export default {
                 { title: 'Insomnia' },
                 { title: 'Muscle & Joint Pain' },
             ],
-
+            basePath: 'http://172.18.3.196:3000/',
             categories: [
                 { image: require('../../assets/images/pharmacy/Patient.svg'), title: 'Personal Care' },
                 { image: require('../../assets/images/pharmacy/Syringe.svg'), title: 'Medicine & Treatment' },
@@ -321,12 +321,9 @@ export default {
                 { title: 'Voltaren Emulgel 1% 100 gm', price: 12.55, status: 'pre-order', image: require('../../assets/images/pharmacy/products/ocrevus.png'), isFavorite: false },
                 { title: 'Epimag Sachet 10pcs 5 gm', price: 12.55, status: 'pre-order', image: require('../../assets/images/pharmacy/products/lynparaza.png'), isFavorite: true },
             ],
-            productSections: [
-                { title: 'best-sellers' },
-                { title: 'new-arrival' },
-            ],
+            productSections: [],
             lowerProductSections: [
-            { title: 'selected-for-you' },
+                { title: 'selected-for-you' },
                 { title: 'recently-viewed' },
                 { title: 'trending-now' },
                 { title: 'exclusive-products' },
@@ -541,6 +538,33 @@ export default {
         goToOffersListing() {
             this.navigateTo('Offers Listing')
         },
+        getHomePageListing() {
+            EPharmacyService.homePageListing().then((resp) => {
+                const status = resp.data.status;
+                if (status) {
+                    this.productSections = resp.data.data.data;
+                }
+            })
+        },
+        getCategories(){
+            const query = `?page=1&perPage=8`;
+            EPharmacyService.getCategories(query).then((resp) => {
+                const data = resp.data.data.data;
+                console.log(data, )
+                if(data){
+                    this.categories = data;
+                }
+            })
+        },
+        getSymptoms(){
+            const query = `?page=1&perPage=8`;
+            EPharmacyService.getSymptoms(query).then((resp) => {
+                const data = resp.data.data.data;
+                if(data){
+                    this.symptoms = data;
+                }
+            })
+        },
         goToCategorizedProducts(title) {
             this.$router.push({ name: 'Categorized Products', query: { title } })
         },
@@ -548,7 +572,7 @@ export default {
             console.log(e, 'event');
             console.log(this.$refs.track, 'track')
         },
-        goToProductDetail() {            
+        goToProductDetail() {
             this.$router.push({ name: 'Product Detail', query: { ...this.products[1] } });
         },
     },
@@ -558,6 +582,9 @@ export default {
         setInterval(() => {
             this.images.push(images[0]);
         }, 15000);
+        this.getHomePageListing();
+        this.getSymptoms();
+        this.getCategories();
     }
 }
 </script>
@@ -571,137 +598,124 @@ export default {
     flex-direction: column;
     gap: 2em;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
     .services-section {
-            .services-wrapper {
-                width: 100%;
+        .services-wrapper {
+            width: 100%;
+            display: flex;
+            gap: 1em;
+            justify-content: space-between;
+
+            @media screen and (max-width: 880px) {
+                flex-direction: column;
+            }
+
+            .service-card {
+                width: 49%;
+                height: 150px;
+                border: 1px solid var(--theme-default);
+                border-radius: 20px;
                 display: flex;
                 gap: 1em;
-                justify-content: space-between;
+                align-items: center;
+                border-left: none;
 
-                @media screen and (max-width: 880px) {
-                    flex-direction: column;
+                @media screen and (max-width:880px) {
+                    width: 100%;
+
+                    border-left: 1px solid var(--theme-default);
+
                 }
 
-                .service-card {
-                    width: 49%;
-                    height: 150px;
+                @media screen and (max-width:470px) {
+                    width: 100%;
+                    justify-content: center;
                     border: 1px solid var(--theme-default);
-                    border-radius: 20px;
-                    display: flex;
-                    gap: 1em;
-                    align-items: center;
-                    border-left: none;
+                    border-left: 1px solid var(--theme-default);
 
-                    @media screen and (max-width:880px) {
-                        width: 100%;
+                }
 
-                        border-left: 1px solid var(--theme-default);
 
-                    }
+                .image-section {
+                    height: 100%;
+                    position: relative;
 
                     @media screen and (max-width:470px) {
-                        width: 100%;
-                        justify-content: center;
-                        border: 1px solid var(--theme-default);
-                        border-left: 1px solid var(--theme-default);
+                        display: none;
 
                     }
 
 
-                    .image-section {
+                    .image-background {
                         height: 100%;
-                        position: relative;
 
-                        @media screen and (max-width:470px) {
-                            display: none;
-
+                        &:dir(rtl) {
+                            rotate: 180deg;
                         }
 
-
-                        .image-background {
+                        img {
                             height: 100%;
+                            border-top-left-radius: 20px;
+                            border-bottom-left-radius: 20px;
+                        }
+                    }
 
-                            &:dir(rtl) {
-                                rotate: 180deg;
-                            }
+                    .person-image {
+                        position: absolute;
+                        top: 5px;
+                        left: 20px;
+                    }
+                }
+
+                .consult-part {
+                    display: flex;
+                    flex-direction: column;
+                    gap: 1em;
+
+                    .top-part {
+                        display: flex;
+                        gap: .5em;
+                        align-items: center;
+
+                        .icon {
+
+                            padding-top: .5em;
 
                             img {
-                                height: 100%;
-                                border-top-left-radius: 20px;
-                                border-bottom-left-radius: 20px;
+                                width: 27px;
+                                height: 27px;
                             }
                         }
 
-                        .person-image {
-                            position: absolute;
-                            top: 5px;
-                            left: 20px;
+                        .heading span {
+                            font-size: 24px;
+                            font-weight: 600;
+                            color: #1E445C;
                         }
                     }
 
-                    .consult-part {
-                        display: flex;
-                        flex-direction: column;
-                        gap: 1em;
-
-                        .top-part {
-                            display: flex;
-                            gap: .5em;
-                            align-items: center;
-
-                            .icon {
-
-                                padding-top: .5em;
-
-                                img {
-                                    width: 27px;
-                                    height: 27px;
-                                }
-                            }
-
-                            .heading span {
-                                font-size: 24px;
-                                font-weight: 600;
-                                color: #1E445C;
-                            }
-                        }
-
-                        .bottom-part {
-                            .go-button {
-                                button {
-                                    width: 155px;
-                                    height: 36px;
-                                    font-size: 20px;
-                                    font-weight: 500;
-                                    color: white;
-                                    background: var(--theme-default);
-                                    border-radius: 200px;
-                                    border: none;
-                                    outline: none;
-                                    display: flex;
-                                    align-items: center;
-                                    justify-content: center;
-                                    cursor: pointer;
-                                }
+                    .bottom-part {
+                        .go-button {
+                            button {
+                                width: 155px;
+                                height: 36px;
+                                font-size: 20px;
+                                font-weight: 500;
+                                color: white;
+                                background: var(--theme-default);
+                                border-radius: 200px;
+                                border: none;
+                                outline: none;
+                                display: flex;
+                                align-items: center;
+                                justify-content: center;
+                                cursor: pointer;
                             }
                         }
                     }
                 }
             }
         }
+    }
 
 
 
@@ -714,7 +728,7 @@ export default {
 
 
 
-    .sliders-wrapper{
+    .sliders-wrapper {
         width: 100%;
         overflow: hidden;
     }
@@ -829,6 +843,12 @@ export default {
                 justify-content: space-between;
                 gap: 1em;
 
+                &.short{
+                    @media screen and (min-width: 768px){
+                        justify-content: flex-start !important;
+                    }
+                }
+
                 @media screen and (max-width: 1280px) {
                     display: grid;
                     grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
@@ -860,18 +880,19 @@ export default {
                         display: flex;
                         justify-content: center;
                         align-items: center;
-                        
 
 
-                    .category-image{
-                        object-fit: cover;
+
+                        .category-image {
+                            object-fit: cover;
                             display: flex;
                             align-items: center;
                             justify-content: center;
-                            img{
-                                width:40px;
-                                    }
-                    }
+
+                            img {
+                                width: 40px;
+                            }
+                        }
 
                         .brand-image {
                             object-fit: cover;
@@ -881,7 +902,7 @@ export default {
                         }
 
                         .image {
-                            max-width:90%;
+                            max-width: 90%;
                             // width: 120px;
                             // height: 56px;
 
@@ -901,7 +922,7 @@ export default {
                         text-transform: uppercase;
                         color: var(--theme-default);
                         text-align: center;
-                        height:50px;
+                        height: 50px;
                     }
                 }
             }
@@ -1076,6 +1097,14 @@ export default {
                     display: grid;
                     grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
                     gap: 1em;
+
+                    &.short{
+                        display: flex;
+                        gap: 1em;
+                        .particular-product{
+                            width: 180px;
+                        }
+                    }
                 }
             }
         }
