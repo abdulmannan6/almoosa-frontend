@@ -165,7 +165,7 @@ export default {
       }
       let payload = {
         token: this.getTicketData.token,
-        department_id: this.selectedDepartment.id,
+        department_id: this.selectedDepartment.his_code,
       };
 
       // console.log("check-in payload is", payload);
