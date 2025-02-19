@@ -139,6 +139,7 @@ export default {
         .then(
           (response) => {
             if (response.data.status) {
+              this.setOtp({ otp_code: this.otp });
               let data = response.data.data;
               if (this.isResetPassword) {
                 this.setAuthState(constants.auth.forgotPassword);
