@@ -4,13 +4,13 @@
             <div class="product-detail">
                 <div class="product-image-section">
                     <div class="product-image">
-                        <img :src="product.image" alt="">
+                        <img :src="basePath + currentProdImage" alt="">
                     </div>
                 </div>
                 <div class="product-information">
                     <div class="info-wrapper">
                         <div class="product-title">
-                            <span>{{ product.title }}</span>
+                            <span>{{ getLangSpecifiedString(product.VIEWPRODUCT_MEDICINE_NAME, product.VIEWPRODUCT_ARABIC_NAME) }}</span>
                         </div>
                         <div class="limited-stock-section" v-if="product.status === 'limited-stock'">
                             <div class="button-part">
@@ -37,7 +37,7 @@
                                     {{ $t('plus-points', {points: 10}) }}
                                 </div>
                             </div>
-                            <div class="iconed-button">
+                            <div class="iconed-button" v-if="product.VIEWPRODUCT_MATERIAL_TYPE !== 'Medicine'">
                                 <div class="icon">
                                     <img src="../../assets/images/pharmacy/medical-device.svg" alt="">
                                 </div>
@@ -50,7 +50,7 @@
                                     <img src="../../assets/images/pharmacy/paracetamol.svg" alt="">
                                 </div>
                                 <div class="btn-title">
-                                    {{ $t('paracetamol-bp') }}
+                                    {{ product.VIEWPRODUCT_GENERIC_NAME }}
                                 </div>
                             </div>
                         </div>
@@ -59,7 +59,7 @@
                                 {{ $t('brand') }}:
                             </span>
                             <span class="brand-name">
-                                tabuk
+                                {{ getLangSpecifiedString(product.PRODUCT_BRAND_NAME_EN, product.PRODUCT_BRAND_NAME_AR) }}
                             </span>
                         </div>
                         <div class="price-info">
@@ -90,9 +90,9 @@
                 </div>
             </div>
             <div class="relevant-images">
-                <div class="particular-image" v-for="(image,index) of [1,1,1]" :key="index" :class="{ active: index == 0 }">
+                <div class="particular-image" v-for="(image,index) of product.IMAGES ? product.IMAGES : []" :key="index" :class="{ active: image === currentProdImage }" @click="setCurrentProdImage(image)">
                     <div class="image-container">
-                        <img :src="product.image" alt="">
+                        <img :src="basePath + image" :alt="image + index">
                     </div>
                 </div>
             </div>
@@ -118,10 +118,10 @@
                             </div>
                         </div>
                         <div class="answer-part" :ref="`description_${index}`" :class="{ opened: description.isOpened }">
-                            <div class="w200" v-if="description.length == 1">{{ description.answer[0] }}</div>
-                            <ul v-else>
-                                <li v-for="answer of description.answer" class="w300">{{ answer }}</li>
-                            </ul>
+                            <div class="w200">{{ getLangSpecifiedString(description.answer_en, description.answer_ar) }}</div>
+                            <!-- <ul>
+                                <li class="w300">{{ getLangSpecifiedString(description.answer_en, description.answer_ar) }}</li>
+                            </ul> -->
                         </div>
                     </div>
                 </div>
@@ -137,7 +137,7 @@
                 </div>
 
                 <div class="products-wrapper">
-                    <div class="particular-product" v-for="product of productsData">
+                    <div class="particular-product" v-for="product of relatedProducts">
                         <ProductCard :product="product" />
                     </div>
                 </div>
@@ -150,6 +150,7 @@
 <script>
 import ProductCard from '../../components/pharmacy/product-card.vue';
 import { mapActions } from 'vuex';
+import { EPharmacyService } from '../../services';
 
 export default {
     components: {
@@ -206,7 +207,11 @@ export default {
                     isOpened: false
                 },
             ],
+            basePath: 'http://172.18.3.196:3000/',
+            relatedProducts: [],
             notify: false,
+            currentProdImage: '',
+            productId: null,
             quantity: 1,
             products: [
                 { title: 'Rennie Fast & Effective AntaciDS AntaciDS', price: 12.55, status: 'sold-out', image: require('../../assets/images/pharmacy/products/rennie.png'), isFavorite: false, prescriptionNeeded: true },
@@ -228,9 +233,9 @@ export default {
         }
     },
     watch: {
-        '$route.query'(product) {
-            this.product = product;
-            this.notify = this.product.notify;
+        '$route.query'(query) {
+            this.productId = query.id;
+            this.getProductDetail();
         }
     },
     methods: {
@@ -244,6 +249,12 @@ export default {
             }
 
             this.descriptions[index].isOpened = !this.descriptions[index].isOpened;
+        },
+        setCurrentProdImage(image){
+            this.currentProdImage = image;
+        },
+        getLangSpecifiedString(engStr, arStr) {
+            return document.dir === 'ltr' ? engStr : arStr;
         },
         increaseQuantity(){
             this.quantity++;
@@ -261,6 +272,29 @@ export default {
         },
         toggleNotifyAvailability(){
             this.notify = !this.notify;
+        },
+        getProductDetail(){
+            EPharmacyService.getProductById(this.productId).then((resp) => {
+                const status = resp.data.status;
+                if(status){
+                    this.product = resp.data.data;
+                    this.currentProdImage = this.product.IMAGES[0];
+                    this.descriptions[0].answer_en = this.product.PRODUCT_USES_EN;
+                    this.descriptions[0].answer_ar = this.product.PRODUCT_USES_AR;
+                    this.descriptions[1].answer_en = this.product.PRODUCT_DESCRIPTION_EN;
+                    this.descriptions[1].answer_ar = this.product.PRODUCT_DESCRIPTION_AR;
+                    this.descriptions[3].answer_en = this.product.PRODUCT_BENEFITS_EN;
+                    this.descriptions[3].answer_ar = this.product.PRODUCT_BENEFITS_AR;
+                }
+            })
+        },
+        getRelatedProducts(){
+            EPharmacyService.getRelatedProducts(this.productId).then((resp) => {
+                const status = resp.data.status;
+                if(status){
+                    this.relatedProducts = resp.data.data.items;
+                }
+            })
         }
     },
     computed: {
@@ -269,8 +303,9 @@ export default {
         }
     },
     mounted(){
-        this.product = this.$route.query;
-        this.notify = this.product.notify;
+        this.productId = this.$route.query.id;
+        this.getProductDetail();
+        this.getRelatedProducts();
     }
 }
 </script>

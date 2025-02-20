@@ -549,7 +549,7 @@ export default {
             console.log(this.$refs.track, 'track')
         },
         goToProductDetail() {
-            this.$router.push({ name: 'Product Detail', query: { ...this.products[1] } });
+            this.$router.push({ name: 'Product Detail', query: { id } });
         },
     },
     mounted() {
@@ -857,7 +857,7 @@ export default {
                         display: flex;
                         justify-content: center;
                         align-items: center;
-                        padding: .5em;
+                        padding: 1em;
 
 
 

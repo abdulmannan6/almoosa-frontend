@@ -8,7 +8,7 @@
                 <div class="offer-label" v-if="product.status === 'limited-stock'" :class="product.status">
                     {{ $t('limited-stock') }}
                 </div>
-                <div class="offer-label" v-if="product.status === 'pre-order'" :class="product.status">
+                <div class="offer-label" v-if="product.PRODUCT_IS_PRE_ORDER_ITEM" :class="{'pre-order' : product.PRODUCT_IS_PRE_ORDER_ITEM}">
                     {{ $t('pre-order') }}
                 </div>
             </div>
@@ -81,17 +81,17 @@ export default {
         goToAddToCart() {
             this.navigateTo('Add To Cart');
         },
-        goToProductDetail(product) {
-            this.$router.push({ name: 'Product Detail', query: { ...this.product, notify: this.notify } });
+        goToProductDetail() {
+            this.$router.push({ name: 'Product Detail', query: { id: this.product.PRODUCT_ID } });
         },
         toggleNotifyAvailability() {
             this.notify = !this.notify;
         },
         toggleFavorite() {
             this.product.IS_FAVORITE = {...this.product, IS_FAVORITE: !this.product.IS_FAVORITE};
-            EPharmacyService.toggleFavoriteProduct(this.product.PRODUCT_ID).then((resp) => {
-                console.log(resp)
-            })
+            // EPharmacyService.toggleFavoriteProduct(this.product.PRODUCT_ID).then((resp) => {
+            //     console.log(resp)
+            // })
         },
         getLangSpecifiedString(engStr, arStr) {
             return document.dir === 'ltr' ? engStr : arStr;
