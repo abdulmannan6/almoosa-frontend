@@ -979,16 +979,9 @@
  "enter-Age":"أدخل العمر",
   "male":"ذكر",
  "female":"أنثى",
- "select-Gender":"حدد الجنس"
-
-
- 
-
-
-
-
-
-
-
-
+ "select-Gender":"حدد الجنس",
+ "productDescription": "وصف المنتج",
+ "productBenefits": "فوائد المنتج",
+ "howToUse": "كيفية الاستخدام",
+ "cautionAndWarnings": "تحذيرات واحتياطات"
 }

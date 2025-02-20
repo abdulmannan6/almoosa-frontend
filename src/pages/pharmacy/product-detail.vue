@@ -64,7 +64,7 @@
                         </div>
                         <div class="price-info">
                             <div class="price">
-                                <span>{{$t('SAR')}} {{ product.price }}</span>
+                                <span>{{$t('SAR')}} {{ product.STOCK_SELLING_PRICE }}</span>
                             </div>
                         </div>
                         <div class="btn-group w200" v-if="product.status !== 'sold-out'">
@@ -108,7 +108,7 @@
                         <div class="question-part" @click="toggleAnswerDescription(index)">
                             <div class="q-left">
                                 <div class="question-text w500">
-                                    <span>{{ description.question }}</span>
+                                    <span>{{ $t(description.question) }}</span>
                                 </div>
                             </div>
                             <div class="q-right">
@@ -160,51 +160,28 @@ export default {
         return {
             descriptions: [
                 {
-                    question: 'What are Clarinase Repetabs and what are they used for?',
-                    answer: [
-                        'Clarinase Repetabs help to alleviate your allergy or common cold symptoms by stopping the effects of histamine, which is produced by the body when you are allergic to something. This medicine is a combination of loratadine, which is an antihistamine, as well as pseudoephedrine sulfate, a decongestant that helps clear nasal congestion.'
-                    ],
-                    isOpened: false
+                    question: 'productDescription',
+                    isOpened: false,
+                    answer_ar: '',
+                    answer_en: '',
                 },
                 {
-                    question: 'Product Description',
-                    answer: [
-                        'Get the long-lasting relief you need with Clarinase Repetabs. These tablets reduce your allergy or common cold symptoms by stopping the effects of a substance called ""histamine"", which is produced by the body when you are allergic to something',
-                        'Get the long-lasting relief you need with Clarinase Repetabs. These tablets reduce your allergy or common cold symptoms by stopping the effects of a substance called ""histamine"", which is produced by the body when you are allergic to something',
-                        'Get the long-lasting relief you need with Clarinase Repetabs. These tablets reduce your allergy or common cold symptoms by stopping the effects of a substance called ""histamine"", which is produced by the body when you are allergic to something',
-                        'Get the long-lasting relief you need with Clarinase Repetabs. These tablets reduce your allergy or common cold symptoms by stopping the effects of a substance called ""histamine"", which is produced by the body when you are allergic to something',
-                    ],
-                    isOpened: false
+                    question: 'productBenefits',
+                    isOpened: false,
+                    answer_ar: '',
+                    answer_en: '',
                 },
                 {
-                    question: '12-hour formula and non-drowsy effect',
-                    answer: [
-                        'Get the long-lasting relief you need with Clarinase Repetabs. These tablets reduce your allergy or common cold symptoms by stopping the effects of a substance called ""histamine"", which is produced by the body when you are allergic to something',
-                        'Get the long-lasting relief you need with Clarinase Repetabs. These tablets reduce your allergy or common cold symptoms by stopping the effects of a substance called ""histamine"", which is produced by the body when you are allergic to something',
-                        'Get the long-lasting relief you need with Clarinase Repetabs. These tablets reduce your allergy or common cold symptoms by stopping the effects of a substance called ""histamine"", which is produced by the body when you are allergic to something',
-                        'Get the long-lasting relief you need with Clarinase Repetabs. These tablets reduce your allergy or common cold symptoms by stopping the effects of a substance called ""histamine"", which is produced by the body when you are allergic to something',
-                    ],
-                    isOpened: false
+                    question: 'howToUse',
+                    isOpened: false,
+                    answer_ar: '',
+                    answer_en: '',
                 },
                 {
-                    question: 'Features and benefits:',
-                    answer: [
-                        'Get the long-lasting relief you need with Clarinase Repetabs. These tablets reduce your allergy or common cold symptoms by stopping the effects of a substance called ""histamine"", which is produced by the body when you are allergic to something',
-                        'Get the long-lasting relief you need with Clarinase Repetabs. These tablets reduce your allergy or common cold symptoms by stopping the effects of a substance called ""histamine"", which is produced by the body when you are allergic to something',
-                        'Get the long-lasting relief you need with Clarinase Repetabs. These tablets reduce your allergy or common cold symptoms by stopping the effects of a substance called ""histamine"", which is produced by the body when you are allergic to something',
-                        'Get the long-lasting relief you need with Clarinase Repetabs. These tablets reduce your allergy or common cold symptoms by stopping the effects of a substance called ""histamine"", which is produced by the body when you are allergic to something',
-                    ],
-                    isOpened: false
-                },
-                {
-                    question: 'Always handy for when you need relief on the go',
-                    answer: [
-                        'Get the long-lasting relief you need with Clarinase Repetabs. These tablets reduce your allergy or common cold symptoms by stopping the effects of a substance called ""histamine"", which is produced by the body when you are allergic to something',
-                        'Get the long-lasting relief you need with Clarinase Repetabs. These tablets reduce your allergy or common cold symptoms by stopping the effects of a substance called ""histamine"", which is produced by the body when you are allergic to something',
-                        'Get the long-lasting relief you need with Clarinase Repetabs. These tablets reduce your allergy or common cold symptoms by stopping the effects of a substance called ""histamine"", which is produced by the body when you are allergic to something',
-                        'Get the long-lasting relief you need with Clarinase Repetabs. These tablets reduce your allergy or common cold symptoms by stopping the effects of a substance called ""histamine"", which is produced by the body when you are allergic to something',
-                    ],
-                    isOpened: false
+                    question: 'cautionAndWarnings',
+                    isOpened: false,
+                    answer_ar: '',
+                    answer_en: '',
                 },
             ],
             basePath: 'http://172.18.3.196:3000/',
@@ -279,12 +256,14 @@ export default {
                 if(status){
                     this.product = resp.data.data;
                     this.currentProdImage = this.product.IMAGES[0];
-                    this.descriptions[0].answer_en = this.product.PRODUCT_USES_EN;
-                    this.descriptions[0].answer_ar = this.product.PRODUCT_USES_AR;
-                    this.descriptions[1].answer_en = this.product.PRODUCT_DESCRIPTION_EN;
-                    this.descriptions[1].answer_ar = this.product.PRODUCT_DESCRIPTION_AR;
-                    this.descriptions[3].answer_en = this.product.PRODUCT_BENEFITS_EN;
-                    this.descriptions[3].answer_ar = this.product.PRODUCT_BENEFITS_AR;
+                    this.descriptions[0].answer_en = this.product.PRODUCT_DESCRIPTION_EN;
+                    this.descriptions[0].answer_ar = this.product.PRODUCT_DESCRIPTION_AR;
+                    this.descriptions[2].answer_en = this.product.PRODUCT_USES_EN;
+                    this.descriptions[2].answer_ar = this.product.PRODUCT_USES_AR;
+                    this.descriptions[1].answer_en = this.product.PRODUCT_BENEFITS_EN;
+                    this.descriptions[1].answer_ar = this.product.PRODUCT_BENEFITS_AR;
+                    this.descriptions[3].answer_ar = this.product.PRODUCT_WARNINGS_AR;
+                    this.descriptions[3].answer_en = this.product.PRODUCT_WARNINGS_EN;
                 }
             })
         },

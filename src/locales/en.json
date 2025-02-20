@@ -982,10 +982,9 @@
  "enter-Age":"Enter Age",
  "male":"Male",
  "female":"Female",
- "select-Gender":"Select Gender"
-
-
-
-
-
+ "select-Gender":"Select Gender",
+ "productDescription": "Product Description",
+ "productBenefits": "Product Benefits",
+ "howToUse": "How To Use",
+ "cautionAndWarnings": "Caution & Warnings"
 }
