@@ -1,3 +1,5 @@
+import { query } from "vue-analytics";
+
 let getApiObject = (method, url, version = "v1", pre = null) => {
     let versionKey = version.toUpperCase();
     let envKey = 'VUE_APP_API_' + versionKey + '_BASE_URL';
@@ -193,6 +195,9 @@ export const apiPath = {
     ePharmacy: {
         homePageListing: () => getApiObject('get', 'products/home-listing'),
         getCategories: (query) => getApiObject('get', 'categories' + query),
-        getSymptoms: (query) => getApiObject('get', 'symptoms-relief' + query)
+        getSymptoms: (query) => getApiObject('get', 'symptoms-relief' + query),
+        getBrands: (query) => getApiObject('get', 'brands' + query),
+        toggleFavoriteProduct: (id) => getApiObject('post', 'favorites/' + id),
+        getFavoriteProducts: (query) => getApiObject('get', 'favorites' + query),
     }
 };

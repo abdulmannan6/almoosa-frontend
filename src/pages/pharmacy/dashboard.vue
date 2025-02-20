@@ -41,122 +41,6 @@
             </div>
         </div>
         <div class="sections-wrapper">
-            <div class="section services-section">
-                <!-- <div class="section-header">
-                    <div class="header-left">
-                        <span>
-                            {{ $t('our-services') }}
-                        </span>
-                    </div>
-                    <div class="header-right w200">
-                        <span class="view-all">
-                            {{ $t('view-all') }}
-                        </span>
-                    </div>
-                </div> -->
-
-
-            </div>
-            <!-- this is brand section -->
-            <div class="section brands-section">
-                <div class="section-header">
-                    <div class="header-left">
-                        <span>
-                            {{ $t('Categories') }}
-                        </span>
-                    </div>
-                    <div class="header-right w200">
-                        <span class="view-all" @click="navigateTo('Categories Listing')">
-                            {{ $t('view-all') }}
-                        </span>
-                    </div>
-                </div>
-                <div class="brands-wrapper w300" :class="{short: categories.length < 4}">
-                    <div class="particular-brand" v-for="(brand, index) of categories"
-                        @click="goToSymptomProducts(brand.title)" :class="{ first: index === 0 }">
-                        <div class="brand-circle">
-                            <div class="category-image">
-                                <img :src="basePath + brand.IMAGE_URL" alt="">
-                            </div>
-                        </div>
-                        <div class="brand-title">
-                            {{ brand.NAME_EN }}
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="section brands-section">
-                <div class="section-header">
-                    <div class="header-left">
-                        <span>
-                            {{ $t('brands') }}
-                        </span>
-                    </div>
-                    <div class="header-right w200">
-                        <span class="view-all" @click="goToBrandsListing()">
-                            {{ $t('view-all') }}
-                        </span>
-                    </div>
-                </div>
-                <div class="brands-wrapper w300">
-                    <div class="particular-brand" v-for="(brand, index) of brands"
-                        @click="goToSymptomProducts(brand.title)" :class="{ first: index === 0 }">
-                        <div class="brand-circle">
-                            <div class="image">
-                                <img :src="brand.image" alt="">
-                            </div>
-                        </div>
-                        <div class="brand-title">
-                            {{ brand.title }}
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="section symptoms-section">
-                <div class="section-header">
-                    <div class="header-left">
-                        <span>
-                            {{ $t('symptoms.symptom') }}
-                        </span>
-                    </div>
-                    <div class="header-right w200">
-                        <span class="view-all" @click="goToSymptomsListing()">
-                            {{ $t('view-all') }}
-                        </span>
-                    </div>
-                </div>
-                <div class="symptoms-wrapper w200">
-                    <div class="particular-symptom" v-for="symptom of symptoms"
-                        @click="goToSymptomProducts(symptom.NAME_EN)">
-                        {{ symptom.NAME_EN }}
-                    </div>
-                </div>
-            </div>
-            <div class="product-sections">
-                <div class="section product-section" v-for="section of productSections">
-                    <div class="section-header">
-                        <div class="header-left">
-                            <span>
-                                {{ $t(section.title) }}
-                            </span>
-                        </div>
-                        <div class="header-right w200">
-                            <span class="view-all" @click="goToCategorizedProducts(section.title)">
-                                {{ $t('view-all') }}
-                            </span>
-                        </div>
-                    </div>
-
-                    <div class="products-wrapper" :class="{short: section.products.length < 4}">
-                        <div class="particular-product" v-for="product of section.products">
-                            <productCard :product="product" />
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-
 
             <div class="section services-section">
                 <div class="section-header">
@@ -227,6 +111,104 @@
                     </div>
                 </div>
             </div>
+            <!-- this is brand section -->
+            <div class="section brands-section">
+                <div class="section-header">
+                    <div class="header-left">
+                        <span>
+                            {{ $t('Categories') }}
+                        </span>
+                    </div>
+                    <div class="header-right w200">
+                        <span class="view-all" @click="navigateTo('Categories Listing')">
+                            {{ $t('view-all') }}
+                        </span>
+                    </div>
+                </div>
+                <div class="brands-wrapper w300" :class="{short: categories.length < 4}">
+                    <div class="particular-brand" v-for="(brand, index) of categories"
+                        @click="goToSymptomProducts(brand.title)" :class="{ first: index === 0 }">
+                        <div class="brand-circle">
+                            <div class="category-image">
+                                <img :src="basePath + brand.IMAGE_URL" alt="">
+                            </div>
+                        </div>
+                        <div class="brand-title">
+                            {{ getLangSpecifiedString(brand.NAME_EN, brand.NAME_AR) }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section brands-section">
+                <div class="section-header">
+                    <div class="header-left">
+                        <span>
+                            {{ $t('brands') }}
+                        </span>
+                    </div>
+                    <div class="header-right w200">
+                        <span class="view-all" @click="goToBrandsListing()">
+                            {{ $t('view-all') }}
+                        </span>
+                    </div>
+                </div>
+                <div class="brands-wrapper w300">
+                    <div class="particular-brand" v-for="(brand, index) of brands"
+                        @click="goToSymptomProducts(brand.title)" :class="{ first: index === 0 }">
+                        <div class="brand-circle">
+                            <div class="image">
+                                <img :src="basePath + brand.IMAGE_URL" alt="">
+                            </div>
+                        </div>
+                        <div class="brand-title">
+                            {{ getLangSpecifiedString(brand.NAME_EN, brand.NAME_AR) }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="section symptoms-section">
+                <div class="section-header">
+                    <div class="header-left">
+                        <span>
+                            {{ $t('symptoms.symptom') }}
+                        </span>
+                    </div>
+                    <div class="header-right w200">
+                        <span class="view-all" @click="goToSymptomsListing()">
+                            {{ $t('view-all') }}
+                        </span>
+                    </div>
+                </div>
+                <div class="symptoms-wrapper w200">
+                    <div class="particular-symptom" v-for="symptom of symptoms"
+                        @click="goToSymptomProducts(symptom.NAME_EN)">
+                        {{ getLangSpecifiedString(symptom.NAME_EN, symptom.NAME_AR) }}
+                    </div>
+                </div>
+            </div>
+            <div class="product-sections">
+                <div class="section product-section" v-for="section of productSections">
+                    <div class="section-header">
+                        <div class="header-left">
+                            <span>
+                            {{ getLangSpecifiedString(section.title_en, section.title_ar) }}
+                            </span>
+                        </div>
+                        <div class="header-right w200">
+                            <span class="view-all" @click="goToCategorizedProducts(section.title)">
+                                {{ $t('view-all') }}
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="products-wrapper" :class="{short: section.products.length < 4}">
+                        <div class="particular-product" v-for="product of section.products">
+                            <productCard :product="product" />
+                        </div>
+                    </div>
+                </div>
+            </div>
 
 
             <!-- <div class="product-sections">
@@ -275,26 +257,9 @@ export default {
     },
     data() {
         return {
-            symptoms: [
-                { title: 'headache' },
-                { title: 'asthma' },
-                { title: 'Flu' },
-                { title: 'Allergies' },
-                { title: 'Dry Eyes' },
-                { title: 'Insomnia' },
-                { title: 'Muscle & Joint Pain' },
-            ],
+            symptoms: [],
             basePath: 'http://172.18.3.196:3000/',
-            categories: [
-                { image: require('../../assets/images/pharmacy/Patient.svg'), title: 'Personal Care' },
-                { image: require('../../assets/images/pharmacy/Syringe.svg'), title: 'Medicine & Treatment' },
-                { image: require('../../assets/images/pharmacy/Supplement.svg'), title: 'Vitamins' },
-                { image: require('../../assets/images/pharmacy/axabtia.svg'), title: 'AXANTIA' },
-                { image: require('../../assets/images/pharmacy/Healthcare.svg'), title: 'Health & Wellness' },
-                { image: require('../../assets/images/pharmacy/Beauty.svg'), title: 'Beauty' },
-                { image: require('../../assets/images/pharmacy/Beauty.svg'), title: 'Beauty' },
-                { image: require('../../assets/images/pharmacy/Beauty.svg'), title: 'Beauty' },
-            ],
+            categories: [],
             brands: [
                 { image: require('../../assets/images/pharmacy/brands/tabuk.png'), title: 'tabuk' },
                 { image: require('../../assets/images/pharmacy/brands/aramox.png'), title: 'aramox' },
@@ -538,30 +503,41 @@ export default {
         goToOffersListing() {
             this.navigateTo('Offers Listing')
         },
+        getLangSpecifiedString(engStr, arStr) {
+            return document.dir === 'ltr' ? engStr : arStr;
+        },
         getHomePageListing() {
             EPharmacyService.homePageListing().then((resp) => {
                 const status = resp.data.status;
                 if (status) {
-                    this.productSections = resp.data.data.data;
+                    this.productSections = resp.data.data.items;
+                }
+            })
+        },
+        getBrands(){
+            const query = `?page=1&perPage=8`;
+            EPharmacyService.getBrands(query).then((resp) => {
+                const status = resp.data.status;
+                if(status){
+                    this.brands = resp.data.data.items;
                 }
             })
         },
         getCategories(){
             const query = `?page=1&perPage=8`;
             EPharmacyService.getCategories(query).then((resp) => {
-                const data = resp.data.data.data;
-                console.log(data, )
-                if(data){
-                    this.categories = data;
+                const status = resp.data.status
+                if(status){
+                    this.categories = resp.data.data.items;
                 }
             })
         },
         getSymptoms(){
             const query = `?page=1&perPage=8`;
             EPharmacyService.getSymptoms(query).then((resp) => {
-                const data = resp.data.data.data;
-                if(data){
-                    this.symptoms = data;
+                const status = resp.data.status;
+                if(status){
+                    this.symptoms = resp.data.data.items;
                 }
             })
         },
@@ -577,7 +553,7 @@ export default {
         },
     },
     mounted() {
-        document.body.dir = 'ltr';
+        // document.body.dir = 'ltr';
         // document.querySelector('.slider-wrapper').style.animation = `marquee ${this.images.length * 5}s linear infinite`
         setInterval(() => {
             this.images.push(images[0]);
@@ -585,7 +561,8 @@ export default {
         this.getHomePageListing();
         this.getSymptoms();
         this.getCategories();
-    }
+        this.getBrands();
+}
 }
 </script>
 
@@ -880,6 +857,7 @@ export default {
                         display: flex;
                         justify-content: center;
                         align-items: center;
+                        padding: .5em;
 
 
 
@@ -934,13 +912,9 @@ export default {
             .symptoms-wrapper {
                 width: 100%;
                 display: flex;
-                justify-content: space-between;
+                justify-content: flex-start;
                 gap: 1em;
-
-                @media screen and (max-width:1420px) {
-                    flex-wrap: wrap;
-                    justify-content: start;
-                }
+                flex-wrap: wrap;
 
                 .particular-symptom {
                     padding: 0 2em;

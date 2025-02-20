@@ -4,6 +4,9 @@ import { axios } from "./axios";
 export const EPharmacyService = {
     homePageListing,
     getCategories,
+    getBrands,
+    getFavoriteProducts,
+    toggleFavoriteProduct,
     getSymptoms
 }
 
@@ -24,4 +27,26 @@ function getSymptoms(query = '') {
       method: apiPath.ePharmacy.getSymptoms(query).method,
       url: apiPath.ePharmacy.getSymptoms(query).url,
     })
+}
+
+function getBrands(query = ''){
+  return axios({
+    method: apiPath.ePharmacy.getBrands(query).method,
+    url: apiPath.ePharmacy.getBrands(query).url
+  })
+}
+
+
+function toggleFavoriteProduct(id){
+  return axios({
+    method: apiPath.ePharmacy.toggleFavoriteProduct(id).method,
+    url: apiPath.ePharmacy.toggleFavoriteProduct(id).url
+  })
+}
+
+function getFavoriteProducts(query){
+  return axios({
+    method: apiPath.ePharmacy.getFavoriteProducts(query).method,
+    url: apiPath.ePharmacy.getFavoriteProducts(query).url
+  })
 }

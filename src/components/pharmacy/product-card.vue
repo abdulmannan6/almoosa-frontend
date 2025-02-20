@@ -24,14 +24,14 @@
         </div>
         <div class="product-detail">
             <div class="remaining-quantity">
-                <span v-if="product.status === 'limited-stock'">{{ $t('remaining-quantity') }} {{
-                    product.remainingQuantity }}</span>
+                <span v-if="product.STOCK_QUANTITY < 10">{{ $t('remaining-quantity') }} {{
+                    product.STOCK_QUANTITY }}</span>
             </div>
             <div class="product-title w300">
-                <span>{{ getTitle(product.VIEWPRODUCT_MEDICINE_NAME) }}</span>
+                <span>{{ getTitle(getLangSpecifiedString(product.VIEWPRODUCT_MEDICINE_NAME, product.VIEWPRODUCT_ARABIC_NAME)) }}</span>
             </div>
             <div class="prescription-req">
-                <span v-if="product.prescriptionNeeded">{{ $t('prescription-needed') }}</span>
+                <span v-if="product.PRODUCT_PRESCRIPTION_REQUIRED">{{ $t('prescription-needed') }}</span>
             </div>
             <div class="bottom-section">
                 <div class="notify-availability-btn" v-if="product.status === 'sold-out'">
@@ -40,7 +40,7 @@
                 </div>
                 <div class="price-section" v-else>
                     <div class="price">
-                        {{ $t('SAR') }} {{ product.price }}
+                        {{ $t('SAR') }} {{ product.STOCK_SELLING_PRICE }}
                     </div>
                     <div class="add-button" @click="addToCart" v-if="product.status !== 'pre-order'">
                         <img src="../../assets/images/pharmacy/add_circle.svg" alt="">
@@ -53,6 +53,7 @@
 
 <script>
 import { mapActions } from "vuex";
+import { EPharmacyService } from "../../services";
 export default {
     name: 'productCard',
     data() {
@@ -71,7 +72,11 @@ export default {
     methods: {
         ...mapActions("pharmacy", ['addToCart', 'removeFromCart']),
         getTitle(title) {
-            return false ? title.slice(0, 30) + '...' : title
+            if(typeof title === 'string'){
+                return title.length > 30 ? title.slice(0, 25) + '...' : title
+            }else{
+                return '-'
+            }
         },
         goToAddToCart() {
             this.navigateTo('Add To Cart');
@@ -83,7 +88,13 @@ export default {
             this.notify = !this.notify;
         },
         toggleFavorite() {
-            this.isFavorite = !this.isFavorite;
+            this.product.IS_FAVORITE = {...this.product, IS_FAVORITE: !this.product.IS_FAVORITE};
+            EPharmacyService.toggleFavoriteProduct(this.product.PRODUCT_ID).then((resp) => {
+                console.log(resp)
+            })
+        },
+        getLangSpecifiedString(engStr, arStr) {
+            return document.dir === 'ltr' ? engStr : arStr;
         },
     },
     mounted() {
