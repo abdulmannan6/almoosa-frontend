@@ -127,7 +127,7 @@
                 </div>
                 <div class="brands-wrapper w300" :class="{short: categories.length < 4}">
                     <div class="particular-brand" v-for="(brand, index) of categories"
-                        @click="goToSymptomProducts(brand.title)" :class="{ first: index === 0 }">
+                        @click="goToSymptomProducts(brand)" :class="{ first: index === 0 }">
                         <div class="brand-circle">
                             <div class="category-image">
                                 <img :src="basePath + brand.IMAGE_URL" alt="">
@@ -260,32 +260,9 @@ export default {
             symptoms: [],
             basePath: 'http://172.18.3.196:3000/',
             categories: [],
-            brands: [
-                { image: require('../../assets/images/pharmacy/brands/tabuk.png'), title: 'tabuk' },
-                { image: require('../../assets/images/pharmacy/brands/aramox.png'), title: 'aramox' },
-                { image: require('../../assets/images/pharmacy/brands/bio-remedy.png'), title: 'bio remedy' },
-                { image: require('../../assets/images/pharmacy/brands/axantia.png'), title: 'axantia' },
-                { image: require('../../assets/images/pharmacy/brands/arabio.png'), title: 'arabio' },
-                { image: require('../../assets/images/pharmacy/brands/arabio.png'), title: 'arabio' },
-                { image: require('../../assets/images/pharmacy/brands/arabio.png'), title: 'arabio' },
-                { image: require('../../assets/images/pharmacy/brands/boston-oncology.png'), title: 'bostom oncology' },
-            ],
-            products: [
-                { title: 'Rennie Fast & Effective AntaciDS AntaciDS', price: 12.55, status: 'sold-out', image: require('../../assets/images/pharmacy/products/rennie.png'), isFavorite: false, prescriptionNeeded: true },
-                { title: 'Clarinase Repetabs, 5 mg/120 mg', price: 12.55, status: 'sold-out', image: require('../../assets/images/pharmacy/products/claritin.png'), isFavorite: false, prescriptionNeeded: true },
-                { title: 'Strepsils Lozenge 24pcs Honey & Lemon', price: 12.55, status: '', image: require('../../assets/images/pharmacy/products/strepsils.png'), isFavorite: true },
-                { title: 'Bronchicare Plus Syrup 150 ml', price: 12.55, status: 'limited-stock', image: require('../../assets/images/pharmacy/products/bronchicare.png'), isFavorite: true, remainingQuantity: 5 },
-                { title: 'Voltaren Emulgel 1% 100 gm', price: 12.55, status: 'sold-out', image: require('../../assets/images/pharmacy/products/voltaren.png'), isFavorite: false },
-                { title: 'Epimag Sachet 10pcs 5 gm', price: 12.55, status: 'sold-out', image: require('../../assets/images/pharmacy/products/epimag.png'), isFavorite: true },
-            ],
-            pre_order_products: [
-                { title: 'Rennie Fast & Effective AntaciDS AntaciDS', price: 12.55, status: 'pre-order', image: require('../../assets/images/pharmacy/products/illaris.png'), isFavorite: false, prescriptionNeeded: true },
-                { title: 'Clarinase Repetabs, 5 mg/120 mg', price: 12.55, status: 'pre-order', image: require('../../assets/images/pharmacy/products/novo-thirteen.png'), isFavorite: false, prescriptionNeeded: true },
-                { title: 'Strepsils Lozenge 24pcs Honey & Lemon', price: 12.55, status: 'pre-order', image: require('../../assets/images/pharmacy/products/zapatier.png'), isFavorite: true },
-                { title: 'Bronchicare Plus Syrup 150 ml', price: 12.55, status: 'pre-order', image: require('../../assets/images/pharmacy/products/tagrisso.png'), isFavorite: true, remainingQuantity: 5 },
-                { title: 'Voltaren Emulgel 1% 100 gm', price: 12.55, status: 'pre-order', image: require('../../assets/images/pharmacy/products/ocrevus.png'), isFavorite: false },
-                { title: 'Epimag Sachet 10pcs 5 gm', price: 12.55, status: 'pre-order', image: require('../../assets/images/pharmacy/products/lynparaza.png'), isFavorite: true },
-            ],
+            brands: [],
+            products: [],
+            pre_order_products: [],
             productSections: [],
             lowerProductSections: [
                 { title: 'selected-for-you' },
@@ -497,8 +474,12 @@ export default {
         goToSymptomsListing() {
             this.navigateTo('Symptoms Listing')
         },
-        goToSymptomProducts(title) {
-            this.$router.push({ name: 'Categorized Products', query: { title } })
+        goToSymptomProducts(symptom) {
+            const title_en = symptom.NAME_EN;
+            const title_ar = symptom.NAME_AR;
+            const id = symptom.ID;
+            const type = 'symptom';
+            this.$router.push({ name: 'Categorized Products', query: { title_en, title_ar, id, type } })
         },
         goToOffersListing() {
             this.navigateTo('Offers Listing')

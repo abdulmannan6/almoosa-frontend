@@ -2,7 +2,7 @@
     <div class="my-favorites-main">
         <div class="my-favorites-header">
             <div class="heading">
-                <span>{{ $t(categoryTitle) }}</span>
+                <span>{{ $t(getLangSpecifiedString(title_en, title_ar)) }}</span>
             </div>
         </div>
         <div class="section product-section">
@@ -14,7 +14,8 @@
                 </div>
             </div>
             <div class="products-wrapper">
-                <div class="particular-product" v-for="product of this.categoryTitle === 'pre-order-items' ? pre_order_products : products">
+                <div class="particular-product"
+                    v-for="product of this.categoryTitle === 'pre-order-items' ? pre_order_products : products">
                     <ProductCard :product="product" />
                 </div>
             </div>
@@ -82,15 +83,10 @@
 <script>
 import ProductCard from '../../components/pharmacy/product-card.vue';
 
-export default {  
+export default {
     name: 'categorized-products',
     components: {
         ProductCard
-    },
-    watch: {
-        '$route.query'(category) {
-            this.categoryTitle = category.title;
-        }
     },
     data() {
         return {
@@ -110,12 +106,24 @@ export default {
                 { title: 'Voltaren Emulgel 1% 100 gm', price: 12.55, status: 'pre-order', image: require('../../assets/images/pharmacy/products/ocrevus.png'), isFavorite: false },
                 { title: 'Epimag Sachet 10pcs 5 gm', price: 12.55, status: 'pre-order', image: require('../../assets/images/pharmacy/products/lynparaza.png'), isFavorite: true },
             ],
-            
+
             categoryTitle: ''
         }
     },
+    title: {
+        title_ar: '',
+        title_en: '',
+    },
+    type: 'category',
     mounted() {
-        this.categoryTitle = this.$route.query.title;
+        this.title.title_en = this.$route.query.title_en;
+        this.title.title_ar = this.$route.query.title_ar;
+        this.type = this.$route.query.type;
+    },
+    methods: {
+        getLangSpecifiedString(engStr, arStr) {
+            return document.dir === 'ltr' ? engStr : arStr;
+        },
     }
 }
 </script>

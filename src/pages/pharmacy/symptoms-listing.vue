@@ -14,10 +14,9 @@
                 </div>
             </div>
             <div class="symptoms-wrapper">
-                <div class="particular-symptom" v-for="(symptom, index) of symptoms" :key="index"
-                    @click="goToSymptomProducts(symptom.title)">
+                <div class="particular-symptom" v-for="(symptom, index) of symptoms" :key="index">
                     <div class="symptom-title">
-                        <span>{{ symptom.title }}</span>
+                        {{ getLangSpecifiedString(symptom.NAME_EN, symptom.NAME_AR) }}
                     </div>
                     <div class="arrow-icon">
                         <img src="../../assets/images/pharmacy/down-arrow.svg" alt="">
@@ -29,25 +28,34 @@
 </template>
 
 <script>
+import { EPharmacyService } from '../../services';
+
 export default {
     name: 'symptoms-listing',
     data() {
         return {
-            symptoms: [
-                { title: 'headache' },
-                { title: 'asthma' },
-                { title: 'Flu' },
-                { title: 'Allergies' },
-                { title: 'Dry Eyes' },
-                { title: 'Insomnia' },
-                { title: 'Muscle & Joint Pain' },
-            ],
+            symptoms: [],
+            basePath: 'http://172.18.3.196:3000/',
         }
     },
     methods: {
         goToSymptomProducts(title) {
             this.$router.push({ name: 'Categorized Products', query: { title } })
+        },
+        getLangSpecifiedString(engStr, arStr) {
+            return document.dir === 'ltr' ? engStr : arStr;
+        },
+        getSymptoms() {
+            EPharmacyService.getSymptoms().then((resp) => {
+                const status = resp.data.status;
+                if (status) {
+                    this.symptoms = resp.data.data.items;
+                }
+            })
         }
+    },
+    mounted() {
+        this.getSymptoms();
     }
 }
 </script>
