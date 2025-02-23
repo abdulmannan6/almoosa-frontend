@@ -220,7 +220,7 @@ export default {
         toggleAnswerDescription(index) {
             if (!this.descriptions[index].isOpened) {
                 const height = this.$refs[`description_${index}`][0].scrollHeight;
-                this.$refs[`description_${index}`][0].style.maxHeight = `${height}px`;
+                this.$refs[`description_${index}`][0].style.maxHeight = `${height + 50}px`;
             } else {
                 this.$refs[`description_${index}`][0].style.maxHeight = 0;
             }
@@ -637,8 +637,8 @@ export default {
                 .answer-part {
                     width: 100%;
                     border-radius: 10px;
-                    padding-inline: 1em;
-                    padding-block: 1em;
+                    padding-inline: 1rem;
+                    padding-block: 1rem;
 
                     .q-left {
                         .question-text {

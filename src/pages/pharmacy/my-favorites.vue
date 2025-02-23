@@ -14,9 +14,9 @@
                 </div>
             </div>
 
-            <div class="products-wrapper">
+            <div class="products-wrapper" :class="{ short: products.length < 4 }">
                 <div class="particular-product" v-for="product of products">
-                    <ProductCard :product="product" />
+                    <ProductCard :product="product" @onChangeFavorite="onChangeFavorite($event)" />
                 </div>
             </div>
         </div>
@@ -58,6 +58,15 @@
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
             gap: 1em;
+
+            &.short {
+                display: flex;
+                gap: 1em;
+
+                .particular-product {
+                    width: 180px;
+                }
+            }
         }
     }
 
@@ -70,7 +79,7 @@
         border-radius: 10px;
         padding: 0 2em;
 
-        @media screen and (max-width: 490px){
+        @media screen and (max-width: 490px) {
             height: 60px;
         }
 
@@ -85,6 +94,7 @@
 
 <script>
 import ProductCard from '../../components/pharmacy/product-card.vue';
+import { EPharmacyService } from '../../services';
 
 export default {
     name: 'my-favorites',
@@ -93,15 +103,26 @@ export default {
     },
     data() {
         return {
-            products: [
-                { title: 'Rennie Fast & Effective AntaciDS AntaciDS', price: 12.55, status: 'sold-out', image: require('../../assets/images/pharmacy/products/rennie.png'), isFavorite: true, prescriptionNeeded: true },
-                { title: 'Clarinase Repetabs, 5 mg/120 mg', price: 12.55, status: 'limited-stock', image: require('../../assets/images/pharmacy/products/claritin.png'), isFavorite: true, prescriptionNeeded: true },
-                { title: 'Strepsils Lozenge 24pcs Honey & Lemon', price: 12.55, status: 'sold-out', image: require('../../assets/images/pharmacy/products/strepsils.png'), isFavorite: true },
-                { title: 'Bronchicare Plus Syrup 150 ml', price: 12.55, status: 'limited-stock', image: require('../../assets/images/pharmacy/products/bronchicare.png'), isFavorite: true, remainingQuantity: 5 },
-                { title: 'Voltaren Emulgel 1% 100 gm', price: 12.55, status: 'sold-out', image: require('../../assets/images/pharmacy/products/voltaren.png'), isFavorite: true },
-                { title: 'Epimag Sachet 10pcs 5 gm', price: 12.55, status: 'sold-out', image: require('../../assets/images/pharmacy/products/epimag.png'), isFavorite: true },
-            ],
+            products: [],
         }
     },
+    methods: {
+        getMyFavoriteProducts() {
+            const query = '?page=1&perPage=1000';
+            EPharmacyService.getFavoriteProducts(query)
+                .then((resp) => {
+                    const status = resp.data.status;
+                    if (status) {
+                        this.products = resp.data.data.items;
+                    }
+                })
+        },
+        onChangeFavorite() {
+            this.getMyFavoriteProducts();
+        },
+    },
+    mounted() {
+        this.getMyFavoriteProducts();
+    }
 }
 </script>

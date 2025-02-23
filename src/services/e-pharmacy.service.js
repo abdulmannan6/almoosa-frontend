@@ -60,7 +60,7 @@ function toggleFavoriteProduct(id){
   })
 }
 
-function getFavoriteProducts(query){
+function getFavoriteProducts(query = ''){
   return axios({
     method: apiPath.ePharmacy.getFavoriteProducts(query).method,
     url: apiPath.ePharmacy.getFavoriteProducts(query).url

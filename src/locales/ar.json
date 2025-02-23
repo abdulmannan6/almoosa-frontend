@@ -983,5 +983,7 @@
  "productDescription": "وصف المنتج",
  "productBenefits": "فوائد المنتج",
  "howToUse": "كيفية الاستخدام",
- "cautionAndWarnings": "تحذيرات واحتياطات"
+ "cautionAndWarnings": "تحذيرات واحتياطات",
+ "productAddedToFavorites": "تمت إضافة المنتج إلى المفضلة",
+ "productRemovedFromFavorites": "تمت إزالة المنتج من المفضلة"
 }

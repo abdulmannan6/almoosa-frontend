@@ -986,5 +986,7 @@
  "productDescription": "Product Description",
  "productBenefits": "Product Benefits",
  "howToUse": "How To Use",
- "cautionAndWarnings": "Caution & Warnings"
+ "cautionAndWarnings": "Caution & Warnings",
+ "productAddedToFavorites": "Product Added to Favorites",
+ "productRemovedFromFavorites": "Product Removed from Favorites"
 }

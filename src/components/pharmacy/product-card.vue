@@ -8,7 +8,8 @@
                 <div class="offer-label" v-if="product.status === 'limited-stock'" :class="product.status">
                     {{ $t('limited-stock') }}
                 </div>
-                <div class="offer-label" v-if="product.PRODUCT_IS_PRE_ORDER_ITEM" :class="{'pre-order' : product.PRODUCT_IS_PRE_ORDER_ITEM}">
+                <div class="offer-label" v-if="product.PRODUCT_IS_PRE_ORDER_ITEM"
+                    :class="{ 'pre-order': product.PRODUCT_IS_PRE_ORDER_ITEM }">
                     {{ $t('pre-order') }}
                 </div>
             </div>
@@ -28,7 +29,8 @@
                     product.STOCK_QUANTITY }}</span>
             </div>
             <div class="product-title w300">
-                <span>{{ getTitle(getLangSpecifiedString(product.VIEWPRODUCT_MEDICINE_NAME, product.VIEWPRODUCT_ARABIC_NAME)) }}</span>
+                <span>{{ getTitle(getLangSpecifiedString(product.VIEWPRODUCT_MEDICINE_NAME,
+                    product.VIEWPRODUCT_ARABIC_NAME)) }}</span>
             </div>
             <div class="prescription-req">
                 <span v-if="product.PRODUCT_PRESCRIPTION_REQUIRED">{{ $t('prescription-needed') }}</span>
@@ -36,7 +38,7 @@
             <div class="bottom-section">
                 <div class="notify-availability-btn" v-if="product.status === 'sold-out'">
                     <button @click="toggleNotifyAvailability()" :class="{ notify }">{{ $t('notify-when-available')
-                        }}</button>
+                    }}</button>
                 </div>
                 <div class="price-section" v-else>
                     <div class="price">
@@ -72,9 +74,9 @@ export default {
     methods: {
         ...mapActions("pharmacy", ['addToCart', 'removeFromCart']),
         getTitle(title) {
-            if(typeof title === 'string'){
+            if (typeof title === 'string') {
                 return title.length > 30 ? title.slice(0, 25) + '...' : title
-            }else{
+            } else {
                 return '-'
             }
         },
@@ -88,10 +90,24 @@ export default {
             this.notify = !this.notify;
         },
         toggleFavorite() {
-            this.product.IS_FAVORITE = {...this.product, IS_FAVORITE: !this.product.IS_FAVORITE};
-            // EPharmacyService.toggleFavoriteProduct(this.product.PRODUCT_ID).then((resp) => {
-            //     console.log(resp)
-            // })
+            this.product = { ...this.product, IS_FAVORITE: !this.product.IS_FAVORITE };
+            EPharmacyService.toggleFavoriteProduct(this.product.PRODUCT_ID).then((resp) => {
+                const status = resp.data.status;
+                if (status) {
+                    if (this.product.IS_FAVORITE) {
+                        this.successToast(this.$t('productAddedToFavorites'));
+                        this.onChangeFavorite(true);
+                    } else {
+                        this.successToast(this.$t('productRemovedFromFavorites'));
+                        this.onChangeFavorite(false);
+                    }
+                } else {
+                    this.product = { ...this.product, IS_FAVORITE: !this.product.IS_FAVORITE };
+                }
+            })
+        },
+        onChangeFavorite(isFav) {
+            if (this.$listeners["onChangeFavorite"]) this.$emit('onChangeFavorite', isFav);
         },
         getLangSpecifiedString(engStr, arStr) {
             return document.dir === 'ltr' ? engStr : arStr;
