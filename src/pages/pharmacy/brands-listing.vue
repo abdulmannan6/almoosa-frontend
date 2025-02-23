@@ -19,11 +19,11 @@
                         @click="goToSymptomProducts(brand.title)" :class="{ first: index === 0 }">
                         <div class="brand-circle">
                             <div class="image">
-                                <img :src="brand.image" alt="">
+                                <img :src="basePath + brand.IMAGE_URL" alt="">
                             </div>
                         </div>
                         <div class="brand-title">
-                            {{ brand.title }}
+                            {{ getLangSpecifiedString(brand.NAME_EN, brand.NAME_AR) }}
                         </div>
                     </div>
                 </div>
@@ -84,7 +84,6 @@
                     gap: 1em;
                     align-items: center;
                     justify-content: center;
-                    /* align-items: flex-end; */
                     cursor: pointer;
 
                     @media screen and (max-width: 1280px) {
@@ -103,6 +102,7 @@
                         display: flex;
                         justify-content: center;
                         align-items: center;
+                        padding: 1em;
                         
 
 
@@ -169,30 +169,34 @@
 </style>
 
 <script>
+import { EPharmacyService } from '../../services';
+
 export default {
     name: 'brands',
     data() {
         return {
-            brands: [
-                { title: 'TABUK', image: require('../../assets/images/pharmacy/brands/tabuk.png') },
-                { title: 'AMAROXS', image: require('../../assets/images/pharmacy/brands/aramox.png') },
-                { title: 'BIO-REMEDY', image: require('../../assets/images/pharmacy/brands/bio-remedy.png') },
-                { title: 'AXANTIA', image: require('../../assets/images/pharmacy/brands/axantia.png') },
-                { title: 'ARABIO', image: require('../../assets/images/pharmacy/brands/arabio.png') },
-                { title: 'BOSTON ONCOLOGY', image: require('../../assets/images/pharmacy/brands/boston-oncology.png') },
-                { title: 'Austin Pharma', image: require('../../assets/images/pharmacy/brands/austin_pharma.png') },
-                { title: 'Beurer', image: require('../../assets/images/pharmacy/brands/beurer.png') },
-                { title: 'CareApex', image: require('../../assets/images/pharmacy/brands/careapex.png') },
-                { title: 'DermaGen', image: require('../../assets/images/pharmacy/brands/dermagen.png') },
-                { title: 'Hilton Pharma', image: require('../../assets/images/pharmacy/brands/hilton_pharma.png') },
-                { title: 'Martin dow', image: require('../../assets/images/pharmacy/brands/martin_dow.png') },
-            ]
+            brands: [],
+            basePath: 'http://172.18.3.196:3000/',
         }
     },
     methods: {
         goToSymptomProducts(title) {
             this.$router.push({ name: 'Categorized Products', query: { title } })
         },
+        getBrands(){
+            EPharmacyService.getBrands().then((resp) => {
+                const status = resp.data.status;
+                if(status){
+                    this.brands = resp.data.data.items;
+                }
+            })
+        },
+        getLangSpecifiedString(engStr, arStr) {
+            return document.dir === 'ltr' ? engStr : arStr;
+        },
+    },
+    mounted(){
+        this.getBrands();
     }
 }
 </script>
