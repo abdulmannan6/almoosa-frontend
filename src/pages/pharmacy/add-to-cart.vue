@@ -82,15 +82,6 @@
                             </div>
                         </div>
                     </div>
-                    
-                    <!-- <div class="presc-side-info">
-                        <div class="info-icon">
-                            <img src="../../assets/images/pharmacy/info-green-icon.svg" alt="">
-                        </div>
-                        <div class="description w200">
-                            {{ $t('prescription-description') }}
-                        </div>
-                    </div> -->
                     <div class="prescription-images">
                         <div class="images-wrapper">
                             <div class="particular-prescription" v-for="image of prescriptionImages"
@@ -199,11 +190,6 @@
                         <div class="info-icon">
                             <img src="../../assets/images/pharmacy/info-green-icon.svg" alt="">
                         </div>
-                        <!-- <div class="description w200">
-                            <span>{{ $t('add-items-worth') }}</span>
-                            <span  style="color: #6AB654;" class="amount w500">{{ $t('SAR') }} 292.18</span>
-                            <span>{{ $t('to-your-cart-for-free-delivery') }}</span>
-                        </div> -->
                         <div class="description w200">
                             <span>{{ $t('add-items-worth') }}
                             <span  style="color: #6AB654;" class="amount w500">{{ $t('SAR') }} 292.18</span>
