@@ -13,12 +13,12 @@
                             <span>{{ getLangSpecifiedString(product.VIEWPRODUCT_MEDICINE_NAME,
                                 product.VIEWPRODUCT_ARABIC_NAME) }}</span>
                         </div>
-                        <div class="limited-stock-section" v-if="product.status === 'limited-stock'">
+                        <div class="limited-stock-section" v-if="product.PRODUCT_LIMITED_STOCK_COUNT">
                             <div class="button-part">
                                 <button>{{ $t('limited-stock') }}</button>
                             </div>
                             <div class="rem-quantity">
-                                {{ $t('remaining-quantity') }}: {{ product.remainingQuantity }}
+                                {{ $t('remaining-quantity') }}: {{ product.STOCK_QUANTITY }}
                             </div>
                         </div>
                         <div class="pre-order-btn action-btn" v-if="product.status === 'pre-order'">
@@ -76,17 +76,17 @@
                                     <img src="../../assets/images/pharmacy/plus-operator.svg" alt="">
                                 </div>
                                 <div class="quantity">
-                                    <span>{{ quantity }}</span>
+                                    <span>{{ product.CART_COUNT ? product.CART_COUNT : 0 }}</span>
                                 </div>
                                 <div class="operator-icon" @click="decreaseQuantity()">
                                     <img src="../../assets/images/pharmacy/minus-operator.svg" alt="">
                                 </div>
                             </div>
                             <div class="action-btn" v-if="product.status !== 'pre-order'">
-                                <button @click="addToCart">{{ $t('add-to-cart') }}</button>
+                                <button @click="increaseQuantity()">{{ $t('add-to-cart') }}</button>
                             </div>
                             <div class="action-btn">
-                                <button @click="goToAddToCart">{{ $t('buy-now') }}</button>
+                                <button @click="goTosetCart">{{ $t('buy-now') }}</button>
                             </div>
                         </div>
                     </div>
@@ -219,7 +219,7 @@ export default {
         }
     },
     methods: {
-        ...mapActions("pharmacy", ['addToCart', 'removeFromCart']),
+        ...mapActions("pharmacy", ['setCart', 'clearCart']),
         toggleAnswerDescription(index) {
             if (!this.descriptions[index].isOpened) {
                 const height = this.$refs[`description_${index}`][0].scrollHeight;
@@ -237,17 +237,30 @@ export default {
             return document.dir === 'ltr' ? engStr : arStr;
         },
         increaseQuantity() {
-            this.quantity++;
-            // this.addToCart();
+            this.product.CART_COUNT++;
+            this.product.STOCK_QUANTITY--;
+            const {PRODUCT_ID, CART_COUNT: QUANTITY, CART_ID} = this.product;
+            EPharmacyService.updateCart(CART_ID, {PRODUCT_ID, QUANTITY}).then((resp) => {
+                const status = resp.data.status;
+                if(!status){
+                    this.product.CART_COUNT--;
+                    this.product.STOCK_QUANTITY++;
+                }
+            })
         },
         decreaseQuantity() {
-            if (this.quantity != 1) {
-                this.quantity--;
-                // this.removeFromCart();
-            }
+            this.product.CART_COUNT--;
+            this.product.STOCK_QUANTITY++;
+            const {PRODUCT_ID, CART_COUNT: QUANTITY, CART_ID} = this.product;
+            EPharmacyService.updateCart(CART_ID, {PRODUCT_ID, QUANTITY}).then((resp) => {
+                const status = resp.data.status;
+                if(!status){
+                    this.product.CART_COUNT++;
+                    this.product.STOCK_QUANTITY--;
+                }
+            })
         },
-        goToAddToCart() {
-            // this.navigateTo('Add To Cart');
+        goTosetCart() {
             this.$router.push({ name: 'Add To Cart', query: { productStatus: this.product.status } })
         },
         toggleNotifyAvailability() {

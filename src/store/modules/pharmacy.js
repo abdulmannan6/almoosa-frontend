@@ -1,27 +1,27 @@
-import Vue from "vue";
+import { userService } from "../../services";
 
 export default{
     namespaced: true,
     state: {
-        productsAddedToCart: 0,
+        cartCount: 0,
     },
     actions: {
-        addToCart({ commit }, data) {
-            commit('ADD_TO_CART', data)
+        setCart({ commit }, data) {
+            commit('SET_CART', data)
         },
-        removeFromCart({ commit }, data) {
-            commit('REMOVE_FROM_CART', data)
+        clearCart({ commit }, data) {
+            commit('CLEAR_CART', data)
         },
     },
     mutations: {
-        ADD_TO_CART(state) {
-            state.productsAddedToCart++;
+        SET_CART(state, count) {
+            state.cartCount = count;
         },
-        REMOVE_FROM_CART(state){
-            state.productsAddedToCart--;
+        CLEAR_CART(state){
+            state.cartCount = 0;
         }
     },
     getters: {
-        productsAddedToCart: (state) => state.productsAddedToCart
+        cartCount: (state) => state.cartCount
     }
 }

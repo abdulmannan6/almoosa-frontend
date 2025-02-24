@@ -44,7 +44,7 @@
                     <div class="price">
                         {{ $t('SAR') }} {{ product.STOCK_SELLING_PRICE }}
                     </div>
-                    <div class="add-button" @click="addToCart" v-if="product.status !== 'pre-order'">
+                    <div class="add-button" @click="handleAddToCart()" v-if="product.status !== 'pre-order'">
                         <img src="../../assets/images/pharmacy/add_circle.svg" alt="">
                     </div>
                 </div>
@@ -55,7 +55,7 @@
 
 <script>
 import { mapActions } from "vuex";
-import { EPharmacyService } from "../../services";
+import { EPharmacyService, userService } from "../../services";
 export default {
     name: 'productCard',
     data() {
@@ -72,7 +72,7 @@ export default {
         }
     },
     methods: {
-        ...mapActions("pharmacy", ['addToCart', 'removeFromCart']),
+        ...mapActions("pharmacy", ['setCart']),
         getTitle(title) {
             if (typeof title === 'string') {
                 return title.length > 30 ? title.slice(0, 25) + '...' : title
@@ -82,6 +82,16 @@ export default {
         },
         goToAddToCart() {
             this.navigateTo('Add To Cart');
+        },
+        handleAddToCart(){
+            const { PRODUCT_ID} = this.product;
+            EPharmacyService.addToCart({PRODUCT_ID, QUANTITY: 1}).then((resp) => {
+                const status = resp.data.status;
+                if(status){
+                    const {count = 0} = resp.data.data;
+                    this.setCart(count);
+                }
+            })
         },
         goToProductDetail() {
             this.$router.push({ name: 'Product Detail', query: { id: this.product.PRODUCT_ID } });
@@ -112,11 +122,7 @@ export default {
         getLangSpecifiedString(engStr, arStr) {
             return document.dir === 'ltr' ? engStr : arStr;
         },
-    },
-    mounted() {
-        this.notify = this.product.notify;
-        this.isFavorite = this.product.isFavorite;
-    },
+    }
 }
 </script>
 

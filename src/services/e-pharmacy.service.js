@@ -10,7 +10,12 @@ export const EPharmacyService = {
     getSymptoms,
     getRelatedProducts,
     getProducts,
-    getProductById
+    getProductById,
+    getCart,
+    addToCart,
+    updateCart,
+    removeFromCart,
+    clearCart
 }
 
 function homePageListing() {
@@ -72,5 +77,42 @@ function getFavoriteProducts(query = ''){
   return axios({
     method: apiPath.ePharmacy.getFavoriteProducts(query).method,
     url: apiPath.ePharmacy.getFavoriteProducts(query).url
+  })
+}
+
+function addToCart(data){
+  return axios({
+    method: apiPath.ePharmacy.addToCart().method,
+    url: apiPath.ePharmacy.addToCart().url,
+    data
+  })
+}
+
+function updateCart(id, data){
+  return axios({
+    method: apiPath.ePharmacy.addToCart(id).method,
+    url: apiPath.ePharmacy.addToCart(id).url,
+    data
+  })
+}
+
+function removeFromCart(id){
+  return axios({
+    method: apiPath.ePharmacy.addToCart(id).method,
+    url: apiPath.ePharmacy.addToCart(id).url
+  })
+}
+
+function clearCart(){
+  return axios({
+    method: apiPath.ePharmacy.clearCart().method,
+    url: apiPath.ePharmacy.clearCart().url
+  })
+}
+
+function getCart(){
+  return axios({
+    method: apiPath.ePharmacy.getCart().method,
+    url: apiPath.ePharmacy.getCart().url
   })
 }

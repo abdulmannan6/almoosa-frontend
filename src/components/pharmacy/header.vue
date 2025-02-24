@@ -84,7 +84,7 @@
         </div>
         <div class="particular-menu" @click="goToCart()">
           <div class="menu-icon">
-            <span v-if="productsAddedToCart">{{productsAddedToCart}}</span>
+            <span v-if="cartCount">{{cartCount}}</span>
             <img src="../../assets/images/header/white-cart.svg" alt="">
           </div>
           <div class="menu-text">
@@ -309,7 +309,7 @@
 <script>
 let body = document.getElementsByTagName("body")[0];
 import { mapActions, mapGetters } from "vuex";
-import { userService } from "../../services";
+import { EPharmacyService, userService } from "../../services";
 import Notifications from "../notifications";
 import ChangePasswordModal from "../../pages/change-password-modal.vue";
 export default {
@@ -342,7 +342,7 @@ export default {
     ChangePasswordModal,
   },
   computed: {
-    ...mapGetters("pharmacy", ['productsAddedToCart'])
+    ...mapGetters("pharmacy", ['cartCount'])
     },
   mounted() {
     let layout = "ltr";
@@ -355,6 +355,7 @@ export default {
     this.currentRouteName = this.$route.name;
   },
   methods: {
+    ...mapActions("pharmacy", ['setCart']),
     ...mapActions("user", ["removeUserInfo", "setUserInfo", "updateUserInfo"]),
     async checkUserLanguage() {
       if (this.getUserInfo.app_language != this.currentAppLang) {
@@ -363,6 +364,15 @@ export default {
     },
     goToCart(){
       this.navigateTo('Add To Cart');
+    },
+    getCart(){
+      EPharmacyService.getCart().then((resp) => {
+        const status = resp.data.status;
+        if(status){
+          const count = resp.data.data.items.length;
+          this.setCart(count);
+        }
+      })
     },
     goToOrderDetail(){
       this.$router.push({name: 'Order Detail', query: {status: 'rejected'}});
@@ -535,6 +545,7 @@ export default {
     } else {
       document.dir = 'ltr'
     }
+    this.getCart();
   },
   watch: {
     menuItems: function () {

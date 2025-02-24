@@ -203,5 +203,10 @@ export const apiPath = {
         toggleFavoriteProduct: (id) => getApiObject('post', 'favorites/' + id),
         getFavoriteProducts: (query) => getApiObject('get', 'favorites' + query),
         getProducts: (query) => getApiObject('get', 'products/listing' + query),
+        addToCart: (id) => getApiObject('patch', 'cart/' + id),
+        updateCart: (id) => getApiObject('post', 'cart/' + id),
+        removeFromCart: (id) => getApiObject('delete', 'cart/' + id),
+        clearCart: () => getApiObject('delete', 'cart/clear-cart'),
+        getCart: () => getApiObject('get', 'cart'),
     }
 };

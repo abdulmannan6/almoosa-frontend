@@ -41,7 +41,10 @@ export const userService = {
     markAllAsRead,
     fetchNotificationSettings,
     updateNotificationSettings,
-    redeemLoyaltyPoints
+    redeemLoyaltyPoints,
+    clearCart,
+    getCartCount,
+    setCart
 };
 
 import axios from "axios";
@@ -99,6 +102,16 @@ function storeGuardianInfo(user) {
 }
 function removeGuardianInfo() {
     localStorage.removeItem(guardianInfo);
+}
+function setCart(payload){
+    userDataStorage.setItem('cartCount', payload);
+}
+function clearCart(){
+    userDataStorage.removeItem('cartCount');
+}
+function getCartCount(){
+    const count = userDataStorage.getItem('cartCount');
+    return count ? count : 0;
 }
 function getToken() {
     return userDataStorage.getItem(jwtTokenKey);
