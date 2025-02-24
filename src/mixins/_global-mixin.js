@@ -352,6 +352,14 @@ export default {
                 duration: 5000,
             });
         },
+        warningToast(message) {
+            this.$toasted.show(message || this.$t("success"), {
+                theme: "bubble",
+                position: "top-right",
+                type: "warning",
+                duration: 5000,
+            });
+        },
         failureToast(message) {
             this.$toasted.show(message || this.$t("error.somethingWentWrong"), {
                 theme: "bubble",

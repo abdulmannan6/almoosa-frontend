@@ -985,5 +985,6 @@
  "howToUse": "كيفية الاستخدام",
  "cautionAndWarnings": "تحذيرات واحتياطات",
  "productAddedToFavorites": "تمت إضافة المنتج إلى المفضلة",
- "productRemovedFromFavorites": "تمت إزالة المنتج من المفضلة"
+ "productRemovedFromFavorites": "تمت إزالة المنتج من المفضلة",
+ "productStockFull": "لا يمكنك شراء أكثر من الأسهم"
 }

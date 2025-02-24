@@ -988,5 +988,6 @@
  "howToUse": "How To Use",
  "cautionAndWarnings": "Caution & Warnings",
  "productAddedToFavorites": "Product Added to Favorites",
- "productRemovedFromFavorites": "Product Removed from Favorites"
+ "productRemovedFromFavorites": "Product Removed from Favorites",
+ "productStockFull": "You cannot buy more than the stock"
 }

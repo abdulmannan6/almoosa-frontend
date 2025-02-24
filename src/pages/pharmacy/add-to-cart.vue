@@ -28,14 +28,15 @@
                     </div>
                 </div> -->
                 <div class="products-listing">
-                    <div class="particular-product" v-for="(product, index) of boughtProducts">
+                    <div class="particular-product" v-for="(product, index) of products">
                         <div class="product-detail">
                             <div class="product-image" @click="goToProductDetail(product)">
-                                <img :src="product.image" alt="">
+                                <img :src="basePath + product.IMAGE" alt="">
                             </div>
                             <div class="product-desc">
                                 <div class="product-title w200">
-                                    <span>{{ product.title }}</span>
+                                    <span>{{ getLangSpecifiedString(product.VIEWPRODUCT_MEDICINE_NAME,
+                    product.VIEWPRODUCT_ARABIC_NAME) }}</span>
                                 </div>
                                 <div class="product-price">
                                     <span>{{ $t('SAR') }} {{ product.price }}</span>
@@ -43,15 +44,15 @@
                             </div>
                         </div>
                         <div class="action-section">
-                            <div class="delete-icon" @click="deleteProduct(index)">
+                            <div class="delete-icon" @click="removeFromCart(product.CART_ID, index)">
                                 <img src="../../assets/images/pharmacy/delete-icon.svg" alt="">
                             </div>
                             <div class="quantity-section w200">
-                                <div class="operator" @click="decreaseProductQuantity(index)">
+                                <div class="operator" @click="decreaseProductQuantity(index)" :class="{disabled: product.CART_QUANTITY <= 1}">
                                     -
                                 </div>
                                 <div class="quantity">
-                                    <span>{{ product.quantity }}</span>
+                                    <span>{{ product.CART_QUANTITY }}</span>
                                 </div>
                                 <div class="operator" @click="increaseProductQuantity(index)">
                                     +
@@ -269,6 +270,8 @@
 <script>
 import freeShipping from '../../components/pharmacy/dialogs/free-shopping.vue';
 import imagePreview from '../../components/pharmacy/image-preview.vue';
+import { EPharmacyService } from '../../services';
+import { mapActions } from 'vuex';
 export default {
     name: 'add-to-cart',
     components: {
@@ -289,11 +292,8 @@ export default {
                 { id: 3, image: require('../../assets/images/pharmacy/dummy-prescription.png') },
                 { id: 3, image: require('../../assets/images/pharmacy/dummy-prescription.png') },
             ],
-            products: [
-                { title: 'Bronchicare Plus Syrup 150 ml', price: 12.55, status: 'limited-stock', image: require('../../assets/images/pharmacy/products/bronchicare.png'), isFavorite: true, remainingQuantity: 5, quantity: 1 },
-                { title: 'Voltaren Emulgel 1% 100 gm', price: 12.55, status: 'sold-out', image: require('../../assets/images/pharmacy/products/voltaren.png'), isFavorite: false, quantity: 1 },
-                { title: 'Epimag Sachet 10pcs 5 gm', price: 12.55, status: 'sold-out', image: require('../../assets/images/pharmacy/products/epimag.png'), isFavorite: true, quantity: 1 },
-            ],
+            products: [],
+            basePath: 'http://172.18.3.196:3000/',
             openImagePreview: false,
             imageToPreview: {},
             couponAdded: false,
@@ -306,8 +306,10 @@ export default {
     mounted(){
         const { productStatus } = this.$route.query;
         this.productStatus = productStatus;
+        this.getCart();
     },
     methods: {
+        ...mapActions("pharmacy", ['setCart', 'clearCart']),
         toggleCoupon() {
             this.couponAdded = !this.couponAdded;
         },
@@ -316,6 +318,34 @@ export default {
             },
         goToHome(){
             this.$router.push({name: 'Pharmacy Dashboard'})
+        },
+        getLangSpecifiedString(engStr, arStr) {
+            return document.dir === 'ltr' ? engStr : arStr;
+        },
+        decreaseProductQuantity(index) {
+            if(this.products[index].CART_QUANTITY > 1){
+                this.products[index].CART_QUANTITY--;
+                // this.products[index].STOCK_QUANTITY++;
+                const {PRODUCT_ID, CART_QUANTITY: QUANTITY, CART_ID} = this.products[index];
+                EPharmacyService.updateCart(CART_ID, {PRODUCT_ID, QUANTITY}).then((resp) => {
+                    const status = resp.data.status;
+                    if(!status){
+                        this.products[index].CART_QUANTITY++;
+                        // this.products[index].STOCK_QUANTITY--;
+                    }
+                })
+            }
+        },
+        increaseProductQuantity(index) {
+                this.products[index].CART_QUANTITY++;
+                const {PRODUCT_ID} = this.products[index];
+                EPharmacyService.addToCart({PRODUCT_ID, QUANTITY: 1}).then((resp) => {
+                    const status = resp.data.status;
+                    if(!status){
+                        this.products[index].CART_QUANTITY--;
+                        // this.products[index].STOCK_QUANTITY++;
+                    }
+                })
         },
         goBack() {
             this.$router.back();
@@ -333,6 +363,23 @@ export default {
             this.openImagePreview = !this.openImagePreview;
             this.imageToPreview = imageToPreview;
         },
+        getCart(){
+            EPharmacyService.getCart().then((resp) => {
+                const status = resp.data.status;
+                if(status){
+                    this.products = resp.data.data.items;
+                }
+            })
+        },
+        removeFromCart(id, index){
+            EPharmacyService.removeFromCart(id).then((resp) => {
+                const status = resp.data.status;
+                if(status){
+                    this.products.splice(index, 1);
+                    this.setCart(this.products.length);
+                }
+            })
+        },
         goToDeliveryMethod() {
             // this.navigateTo('Delivery Method')
             if( this.productStatus === 'pre-order'){
@@ -348,13 +395,6 @@ export default {
         previewImage() {
             window.open(require('../../assets/images/pharmacy/dummy-prescription.png'), { target: '_blank' });
         },
-        increaseProductQuantity(index){
-            this.products[index].quantity++;
-        },
-        decreaseProductQuantity(index){
-            if(this.products[index].quantity !== 1)
-            this.products[index].quantity--;
-        }
     },
     computed: {
         boughtProducts(){
@@ -541,6 +581,10 @@ export default {
                                 font-size: 16px;
                                 color: var(--theme-default);
                                 cursor: pointer;
+
+                                &.disabled{
+                                    opacity: .5;
+                                }
                             }
 
                             .quantity {

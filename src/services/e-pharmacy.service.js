@@ -90,16 +90,16 @@ function addToCart(data){
 
 function updateCart(id, data){
   return axios({
-    method: apiPath.ePharmacy.addToCart(id).method,
-    url: apiPath.ePharmacy.addToCart(id).url,
+    method: apiPath.ePharmacy.updateCart(id).method,
+    url: apiPath.ePharmacy.updateCart(id).url,
     data
   })
 }
 
 function removeFromCart(id){
   return axios({
-    method: apiPath.ePharmacy.addToCart(id).method,
-    url: apiPath.ePharmacy.addToCart(id).url
+    method: apiPath.ePharmacy.removeFromCart(id).method,
+    url: apiPath.ePharmacy.removeFromCart(id).url
   })
 }
 

@@ -76,7 +76,7 @@
                                     <img src="../../assets/images/pharmacy/plus-operator.svg" alt="">
                                 </div>
                                 <div class="quantity">
-                                    <span>{{ product.CART_COUNT ? product.CART_COUNT : 0 }}</span>
+                                    <span>{{ product.CART_COUNT ? product.CART_COUNT : 1 }}</span>
                                 </div>
                                 <div class="operator-icon" @click="decreaseQuantity()">
                                     <img src="../../assets/images/pharmacy/minus-operator.svg" alt="">
@@ -93,8 +93,8 @@
                 </div>
             </div>
             <div class="relevant-images">
-                <div class="particular-image" v-for="(image, index) of product.IMAGES ? product.IMAGES : []" :key="index"
-                    :class="{ active: image === currentProdImage }" @click="setCurrentProdImage(image)">
+                <div class="particular-image" v-for="(image, index) of product.IMAGES ? product.IMAGES : []"
+                    :key="index" :class="{ active: image === currentProdImage }" @click="setCurrentProdImage(image)">
                     <div class="image-container">
                         <img :src="basePath + image" :alt="image + index">
                     </div>
@@ -139,7 +139,7 @@
                     </div>
                 </div>
 
-                <div class="products-wrapper":class="{short: relatedProducts.length < 4}">
+                <div class="products-wrapper" :class="{ short: relatedProducts.length < 4 }">
                     <div class="particular-product" v-for="product of relatedProducts">
                         <ProductCard :product="product" />
                     </div>
@@ -237,28 +237,39 @@ export default {
             return document.dir === 'ltr' ? engStr : arStr;
         },
         increaseQuantity() {
-            this.product.CART_COUNT++;
-            this.product.STOCK_QUANTITY--;
-            const {PRODUCT_ID, CART_COUNT: QUANTITY, CART_ID} = this.product;
-            EPharmacyService.updateCart(CART_ID, {PRODUCT_ID, QUANTITY}).then((resp) => {
-                const status = resp.data.status;
-                if(!status){
-                    this.product.CART_COUNT--;
-                    this.product.STOCK_QUANTITY++;
-                }
-            })
+            if(this.product.CART_COUNT <= this.product.STOCK_QUANTITY) {
+                const count = this.product.CART_COUNT;
+                this.product.CART_COUNT++;
+                this.product.STOCK_QUANTITY--;
+                const { PRODUCT_ID } = this.product;
+                EPharmacyService.addToCart({ PRODUCT_ID, QUANTITY: 1 }).then((resp) => {
+                    const status = resp.data.status;
+                    if (!status) {
+                        this.product.CART_COUNT--;
+                        this.product.STOCK_QUANTITY++;
+                    } else {
+                        if (count == 0) {
+                            this.setCart(this.product.CART_COUNT);
+                        }
+                    }
+                })
+            }else{
+                this.warningToast(this.$t('productStockFull'))
+            }
         },
         decreaseQuantity() {
-            this.product.CART_COUNT--;
-            this.product.STOCK_QUANTITY++;
-            const {PRODUCT_ID, CART_COUNT: QUANTITY, CART_ID} = this.product;
-            EPharmacyService.updateCart(CART_ID, {PRODUCT_ID, QUANTITY}).then((resp) => {
-                const status = resp.data.status;
-                if(!status){
-                    this.product.CART_COUNT++;
-                    this.product.STOCK_QUANTITY--;
-                }
-            })
+            if (this.product.CART_COUNT > 1) {
+                this.product.CART_COUNT--;
+                this.product.STOCK_QUANTITY++;
+                const { PRODUCT_ID, CART_COUNT: QUANTITY, CART_ID } = this.product;
+                EPharmacyService.updateCart(CART_ID, { PRODUCT_ID, QUANTITY }).then((resp) => {
+                    const status = resp.data.status;
+                    if (!status) {
+                        this.product.CART_COUNT++;
+                        this.product.STOCK_QUANTITY--;
+                    }
+                })
+            }
         },
         goTosetCart() {
             this.$router.push({ name: 'Add To Cart', query: { productStatus: this.product.status } })
@@ -773,13 +784,14 @@ export default {
             grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
             gap: 1em;
 
-            &.short{
-                        display: flex;
-                        gap: 1em;
-                        .particular-product{
-                            width: 180px;
-                        }
-                    }
+            &.short {
+                display: flex;
+                gap: 1em;
+
+                .particular-product {
+                    width: 180px;
+                }
+            }
         }
     }
 }
