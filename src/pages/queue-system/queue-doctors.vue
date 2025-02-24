@@ -93,6 +93,7 @@ export default {
   },
   mounted() {
     console.log("Speciality Id is", this.getBookingSelectedSpeciality.id);
+    console.log("Clinic Id is", this.getBookingClinic);
     this.setBookingDoctor(null);
     this.fetchDoctorList();
   },
@@ -156,9 +157,10 @@ export default {
       this.walkinTicket();
     },
     fetchDoctorList() {
+      console.log("speciality is:", this.getBookingSelectedSpeciality);
       let speciality = this.getBookingSelectedSpeciality.id;
-      let clinic = null;
-      let method = null;
+      let clinic = this.getBookingClinic ? this.getBookingClinic.id : null;
+      let method = "ONSITE";
 
       appointmentService
         .searchDoctors(speciality, clinic, method, this.currentAppLang)
