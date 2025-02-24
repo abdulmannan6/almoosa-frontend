@@ -12,21 +12,6 @@
         </div>
         <div class="cart-section">
             <div class="cart-left">
-                <!-- <div class="shipping-detail">
-                    <div class="shipping-status">
-                        <span>{{ $t('free-shipping') }}</span>
-                    </div>
-                    <div class="free-shipping-offer">
-                        <div class="info-icon">
-                            <img src="../../assets/images/pharmacy/info-green-icon.svg" alt="">
-                        </div>
-                        <div class="offer-description w200">
-                            <span>{{ $t('add-items-worth') }}</span>
-                            <span class="amount w500">{{ $t('SAR') }} 292.18</span>
-                            <span>{{ $t('to-your-cart-for-free-delivery') }}</span>
-                        </div>
-                    </div>
-                </div> -->
                 <div class="products-listing">
                     <div class="particular-product" v-for="(product, index) of products">
                         <div class="product-detail">
@@ -311,27 +296,29 @@ export default {
         decreaseProductQuantity(index) {
             if(this.products[index].CART_QUANTITY > 1){
                 this.products[index].CART_QUANTITY--;
-                // this.products[index].STOCK_QUANTITY++;
                 const {PRODUCT_ID, CART_QUANTITY: QUANTITY, CART_ID} = this.products[index];
                 EPharmacyService.updateCart(CART_ID, {PRODUCT_ID, QUANTITY}).then((resp) => {
                     const status = resp.data.status;
                     if(!status){
                         this.products[index].CART_QUANTITY++;
-                        // this.products[index].STOCK_QUANTITY--;
                     }
                 })
             }
         },
         increaseProductQuantity(index) {
+            if(this.products[index].CART_QUANTITY < this.products[index].STOCK_QUANTITY){
                 this.products[index].CART_QUANTITY++;
                 const {PRODUCT_ID} = this.products[index];
                 EPharmacyService.addToCart({PRODUCT_ID, QUANTITY: 1}).then((resp) => {
                     const status = resp.data.status;
                     if(!status){
                         this.products[index].CART_QUANTITY--;
-                        // this.products[index].STOCK_QUANTITY++;
+                        this.products[index].STOCK_QUANTITY++;
                     }
                 })
+            }else{
+                this.warningToast(this.$t('productStockFull'))
+            }
         },
         goBack() {
             this.$router.back();
