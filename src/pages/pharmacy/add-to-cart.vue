@@ -255,7 +255,6 @@ export default {
                 { title: 'Subtotal (Excel. VAT)', amount: '186.31' },
                 { title: 'Subtotal (Incl. VAT)', amount: '214.25' },
                 { title: 'Total VAT', amount: '27.94' },
-                // { title: 'Coupon Discount', amount: '21.43' },
             ],
             prescriptionImages: [
                 { id: 1, image: require('../../assets/images/pharmacy/dummy-prescription.png') },
@@ -372,6 +371,9 @@ export default {
     computed: {
         boughtProducts(){
             return this.productStatus === 'pre-order' ? [this.products[0]]: this.products;
+        },
+        paymentSummary(){
+            // return this.products.map(())
         }
     }
 }
