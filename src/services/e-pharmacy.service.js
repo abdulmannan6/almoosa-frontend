@@ -9,6 +9,7 @@ export const EPharmacyService = {
     toggleFavoriteProduct,
     getSymptoms,
     getRelatedProducts,
+    getProducts,
     getProductById
 }
 
@@ -17,6 +18,13 @@ function homePageListing() {
       method: apiPath.ePharmacy.homePageListing().method,
       url: apiPath.ePharmacy.homePageListing().url,
     })
+}
+
+function getProducts(query){
+  return axios({
+    method: apiPath.ePharmacy.getProducts(query).method,
+    url: apiPath.ePharmacy.getProducts(query).url
+  })
 }
 function getCategories(query = '') {
     return axios({

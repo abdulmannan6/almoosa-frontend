@@ -126,15 +126,15 @@
                     </div>
                 </div>
                 <div class="brands-wrapper w300" :class="{short: categories.length < 4}">
-                    <div class="particular-brand" v-for="(brand, index) of categories"
-                        @click="goToSymptomProducts(brand)" :class="{ first: index === 0 }">
+                    <div class="particular-brand" v-for="(category, index) of categories"
+                        @click="goToCategorizedProducts(category, 'category')" :class="{ first: index === 0 }">
                         <div class="brand-circle">
                             <div class="category-image">
-                                <img :src="basePath + brand.IMAGE_URL" alt="">
+                                <img :src="basePath + category.IMAGE_URL" alt="">
                             </div>
                         </div>
                         <div class="brand-title">
-                            {{ getLangSpecifiedString(brand.NAME_EN, brand.NAME_AR) }}
+                            {{ getLangSpecifiedString(category.NAME_EN, category.NAME_AR) }}
                         </div>
                     </div>
                 </div>
@@ -155,7 +155,7 @@
                 </div>
                 <div class="brands-wrapper w300">
                     <div class="particular-brand" v-for="(brand, index) of brands"
-                        @click="goToSymptomProducts(brand.title)" :class="{ first: index === 0 }">
+                        @click="goToCategorizedProducts(brand, 'brand')" :class="{ first: index === 0 }">
                         <div class="brand-circle">
                             <div class="image">
                                 <img :src="basePath + brand.IMAGE_URL" alt="">
@@ -182,7 +182,7 @@
                 </div>
                 <div class="symptoms-wrapper w200">
                     <div class="particular-symptom" v-for="symptom of symptoms"
-                        @click="goToSymptomProducts(symptom.NAME_EN)">
+                        @click="goToCategorizedProducts(symptom, 'symptom')">
                         {{ getLangSpecifiedString(symptom.NAME_EN, symptom.NAME_AR) }}
                     </div>
                 </div>
@@ -196,7 +196,7 @@
                             </span>
                         </div>
                         <div class="header-right w200">
-                            <span class="view-all" @click="goToCategorizedProducts(section.title)">
+                            <span class="view-all" @click="goToCategorizedProducts(section, section.title_en)">
                                 {{ $t('view-all') }}
                             </span>
                         </div>
@@ -209,33 +209,6 @@
                     </div>
                 </div>
             </div>
-
-
-            <!-- <div class="product-sections">
-                <div class="section product-section" v-for="section of lowerProductSections">
-                    <div class="section-header">
-                        <div class="header-left">
-                            <span>
-                                {{ $t(section.title) }}
-                            </span>
-                        </div>
-                        <div class="header-right w200">
-                            <span class="view-all" @click="goToCategorizedProducts(section.title)">
-                                {{ $t('view-all') }}
-                            </span>
-                        </div>
-                    </div>
-
-                    <div class="products-wrapper">
-                        <div class="particular-product"
-                            v-for="product of section.title === 'pre-order-items' ? pre_order_products : products">
-                            <productCard :product="product" />
-                        </div>
-                    </div>
-                </div>
-            </div> -->
-
-
         </div>
     </div>
 </template>
@@ -474,11 +447,10 @@ export default {
         goToSymptomsListing() {
             this.navigateTo('Symptoms Listing')
         },
-        goToSymptomProducts(symptom) {
-            const title_en = symptom.NAME_EN;
-            const title_ar = symptom.NAME_AR;
-            const id = symptom.ID;
-            const type = 'symptom';
+        goToCategorizedProducts(item,type) {
+            const title_en = item.NAME_EN ? item.NAME_EN : item.title_en;
+            const title_ar = item.NAME_AR ? item.NAME_AR : item.title_ar;
+            const id = item.ID;
             this.$router.push({ name: 'Categorized Products', query: { title_en, title_ar, id, type } })
         },
         goToOffersListing() {
@@ -522,9 +494,9 @@ export default {
                 }
             })
         },
-        goToCategorizedProducts(title) {
-            this.$router.push({ name: 'Categorized Products', query: { title } })
-        },
+        // goToCategorizedProducts(title) {
+        //     this.$router.push({ name: 'Categorized Products', query: { title } })
+        // },
         handleScroll(e) {
             console.log(e, 'event');
             console.log(this.$refs.track, 'track')

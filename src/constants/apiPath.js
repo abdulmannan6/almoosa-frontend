@@ -202,5 +202,6 @@ export const apiPath = {
         getBrands: (query) => getApiObject('get', 'brands' + query),
         toggleFavoriteProduct: (id) => getApiObject('post', 'favorites/' + id),
         getFavoriteProducts: (query) => getApiObject('get', 'favorites' + query),
+        getProducts: (query) => getApiObject('get', 'products/listing' + query),
     }
 };

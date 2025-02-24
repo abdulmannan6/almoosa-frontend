@@ -2,7 +2,7 @@
     <div class="my-favorites-main">
         <div class="my-favorites-header">
             <div class="heading">
-                <span>{{ $t(getLangSpecifiedString(title_en, title_ar)) }}</span>
+                <span>{{ $t(getLangSpecifiedString(title.title_en, title.title_ar)) }}</span>
             </div>
         </div>
         <div class="section product-section">
@@ -13,9 +13,8 @@
                     </span>
                 </div>
             </div>
-            <div class="products-wrapper">
-                <div class="particular-product"
-                    v-for="product of this.categoryTitle === 'pre-order-items' ? pre_order_products : products">
+            <div class="products-wrapper" :class="{ short: products.length < 4 }">
+                <div class="particular-product" v-for="product of products">
                     <ProductCard :product="product" />
                 </div>
             </div>
@@ -58,6 +57,15 @@
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
             gap: 1em;
+
+            &.short {
+                display: flex;
+                gap: 1em;
+
+                .particular-product {
+                    width: 180px;
+                }
+            }
         }
     }
 
@@ -82,6 +90,7 @@
 
 <script>
 import ProductCard from '../../components/pharmacy/product-card.vue';
+import { EPharmacyService } from '../../services';
 
 export default {
     name: 'categorized-products',
@@ -90,40 +99,37 @@ export default {
     },
     data() {
         return {
-            products: [
-                { title: 'Rennie Fast & Effective AntaciDS AntaciDS', price: 12.55, status: 'sold-out', image: require('../../assets/images/pharmacy/products/rennie.png'), isFavorite: false, prescriptionNeeded: true },
-                { title: 'Clarinase Repetabs, 5 mg/120 mg', price: 12.55, status: 'sold-out', image: require('../../assets/images/pharmacy/products/claritin.png'), isFavorite: false, prescriptionNeeded: true },
-                { title: 'Strepsils Lozenge 24pcs Honey & Lemon', price: 12.55, status: 'sold-out', image: require('../../assets/images/pharmacy/products/strepsils.png'), isFavorite: true },
-                { title: 'Bronchicare Plus Syrup 150 ml', price: 12.55, status: 'limited-stock', image: require('../../assets/images/pharmacy/products/bronchicare.png'), isFavorite: true, remainingQuantity: 5 },
-                { title: 'Voltaren Emulgel 1% 100 gm', price: 12.55, status: 'sold-out', image: require('../../assets/images/pharmacy/products/voltaren.png'), isFavorite: false },
-                { title: 'Epimag Sachet 10pcs 5 gm', price: 12.55, status: 'sold-out', image: require('../../assets/images/pharmacy/products/epimag.png'), isFavorite: true },
-            ],
-            pre_order_products: [
-                { title: 'Rennie Fast & Effective AntaciDS AntaciDS', price: 12.55, status: 'pre-order', image: require('../../assets/images/pharmacy/products/illaris.png'), isFavorite: false, prescriptionNeeded: true },
-                { title: 'Clarinase Repetabs, 5 mg/120 mg', price: 12.55, status: 'pre-order', image: require('../../assets/images/pharmacy/products/novo-thirteen.png'), isFavorite: false, prescriptionNeeded: true },
-                { title: 'Strepsils Lozenge 24pcs Honey & Lemon', price: 12.55, status: 'pre-order', image: require('../../assets/images/pharmacy/products/zapatier.png'), isFavorite: true },
-                { title: 'Bronchicare Plus Syrup 150 ml', price: 12.55, status: 'pre-order', image: require('../../assets/images/pharmacy/products/tagrisso.png'), isFavorite: true, remainingQuantity: 5 },
-                { title: 'Voltaren Emulgel 1% 100 gm', price: 12.55, status: 'pre-order', image: require('../../assets/images/pharmacy/products/ocrevus.png'), isFavorite: false },
-                { title: 'Epimag Sachet 10pcs 5 gm', price: 12.55, status: 'pre-order', image: require('../../assets/images/pharmacy/products/lynparaza.png'), isFavorite: true },
-            ],
-
-            categoryTitle: ''
+            products: [],
+            title: {
+                title_ar: '',
+                title_en: '',
+            },
+            type: 'category',
         }
     },
-    title: {
-        title_ar: '',
-        title_en: '',
-    },
-    type: 'category',
     mounted() {
         this.title.title_en = this.$route.query.title_en;
         this.title.title_ar = this.$route.query.title_ar;
+        this.id = this.$route.query.id;
         this.type = this.$route.query.type;
+        this.getProducts();
     },
     methods: {
         getLangSpecifiedString(engStr, arStr) {
             return document.dir === 'ltr' ? engStr : arStr;
         },
-    }
+        getProducts() {
+            const query = this.getQuery();
+            EPharmacyService.getProducts(query).then((resp) => {
+                const status = resp.data.status;
+                if (status) {
+                    this.products = resp.data.data.items;
+                }
+            })
+        },
+        getQuery() {
+            return `?${this.type === 'symptom' ? `reliefIds=${this.id}` : this.type === 'category' ? `categoryIds=${this.id}` : this.type === 'brand' ? `brandIds=${this.id}` : `type=${this.title.title_en}`}&perPage=10000&page=1`;
+        }
+    },
 }
 </script>

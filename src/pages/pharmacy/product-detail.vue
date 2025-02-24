@@ -10,7 +10,8 @@
                 <div class="product-information">
                     <div class="info-wrapper">
                         <div class="product-title">
-                            <span>{{ getLangSpecifiedString(product.VIEWPRODUCT_MEDICINE_NAME, product.VIEWPRODUCT_ARABIC_NAME) }}</span>
+                            <span>{{ getLangSpecifiedString(product.VIEWPRODUCT_MEDICINE_NAME,
+                                product.VIEWPRODUCT_ARABIC_NAME) }}</span>
                         </div>
                         <div class="limited-stock-section" v-if="product.status === 'limited-stock'">
                             <div class="button-part">
@@ -25,19 +26,20 @@
                         </div>
                         <div class="notify-availability" v-if="product.status === 'sold-out'">
                             <div class="btn-wrapper">
-                                <button :class="{notify}" @click="toggleNotifyAvailability()">{{ $t('notify-when-available') }}</button>
+                                <button :class="{ notify }" @click="toggleNotifyAvailability()">{{
+                                    $t('notify-when-available') }}</button>
                             </div>
                         </div>
                         <div class="btn-group w200">
-                            <div class="iconed-button green">
+                            <!-- <div class="iconed-button green">
                                 <div class="icon">
                                     <img src="../../assets/images/pharmacy/award_star.svg" alt="">
                                 </div>
                                 <div class="btn-title">
                                     {{ $t('plus-points', {points: 10}) }}
                                 </div>
-                            </div>
-                            <div class="iconed-button" v-if="product.VIEWPRODUCT_MATERIAL_TYPE !== 'Medicine'">
+                            </div> -->
+                            <div class="iconed-button" v-if="product.PRODUCT_IS_MEDICAL_DEVICE">
                                 <div class="icon">
                                     <img src="../../assets/images/pharmacy/medical-device.svg" alt="">
                                 </div>
@@ -59,12 +61,13 @@
                                 {{ $t('brand') }}:
                             </span>
                             <span class="brand-name">
-                                {{ getLangSpecifiedString(product.PRODUCT_BRAND_NAME_EN, product.PRODUCT_BRAND_NAME_AR) }}
+                                {{ getLangSpecifiedString(product.PRODUCT_BRAND_NAME_EN, product.PRODUCT_BRAND_NAME_AR)
+                                }}
                             </span>
                         </div>
                         <div class="price-info">
                             <div class="price">
-                                <span>{{$t('SAR')}} {{ product.STOCK_SELLING_PRICE }}</span>
+                                <span>{{ $t('SAR') }} {{ product.STOCK_SELLING_PRICE }}</span>
                             </div>
                         </div>
                         <div class="btn-group w200" v-if="product.status !== 'sold-out'">
@@ -73,7 +76,7 @@
                                     <img src="../../assets/images/pharmacy/plus-operator.svg" alt="">
                                 </div>
                                 <div class="quantity">
-                                    <span>{{quantity}}</span>
+                                    <span>{{ quantity }}</span>
                                 </div>
                                 <div class="operator-icon" @click="decreaseQuantity()">
                                     <img src="../../assets/images/pharmacy/minus-operator.svg" alt="">
@@ -90,7 +93,8 @@
                 </div>
             </div>
             <div class="relevant-images">
-                <div class="particular-image" v-for="(image,index) of product.IMAGES ? product.IMAGES : []" :key="index" :class="{ active: image === currentProdImage }" @click="setCurrentProdImage(image)">
+                <div class="particular-image" v-for="(image, index) of product.IMAGES ? product.IMAGES : []" :key="index"
+                    :class="{ active: image === currentProdImage }" @click="setCurrentProdImage(image)">
                     <div class="image-container">
                         <img :src="basePath + image" :alt="image + index">
                     </div>
@@ -117,11 +121,10 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="answer-part" :ref="`description_${index}`" :class="{ opened: description.isOpened }">
-                            <div class="w200">{{ getLangSpecifiedString(description.answer_en, description.answer_ar) }}</div>
-                            <!-- <ul>
-                                <li class="w300">{{ getLangSpecifiedString(description.answer_en, description.answer_ar) }}</li>
-                            </ul> -->
+                        <div class="answer-part" :ref="`description_${index}`"
+                            :class="{ opened: description.isOpened }">
+                            <div class="w200">{{ getLangSpecifiedString(description.answer_en, description.answer_ar) }}
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -136,7 +139,7 @@
                     </div>
                 </div>
 
-                <div class="products-wrapper">
+                <div class="products-wrapper":class="{short: relatedProducts.length < 4}">
                     <div class="particular-product" v-for="product of relatedProducts">
                         <ProductCard :product="product" />
                     </div>
@@ -227,33 +230,33 @@ export default {
 
             this.descriptions[index].isOpened = !this.descriptions[index].isOpened;
         },
-        setCurrentProdImage(image){
+        setCurrentProdImage(image) {
             this.currentProdImage = image;
         },
         getLangSpecifiedString(engStr, arStr) {
             return document.dir === 'ltr' ? engStr : arStr;
         },
-        increaseQuantity(){
+        increaseQuantity() {
             this.quantity++;
             // this.addToCart();
         },
-        decreaseQuantity(){
-            if(this.quantity != 1){
+        decreaseQuantity() {
+            if (this.quantity != 1) {
                 this.quantity--;
                 // this.removeFromCart();
             }
         },
-        goToAddToCart(){
+        goToAddToCart() {
             // this.navigateTo('Add To Cart');
-            this.$router.push({name: 'Add To Cart', query: {productStatus: this.product.status}})
+            this.$router.push({ name: 'Add To Cart', query: { productStatus: this.product.status } })
         },
-        toggleNotifyAvailability(){
+        toggleNotifyAvailability() {
             this.notify = !this.notify;
         },
-        getProductDetail(){
+        getProductDetail() {
             EPharmacyService.getProductById(this.productId).then((resp) => {
                 const status = resp.data.status;
-                if(status){
+                if (status) {
                     this.product = resp.data.data;
                     this.currentProdImage = this.product.IMAGES[0];
                     this.descriptions[0].answer_en = this.product.PRODUCT_DESCRIPTION_EN;
@@ -267,21 +270,21 @@ export default {
                 }
             })
         },
-        getRelatedProducts(){
+        getRelatedProducts() {
             EPharmacyService.getRelatedProducts(this.productId).then((resp) => {
                 const status = resp.data.status;
-                if(status){
+                if (status) {
                     this.relatedProducts = resp.data.data.items;
                 }
             })
         }
     },
     computed: {
-        productsData(){
-            return this.product.status === 'pre-order' ? this.pre_order_products:this.products
+        productsData() {
+            return this.product.status === 'pre-order' ? this.pre_order_products : this.products
         }
     },
-    mounted(){
+    mounted() {
         this.productId = this.$route.query.id;
         this.getProductDetail();
         this.getRelatedProducts();
@@ -307,11 +310,11 @@ export default {
             width: 100%;
             display: flex;
             gap: 3em;
-            
-                        @media screen and (max-width:1200px){
-                            flex-direction: column;
-                            gap:.5em;
-                        }
+
+            @media screen and (max-width:1200px) {
+                flex-direction: column;
+                gap: .5em;
+            }
 
             .product-image-section {
                 width: 50%;
@@ -321,17 +324,22 @@ export default {
                 display: flex;
                 justify-content: center;
                 align-items: center;
-                @media screen and (max-width:1200px){
-                          width: 100%;
-                        }
-                        @media screen and (max-width:700px){
-                          height: auto;
-                        }
+
+                @media screen and (max-width:1200px) {
+                    width: 100%;
+                }
+
+                @media screen and (max-width:700px) {
+                    height: auto;
+                }
+
                 .product-image {
                     width: 85%;
-                    @media screen and (max-width:1200px){
-                          width: 100%;
-                        }
+
+                    @media screen and (max-width:1200px) {
+                        width: 100%;
+                    }
+
                     img {
                         width: 100%;
                         max-height: 400px;
@@ -343,13 +351,14 @@ export default {
 
         .product-information {
             width: 50%;
-            @media screen and (max-width:1200px){
-                          width: 100%;
-                        }
-      
+
+            @media screen and (max-width:1200px) {
+                width: 100%;
+            }
+
             .info-wrapper {
                 width: 100%;
-                display: flex;    
+                display: flex;
                 flex-direction: column;
                 gap: 1.5em;
 
@@ -359,18 +368,19 @@ export default {
                     font-weight: 400;
                     word-wrap: break-word;
                     text-transform: uppercase;
-                    @media screen and (max-width:1200px){
-                  font-size: 24px;
-                        }
+
+                    @media screen and (max-width:1200px) {
+                        font-size: 24px;
+                    }
                 }
 
-                .limited-stock-section{
+                .limited-stock-section {
                     display: flex;
                     align-items: center;
                     gap: 1em;
 
-                    .button-part{
-                        button{
+                    .button-part {
+                        button {
                             width: 180px;
                             height: 50px;
                             border-radius: 200px;
@@ -384,7 +394,7 @@ export default {
                         }
                     }
 
-                    .rem-quantity{
+                    .rem-quantity {
                         font-size: 20px;
                         font-weight: 400;
                         text-transform: uppercase;
@@ -395,9 +405,10 @@ export default {
 
             .notify-availability {
                 .btn-wrapper {
-                    @media screen and (max-width:635px){
-                    width: 100%;
-                }
+                    @media screen and (max-width:635px) {
+                        width: 100%;
+                    }
+
                     button {
                         height: 48px;
                         padding: 0 1em;
@@ -409,14 +420,15 @@ export default {
                         background: transparent;
                         outline: none;
 
-                        &.notify{
+                        &.notify {
                             background: var(--theme-default);
                             color: white;
                         }
-                        @media screen and (max-width:635px){
-                
-                width: 100%;   
-            }
+
+                        @media screen and (max-width:635px) {
+
+                            width: 100%;
+                        }
                     }
                 }
             }
@@ -425,9 +437,10 @@ export default {
                 width: 100%;
                 display: flex;
                 gap: 1em;
-                @media screen and (max-width:635px){
+
+                @media screen and (max-width:635px) {
                     flex-direction: column;
-                    gap:.5em;
+                    gap: .5em;
                     width: 100%;
                     align-items: center;
                     justify-content: center;
@@ -441,12 +454,14 @@ export default {
                     border-radius: 200px;
                     padding: 0 1em;
                     background: var(--theme-secondary);
-                    @media screen and (max-width:635px){
-               
-                    width: 100%;
-                    align-items: center;
-                    justify-content: center;
-                }
+
+                    @media screen and (max-width:635px) {
+
+                        width: 100%;
+                        align-items: center;
+                        justify-content: center;
+                    }
+
                     &.green {
                         background: var(--theme-default);
                     }
@@ -469,9 +484,10 @@ export default {
                     font-weight: 400;
                     color: #FF6B02;
                     text-transform: uppercase;
-                    @media screen and (max-width:635px){
-                     font-size: 18px;
-            }
+
+                    @media screen and (max-width:635px) {
+                        font-size: 18px;
+                    }
 
                     &.brand-name {
                         color: var(--theme-default);
@@ -485,9 +501,10 @@ export default {
                     font-weight: 400;
                     color: var(--theme-default);
                     margin-top: -.5em;
-                    @media screen and (max-width:635px){
-                font-size: 24px;
-            }
+
+                    @media screen and (max-width:635px) {
+                        font-size: 24px;
+                    }
                 }
             }
 
@@ -499,12 +516,13 @@ export default {
                 gap: 2em;
                 align-items: center;
                 border-radius: 200px;
-                @media screen and (max-width:635px){
-                
-                width: 100%;
-                align-items: center;
-                justify-content: space-between;
-            }
+
+                @media screen and (max-width:635px) {
+
+                    width: 100%;
+                    align-items: center;
+                    justify-content: space-between;
+                }
 
                 .quantity {
                     width: 15px;
@@ -518,20 +536,21 @@ export default {
                 }
             }
 
-            .action-btn 
-            {
+            .action-btn {
 
-                &.pre-order-btn{
-                    button{
+                &.pre-order-btn {
+                    button {
                         text-transform: uppercase;
                     }
                 }
-                @media screen and (max-width:635px){
-                
-                width: 100%;
-                align-items: center;
-                justify-content: center;
-            }
+
+                @media screen and (max-width:635px) {
+
+                    width: 100%;
+                    align-items: center;
+                    justify-content: center;
+                }
+
                 button {
                     width: 210px;
                     height: 52px;
@@ -543,12 +562,14 @@ export default {
                     background: var(--theme-default);
                     border: none;
                     outline: none;
-                    @media screen and (max-width:635px){
-                     height: 42px;
-                    width: 100%;
-                    align-items: center;
-                    justify-content: center;
-                }
+
+                    @media screen and (max-width:635px) {
+                        height: 42px;
+                        width: 100%;
+                        align-items: center;
+                        justify-content: center;
+                    }
+
                     &.blue {
                         background: var(--theme-secondary);
                         font-size: 17px;
@@ -562,11 +583,12 @@ export default {
             width: 100%;
             display: flex;
             gap: 1em;
-            flex-wrap: wrap; 
-            @media screen and (max-width:405px){
-                    align-items: center;
-                    justify-content: center;
-                }
+            flex-wrap: wrap;
+
+            @media screen and (max-width:405px) {
+                align-items: center;
+                justify-content: center;
+            }
 
 
             .particular-image {
@@ -578,9 +600,11 @@ export default {
                 align-items: center;
                 justify-content: center;
                 cursor: pointer;
-                @media screen and (max-width:405px){
+
+                @media screen and (max-width:405px) {
                     width: 80%;
                 }
+
                 &.active {
                     border: 2px solid var(--theme-default);
                 }
@@ -588,11 +612,12 @@ export default {
                 .image-container {
                     width: 70%;
                     height: 50px;
-                    @media screen and (max-width:405px){
-                    display: flex;
-                    align-items: center;
-                    justify-content: center;
-                }
+
+                    @media screen and (max-width:405px) {
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                    }
 
                     img {
                         width: 70px;
@@ -734,6 +759,14 @@ export default {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
             gap: 1em;
+
+            &.short{
+                        display: flex;
+                        gap: 1em;
+                        .particular-product{
+                            width: 180px;
+                        }
+                    }
         }
     }
 }
