@@ -989,5 +989,9 @@
  "cautionAndWarnings": "Caution & Warnings",
  "productAddedToFavorites": "Product Added to Favorites",
  "productRemovedFromFavorites": "Product Removed from Favorites",
- "productStockFull": "You cannot buy more than the stock"
+ "productStockFull": "You cannot buy more than the stock",
+ "subTotalExcelVat": "Subtotal (Excel. VAT)",
+ "subTotalInclVat": "Subtotal (Incl. VAT)",
+  "totalVat": "Total VAT",
+  "couponDiscount": "Coupon Discount"
 }

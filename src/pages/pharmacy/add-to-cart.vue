@@ -51,7 +51,7 @@
                 </div>
             </div>
             <div class="cart-right">
-                <div class="prescription-section" v-if="productStatus !== 'pre-order'">
+                <div class="prescription-section" v-if="isPrescriptionRequired">
                     <div class="presc-header">
                         <div class="left">
                             <div class="heading">
@@ -68,14 +68,14 @@
                             </div>
                         </div>
                     </div>
-                    <div class="prescription-images">
+                    <div class="prescription-images" v-if="prescriptions.length">
                         <div class="images-wrapper">
                             <div class="particular-prescription" v-for="image of prescriptions"
                                 @click="toggleImagePreview({...image, image: image.url})">
                                 <div class="presc-image">
                                     <img :src="image.url" alt="">
                                 </div>
-                                <div class="delete-icon" @click="handleDeletePrescription(index)">
+                                <div class="delete-icon cp" @click="handleDeletePrescription(index)">
                                     <img src="../../assets/images/pharmacy/delete-icon.svg">
                                 </div>
                             </div>
@@ -193,18 +193,10 @@
                         <div class="summary-items w200">
                             <div class="particular-summary-item" v-for="summary of summaryItems">
                                 <div class="item-name">
-                                    <span>{{ $t(summary.title, { discount: 10 }) }}</span>
+                                    <span>{{ $t(summary.title) }}</span>
                                 </div>
                                 <div class="item-amount">
                                     <span>{{ summary.amount }}</span>
-                                </div>
-                            </div>
-                            <div class="particular-summary-item" v-if="couponAdded">
-                                <div class="item-name">
-                                    <span>{{ $t('Coupon Discount', { discount: 10 }) }}</span>
-                                </div>
-                                <div class="item-amount">
-                                    <span>{{ 21.43 }}</span>
                                 </div>
                             </div>
                             <div class="total-amount w500">
@@ -212,7 +204,7 @@
                                     <span>{{ $t("total") }}</span>
                                 </div>
                                 <div class="amount">
-                                    <span>{{ $t('SAR') }} 192.82</span>
+                                    <span>{{ $t('SAR') }} {{ this.paymentSummary.totalAmount.amount }}</span>
                                 </div>
                             </div>
                         </div>
@@ -252,11 +244,32 @@ export default {
     },
     data() {
         return {
-            summaryItems: [
-                { title: 'Subtotal (Excel. VAT)', amount: '186.31' },
-                { title: 'Subtotal (Incl. VAT)', amount: '214.25' },
-                { title: 'Total VAT', amount: '27.94' },
-            ],
+            // summaryItems: [
+            //     { title: 'Subtotal (Excel. VAT)', amount: '186.31' },
+            //     { title: 'Subtotal (Incl. VAT)', amount: '214.25' },
+            //     { title: 'Total VAT', amount: '27.94' },
+            // ],
+            paymentSummary: {
+                subTotalExcelVat: {
+                    // title: 'subTotalExcelVat',
+                    amount: 0
+                },
+                subTotalInclVat: {
+                    // title: 'subTotalInclVat',
+                    amount: 0
+                },
+                totalVat: {
+                    // title: 'totalVat',
+                    amount: 0
+                },
+                couponDiscount: {
+                    // title: 'couponDiscount',
+                    amount: 0
+                },
+                totalAmount: {
+                    amount: 0
+                }
+            },
             prescriptionImages: [
                 { id: 1, image: require('../../assets/images/pharmacy/dummy-prescription.png') },
                 { id: 2, image: require('../../assets/images/pharmacy/dummy-prescription.png') },
@@ -301,7 +314,6 @@ export default {
                 file,
                 url: URL.createObjectURL(file)
             }];
-            console.log(this.prescriptions)
             event.target.value = '';
         },
         handleDeletePrescription(index){
@@ -387,9 +399,34 @@ export default {
         boughtProducts(){
             return this.productStatus === 'pre-order' ? [this.products[0]]: this.products;
         },
-        paymentSummary(){
-            // return this.products.map(())
-        }
+        summaryItems(){
+            let totalAmountExcelVat = 0;
+            let totalVatAmount = 0;
+            this.products.forEach((product) => {
+                let {STOCK_SELLING_PRICE, STOCK_VAT_PERCENTAGE, CART_QUANTITY} = product;
+                STOCK_SELLING_PRICE = parseFloat(STOCK_SELLING_PRICE);
+                STOCK_VAT_PERCENTAGE = parseFloat(STOCK_VAT_PERCENTAGE);
+                CART_QUANTITY = parseFloat(CART_QUANTITY);
+                totalAmountExcelVat += STOCK_SELLING_PRICE * product.CART_QUANTITY;
+                totalVatAmount += (STOCK_VAT_PERCENTAGE ? STOCK_VAT_PERCENTAGE / 100 : 0) * product.STOCK_SELLING_PRICE;
+            })
+            this.paymentSummary.subTotalExcelVat.amount = totalAmountExcelVat.toFixed(2);
+            this.paymentSummary.subTotalInclVat.amount = (totalVatAmount + totalAmountExcelVat).toFixed(2);
+            this.paymentSummary.totalVat.amount = totalVatAmount.toFixed(2);
+            this.paymentSummary.totalAmount.amount = (totalVatAmount + totalAmountExcelVat).toFixed(2);
+
+            let array = [];
+
+            array = Object.entries(this.paymentSummary).map(([key, value]) => ({
+                title: key,
+                amount: value.amount
+            }));
+            array.pop();
+            return array;
+        },
+        isPrescriptionRequired(){
+            return this.products.some(i => i.PRODUCT_PRESCRIPTION_REQUIRED);
+        },
     }
 }
 </script>
@@ -659,6 +696,7 @@ export default {
                                 display: flex;
                                 align-items: center;
                                 justify-content: center;
+                                font-weight: 400;
                             }
                         }
                     }
