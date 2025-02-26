@@ -62,20 +62,21 @@
                             </div>
                         </div>
                         <div class="right">
-                            <div class="add-images-btn">
-                                <button>{{ $t('add-images') }}</button>
+                            <div class="add-images-btn" v-if="prescriptions.length <= 5">
+                                <label for="add-img">{{ $t('add-images') }}</label>
+                                <input type="file" @change="handleUploadPrescription($event)" style="display: none;" id="add-img">
                             </div>
                         </div>
                     </div>
                     <div class="prescription-images">
                         <div class="images-wrapper">
-                            <div class="particular-prescription" v-for="image of prescriptionImages"
-                                @click="toggleImagePreview(image)">
+                            <div class="particular-prescription" v-for="image of prescriptions"
+                                @click="toggleImagePreview({...image, image: image.url})">
                                 <div class="presc-image">
-                                    <img :src="image.image" alt="">
+                                    <img :src="image.url" alt="">
                                 </div>
-                                <div class="delete-icon">
-                                    <img src="../../assets/images/pharmacy/delete-icon.svg" alt="">
+                                <div class="delete-icon" @click="handleDeletePrescription(index)">
+                                    <img src="../../assets/images/pharmacy/delete-icon.svg">
                                 </div>
                             </div>
                         </div>
@@ -262,6 +263,7 @@ export default {
                 { id: 3, image: require('../../assets/images/pharmacy/dummy-prescription.png') },
                 { id: 3, image: require('../../assets/images/pharmacy/dummy-prescription.png') },
             ],
+            prescriptions: [],
             products: [],
             basePath: 'http://172.18.3.196:3000/',
             openImagePreview: false,
@@ -291,6 +293,19 @@ export default {
         },
         getLangSpecifiedString(engStr, arStr) {
             return document.dir === 'ltr' ? engStr : arStr;
+        },
+        handleUploadPrescription(event){
+            const { target: {files}} = event;
+            const file = files[0];
+            this.prescriptions = [...this.prescriptions, {
+                file,
+                url: URL.createObjectURL(file)
+            }];
+            console.log(this.prescriptions)
+            event.target.value = '';
+        },
+        handleDeletePrescription(index){
+            this.prescriptions.splice(index, 1);
         },
         decreaseProductQuantity(index) {
             if(this.products[index].CART_QUANTITY > 1){
@@ -633,7 +648,7 @@ export default {
 
                     .right {
                         .add-images-btn {
-                            button {
+                            label {
                                 background: var(--theme-default);
                                 width: 126px;
                                 height: 36px;
@@ -641,6 +656,9 @@ export default {
                                 border-radius: 10px;
                                 border: none;
                                 outline: none;
+                                display: flex;
+                                align-items: center;
+                                justify-content: center;
                             }
                         }
                     }
