@@ -570,7 +570,7 @@
     "appointmentSession": "Appointment Session",
     "episode": "Episode",
     "dischargeSummary": "Discharge Summary Report",
-    "escortForm": "Escort Availability Report",
+    "escortForm": "Escort/Attendance Report ",
     "patientEducation": "Patient Education Report",
     "dischargeInstruction": "Discharge Instruction Report",
     "dischargeSummaryNATitle": "Discharge Summary",
