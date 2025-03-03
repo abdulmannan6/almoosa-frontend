@@ -100,11 +100,6 @@ export default {
       this.navigateTo("default");
     },
     processData() {
-      if (process.env.NODE_ENV !== "production") {
-        let otp = ("" + this.getOtp.otp_code).split("").map((x) => x);
-        this.$refs.otpInput.otp = [...otp];
-        this.otp = this.getOtp.otp_code;
-      }
       this.phone = this.getOtp.phone_number;
       this.email = this.getOtp.email_address;
       if (this.getUserId) {
@@ -118,6 +113,12 @@ export default {
           clearInterval(interval);
         }
       }, 1000);
+
+      if (process.env.NODE_ENV !== "production") {
+        let otp = ("" + this.getOtp.otp_code).split("").map((x) => x);
+        this.$refs.otpInput.otp = [...otp];
+        this.otp = this.getOtp.otp_code;
+      }
     },
     handleOnChange(e) {
       this.otp = e;
