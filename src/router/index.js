@@ -89,6 +89,7 @@ import NewPassword from "../pages/authentication/new_password";
 import Register from "../pages/authentication/register";
 import RegisterMedicalFile from "../pages/authentication/registerMedicalFile";
 import LoginDashboard from "../pages/authentication/login_dashboard";
+import Rider_login from "../pages/authentication/rider_login.vue";
 
 import CriticalCare from "../pages/critical-care";
 import InPatients from "../pages/in-patients";
@@ -853,6 +854,15 @@ const routes = [
             component: Login,
             meta: {
               title: "Login | Almoosa Health Group",
+              public: true,
+            },
+          },
+          {
+            path: "rider-login",
+            name: "Rider Login",
+            component: Rider_login,
+            meta: {
+              title: "Rider Login | Almoosa Health Group",
               public: true,
             },
           },

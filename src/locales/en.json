@@ -993,5 +993,10 @@
  "subTotalExcelVat": "Subtotal (Excel. VAT)",
  "subTotalInclVat": "Subtotal (Incl. VAT)",
   "totalVat": "Total VAT",
-  "couponDiscount": "Coupon Discount"
+  "couponDiscount": "Coupon Discount",
+  "tologinyour":"To login to your account ,enter the Required Details",
+  "login": "login",
+  "forgotPassword": "Forgot Password?",
+  "registeremail ":"Enter your register email or phone number"
+  
 }

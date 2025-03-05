@@ -33,7 +33,7 @@ function getProducts(query){
 }
 function getCategories(query = '') {
     return axios({
-      method: apiPath.ePharmacy.getCategories(query).method,
+      method: apiPath.ePharmacy.getCategories(query).method, 
       url: apiPath.ePharmacy.getCategories(query).url,
     })
 }
