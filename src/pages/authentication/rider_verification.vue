@@ -10,43 +10,38 @@
             </div>
 
         <div class="heading">
-            <span> {{ $t("welcome-to") }} </span>
-            <h2>{{$t("Enter Verification Code")}}</h2>
+            <h2>{{$t("enterVerificationCode")}}</h2>
         </div>
-
         <div class="instruction-line">
-            <p>{{$t("registeremail")}}</p>
+            <p>{{$t('registerEmail')}}</p>
         </div>
-
         <form action="">
             <div class="form">
                 <div class="form-fields">
                     <img src="../../assets/images/login/name.svg" alt="">
                     <input type="text"
-                     :placeholder="$t('enter-Name')">
+                     :placeholder="$t('enterEmailPhoneNumber')">
                 </div>
             </div>
 
             <div class="submit">
-                <button>{{ $t("Send Code") }}</button>
-                <button class="gray">{{ $t("Back") }}</button>
+                <button>{{ $t('sendCode') }}</button>
+                <button class="gray">{{ $t("back") }}</button>
             </div>
-
         </form>
-
-
-
     </div>
 </template>
 
-
-
 <style lang="scss" scoped>
 .user-register-main {
-    width: 100%;
+    width: 730px;
     padding: 60px;
     @media screen and (max-width:1200px) {
           padding: 0px;
+          width: 100%;
+            }
+            @media screen and (max-width: 830px) {
+            width: 100%;
             }
         .back-navigation {
             display: flex;
@@ -61,7 +56,6 @@
                     color: var(--theme-default);
                 }
             }
-
             .arrow-icon {
                 padding-top: .4em;
 
@@ -70,27 +64,18 @@
                 }
             }
         }
-
     .heading {
         padding-top: 6rem;
         @media screen and (max-width:991px) {
           padding-top: 0px;
             }
-
-        span {
-            font-size: 25px;
-            font-weight: 400;
-            color: #6AB654;
-        }
-
         h2 {
             font-size: 42px;
             font-weight: 400;
-            color: #6AB654;
+            color: #1E445C;
 
         }
     }
-
     .instruction-line {
         p {
             color: black;
@@ -98,7 +83,6 @@
             font-weight: 400;
         }
     }
-
     form {
         .form {
             width: 100%;
@@ -166,24 +150,25 @@
         .submit {
             width: 100%;
             margin-top: 2rem;
-
+            display: flex;
+            gap: 10px;
             button {
                 background-color: #6AB654;
                 color: white;
                 border: none;
                 border-radius: 7px;
-                width: 100%;
+                width:200px;
                 padding: 10px;
                 cursor: pointer;
                 font-size: 18px;
                 font-weight: 400;
             }
             .gray{
-                background-color: #6AB654;
+                background-color: lightgray;
                 color: white;
                 border: none;
                 border-radius: 7px;
-                width: 100%;
+                width: 130px;
                 padding: 10px;
                 cursor: pointer;
                 font-size: 18px;
@@ -215,7 +200,6 @@
 
 }
 </style>
-
 <script>
 export default {
     name: 'user-register',

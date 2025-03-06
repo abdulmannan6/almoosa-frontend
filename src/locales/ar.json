@@ -992,9 +992,13 @@
  "totalVat": "إجمالي ضريبة القيمة المضافة",
  "couponDiscount": "خصم قسيمة",
  "tologinyour":"لتسجيل الدخول إلى حسابك، أدخل التفاصيل المطلوبة",
- "login": "سجل دخولك",
+ "Login": "سجل دخولك",
  "forgotPassword": "هل نسيت كلمة السر",
- "registeremail ":"Enter your register email or phone number"
+ "registerEmail":"أدخل بريدك الإلكتروني المسجل أو رقم هاتفك",
+ "enterEmailPhoneNumber":"أدخل البريد الإلكتروني/رقم الهاتف",
+ "enterVerificationCode":"أدخل رمز التحقق",
+ "sendCode": "أرسل الرمز"
+
 
 
 

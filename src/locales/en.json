@@ -995,8 +995,11 @@
   "totalVat": "Total VAT",
   "couponDiscount": "Coupon Discount",
   "tologinyour":"To login to your account ,enter the Required Details",
-  "login": "login",
+  "Login": "login",
   "forgotPassword": "Forgot Password?",
-  "registeremail ":"Enter your register email or phone number"
+  "registerEmail":"Enter your register email or phone number",
+  "enterEmailPhoneNumber":"Enter Email/Phone Number",
+ "enterVerificationCode":"Enter Verification Code",
+ "sendCode":"Send Code"
   
 }

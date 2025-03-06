@@ -90,6 +90,7 @@ import Register from "../pages/authentication/register";
 import RegisterMedicalFile from "../pages/authentication/registerMedicalFile";
 import LoginDashboard from "../pages/authentication/login_dashboard";
 import Rider_login from "../pages/authentication/rider_login.vue";
+import Rider_verification from "../pages/authentication/rider_verification.vue";
 
 import CriticalCare from "../pages/critical-care";
 import InPatients from "../pages/in-patients";
@@ -863,6 +864,15 @@ const routes = [
             component: Rider_login,
             meta: {
               title: "Rider Login | Almoosa Health Group",
+              public: true,
+            },
+          },
+          {
+            path: "rider-forgot-password",
+            name: "Rider Forgot Password",
+            component: Rider_verification,
+            meta: {
+              title: "Forgot Password | Almoosa Health Group",
               public: true,
             },
           },

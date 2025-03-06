@@ -17,7 +17,6 @@
         <div class="instruction-line">
             <p>{{$t("tologinyour")}}</p>
         </div>
-
         <form action="">
             <div class="form">
                 <div class="form-fields">
@@ -31,34 +30,36 @@
                 </div>
                 <div class="forget-password">
                     <div class="check">
-                        <input type="checkbox" >
+                        <input type="checkbox" id="remember-me" name="remember-me" >
                         <label for="remember-me">{{$t("remember-me")}}</label>
                     </div>
-                      <span>{{ $t('forgotPassword') }}</span>
+                    <div class="forget-span">
+                        <span @click="goToVerfication()">{{ $t('forgotPassword') }}</span>
+                    </div>
                 </div>
-
-
             </div>
-
             <div class="submit">
-                <button>{{ $t("login") }}</button>
+                <button>{{ $t("Login") }}</button>
             </div>
-
         </form>
-
-
-
     </div>
 </template>
 
-
-
 <style lang="scss" scoped>
 .user-register-main {
-    width: 100%;
+    width: 630px;
     padding: 60px;
     @media screen and (max-width:1200px) {
           padding: 0px;
+          width:500px;
+            }
+            @media screen and (max-width:1100px) {
+          padding: 1rem;
+          width:450px;
+            }
+            @media screen and (max-width:1000px) {
+          padding: 1rem;
+          width:100%;
             }
         .back-navigation {
             display: flex;
@@ -159,16 +160,28 @@
         align-items: center;
         gap: 5px;
         input{
-            accent-color: green;
+                    accent-color: green;
             color: green;
+            border: 1px solid green;
+            width: 30px;
+            height: 15px;
+        cursor: pointer;
         }
         label{
             color: #6AB654;
+        cursor: pointer;
         }
-        span{
-            cursor: pointer;
-        }
+    
     }
+    .forget-span{
+            cursor: pointer;
+            span{
+                color: black;
+                font-size: 16px;
+                font-weight: 400;
+                cursor: pointer;
+            }
+        }
 }
 
 
@@ -222,6 +235,7 @@ export default {
     name: 'user-register',
     data() {
         return {
+
             loginOptions: [
                 {
                     text: "male",
@@ -238,6 +252,9 @@ export default {
     methods: {
         goBack(){
             this.$router.go(-1);
+        },
+        goToVerfication(){
+            this.$router.push({name:"Rider Forgot Password"});
         }
     }
 }
