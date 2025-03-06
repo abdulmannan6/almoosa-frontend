@@ -121,6 +121,8 @@ import CategorizedProducts from "../pages/pharmacy/categorized-products.vue";
 // import UserRegister from '../pages/authentication/user-register.vue';
 import CategoriesListing from "../pages/pharmacy/categories-listing.vue";
 
+import RiderOrder from "../pages/rider-panel/rider-order.vue";
+
 Vue.use(Router);
 
 const routes = [
@@ -137,6 +139,15 @@ const routes = [
           title: "Coming Soon | Almoosa Health Group",
         },
       },
+          //RIDER SECTION FOR ORDER RIDERS   
+    {
+      path:'rider-orders',
+      component: RiderOrder,
+      name: 'Rider Order',
+      meta: {
+        public: true
+      }
+       },
       {
         path: "contact-us",
         name: "Contact Us",
@@ -314,6 +325,9 @@ const routes = [
           },
         ],
       },
+
+
+
       {
         path: "appointment",
         component: AppointmentModule,
@@ -1100,6 +1114,7 @@ const routes = [
           public: true
         }
       },
+       
       {
         path: 'my-favorites',
         component: MyFavorites,
@@ -1176,6 +1191,11 @@ const routes = [
       },
     ]
   },
+
+
+
+
+
   {
     path: "*",
     redirect: "/coming-soon",
