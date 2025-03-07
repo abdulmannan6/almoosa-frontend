@@ -122,6 +122,7 @@ import CategorizedProducts from "../pages/pharmacy/categorized-products.vue";
 import CategoriesListing from "../pages/pharmacy/categories-listing.vue";
 
 import RiderOrder from "../pages/rider-panel/rider-order.vue";
+import OrderDeliverd from "../pages/rider-panel/order-deliverd.vue";
 
 Vue.use(Router);
 
@@ -148,6 +149,15 @@ const routes = [
         public: true
       }
        },
+       {
+        path:'order-deliverd',
+        component: OrderDeliverd,
+        name: 'Order Deliverd',
+        meta: {
+          public: true
+        }
+         },
+
       {
         path: "contact-us",
         name: "Contact Us",

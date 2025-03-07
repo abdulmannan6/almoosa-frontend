@@ -997,8 +997,11 @@
  "registerEmail":"أدخل بريدك الإلكتروني المسجل أو رقم هاتفك",
  "enterEmailPhoneNumber":"أدخل البريد الإلكتروني/رقم الهاتف",
  "enterVerificationCode":"أدخل رمز التحقق",
- "sendCode": "أرسل الرمز"
-
+ "sendCode": "أرسل الرمز",
+ "order-Amount":"مبلغ الطلب",
+ "viewDetails": "عرض التفاصيل",
+ "vehicalNumeber":"رقم المركبة",
+ "vehicalType":"نوع المركبة"
 
 
 

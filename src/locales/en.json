@@ -1000,6 +1000,10 @@
   "registerEmail":"Enter your register email or phone number",
   "enterEmailPhoneNumber":"Enter Email/Phone Number",
  "enterVerificationCode":"Enter Verification Code",
- "sendCode":"Send Code"
+ "sendCode":"Send Code",
+ "order-Amount":"Order Amount",
+ "viewDetails": "View Details",
+ "vehicalNumeber":"Vehical Numeber",
+ "vehicalType":"Vehical Type"
   
 }

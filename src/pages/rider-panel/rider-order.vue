@@ -4,31 +4,292 @@
         <div class="my-orders-section">
             <div class="my-orders-tabs">
                 <div class="tabs-wrapper">
-                    <div class="particular-tab" 
-                v-for="orderTab in orderTabs" 
-                :key="orderTab.title"
-                :class="{ active: orderTab.title === activeTab }" 
-                @click="goToOrderHistory(orderTab.title)">
-                <div class="tab-title">
-                    <span>{{ orderTab.title }}</span>
-                </div>      
-            </div>
+                    <div class="particular-tab" v-for="orderTab in orderTabs" :key="orderTab.title"
+                        :class="{ active: orderTab.title === activeTab }" @click="goToOrderHistory(orderTab.title)">
+                        <div class="tab-title">
+                            <span>{{ orderTab.title }}</span>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
-      <div class="active-order" v-if="activeTab === 'Active Order'" >
-        <div class="order-id">
-            <div class="upper-section">
-                <div class="left">
-                    <p>Order ID </p>
-                    <span>46568799</span>
+
+        <div class="active-order" v-if="activeTab === 'Active Order'">
+            <div class="order-id">
+                <div class="upper-section">
+                    <div class="left">
+                        <p>Order ID</p>
+                        <span>46568799</span>
+                    </div>
+                    <div class="right">
+                        <p>Delivery Mode</p>
+                        <span>Fast Delivery</span>
+                    </div>
+                    <div class="navigate">
+                        <button>
+                            Go To Navigate
+                            <img src="../../assets/images/pharmacy/white-map.svg" alt="">
+                        </button>
+                    </div>
                 </div>
+                <div class="map-section">
+                    <img src="../../assets/images/pharmacy/map-marker.svg" alt="">
+                    <p><span>Address:</span> Mohammed bin Abdul-Aziz Street، Level 29, Olaya Towers, Tower B
+                        Intersection of Olaya
+                        Street &, Riyadh</p>
+                </div>
+                <div class="order-delivery-date">
+                    <div class="left">
+                        <div class="date">
+                            <img src="../../assets/images/pharmacy/green-clock.svg" alt="">
+                            <span>Order Pickup Date & Time: </span>
+                            <p>22 jun 2024, 01:30 PM</p>
+                        </div>
+                        <div class="date">
+                            <img src="../../assets/images/pharmacy/green-clock.svg" alt="">
+                            <span>Order Pickup Date & Time: </span>
+                            <p>22 jun 2024, 01:30 PM</p>
+
+                        </div>
+                    </div>
+
+                    <div class="right">
+                        <span>Order Amount</span>
+                        <span class="price">SAR 300.00</span>
+                    </div>
+
+                </div>
+                <div class="order-status">
+                    <div class="status">
+                        <div class="span-orange">
+                            <span class="orange">Order Picked</span>
+                        </div>
+                    </div>
+                    <div class="btn-section">
+                        <button>View Details</button>
+                    </div>
+                </div>
+
             </div>
-
         </div>
-      </div>
+        <div class="active-order" v-if="activeTab === 'Active Order'">
+            <div class="order-id">
+                <div class="upper-section">
+                    <div class="left">
+                        <p>Order ID</p>
+                        <span>46568799</span>
+                    </div>
+                    <div class="right">
+                        <p>Delivery Mode</p>
+                        <span>Fast Delivery</span>
+                    </div>
+                    <div class="navigate">
+                        <button>
+                            Go To Navigate
+                            <img src="../../assets/images/pharmacy/white-map.svg" alt="">
+                        </button>
+                    </div>
+                </div>
+                <div class="map-section">
+                    <img src="../../assets/images/pharmacy/map-marker.svg" alt="">
+                    <p><span>Address:</span> Mohammed bin Abdul-Aziz Street، Level 29, Olaya Towers, Tower B
+                        Intersection of Olaya
+                        Street &, Riyadh</p>
+                </div>
+                <div class="order-delivery-date">
+                    <div class="left">
+                        <div class="date">
+                            <img src="../../assets/images/pharmacy/green-clock.svg" alt="">
+                            <span>Order Pickup Date & Time: </span>
+                            <p>22 jun 2024, 01:30 PM</p>
+                        </div>
+                        <div class="date">
+                            <img src="../../assets/images/pharmacy/green-clock.svg" alt="">
+                            <span>Order Pickup Date & Time: </span>
+                            <p>22 jun 2024, 01:30 PM</p>
 
-        <div class="profile-section"  v-if="activeTab === 'Profile'">
+                        </div>
+                    </div>
+
+                    <div class="right">
+                        <span>Order Amount</span>
+                        <span class="price">SAR 300.00</span>
+                    </div>
+
+                </div>
+                <div class="order-status">
+                    <div class="status">
+                        <div class="span-orange">
+                            <span class="orange">Order Picked</span>
+                        </div>
+                    </div>
+                    <div class="btn-section">
+                        <button>View Details</button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+
+        <div class="active-order" v-if="activeTab === 'Order History'">
+            <div class="order-id">
+                <div class="upper-section">
+                    <div class="left">
+                        <p>Order ID</p>
+                        <span>46568799</span>
+                    </div>
+                    <div class="right">
+                        <p>Delivery Mode</p>
+                        <span>Fast Delivery</span>
+                    </div>
+                </div>
+                <div class="map-section">
+                    <img src="../../assets/images/pharmacy/map-marker.svg" alt="">
+                    <p><span>Address:</span> Mohammed bin Abdul-Aziz Street، Level 29, Olaya Towers, Tower B
+                        Intersection of Olaya
+                        Street &, Riyadh</p>
+                </div>
+                <div class="order-delivery-date">
+                    <div class="left">
+                        <div class="date">
+                            <img src="../../assets/images/pharmacy/green-clock.svg" alt="">
+                            <span>Order Pickup Date & Time: </span>
+                            <p>22 jun 2024, 01:30 PM</p>
+                        </div>
+                        <div class="date">
+                            <img src="../../assets/images/pharmacy/green-clock.svg" alt="">
+                            <span>Order Pickup Date & Time: </span>
+                            <p>22 jun 2024, 01:30 PM</p>
+
+                        </div>
+                    </div>
+
+                    <div class="right">
+                        <span>Order Amount</span>
+                        <span class="price">SAR 300.00</span>
+                    </div>
+
+                </div>
+                <div class="order-status">
+                    <div class="status">
+                        <div class="span">
+                            <span>Delivered</span>
+                        </div>
+                    </div>
+                    <div class="btn-section">
+                        <button>View Details</button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+        <div class="active-order" v-if="activeTab === 'Order History'">
+            <div class="order-id">
+                <div class="upper-section">
+                    <div class="left">
+                        <p>Order ID</p>
+                        <span>46568799</span>
+                    </div>
+                    <div class="right">
+                        <p>Delivery Mode</p>
+                        <span>Fast Delivery</span>
+                    </div>
+                </div>
+                <div class="map-section">
+                    <img src="../../assets/images/pharmacy/map-marker.svg" alt="">
+                    <p><span>Address:</span> Mohammed bin Abdul-Aziz Street، Level 29, Olaya Towers, Tower B
+                        Intersection of Olaya
+                        Street &, Riyadh</p>
+                </div>
+                <div class="order-delivery-date">
+                    <div class="left">
+                        <div class="date">
+                            <img src="../../assets/images/pharmacy/green-clock.svg" alt="">
+                            <span>Order Pickup Date & Time: </span>
+                            <p>22 jun 2024, 01:30 PM</p>
+                        </div>
+                        <div class="date">
+                            <img src="../../assets/images/pharmacy/green-clock.svg" alt="">
+                            <span>Order Pickup Date & Time: </span>
+                            <p>22 jun 2024, 01:30 PM</p>
+
+                        </div>
+                    </div>
+
+                    <div class="right">
+                        <span>Order Amount</span>
+                        <span class="price">SAR 300.00</span>
+                    </div>
+
+                </div>
+                <div class="order-status">
+                    <div class="status">
+                        <div class="span">
+                            <span>Delivered</span>
+                        </div>
+                    </div>
+                    <div class="btn-section">
+                        <button>View Details</button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+        <div class="active-order" v-if="activeTab === 'Order History'">
+            <div class="order-id">
+                <div class="upper-section">
+                    <div class="left">
+                        <p>Order ID</p>
+                        <span>46568799</span>
+                    </div>
+                    <div class="right">
+                        <p>Delivery Mode</p>
+                        <span>Fast Delivery</span>
+                    </div>
+                </div>
+                <div class="map-section">
+                    <img src="../../assets/images/pharmacy/map-marker.svg" alt="">
+                    <p><span>Address:</span> Mohammed bin Abdul-Aziz Street، Level 29, Olaya Towers, Tower B
+                        Intersection of Olaya
+                        Street &, Riyadh</p>
+                </div>
+                <div class="order-delivery-date">
+                    <div class="left">
+                        <div class="date">
+                            <img src="../../assets/images/pharmacy/green-clock.svg" alt="">
+                            <span>Order Pickup Date & Time: </span>
+                            <p>22 jun 2024, 01:30 PM</p>
+                        </div>
+                        <div class="date">
+                            <img src="../../assets/images/pharmacy/green-clock.svg" alt="">
+                            <span>Order Pickup Date & Time: </span>
+                            <p>22 jun 2024, 01:30 PM</p>
+
+                        </div>
+                    </div>
+
+                    <div class="right">
+                        <span>Order Amount</span>
+                        <span class="price">SAR 300.00</span>
+                    </div>
+
+                </div>
+                <div class="order-status">
+                    <div class="status">
+                        <div class="span">
+                            <span>Delivered</span>
+                        </div>
+                    </div>
+                    <div class="btn-section">
+                        <button>View Details</button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="profile-section" v-if="activeTab === 'Profile'">
             <div class="fields-wrapper">
                 <div class="profile">
                     <div class="profile-pic">
@@ -40,7 +301,8 @@
                     </div>
                 </div>
                 <div class="input-field">
-                    <label for="">{{ $t('national-id') }}</label>
+                    <!-- <label for="">{{ $t('national-id') }}</label> -->
+                     <label for="">National ID</label>
                     <div class="field-wrap">
                         <div class="field">
                             <input type="text" :placeholder="'3475634538547'">
@@ -48,16 +310,18 @@
                     </div>
                 </div>
                 <div class="input-field">
-                    <label for="">{{ $t('phone-no') }}</label>
+                    <!-- <label for="">{{ $t('phone-no') }}</label> -->
+                    <label for="">Phone No</label>
                     <div class="field-wrap">
                         <div class="field">
                             <input type="text" :placeholder="'+966 1472364342'">
                         </div>
                     </div>
                 </div>
-               
+
                 <div class="input-field">
-                    <label for="">{{ $t('gender') }}</label>
+                    <!-- <label for="">{{ $t('gender') }}</label> -->
+                    <label for="">Gender</label>
                     <div class="field-wrap">
                         <div class="field">
                             <input type="text" :placeholder="'Male'">
@@ -65,7 +329,8 @@
                     </div>
                 </div>
                 <div class="input-field">
-                    <label for="">{{ $t('age') }}</label>
+                    <!-- <label for="">{{ $t('age') }}</label> -->
+                    <label for="">Age</label>
                     <div class="field-wrap">
                         <div class="field">
                             <input type="text" :placeholder="'18'">
@@ -73,7 +338,8 @@
                     </div>
                 </div>
                 <div class="input-field">
-                    <label for="">{{ $t('address') }}</label>
+                    <!-- <label for="">{{ $t('address') }}</label> -->
+                    <label for="">Address</label>
                     <div class="field-wrap">
                         <div class="field">
                             <input type="text" :placeholder="'B-II 8, Riyadh , Saudia Arabia'">
@@ -98,7 +364,7 @@
                 </div>
             </div>
         </div>
-       
+
     </div>
 </template>
 
@@ -107,12 +373,12 @@
 export default {
     data() {
         return {
-            activeTab: 'Active Order', 
-        orderTabs: [
-            { title: 'Active Order' },
-            { title: 'Order History' },
-            { title: 'Profile' },
-        ],
+            activeTab: 'Active Order',
+            orderTabs: [
+                { title: 'Active Order' },
+                { title: 'Order History' },
+                { title: 'Profile' },
+            ],
         }
     },
     methods: {
@@ -121,7 +387,7 @@ export default {
         },
         // goToOrderHistory(query) {
         //     console.log("this  method is working");
-            
+
         //     if(query==='Active Order'){
         //         this.activeOrder=true;
         //         this.orderHistory=false;
@@ -140,15 +406,16 @@ export default {
         //     }
         // }
         goToOrderHistory(query) {
-        this.activeTab = query; // Update the active tab
-        console.log("Switched to:", query);
-    }
+            this.activeTab = query; // Update the active tab
+            console.log("Switched to:", query);
+        }
     }
 }
 </script>
 <style scoped lang="scss">
 .rider-orders-main {
     padding: .5rem;
+    background-color: #d3d3d340;
 
     .profile-section {
         width: 100%;
@@ -160,43 +427,49 @@ export default {
             grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
             gap: 1rem;
 
-             .profile{
+            .profile {
                 width: 100%;
                 display: flex;
-                gap:10px;
+                gap: 10px;
                 align-items: center;
                 padding: 1rem;
                 border: 1px solid white;
                 background-color: #FFFFFF;
                 border-radius: 15px;
-                .profile-pic{
-                   width: 67px;
-                   height: 74px;
-                   img{
-                    width: 100%;
-                    height: 100%;
-                   }
+
+                .profile-pic {
+                    width: 67px;
+                    height: 74px;
+
+                    img {
+                        width: 100%;
+                        height: 100%;
+                    }
                 }
-                .profile-info{
+
+                .profile-info {
                     display: flex;
                     flex-direction: column;
-                     gap: 10px;
-                    h2{
+                    gap: 10px;
+
+                    h2 {
                         font-size: 16px;
                         font-weight: 400;
                         color: #1E445C;
                         margin: 0;
 
                     }
-                    h3{
+
+                    h3 {
                         font-size: 14px;
                         font-weight: 400;
-                        color:#808D9E;
+                        color: #808D9E;
                         margin: 0;
                     }
-                  
-                   }
-             }
+
+                }
+            }
+
             .input-field {
                 width: 100%;
                 display: flex;
@@ -220,7 +493,7 @@ export default {
                         border: 1px solid #E2E8F0;
                         border-radius: 8px;
                         padding: .1em 1em;
-
+                        background-color: #FFFFFF;
                         input {
                             width: 100%;
                             height: 100%;
@@ -239,39 +512,255 @@ export default {
                     }
                 }
             }
-            
+
         }
     }
+
     .my-orders-tabs {
-                width: 100%;
+        width: 100%;
 
-                .tabs-wrapper {
-                    width: 100%;
-                    display: flex;
+        .tabs-wrapper {
+            width: 100%;
+            display: flex;
 
-                    .particular-tab {
-                        width: 110px;
-                        display: flex;
-                        justify-content: center;
-                        cursor: pointer;
-                        border-bottom: 3px solid #E2E8F0;
+            .particular-tab {
+                width: 110px;
+                display: flex;
+                justify-content: center;
+                cursor: pointer;
+                border-bottom: 3px solid #E2E8F0;
 
-                        .tab-title {
-                            font-size: 16px;
-                            font-weight: 400;
-                            color: #808D9E;
-                            padding-bottom: 1em;
-                        }
+                .tab-title {
+                    font-size: 16px;
+                    font-weight: 400;
+                    color: #808D9E;
+                    padding-bottom: 1em;
+                }
 
-                        &.active {
-                            border-bottom: 3px solid var(--theme-default);
+                &.active {
+                    border-bottom: 3px solid var(--theme-default);
 
-                            .tab-title {
-                                color: var(--theme-default);
-                            }
-                        }
+                    .tab-title {
+                        color: var(--theme-default);
                     }
                 }
             }
+        }
+    }
+
+    .active-order {
+        padding: 1rem;
+        background: white;
+        margin-block: 1rem;
+        border-radius: 8px;
+
+        .order-id {
+            border-radius: 8px;
+
+            .upper-section {
+                display: flex;
+                -webkit-box-align: center;
+                -ms-flex-align: center;
+                align-items: center;
+                gap: 10px;
+                justify-content: space-between;
+                border-bottom: 1px solid lightgray !important;
+                padding-bottom: 1rem;
+
+                .left {
+                    p {
+                        font-size: 10px;
+                        margin: 0px;
+                    }
+
+                    span {
+                        font-size: 12px;
+                        font-weight: 600;
+                        color: #1E445C;
+                        margin: 0px
+                    }
+                }
+
+                .right {
+                    p {
+                        font-size: 10px;
+                        margin: 0px;
+                        color: #4C4C4C;
+                    }
+
+                    span {
+                        font-size: 11px;
+                        font-weight: 400;
+                        color: #6AB654;
+                    }
+                }
+                .navigate{
+                    button{
+                    display: flex;
+                    align-items: center;
+                    gap:5px;
+                    cursor: pointer;
+                    background-color: #6AB654;
+                    color: #FFFFFF;
+                    border: none;
+                    outline: none;
+                    border-radius: 27px;
+                    height: 30px;
+                    width: 130px;
+                    }
+                }
+            }
+
+            .map-section {
+                display: flex;
+                align-items: center;
+                gap: 1rem;
+                font-size: 10px;
+                padding-block: 15px;
+                border-bottom: 1px solid lightgray;
+
+                img {
+                    width: 18px;
+                    height: 18px;
+                }
+
+                p {
+                    font-size: 10px;
+                    font-weight: 400;
+                    margin: 0px;
+
+                    span {
+                        color: #4C4C4C;
+                        font-weight: 400;
+                        font-size: 11px;
+                    }
+                }
+
+            }
+
+            .order-delivery-date {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 10px;
+                padding-block: 15px;
+                border-bottom: 1px solid lightgray;
+
+                .left {
+                    display: flex;
+                    flex-direction: column;
+                    gap: 10px;
+
+                    .date {
+                        display: flex;
+                        align-items: center;
+                        gap: 5px;
+
+                        img{
+                            width: 13px;
+                            height: 13px;
+                        }
+
+                        span {
+                            font-size: 11px;
+                            font-weight: 400;
+                        }
+
+                        p {
+                            font-size: 10px;
+                            margin: 0px;
+                        }
+                    }
+                }
+
+                .right {
+                    display: flex;
+                    flex-direction: column;
+                    gap: 10px;
+
+                    span {
+                        font-size: 10px;
+                        font-weight: 400;
+                        // margin: 0px;
+
+                    }
+
+                    .price {
+                        font-size: 12px;
+                        color: #1E445C;
+                        font-weight: 400;
+
+                    }
+                }
+            }
+
+            .order-status {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                padding-block: 15px;
+
+                .status {
+                    width: 200px;
+                    border: 1px solid lightgray;
+                    padding: 6px;
+                    border-radius: 27px;
+
+                    .span {
+                        background-color: #add8e652;
+                        padding-inline: 8px;
+                        border-radius: 24px;
+                        width: 80px;
+
+                        span {
+                            font-size: 14px;
+                            font-weight: 400;
+                            color: green;
+
+                        }
+                    }
+                }
+                .status {
+                    width: 200px;
+                    border: 1px solid lightgray;
+                    padding: 6px;
+                    border-radius: 27px;
+
+                    .span {
+                        background-color: #add8e652;
+                        padding-inline: 8px;
+                        border-radius: 24px;
+                        width: 80px;
+
+                        span {
+                            font-size: 14px;
+                            font-weight: 400;
+                            color: green;
+                        }
+                    }
+                    .span-orange {
+                        background-color: #FF6B021A;
+                        padding-inline: 8px;
+                        border-radius: 24px;
+                        width: 120px;
+                        .orange{
+                            color: #FFA500;
+                            width: 120px;     
+                        }
+                    }
+                }
+                .btn-section {
+                    button {
+                        border: none;
+                        border-radius: 27px;
+                        background: #6AB654;
+                        width: 122px;
+                        color: white;
+                        height: 30px;
+                    }
+                }
+            }
+        }
+    }
 }
 </style>
