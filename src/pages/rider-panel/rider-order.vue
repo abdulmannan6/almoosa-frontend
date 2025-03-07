@@ -522,7 +522,7 @@ export default {
         .tabs-wrapper {
             width: 100%;
             display: flex;
-
+            justify-content: space-between;
             .particular-tab {
                 width: 110px;
                 display: flex;
@@ -699,6 +699,7 @@ export default {
                 align-items: center;
                 justify-content: space-between;
                 padding-block: 15px;
+                gap:10px;
 
                 .status {
                     width: 200px;
