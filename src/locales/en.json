@@ -992,7 +992,7 @@
  "productStockFull": "You cannot buy more than the stock",
  "subTotalExcelVat": "Subtotal (Excel. VAT)",
  "subTotalInclVat": "Subtotal (Incl. VAT)",
-  "totalVat": "Total VAT",
+  "totalVat": "Total VAT ({percentage}%)",
   "couponDiscount": "Coupon Discount",
   "tologinyour":"To login to your account ,enter the Required Details",
   "Login": "login",
@@ -1004,6 +1004,10 @@
  "order-Amount":"Order Amount",
  "viewDetails": "View Details",
  "vehicalNumeber":"Vehical Numeber",
- "vehicalType":"Vehical Type"
-  
+ "vehicalType":"Vehical Type",
+ "couponCodeRequired": "Coupon code is required",
+ "voucherApplyLimitation": "Your purchase must be of minimum {amount} SAR to apply this voucher",
+ "prescriptionRequired": "Prescription is required",
+ "youAre": "You are",
+ "behindForFreeDelivery": "behind for free delivery. Add more items, to get free Shipping or go for Delivery Method."
 }

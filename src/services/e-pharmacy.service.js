@@ -15,7 +15,9 @@ export const EPharmacyService = {
     addToCart,
     updateCart,
     removeFromCart,
-    clearCart
+    clearCart,
+    validateCoupon,
+    getCmsSettings
 }
 
 function homePageListing() {
@@ -114,5 +116,19 @@ function getCart(){
   return axios({
     method: apiPath.ePharmacy.getCart().method,
     url: apiPath.ePharmacy.getCart().url
+  })
+}
+
+function validateCoupon(code){
+  return axios({
+    method: apiPath.ePharmacy.validateCoupon(code).method,
+    url: apiPath.ePharmacy.validateCoupon(code).url
+  })
+}
+
+function getCmsSettings(){
+  return axios({
+    method: apiPath.ePharmacy.getCmsSettings().method,
+    url: apiPath.ePharmacy.getCmsSettings().url
   })
 }

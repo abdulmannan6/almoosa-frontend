@@ -44,7 +44,10 @@ export const userService = {
     redeemLoyaltyPoints,
     clearCart,
     getCartCount,
-    setCart
+    setCart,
+    setTempOrderData,
+    removeTempOrderData,
+    getTempOrderData
 };
 
 import axios from "axios";
@@ -59,6 +62,7 @@ const preferredLayout = 'user-layout';
 const userRole = 'userRole';
 
 const paymentToBeBook = 'booking'
+const tempOrderDataKey = 'tempOrderData';
 
 let userDataStorage = sessionStorage;
 
@@ -86,6 +90,30 @@ function removeLoginInfo() {
     sessionStorage.removeItem(jwtTokenKey);
     localStorage.removeItem(userInfo);
     localStorage.removeItem(jwtTokenKey);
+}
+
+function setTempOrderData(key,value){
+    const tempDataModel = {
+        prescriptions: [],
+        coupon: null,
+        wallet_amount: 0,
+    }
+    const tempData = getTempOrderData() ? getTempOrderData() : tempDataModel;
+    tempData[key] = value;
+    userDataStorage.setItem(tempOrderDataKey, JSON.stringify(tempData));
+}
+
+function removeTempOrderData(){
+    userDataStorage.removeItem(tempOrderDataKey);
+}
+
+function getTempOrderData(){
+    const tempData = userDataStorage.getItem(tempOrderDataKey);
+    if(tempData){
+        return JSON.parse(tempData)
+    }else{
+        return null;
+    }
 }
 
 function currentUser() {

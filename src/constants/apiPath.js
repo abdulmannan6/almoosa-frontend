@@ -208,5 +208,7 @@ export const apiPath = {
         removeFromCart: (id) => getApiObject('delete', 'cart/' + id),
         clearCart: () => getApiObject('delete', 'cart/clear-cart'),
         getCart: () => getApiObject('get', 'cart'),
+        validateCoupon: (code) => getApiObject('get', 'coupons/' + code),
+        getCmsSettings: () => getApiObject('get', 'cms-settings')
     }
 };

@@ -989,7 +989,7 @@
  "productStockFull": "لا يمكنك شراء أكثر من الأسهم",
  "subTotalExcelVat": "المجموع الفرعي (باستثناء ضريبة القيمة المضافة)",
  "subTotalInclVat": "المجموع الفرعي (شامل ضريبة القيمة المضافة)",
- "totalVat": "إجمالي ضريبة القيمة المضافة",
+ "totalVat": "إجمالي ضريبة القيمة المضافة ({percentage}٪)",
  "couponDiscount": "خصم قسيمة",
  "tologinyour":"لتسجيل الدخول إلى حسابك، أدخل التفاصيل المطلوبة",
  "Login": "سجل دخولك",
@@ -1001,8 +1001,10 @@
  "order-Amount":"مبلغ الطلب",
  "viewDetails": "عرض التفاصيل",
  "vehicalNumeber":"رقم المركبة",
- "vehicalType":"نوع المركبة"
-
-
-
+ "vehicalType":"نوع المركبة",
+ "couponCodeRequired": "مطلوب رمز القسيمة",
+ "voucherApplyLimitation": "يجب أن يكون الحد الأدنى لمشترياتك {amount} ريال سعودي لتطبيق هذه القسيمة",
+ "prescriptionRequired": "الوصفة الطبية مطلوبة",
+  "youAre": "أنت على بعد",
+  "behindForFreeDelivery": "للحصول على التوصيل المجاني. أضف المزيد من العناصر للحصول على شحن مجاني أو اختر طريقة التوصيل."
 }

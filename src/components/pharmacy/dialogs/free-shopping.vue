@@ -6,8 +6,7 @@
                     <span>{{ $t('free-shipping') }}</span>
                 </div>
                 <div class="description w200">
-                    You are <span class="w500">{{ $t('sar') }} 292.18</span> behind for free delivery. Add more items,
-                    to get free Shipping or go for Delivery Method.
+                    {{$t('youAre')}} <span class="w500">{{ $t('sar') }} {{amount}}</span> {{$t('behindForFreeDelivery')}}
                 </div>
 
                 <div class="action-buttons w300">
@@ -31,6 +30,9 @@ export default {
         return {
             productStatus: ''
         }
+    },
+    props: {
+        amount: {type: String, default: 0}
     },
     methods: {
         handleClose() {
