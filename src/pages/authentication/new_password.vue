@@ -131,6 +131,7 @@ export default {
         ...this.userId,
         otp_code: this.otp,
         password: this.password,
+        role_id: 3,
       };
       authService.resetPassword(payload).then(
         (response) => {

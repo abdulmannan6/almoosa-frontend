@@ -39,7 +39,10 @@ export const apiPath = {
         homeHealthcare: getApiObject("get", "clinics/home-health-care", "v2"),
         subspecialities: (id) => getApiObject("get", "specialities/sub/" + id, 'v2'),
         clinicsV1: getApiObject("get", "clinics"),
+        queueClinics: getApiObject("get", "patient-queue/clinics"),
+        searchSpecialities: (query) => getApiObject("get", "specialities/search" + query),
         specialities: (query) => getApiObject("get", "specialities/parent" + query, "v2"),
+        clinicSpecialities: (query) => getApiObject("get", "specialities/search" + query, "v1"),
         specialitiesV1: getApiObject("get", "specialities"),
         symptomsSpecialitiesV1: getApiObject("get", "specialities/selected-questions"),
         findDoctors: (speciality, clinic, bookingType, currentLang) => {
@@ -61,14 +64,36 @@ export const apiPath = {
             }
             return getApiObject("get", "users/doctors" + queryString, "v2");
         },
+        searchDoctors: (speciality, clinic, bookingType, currentLang, query, limit = 0, page = 1) => {
+            let queryString = '';
+            if(limit){
+                queryString += "?limit=" + limit + "&page=" + page;
+            } else {
+                queryString += "?fetch_all=true";
+            }
+            if(query){
+                queryString += "&query=" + query;
+            }
+            if (speciality) {
+                queryString += "&speciality_id=" + speciality;
+            }
+            if (clinic) {
+                queryString += "&clinic_id=" + clinic;
+            }
+            if (bookingType) {
+                queryString += "&method=" + bookingType.toUpperCase();
+            }
+            return getApiObject("get", "find/doctors" + queryString);
+        },
         fetchTimeslots: (doctor, date, type, location_id) => getApiObject("get", "timeslots/by-location?doctor_id=" + doctor + (date ? "&dated=" + date : '') + (type ? "&type=" + type : '') + (location_id ? "&location_id=" + location_id : ''), "v2"),
         fetchMonthAvailability: (doctor, type, location_id, month, year) => getApiObject("get", "appointments/doctor/calendar?doctor_id=" + doctor + (type ? "&appointment_type=" + type : '') + (location_id ? "&location_id=" + location_id : '') + (month ? "&month=" + month : '') + (year ? "&year=" + year : ''), "v2"),
-        createAppointment: getApiObject("post", "appointments", "v2"),
+        createAppointment: getApiObject("post", "appointments/create", "v2"),
         updateAppointment: getApiObject("post", "appointments/reschedule", "v2"),
         cancelAppointment: getApiObject("post", "appointments/cancel", "v2"),
         todayAppointment: (id) => getApiObject("get", "appointments/today?doctor_id=" + id, 'v2'),
         doctorRating: (id) => getApiObject("get", "user-ratings/summary/" + id, 'v1'),
         currentDoctorRating: (query) => getApiObject("get", "user-ratings" + query),
+        queueAppointemnts: (query) => getApiObject("get", "appointments/patient/today" + query, 'v2'),
         ratePhysician: getApiObject("post", "user-ratings"),
         fetchAppointmentHistory: (patient_id, doctor_id) => getApiObject("get", "appointments/history?mrn_number=" + patient_id + "&doctor_id=" + doctor_id, "v2"),
         createPayment: getApiObject("post", "payment/confirm", "v2"),
@@ -81,6 +106,14 @@ export const apiPath = {
         oneStepCheckout: getApiObject("post", "payment/checkout-wizard/step-one"),
         joinTeleConsultation: getApiObject("post", "tele-consultation/token"),
         ringPatient: getApiObject("post", "tele-consultation/ring"),
+        getTicket: getApiObject("get", "patient-queue"),
+        getStatus: getApiObject("post", "patient-queue/token/status"),
+        walkinTicket: getApiObject("post", "patient-queue", "v1"),
+        appointmentTicket: getApiObject("post", "patient-queue"),
+        makeCheckin: getApiObject("post", "patient-queue/check-in"),
+        getDepartments: (query) => getApiObject("get", "patient-queue/departments" + query),
+        getCheckinDepartments: getApiObject("get", "patient-queue/departments/checkin"),
+        checkinAppointment: getApiObject("post", "appointments/check-in", "v2"),
     },
 
     promotions: {
@@ -179,6 +212,7 @@ export const apiPath = {
     systemConfig: {
         fetchSystemConfig: (query) => getApiObject("get", "system-settings" + query),
         encryptMrn: (mrn) => getApiObject("get", "encrypt/" + mrn),
+        fetchQueueConfig: (query) => getApiObject("get", "system-settings" + query),
     },
 
     medicalReports: {

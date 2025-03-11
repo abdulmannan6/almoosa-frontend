@@ -351,8 +351,11 @@ export default {
         patient_name_ar: this.getFullName(this.getUserInfo, null, "_ar"),
         phone_number: this.getUserInfo.phone_number,
         clinic_id:
-          this.getSelectedMedicationSession.doctor &&
-          this.getSelectedMedicationSession.doctor.speciality_id,
+          this.getSelectedMedicationSession.app_speciality_id ||
+          (this.getSelectedMedicationSession.doctor &&
+            this.getSelectedMedicationSession.doctor.default_speciality &&
+            this.getSelectedMedicationSession.doctor.default_speciality.id) ||
+          null,
         doctor_id: this.getSelectedMedicationSession.doctor_id,
         doctor_name: this.getFullName(this.getSelectedMedicationSession.doctor),
         doctor_name_ar: this.getFullName(
@@ -361,6 +364,7 @@ export default {
           "_ar"
         ),
         end_date: this.getSelectedMedicationSession.end_date,
+        visit_date: this.getSelectedMedicationSession.start_time,
         is_delivery: delivery,
         ...this.insuranceObj,
       };
@@ -432,7 +436,7 @@ export default {
         });
         let current_date = new Date();
         let next_req_date = new Date(this.medicationDueDate);
-        this.insuranceObj.due_date = due_date
+        this.insuranceObj.due_date = due_date;
 
         if (current_date < next_req_date) {
           let dueDateMessageTemplate =
@@ -499,16 +503,25 @@ export default {
     deliveryRequestModal() {
       const imagePath = require("../../assets/images/m-pill.svg");
 
+      let instructionModals = this.getInstruction;
+
+      let deliveryMessageTemplate =
+        instructionModals[
+          this.getLocaleKey("delivery_location", "", "_ar", "lower")
+        ];
       return this.$swal({
         title: this.$t("myMedication.modal.requestDeliveryTitle"),
-        confirmButtonText: this.$t("myMedication.modal.requestButton"),
+        confirmButtonText: this.$t("agree"),
         confirmButtonColor: "#4466f2",
+        cancelButtonText: this.$t("cancel"),
+        showCancelButton: true,
         imageUrl: imagePath,
         customClass: {
           container: "swal-custom-icon-top-padding",
         },
         html: `
               <div class="delivery-request-form-heading">
+                <h6><strong>${deliveryMessageTemplate} </strong></h6>
               </div>
               <div class="delivery-request-form-item">
                 <label for="delivery-request-request-address">${this.$t(

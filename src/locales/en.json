@@ -253,12 +253,14 @@
   },
   "modules": {
     "Virtual Consultations": "Virtual Consultations",
+    "Schedule Booking": "Schedule A Booking",
     "Remote Consultations": "Remote Consultation",
     "On-site Consultations": "On-site Consultation",
-    "On-spot Consultations": "On-spot Consultation",
+    "RRT Consultations": "RRT",
     "Book a Consultation": "Book a Consultation",
     "My Profile": "My Profile",
     "Medical File": "Medical File",
+    "Queue System": "Queue System",
     "Check Symptoms": "Check Symptoms",
     "View Family Member": " Family&nbsp;Member",
     "Upcoming Appointment": "Upcoming Appointment",
@@ -291,7 +293,6 @@
       "View your all inpatients data here": "View your all inpatients data here",
       "View your all critical outpatients data here": "View your all critical outpatients data here",
       "View your all ovr patients data here": "View your all OVR patients data here"
-
     }
   },
   "upcomingAppointment": {
@@ -303,6 +304,8 @@
     "date": "Filter by Date",
     "from": "From",
     "to": "To",
+    "checkinRestriction": "Check-in is only allowed between {allowedBefore} and {allowedAfter}.",
+    "appointmentPassed": "Appointment time has passed. Check-in is no longer possible. Last allowed check-in was {appointmentEnd}.",
     "selectDate": "Select Date",
     "modal": {
       "delete": "Appointment Cancelled",
@@ -310,6 +313,36 @@
       "confirm": "Hey, Wait!",
       "confirmText": "Are you sure, you want to cancel your appointment?"
     }
+  },
+  "queueSystem": {
+    "queueSystemTag": "Queue System",
+    "billNo": "Bill No:",
+    "date&Time": "Date & Time:",
+    "patientName": "Patient Name",
+    "doctorName": "Doctor Name",
+    "mrnNo": "MRN Number",
+    "appointmentDetails": "Appointment Details",
+    "createTicket": "Create Ticket",
+    "selectOption": "Select Option",
+    "walkin": "Walk-in",
+    "viewDetails":"View Details",
+    "ticketDetails": "Ticket Details",
+    "appointment": "Appointment",
+    "deparmtents": "Deparmtents",
+    "findSpecialist": "Find specialist by selecting department",
+    "searchDepartment": "Search for Department",
+    "list": "Ticket List",
+    "newRequest": "New Ticket Request",
+    "checkin": "Check-in",
+    "tokenNo": "Token No:",
+    "peopleAhead":"People Ahead:",
+    "minutes": "minutes",
+    "waitingTime": "Waiting Time:",
+    "bookAppointment": "Book Appointment",
+    "tokenSuccess": "Token generated successfully",
+    "regenerateTicket": "Re-create the ticket",
+    "tokenRegenerated": "Ticket regenerated successfully",
+    "selectDepartment": "Select Department"
   },
   "onspotConsultation": {
     "iAgree": "I Agree",
@@ -478,6 +511,7 @@
     "dateTime": "Date & Time",
     "payment": "Payment",
     "payNow": "Pay Now",
+    "checkIn": "Check-in",
     "payLater": "Pay Later",
     "modal": {
       "confirmed": "Appointment Confirmed",
@@ -724,6 +758,7 @@
   "back": "Back",
   "ash": "Almoosa Health",
   "loading": "Loading",
+  "selectAnyDepartment": "Select any department",
   "success": "Success",
   "failure": "Failed",
   "areYouSure": "Are you sure?",
@@ -732,6 +767,8 @@
   "yes": "Yes",
   "no": "No",
   "cancel": "Cancel",
+  "agree": "Agree",
+  "close": "Close",
   "changesDone": "Changes saved successfully",
   "changesReverted": "Changes has been reverted",
   "submit": "Submit",
