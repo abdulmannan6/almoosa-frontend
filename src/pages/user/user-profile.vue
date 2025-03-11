@@ -75,8 +75,13 @@
                       <div class="title">
                         {{ $t("selectPaymentMethod.walletAmount") }}
                       </div>
-                      <div class="value">
-                        {{ translateNumber(walletAmount) }} {{ $t("sar") }}
+                      <div class="value direction-ltr">
+                        <img
+                          class="dark-symbol-sm"
+                          :src="getImageUrl(dark_symbol)"
+                          alt=""
+                        />
+                        {{ translateNumber(walletAmount) }}
                       </div>
                     </div>
                   </template>
@@ -669,10 +674,14 @@ export default {
       specialities: [],
       walletAmount: null,
       loyaltyPointsConfig: null,
+      light_symbol: {},
+      default_symbol: {},
+      dark_symbol: {},
     };
   },
   mounted() {
     this.initializeData();
+    this.fetchCurrency();
     if (this.isDoctor) {
       this.checkDropdownValues();
     } else {
@@ -704,6 +713,35 @@ export default {
   },
   methods: {
     ...mapActions("user", ["updateUserInfo", "setUserInfo"]),
+    fetchCurrency() {
+      systemConfigService.fetchConfig("?title=APPLICATION_CONFIG").then(
+        (response) => {
+          if (response.data.status) {
+            let data = response.data.data.items;
+            this.systemConfig = { ...data[0] };
+
+            let config = JSON.parse(this.systemConfig.value);
+            console.log("Config is", config);
+
+            if (config && config.currency) {
+              this.light_symbol = config.currency.light_symbol;
+              this.dark_symbol = config.currency.dark_symbol;
+              this.default_symbol = config.currency.default_symbol;
+              console.log("Default Image is", this.default_symbol);
+              console.log("Light Image is", config.currency.light_symbol);
+              console.log("Dark Image is", config.currency.dark_symbol);
+            }
+          } else {
+            this.failureToast(response.data.message);
+          }
+        },
+        (error) => {
+          if (!this.isAPIAborted(error)) {
+            this.failureToast(error.response.data.message);
+          }
+        }
+      );
+    },
     fetchLoyalityPointsFactor() {
       systemConfigService.fetchConfig("?title=LOYALITY_POINTS_FACTOR").then(
         (response) => {
@@ -1249,5 +1287,11 @@ $primary-color: #55b047;
 }
 .flag {
   width: 2.5rem;
+}
+.dark-symbol-sm {
+  max-width: 0.8rem;
+}
+.direction-ltr {
+  display: inline-block !important; 
 }
 </style>

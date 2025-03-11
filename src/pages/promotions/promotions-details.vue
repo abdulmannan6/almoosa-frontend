@@ -25,11 +25,14 @@
           </div>
           <div class="promotion-detail-section">
             <div class="title">{{ $t("discount") }}</div>
-            <div class="value">
-              {{
-                promotion.discount +
-                (promotion.discount_type == "percentage" ? "%" : $t("sar"))
-              }}
+            <div class="value direction-ltr">
+              <template v-if="promotion.discount_type === 'percentage'">
+                {{ promotion.discount }}%
+              </template>
+              <template v-else>
+                <img class="dark-symbol-sm" :src="getImageUrl(dark_symbol)" alt="currency icon" />
+                {{ promotion.discount }}
+              </template>
             </div>
           </div>
           <div class="promotion-detail-section">
@@ -71,11 +74,14 @@
 
 <script>
 import { mapActions, mapGetters } from "vuex";
-import { promotionService } from "../../services";
+import { promotionService, systemConfigService } from "../../services";
 export default {
   data() {
     return {
       promotion: null,
+      light_symbol: {},
+      default_symbol: {},
+      dark_symbol: {},
     };
   },
   computed: {
@@ -108,11 +114,41 @@ export default {
     }
     this.promotion = { ...this.getSelectedPromotion, active: false };
     this.promotion.active = this.isActivePromotion();
+    this.fetchCurrency();
   },
   methods: {
     ...mapActions("user", ["updateUserInfo"]),
     isActivePromotion() {
       return this.promotion.promo_code == this.getUserInfo.promo_code;
+    },
+    fetchCurrency() {
+      systemConfigService.fetchConfig("?title=APPLICATION_CONFIG").then(
+        (response) => {
+          if (response.data.status) {
+            let data = response.data.data.items;
+            this.systemConfig = { ...data[0] };
+
+            let config = JSON.parse(this.systemConfig.value);
+            console.log("Config is", config);
+
+            if (config && config.currency) {
+              this.light_symbol = config.currency.light_symbol;
+              this.dark_symbol = config.currency.dark_symbol;
+              this.default_symbol = config.currency.default_symbol;
+              console.log("Default Image is", this.default_symbol);
+              console.log("Light Image is", config.currency.light_symbol);
+              console.log("Dark Image is", config.currency.dark_symbol);
+            }
+          } else {
+            this.failureToast(response.data.message);
+          }
+        },
+        (error) => {
+          if (!this.isAPIAborted(error)) {
+            this.failureToast(error.response.data.message);
+          }
+        }
+      );
     },
     applyPromotion() {
       let data = {
@@ -148,4 +184,7 @@ export default {
 </script>
 
 <style lang="scss" scoped>
+.dark-symbol-sm {
+  max-width: 0.7rem;
+}
 </style>

@@ -829,7 +829,7 @@
   "service_and_packages_terms": "Packages Terms",
   "tamaraValidation": "Tamara restricts payments between {min} and {max} SAR only",
   "enterAmount": "Enter Amount",
-  "amountInSAR": "Amount in SAR",
+  "amountInSAR": "Amount in Saudi Riyal",
   "invalidAmount": "Invalid Amount",
   "partial": "Partial",
   "tamaraPaymentAlreadyDone": "Tamara payment already done",

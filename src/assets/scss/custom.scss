@@ -2944,6 +2944,9 @@ input[type="date"]::-webkit-calendar-picker-indicator {
     }
   }
 }
+.direction-ltr {
+  direction: ltr;
+}
 html {
   font-size: var(--globalFontSize);
   --globalFontSize: 16px;
