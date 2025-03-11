@@ -21,12 +21,12 @@
                                 {{ $t('remaining-quantity') }}: {{ product.STOCK_QUANTITY }}
                             </div>
                         </div>
-                        <div class="pre-order-btn action-btn" v-if="product.status === 'pre-order'">
+                        <div class="pre-order-btn action-btn" v-if="product.PRODUCT_IS_PRE_ORDER_ITEM">
                             <button class="blue">{{ $t('pre-order') }}</button>
                         </div>
-                        <div class="notify-availability" v-if="product.status === 'sold-out'">
+                        <div class="notify-availability" v-if="!product.STOCK_QUANTITY">
                             <div class="btn-wrapper">
-                                <button :class="{ notify }" @click="toggleNotifyAvailability()">{{
+                                <button :class="{ notify: product.NOTIFY_WHEN_AVAILABLE }" @click="toggleNotifyAvailability()">{{
                                     $t('notify-when-available') }}</button>
                             </div>
                         </div>
@@ -70,8 +70,8 @@
                                 <span>{{ $t('SAR') }} {{ product.STOCK_SELLING_PRICE }}</span>
                             </div>
                         </div>
-                        <div class="btn-group w200" v-if="product.status !== 'sold-out'">
-                            <div class="quantify-box" v-if="product.status !== 'pre-order'">
+                        <div class="btn-group w200" v-if="product.STOCK_QUANTITY && isAuthenticatedUser">
+                            <div class="quantify-box" v-if="!product.PRODUCT_IS_PRE_ORDER_ITEM">
                                 <div class="operator-icon" @click="increaseQuantity()">
                                     <img src="../../assets/images/pharmacy/plus-operator.svg" alt="">
                                 </div>
@@ -82,7 +82,7 @@
                                     <img src="../../assets/images/pharmacy/minus-operator.svg" alt="">
                                 </div>
                             </div>
-                            <div class="action-btn" v-if="product.status !== 'pre-order'">
+                            <div class="action-btn" v-if="!product.PRODUCT_IS_PRE_ORDER_ITEM">
                                 <button @click="increaseQuantity()">{{ $t('add-to-cart') }}</button>
                             </div>
                             <div class="action-btn">
@@ -153,7 +153,7 @@
 <script>
 import ProductCard from '../../components/pharmacy/product-card.vue';
 import { mapActions } from 'vuex';
-import { EPharmacyService } from '../../services';
+import { EPharmacyService, userService } from '../../services';
 
 export default {
     components: {
@@ -230,6 +230,18 @@ export default {
 
             this.descriptions[index].isOpened = !this.descriptions[index].isOpened;
         },
+        toggleNotifyAvailability() {
+            this.product.NOTIFY_WHEN_AVAILABLE = this.product.NOTIFY_WHEN_AVAILABLE == 1 ? 0 : 1;
+            this.notifyWhenAvailable();
+        },
+        notifyWhenAvailable(){
+            EPharmacyService.notifyWhenAvailable(this.product.PRODUCT_ID).then((resp) => {
+                const { status = false, message = '' } = resp.data;
+                if(status){
+                    this.successToast(message);
+                }
+            })
+        },
         setCurrentProdImage(image) {
             this.currentProdImage = image;
         },
@@ -274,9 +286,6 @@ export default {
         goTosetCart() {
             this.$router.push({ name: 'Add To Cart', query: { productStatus: this.product.status } })
         },
-        toggleNotifyAvailability() {
-            this.notify = !this.notify;
-        },
         getProductDetail() {
             EPharmacyService.getProductById(this.productId).then((resp) => {
                 const status = resp.data.status;
@@ -306,6 +315,9 @@ export default {
     computed: {
         productsData() {
             return this.product.status === 'pre-order' ? this.pre_order_products : this.products
+        },
+        isAuthenticatedUser(){
+            return userService.isAuthenticatedUser();
         }
     },
     mounted() {

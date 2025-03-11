@@ -21,7 +21,7 @@
 
     </div>
     <div class="right-section">
-      <div class="menu-wrapper w200">
+      <div class="menu-wrapper w200" v-if="isAuthenticatedUser">
         <div class="particular-menu" ref="notifications" @click="toggleNotificationsDialog()">
           <div class="menu-icon">
             <img src="../../assets/images/header/white-bell.svg" alt="">
@@ -100,7 +100,7 @@
           </div>
           <div class="sub-menu-section" v-if="showMyAccountDialog" @click.stop>
             <h2 class="profile" @click="goToMyAccount()">{{ $t('my-profile') }}</h2>
-            <h2 class="logout" @click="navigateTo('Login Dashboard')">{{$t('header.logOut')}}</h2>
+            <h2 class="logout" @click="logout()">{{$t('header.logOut')}}</h2>
           </div>
         </div>
       </div>
@@ -342,7 +342,10 @@ export default {
     ChangePasswordModal,
   },
   computed: {
-    ...mapGetters("pharmacy", ['cartCount'])
+    ...mapGetters("pharmacy", ['cartCount']),
+    isAuthenticatedUser(){
+      return userService.isAuthenticatedUser();
+    }
     },
   mounted() {
     let layout = "ltr";
@@ -361,6 +364,14 @@ export default {
       if (this.getUserInfo.app_language != this.currentAppLang) {
         await userService.changeLanguage(this.currentAppLang);
       }
+    },
+    async logout() {
+      this.$root.$refs.appointmentModule &&
+        this.$root.$refs.appointmentModule.destroyObjects();
+      await userService.logout();
+      this.removeUserInfo();
+      this.removeFCMToken();
+      this.navigateTo({ name: "Login Dashboard" });
     },
     goToCart(){
       this.navigateTo('Add To Cart');
@@ -545,7 +556,10 @@ export default {
     } else {
       document.dir = 'ltr'
     }
-    this.getCart();
+    console.log(this.isAuthenticatedUser, 'is user')
+    if(this.isAuthenticatedUser){
+      this.getCart();
+    }
   },
   watch: {
     menuItems: function () {

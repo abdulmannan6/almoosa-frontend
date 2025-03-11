@@ -209,6 +209,8 @@ export const apiPath = {
         clearCart: () => getApiObject('delete', 'cart/clear-cart'),
         getCart: () => getApiObject('get', 'cart'),
         validateCoupon: (code) => getApiObject('get', 'coupons/' + code),
-        getCmsSettings: () => getApiObject('get', 'cms-settings')
+        getCmsSettings: () => getApiObject('get', 'cms-settings'),
+        createOrder: () => getApiObject('post', 'orders'),
+        notifyWhenAvailable: (productId) => getApiObject('post', `products/${productId}/notify-when-available`)
     }
 };

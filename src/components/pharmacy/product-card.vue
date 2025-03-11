@@ -2,10 +2,10 @@
     <div class="product-card">
         <div class="product-card-header">
             <div class="offer-label-wrapper">
-                <div class="offer-label" v-if="product.status === 'sold-out'" :class="product.status">
+                <div class="offer-label" v-if="!product.STOCK_QUANTITY">
                     {{ $t('sold-out') }}
                 </div>
-                <div class="offer-label" v-if="product.status === 'limited-stock'" :class="product.status">
+                <div class="offer-label limited-stock" v-if="product.STOCK_QUANTITY <= 10">
                     {{ $t('limited-stock') }}
                 </div>
                 <div class="offer-label" v-if="product.PRODUCT_IS_PRE_ORDER_ITEM"
@@ -13,7 +13,7 @@
                     {{ $t('pre-order') }}
                 </div>
             </div>
-            <div class="fav-icon" @click="toggleFavorite">
+            <div class="fav-icon" @click="toggleFavorite" v-if="isAuthenticatedUser">
                 <img src="../../assets/images/pharmacy/empty-gray-heart.svg" alt="" v-if="!product.IS_FAVORITE">
                 <img src="../../assets/images/pharmacy/green-filled-heart.svg" alt="" v-else>
             </div>
@@ -36,15 +36,15 @@
                 <span v-if="product.PRODUCT_PRESCRIPTION_REQUIRED">{{ $t('prescription-needed') }}</span>
             </div>
             <div class="bottom-section">
-                <div class="notify-availability-btn" v-if="product.status === 'sold-out'">
-                    <button @click="toggleNotifyAvailability()" :class="{ notify }">{{ $t('notify-when-available')
+                <div class="notify-availability-btn" v-if="!product.STOCK_QUANTITY && isAuthenticatedUser">
+                    <button @click="toggleNotifyAvailability()" :class="{ notify: product.NOTIFY_WHEN_AVAILABLE }">{{ $t('notify-when-available')
                     }}</button>
                 </div>
                 <div class="price-section" v-else>
                     <div class="price">
-                        {{ $t('SAR') }} {{ product.STOCK_SELLING_PRICE }}
+                        {{ $t('SAR') }} {{ product.STOCK_SELLING_PRICE.toFixed(2) }}
                     </div>
-                    <div class="add-button" @click="handleAddToCart()" v-if="product.status !== 'pre-order'">
+                    <div class="add-button" @click="handleAddToCart()" v-if="!product.PRODUCT_IS_PRE_ORDER_ITEM && isAuthenticatedUser">
                         <img src="../../assets/images/pharmacy/add_circle.svg" alt="">
                     </div>
                 </div>
@@ -60,9 +60,6 @@ export default {
     name: 'productCard',
     data() {
         return {
-            notify: false,
-            isFavorite: false,
-            addedToCart: false
         }
     },
     props: {
@@ -97,7 +94,8 @@ export default {
             this.$router.push({ name: 'Product Detail', query: { id: this.product.PRODUCT_ID } });
         },
         toggleNotifyAvailability() {
-            this.notify = !this.notify;
+            this.product.NOTIFY_WHEN_AVAILABLE = this.product.NOTIFY_WHEN_AVAILABLE == 1 ? 0 : 1;
+            this.notifyWhenAvailable();
         },
         toggleFavorite() {
             this.product = { ...this.product, IS_FAVORITE: !this.product.IS_FAVORITE };
@@ -122,6 +120,19 @@ export default {
         getLangSpecifiedString(engStr, arStr) {
             return document.dir === 'ltr' ? engStr : arStr;
         },
+        notifyWhenAvailable(){
+            EPharmacyService.notifyWhenAvailable(this.product.PRODUCT_ID).then((resp) => {
+                const { status = false, message = '' } = resp.data;
+                if(status){
+                    this.successToast(message);
+                }
+            })
+        }
+    },
+    computed: {
+        isAuthenticatedUser(){
+            return userService.isAuthenticatedUser();
+        }
     }
 }
 </script>
