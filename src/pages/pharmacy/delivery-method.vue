@@ -33,7 +33,7 @@
                                 <img src="../../assets/images/pharmacy/info-green-icon.svg" alt="">
                             </div>
                             <div class="description w200">
-                                {{ $t('northen-pharmacy') }}
+                                {{ getLangSpecifiedString(pickupAddress.VALUE_EN, pickupAddress.VALUE_AR) }}
                             </div>
                         </div>
                         <div class="side-info home-delivery" v-if="deliveryType === 'home-delivery'">
@@ -42,7 +42,7 @@
                             </div>
                             <div class="description w200">
                                 <span>{{ $t('if-total-amount-gte-to') }}</span>
-                                <span class="amount w500">{{ $t('SAR') }} 500</span>
+                                <span class="amount w500">{{ $t('SAR') }} {{freeDeliveryAmount}}</span>
                                 <span>{{ $t('then-shopping-is-free') }}</span>
                             </div>
                         </div>
@@ -70,8 +70,8 @@
                                 <img src="../../assets/images/pharmacy/info-green-icon.svg" alt="">
                             </div>
                             <div class="description w200">
-                                <span>{{ $t('It will be delivered between 2 - 4 hours and Additional charges of') }}</span>
-                                <span class="amount w500">{{ $t('SAR') }}20</span>
+                                <span>{{ getLangSpecifiedString(fastDeliveryCharges.VALUE_EN, fastDeliveryCharges.VALUE_AR) }}</span>
+                                <span class="amount w500">{{ $t('SAR') }} {{fastDeliveryCharges.VALUE_NUMERIC}}</span>
                                 <span>{{ $t('will be apply') }}</span>
                             </div>
                         </div>
@@ -86,19 +86,25 @@
                         </div>
                         <div class="input-field">
                             <label for="">{{ $t('date') }}</label>
-                            <div class="field-part">
-                                <div class="input">Thursday, 1-Aug-2024</div>
+                            <div class="field-wrap">
+                                <!-- <div class="input">Thursday, 1-Aug-2024</div>
                                 <div class="icon">
                                     <img src="../../assets/images/pharmacy/green-calendar.svg" alt="">
+                                </div> -->
+                                <div class="field">
+                                    <input type="date" name="" id="">
                                 </div>
                             </div>
                         </div>
                         <div class="input-field">
                             <label for="">{{ $t('time') }}</label>
-                            <div class="field-part">
-                                <div class="input">09:00 PM</div>
+                            <div class="field-wrap">
+                                <!-- <div class="input">09:00 PM</div>
                                 <div class="icon">
                                     <img src="../../assets/images/pharmacy/green-clock.svg" alt="">
+                                </div> -->
+                                <div class="field">
+                                    <input type="time" name="" id="">
                                 </div>
                             </div>
                         </div>
@@ -108,7 +114,7 @@
                             </div>
                             <div class="description w200"
                                 v-if="subDeliveryType !== 'fast-delivery' && subDeliveryType !== 'pickup-now'">
-                                {{ $t('schedule-warning') }}
+                                {{ getLangSpecifiedString(homeDeliveryDetail.VALUE_EN, homeDeliveryDetail.VALUE_AR) }}
                             </div>
                         </div>
                     </div>
@@ -168,7 +174,7 @@
                             <span>{{ $t('Order Summary') }}</span>
                         </div>
 
-                        <div class="summary-items w200">
+                        <!-- <div class="summary-items w200">
                             <div class="particular-summary-item" v-for="summary of summaryItems">
                                 <div class="item-name">
                                     <span>{{ $t(summary.title, { discount: 10 }) }}</span>
@@ -191,6 +197,24 @@
                                 </div>
                                 <div class="amount">
                                     <span>{{ $t('SAR') }} 192.82</span>
+                                </div>
+                            </div>
+                        </div> -->
+                        <div class="summary-items w200">
+                            <div class="particular-summary-item" v-for="summary of summaryItems">
+                                <div class="item-name">
+                                    <span>{{ $t(summary.title, {percentage: vatTax}) }}</span>
+                                </div>
+                                <div class="item-amount">
+                                    <span>{{ summary.amount }}</span>
+                                </div>
+                            </div>
+                            <div class="total-amount w500">
+                                <div class="title">
+                                    <span>{{ $t("total") }}</span>
+                                </div>
+                                <div class="amount">
+                                    <span>{{ $t('SAR') }} {{ this.paymentSummary.totalAmount.amount }}</span>
                                 </div>
                             </div>
                         </div>
@@ -248,17 +272,52 @@
 </template>
 
 <script>
+import { EPharmacyService } from '../../services';
+import { mapGetters } from "vuex";
+
 export default {
     name: 'delivery-method',
     data() {
         return {
-            summaryItems: [
-                { title: 'Subtotal (Excel. VAT)', amount: '186.31' },
-                { title: 'Subtotal (Incl. VAT)', amount: '214.25' },
-                { title: 'Total VAT', amount: '27.94' },
-                { title: 'Coupon Discount (10%)', amount: '21.43' },
-            
-            ],
+            homeDeliveryDetail: {
+                VALUE_AR: '',
+                VALUE_EN: '',
+            },
+            pickupAddress: {
+                VALUE_AR: '',
+                VALUE_EN: '',
+            },
+            fastDeliveryCharges: {
+                VALUE_AR: '',
+                VALUE_EN: '',
+            },
+            products: [],
+            order: {
+                prescriptions: [],
+                coupon: null,
+                wallet_amount: 0,
+                time: null,
+                date: null,
+            },
+            paymentSummary: {
+                subTotalExcelVat: {
+                    amount: 0
+                },
+                subTotalInclVat: {
+                    amount: 0
+                },
+                totalVat: {
+                    amount: 0
+                },
+                couponDiscount: {
+                    amount: 0
+                },
+                totalAmount: {
+                    amount: 0
+                }
+            },
+            vatTax: 0,
+            freeDeliveryAmount: 0,
             productStatus: '',
             currentPaymentMethod: '',
             paymentMethods: [
@@ -282,18 +341,86 @@ export default {
         },
         onSubDeliveryTypeChange(subDeliveryType) {
             this.subDeliveryType = subDeliveryType;
-        }
+        },
+        getLangSpecifiedString(engStr, arStr) {
+            return document.dir === 'ltr' ? engStr : arStr;
+        },
+        getCmsSettings(){
+            EPharmacyService.getCmsSettings().then((resp) => {
+                const { status } = resp.data;
+                if(status){
+                    const { items } = resp.data.data;
+                    const vat = items.find(i => i.SETTING_KEY === 'Value Added Tax.(VAT)');
+                    const freeDelivery = items.find(i => i.SETTING_KEY === 'Minimum Range for free Delivery');
+                    const homeDelivery = items.find(i => i.SETTING_KEY === "Home Delivery Schedule");
+                    const pickupAddress = items.find(i => i.SETTING_KEY === "Pick Up Address");
+                    const fastDeliveryCharges = items.find(i => i.SETTING_KEY === "Fast Delivery Charges");
+                    const fastDeliveryAmount = items.find(i => i.SETTING_KEY === "Fast Shipping Charges");
+                    if(vat){
+                        this.vatTax = vat.VALUE_NUMERIC ? vat.VALUE_NUMERIC.toFixed(2) : 0;
+                        this.freeDeliveryAmount = freeDelivery.VALUE_NUMERIC;
+                        this.homeDeliveryDetail = homeDelivery;
+                        this.pickupAddress = pickupAddress;
+                        this.fastDeliveryCharges = {...fastDeliveryCharges, VALUE_NUMERIC: fastDeliveryAmount.VALUE_NUMERIC};
+                    }
+                }
+            })
+        },
+        getCart() {
+            EPharmacyService.getCart().then((resp) => {
+                const status = resp.data.status;
+                if (status) {
+                    this.products = resp.data.data.items;
+                }
+            })
+        },
     },
     mounted(){
         this.productStatus = this.$route.query.productStatus;
+        this.getCmsSettings();
+        this.getCart();
+        if (this.orderData) {
+            const { prescriptions = [] } = this.orderData || {};
+            this.order = { ...this.orderData };
+            this.prescriptions = prescriptions.map(f => URL.createObjectURL(f));
+        }
     },
     computed: {
+        ...mapGetters("pharmacy", ['orderData']),
         subDeliveryTypes() {
             return this.deliveryType === 'pickup' ? ['regular-pickup', 'pickup-now'] : ['normal-delivery', 'fast-delivery']
         },
         flatSummaryItems(){
             return this.productStatus === 'pre-order' ? this.summaryItems.filter(i => i.title !== 'Coupon Discount (10%)') : this.summaryItems;
-        }
+        },
+        summaryItems() {
+            let totalAmountExcelVat = 0;
+            let totalVatAmount = 0;
+            let couponDiscount = 0;
+            this.products.forEach((product) => {
+                let { STOCK_SELLING_PRICE, CART_QUANTITY } = product;
+                STOCK_SELLING_PRICE = parseFloat(STOCK_SELLING_PRICE);
+                this.vatTax = parseFloat(this.vatTax);
+                CART_QUANTITY = parseFloat(CART_QUANTITY);
+                totalAmountExcelVat += STOCK_SELLING_PRICE * product.CART_QUANTITY;
+            })
+            this.paymentSummary.subTotalExcelVat.amount = totalAmountExcelVat.toFixed(2);
+            totalVatAmount += (this.vatTax ? this.vatTax / 100 : 0) * totalAmountExcelVat;
+            this.paymentSummary.subTotalInclVat.amount = (totalVatAmount + totalAmountExcelVat).toFixed(2);
+            this.paymentSummary.totalVat.amount = totalVatAmount.toFixed(2);
+            couponDiscount = this.paymentSummary.subTotalInclVat.amount * (this.order.couponDetail ? this.voucherCashback / 100 : 0);
+            this.paymentSummary.totalAmount.amount = ((totalVatAmount + totalAmountExcelVat) - couponDiscount).toFixed(2);
+            this.paymentSummary.couponDiscount.amount = couponDiscount.toFixed(2);
+
+            let array = [];
+
+            array = Object.entries(this.paymentSummary).map(([key, value]) => ({
+                title: key,
+                amount: value.amount
+            }));
+            array.pop();
+            return array;
+        },
     }
 }
 </script>

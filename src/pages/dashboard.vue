@@ -408,6 +408,11 @@ export default {
           icon: "feedback-svg",
           link: "Feedback",
         },
+        {
+          text: "Al Moosa Pharmacy",
+          icon: "pharmacy-svg",
+          link: "Pharmacy Dashboard",
+        },
       ],
       todayAppointments: null,
       swiperOption: {
