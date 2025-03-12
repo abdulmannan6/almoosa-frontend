@@ -19,7 +19,9 @@ export const EPharmacyService = {
     validateCoupon,
     getCmsSettings,
     createOrder,
-    notifyWhenAvailable
+    notifyWhenAvailable,
+    getMyOrders,
+    getOrderById
 }
 
 function homePageListing() {
@@ -147,5 +149,19 @@ function notifyWhenAvailable(productId){
   return axios({
     method: apiPath.ePharmacy.notifyWhenAvailable(productId).method,
     url: apiPath.ePharmacy.notifyWhenAvailable(productId).url,
+  })
+}
+
+function getMyOrders(query){
+  return axios({
+    method: apiPath.ePharmacy.getMyOrders(query).method,
+    url: apiPath.ePharmacy.getMyOrders(query).url,
+  })
+}
+
+function getOrderById(id){
+  return axios({
+    method: apiPath.ePharmacy.getOrderById(id).method,
+    url: apiPath.ePharmacy.getOrderById(id).url,
   })
 }

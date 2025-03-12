@@ -501,6 +501,7 @@ export default {
                 { title: 'Shipping Charges', amount: '21.43' },
             ],
             isChatOpen: false,
+            orderId: null,
             cancellationReasons: [
                 { title: 'select-any-reason' },
                 { title: 'wrong-item-order' },
@@ -528,11 +529,12 @@ export default {
         }
     },
     mounted() {
-        const { status: orderStatus } = this.$route.query;
-        this.orderStatus = orderStatus;
-        if (this.orderStatus === 'completed') {
-            this.progresses = [...this.progresses].map((progress) => ({ ...progress, status: 'done' }));
-        }
+        this.orderId = this.$route.query.id;
+        // const { status: orderStatus } = this.$route.query;
+        // this.orderStatus = orderStatus;
+        // if (this.orderStatus === 'completed') {
+        //     this.progresses = [...this.progresses].map((progress) => ({ ...progress, status: 'done' }));
+        // }
     }
 }
 </script>

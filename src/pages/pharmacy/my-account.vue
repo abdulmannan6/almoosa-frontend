@@ -121,7 +121,7 @@
                                     <span>{{ $t('order-id') }}</span>
                                 </div>
                                 <div class="info prominant">
-                                    <span>#46568799</span>
+                                    <span>{{ order.ID }}</span>
                                 </div>
                             </div>
                             <div class="info-part">
@@ -129,7 +129,7 @@
                                     <span>{{ $t('delivery-mode') }}</span>
                                 </div>
                                 <div class="info">
-                                    <span>{{ $t(order.delivery) }}</span>
+                                    <span>{{ order.ORDER_MODE }}</span>
                                 </div>
                             </div>
                             <div class="info-part">
@@ -137,7 +137,7 @@
                                     <span>{{ $t('order-status') }}</span>
                                 </div>
                                 <div class="info">
-                                    <span>{{ $t(order.status) }}</span>
+                                    <span>{{ order.STATUS }}</span>
                                 </div>
                             </div>
                             <div class="capsule-btn" @click="goToReorder()">
@@ -162,8 +162,7 @@
                                         <span>{{ $t('address') }}</span>
                                     </div>
                                     <div class="address w200">
-                                        Mohammed bin Abdul-Aziz Street، Level 29, Olaya Towers, Tower B Intersection of
-                                        Olaya Street &, Riyadh
+                                        {{ order.ADDRESS ? order.ADDRESS : '-' }}
                                     </div>
                                 </div>
                             </div>
@@ -177,7 +176,7 @@
                                             <div class="heading">
                                                 <span>{{ $t('Order Create Date & Time: ') }}</span>
                                             </div>
-                                            <div class="schedule-text w200">22 jun 2024, 01:30PM</div>
+                                            <div class="schedule-text w200">{{ formattedDate(order.CREATED_AT) }}</div>
                                         </div>
                                     </div>
                                     <div class="particular-schedule">
@@ -188,7 +187,7 @@
                                             <div class="heading">
                                                 <span>{{ $t('Order Schedule Date & Time:') }}</span>
                                             </div>
-                                            <div class="schedule-text w200">22 jun 2024, 01:30PM</div>
+                                            <div class="schedule-text w200">{{ formattedDate(order.ORDER_DATE) }}</div>
                                         </div>
                                     </div>
                                 </div>
@@ -211,21 +210,21 @@
                 <div class="address-wrapper" v-if="!addAddressMode">
                     <div class="particular-address" v-for="address of addresses">
                         <div class="particular-address-left-part">
-   
-                                <div class="radio-btn">
+
+                            <div class="radio-btn">
                                 <input type="radio" accentcolor="green">
-                              </div>
-                             
-                            <div class="second-left-part">
-                                <div class="address-type">
-                                <span>{{ address.type }}</span>
-                            </div>
-                            <div class="street-address w200">
-                                <span>Flat no. 25, Building no. 12, Street no. 17 Dammam, Saudi Arabia</span>
-                            </div>
                             </div>
 
-                           
+                            <div class="second-left-part">
+                                <div class="address-type">
+                                    <span>{{ address.type }}</span>
+                                </div>
+                                <div class="street-address w200">
+                                    <span>Flat no. 25, Building no. 12, Street no. 17 Dammam, Saudi Arabia</span>
+                                </div>
+                            </div>
+
+
                         </div>
                         <div class="particular-address-right-part">
                             <div class="delete-icon">
@@ -332,6 +331,8 @@
     </div>
 </template>
 <script>
+import { EPharmacyService } from "../../services";
+import moment from "moment-timezone";
 
 export default {
     name: 'my-account',
@@ -343,6 +344,7 @@ export default {
                 { title: 'addresses' },
                 { title: 'change-password' },
             ],
+            orders: [],
             orderTabs: [
                 { title: 'active' },
                 { title: 'completed' },
@@ -376,52 +378,71 @@ export default {
         }
     },
     watch: {
-    '$route.query': {
-      handler(query) {
-        const { tab = '', orderTab = ''} = query;
-        if(tab){
-            this.activeTab = tab;
+        '$route.query': {
+            handler(query) {
+                const { tab = '', orderTab = '' } = query;
+                if (tab) {
+                    this.activeTab = tab;
+                }
+                if (orderTab) {
+                    this.activeOrderTab = orderTab;
+                }
+            },
+            immediate: true,
+            deep: true
         }
-        if(orderTab){
-            this.activeOrderTab = orderTab;
-        }
-      },
-      immediate: true,
-      deep: true
-    }
-},
+    },
     methods: {
         handleChangeTab(tab) {
             // this.activeTab = tab;
-            this.$router.push({name: 'My Account', query: {tab, orderTab: this.activeOrderTab}});
+            this.$router.push({ name: 'My Account', query: { tab, orderTab: this.activeOrderTab } });
         },
-        goToReorder(){            
-            this.$router.push({name: 'Add To Cart'})
+        goToReorder() {
+            this.$router.push({ name: 'Add To Cart' })
+        },
+        getMyOrders() {
+            const query = `?status=${this.activeOrderTab}`
+            EPharmacyService.getMyOrders(query).then((resp) => {
+                const { status } = resp.data;
+                if (status) {
+                    const items = resp.data.data.items;
+                    this.orders = items;
+                }
+            })
+        },
+        formattedDate(originalDate) {
+            const userTimezone = moment.tz.guess();
+            return moment(originalDate)
+                .tz(userTimezone)
+                .format("DD MMM YYYY, hh:mm A");
         },
         changeOrderTab(orderTab) {
             // this.activeOrderTab = orderTab;
-            this.$router.push({name: 'My Account', query: {tab: this.activeTab,orderTab}});
+            this.$router.push({ name: 'My Account', query: { tab: this.activeTab, orderTab } });
         },
         toggleAddAddressMode() {
             this.addAddressMode = !this.addAddressMode;
         },
-        goToOrderDetail(status) {
-            this.$router.push({ name: 'Order Detail', query: { status } });
+        goToOrderDetail(id) {
+            this.$router.push({ name: 'Order Detail', query: { id } });
         }
     },
+    mounted() {
+        this.getMyOrders();
+    },
     computed: {
-        orders() {
-            switch (this.activeOrderTab) {
-                case 'active':
-                    return this.activeOrders;
-                case 'completed':
-                    return this.completedOrders;
-                case 'cancelled':
-                    return this.cancelledOrders;
-                default:
-                    return this.rejectedOrders;
-            }
-        }
+        // orders() {
+        //     switch (this.activeOrderTab) {
+        //         case 'active':
+        //             return this.activeOrders;
+        //         case 'completed':
+        //             return this.completedOrders;
+        //         case 'cancelled':
+        //             return this.cancelledOrders;
+        //         default:
+        //             return this.rejectedOrders;
+        //     }
+        // }
     }
 }
 </script>
@@ -729,6 +750,7 @@ export default {
                     }
 
                     .info-part {
+                        text-transform: capitalize;
                         .title {
                             font-size: 10px;
                             font-weight: 400;
@@ -887,13 +909,14 @@ export default {
                                 // gap: 10px;
                                 // flex-direction: row
                                 display: flex;
-    gap: 10px;
-    justify-content: end;
-    -webkit-box-orient: horizontal;
-    -webkit-box-direction: normal;
-    -ms-flex-direction: row;
-    flex-direction: column;
-    align-items: end;
+                                gap: 10px;
+                                justify-content: end;
+                                -webkit-box-orient: horizontal;
+                                -webkit-box-direction: normal;
+                                -ms-flex-direction: row;
+                                flex-direction: column;
+                                align-items: end;
+                                text-transform: capitalize;
                             }
 
                         }
@@ -931,17 +954,20 @@ export default {
                         @media screen and (max-width:510px) {
                             gap: .4em;
                         }
-                        .radio-btn{
-                             padding-top: 9px;
+
+                        .radio-btn {
+                            padding-top: 9px;
                             cursor: pointer;
-                            input{
-                            cursor: pointer;
+
+                            input {
+                                cursor: pointer;
                                 width: 20px;
                                 height: 20px;
                                 accent-color: green;
 
                             }
                         }
+
                         .address-type {
                             font-size: 16px;
 
@@ -960,7 +986,8 @@ export default {
                         display: flex;
                         gap: 1em;
                         align-items: center;
-                        .delete-icon{
+
+                        .delete-icon {
                             width: 19px;
                             height: 19px;
 
@@ -969,6 +996,7 @@ export default {
                                 height: 100%;
                             }
                         }
+
                         .icon {
                             width: 19px;
                             height: 19px;
@@ -1000,6 +1028,7 @@ export default {
                             height: 100%;
                             object-fit: cover;
                         }
+
                         canvas {
                             width: 100%;
                             height: 100%;

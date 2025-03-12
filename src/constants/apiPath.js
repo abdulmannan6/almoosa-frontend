@@ -211,6 +211,8 @@ export const apiPath = {
         validateCoupon: (code) => getApiObject('get', 'coupons/' + code),
         getCmsSettings: () => getApiObject('get', 'cms-settings'),
         createOrder: () => getApiObject('post', 'orders'),
-        notifyWhenAvailable: (productId) => getApiObject('post', `products/${productId}/notify-when-available`)
+        notifyWhenAvailable: (productId) => getApiObject('post', `products/${productId}/notify-when-available`),
+        getMyOrders: (query) => getApiObject('get', 'orders/user-orders' + query),
+        getOrderById: (orderId) => getApiObject('get', 'orders/' + orderId)
     }
-};
+}
