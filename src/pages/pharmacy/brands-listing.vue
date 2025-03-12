@@ -16,7 +16,7 @@
 
             <div class="brands-wrapper w300">
                     <div class="particular-brand" v-for="(brand, index) of brands"
-                        @click="goToSymptomProducts(brand.title)" :class="{ first: index === 0 }">
+                        @click="goToBrandProducts(brand)" :class="{ first: index === 0 }">
                         <div class="brand-circle">
                             <div class="image">
                                 <img :src="basePath + brand.IMAGE_URL" alt="">
@@ -170,6 +170,7 @@
 
 <script>
 import { EPharmacyService } from '../../services';
+import { CATEGORIZED_PROD_TYPES } from '../../constants/enums.js'
 
 export default {
     name: 'brands',
@@ -180,8 +181,11 @@ export default {
         }
     },
     methods: {
-        goToSymptomProducts(title) {
-            this.$router.push({ name: 'Categorized Products', query: { title } })
+        goToBrandProducts(item) {
+            const title_en = item.NAME_EN ? item.NAME_EN : item.title_en;
+            const title_ar = item.NAME_AR ? item.NAME_AR : item.title_ar;
+            const id = item.ID;
+            this.$router.push({ name: 'Categorized Products', query: { title_en, title_ar, id, type: CATEGORIZED_PROD_TYPES.BRAND  } })
         },
         getBrands(){
             EPharmacyService.getBrands().then((resp) => {

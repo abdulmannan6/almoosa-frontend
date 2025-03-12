@@ -14,7 +14,7 @@
                 </div>
             </div>
             <div class="symptoms-wrapper">
-                <div class="particular-symptom" v-for="(symptom, index) of symptoms" :key="index">
+                <div class="particular-symptom" v-for="(symptom, index) of symptoms" :key="index" @click="goToSymptomProducts(symptom)">
                     <div class="symptom-title">
                         {{ getLangSpecifiedString(symptom.NAME_EN, symptom.NAME_AR) }}
                     </div>
@@ -29,6 +29,7 @@
 
 <script>
 import { EPharmacyService } from '../../services';
+import { CATEGORIZED_PROD_TYPES } from '../../constants/enums.js'
 
 export default {
     name: 'symptoms-listing',
@@ -39,9 +40,6 @@ export default {
         }
     },
     methods: {
-        goToSymptomProducts(title) {
-            this.$router.push({ name: 'Categorized Products', query: { title } })
-        },
         getLangSpecifiedString(engStr, arStr) {
             return document.dir === 'ltr' ? engStr : arStr;
         },
@@ -52,7 +50,13 @@ export default {
                     this.symptoms = resp.data.data.items;
                 }
             })
-        }
+        },
+        goToSymptomProducts(item) {
+            const title_en = item.NAME_EN ? item.NAME_EN : item.title_en;
+            const title_ar = item.NAME_AR ? item.NAME_AR : item.title_ar;
+            const id = item.ID;
+            this.$router.push({ name: 'Categorized Products', query: { title_en, title_ar, id, type: CATEGORIZED_PROD_TYPES.SYMPTOM  } })
+        },
     },
     mounted() {
         this.getSymptoms();

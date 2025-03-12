@@ -22,14 +22,14 @@
             </div>
 
             <div class="brands-wrapper w300">
-                <div class="particular-brand" v-for="(brand, index) of categories" :class="{ first: index === 0 }">
-                    <div class="brand-circle">
+                <div class="particular-brand" v-for="(category, index) of categories" :class="{ first: index === 0 }" @click="goToCategoryProducts(category)">
+                    <div class="category-circle">
                         <div class="category-image">
-                            <img :src="basePath + brand.IMAGE_URL" alt="">
+                            <img :src="basePath + category.IMAGE_URL" alt="">
                         </div>
                     </div>
-                    <div class="brand-title">
-                        {{ getLangSpecifiedString(brand.NAME_EN, brand.NAME_AR) }}
+                    <div class="category-title">
+                        {{ getLangSpecifiedString(category.NAME_EN, category.NAME_AR) }}
                     </div>
                 </div>
             </div>
@@ -173,6 +173,7 @@
 <script>
 // import productCard from '../../components/pharmacy/product-card.vue';
 import { EPharmacyService } from '../../services';
+import { CATEGORIZED_PROD_TYPES } from '../../constants/enums.js'
 
 export default {
     name: 'categories-listing',
@@ -193,6 +194,12 @@ export default {
         },
         getLangSpecifiedString(engStr, arStr) {
             return document.dir === 'ltr' ? engStr : arStr;
+        },
+        goToCategoryProducts(item) {
+            const title_en = item.NAME_EN ? item.NAME_EN : item.title_en;
+            const title_ar = item.NAME_AR ? item.NAME_AR : item.title_ar;
+            const id = item.ID;
+            this.$router.push({ name: 'Categorized Products', query: { title_en, title_ar, id, type: CATEGORIZED_PROD_TYPES.CATEGORY  } })
         },
     },
     mounted() {
