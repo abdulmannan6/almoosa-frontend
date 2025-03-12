@@ -290,9 +290,14 @@
               >{{ $t('*Some medications require a prescription. Please upload your prescription to proceed with checkout.')}}</span
             >
           </div>
-          <div class="delivery-method-btn">
+          <div class="delivery-method-btn" v-if="!productId">
             <button @click="goToDeliveryMethod()" class="w500">
               {{ $t("select-delivery-method") }}
+            </button>
+          </div>
+          <div class="delivery-method-btn" v-else>
+            <button @click="handleCheckout()" class="w500">
+              {{ $t("payNow") }}
             </button>
           </div>
         </div>
@@ -396,6 +401,34 @@ export default {
           this.products = [product];
         }
       });
+    },
+    createOrder() {
+      const body = { ...this.order, productId: this.productId, quantity: 1 };
+      if(body.couponDetail){
+        body['coupon_code'] = body.couponDetail.COUPON_CODE;
+        delete body.couponDetail;
+      }
+      const formData = new FormData();
+      for(let key in body){
+        if(Array.isArray(body[key])){
+          body[key].map(i => formData.append(key, i));
+        }else{
+          formData.append(key, body[key]);
+        }
+      }
+      EPharmacyService.createOrder(formData).then((resp) => {
+        const { status } = resp.data;
+        if (status) {
+          this.navigateTo("Order Placed");
+        }
+      })
+    },
+    handleCheckout() {
+        if (this.isPrescriptionRequired && !this.order.prescriptions.length) {
+          this.warningToast(this.$t("prescriptionRequired"));
+        } else {
+            this.createOrder();
+      }
     },
     goToProductDetail(product) {
       this.$router.push({ name: "Product Detail", query: { ...product } });
