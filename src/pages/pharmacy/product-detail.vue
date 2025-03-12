@@ -86,7 +86,7 @@
                                 <button @click="increaseQuantity()">{{ $t('add-to-cart') }}</button>
                             </div>
                             <div class="action-btn">
-                                <button @click="goTosetCart">{{ $t('buy-now') }}</button>
+                                <button @click="handleBuyNow">{{ $t('buy-now') }}</button>
                             </div>
                         </div>
                     </div>
@@ -230,6 +230,20 @@ export default {
 
             this.descriptions[index].isOpened = !this.descriptions[index].isOpened;
         },
+        handleBuyNow(){
+            if(this.product.PRODUCT_IS_PRE_ORDER_ITEM){
+                this.goToCartPage(this.product.PRODUCT_ID);
+            }else{
+                this.increaseQuantity(true);
+            }
+        },
+        goToCartPage(productId){
+            const query = {};
+            if(productId){
+                query['productId'] = productId;
+            }
+            this.$router.push({name: 'Add To Cart', query});
+        },
         toggleNotifyAvailability() {
             this.product.NOTIFY_WHEN_AVAILABLE = this.product.NOTIFY_WHEN_AVAILABLE == 1 ? 0 : 1;
             this.notifyWhenAvailable();
@@ -248,7 +262,7 @@ export default {
         getLangSpecifiedString(engStr, arStr) {
             return document.dir === 'ltr' ? engStr : arStr;
         },
-        increaseQuantity() {
+        increaseQuantity(shouldNavigate = false) {
             if(this.product.CART_COUNT <= this.product.STOCK_QUANTITY) {
                 const count = this.product.CART_COUNT;
                 this.product.CART_COUNT++;
@@ -262,6 +276,9 @@ export default {
                     } else {
                         if (count == 0) {
                             this.setCart(this.product.CART_COUNT);
+                        }
+                        if(shouldNavigate){
+                            this.goToCartPage();
                         }
                     }
                 })
