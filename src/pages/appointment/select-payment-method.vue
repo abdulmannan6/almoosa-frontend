@@ -318,23 +318,36 @@
                           }"
                         >
                           <div class="d-flex payment-dropdown-option">
-                            <div class="">
+                            <div>
                               {{ $t("selectPaymentMethod.payIn") }}
                               {{ installment.instalments }}
                               {{ $t("selectPaymentMethod.installments") }}
                             </div>
                             <div class="direction-ltr">
+                              <!-- Default (Dark Symbol) -->
                               <img
-                                class="default-symbol-sm"
+                                class="default-symbol-sm default-img"
                                 :src="getImageUrl(dark_symbol)"
                                 alt=""
                               />
+                              <!-- Hovered Image -->
+                              <img
+                                class="default-symbol-sm hover-img"
+                                :src="getImageUrl(default_symbol)"
+                                alt=""
+                              />
+                              <!-- Selected Image -->
+                              <img
+                                class="default-symbol-sm selected-img"
+                                :src="getImageUrl(default_symbol)"
+                                alt=""
+                              />
                               <span>
-                              {{
-                                (
-                                  getAmountPayable / installment.instalments
-                                ).toFixed(2)
-                              }}
+                                {{
+                                  (
+                                    getAmountPayable / installment.instalments
+                                  ).toFixed(2)
+                                }}
                               </span>
                             </div>
                           </div>
@@ -1893,18 +1906,39 @@ export default {
   justify-content: center;
 }
 .light-symbol-md {
-  max-width: 1.7rem;
+  max-width: 1.625rem;
+  max-height: 1.625rem;
 }
 .default-symbol-sm {
   max-width: 1rem;
+  max-height: 1rem;
 }
 .dark-symbol-sm {
   max-width: 1rem;
+  max-height: 1rem;
 }
-.direction-ltr > span {
-  color: #000;
+.payment-dropdown-option {
+  cursor: pointer;
+  position: relative;
 }
-// .payment-dropdown-option> img:hover {
-//   color: ;
-// }
+.payment-dropdown-option .default-img {
+  display: inline-block;
+}
+.payment-dropdown-option .hover-img,
+.payment-dropdown-option .selected-img {
+  display: none;
+}
+.payment-dropdown-option:hover .default-img {
+  display: none;
+}
+.payment-dropdown-option:hover .hover-img {
+  display: inline-block;
+}
+.payment-dropdown-option.selected .default-img,
+.payment-dropdown-option.selected .hover-img {
+  display: none;
+}
+.payment-dropdown-option.selected .selected-img {
+  display: inline-block;
+}
 </style>

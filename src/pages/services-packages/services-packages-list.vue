@@ -296,6 +296,8 @@ export default {
   font-size: 1.5rem;
 }
 .dark-symbol-sm{
-  max-width: 1.2rem;
+  max-width: 1.4rem;
+  max-height: 1.4rem;
+
 }
 </style>
