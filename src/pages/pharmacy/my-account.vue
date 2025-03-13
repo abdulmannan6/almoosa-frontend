@@ -418,7 +418,7 @@ export default {
             this.addAddressMode = !this.addAddressMode;
         },
         goToOrderDetail(id) {
-            this.$router.push({ name: 'Order Detail', query: { id } });
+            this.$router.push({ name: 'Order Detail', query: { id, status: this.activeOrderTab } });
         }
     },
     mounted() {

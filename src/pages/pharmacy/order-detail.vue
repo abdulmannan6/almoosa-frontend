@@ -90,7 +90,7 @@
                         <div class="particular-progress" v-for="(progress, index) of progresses">
                             <div class="particular-progress-left-part">
                                 <div class="progress-date w300">
-                                    <span v-if="progress.status !== 'pending'">8 July</span>
+                                    <span v-if="progress.status !== 'pending'">{{ progress.date }}</span>
                                 </div>
                                 <div class="progress-box" :class="progress.status">
                                     <div class="circle-wrapper">
@@ -105,7 +105,7 @@
                                     <span>{{ $t(progress.title) }}</span>
                                 </div>
                                 <div class="description w300">
-                                    {{ $t(progress.description) }}
+                                    {{ $t(progress.description) + ' ' + progress.time }}
                                 </div>
                             </div>
                         </div>
@@ -189,7 +189,7 @@
                                     <span>{{ $t("total-amount") }}</span>
                                 </div>
                                 <div class="amount">
-                                    <span>{{ $t('SAR') }} 192.82</span>
+                                    <span>{{ $t('SAR') }} {{ totalAmount }}</span>
                                 </div>
                             </div>
                         </div>
@@ -239,18 +239,10 @@
                         <div class="summary-items w200">
                             <div class="particular-summary-item" v-for="summary of summaryItems">
                                 <div class="item-name">
-                                    <span>{{ $t(summary.title, { discount: 10 }) }}</span>
+                                    <span>{{ $t(summary.title) }}</span>
                                 </div>
                                 <div class="item-amount">
                                     <span>{{ summary.amount }}</span>
-                                </div>
-                            </div>
-                            <div class="particular-summary-item" v-if="couponAdded">
-                                <div class="item-name">
-                                    <span>{{ $t('Coupon Discount', { discount: 10 }) }}</span>
-                                </div>
-                                <div class="item-amount">
-                                    <span>{{ 21.43 }}</span>
                                 </div>
                             </div>
                             <div class="total-amount w500">
@@ -258,38 +250,12 @@
                                     <span>{{ $t("total") }}</span>
                                 </div>
                                 <div class="amount">
-                                    <span>{{ $t('SAR') }} 192.82</span>
+                                    <span>{{ $t('SAR') }} {{ totalAmount }}</span>
                                 </div>
                             </div>
                         </div>
                       
                     </div>
-                    
-                        <!-- <div class="payment-summary">
-                            <div class="heading">
-                                <span>{{ $t('payment-summary') }}</span>
-                            </div>
-
-                            <div class="summary-items w300" v-if="!isOrderCancelled">
-                                <div class="particular-summary-item" v-for="(summary, index) of summaryItems"
-                                    :class="{ divider: index == 3 }">
-                                    <div class="item-name">
-                                        <span>{{ summary.title }}</span>
-                                    </div>
-                                    <div class="item-amount">
-                                        <span>{{ summary.amount }}</span>
-                                    </div>
-                                </div>
-                                <div class="total-amount w500">
-                                    <div class="title">
-                                        <span>{{ $t("total-amount") }}</span>
-                                    </div>
-                                    <div class="amount">
-                                        <span>{{$t('SAR')}} 192.82</span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div> -->
                     </template>
 
 
@@ -396,18 +362,10 @@
                         <div class="summary-items w200">
                             <div class="particular-summary-item" v-for="summary of summaryItems">
                                 <div class="item-name">
-                                    <span>{{ $t(summary.title, { discount: 10 }) }}</span>
+                                    <span>{{ $t(summary.title) }}</span>
                                 </div>
                                 <div class="item-amount">
                                     <span>{{ summary.amount }}</span>
-                                </div>
-                            </div>
-                            <div class="particular-summary-item" v-if="couponAdded">
-                                <div class="item-name">
-                                    <span>{{ $t('Coupon Discount', { discount: 10 }) }}</span>
-                                </div>
-                                <div class="item-amount">
-                                    <span>{{ 21.43 }}</span>
                                 </div>
                             </div>
                             <div class="total-amount w500">
@@ -415,38 +373,11 @@
                                     <span>{{ $t("total") }}</span>
                                 </div>
                                 <div class="amount">
-                                    <span>{{ $t('SAR') }} 192.82</span>
+                                    <span>{{ $t('SAR') }} {{ totalAmount }}</span>
                                 </div>
                             </div>
                         </div>
-                      
                     </div>
-                    
-                        <!-- <div class="payment-summary">
-                            <div class="heading">
-                                <span>{{ $t('payment-summary') }}</span>
-                            </div>
-
-                            <div class="summary-items w300" v-if="!isOrderCancelled">
-                                <div class="particular-summary-item" v-for="(summary, index) of summaryItems"
-                                    :class="{ divider: index == 3 }">
-                                    <div class="item-name">
-                                        <span>{{ summary.title }}</span>
-                                    </div>
-                                    <div class="item-amount">
-                                        <span>{{ summary.amount }}</span>
-                                    </div>
-                                </div>
-                                <div class="total-amount w500">
-                                    <div class="title">
-                                        <span>{{ $t("total-amount") }}</span>
-                                    </div>
-                                    <div class="amount">
-                                        <span>{{$t('SAR')}} 192.82</span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div> -->
                     </template>
 
                     <div class="cancel-reason-section" v-else>
@@ -488,18 +419,18 @@ export default {
     data() {
         return {
             progresses: [
-                { title: 'order-placed', description: 'We have received your order on', status: 'pending' },
-                { title: 'order-confirmed', description: 'We have been confirmed on', status: 'pending' },
-                { title: 'order-processed', description: 'We are preparing your order', status: 'pending' },
-                { title: 'ready-to-ship', description: 'Your order is ready for shipping', status: 'pending' },
-                { title: 'out-to-delivery', description: 'Your order is out for delivery', status: 'pending' },
+                { title: 'order-placed', description: 'We have received your order on', status: 'pending', date: '', time: '' },
+                { title: 'order-confirmed', description: 'We have been confirmed on', status: 'pending', date: '', time: '' },
+                { title: 'order-processed', description: 'We are preparing your order', status: 'pending', date: '', time: '' },
+                { title: 'ready-to-ship', description: 'Your order is ready for shipping', status: 'pending', date: '', time: '' },
+                { title: 'out-to-delivery', description: 'Your order is out for delivery', status: 'pending', date: '', time: '' },
             ],
             summaryItems: [
-                { title: 'Subtotal (Excel. VAT)', amount: '186.31' },
-                { title: 'Subtotal (Incl. VAT)', amount: '214.25' },
-                { title: 'Total VAT', amount: '27.94' },
-                { title: 'Coupon Discount (10%)', amount: '21.43' },
-                { title: 'Shipping Charges', amount: '21.43' },
+                { title: 'Subtotal (Excel. VAT)', amount: 0 },
+                { title: 'Subtotal (Incl. VAT)', amount: 0 },
+                { title: 'Total VAT', amount: 0 },
+                { title: 'Coupon Discount', amount: 0 },
+                { title: 'Shipping Charges', amount: 0 },
             ],
             order: {},
             isChatOpen: false,
@@ -511,6 +442,8 @@ export default {
                 { title: 'order-too-many-medicine' },
                 { title: 'other' },
             ],
+            totalAmount: 0,
+            vatTax: 0,
             orderStatus: '',
             isOrderCancelled: false
         }
@@ -531,22 +464,43 @@ export default {
                 const { status } = resp.data;
                 if(status){
                     this.order = resp.data.data;
-                    this.progresses.map((progress) => {
-                        // if(this.order.LOGS.includes(progress.title.replace('-', '_')))
+                    this.order.LOGS.map((log,index) => {
+                        this.progresses[index].status = 'done';
+                        this.progresses[index].date = this.getDate(log.UPDATED_AT);
+                        this.progresses[index].time = this.getTimeFromDate(log.UPDATED_AT);
+                        this.progresses[index + 1].status = 'active';
+
+                        console.log(this.progresses[index].date, 'date')
+                        console.log(this.progresses[index].time, 'time')
                     })
+                    this.summaryItems[0].amount = this.order.SUB_TOTAL;
+                    this.summaryItems[1].amount = this.order.VAT_AMOUNT + this.order.SUB_TOTAL;
+                    this.summaryItems[2].amount = this.order.VAT_AMOUNT;
+                    this.summaryItems[3].amount = this.order.COUPON_DISCOUNT;
+                    this.summaryItems[4].amount = this.order.SHIPPING_CHARGES;
+                    this.totalAmount = this.order.AMOUNT;
+                    this.vatTax = this.order.VAT_PERCENTAGE;
                 }
             })
         },
         toggleChat() {
             this.isChatOpen = !this.isChatOpen;
+        },
+        cancelUserOrder(){
+            EPharmacyService.cancelUserOrder(orderId).then((resp) => {
+                const { status } = resp.data;
+                if(status){
+                    console.log(status, 'status');
+                }
+            })
         }
     },
     mounted() {
         this.orderId = this.$route.query.id;
         if(this.orderId) this.getOrderById();
 
-        // const { status: orderStatus } = this.$route.query;
-        // this.orderStatus = orderStatus;
+        const { status: orderStatus } = this.$route.query;
+        this.orderStatus = orderStatus;
         // if (this.orderStatus === 'completed') {
         //     this.progresses = [...this.progresses].map((progress) => ({ ...progress, status: 'done' }));
         // }

@@ -213,6 +213,7 @@ export const apiPath = {
         createOrder: () => getApiObject('post', 'orders'),
         notifyWhenAvailable: (productId) => getApiObject('post', `products/${productId}/notify-when-available`),
         getMyOrders: (query) => getApiObject('get', 'orders/user-orders' + query),
-        getOrderById: (orderId) => getApiObject('get', 'orders/' + orderId)
+        getOrderById: (orderId) => getApiObject('get', 'orders/' + orderId),
+        cancelUserOrder: (orderId) => getApiObject('post', `orders/${orderId}/cancel`)
     }
 }

@@ -21,7 +21,8 @@ export const EPharmacyService = {
     createOrder,
     notifyWhenAvailable,
     getMyOrders,
-    getOrderById
+    getOrderById,
+    cancelUserOrder
 }
 
 function homePageListing() {
@@ -163,5 +164,12 @@ function getOrderById(id){
   return axios({
     method: apiPath.ePharmacy.getOrderById(id).method,
     url: apiPath.ePharmacy.getOrderById(id).url,
+  })
+}
+
+function cancelUserOrder(id){
+  return axios({
+    method: apiPath.ePharmacy.cancelUserOrder(id).method,
+    url: apiPath.ePharmacy.cancelUserOrder(id).url,
   })
 }

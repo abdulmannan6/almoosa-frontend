@@ -100,7 +100,7 @@ export default {
         },
         getPharmacyImageUrl(url){
             let path = url;
-            if(!url.includes('http')){
+            if(typeof url === 'string' && !url.includes('http')){
                 path = process.env.VUE_APP_SERVER + url;
             }
 
