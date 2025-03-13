@@ -65,7 +65,9 @@ export default {
     },
     mounted() {
         this.currentImage = this.imageToPreviewFirst;
+        console.log(this.currentImage, 'current image')
         const index = this.images.findIndex(i => i === this.currentImage);
+        console.log(index, 'index')
         this.currentImageCount = index + 1;
         this.$el.focus();
     }

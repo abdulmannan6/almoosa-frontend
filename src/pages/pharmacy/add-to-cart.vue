@@ -98,7 +98,7 @@
               <div
                 class="particular-prescription"
                 v-for="image of prescriptions"
-                @click="toggleImagePreview({ image })"
+                @click="toggleImagePreview(image)"
               >
                 <div class="presc-image">
                   <img :src="image" alt="" />
