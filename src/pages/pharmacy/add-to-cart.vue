@@ -438,9 +438,6 @@ export default {
     goToHome() {
       this.$router.push({ name: "Pharmacy Dashboard" });
     },
-    getLangSpecifiedString(engStr, arStr) {
-      return document.dir === "ltr" ? engStr : arStr;
-    },
     handleUploadPrescription(event) {
       const {
         target: { files },

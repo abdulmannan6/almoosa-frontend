@@ -377,9 +377,6 @@ export default {
       this.order.time = '';
       this.order.date = '';
     },
-    getLangSpecifiedString(engStr, arStr) {
-      return document.dir === "ltr" ? engStr : arStr;
-    },
     getCmsSettings() {
       EPharmacyService.getCmsSettings().then((resp) => {
         const { status } = resp.data;

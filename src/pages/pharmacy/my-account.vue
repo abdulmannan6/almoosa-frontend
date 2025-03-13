@@ -146,7 +146,7 @@
                                 <img src="../../assets/images/pharmacy/reset-green-icon.svg" alt="">
                                 <!-- </div> -->
                             </div>
-                            <div class="capsule-btn view" @click="goToOrderDetail(order.status)">
+                            <div class="capsule-btn view" @click="goToOrderDetail(order.ID)">
                                 <span class="text w200">{{ $t('view') }}</span>
                             </div>
                         </div>
@@ -176,7 +176,7 @@
                                             <div class="heading">
                                                 <span>{{ $t('Order Create Date & Time: ') }}</span>
                                             </div>
-                                            <div class="schedule-text w200">{{ formattedDate(order.CREATED_AT) }}</div>
+                                            <div class="schedule-text w200">{{ formatDateTime(order.CREATED_AT) }}</div>
                                         </div>
                                     </div>
                                     <div class="particular-schedule">
@@ -187,7 +187,7 @@
                                             <div class="heading">
                                                 <span>{{ $t('Order Schedule Date & Time:') }}</span>
                                             </div>
-                                            <div class="schedule-text w200">{{ formattedDate(order.ORDER_DATE) }}</div>
+                                            <div class="schedule-text w200">{{ formatDateTime(order.ORDER_DATE) }}</div>
                                         </div>
                                     </div>
                                 </div>
@@ -409,12 +409,6 @@ export default {
                     this.orders = items;
                 }
             })
-        },
-        formattedDate(originalDate) {
-            const userTimezone = moment.tz.guess();
-            return moment(originalDate)
-                .tz(userTimezone)
-                .format("DD MMM YYYY, hh:mm A");
         },
         changeOrderTab(orderTab) {
             // this.activeOrderTab = orderTab;

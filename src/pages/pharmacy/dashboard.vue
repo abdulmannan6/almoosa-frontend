@@ -456,9 +456,6 @@ export default {
         goToOffersListing() {
             this.navigateTo('Offers Listing')
         },
-        getLangSpecifiedString(engStr, arStr) {
-            return document.dir === 'ltr' ? engStr : arStr;
-        },
         getHomePageListing() {
             EPharmacyService.homePageListing().then((resp) => {
                 const status = resp.data.status;

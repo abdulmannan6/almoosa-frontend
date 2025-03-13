@@ -115,7 +115,7 @@
                     <div class="heading">
                         <span>{{ $t('products') }}</span>
                     </div>
-                    <div class="particular-product" v-for="product of [1, 1, 1]">
+                    <div class="particular-product" v-for="product of order.ITEMS">
                         <div class="product-detail">
                             <div class="product-image">
                                 <img src="../../assets/images/pharmacy/claritin medicine.png" alt="">
@@ -482,6 +482,7 @@
 </template>
 
 <script>
+import { EPharmacyService } from "../../services";
 export default {
     name: 'order-detail',
     data() {
@@ -500,6 +501,7 @@ export default {
                 { title: 'Coupon Discount (10%)', amount: '21.43' },
                 { title: 'Shipping Charges', amount: '21.43' },
             ],
+            order: {},
             isChatOpen: false,
             orderId: null,
             cancellationReasons: [
@@ -524,12 +526,21 @@ export default {
         goBack() {
             this.$router.go(-1);
         },
+        getOrderById(){
+            EPharmacyService.getOrderById(this.orderId).then((resp) => {
+                const { status } = resp.data;
+                if(status){
+                    this.order = resp.data.data;
+                }
+            })
+        },
         toggleChat() {
             this.isChatOpen = !this.isChatOpen;
         }
     },
     mounted() {
         this.orderId = this.$route.query.id;
+        if(this.orderId) this.getOrderById();
         // const { status: orderStatus } = this.$route.query;
         // this.orderStatus = orderStatus;
         // if (this.orderStatus === 'completed') {

@@ -767,6 +767,9 @@ export default {
                 userService.removeFCMToken();
             }
         },
+        getLangSpecifiedString(engStr, arStr) {
+            return document.dir === 'ltr' ? engStr : arStr;
+        },
         isAllowedToPay(appointment_time) {
             let now = this.moment().utcOffset(0, true);
             let appointmentTime = this.moment(appointment_time).utc();

@@ -117,9 +117,6 @@ export default {
         onChangeFavorite(isFav) {
             if (this.$listeners["onChangeFavorite"]) this.$emit('onChangeFavorite', isFav);
         },
-        getLangSpecifiedString(engStr, arStr) {
-            return document.dir === 'ltr' ? engStr : arStr;
-        },
         notifyWhenAvailable(){
             EPharmacyService.notifyWhenAvailable(this.product.PRODUCT_ID).then((resp) => {
                 const { status = false, message = '' } = resp.data;

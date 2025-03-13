@@ -259,9 +259,6 @@ export default {
         setCurrentProdImage(image) {
             this.currentProdImage = image;
         },
-        getLangSpecifiedString(engStr, arStr) {
-            return document.dir === 'ltr' ? engStr : arStr;
-        },
         increaseQuantity(shouldNavigate = false) {
             if(this.product.CART_COUNT <= this.product.STOCK_QUANTITY) {
                 const count = this.product.CART_COUNT;

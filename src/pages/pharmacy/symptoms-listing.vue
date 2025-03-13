@@ -40,9 +40,6 @@ export default {
         }
     },
     methods: {
-        getLangSpecifiedString(engStr, arStr) {
-            return document.dir === 'ltr' ? engStr : arStr;
-        },
         getSymptoms() {
             EPharmacyService.getSymptoms().then((resp) => {
                 const status = resp.data.status;

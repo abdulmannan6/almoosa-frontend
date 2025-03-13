@@ -115,9 +115,6 @@ export default {
         this.getProducts();
     },
     methods: {
-        getLangSpecifiedString(engStr, arStr) {
-            return document.dir === 'ltr' ? engStr : arStr;
-        },
         getProducts() {
             const query = this.getQuery();
             EPharmacyService.getProducts(query).then((resp) => {

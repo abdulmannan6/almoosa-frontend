@@ -195,9 +195,6 @@ export default {
                 }
             })
         },
-        getLangSpecifiedString(engStr, arStr) {
-            return document.dir === 'ltr' ? engStr : arStr;
-        },
     },
     mounted(){
         this.getBrands();
