@@ -13,7 +13,7 @@
                             <span>{{ getLangSpecifiedString(product.VIEWPRODUCT_MEDICINE_NAME,
                                 product.VIEWPRODUCT_ARABIC_NAME) }}</span>
                         </div>
-                        <div class="limited-stock-section" v-if="product.PRODUCT_LIMITED_STOCK_COUNT">
+                        <div class="limited-stock-section" v-if="product.IS_LIMITED_STOCK">
                             <div class="button-part">
                                 <button>{{ $t('limited-stock') }}</button>
                             </div>
@@ -24,7 +24,7 @@
                         <div class="pre-order-btn action-btn" v-if="product.PRODUCT_IS_PRE_ORDER_ITEM">
                             <button class="blue">{{ $t('pre-order') }}</button>
                         </div>
-                        <div class="notify-availability" v-if="!product.STOCK_QUANTITY">
+                        <div class="notify-availability" v-if="product.IS_NO_STOCK">
                             <div class="btn-wrapper">
                                 <button :class="{ notify: product.NOTIFY_WHEN_AVAILABLE }" @click="toggleNotifyAvailability()">{{
                                     $t('notify-when-available') }}</button>
@@ -67,16 +67,16 @@
                         </div>
                         <div class="price-info">
                             <div class="price">
-                                <span>{{ $t('SAR') }} {{ product.STOCK_SELLING_PRICE }}</span>
+                                <span>{{ $t('SAR') }} {{ product.STOCK_SELLING_PRICE.toFixed(2) }}</span>
                             </div>
                         </div>
-                        <div class="btn-group w200" v-if="product.STOCK_QUANTITY && isAuthenticatedUser">
-                            <div class="quantify-box" v-if="!product.PRODUCT_IS_PRE_ORDER_ITEM">
+                        <div class="btn-group w200" v-if="!product.IS_NO_STOCK && isAuthenticatedUser">
+                            <div class="quantify-box" v-if="!product.PRODUCT_IS_PRE_ORDER_ITEM && product.CART_COUNT">
                                 <div class="operator-icon" @click="increaseQuantity()">
                                     <img src="../../assets/images/pharmacy/plus-operator.svg" alt="">
                                 </div>
                                 <div class="quantity">
-                                    <span>{{ product.CART_COUNT ? product.CART_COUNT : 1 }}</span>
+                                    <span>{{ product.CART_COUNT }}</span>
                                 </div>
                                 <div class="operator-icon" @click="decreaseQuantity()">
                                     <img src="../../assets/images/pharmacy/minus-operator.svg" alt="">

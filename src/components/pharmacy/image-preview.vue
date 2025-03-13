@@ -13,7 +13,7 @@
 
             <div class="image-section">
                 <div class="image-container">
-                    <img :src="currentImage.image" alt="">
+                    <img :src="currentImage" alt="">
                 </div>
             </div>
 
@@ -42,7 +42,7 @@ export default {
     },
     data() {
         return {
-            currentImage: {},
+            currentImage: '',
             currentImageCount: 1
         }
     },
@@ -65,7 +65,7 @@ export default {
     },
     mounted() {
         this.currentImage = this.imageToPreviewFirst;
-        const index = this.images.findIndex(i => i.id === this.currentImage.id);
+        const index = this.images.findIndex(i => i === this.currentImage);
         this.currentImageCount = index + 1;
         this.$el.focus();
     }

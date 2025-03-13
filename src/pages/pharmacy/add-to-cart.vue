@@ -19,7 +19,7 @@
                 <img
                   :src="
                     basePath +
-                    (product.IMAGE ? product.IMAGE : product.IMAGES[0])
+                    (product.IMAGE ? product.IMAGE : product.IMAGES ? product.IMAGES[0] : '')
                   "
                   alt=""
                 />
@@ -114,7 +114,7 @@
           </div>
         </div>
         <div class="coupon-section">
-          <template v-if="productStatus !== 'pre-order'">
+          <template v-if="!productId">
             <div class="coupon-code-field" v-if="!order.couponDetail">
               <label for="">{{ $t("coupon-code") }}</label>
               <div class="field-container">
@@ -290,16 +290,18 @@
               >{{ $t('*Some medications require a prescription. Please upload your prescription to proceed with checkout.')}}</span
             >
           </div>
-          <div class="delivery-method-btn" v-if="!productId">
-            <button @click="goToDeliveryMethod()" class="w500">
-              {{ $t("select-delivery-method") }}
-            </button>
-          </div>
-          <div class="delivery-method-btn" v-else>
-            <button @click="handleCheckout()" class="w500">
-              {{ $t("payNow") }}
-            </button>
-          </div>
+          <template v-if="products.length">
+            <div class="delivery-method-btn" v-if="!productId">
+              <button @click="goToDeliveryMethod()" class="w500">
+                {{ $t("select-delivery-method") }}
+              </button>
+            </div>
+            <div class="delivery-method-btn" v-else>
+              <button @click="handleCheckout()" class="w500">
+                {{ $t("payNow") }}
+              </button>
+            </div>
+          </template>
         </div>
       </div>
     </div>
@@ -313,7 +315,7 @@
       <image-preview
         @on-close="toggleImagePreview"
         :imageToPreviewFirst="imageToPreview"
-        :images="prescriptionImages"
+        :images="prescriptions"
       />
     </template>
   </div>
@@ -385,7 +387,7 @@ export default {
     }
   },
   methods: {
-    ...mapActions("pharmacy", ["removeOrderData", "setOrderData"]),
+    ...mapActions("pharmacy", ["removeOrderData", "setOrderData", 'setCart']),
     toggleCoupon() {
       this.couponAdded = !this.couponAdded;
     },
@@ -564,7 +566,6 @@ export default {
       });
     },
     removeFromCart(id, index) {
-        console.log('came inside', index)
       if (this.productId) {
         this.$router.replace({ path: this.$route.path });
     } else {
@@ -573,6 +574,10 @@ export default {
           if (status) {
             this.products.splice(index, 1);
             this.setCart(this.products.length);
+            if(!this.products.length){
+              this.removeOrderData();
+              this.navigateTo('Pharmacy Dashboard');
+            }
           }
         });
       }
@@ -647,7 +652,7 @@ export default {
       return array;
     },
     isPrescriptionRequired() {
-      return this.products.some((i) => i.PRODUCT_PRESCRIPTION_REQUIRED);
+      return !this.productId && this.products.some((i) => i.PRODUCT_PRESCRIPTION_REQUIRED);
     },
     voucherCashback() {
       let cashback = 0;

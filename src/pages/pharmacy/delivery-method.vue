@@ -289,7 +289,7 @@
 
 <script>
 import { EPharmacyService } from "../../services";
-import { mapGetters } from "vuex";
+import { mapGetters, mapActions } from "vuex";
 
 export default {
   name: "delivery-method",
@@ -360,6 +360,7 @@ export default {
     };
   },
   methods: {
+    ...mapActions("pharmacy", ['setCart', 'clearCart']),
     placeOrder() {
       this.navigateTo("Order Placed");
     },
@@ -444,6 +445,7 @@ export default {
       EPharmacyService.createOrder(formData).then((resp) => {
         const { status } = resp.data;
         if (status) {
+          this.clearCart();
           this.navigateTo("Order Placed");
         }
       })

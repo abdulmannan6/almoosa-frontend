@@ -1,6 +1,7 @@
 import { axios, controller, source } from './services/axios';
 import { userService } from './services';
 import router from './router';
+import Vue from "vue";
 
 
 export default function setup({ dispatch }) {
@@ -51,5 +52,20 @@ function checkAccess(response) {
         userService.removeLoginInfo();
         userService.removeGuardianInfo();
         router.push({ name: "Login Dashboard" })
+    }else if(response && response.status == 422 && isPharmacyModule()){
+        failureToast(response.data.message);
     }
+}
+
+function isPharmacyModule(){
+    return router.currentRoute.path.includes('pharmacy');
+}
+
+function failureToast(message) {
+    Vue.toasted.show(message || this.$t("error.somethingWentWrong"), {
+        theme: "bubble",
+        position: "top-right",
+        type: "error",
+        duration: 5000,
+    });
 }

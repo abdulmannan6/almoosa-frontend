@@ -2,10 +2,10 @@
     <div class="product-card">
         <div class="product-card-header">
             <div class="offer-label-wrapper">
-                <div class="offer-label" v-if="!product.STOCK_QUANTITY">
+                <div class="offer-label" v-if="product.IS_NO_STOCK">
                     {{ $t('sold-out') }}
                 </div>
-                <div class="offer-label limited-stock" v-if="product.STOCK_QUANTITY <= 10">
+                <div class="offer-label limited-stock" v-if="product.IS_LIMITED_STOCK">
                     {{ $t('limited-stock') }}
                 </div>
                 <div class="offer-label" v-if="product.PRODUCT_IS_PRE_ORDER_ITEM"
@@ -25,7 +25,7 @@
         </div>
         <div class="product-detail">
             <div class="remaining-quantity">
-                <span v-if="product.STOCK_QUANTITY < 10">{{ $t('remaining-quantity') }} {{
+                <span v-if="product.IS_LIMITED_STOCK">{{ $t('remaining-quantity') }} {{
                     product.STOCK_QUANTITY }}</span>
             </div>
             <div class="product-title w300">
@@ -36,7 +36,7 @@
                 <span v-if="product.PRODUCT_PRESCRIPTION_REQUIRED">{{ $t('prescription-needed') }}</span>
             </div>
             <div class="bottom-section">
-                <div class="notify-availability-btn" v-if="!product.STOCK_QUANTITY && isAuthenticatedUser">
+                <div class="notify-availability-btn" v-if="product.IS_NO_STOCK && isAuthenticatedUser">
                     <button @click="toggleNotifyAvailability()" :class="{ notify: product.NOTIFY_WHEN_AVAILABLE }">{{ $t('notify-when-available')
                     }}</button>
                 </div>
