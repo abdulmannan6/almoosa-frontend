@@ -4,7 +4,7 @@
             <div class="product-detail">
                 <div class="product-image-section">
                     <div class="product-image">
-                        <img :src="basePath + currentProdImage" alt="">
+                        <img :src="getPharmacyImageUrl(currentProdImage)" alt="">
                     </div>
                 </div>
                 <div class="product-information">
@@ -96,7 +96,7 @@
                 <div class="particular-image" v-for="(image, index) of product.IMAGES ? product.IMAGES : []"
                     :key="index" :class="{ active: image === currentProdImage }" @click="setCurrentProdImage(image)">
                     <div class="image-container">
-                        <img :src="basePath + image" :alt="image + index">
+                        <img :src="getPharmacyImageUrl(image)" :alt="image + index">
                     </div>
                 </div>
             </div>
@@ -187,7 +187,6 @@ export default {
                     answer_en: '',
                 },
             ],
-            basePath: 'http://172.18.3.196:3000/',
             relatedProducts: [],
             notify: false,
             currentProdImage: '',

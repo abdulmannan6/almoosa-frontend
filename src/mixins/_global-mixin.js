@@ -98,6 +98,14 @@ export default {
                 path = getPathFromUrl(profile.profile_photo_url)
             return path
         },
+        getPharmacyImageUrl(url){
+            let path = url;
+            if(!url.includes('http')){
+                path = process.env.VUE_APP_SERVER + url;
+            }
+
+            return path;
+        },
         getLocaleKey: function (key, enLocale = "", arLocale = "_ar", wordCase = "camel") {
             let postKey = this.$i18n.locale == "ar" ? arLocale : enLocale;
             if (wordCase == "upper") {

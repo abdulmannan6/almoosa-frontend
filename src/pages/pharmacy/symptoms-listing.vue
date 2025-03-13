@@ -36,7 +36,6 @@ export default {
     data() {
         return {
             symptoms: [],
-            basePath: 'http://172.18.3.196:3000/',
         }
     },
     methods: {

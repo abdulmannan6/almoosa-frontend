@@ -2,24 +2,24 @@
     <div class="brands-main">
         <div class="brands-header">
             <div class="heading">
-                <span>{{ $t('brands') }}</span>
+                <span>{{ $t('categories') }}</span>
             </div>
         </div>
         <div class="brands-section">
-            <div class="section-header">
+            <!-- <div class="section-header">
                 <div class="header-left">
                     <span>
-                        {{ $t('brands') }}
+                        {{ $t('categories') }}
                     </span>
                 </div>
-            </div>
+            </div> -->
 
             <div class="brands-wrapper w300">
                     <div class="particular-brand" v-for="(brand, index) of brands"
                         @click="goToCategoryProducts(brand)" :class="{ first: index === 0 }">
                         <div class="brand-circle">
                             <div class="image">
-                                <img :src="basePath + brand.IMAGE_URL" alt="">
+                                <img :src="getPharmacyImageUrl(brand.IMAGE_URL)" alt="">
                             </div>
                         </div>
                         <div class="brand-title">
@@ -177,7 +177,6 @@ export default {
     data() {
         return {
             brands: [],
-            basePath: 'http://172.18.3.196:3000/',
         }
     },
     methods: {

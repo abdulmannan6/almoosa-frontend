@@ -18,8 +18,7 @@
               <div class="product-image" @click="goToProductDetail(product)">
                 <img
                   :src="
-                    basePath +
-                    (product.IMAGE ? product.IMAGE : product.IMAGES ? product.IMAGES[0] : '')
+                    getPharmacyImageUrl(product.IMAGE ? product.IMAGE : product.IMAGES ? product.IMAGES[0] : '')
                   "
                   alt=""
                 />
@@ -362,7 +361,6 @@ export default {
       prescriptions: [],
       couponDetail: null,
       products: [],
-      basePath: "http://172.18.3.196:3000/",
       openImagePreview: false,
       imageToPreview: {},
       couponAdded: false,

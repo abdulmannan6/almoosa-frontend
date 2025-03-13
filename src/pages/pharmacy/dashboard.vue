@@ -130,7 +130,7 @@
                         @click="goToCategorizedProducts(category, 'category')" :class="{ first: index === 0 }">
                         <div class="brand-circle">
                             <div class="category-image">
-                                <img :src="basePath + category.IMAGE_URL" alt="">
+                                <img :src="getPharmacyImageUrl(category.IMAGE_URL)" alt="">
                             </div>
                         </div>
                         <div class="brand-title">
@@ -158,7 +158,7 @@
                         @click="goToCategorizedProducts(brand, 'brand')" :class="{ first: index === 0 }">
                         <div class="brand-circle">
                             <div class="image">
-                                <img :src="basePath + brand.IMAGE_URL" alt="">
+                                <img :src="getPharmacyImageUrl(brand.IMAGE_URL)" alt="">
                             </div>
                         </div>
                         <div class="brand-title">
@@ -231,7 +231,6 @@ export default {
     data() {
         return {
             symptoms: [],
-            basePath: 'http://172.18.3.196:3000/',
             categories: [],
             brands: [],
             products: [],
