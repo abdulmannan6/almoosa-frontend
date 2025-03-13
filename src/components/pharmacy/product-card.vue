@@ -20,7 +20,7 @@
         </div>
         <div class="product-image-wrapper" @click="goToProductDetail()">
             <div class="product-image">
-                <img :src="'http://172.18.3.196:3000/' + product.IMAGE" alt="">
+                <img :src="getPharmacyImageUrl(product.IMAGE)" alt="">
             </div>
         </div>
         <div class="product-detail">

@@ -118,19 +118,19 @@
                     <div class="particular-product" v-for="product of order.ITEMS">
                         <div class="product-detail">
                             <div class="product-image">
-                                <img src="../../assets/images/pharmacy/claritin medicine.png" alt="">
+                                <img :src="getPharmacyImageUrl(product.IMAGE)" alt="">
                             </div>
                             <div class="product-desc">
                                 <div class="product-title w300">
-                                    <span>Blood Pressure Monitor Arm Wide Cuff N85</span>
+                                    <span>{{ getLangSpecifiedString(product.PRODUCT_NAME_EN, product.PRODUCT_NAME_AR) }}</span>
                                 </div>
                                 <div class="product-price">
-                                    <span>{{$t('SAR')}} 157.96</span>
+                                    <span>{{$t('SAR')}} {{ product.TOTAL_PRICE }}</span>
                                 </div>
                             </div>
                         </div>
                         <div class="product-quantity">
-                            <span>1x</span>
+                            <span>{{product.QUANTITY}}x</span>
                         </div>
                     </div>
                 </div>
@@ -159,13 +159,13 @@
                         <div class="input-field">
                             <label for="">{{ $t('Order Created Date & Time:') }}</label>
                             <div class="field-part">
-                                <div class="input">Thursday, 1-Aug-2024</div>
+                                <div class="input">{{ formatDateTime(order.ORDER_DATE) }}</div>
                             </div>
                         </div>
                         <div class="input-field">
                             <label for="">{{ $t('Order Schedule Date and Time:') }}</label>
                             <div class="field-part">
-                                <div class="input">Thursday, 1-Aug-2024</div>
+                                <div class="input">{{ formatDateTime(order.SCHEDULE_DATE) }}</div>
                             </div>
                         </div>
                     </div>
@@ -488,9 +488,9 @@ export default {
     data() {
         return {
             progresses: [
-                { title: 'order-placed', description: 'We have received your order on', status: 'done' },
-                { title: 'order-confirmed', description: 'We have been confirmed on', status: 'done' },
-                { title: 'order-processed', description: 'We are preparing your order', status: 'active' },
+                { title: 'order-placed', description: 'We have received your order on', status: 'pending' },
+                { title: 'order-confirmed', description: 'We have been confirmed on', status: 'pending' },
+                { title: 'order-processed', description: 'We are preparing your order', status: 'pending' },
                 { title: 'ready-to-ship', description: 'Your order is ready for shipping', status: 'pending' },
                 { title: 'out-to-delivery', description: 'Your order is out for delivery', status: 'pending' },
             ],
@@ -531,6 +531,9 @@ export default {
                 const { status } = resp.data;
                 if(status){
                     this.order = resp.data.data;
+                    this.progresses.map((progress) => {
+                        // if(this.order.LOGS.includes(progress.title.replace('-', '_')))
+                    })
                 }
             })
         },
@@ -541,6 +544,7 @@ export default {
     mounted() {
         this.orderId = this.$route.query.id;
         if(this.orderId) this.getOrderById();
+
         // const { status: orderStatus } = this.$route.query;
         // this.orderStatus = orderStatus;
         // if (this.orderStatus === 'completed') {
