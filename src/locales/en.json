@@ -1014,5 +1014,9 @@
  "addProducts": "Add Products",
  "payNow": "Pay Now",
  "categories": "Categories",
+ "cancelReasonRequired": "Cancellation Reason is required",
+ "cancelDescriptionRequired": "Cancellation Description is required",
+ "orderCancelledSuccessfully": "Order Cancelled successfully",
+ "dont-know": "Don't Know",
  "behindForFreeDelivery": "behind for free delivery. Add more items, to get free Shipping or go for Delivery Method."
 }

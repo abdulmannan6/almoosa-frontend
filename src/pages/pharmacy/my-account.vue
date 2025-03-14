@@ -162,7 +162,7 @@
                                         <span>{{ $t('address') }}</span>
                                     </div>
                                     <div class="address w200">
-                                        {{ order.ADDRESS ? order.ADDRESS : '-' }}
+                                        {{ order.ADDRESS ? order.ADDRESS.ADDRESS : '-' }}
                                     </div>
                                 </div>
                             </div>
@@ -386,6 +386,7 @@ export default {
                 }
                 if (orderTab) {
                     this.activeOrderTab = orderTab;
+                    this.getMyOrders();
                 }
             },
             immediate: true,

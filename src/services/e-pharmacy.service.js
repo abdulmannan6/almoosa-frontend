@@ -167,9 +167,10 @@ function getOrderById(id){
   })
 }
 
-function cancelUserOrder(id){
+function cancelUserOrder(id,data){
   return axios({
     method: apiPath.ePharmacy.cancelUserOrder(id).method,
     url: apiPath.ePharmacy.cancelUserOrder(id).url,
+    data
   })
 }

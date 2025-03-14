@@ -1011,5 +1011,9 @@
   "payNow": "ادفع الآن",
   "acceptThePolicyToCheckout": "اقبل سياسة الدفع",
   "categories": "الفئات",
+  "cancelReasonRequired": "سبب الإلغاء مطلوب",
+  "dont-know": "لا أعرف",
+  "cancelDescriptionRequired": "وصف الإلغاء مطلوب",
+  "orderCancelledSuccessfully": "تم إلغاء الطلب بنجاح",
   "behindForFreeDelivery": "للحصول على التوصيل المجاني. أضف المزيد من العناصر للحصول على شحن مجاني أو اختر طريقة التوصيل."
 }

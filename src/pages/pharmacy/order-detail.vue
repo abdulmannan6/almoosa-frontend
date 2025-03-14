@@ -10,9 +10,9 @@
                 </div>
             </div>
             <div class="heading">
-                <span v-if="isOrderCancelled">{{ $t('cancel-your-order') }}</span>
+                <span v-if="showCancelForm">{{ $t('cancel-your-order') }}</span>
                 <span v-else-if="(orderStatus == 'active' || orderStatus == 'completed')">{{ $t(`${orderStatus}-order`)
-                    }}</span>
+                }}</span>
                 <span v-else class="danger">{{ $t(`${orderStatus}-order`) }}</span>
             </div>
             <div></div>
@@ -37,7 +37,7 @@
                             {{ $t('invalid-prescription-description') }}
                         </div>
                     </div>
-                    <div class="admin-support-section"  @click="toggleChat()">
+                    <div class="admin-support-section" @click="toggleChat()">
                         <div class="admin-support-section-left-part">
                             <div class="admin-support-icon">
                                 <img src="../../assets/images/pharmacy/admin-support.svg" alt="">
@@ -122,19 +122,20 @@
                             </div>
                             <div class="product-desc">
                                 <div class="product-title w300">
-                                    <span>{{ getLangSpecifiedString(product.PRODUCT_NAME_EN, product.PRODUCT_NAME_AR) }}</span>
+                                    <span>{{ getLangSpecifiedString(product.PRODUCT_NAME_EN, product.PRODUCT_NAME_AR)
+                                        }}</span>
                                 </div>
                                 <div class="product-price">
-                                    <span>{{$t('SAR')}} {{ product.TOTAL_PRICE }}</span>
+                                    <span>{{ $t('SAR') }} {{ product.TOTAL_PRICE }}</span>
                                 </div>
                             </div>
                         </div>
                         <div class="product-quantity">
-                            <span>{{product.QUANTITY}}x</span>
+                            <span>{{ product.QUANTITY }}x</span>
                         </div>
                     </div>
                 </div>
-                <template v-if="isOrderCancelled">
+                <template v-if="showCancelForm">
                     <div class="delivery-address-section">
                         <div class="delivery-address-header">
                             <div class="heading">
@@ -165,7 +166,7 @@
                         <div class="input-field">
                             <label for="">{{ $t('Order Schedule Date and Time:') }}</label>
                             <div class="field-part">
-                                <div class="input">{{ formatDateTime(order.SCHEDULE_DATE) }}</div>
+                                <div class="input">{{ order.SCHEDULE_DATE ? formatDateTime(order.SCHEDULE_DATE) : '-' }}</div>
                             </div>
                         </div>
                     </div>
@@ -174,7 +175,7 @@
                             <span>{{ $t('Order Summary') }}</span>
                         </div>
 
-                        <div class="summary-items w300" v-if="isOrderCancelled">
+                        <div class="summary-items w300" v-if="showCancelForm">
                             <div class="particular-summary-item" v-for="(summary, index) of summaryItems"
                                 :class="{ divider: index == 3 }">
                                 <div class="item-name">
@@ -196,50 +197,49 @@
                     </div>
                 </template>
                 <template v-if="isChatOpen">
-                        <div class="delivery-address-section">
-                            <div class="delivery-address-header">
-                                <div class="heading">
-                                    <span>{{ $t('delivery-address') }}</span>
-                                </div>
-                            </div>
-
-                            <div class="address-detail">
-                                <div class="region-name">
-                                    <span>AL-KHOBAR Asharqia</span>
-                                </div>
-                                <div class="street-address w300">
-                                    Flat no. 25, Building no. 12, Street no. 17, Dammam, Saudi Arabia
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="pickup-time-section">
+                    <div class="delivery-address-section">
+                        <div class="delivery-address-header">
                             <div class="heading">
-                                <span>{{ $t('order-schedule') }}</span>
-                            </div>
-                            <div class="input-field">
-                                <label for="">{{ $t('Order Created Date & Time:') }}</label>
-                                <div class="field-part">
-                                    <div class="input">Thursday, 1-Aug-2024</div>
-                                </div>
-                            </div>
-                            <div class="input-field">
-                                <label for="">{{ $t('Order Schedule Date and Time:') }}</label>
-                                <div class="field-part">
-                                    <div class="input">Thursday, 1-Aug-2024</div>
-                                </div>
+                                <span>{{ $t('delivery-address') }}</span>
                             </div>
                         </div>
 
-                        <div class="payment-summary">
+                        <div class="address-detail">
+                            <div class="region-name">
+                                <span>AL-KHOBAR Asharqia</span>
+                            </div>
+                            <div class="street-address w300">
+                                Flat no. 25, Building no. 12, Street no. 17, Dammam, Saudi Arabia
+                            </div>
+                        </div>
+                    </div>
+                    <div class="pickup-time-section">
+                        <div class="heading">
+                            <span>{{ $t('order-schedule') }}</span>
+                        </div>
+                        <div class="input-field">
+                            <label for="">{{ $t('Order Created Date & Time:') }}</label>
+                            <div class="field-part">
+                                <div class="input">{{ formatDateTime(order.ORDER_DATE) }}</div>
+                            </div>
+                        </div>
+                        <div class="input-field">
+                            <label for="">{{ $t('Order Schedule Date and Time:') }}</label>
+                            <div class="field-part">
+                                <div class="input">{{ order.SCHEDULE_DATE ? formatDateTime(order.SCHEDULE_DATE) : '-' }}</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="payment-summary">
                         <div class="heading">
                             <span>{{ $t('Order Summary') }}</span>
                         </div>
 
-                        <div class="summary-items w200">
-                            <div class="particular-summary-item" v-for="summary of summaryItems">
+                        <div class="summary-items w300" v-if="showCancelForm">
+                            <div class="particular-summary-item" v-for="(summary, index) of summaryItems"
+                                :class="{ divider: index == 3 }">
                                 <div class="item-name">
-                                    <span>{{ $t(summary.title) }}</span>
+                                    <span>{{ summary.title }}</span>
                                 </div>
                                 <div class="item-amount">
                                     <span>{{ summary.amount }}</span>
@@ -247,16 +247,15 @@
                             </div>
                             <div class="total-amount w500">
                                 <div class="title">
-                                    <span>{{ $t("total") }}</span>
+                                    <span>{{ $t("total-amount") }}</span>
                                 </div>
                                 <div class="amount">
                                     <span>{{ $t('SAR') }} {{ totalAmount }}</span>
                                 </div>
                             </div>
                         </div>
-                      
                     </div>
-                    </template>
+                </template>
 
 
 
@@ -316,7 +315,7 @@
                     </div>
                 </div>
                 <template v-else>
-                    <template v-if="!isOrderCancelled">
+                    <template v-if="!showCancelForm">
                         <div class="delivery-address-section">
                             <div class="delivery-address-header">
                                 <div class="heading">
@@ -341,43 +340,41 @@
                             <div class="input-field">
                                 <label for="">{{ $t('Order Created Date & Time:') }}</label>
                                 <div class="field-part">
-                                    <div class="input">Thursday, 1-Aug-2024</div>
+                                    <div class="input">{{ formatDateTime(order.ORDER_DATE) }}</div>
                                 </div>
                             </div>
                             <div class="input-field">
                                 <label for="">{{ $t('Order Schedule Date and Time:') }}</label>
                                 <div class="field-part">
-                                    <div class="input">Thursday, 1-Aug-2024</div>
+                                    <div class="input">{{ order.SCHEDULE_DATE ? formatDateTime(order.SCHEDULE_DATE) : '-' }}</div>
                                 </div>
                             </div>
                         </div>
-
-
-
                         <div class="payment-summary">
-                        <div class="heading">
-                            <span>{{ $t('Order Summary') }}</span>
-                        </div>
+                            <div class="heading">
+                                <span>{{ $t('Order Summary') }}</span>
+                            </div>
 
-                        <div class="summary-items w200">
-                            <div class="particular-summary-item" v-for="summary of summaryItems">
-                                <div class="item-name">
-                                    <span>{{ $t(summary.title) }}</span>
+                            <div class="summary-items w300">
+                                <div class="particular-summary-item" v-for="(summary, index) of summaryItems"
+                                    :class="{ divider: index == 3 }">
+                                    <div class="item-name">
+                                        <span>{{ summary.title }}</span>
+                                    </div>
+                                    <div class="item-amount">
+                                        <span>{{ summary.amount }}</span>
+                                    </div>
                                 </div>
-                                <div class="item-amount">
-                                    <span>{{ summary.amount }}</span>
-                                </div>
-                            </div>
-                            <div class="total-amount w500">
-                                <div class="title">
-                                    <span>{{ $t("total") }}</span>
-                                </div>
-                                <div class="amount">
-                                    <span>{{ $t('SAR') }} {{ totalAmount }}</span>
+                                <div class="total-amount w500">
+                                    <div class="title">
+                                        <span>{{ $t("total-amount") }}</span>
+                                    </div>
+                                    <div class="amount">
+                                        <span>{{ $t('SAR') }} {{ totalAmount }}</span>
+                                    </div>
                                 </div>
                             </div>
                         </div>
-                    </div>
                     </template>
 
                     <div class="cancel-reason-section" v-else>
@@ -388,14 +385,16 @@
                         <div class="options-wrapper">
                             <div class="particular-option w300" v-for="reason of cancellationReasons">
                                 <div class="checkbox-field">
-                                    <input type="checkbox" name="" id="">
+                                    <input type="checkbox" :id="reason.title" :checked="reason.title === cancelReason"
+                                        @change="handleChangeCancelReason(reason.title)"
+                                        :readonly="reason.title === cancelReason">
                                 </div>
-                                <label for="">{{ $t(reason.title) }}</label>
+                                <label :for="reason.title">{{ $t(reason.title) }}</label>
                             </div>
                         </div>
 
-                        <div class="other-reason-field">
-                            <textarea name="" id="" rows="7"></textarea>
+                        <div class="other-reason-field" v-if="cancelReason === 'other'">
+                            <textarea name="" id="" rows="7" v-model="cancelDescription"></textarea>
                         </div>
                     </div>
 
@@ -432,39 +431,42 @@ export default {
                 { title: 'Coupon Discount', amount: 0 },
                 { title: 'Shipping Charges', amount: 0 },
             ],
+            cancelReason: '',
+            cancelDescription: '',
             order: {},
             isChatOpen: false,
             orderId: null,
             cancellationReasons: [
-                { title: 'select-any-reason' },
+                // { title: 'select-any-reason' },
                 { title: 'wrong-item-order' },
                 { title: 'doctor-change-prescription' },
                 { title: 'order-too-many-medicine' },
+                { title: 'dont-know' },
                 { title: 'other' },
             ],
             totalAmount: 0,
             vatTax: 0,
             orderStatus: '',
-            isOrderCancelled: false
+            showCancelForm: false
         }
     },
     methods: {
         cancelOrder() {
-            if(this.isOrderCancelled){
-                this.$router.push({name: 'Pharmacy Dashboard'})
-            }else{
-                this.isOrderCancelled = true;
+            if (this.showCancelForm) {
+                this.handleCancelOrder();
+            } else {
+                this.showCancelForm = true;
             }
         },
         goBack() {
             this.$router.go(-1);
         },
-        getOrderById(){
+        getOrderById() {
             EPharmacyService.getOrderById(this.orderId).then((resp) => {
                 const { status } = resp.data;
-                if(status){
+                if (status) {
                     this.order = resp.data.data;
-                    this.order.LOGS.map((log,index) => {
+                    this.order.LOGS.map((log, index) => {
                         this.progresses[index].status = 'done';
                         this.progresses[index].date = this.getDate(log.UPDATED_AT);
                         this.progresses[index].time = this.getTimeFromDate(log.UPDATED_AT);
@@ -473,31 +475,48 @@ export default {
                         console.log(this.progresses[index].date, 'date')
                         console.log(this.progresses[index].time, 'time')
                     })
-                    this.summaryItems[0].amount = this.order.SUB_TOTAL;
-                    this.summaryItems[1].amount = this.order.VAT_AMOUNT + this.order.SUB_TOTAL;
-                    this.summaryItems[2].amount = this.order.VAT_AMOUNT;
-                    this.summaryItems[3].amount = this.order.COUPON_DISCOUNT;
-                    this.summaryItems[4].amount = this.order.SHIPPING_CHARGES;
-                    this.totalAmount = this.order.AMOUNT;
-                    this.vatTax = this.order.VAT_PERCENTAGE;
+                    this.summaryItems[0].amount = this.order.SUB_TOTAL.toFixed(2);
+                    this.summaryItems[1].amount = (this.order.VAT_AMOUNT + this.order.SUB_TOTAL).toFixed(2);
+                    this.summaryItems[2].amount = this.order.VAT_AMOUNT.toFixed(2);
+                    this.summaryItems[3].amount = this.order.COUPON_DISCOUNT.toFixed(2);
+                    this.summaryItems[4].amount = this.order.SHIPPING_CHARGES.toFixed(2);
+                    this.totalAmount = this.order.AMOUNT.toFixed(2);
+                    this.vatTax = this.order.VAT_PERCENTAGE.toFixed(2);
                 }
             })
         },
         toggleChat() {
             this.isChatOpen = !this.isChatOpen;
         },
-        cancelUserOrder(){
-            EPharmacyService.cancelUserOrder(orderId).then((resp) => {
+        handleChangeCancelReason(reason) {
+            this.cancelReason = reason;
+            this.cancelDescription = '';
+        },
+        handleCancelOrder() {
+            if (this.cancelReason) {
+                if (this.cancelReason === 'other' && !this.cancelDescription) {
+                    this.warningToast(this.$t('cancelDescriptionRequired'));
+                } else {
+                    const body = { CANCELLATION_REASON: this.cancelReason === 'other' ? this.cancelDescription : this.cancelReason };
+                    this.cancelUserOrder(body);
+                }
+            } else {
+                this.warningToast(this.$t('cancelDescriptionRequired'));
+            }
+        },
+        cancelUserOrder(body) {
+            EPharmacyService.cancelUserOrder(this.orderId, body).then((resp) => {
                 const { status } = resp.data;
-                if(status){
-                    console.log(status, 'status');
+                if (status) {
+                    this.successToast(this.$t('orderCancelledSuccessfully'));
+                    this.$router.back();
                 }
             })
         }
     },
     mounted() {
         this.orderId = this.$route.query.id;
-        if(this.orderId) this.getOrderById();
+        if (this.orderId) this.getOrderById();
 
         const { status: orderStatus } = this.$route.query;
         this.orderStatus = orderStatus;
@@ -519,76 +538,79 @@ export default {
 
 
     .payment-summary {
-                border: 1px solid #6AB654;
-                border-radius: 9px;
-                width: 100%;      
+        border: 1px solid #6AB654;
+        border-radius: 9px;
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        gap: .5rem;
+
+        .heading {
+            font-size: 20px;
+            font-weight: 400;
+            color: white;
+            background-color: #1E445C;
+            border-radius: 9px 9px 0px 0px;
+            padding: 10px 15px 10px 25px;
+
+        }
+
+        .summary-items {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+
+            .particular-summary-item {
+                width: 100%;
                 display: flex;
-                flex-direction: column;
-                gap: .5rem;
-              
-                .heading {
-                    font-size: 20px;
-                    font-weight: 400;
-                    color: white;
-                    background-color: #1E445C;
-                    border-radius: 9px 9px 0px 0px;
-                    padding: 10px 15px 10px 25px;
+                justify-content: space-between;
+                align-items: center;
+                font-size: 16px;
+                font-weight: 400;
+                color: #1C1C27;
+                // padding-inline: 15px;
+                // padding-bottom: 10px;
+                padding: 6px 15px 6px 25px;
+
+                .item-name {
+                    span {
+                        font-size: 14px;
+                        font-weight: 400;
+                        color: #1E445C;
+                    }
 
                 }
 
-                .summary-items {
-                    width: 100%;
-                    display: flex;
-                    flex-direction: column;
-                    .particular-summary-item {
-                        width: 100%;
-                        display: flex;
-                        justify-content: space-between;
-                        align-items: center;
-                        font-size: 16px;
-                        font-weight: 400;
-                        color: #1C1C27;
-                        // padding-inline: 15px;
-                        // padding-bottom: 10px;
-                         padding: 6px 15px 6px 25px;
-                        .item-name{
-                            span{
-                                font-size: 14px;
-                          font-weight: 400;
-                          color: #1E445C;
-                            }
-                         
-                        }
-                          .item-amount{
-                            span{
-                                font-size: 14px;
-                          font-weight: 600;
-                          color: #1E445C;
-                            }
-                    
-
-                          }
-
+                .item-amount {
+                    span {
+                        font-size: 14px;
+                        font-weight: 600;
+                        color: #1E445C;
                     }
 
-                    .total-amount {
-                        width: 100%;
-                        display: flex;
-                        justify-content: space-between;
-                        color: white;
-                        background-color: #6AB654;
-                        font-size: 16px;
-                        font-weight: bold;
-                        border-radius: 0px 0px 9px 9px;
-                        padding: 10px 15px 10px 25px;
+
+                }
+
+            }
+
+            .total-amount {
+                width: 100%;
+                display: flex;
+                justify-content: space-between;
+                color: white;
+                background-color: #6AB654;
+                font-size: 16px;
+                font-weight: bold;
+                border-radius: 0px 0px 9px 9px;
+                padding: 10px 15px 10px 25px;
 
 
-                        @media screen and (max-width: 490px) {
-                            font-size: 18px;
-                        }
-                    }
+                @media screen and (max-width: 490px) {
+                    font-size: 18px;
                 }
             }
+        }
+    }
 
     .header-section {
         width: 100%;
@@ -739,8 +761,8 @@ export default {
                             border: 1px solid var(--theme-default);
                             border-radius: 200px;
                             cursor: pointer;
-                           
-                            
+
+
                             .icon-part {
                                 img {
                                     width: 18px;
@@ -756,12 +778,14 @@ export default {
                                 // color: #1E445C;
                             }
                         }
-                        .green{
-                                background-color: #6AB654;
-                            }
-                            .blue{
-                                background-color: #1E445C;
-                            }
+
+                        .green {
+                            background-color: #6AB654;
+                        }
+
+                        .blue {
+                            background-color: #1E445C;
+                        }
 
                     }
                 }
@@ -887,8 +911,8 @@ export default {
                     .product-detail {
                         display: flex;
                         gap: 1em;
-                        align-items: center;  
-                      
+                        align-items: center;
+
                         .product-image {
                             width: 70px;
                             height: 65px;
@@ -1197,7 +1221,7 @@ export default {
                 }
             }
 
-        
+
 
             .cancel-btn {
                 width: 100%;
@@ -1312,8 +1336,8 @@ export default {
                         outline: none;
                         resize: none;
                         outline: none;
-                        padding: .5em 1em;
-                        color: #E5E5EA;
+                        padding: .5em;
+                        color: black;
                     }
                 }
             }
