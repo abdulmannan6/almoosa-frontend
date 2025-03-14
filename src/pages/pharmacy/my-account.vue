@@ -164,7 +164,7 @@
                             <div class="delete-icon cp" @click="handleDeleteAddress(address.ID)">
                                 <img src="../../assets/images/pharmacy/delete-icon.svg" alt="">
                             </div>
-                            <div class="icon cp">
+                            <div class="icon cp" @click="handleOpenAddressForm(address)">
                                 <img src="../../assets/images/pharmacy/green-pencil.svg" alt="">
                             </div>
                         </div>
@@ -173,7 +173,7 @@
                 <form class="add-address-section" v-if="addAddressMode" @submit.prevent="onSubmit">
                     <div class="action-buttons">
                         <div class="update-btn small green" v-if="addAddressMode">
-                        <button>{{ $t('save') }}</button>
+                        <button>{{ addressForm.ID ? $t('update') : $t('save') }}</button>
                     </div>
                     <div class="update-btn small gray" v-if="addAddressMode">
                         <button @click="resetAddressForm()">{{ $t('cancel') }}</button>
@@ -314,18 +314,37 @@ export default {
             const resp = await this.confirmModal('areYouSureYouWantToDelete', 'yes', 'no');
             const { value = false } = resp || {};
             if(value){
-                EPharmacyService.deleteUserAddress(addressId).then((resp) => {
+                EPharmacyService.deleteUserAddress(addressId).then(() => {
                         this.$t('addressDeletedSuccessfully');
                         this.getUserAddresses();
                 })
             }
         },
         onSubmit(){
+            if(this.addressForm.ID){
+                this.updateUserAddress();
+            }else{
+                this.createUserAddress();
+            }
+        },
+        createUserAddress(){
             EPharmacyService.createUserAddress(this.addressForm).then((resp) => {
                 const { status } = resp.data;
                 if(status){
                     this.addAddressMode = false;
                     this.successToast(this.$t('addressCreatedSuccessfully'));
+                    this.getUserAddresses();
+                }
+            })
+        },
+        updateUserAddress(){
+            const body = {...this.addressForm};
+            delete body.ID;
+            EPharmacyService.updateUserAddress(this.addressForm.ID, body).then((resp) => {
+                const { status } = resp.data;
+                if(status){
+                    this.addAddressMode = false;
+                    this.successToast(this.$t('addressUpdatedSuccessfully'));
                     this.getUserAddresses();
                 }
             })
@@ -346,8 +365,11 @@ export default {
             });
         },
 
-        handleOpenAddressForm(){
+        handleOpenAddressForm(address = null){
             this.addAddressMode = true;
+            if(address){
+                this.addressForm = address;
+            }
         },
 
         getMyOrders() {

@@ -1020,6 +1020,7 @@
  "dont-know": "Don't Know",
  "areYouSureYouWantToDelete": "Are you sure you want to delete?",
  "addressDeletedSuccessfully": "Address Deleted Successfully",
+ "addressUpdatedSuccessfully": "Address Updated Successfully",
  "addressCreatedSuccessfully": "Address Created Successfully",
  "behindForFreeDelivery": "behind for free delivery. Add more items, to get free Shipping or go for Delivery Method."
 }
