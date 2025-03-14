@@ -28,80 +28,14 @@
 
                 <div class="action-buttons w400">
 
-                    <!-- Update my account button -->
-                    <div class="update-btn" v-if="activeTab == 'my-account'">
-                        <button>{{ $t('update') }}</button>
-                    </div>
-
-                    <!-- Add new address button -->
                     <div class="update-btn small" v-if="activeTab == 'addresses' && !addAddressMode">
-                        <button @click="toggleAddAddressMode()">{{ $t('add-new') }}</button>
-                    </div>
-
-                    <!-- Submit or cancel new address -->
-                    <div class="update-btn small green" v-if="addAddressMode">
-                        <button @click="toggleAddAddressMode()">{{ $t('save') }}</button>
-                    </div>
-                    <div class="update-btn small gray" v-if="addAddressMode">
-                        <button @click="toggleAddAddressMode()">{{ $t('cancel') }}</button>
+                        <button @click="handleOpenAddressForm()">{{ $t('add-new') }}</button>
                     </div>
                 </div>
 
             </div>
 
-            <div class="profile-section" v-if="activeTab == 'my-account'">
-                <div class="fields-wrapper">
-                    <div class="input-field">
-                        <label for="">{{ $t('name') }}</label>
-                        <div class="field-wrap">
-                            <div class="field">
-                                <input type="text" :placeholder="'Abdul Rehman'">
-                            </div>
-                        </div>
-                    </div>
-                    <div class="input-field">
-                        <label for="">{{ $t('national-id') }}</label>
-                        <div class="field-wrap">
-                            <div class="field">
-                                <input type="text" :placeholder="'3475634538547'">
-                            </div>
-                        </div>
-                    </div>
-                    <div class="input-field">
-                        <label for="">{{ $t('email') }}</label>
-                        <div class="field-wrap">
-                            <div class="field">
-                                <input type="text" :placeholder="'abdulrahman@gmail.com'">
-                            </div>
-                        </div>
-                    </div>
-                    <div class="input-field">
-                        <label for="">{{ $t('phone-no') }}</label>
-                        <div class="field-wrap">
-                            <div class="field">
-                                <input type="text" :placeholder="'+966 1472364342'">
-                            </div>
-                        </div>
-                    </div>
-                    <div class="input-field">
-                        <label for="">{{ $t('gender') }}</label>
-                        <div class="field-wrap">
-                            <div class="field">
-                                <input type="text" :placeholder="'Male'">
-                            </div>
-                        </div>
-                    </div>
-                    <div class="input-field">
-                        <label for="">{{ $t('age') }}</label>
-                        <div class="field-wrap">
-                            <div class="field">
-                                <input type="text" :placeholder="'18'">
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="my-orders-section" v-else-if="activeTab == 'my-orders'">
+            <div class="my-orders-section" v-if="activeTab == 'my-orders'">
                 <div class="my-orders-tabs">
                     <div class="tabs-wrapper">
                         <div class="particular-tab" v-for="orderTab of orderTabs"
@@ -206,7 +140,7 @@
                     </div>
                 </div>
             </div>
-            <div class="address-section" v-else-if="activeTab == 'addresses'">
+            <div class="address-section" v-else>
                 <div class="address-wrapper" v-if="!addAddressMode">
                     <div class="particular-address" v-for="address of addresses">
                         <div class="particular-address-left-part">
@@ -217,29 +151,42 @@
 
                             <div class="second-left-part">
                                 <div class="address-type">
-                                    <span>{{ address.type }}</span>
+                                    <span>{{ address.ADDRESS_NAME }}</span>
                                 </div>
                                 <div class="street-address w200">
-                                    <span>Flat no. 25, Building no. 12, Street no. 17 Dammam, Saudi Arabia</span>
+                                    <span>{{ address.ADDRESS }}</span>
                                 </div>
                             </div>
 
 
                         </div>
                         <div class="particular-address-right-part">
-                            <div class="delete-icon">
+                            <div class="delete-icon cp" @click="handleDeleteAddress(address.ID)">
                                 <img src="../../assets/images/pharmacy/delete-icon.svg" alt="">
                             </div>
-                            <div class="icon">
+                            <div class="icon cp">
                                 <img src="../../assets/images/pharmacy/green-pencil.svg" alt="">
                             </div>
                         </div>
                     </div>
                 </div>
-                <div class="add-address-section" v-if="addAddressMode">
+                <form class="add-address-section" v-if="addAddressMode" @submit.prevent="onSubmit">
+                    <div class="action-buttons">
+                        <div class="update-btn small green" v-if="addAddressMode">
+                        <button>{{ $t('save') }}</button>
+                    </div>
+                    <div class="update-btn small gray" v-if="addAddressMode">
+                        <button @click="resetAddressForm()">{{ $t('cancel') }}</button>
+                    </div>
+                    </div>
                     <div class="map-section">
                         <div class="map-container">
-                            <img src="../../assets/images/pharmacy/dummy-gmap.png" alt="">
+                            <GmapMap :center="center" :zoom="12" style="width: 100%; height: 500px"
+                                @click="placeMarker">
+                                <GmapMarker v-if="marker.position" :position="marker.position" :clickable="true"
+                                    :draggable="false" />
+                            </GmapMap>
+                            <!-- <img src="../../assets/images/pharmacy/dummy-gmap.png" alt=""> -->
                         </div>
                     </div>
 
@@ -248,7 +195,7 @@
                             <label for="">{{ $t('address') }}</label>
                             <div class="field-wrap">
                                 <div class="field">
-                                    <input type="text" :placeholder="'Balad, Al Al Munawarah'">
+                                    <input type="text" :placeholder="'Balad, Al Al Munawarah'" v-model="addressForm.ADDRESS" required>
                                 </div>
                             </div>
                         </div>
@@ -256,7 +203,7 @@
                             <label for="">{{ $t('address-name') }}</label>
                             <div class="field-wrap">
                                 <div class="field">
-                                    <input type="text" :placeholder="'Home 2'">
+                                    <input type="text" :placeholder="'Home 2'" v-model="addressForm.ADDRESS_NAME" required>
                                 </div>
                             </div>
                         </div>
@@ -264,7 +211,7 @@
                             <label for="">{{ $t('street') }}</label>
                             <div class="field-wrap">
                                 <div class="field">
-                                    <input type="text" :placeholder="'Street no 2'">
+                                    <input type="text" :placeholder="'Street no 2'"v-model="addressForm.STREET" required>
                                 </div>
                             </div>
                         </div>
@@ -272,7 +219,7 @@
                             <label for="">{{ $t('city') }}</label>
                             <div class="field-wrap">
                                 <div class="field">
-                                    <input type="text" :placeholder="'Al Madinah Balad'">
+                                    <input type="text" :placeholder="'Al Madinah Balad'" v-model="addressForm.CITY" required>
                                 </div>
                             </div>
                         </div>
@@ -280,7 +227,7 @@
                             <label for="">{{ $t('state') }}</label>
                             <div class="field-wrap">
                                 <div class="field">
-                                    <input type="text" :placeholder="'Madinah'">
+                                    <input type="text" :placeholder="'Madinah'" v-model="addressForm.STATE" required>
                                 </div>
                             </div>
                         </div>
@@ -288,93 +235,55 @@
                             <label for="">{{ $t('country') }}</label>
                             <div class="field-wrap">
                                 <div class="field">
-                                    <input type="text" :placeholder="'Saudi Arabia'">
+                                    <input type="text" :placeholder="'Saudi Arabia'" v-model="addressForm.COUNTRY" required>
                                 </div>
                             </div>
                         </div>
                     </div>
-                </div>
-            </div>
-            <div class="change-password-section" v-else>
-                <div class="fields-wrapper less-gap change-password">
-                    <div class="input-field">
-                        <label for="">{{ $t('old-password') }}</label>
-                        <div class="field-wrap">
-                            <div class="field">
-                                <input type="password" placeholder="******************">
-                            </div>
-                        </div>
-                    </div>
-                    <div class="input-field">
-                        <label for="">{{ $t('new-password') }}</label>
-                        <div class="field-wrap">
-                            <div class="field">
-                                <input type="password" placeholder="******************">
-                            </div>
-                        </div>
-                    </div>
-                    <div class="input-field">
-                        <label for="">{{ $t('confirm-password') }}</label>
-                        <div class="field-wrap">
-                            <div class="field">
-                                <input type="password" placeholder="******************">
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="update-btn small green">
-                        <button>{{ $t('save') }}</button>
-                    </div>
-                </div>
+                </form>
             </div>
         </div>
     </div>
 </template>
 <script>
 import { EPharmacyService } from "../../services";
-import moment from "moment-timezone";
+import { GmapMap, GmapMarker } from "vue2-google-maps";
 
 export default {
     name: 'my-account',
     data() {
         return {
             tabs: [
-                { title: 'my-account' },
                 { title: 'my-orders' },
                 { title: 'addresses' },
-                { title: 'change-password' },
             ],
+            addressForm: {
+                ADDRESS: "",
+                ADDRESS_NAME: "",
+                STREET: "",
+                CITY: "",
+                STATE: "",
+                COUNTRY: "",
+                LATITUDE: 24.72,
+                LONGITUDE: 46.69
+            },
             orders: [],
+            center: { lat: 37.7749, lng: -122.4194 },
+            marker: {
+                position: null,
+                details: null,
+            },
+            geocoder: null,
             orderTabs: [
                 { title: 'active' },
                 { title: 'completed' },
                 { title: 'cancelled' },
                 { title: 'rejected' },
             ],
-            activeTab: 'my-account',
+            activeTab: 'my-orders',
             activeOrderTab: 'active',
             addAddressMode: false,
-            activeOrders: [
-                { status: 'active', delivery: 'normal-delivery' },
-                { status: 'active', delivery: 'normal-delivery' },
-                { status: 'active', delivery: 'normal-delivery' },
-                // {status: 'completed', delivery: 'normal-delivery'},
-                // {status: 'completed', delivery: 'pickup'},
-            ],
-            completedOrders: [
-                { status: 'completed', delivery: 'pickup' }
-            ],
-            cancelledOrders: [
-                { status: 'cancelled', delivery: 'pickup' },
-            ],
-            rejectedOrders: [
-                { status: 'rejected', delivery: 'fast-delivery' }
-            ],
-            addresses: [
-                { type: 'AL-KHOBAR Asharqia' },
-                { type: 'Home' },
-                { type: 'Work' },
-            ]
+            addresses: []
         }
     },
     watch: {
@@ -401,6 +310,46 @@ export default {
         goToReorder() {
             this.$router.push({ name: 'Add To Cart' })
         },
+        async handleDeleteAddress(addressId){
+            const resp = await this.confirmModal('areYouSureYouWantToDelete', 'yes', 'no');
+            const { value = false } = resp || {};
+            if(value){
+                EPharmacyService.deleteUserAddress(addressId).then((resp) => {
+                        this.$t('addressDeletedSuccessfully');
+                        this.getUserAddresses();
+                })
+            }
+        },
+        onSubmit(){
+            EPharmacyService.createUserAddress(this.addressForm).then((resp) => {
+                const { status } = resp.data;
+                if(status){
+                    this.addAddressMode = false;
+                    this.successToast(this.$t('addressCreatedSuccessfully'));
+                    this.getUserAddresses();
+                }
+            })
+        },
+        placeMarker(event) {
+            const lat = event.latLng.lat();
+            const lng = event.latLng.lng();
+            this.marker.position = { lat, lng };
+
+            // Fetch place details using Google Maps Geocoder API
+            this.geocoder.geocode({ location: { lat, lng } }, (results, status) => {
+                console.log(this.marker.details, 'details')
+                if (status === "OK" && results[0]) {
+                    this.marker.details = results[0];
+                } else {
+                    this.marker.details = { formatted_address: "No address found" };
+                }
+            });
+        },
+
+        handleOpenAddressForm(){
+            this.addAddressMode = true;
+        },
+
         getMyOrders() {
             const query = `?status=${this.activeOrderTab}`
             EPharmacyService.getMyOrders(query).then((resp) => {
@@ -411,12 +360,21 @@ export default {
                 }
             })
         },
+        getUserAddresses(){
+            EPharmacyService.getUserAddresses().then((resp) => {
+                const { status } = resp.data;
+                if(status){
+                    this.addresses = resp.data.data.items;
+                }
+            })
+        },
         changeOrderTab(orderTab) {
             // this.activeOrderTab = orderTab;
             this.$router.push({ name: 'My Account', query: { tab: this.activeTab, orderTab } });
         },
-        toggleAddAddressMode() {
+        resetAddressForm() {
             this.addAddressMode = !this.addAddressMode;
+            for(let key in this.addressForm) this.addressForm[key] = '';
         },
         goToOrderDetail(id) {
             this.$router.push({ name: 'Order Detail', query: { id, status: this.activeOrderTab } });
@@ -424,20 +382,10 @@ export default {
     },
     mounted() {
         this.getMyOrders();
-    },
-    computed: {
-        // orders() {
-        //     switch (this.activeOrderTab) {
-        //         case 'active':
-        //             return this.activeOrders;
-        //         case 'completed':
-        //             return this.completedOrders;
-        //         case 'cancelled':
-        //             return this.cancelledOrders;
-        //         default:
-        //             return this.rejectedOrders;
-        //     }
-        // }
+        this.getUserAddresses();
+        this.$gmapApiPromiseLazy().then(() => {
+            this.geocoder = new google.maps.Geocoder();
+        });
     }
 }
 </script>
@@ -534,6 +482,18 @@ export default {
             width: 100%;
         }
 
+        
+        .action-buttons {
+                display: flex;
+                gap: 1em;
+                justify-content: flex-end;
+
+                @media screen and (max-width:350px) {
+                    width: 100%;
+
+                }
+            }
+
         .section-header {
             width: 100%;
             display: flex;
@@ -551,16 +511,6 @@ export default {
                 font-size: 20px;
                 font-weight: 400;
                 color: #1E445C;
-            }
-
-            .action-buttons {
-                display: flex;
-                gap: 1em;
-
-                @media screen and (max-width:350px) {
-                    width: 100%;
-
-                }
             }
         }
 
@@ -746,6 +696,7 @@ export default {
 
                     .info-part {
                         text-transform: capitalize;
+
                         .title {
                             font-size: 10px;
                             font-weight: 400;
@@ -1016,7 +967,7 @@ export default {
 
                     .map-container {
                         width: 100%;
-                        height: 380px;
+                        /* height: 380px; */
 
                         img {
                             width: 100%;

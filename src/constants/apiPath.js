@@ -214,6 +214,11 @@ export const apiPath = {
         notifyWhenAvailable: (productId) => getApiObject('post', `products/${productId}/notify-when-available`),
         getMyOrders: (query) => getApiObject('get', 'orders/user-orders' + query),
         getOrderById: (orderId) => getApiObject('get', 'orders/' + orderId),
-        cancelUserOrder: (orderId) => getApiObject('post', `orders/${orderId}/cancel`)
+        cancelUserOrder: (orderId) => getApiObject('post', `orders/${orderId}/cancel`),
+        createUserAddress: () => getApiObject('post', 'user-address'),
+        updateUserAddress: (id) => getApiObject('patch', 'user-address/' + id),
+        getUserAddresses: (query) => getApiObject('get', 'user-address' + query),
+        getUserAddressById: (id) => getApiObject('get', 'user-address/' + id),
+        deleteUserAddress: (id) => getApiObject('delete', 'user-address/' + id)
     }
 }

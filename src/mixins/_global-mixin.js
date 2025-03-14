@@ -160,12 +160,12 @@ export default {
 
         confirmModal(title, confirmText, cancelText) {
             return this.$swal({
-                text: title || this.$t('areYouSure'),
+                text: this.$t(title) || this.$t('areYouSure'),
                 type: 'question',
                 showCancelButton: true,
-                confirmButtonText: confirmText || this.$t("ok"),
+                confirmButtonText: this.$t(confirmText) || this.$t("ok"),
                 confirmButtonColor: "#4466f2",
-                cancelButtonText: cancelText || this.$t("cancel"),
+                cancelButtonText: this.$t(cancelText) || this.$t("cancel"),
                 cancelButtonColor: "#4466f2",
             });
         },

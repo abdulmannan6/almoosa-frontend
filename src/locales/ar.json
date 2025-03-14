@@ -1013,7 +1013,10 @@
   "categories": "الفئات",
   "cancelReasonRequired": "سبب الإلغاء مطلوب",
   "dont-know": "لا أعرف",
+  "addressDeletedSuccessfully": "تم حذف العنوان بنجاح",
+  "addressCreatedSuccessfully": "تم إنشاء العنوان بنجاح",
   "cancelDescriptionRequired": "وصف الإلغاء مطلوب",
+  "areYouSureYouWantToDelete": "هل أنت متأكد أنك تريد الحذف؟",
   "orderCancelledSuccessfully": "تم إلغاء الطلب بنجاح",
   "behindForFreeDelivery": "للحصول على التوصيل المجاني. أضف المزيد من العناصر للحصول على شحن مجاني أو اختر طريقة التوصيل."
 }

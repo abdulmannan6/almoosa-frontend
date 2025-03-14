@@ -30,6 +30,14 @@ socket.install(Vue)
 
 import VueAnalytics from 'vue-analytics';
 import VueCarousel from 'vue-carousel';
+import * as VueGoogleMaps from "vue2-google-maps";
+
+Vue.use(VueGoogleMaps, {
+  load: {
+    key: "AIzaSyCR94MG720F5L0-nTdVJBhx0uQqYQdiy40",
+    libraries: "places",
+  },
+});
 
 // Configuration VueAnalytics
 Vue.use(VueAnalytics, {

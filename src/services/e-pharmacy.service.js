@@ -22,7 +22,12 @@ export const EPharmacyService = {
     notifyWhenAvailable,
     getMyOrders,
     getOrderById,
-    cancelUserOrder
+    cancelUserOrder,
+    createUserAddress,
+    updateUserAddress,
+    getUserAddressById,
+    getUserAddresses,
+    deleteUserAddress
 }
 
 function homePageListing() {
@@ -172,5 +177,42 @@ function cancelUserOrder(id,data){
     method: apiPath.ePharmacy.cancelUserOrder(id).method,
     url: apiPath.ePharmacy.cancelUserOrder(id).url,
     data
+  })
+}
+
+function createUserAddress(data){
+  return axios({
+    method: apiPath.ePharmacy.createUserAddress().method,
+    url: apiPath.ePharmacy.createUserAddress().url,
+    data
+  })
+}
+
+function updateUserAddress(id, data){
+  return axios({
+    method: apiPath.ePharmacy.updateUserAddress(id).method,
+    url: apiPath.ePharmacy.updateUserAddress(id).url,
+    data
+  })
+}
+
+function getUserAddresses(query = ''){
+  return axios({
+    method: apiPath.ePharmacy.getUserAddresses(query).method,
+    url: apiPath.ePharmacy.getUserAddresses(query).url,
+  })
+}
+
+function getUserAddressById(query){
+  return axios({
+    method: apiPath.ePharmacy.getUserAddressById(query).method,
+    url: apiPath.ePharmacy.getUserAddressById(query).url,
+  })
+}
+
+function deleteUserAddress(query){
+  return axios({
+    method: apiPath.ePharmacy.deleteUserAddress(query).method,
+    url: apiPath.ePharmacy.deleteUserAddress(query).url,
   })
 }
