@@ -143,20 +143,21 @@
             <div class="heading">
               <span>{{ $t("address") }}</span>
             </div>
-            <div class="change-address w200">
+            <div class="change-address w200" @click="goToChangeAddress()">
               <div class="icon">
                 <img src="../../assets/images/pharmacy/green-pencil.svg" alt="" />
               </div>
-              <span class="change-text">{{ $t("change") }}</span>
+              <span class="change-text" v-if="currentDeliveryAddress">{{ $t("change") }}</span>
+              <span class="change-text" v-else>{{ $t("add") }}</span>
             </div>
           </div>
 
-          <div class="address-detail">
+          <div class="address-detail" v-if="currentDeliveryAddress">
             <div class="region-name">
-              <span>AL-KHOBAR Asharqia</span>
+              <span>{{ currentDeliveryAddress.ADDRESS_NAME }}</span>
             </div>
             <div class="street-address w200">
-              Flat no. 25, Building no. 12, Street no. 17, Dammam, Saudi Arabia
+              {{ currentDeliveryAddress.ADDRESS }}
             </div>
           </div>
         </div>
@@ -288,7 +289,7 @@
 </template>
 
 <script>
-import { EPharmacyService } from "../../services";
+import { EPharmacyService, userService } from "../../services";
 import { mapGetters, mapActions } from "vuex";
 
 export default {
@@ -315,6 +316,7 @@ export default {
         wallet_amount: 0,
         time: null,
         date: null,
+        address_id: null,
       },
       paymentSummary: {
         subTotalExcelVat: {
@@ -334,6 +336,7 @@ export default {
         },
       },
       vatTax: 0,
+      currentDeliveryAddress: null,
       freeDeliveryAmount: 0,
       productStatus: "",
       currentPaymentMethod: "",
@@ -376,6 +379,13 @@ export default {
       this.subDeliveryType = subDeliveryType.value;
       this.order.time = '';
       this.order.date = '';
+    },
+    goToChangeAddress(){
+      const query = {
+        tab: 'addresses',
+        addressPicker: true
+      }
+      this.$router.push({name: 'My Account', query });
     },
     getCmsSettings() {
       EPharmacyService.getCmsSettings().then((resp) => {
@@ -448,8 +458,6 @@ export default {
       })
     },
     handleCheckout() {
-      console.log(this.subDeliveryType, 'subdeliverytype');
-      console.log(this.order, 'this.order');
       if (this.acceptPolicy) {
         if (this.isPrescriptionRequired && !this.order.prescriptions.length) {
           this.warningToast(this.$t("prescriptionRequired"));
@@ -464,7 +472,11 @@ export default {
             } else {
               this.createOrder();
             }
-          } else {
+          } else if(this.deliveryType === 'home_delivery'){
+            if(!this.currentDeliveryAddress){
+              this.warningToast(this.$t('deliveryAddressRequired'))
+            }
+          }else {
             this.createOrder();
           }
         }
@@ -475,14 +487,18 @@ export default {
   },
   mounted() {
     this.productStatus = this.$route.query.productStatus;
+    this.currentDeliveryAddress = userService.getDeliveryAddress();
     this.getCmsSettings();
     this.getCart();
     if (this.orderData) {
-      console.log(this.orderData);
       const { prescriptions = [] } = this.orderData || {};
-      this.order = { ...this.order, ...this.orderData };
-      console.log(this.order, 'this.order')
+      this.order = { ...this.order, ...this.orderData  };
+      if(this.currentDeliveryAddress){
+        this.order.address_id = this.currentDeliveryAddress.ID;
+      }
       this.prescriptions = prescriptions.map((f) => URL.createObjectURL(f));
+    }else{
+      this.$router.back();
     }
   },
   computed: {

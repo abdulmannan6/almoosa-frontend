@@ -145,8 +145,8 @@
                     <div class="particular-address" v-for="address of addresses">
                         <div class="particular-address-left-part">
 
-                            <div class="radio-btn">
-                                <input type="radio" accentcolor="green">
+                            <div class="radio-btn" v-if="addressPicker">
+                                <input type="radio" accentcolor="green" @change="handlePickAddress(address)" :checked="address.ID == selectedDeliveryAddress ? currentDeliveryAddress.ID : null">
                             </div>
 
                             <div class="second-left-part">
@@ -173,11 +173,11 @@
                 <form class="add-address-section" v-if="addAddressMode" @submit.prevent="onSubmit">
                     <div class="action-buttons">
                         <div class="update-btn small green" v-if="addAddressMode">
-                        <button>{{ addressForm.ID ? $t('update') : $t('save') }}</button>
-                    </div>
-                    <div class="update-btn small gray" v-if="addAddressMode">
-                        <button @click="resetAddressForm()">{{ $t('cancel') }}</button>
-                    </div>
+                            <button>{{ addressForm.ID ? $t('update') : $t('save') }}</button>
+                        </div>
+                        <div class="update-btn small gray" v-if="addAddressMode">
+                            <button @click="resetAddressForm()">{{ $t('cancel') }}</button>
+                        </div>
                     </div>
                     <div class="map-section">
                         <div class="map-container">
@@ -195,7 +195,8 @@
                             <label for="">{{ $t('address') }}</label>
                             <div class="field-wrap">
                                 <div class="field">
-                                    <input type="text" :placeholder="'Balad, Al Al Munawarah'" v-model="addressForm.ADDRESS" required>
+                                    <input type="text" :placeholder="'Balad, Al Al Munawarah'"
+                                        v-model="addressForm.ADDRESS" required>
                                 </div>
                             </div>
                         </div>
@@ -203,7 +204,8 @@
                             <label for="">{{ $t('address-name') }}</label>
                             <div class="field-wrap">
                                 <div class="field">
-                                    <input type="text" :placeholder="'Home 2'" v-model="addressForm.ADDRESS_NAME" required>
+                                    <input type="text" :placeholder="'Home 2'" v-model="addressForm.ADDRESS_NAME"
+                                        required>
                                 </div>
                             </div>
                         </div>
@@ -211,7 +213,8 @@
                             <label for="">{{ $t('street') }}</label>
                             <div class="field-wrap">
                                 <div class="field">
-                                    <input type="text" :placeholder="'Street no 2'"v-model="addressForm.STREET" required>
+                                    <input type="text" :placeholder="'Street no 2'" v-model="addressForm.STREET"
+                                        required>
                                 </div>
                             </div>
                         </div>
@@ -219,7 +222,8 @@
                             <label for="">{{ $t('city') }}</label>
                             <div class="field-wrap">
                                 <div class="field">
-                                    <input type="text" :placeholder="'Al Madinah Balad'" v-model="addressForm.CITY" required>
+                                    <input type="text" :placeholder="'Al Madinah Balad'" v-model="addressForm.CITY"
+                                        required>
                                 </div>
                             </div>
                         </div>
@@ -235,7 +239,8 @@
                             <label for="">{{ $t('country') }}</label>
                             <div class="field-wrap">
                                 <div class="field">
-                                    <input type="text" :placeholder="'Saudi Arabia'" v-model="addressForm.COUNTRY" required>
+                                    <input type="text" :placeholder="'Saudi Arabia'" v-model="addressForm.COUNTRY"
+                                        required>
                                 </div>
                             </div>
                         </div>
@@ -246,7 +251,7 @@
     </div>
 </template>
 <script>
-import { EPharmacyService } from "../../services";
+import { EPharmacyService, userService } from "../../services";
 import { GmapMap, GmapMarker } from "vue2-google-maps";
 
 export default {
@@ -267,6 +272,7 @@ export default {
                 LATITUDE: 24.72,
                 LONGITUDE: 46.69
             },
+            addressPicker: false,
             orders: [],
             center: { lat: 37.7749, lng: -122.4194 },
             marker: {
@@ -283,6 +289,7 @@ export default {
             activeTab: 'my-orders',
             activeOrderTab: 'active',
             addAddressMode: false,
+            selectedDeliveryAddress: null,
             addresses: []
         }
     },
@@ -307,42 +314,47 @@ export default {
             // this.activeTab = tab;
             this.$router.push({ name: 'My Account', query: { tab, orderTab: this.activeOrderTab } });
         },
+        handlePickAddress(address){
+            this.selectedDeliveryAddress = address;
+            userService.setDeliveryAddress(address);
+            this.$router.back();
+        },
         goToReorder() {
             this.$router.push({ name: 'Add To Cart' })
         },
-        async handleDeleteAddress(addressId){
+        async handleDeleteAddress(addressId) {
             const resp = await this.confirmModal('areYouSureYouWantToDelete', 'yes', 'no');
             const { value = false } = resp || {};
-            if(value){
+            if (value) {
                 EPharmacyService.deleteUserAddress(addressId).then(() => {
-                        this.$t('addressDeletedSuccessfully');
-                        this.getUserAddresses();
+                    this.$t('addressDeletedSuccessfully');
+                    this.getUserAddresses();
                 })
             }
         },
-        onSubmit(){
-            if(this.addressForm.ID){
+        onSubmit() {
+            if (this.addressForm.ID) {
                 this.updateUserAddress();
-            }else{
+            } else {
                 this.createUserAddress();
             }
         },
-        createUserAddress(){
+        createUserAddress() {
             EPharmacyService.createUserAddress(this.addressForm).then((resp) => {
                 const { status } = resp.data;
-                if(status){
+                if (status) {
                     this.addAddressMode = false;
                     this.successToast(this.$t('addressCreatedSuccessfully'));
                     this.getUserAddresses();
                 }
             })
         },
-        updateUserAddress(){
-            const body = {...this.addressForm};
+        updateUserAddress() {
+            const body = { ...this.addressForm };
             delete body.ID;
             EPharmacyService.updateUserAddress(this.addressForm.ID, body).then((resp) => {
                 const { status } = resp.data;
-                if(status){
+                if (status) {
                     this.addAddressMode = false;
                     this.successToast(this.$t('addressUpdatedSuccessfully'));
                     this.getUserAddresses();
@@ -365,9 +377,9 @@ export default {
             });
         },
 
-        handleOpenAddressForm(address = null){
+        handleOpenAddressForm(address = null) {
             this.addAddressMode = true;
-            if(address){
+            if (address) {
                 this.addressForm = address;
             }
         },
@@ -382,10 +394,10 @@ export default {
                 }
             })
         },
-        getUserAddresses(){
+        getUserAddresses() {
             EPharmacyService.getUserAddresses().then((resp) => {
                 const { status } = resp.data;
-                if(status){
+                if (status) {
                     this.addresses = resp.data.data.items;
                 }
             })
@@ -396,18 +408,24 @@ export default {
         },
         resetAddressForm() {
             this.addAddressMode = !this.addAddressMode;
-            for(let key in this.addressForm) this.addressForm[key] = '';
+            for (let key in this.addressForm) this.addressForm[key] = '';
         },
         goToOrderDetail(id) {
             this.$router.push({ name: 'Order Detail', query: { id, status: this.activeOrderTab } });
         }
     },
     mounted() {
-        this.getMyOrders();
+        this.addressPicker = this.$route.query.addressPicker;
+        if (this.addressPicker) {
+            this.tabs.splice(0, 1);
+        } else {
+            this.getMyOrders();
+            this.$gmapApiPromiseLazy().then(() => {
+                this.geocoder = new google.maps.Geocoder();
+            });
+        }
         this.getUserAddresses();
-        this.$gmapApiPromiseLazy().then(() => {
-            this.geocoder = new google.maps.Geocoder();
-        });
+        this.selectedDeliveryAddress = userService.getDeliveryAddress();
     }
 }
 </script>
@@ -504,17 +522,17 @@ export default {
             width: 100%;
         }
 
-        
+
         .action-buttons {
-                display: flex;
-                gap: 1em;
-                justify-content: flex-end;
+            display: flex;
+            gap: 1em;
+            justify-content: flex-end;
 
-                @media screen and (max-width:350px) {
-                    width: 100%;
+            @media screen and (max-width:350px) {
+                width: 100%;
 
-                }
             }
+        }
 
         .section-header {
             width: 100%;

@@ -1019,5 +1019,6 @@
   "areYouSureYouWantToDelete": "هل أنت متأكد أنك تريد الحذف؟",
   "addressUpdatedSuccessfully": "تم تحديث العنوان بنجاح",
   "orderCancelledSuccessfully": "تم إلغاء الطلب بنجاح",
+  "deliveryAddressRequired": "عنوان التوصيل مطلوب",
   "behindForFreeDelivery": "للحصول على التوصيل المجاني. أضف المزيد من العناصر للحصول على شحن مجاني أو اختر طريقة التوصيل."
 }

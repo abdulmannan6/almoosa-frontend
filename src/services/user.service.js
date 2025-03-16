@@ -47,7 +47,10 @@ export const userService = {
     setCart,
     setTempOrderData,
     removeTempOrderData,
-    getTempOrderData
+    getTempOrderData,
+    setDeliveryAddress,
+    removeDeliveryAddress,
+    getDeliveryAddress
 };
 
 import axios from "axios";
@@ -63,6 +66,7 @@ const userRole = 'userRole';
 
 const paymentToBeBook = 'booking'
 const tempOrderDataKey = 'tempOrderData';
+const deliveryAddressKey = 'deliveryAddress';
 
 let userDataStorage = sessionStorage;
 
@@ -334,4 +338,17 @@ function redeemLoyaltyPoints(data) {
         url: apiPath.user.redeemLoyaltyPoints.url,
         data,
     })
+}
+
+function setDeliveryAddress(address){
+    userDataStorage.setItem(deliveryAddressKey, JSON.stringify(address));
+}
+
+function removeDeliveryAddress(){
+    userDataStorage.removeItem(deliveryAddressKey);
+}
+
+function getDeliveryAddress(){
+    const address = userDataStorage.getItem(deliveryAddressKey);
+    return address ? JSON.parse(address) : null;
 }

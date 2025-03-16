@@ -1009,7 +1009,7 @@
  "voucherApplyLimitation": "Your purchase must be of minimum {amount} SAR to apply this voucher",
  "prescriptionRequired": "Prescription is required",
  "youAre": "You are",
- "timeAndDateRequired": "Time are Date are required",
+ "timeAndDateRequired": "Time and Date are required",
  "acceptThePolicyToCheckout": "Accept the policy to checkout",
  "addProducts": "Add Products",
  "payNow": "Pay Now",
@@ -1022,5 +1022,6 @@
  "addressDeletedSuccessfully": "Address Deleted Successfully",
  "addressUpdatedSuccessfully": "Address Updated Successfully",
  "addressCreatedSuccessfully": "Address Created Successfully",
+ "deliveryAddressRequired": "Delivery Address Required",
  "behindForFreeDelivery": "behind for free delivery. Add more items, to get free Shipping or go for Delivery Method."
 }
