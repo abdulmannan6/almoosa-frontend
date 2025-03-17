@@ -208,7 +208,7 @@
     "select": "Select",
     "redeem": "Redeem",
     "redeemModalHeading": "Redeem Loyalty Points",
-    "redeemModalText": "Your available loyalty points are {loyaltyPoints}. Redeeming these will add {loyaltyAmount} SAR to your wallet. Would you like to proceed with the redemption?",
+    "redeemModalText": "Your available loyalty points are {loyaltyPoints}. Redeeming these will add {loyaltyAmount} Saudi Riyal to your wallet. Would you like to proceed with the redemption?",
     "redeemNotAllowed": "The minimum required points for redemption is {minLoyaltyPointAllowed}"
   },
   "header": {
@@ -829,7 +829,7 @@
   "service_and_packages_terms": "Packages Terms",
   "tamaraValidation": "Tamara restricts payments between {min} and {max} SAR only",
   "enterAmount": "Enter Amount",
-  "amountInSAR": "Amount in SAR",
+  "amountInSAR": "Amount in Saudi Riyal",
   "invalidAmount": "Invalid Amount",
   "partial": "Partial",
   "tamaraPaymentAlreadyDone": "Tamara payment already done",

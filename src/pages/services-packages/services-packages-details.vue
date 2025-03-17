@@ -44,8 +44,9 @@
                   {{ packageInfo[getLocaleKey("title")] }}
                 </div>
                 <div class="title">{{ $t("servicesPackages.price") }}</div>
-                <div class="value">
-                  {{ translateNumber(packageInfo.price) + " " + $t("sar") }}
+                <div class="value direction-ltr">
+                  <img class="default-symbol-sm" :src="getImageUrl(default_symbol)" alt="" />
+                  {{ translateNumber(packageInfo.price) }}
                 </div>
               </div>
             </div>
@@ -109,7 +110,11 @@
 
 <script>
 import { mapActions, mapGetters } from "vuex";
-import { cmsPagesService, servicesPackagesService } from "../../services";
+import {
+  cmsPagesService,
+  servicesPackagesService,
+  systemConfigService,
+} from "../../services";
 export default {
   data() {
     return {
@@ -117,6 +122,9 @@ export default {
       packageInfo: null,
       isBooked: false,
       bookedPackageTermsDownloadLink: null,
+      light_symbol: {},
+      default_symbol: {},
+      dark_symbol: {},
     };
   },
   computed: {
@@ -130,10 +138,40 @@ export default {
       return;
     }
     this.initializeData();
+    this.fetchCurrency();
   },
   methods: {
     ...mapActions("appointment", ["setPaymentObject"]),
     ...mapActions("servicesPackages", ["setSelectedPackage"]),
+    fetchCurrency() {
+      systemConfigService.fetchConfig("?title=APPLICATION_CONFIG").then(
+        (response) => {
+          if (response.data.status) {
+            let data = response.data.data.items;
+            this.systemConfig = { ...data[0] };
+
+            let config = JSON.parse(this.systemConfig.value);
+            console.log("Config is", config);
+
+            if (config && config.currency) {
+              this.light_symbol = config.currency.light_symbol;
+              this.dark_symbol = config.currency.dark_symbol;
+              this.default_symbol = config.currency.default_symbol;
+              console.log("Default Image is", this.default_symbol);
+              console.log("Light Image is", config.currency.light_symbol);
+              console.log("Dark Image is", config.currency.dark_symbol);
+            }
+          } else {
+            this.failureToast(response.data.message);
+          }
+        },
+        (error) => {
+          if (!this.isAPIAborted(error)) {
+            this.failureToast(error.response.data.message);
+          }
+        }
+      );
+    },
     initializeData() {
       this.packageInfo = this.getSelectedPackage;
     },
@@ -323,5 +361,12 @@ export default {
       }
     }
   }
+}
+.default-symbol-sm {
+  max-width: 1.6rem;
+}
+
+.rtl div {
+  text-align: right;
 }
 </style>
