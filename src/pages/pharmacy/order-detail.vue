@@ -130,6 +130,7 @@
                                 </div>
                             </div>
                         </div>
+
                         <div class="product-quantity">
                             <span>{{ product.QUANTITY }}x</span>
                         </div>
@@ -166,7 +167,8 @@
                         <div class="input-field">
                             <label for="">{{ $t('Order Schedule Date and Time:') }}</label>
                             <div class="field-part">
-                                <div class="input">{{ order.SCHEDULE_DATE ? formatDateTime(order.SCHEDULE_DATE) : '-' }}</div>
+                                <div class="input">{{ order.SCHEDULE_DATE ? formatDateTime(order.SCHEDULE_DATE) : '-' }}
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -174,7 +176,6 @@
                         <div class="heading">
                             <span>{{ $t('Order Summary') }}</span>
                         </div>
-
                         <div class="summary-items w300" v-if="showCancelForm">
                             <div class="particular-summary-item" v-for="(summary, index) of summaryItems"
                                 :class="{ divider: index == 3 }">
@@ -226,7 +227,8 @@
                         <div class="input-field">
                             <label for="">{{ $t('Order Schedule Date and Time:') }}</label>
                             <div class="field-part">
-                                <div class="input">{{ order.SCHEDULE_DATE ? formatDateTime(order.SCHEDULE_DATE) : '-' }}</div>
+                                <div class="input">{{ order.SCHEDULE_DATE ? formatDateTime(order.SCHEDULE_DATE) : '-' }}
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -235,7 +237,7 @@
                             <span>{{ $t('Order Summary') }}</span>
                         </div>
 
-                        <div class="summary-items w300" v-if="showCancelForm">
+                        <div class="summary-items w300" >
                             <div class="particular-summary-item" v-for="(summary, index) of summaryItems"
                                 :class="{ divider: index == 3 }">
                                 <div class="item-name">
@@ -346,15 +348,41 @@
                             <div class="input-field">
                                 <label for="">{{ $t('Order Schedule Date and Time:') }}</label>
                                 <div class="field-part">
-                                    <div class="input">{{ order.SCHEDULE_DATE ? formatDateTime(order.SCHEDULE_DATE) : '-' }}</div>
+                                    <div class="input">{{ order.SCHEDULE_DATE ? formatDateTime(order.SCHEDULE_DATE) :
+                                        '-' }}</div>
                                 </div>
                             </div>
                         </div>
+
+
+                        <!-- <div class="payment-summary">
+                            <div class="heading">
+                                <span>{{ $t('Order Summary') }}</span>
+                            </div>
+                            <div class="summary-items w300">
+                                <div class="particular-summary-item" v-for="(summary, index) of summaryItems"
+                                    :class="{ divider: index == 3 }">
+                                    <div class="item-name">
+                                        <span>{{ summary.title }}</span>
+                                    </div>
+                                    <div class="item-amount">
+                                        <span>{{ summary.amount }}</span>
+                                    </div>
+                                </div>
+                                <div class="total-amount w500">
+                                    <div class="title">
+                                        <span>{{ $t("total-amount") }}</span>
+                                    </div>
+                                    <div class="amount">
+                                        <span>{{ $t('SAR') }} {{ totalAmount }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div> -->
                         <div class="payment-summary">
                             <div class="heading">
                                 <span>{{ $t('Order Summary') }}</span>
                             </div>
-
                             <div class="summary-items w300">
                                 <div class="particular-summary-item" v-for="(summary, index) of summaryItems"
                                     :class="{ divider: index == 3 }">
@@ -375,6 +403,9 @@
                                 </div>
                             </div>
                         </div>
+
+                       
+
                     </template>
 
                     <div class="cancel-reason-section" v-else>
@@ -486,7 +517,16 @@ export default {
             })
         },
         toggleChat() {
-            this.isChatOpen = !this.isChatOpen;
+            this.isChatOpen = !this.isChatOpen
+            if (!this.isChatOpen) {
+                this.summaryItems = [
+                    { title: 'Subtotal (Excel. VAT)', amount: 0 },
+                    { title: 'Subtotal (Incl. VAT)', amount: 0 },
+                    { title: 'Total VAT', amount: 0 },
+                    { title: 'Coupon Discount', amount: 0 },
+                    { title: 'Shipping Charges', amount: 0 },
+                ]
+            }
         },
         handleChangeCancelReason(reason) {
             this.cancelReason = reason;
