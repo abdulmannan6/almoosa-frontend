@@ -502,11 +502,6 @@ export default {
         },
     },
     mounted() {
-        // document.body.dir = 'ltr';
-        // document.querySelector('.slider-wrapper').style.animation = `marquee ${this.images.length * 5}s linear infinite`
-        setInterval(() => {
-            this.images.push(images[0]);
-        }, 15000);
         this.getHomePageListing();
         this.getSymptoms();
         this.getCategories();

@@ -14,6 +14,7 @@ export default {
     computed: {
         ...mapGetters("user", ["getUserRole", "getUserInfo", "getIsGuest", "getLoading"]),
         ...mapGetters("appointment", ["getSelectedAppointment"]),
+        ...mapGetters("pharmacy", ["openAuthDialog"]),
         isDoctor() {
             let roleLS = this.getLSRole();
             let roleS = this.getUserRole;
@@ -50,6 +51,9 @@ export default {
 
             return isElligible;
         },
+        isUserAuthenticated(){
+            return userService.isAuthenticatedUser();
+        },
     },
     mounted() {
         this.moment.locale(this.$i18n.locale)
@@ -65,6 +69,7 @@ export default {
     },
     methods: {
         ...mapActions("appointment", ["setSelectedAppointment"]),
+        ...mapActions("pharmacy", ["setOpenAuthDialog"]),
         checkWebView() {
             this.isWebView = this.$route.meta.webview;
         },
@@ -74,6 +79,9 @@ export default {
             } else {
                 return (this.checkRoleFromUser ? userService.getUserRole() : userService.getRole())
             }
+        },
+        toggleAuthDialog(){
+            this.setOpenAuthDialog(!this.openAuthDialog);
         },
         getImageUrl(profile) {
             let path = '/profile.png'

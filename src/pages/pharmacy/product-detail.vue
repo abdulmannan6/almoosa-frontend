@@ -1,5 +1,5 @@
 <template>
-    <div class="product-detail-main">
+    <div class="product-detail-main" v-if="product">
         <div class="product-info-section">
             <div class="product-detail">
                 <div class="product-image-section">
@@ -67,10 +67,10 @@
                         </div>
                         <div class="price-info">
                             <div class="price">
-                                <span>{{ $t('SAR') }} {{ product.STOCK_SELLING_PRICE.toFixed(2) }}</span>
+                                <span>{{ $t('SAR') }} {{ product.STOCK_SELLING_PRICE ? product.STOCK_SELLING_PRICE.toFixed(2) : 0 }}</span>
                             </div>
                         </div>
-                        <div class="btn-group w200" v-if="!product.IS_NO_STOCK && isAuthenticatedUser">
+                        <div class="btn-group w200" v-if="!product.IS_NO_STOCK">
                             <div class="quantify-box" v-if="!product.PRODUCT_IS_PRE_ORDER_ITEM && product.CART_COUNT">
                                 <div class="operator-icon" @click="increaseQuantity()">
                                     <img src="../../assets/images/pharmacy/plus-operator.svg" alt="">
@@ -123,7 +123,7 @@
                         </div>
                         <div class="answer-part" :ref="`description_${index}`"
                             :class="{ opened: description.isOpened }">
-                            <div class="w200">{{ getLangSpecifiedString(description.answer_en, description.answer_ar) }}
+                            <div class="w200">{{ description.answer_en ? getLangSpecifiedString(description.answer_en, description.answer_ar) : $t('noContentFound') }}
                             </div>
                         </div>
                     </div>
@@ -153,7 +153,7 @@
 <script>
 import ProductCard from '../../components/pharmacy/product-card.vue';
 import { mapActions } from 'vuex';
-import { EPharmacyService, userService } from '../../services';
+import { EPharmacyService } from '../../services';
 
 export default {
     components: {
@@ -188,26 +188,8 @@ export default {
                 },
             ],
             relatedProducts: [],
-            notify: false,
             currentProdImage: '',
             productId: null,
-            quantity: 1,
-            products: [
-                { title: 'Rennie Fast & Effective AntaciDS AntaciDS', price: 12.55, status: 'sold-out', image: require('../../assets/images/pharmacy/products/rennie.png'), isFavorite: false, prescriptionNeeded: true },
-                { title: 'Clarinase Repetabs, 5 mg/120 mg', price: 12.55, status: 'limited-stock', image: require('../../assets/images/pharmacy/products/claritin.png'), isFavorite: false, prescriptionNeeded: true },
-                { title: 'Strepsils Lozenge 24pcs Honey & Lemon', price: 12.55, status: 'sold-out', image: require('../../assets/images/pharmacy/products/strepsils.png'), isFavorite: true },
-                { title: 'Bronchicare Plus Syrup 150 ml', price: 12.55, status: 'limited-stock', image: require('../../assets/images/pharmacy/products/bronchicare.png'), isFavorite: true, remainingQuantity: 5 },
-                { title: 'Voltaren Emulgel 1% 100 gm', price: 12.55, status: 'sold-out', image: require('../../assets/images/pharmacy/products/voltaren.png'), isFavorite: false },
-                { title: 'Epimag Sachet 10pcs 5 gm', price: 12.55, status: 'sold-out', image: require('../../assets/images/pharmacy/products/epimag.png'), isFavorite: true },
-            ],
-            pre_order_products: [
-                { title: 'Rennie Fast & Effective AntaciDS AntaciDS', price: 12.55, status: 'pre-order', image: require('../../assets/images/pharmacy/products/rennie.png'), isFavorite: false, prescriptionNeeded: true },
-                { title: 'Clarinase Repetabs, 5 mg/120 mg', price: 12.55, status: 'pre-order', image: require('../../assets/images/pharmacy/products/claritin.png'), isFavorite: false, prescriptionNeeded: true },
-                { title: 'Strepsils Lozenge 24pcs Honey & Lemon', price: 12.55, status: 'pre-order', image: require('../../assets/images/pharmacy/products/strepsils.png'), isFavorite: true },
-                { title: 'Bronchicare Plus Syrup 150 ml', price: 12.55, status: 'pre-order', image: require('../../assets/images/pharmacy/products/bronchicare.png'), isFavorite: true, remainingQuantity: 5 },
-                { title: 'Voltaren Emulgel 1% 100 gm', price: 12.55, status: 'pre-order', image: require('../../assets/images/pharmacy/products/voltaren.png'), isFavorite: false },
-                { title: 'Epimag Sachet 10pcs 5 gm', price: 12.55, status: 'pre-order', image: require('../../assets/images/pharmacy/products/epimag.png'), isFavorite: true },
-            ],
             product: {}
         }
     },
@@ -230,10 +212,14 @@ export default {
             this.descriptions[index].isOpened = !this.descriptions[index].isOpened;
         },
         handleBuyNow(){
-            if(this.product.PRODUCT_IS_PRE_ORDER_ITEM){
-                this.goToCartPage(this.product.PRODUCT_ID);
+            if(this.isUserAuthenticated){
+                if(this.product.PRODUCT_IS_PRE_ORDER_ITEM){
+                    this.goToCartPage(this.product.PRODUCT_ID);
+                }else{
+                    this.increaseQuantity(true);
+                }
             }else{
-                this.increaseQuantity(true);
+                this.toggleAuthDialog();
             }
         },
         goToCartPage(productId){
@@ -244,60 +230,73 @@ export default {
             this.$router.push({name: 'Add To Cart', query});
         },
         toggleNotifyAvailability() {
-            this.product.NOTIFY_WHEN_AVAILABLE = this.product.NOTIFY_WHEN_AVAILABLE == 1 ? 0 : 1;
-            this.notifyWhenAvailable();
+            if(this.isUserAuthenticated){
+                this.product.NOTIFY_WHEN_AVAILABLE = this.product.NOTIFY_WHEN_AVAILABLE == 1 ? 0 : 1;
+                this.notifyWhenAvailable();
+            }else{
+                this.toggleAuthDialog();
+            }
         },
         notifyWhenAvailable(){
-            EPharmacyService.notifyWhenAvailable(this.product.PRODUCT_ID).then((resp) => {
-                const { status = false, message = '' } = resp.data;
-                if(status){
-                    this.successToast(message);
-                }
-            })
+            if(this.isUserAuthenticated){
+                EPharmacyService.notifyWhenAvailable(this.product.PRODUCT_ID).then((resp) => {
+                    const { status = false, message = '' } = resp.data;
+                    if(status){
+                        this.successToast(message);
+                    }
+                })
+            }else{
+                this.toggleAuthDialog();
+            }
         },
         setCurrentProdImage(image) {
             this.currentProdImage = image;
         },
         increaseQuantity(shouldNavigate = false) {
-            if(this.product.CART_COUNT <= this.product.STOCK_QUANTITY) {
-                const count = this.product.CART_COUNT;
-                this.product.CART_COUNT++;
-                this.product.STOCK_QUANTITY--;
-                const { PRODUCT_ID } = this.product;
-                EPharmacyService.addToCart({ PRODUCT_ID, QUANTITY: 1 }).then((resp) => {
-                    const status = resp.data.status;
-                    if (!status) {
-                        this.product.CART_COUNT--;
-                        this.product.STOCK_QUANTITY++;
-                    } else {
-                        if (count == 0) {
-                            this.setCart(this.product.CART_COUNT);
+            if(this.isUserAuthenticated){
+                if(this.product.CART_COUNT <= this.product.STOCK_QUANTITY) {
+                    const count = this.product.CART_COUNT;
+                    this.product.CART_COUNT++;
+                    this.product.STOCK_QUANTITY--;
+                    const { PRODUCT_ID } = this.product;
+                    EPharmacyService.addToCart({ PRODUCT_ID, QUANTITY: 1 }).then((resp) => {
+                        const status = resp.data.status;
+                        if (!status) {
+                            this.product.CART_COUNT--;
+                            this.product.STOCK_QUANTITY++;
+                        } else {
+                            if (count == 0) {
+                                this.setCart(this.product.CART_COUNT);
+                            }
+                            if(shouldNavigate){
+                                this.goToCartPage();
+                            }
                         }
-                        if(shouldNavigate){
-                            this.goToCartPage();
-                        }
-                    }
-                })
+                    })
+                }else{
+                    this.warningToast(this.$t('productStockFull'))
+                }
             }else{
-                this.warningToast(this.$t('productStockFull'))
+                this.toggleAuthDialog();
             }
         },
         decreaseQuantity() {
-            if (this.product.CART_COUNT > 1) {
-                this.product.CART_COUNT--;
-                this.product.STOCK_QUANTITY++;
-                const { PRODUCT_ID, CART_COUNT: QUANTITY, CART_ID } = this.product;
-                EPharmacyService.updateCart(CART_ID, { PRODUCT_ID, QUANTITY }).then((resp) => {
-                    const status = resp.data.status;
-                    if (!status) {
-                        this.product.CART_COUNT++;
-                        this.product.STOCK_QUANTITY--;
-                    }
-                })
+            if(this.isUserAuthenticated){
+                if (this.product.CART_COUNT > 1) {
+                    this.product.CART_COUNT--;
+                    this.product.STOCK_QUANTITY++;
+                    const { PRODUCT_ID, CART_COUNT: QUANTITY, CART_ID } = this.product;
+                    EPharmacyService.updateCart(CART_ID, { PRODUCT_ID, QUANTITY }).then((resp) => {
+                        const status = resp.data.status;
+                        if (!status) {
+                            this.product.CART_COUNT++;
+                            this.product.STOCK_QUANTITY--;
+                        }
+                    })
+                }
+            }else{
+                this.toggleAuthDialog();
             }
-        },
-        goTosetCart() {
-            this.$router.push({ name: 'Add To Cart', query: { productStatus: this.product.status } })
         },
         getProductDetail() {
             EPharmacyService.getProductById(this.productId).then((resp) => {
@@ -329,9 +328,6 @@ export default {
         productsData() {
             return this.product.status === 'pre-order' ? this.pre_order_products : this.products
         },
-        isAuthenticatedUser(){
-            return userService.isAuthenticatedUser();
-        }
     },
     mounted() {
         this.productId = this.$route.query.id;

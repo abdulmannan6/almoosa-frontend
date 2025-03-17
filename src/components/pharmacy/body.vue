@@ -34,6 +34,9 @@
           </div>
         </div>
         <Footer />
+        <template v-if="openAuthDialog">
+          <AuthRequired />
+        </template>
       </div>
       <TapTop />
     </div>
@@ -48,6 +51,7 @@ import Sidebar from "../sidebar.vue";
 import Footer from "../footer";
 import TapTop from "../taptop";
 import { userService } from "../../services";
+import AuthRequired from "./dialogs/auth-required.vue";
 
 export default {
   name: "pharmacy-body",
@@ -57,6 +61,7 @@ export default {
     Sidebar,
     Footer,
     TapTop,
+    AuthRequired
   },
   data() {
     return {

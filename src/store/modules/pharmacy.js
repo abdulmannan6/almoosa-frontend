@@ -9,7 +9,8 @@ export default{
             coupon: null,
             wallet_amount: 0,
             couponDetail: null,
-        }
+        },
+        openAuthDialog: false,
     },
     actions: {
         setCart({ commit }, data) {
@@ -23,6 +24,9 @@ export default{
         },
         removeOrderData({commit}){
             commit('REMOVE_ORDER_DATA');
+        },
+        setOpenAuthDialog({commit}, data){
+            commit('SET_OPEN_AUTH_DIALOG', data);
         }
     },
     mutations: {
@@ -38,9 +42,15 @@ export default{
         REMOVE_ORDER_DATA(state){
             state.order = null;
         },
+        SET_OPEN_AUTH_DIALOG(state, openAuthDialog){
+            console.log(openAuthDialog, 'openAuthdialog')
+            console.log(state.openAuthDialog, 'state')
+            state.openAuthDialog = openAuthDialog;
+        },
     },
     getters: {
         cartCount: (state) => state.cartCount,
-        orderData: (state) => state.order
+        orderData: (state) => state.order,
+        openAuthDialog: (state) => state.openAuthDialog
     }
 }

@@ -1023,5 +1023,10 @@
  "addressUpdatedSuccessfully": "Address Updated Successfully",
  "addressCreatedSuccessfully": "Address Created Successfully",
  "deliveryAddressRequired": "Delivery Address Required",
+ "goToLogin": "Go to login",
+ "stayHere": "Stay here",
+ "authRequired": "Authentication Required",
+ "noContentFound": "No Content Found",
+ "authRequiredForThisFeature": "Authentication is required for using this feature",
  "behindForFreeDelivery": "behind for free delivery. Add more items, to get free Shipping or go for Delivery Method."
 }

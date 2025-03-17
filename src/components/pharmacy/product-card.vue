@@ -13,7 +13,7 @@
                     {{ $t('pre-order') }}
                 </div>
             </div>
-            <div class="fav-icon" @click="toggleFavorite" v-if="isAuthenticatedUser">
+            <div class="fav-icon" @click="toggleFavorite">
                 <img src="../../assets/images/pharmacy/empty-gray-heart.svg" alt="" v-if="!product.IS_FAVORITE">
                 <img src="../../assets/images/pharmacy/green-filled-heart.svg" alt="" v-else>
             </div>
@@ -36,7 +36,7 @@
                 <span v-if="product.PRODUCT_PRESCRIPTION_REQUIRED">{{ $t('prescription-needed') }}</span>
             </div>
             <div class="bottom-section">
-                <div class="notify-availability-btn" v-if="product.IS_NO_STOCK && isAuthenticatedUser">
+                <div class="notify-availability-btn" v-if="product.IS_NO_STOCK">
                     <button @click="toggleNotifyAvailability()" :class="{ notify: product.NOTIFY_WHEN_AVAILABLE }">{{ $t('notify-when-available')
                     }}</button>
                 </div>
@@ -44,7 +44,7 @@
                     <div class="price">
                         {{ $t('SAR') }} {{ product.STOCK_SELLING_PRICE.toFixed(2) }}
                     </div>
-                    <div class="add-button" @click="handleAddToCart()" v-if="!product.PRODUCT_IS_PRE_ORDER_ITEM && isAuthenticatedUser">
+                    <div class="add-button" @click="handleAddToCart()" v-if="!product.PRODUCT_IS_PRE_ORDER_ITEM">
                         <img src="../../assets/images/pharmacy/add_circle.svg" alt="">
                     </div>
                 </div>
@@ -55,7 +55,7 @@
 
 <script>
 import { mapActions } from "vuex";
-import { EPharmacyService, userService } from "../../services";
+import { EPharmacyService } from "../../services";
 export default {
     name: 'productCard',
     data() {
@@ -81,54 +81,64 @@ export default {
             this.navigateTo('Add To Cart');
         },
         handleAddToCart(){
-            const { PRODUCT_ID} = this.product;
-            EPharmacyService.addToCart({PRODUCT_ID, QUANTITY: 1}).then((resp) => {
-                const status = resp.data.status;
-                if(status){
-                    const {count = 0} = resp.data.data;
-                    this.setCart(count);
-                }
-            })
+            if(this.isUserAuthenticated){
+                const { PRODUCT_ID} = this.product;
+                EPharmacyService.addToCart({PRODUCT_ID, QUANTITY: 1}).then((resp) => {
+                    const status = resp.data.status;
+                    if(status){
+                        const {count = 0} = resp.data.data;
+                        this.setCart(count);
+                    }
+                })
+            }else{
+                this.toggleAuthDialog();
+            }
         },
         goToProductDetail() {
             this.$router.push({ name: 'Product Detail', query: { id: this.product.PRODUCT_ID } });
         },
         toggleNotifyAvailability() {
-            this.product.NOTIFY_WHEN_AVAILABLE = this.product.NOTIFY_WHEN_AVAILABLE == 1 ? 0 : 1;
-            this.notifyWhenAvailable();
+            console.log(this.isUserAuthenticated, 'is auth')
+            if(this.isUserAuthenticated){
+                this.product.NOTIFY_WHEN_AVAILABLE = this.product.NOTIFY_WHEN_AVAILABLE == 1 ? 0 : 1;
+                this.notifyWhenAvailable();
+            }else{
+                this.toggleAuthDialog();
+            }
         },
         toggleFavorite() {
-            this.product = { ...this.product, IS_FAVORITE: !this.product.IS_FAVORITE };
-            EPharmacyService.toggleFavoriteProduct(this.product.PRODUCT_ID).then((resp) => {
-                const status = resp.data.status;
-                if (status) {
-                    if (this.product.IS_FAVORITE) {
-                        this.successToast(this.$t('productAddedToFavorites'));
-                        this.onChangeFavorite(true);
+            console.log(this.isUserAuthenticated, 'is auth')
+            if(this.isUserAuthenticated){
+                this.product = { ...this.product, IS_FAVORITE: !this.product.IS_FAVORITE };
+                EPharmacyService.toggleFavoriteProduct(this.product.PRODUCT_ID).then((resp) => {
+                    const status = resp.data.status;
+                    if (status) {
+                        if (this.product.IS_FAVORITE) {
+                            this.successToast(this.$t('productAddedToFavorites'));
+                            this.onChangeFavorite(true);
+                        } else {
+                            this.successToast(this.$t('productRemovedFromFavorites'));
+                            this.onChangeFavorite(false);
+                        }
                     } else {
-                        this.successToast(this.$t('productRemovedFromFavorites'));
-                        this.onChangeFavorite(false);
+                        this.product = { ...this.product, IS_FAVORITE: !this.product.IS_FAVORITE };
                     }
-                } else {
-                    this.product = { ...this.product, IS_FAVORITE: !this.product.IS_FAVORITE };
-                }
-            })
-        },
-        onChangeFavorite(isFav) {
-            if (this.$listeners["onChangeFavorite"]) this.$emit('onChangeFavorite', isFav);
+                })
+            }else{
+                this.toggleAuthDialog();
+            }
         },
         notifyWhenAvailable(){
-            EPharmacyService.notifyWhenAvailable(this.product.PRODUCT_ID).then((resp) => {
-                const { status = false, message = '' } = resp.data;
-                if(status){
-                    this.successToast(message);
-                }
-            })
-        }
-    },
-    computed: {
-        isAuthenticatedUser(){
-            return userService.isAuthenticatedUser();
+            if(this.isUserAuthenticated){
+                EPharmacyService.notifyWhenAvailable(this.product.PRODUCT_ID).then((resp) => {
+                    const { status = false, message = '' } = resp.data;
+                    if(status){
+                        this.successToast(message);
+                    }
+                })
+            }else{
+                this.toggleAuthDialog();
+            }
         }
     }
 }
