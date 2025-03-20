@@ -237,6 +237,7 @@ export default {
   },
   async mounted() {
     console.log("WebSocket connected in zoom native:", this.$socket);
+    console.log("On-Spot Consultation Data is:", this.getOnspotConsultation);
     if (!this.getOnspotConsultation) {
       this.navigateTo("default");
       return;
@@ -435,6 +436,23 @@ export default {
   },
   methods: {
     ...mapActions("appointment", ["setSelectedOnspotConsultation"]),
+    saveLogs(status) {
+      if (this.$socket.connected) {
+        this.$socket.emit("save-log", {
+          id: this.getOnspotConsultation.session.id,
+          user_id: this.getUserInfo.id,
+          status: status,
+        });
+        console.log(
+          "status is:",
+          this.getOnspotConsultation.session.id,
+          status,
+          this.getUserInfo.id
+        );
+      } else {
+        console.log("socket is", this.$socket);
+      }
+    },
     fetchContactConfig() {
       systemConfigService.fetchConfig("?title=APPOINTMENT_CONFIG").then(
         (response) => {
@@ -600,6 +618,17 @@ export default {
     destroySession() {
       this.$socket.emit("remove-request-consultation");
       this.navigateTo("default");
+    },
+  },
+  watch: {
+    audioEnabled(newValue) {
+      this.saveLogs(newValue ? "MICON" : "MICOFF");
+    },
+    videoEnabled(newValue) {
+      this.saveLogs(newValue ? "CAMON" : "CAMOFF");
+    },
+    screenShared(newValue) {
+      this.saveLogs(newValue ? "SCREENSHAREON" : "SCREENSHAREOFF");
     },
   },
 };
