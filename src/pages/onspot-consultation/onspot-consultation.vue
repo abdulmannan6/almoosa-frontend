@@ -122,6 +122,36 @@ export default {
         }
       );
     },
+    agreedTerms() {
+      const payload = {
+        content_id: this.onSpotConsultationCMS
+          ? this.onSpotConsultationCMS.id
+          : "",
+        agreedTermFields: [{ field_title: "", field_value: "" }],
+      };
+      console.log("Payload is:", payload);
+      cmsPagesService.agreedTermV1(payload).then(
+        (res) => {
+          if (res.data.status) {
+            this.successToast(res.data.message);
+          } else {
+            console.log("Api Creashed");
+            this.failureToast(res.data.message);
+            this.navigateTo("default");
+          }
+        },
+        (error) => {
+          if (!this.isAPIAborted(error))
+            this.failureToast(
+              error.response &&
+                error.response.data &&
+                error.response.data.message
+            );
+          this.navigateTo("default");
+          console.error(error);
+        }
+      );
+    },
 
     ...mapActions("appointment", ["setSelectedOnspotConsultation"]),
     openOnSpotModal() {
@@ -179,6 +209,7 @@ export default {
     async handleCallConnect(data) {
       let response = await data;
       this.setSelectedOnspotConsultation(response);
+      this.agreedTerms();
       this.navigateTo("Connect Native Zoom");
     },
   },
