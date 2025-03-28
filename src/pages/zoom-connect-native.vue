@@ -246,6 +246,12 @@ export default {
     },
   },
   async mounted() {
+    console.log("WebSocket connected in zoom native:", this.$socket);
+    console.log("WebSocket Id in zoom native:", this.$socket.id);
+    console.log(
+      "Teleconsultation data in zoom connect is:",
+      this.getTeleConsultation
+    );
     if (!this.getTeleConsultation || !this.getSelectedAppointment) {
       this.navigateTo("default");
       return;
@@ -427,6 +433,25 @@ export default {
     next();
   },
   methods: {
+    saveLogs(status) {
+      if (this.$socket.connected) {
+        this.$socket.emit("save-log", {
+          request_id: this.$socket.id,
+          id: this.getTeleConsultation.id,
+          user_id: this.getUserInfo.id,
+          status: status,
+        });
+        console.log(
+          "status is:",
+          this.$socket.id,
+          this.getTeleConsultation.id,
+          status,
+          this.getUserInfo.id
+        );
+      } else {
+        console.log("socket is", this.$socket);
+      }
+    },
     fetchContactConfig() {
       systemConfigService.fetchConfig("?title=APPOINTMENT_CONFIG").then(
         (response) => {
@@ -592,6 +617,17 @@ export default {
     destroySession() {
       if (this.isDoctor) this.navigateTo("default");
       else this.navigateTo("Rate Doctor");
+    },
+  },
+  watch: {
+    audioEnabled(newValue) {
+      this.saveLogs(newValue ? "MICON" : "MICOFF");
+    },
+    videoEnabled(newValue) {
+      this.saveLogs(newValue ? "CAMON" : "CAMOFF");
+    },
+    screenShared(newValue) {
+      this.saveLogs(newValue ? "SCREENSHAREON" : "SCREENSHAREOFF");
     },
   },
 };
