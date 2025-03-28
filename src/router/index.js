@@ -120,9 +120,11 @@ import PharmacyDashboard from '../pages/pharmacy/dashboard.vue';
 import CategorizedProducts from "../pages/pharmacy/categorized-products.vue";
 // import UserRegister from '../pages/authentication/user-register.vue';
 import CategoriesListing from "../pages/pharmacy/categories-listing.vue";
+import ticketsListing from "../pages/pharmacy/tickets-listing.vue";
 
 import RiderOrder from "../pages/rider-panel/rider-order.vue";
 import OrderDeliverd from "../pages/rider-panel/order-deliverd.vue";
+
 
 Vue.use(Router);
 
@@ -190,6 +192,14 @@ const routes = [
         component: confirmSurvey,
         meta: {
           title: "Confirm Survey | Almoosa Health Group",
+        },
+      },
+      {
+        path: "tickets-listing",
+        name: "tickets Listing ",
+        component: ticketsListing,
+        meta: {
+          title: "Support | Almoosa Health Group",
         },
       },
       {

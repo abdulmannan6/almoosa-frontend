@@ -22,6 +22,17 @@
     </div>
     <div class="right-section">
       <div class="menu-wrapper w200" v-if="isAuthenticatedUser">
+
+        <div class="particular-menu" @click="goToTicketLiting()" >
+          <div class="menu-icon">
+            <img src="../../assets/images/header/support.svg" alt="">
+          </div>
+          <div class="menu-text">
+            {{ $t('support') }}
+          </div>
+        </div>
+
+
         <div class="particular-menu" ref="notifications" @click="toggleNotificationsDialog()">
           <div class="menu-icon">
             <img src="../../assets/images/header/white-bell.svg" alt="">
@@ -67,13 +78,13 @@
                 {{ $t('order-successfully-places') }}  
                 </p>
               </div>
-
             </div>
-
           </div>
 
 
         </div>
+
+        
         <div class="particular-menu" @click="goToMyFavs()">
           <div class="menu-icon">
             <img src="../../assets/images/header/white-heart.svg" alt="">
@@ -403,6 +414,10 @@ export default {
     },
     toggleNotificationsDialog() {
       this.showNotificationsDialog = !this.showNotificationsDialog;
+    },
+    goToTicketLiting() {
+      this.navigateTo('tickets Listing ');
+      console.lot("this is ticket listing methdo clicking")
     },
     goToMyAccount() {
       this.navigateTo('My Account');

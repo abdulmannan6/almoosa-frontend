@@ -47,7 +47,6 @@ export default {
     background: rgba(0, 0, 0, 0.3);
 
     @media screen and (max-width:490px) {
-
         width: 100%;
     }
 

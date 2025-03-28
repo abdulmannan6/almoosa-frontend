@@ -161,7 +161,7 @@
                         <div class="input-field">
                             <label for="">{{ $t('Order Created Date & Time:') }}</label>
                             <div class="field-part">
-                                <div class="input">{{ formatDateTime(order.ORDER_DATE) }}</div>
+                                <div class="input">{{ formatDateTime(order.ORDER_DATE) }}</div> 
                             </div>
                         </div>
                         <div class="input-field">
