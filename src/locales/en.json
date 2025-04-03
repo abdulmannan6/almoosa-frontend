@@ -1028,5 +1028,18 @@
  "authRequired": "Authentication Required",
  "noContentFound": "No Content Found",
  "authRequiredForThisFeature": "Authentication is required for using this feature",
- "behindForFreeDelivery": "behind for free delivery. Add more items, to get free Shipping or go for Delivery Method."
+ "behindForFreeDelivery": "behind for free delivery. Add more items, to get free Shipping or go for Delivery Method.",
+ "enteryourName":"Enter your Name",
+ "enteryourPhonenumber":"Enter your Phone number",
+ "enteryourEmail":"Enter your Email",
+ "enteryourSubject":"Enter your Subject",
+ "enteryourmessage":"Enter your message here.....",
+ "subject":"Subject",
+ "phoneNumber":"Phone Number",
+ "createNewTicket":"Create New Ticket",
+ "attachment":"Attachment",
+ "ticketID":"Ticket ID",
+ "status":"Status",
+ "lastUpdated":"Last Updated",
+ "actions":"Actions"
 }

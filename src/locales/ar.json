@@ -1025,5 +1025,19 @@
   "authRequired": "المصادقة مطلوبة",
   "noContentFound": "لم يتم العثور على محتوى",
   "authRequiredForThisFeature": "المصادقة مطلوبة لاستخدام هذه الميزة",
-  "behindForFreeDelivery": "للحصول على التوصيل المجاني. أضف المزيد من العناصر للحصول على شحن مجاني أو اختر طريقة التوصيل."
+  "behindForFreeDelivery": "للحصول على التوصيل المجاني. أضف المزيد من العناصر للحصول على شحن مجاني أو اختر طريقة التوصيل.",
+ "enteryourName":"أدخل اسمك",
+ "enteryourPhonenumber":"أدخل رقم هاتفك",
+ "enteryourEmail":"أدخل بريدك الإلكتروني",
+ "enteryourSubject":"أدخل الموضوع الخاص بك",
+ "enteryourmessage":"أدخل رسالتك هنا.....",
+ "subject":"موضوع",
+ "phoneNumber":"رقم التليفون",
+ "createNewTicket":"إنشاء تذكرة جديدة",
+ "attachment":"مرفق",
+ "ticketID":"معرف التذكرة",
+ "status":"حالة",
+ "lastUpdated":"آخر تحديث",
+ "actions":"الإجراءات"
+
 }
