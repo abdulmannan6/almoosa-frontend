@@ -78,6 +78,7 @@ export default {
   },
   mounted() {
     this.initializeSocket();
+    localStorage.removeItem("consultation_type");
     this.setAppLanguageFromRoute();
     this.getCmsPage("onspot_policy");
     this.username = this.$route.query.username || "";
