@@ -451,7 +451,13 @@
     "languages": "Languages",
     "ageGroups": "Patient Age Groups",
     "reviews": "Reviews",
-    "viewReviews": "View Reviews"
+    "viewReviews": "View Reviews",
+    "leaveFeedback": "Leave Your Feedback",
+    "submit": "Submit",
+    "feedbackRequired": "Please enter your feedback before submitting.",
+    "feedbackSubmitted": "Thank you for your feedback!",
+    "skip": "Skip",
+    "typefeedback": "Type your feedback here..."
   },
   "promotions": {
     "title": "Promotions List",

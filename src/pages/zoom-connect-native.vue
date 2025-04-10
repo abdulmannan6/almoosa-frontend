@@ -1,5 +1,6 @@
 <template>
   <div class="zoom-connect">
+    <feedback-modal @close="closeFeedbackModal" />
     <div
       class="loader-wrapper"
       :class="{ loderhide: getLoading || isZoomReady }"
@@ -180,9 +181,9 @@
 
 <script>
 import ZoomVideo from "@zoom/videosdk";
-import { mapGetters } from "vuex";
+import { mapGetters, mapActions } from "vuex";
 import { appointmentService, systemConfigService } from "../services";
-
+import FeedbackModal from "../pages/onspot-consultation/feedback-modal.vue";
 export default {
   data() {
     return {
@@ -212,7 +213,11 @@ export default {
         pos4: 0,
       },
       systemConfig: null,
+      consultaion_type: "teleconsultation",
     };
+  },
+  components: {
+    "feedback-modal": FeedbackModal,
   },
   computed: {
     ...mapGetters("appointment", [
@@ -268,7 +273,19 @@ export default {
 
       await this.client.init("en-US", "Global", { patchJsMedia: true });
       await this.client.join(sessionName, token, username, password);
-
+      // console.log("session Id is:", this.getTeleConsultation.id);
+      this.$socket.emit("save-zoom-session-key", {
+        id: this.getTeleConsultation.id,
+        session_key: this.client.getSessionInfo()
+          ? this.client.getSessionInfo().sessionId
+          : "",
+      });
+      // console.log(
+      //   "session key is:",
+      //   this.client.getSessionInfo()
+      //     ? this.client.getSessionInfo().sessionId
+      //     : ""
+      // );
       this.currentUser = this.client.getCurrentUserInfo();
 
       this.stream = this.client.getMediaStream();
@@ -433,6 +450,7 @@ export default {
     next();
   },
   methods: {
+    ...mapActions("appointment", ["setConsultation"]),
     saveLogs(status) {
       if (this.$socket.connected) {
         this.$socket.emit("save-log", {
@@ -573,6 +591,20 @@ export default {
     },
     sendMessage() {
       this.chat.sendToAll(this.chatMessage);
+      this.$socket.emit("save-chat", {
+        id: this.getTeleConsultation.id,
+        request_id: this.$socket.id,
+        user_id: this.getUserInfo.id,
+        message: this.chatMessage,
+        platform: "web",
+        language: this.$i18n.locale,
+      });
+      // console.log("Chat message sent", this.chatMessage);
+      // console.log("request id", this.$socket.id);
+      // console.log("session id", this.getTeleConsultation.id);
+      // console.log("platform", this.platform || "web");
+      // console.log("user id", this.getUserInfo.id);
+      // console.log("language", this.$i18n.locale);
       this.chatMessage = "";
     },
     scrollToBottom() {
@@ -615,8 +647,22 @@ export default {
       }
     },
     destroySession() {
-      if (this.isDoctor) this.navigateTo("default");
-      else this.navigateTo("Rate Doctor");
+      // set consultation name in local storage
+      localStorage.setItem("consultation_type", this.consultaion_type);
+      // console.log("Session name is:", this.consultaion_type);
+      // console.log("Session is:", this.getTeleConsultation);
+      if (this.isDoctor) {
+        this.navigateTo("default");
+      } else {
+        this.openFeedbackModal();
+      }
+    },
+    openFeedbackModal() {
+      this.$bvModal.show("feedbackCustomModal");
+    },
+    closeFeedbackModal() {
+      this.$bvModal.hide("feedbackCustomModal");
+      this.navigateTo("Rate Doctor");
     },
   },
   watch: {

@@ -1,5 +1,6 @@
 <template>
   <div class="zoom-connect">
+    <feedback-modal @close="closeFeedbackModal" />
     <div
       class="loader-wrapper"
       :class="{ loderhide: getLoading || isZoomReady }"
@@ -175,7 +176,7 @@ import ZoomVideo from "@zoom/videosdk";
 import { mapGetters } from "vuex";
 import { appointmentService, systemConfigService } from "../../services";
 import { mapActions } from "vuex/dist/vuex.common.js";
-
+import FeedbackModal from "../../pages/onspot-consultation/feedback-modal.vue";
 export default {
   data() {
     return {
@@ -235,6 +236,9 @@ export default {
       return `${minutes}:${seconds}`;
     },
   },
+  components: {
+    "feedback-modal": FeedbackModal,
+  },
   async mounted() {
     console.log("WebSocket connected in zoom native:", this.$socket);
     console.log("On-Spot Consultation Data is:", this.getOnspotConsultation);
@@ -254,6 +258,12 @@ export default {
 
       await this.client.init("en-US", "Global", { patchJsMedia: true });
       await this.client.join(sessionName, token, username, password);
+      this.$socket.emit("save-zoom-session-key", {
+        id: this.getOnspotConsultation.session.id,
+        session_key: this.client.getSessionInfo()
+          ? this.client.getSessionInfo().sessionId
+          : "",
+      });
 
       this.currentUser = this.client.getCurrentUserInfo();
 
@@ -574,6 +584,15 @@ export default {
     },
     sendMessage() {
       this.chat.sendToAll(this.chatMessage);
+      this.$socket.emit("save-chat", {
+        id: this.getOnspotConsultation.session.id,
+        request_id: this.$socket.id,
+        user_id: this.getUserInfo.id,
+        message: this.chatMessage,
+        platform: "web",
+        language: this.$i18n.locale,
+      });
+
       this.chatMessage = "";
     },
     scrollToBottom() {
@@ -617,6 +636,13 @@ export default {
     },
     destroySession() {
       this.$socket.emit("remove-request-consultation");
+      this.openFeedbackModal();
+    },
+    openFeedbackModal() {
+      this.$bvModal.show("feedbackCustomModal");
+    },
+    closeFeedbackModal() {
+      this.$bvModal.hide("feedbackCustomModal");
       this.navigateTo("default");
     },
   },

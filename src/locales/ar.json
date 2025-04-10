@@ -449,7 +449,13 @@
     "languages": "اللغات",
     "ageGroups": "الفئات العمرية للمريض",
     "reviews": "المراجعات",
-    "viewReviews": "عرض التعليقات"
+    "viewReviews": "عرض التعليقات",
+    "leaveFeedback": "اترك ملاحظاتك",
+    "submit": "إرسال",
+    "feedbackRequired": "يرجى إدخال ملاحظاتك",
+    "feedbackSubmitted": "تم إرسال ملاحظاتك بنجاح",
+    "skip": "تخطى",
+    "typefeedback": "اكتب ملاحظاتك هنا"
   },
   "promotions": {
     "title": "قائمة العروض الترويجية",

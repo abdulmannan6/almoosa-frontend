@@ -30,7 +30,8 @@ export default {
         teleConsultation: null,
         selectedOnspotConsultation: null,
         paymentIntent: null,
-        ticketData: null
+        ticketData: null,
+        setConsultation: null
     },
     actions: {
         resetBookAppointment({ commit }, data) {
@@ -105,6 +106,9 @@ export default {
         },
         setTicketData({ commit }, data) {
             commit('SET_TICKET_DATA', data)
+        },
+        setConsultation({ commit }, data) {
+            commit('SET_CONSULTATION', data)
         }
     },
     mutations: {
@@ -201,5 +205,6 @@ export default {
         getOnspotConsultation: (state) => state.selectedOnspotConsultation,
         getPaymentIntent: (state) => state.paymentIntent,
         getTicketData: (state) => state.ticketData,
+        getConsultation: (state) => state.setConsultation,
     }
 };
