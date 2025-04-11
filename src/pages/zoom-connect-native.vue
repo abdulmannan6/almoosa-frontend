@@ -251,12 +251,6 @@ export default {
     },
   },
   async mounted() {
-    console.log("WebSocket connected in zoom native:", this.$socket);
-    console.log("WebSocket Id in zoom native:", this.$socket.id);
-    console.log(
-      "Teleconsultation data in zoom connect is:",
-      this.getTeleConsultation
-    );
     if (!this.getTeleConsultation || !this.getSelectedAppointment) {
       this.navigateTo("default");
       return;
@@ -273,19 +267,15 @@ export default {
 
       await this.client.init("en-US", "Global", { patchJsMedia: true });
       await this.client.join(sessionName, token, username, password);
-      // console.log("session Id is:", this.getTeleConsultation.id);
       this.$socket.emit("save-zoom-session-key", {
         id: this.getTeleConsultation.id,
         session_key: this.client.getSessionInfo()
           ? this.client.getSessionInfo().sessionId
           : "",
       });
-      // console.log(
-      //   "session key is:",
-      //   this.client.getSessionInfo()
-      //     ? this.client.getSessionInfo().sessionId
-      //     : ""
-      // );
+
+      this.saveLogs("INCALL");
+
       this.currentUser = this.client.getCurrentUserInfo();
 
       this.stream = this.client.getMediaStream();
@@ -417,13 +407,13 @@ export default {
           );
           this.$set(this, "users", [...filterList]);
         }
+        if (payload.some((x) => x.isHost)) this.leaveSession();
       });
 
       // await this.connectVideo();
       // this.videoEnabled = false;
       this.$set(this, "users", [...this.client.getAllUser()]);
       let chatHistory = await this.chat.getHistory();
-      console.log("chatHistory", chatHistory);
       this.$set(this, "chatHistory", [...chatHistory]);
       this.isZoomReady = true;
       this.setLoadingState(false);
@@ -444,6 +434,7 @@ export default {
       this.client.off("active-share-change", () => {});
       this.client.off("chat-on-message", () => {});
       this.client.off("user-removed", () => {});
+      this.client.off("connection-change", () => {});
       await this.client.leave();
     }
     ZoomVideo.destroyClient();
@@ -459,15 +450,8 @@ export default {
           user_id: this.getUserInfo.id,
           status: status,
         });
-        console.log(
-          "status is:",
-          this.$socket.id,
-          this.getTeleConsultation.id,
-          status,
-          this.getUserInfo.id
-        );
       } else {
-        console.log("socket is", this.$socket);
+        console.log("socket already disconnected");
       }
     },
     fetchContactConfig() {
@@ -492,7 +476,6 @@ export default {
       );
     },
     async startScreenShare() {
-      console.log("startScreenShare");
       if (this.stream.isStartShareScreenWithVideoElement()) {
         await this.stream.startShareScreen(
           document.querySelector("#my-screen-share-content-video")
@@ -512,7 +495,6 @@ export default {
       this.screenShared = true;
     },
     stopScreenShare() {
-      console.log("stopScreenShare");
       this.stream.stopShareScreen();
       this.screenShared = false;
       document.querySelector("#my-screen-share-content-canvas").style.display =
@@ -599,12 +581,6 @@ export default {
         platform: "web",
         language: this.$i18n.locale,
       });
-      // console.log("Chat message sent", this.chatMessage);
-      // console.log("request id", this.$socket.id);
-      // console.log("session id", this.getTeleConsultation.id);
-      // console.log("platform", this.platform || "web");
-      // console.log("user id", this.getUserInfo.id);
-      // console.log("language", this.$i18n.locale);
       this.chatMessage = "";
     },
     scrollToBottom() {
@@ -647,11 +623,12 @@ export default {
       }
     },
     destroySession() {
-      // set consultation name in local storage
       localStorage.setItem("consultation_type", this.consultaion_type);
-      // console.log("Session name is:", this.consultaion_type);
-      // console.log("Session is:", this.getTeleConsultation);
+      this.saveLogs("CALLDONE");
       if (this.isDoctor) {
+        this.$socket.emit("end-consultation", {
+          id: this.getTeleConsultation.id,
+        });
         this.navigateTo("default");
       } else {
         this.openFeedbackModal();
