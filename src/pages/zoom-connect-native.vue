@@ -628,6 +628,7 @@ export default {
       if (this.isDoctor) {
         this.$socket.emit("end-consultation", {
           id: this.getTeleConsultation.id,
+          end_session_only: true,
         });
         this.navigateTo("default");
       } else {
