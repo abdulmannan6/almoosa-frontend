@@ -2,10 +2,10 @@
     <div class="product-card">
         <div class="product-card-header">
             <div class="offer-label-wrapper">
-                <div class="offer-label" v-if="product.IS_NO_STOCK">
+                <div class="offer-label" v-if="product.PRODUCT_IS_NO_STOCK">
                     {{ $t('sold-out') }}
                 </div>
-                <div class="offer-label limited-stock" v-if="product.IS_LIMITED_STOCK">
+                <div class="offer-label limited-stock" v-if="product.PRODUCT_IS_LIMITED_STOCK">
                     {{ $t('limited-stock') }}
                 </div>
                 <div class="offer-label" v-if="product.PRODUCT_IS_PRE_ORDER_ITEM"
