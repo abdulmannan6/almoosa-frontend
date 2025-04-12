@@ -158,7 +158,7 @@ export default {
   },
   mounted() {
     this.layoutType = this.$i18n.locale == "en" ? "ltr" : "rtl";
-    this.switchLanguage("ltr");
+    this.switchLanguage(this.layoutType);
   },
   methods: {
 
@@ -304,15 +304,16 @@ export default {
     margin-bottom: 5em;
   }
 
-  .page-container{
+  .page-container {
     @media screen and (max-width: 1300px) {
-    padding-left: 1.5em;
-    padding-right: 1.5em;
-  }
-  @media screen and (max-width: 420px){
-    padding-left: 1em;
-    padding-right: 1em;
-  }
+      padding-left: 1.5em;
+      padding-right: 1.5em;
+    }
+
+    @media screen and (max-width: 420px) {
+      padding-left: 1em;
+      padding-right: 1em;
+    }
   }
 }
 </style>

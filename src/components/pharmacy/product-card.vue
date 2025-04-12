@@ -37,7 +37,8 @@
             </div>
             <div class="bottom-section">
                 <div class="notify-availability-btn" v-if="product.IS_NO_STOCK">
-                    <button @click="toggleNotifyAvailability()" :class="{ notify: product.NOTIFY_WHEN_AVAILABLE }">{{ $t('notify-when-available')
+                    <button @click="toggleNotifyAvailability()" :class="{ notify: product.NOTIFY_WHEN_AVAILABLE }">{{
+                        $t('notify-when-available')
                     }}</button>
                 </div>
                 <div class="price-section" v-else>
@@ -55,7 +56,7 @@
 
 <script>
 import { mapActions } from "vuex";
-import { EPharmacyService } from "../../services";
+import { EPharmacyService, userService } from "../../services";
 export default {
     name: 'productCard',
     data() {
@@ -80,35 +81,38 @@ export default {
         goToAddToCart() {
             this.navigateTo('Add To Cart');
         },
-        handleAddToCart(){
-            if(this.isUserAuthenticated){
-                const { PRODUCT_ID} = this.product;
-                EPharmacyService.addToCart({PRODUCT_ID, QUANTITY: 1}).then((resp) => {
-                    const status = resp.data.status;
-                    if(status){
-                        const {count = 0} = resp.data.data;
-                        this.setCart(count);
+        handleAddToCart() {
+            // if(this.isUserAuthenticated){
+            const { PRODUCT_ID } = this.product;
+            EPharmacyService.addToCart({ PRODUCT_ID, QUANTITY: 1 }).then((resp) => {
+                const status = resp.data.status;
+                if (status) {
+                    const { count = 0, GUEST_ID = null } = resp.data.data;
+                    this.setCart(count);
+                    if (GUEST_ID) {
+                        userService.setGuestId(GUEST_ID);
                     }
-                })
-            }else{
-                this.toggleAuthDialog();
-            }
+                }
+            })
+            // }else{
+            // this.toggleAuthDialog();
+            // }
         },
         goToProductDetail() {
             this.$router.push({ name: 'Product Detail', query: { id: this.product.PRODUCT_ID } });
         },
         toggleNotifyAvailability() {
             console.log(this.isUserAuthenticated, 'is auth')
-            if(this.isUserAuthenticated){
+            if (this.isUserAuthenticated) {
                 this.product.NOTIFY_WHEN_AVAILABLE = this.product.NOTIFY_WHEN_AVAILABLE == 1 ? 0 : 1;
                 this.notifyWhenAvailable();
-            }else{
+            } else {
                 this.toggleAuthDialog();
             }
         },
         toggleFavorite() {
             console.log(this.isUserAuthenticated, 'is auth')
-            if(this.isUserAuthenticated){
+            if (this.isUserAuthenticated) {
                 this.product = { ...this.product, IS_FAVORITE: !this.product.IS_FAVORITE };
                 EPharmacyService.toggleFavoriteProduct(this.product.PRODUCT_ID).then((resp) => {
                     const status = resp.data.status;
@@ -124,19 +128,19 @@ export default {
                         this.product = { ...this.product, IS_FAVORITE: !this.product.IS_FAVORITE };
                     }
                 })
-            }else{
+            } else {
                 this.toggleAuthDialog();
             }
         },
-        notifyWhenAvailable(){
-            if(this.isUserAuthenticated){
+        notifyWhenAvailable() {
+            if (this.isUserAuthenticated) {
                 EPharmacyService.notifyWhenAvailable(this.product.PRODUCT_ID).then((resp) => {
                     const { status = false, message = '' } = resp.data;
-                    if(status){
+                    if (status) {
                         this.successToast(message);
                     }
                 })
-            }else{
+            } else {
                 this.toggleAuthDialog();
             }
         }

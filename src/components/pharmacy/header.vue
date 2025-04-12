@@ -21,81 +21,83 @@
 
     </div>
     <div class="right-section">
-      <div class="menu-wrapper w200" v-if="isAuthenticatedUser">
-
-        <div class="particular-menu" @click="goToTicketLiting()" >
-          <div class="menu-icon">
-            <img src="../../assets/images/header/support.svg" alt="">
-          </div>
-          <div class="menu-text">
-            {{ $t('support') }}
-          </div>
-        </div>
-
-
-        <div class="particular-menu" ref="notifications" @click="toggleNotificationsDialog()">
-          <div class="menu-icon">
-            <img src="../../assets/images/header/white-bell.svg" alt="">
-          </div>
-          <div class="menu-text">
-            {{ $t('notifications') }}
-          </div>
-          <div class="sub-notification-section" v-if="showNotificationsDialog" @click.stop>
-            <div class="notification-list">
-              <div class="notification-header">
-                <h3>     {{ $t('your-order-rejected') }}</h3>
-                <span>1{{ $t('min-ago') }}</span>
-              </div>
-              <div class="content">
-                <p>
-                     {{ $t('cancel-register-content') }}
-
-                </p>
-              </div>
-              <button class="consultation-btn" @click="goToOrderDetail()">{{ $t('go-consultation') }}</button>
+      <div class="menu-wrapper w200">
+        <template v-if="isAuthenticatedUser">
+          <div class="particular-menu" @click="goToTicketLiting()">
+            <div class="menu-icon">
+              <img src="../../assets/images/header/support.svg" alt="">
             </div>
-
-            <div class="notification-list">
-              <div class="notification-header header-green">
-                <h3>{{ $t('order-placed-successfully') }}</h3>
-                <span> 5{{ $t('min-ago') }}</span>
-              </div>
-              <div class="content">
-                <p>
-                {{ $t('order-successfully-places') }}  
-                </p>
-              </div>
-
-            </div>
-     
-            <div class="notification-list">
-              <div class="notification-header header-green">
-                <h3>{{ $t('order-placed-successfully') }}</h3>
-                <span> 12{{ $t('min-ago') }}</span>
-              </div>
-              <div class="content">
-                <p>
-                {{ $t('order-successfully-places') }}  
-                </p>
-              </div>
+            <div class="menu-text">
+              {{ $t('support') }}
             </div>
           </div>
 
 
-        </div>
+          <div class="particular-menu" ref="notifications" @click="toggleNotificationsDialog()">
+            <div class="menu-icon">
+              <img src="../../assets/images/header/white-bell.svg" alt="">
+            </div>
+            <div class="menu-text">
+              {{ $t('notifications') }}
+            </div>
+            <div class="sub-notification-section" v-if="showNotificationsDialog" @click.stop>
+              <div class="notification-list">
+                <div class="notification-header">
+                  <h3> {{ $t('your-order-rejected') }}</h3>
+                  <span>1{{ $t('min-ago') }}</span>
+                </div>
+                <div class="content">
+                  <p>
+                    {{ $t('cancel-register-content') }}
 
-        
-        <div class="particular-menu" @click="goToMyFavs()">
-          <div class="menu-icon">
-            <img src="../../assets/images/header/white-heart.svg" alt="">
+                  </p>
+                </div>
+                <button class="consultation-btn" @click="goToOrderDetail()">{{ $t('go-consultation') }}</button>
+              </div>
+
+              <div class="notification-list">
+                <div class="notification-header header-green">
+                  <h3>{{ $t('order-placed-successfully') }}</h3>
+                  <span> 5{{ $t('min-ago') }}</span>
+                </div>
+                <div class="content">
+                  <p>
+                    {{ $t('order-successfully-places') }}
+                  </p>
+                </div>
+
+              </div>
+
+              <div class="notification-list">
+                <div class="notification-header header-green">
+                  <h3>{{ $t('order-placed-successfully') }}</h3>
+                  <span> 12{{ $t('min-ago') }}</span>
+                </div>
+                <div class="content">
+                  <p>
+                    {{ $t('order-successfully-places') }}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+
           </div>
-          <div class="menu-text">
-            {{ $t('my-favorites') }}
+          <div class="particular-menu" @click="goToMyFavs()">
+            <div class="menu-icon">
+              <img src="../../assets/images/header/white-heart.svg" alt="">
+            </div>
+            <div class="menu-text">
+              {{ $t('my-favorites') }}
+            </div>
           </div>
-        </div>
+        </template>
+
+
+
         <div class="particular-menu" @click="goToCart()">
           <div class="menu-icon">
-            <span v-if="cartCount">{{cartCount}}</span>
+            <span v-if="cartCount">{{ cartCount }}</span>
             <img src="../../assets/images/header/white-cart.svg" alt="">
           </div>
           <div class="menu-text">
@@ -111,7 +113,7 @@
           </div>
           <div class="sub-menu-section" v-if="showMyAccountDialog" @click.stop>
             <h2 class="profile" @click="goToMyAccount()">{{ $t('my-profile') }}</h2>
-            <h2 class="logout" @click="logout()">{{$t('header.logOut')}}</h2>
+            <h2 class="logout" @click="logout()">{{ $t('header.logOut') }}</h2>
           </div>
         </div>
       </div>
@@ -149,7 +151,7 @@
         font-size: 14px;
         font-weight: 500;
 
-        &::placeholder{
+        &::placeholder {
           color: white;
           font-size: 14px;
           font-weight: 500;
@@ -171,24 +173,26 @@
       cursor: pointer;
       position: relative;
 
-   .menu-icon{
-    position: relative;
-    span{
-      position: absolute;
-      top: 0px;
-      left: 0px;
-      width: 16px;
-      height: 16px;
-      background: green;
-      border-radius: 50%;
-      display: flex;
-      justify-content: center;
-      align-items: start;
-      color: white;
-      font-size: 8px;
-      font-weight: 400;
-    }
-   }
+      .menu-icon {
+        position: relative;
+
+        span {
+          position: absolute;
+          top: 0px;
+          left: 0px;
+          width: 16px;
+          height: 16px;
+          background: green;
+          border-radius: 50%;
+          display: flex;
+          justify-content: center;
+          align-items: start;
+          color: white;
+          font-size: 8px;
+          font-weight: 400;
+        }
+      }
+
       /* gap: .2em; */
       .menu-text {
         color: white;
@@ -354,50 +358,54 @@ export default {
   },
   computed: {
     ...mapGetters("pharmacy", ['cartCount']),
-    isAuthenticatedUser(){
+    isAuthenticatedUser() {
       return userService.isAuthenticatedUser();
     }
-    },
-  mounted() {
-    let layout = "ltr";
-    if (userService.getSelectedLayout()) {
-      layout = userService.getSelectedLayout();
-    } else if (this.currentAppLang == "ar") {
-      layout = "rtl";
-    }
-    this.toggleLayout(layout);
-    this.currentRouteName = this.$route.name;
   },
+  // mounted() {
+  //   // let layout = "ltr";
+  //   // if (userService.getSelectedLayout()) {
+  //   //   layout = userService.getSelectedLayout();
+  //   // } else if (this.currentAppLang == "ar") {
+  //   //   layout = "rtl";
+  //   // }
+  //   // this.toggleLayout(layout);
+  //   // this.currentRouteName = this.$route.name;
+  // },
   methods: {
-    ...mapActions("pharmacy", ['setCart']),
+    ...mapActions("pharmacy", ['setCart', 'clearCart']),
     ...mapActions("user", ["removeUserInfo", "setUserInfo", "updateUserInfo"]),
     async checkUserLanguage() {
       if (this.getUserInfo.app_language != this.currentAppLang) {
         await userService.changeLanguage(this.currentAppLang);
       }
     },
-    async logout() {
-      this.$root.$refs.appointmentModule &&
-        this.$root.$refs.appointmentModule.destroyObjects();
-      await userService.logout();
-      this.removeUserInfo();
-      this.removeFCMToken();
-      this.navigateTo({ name: "Login Dashboard" });
-    },
-    goToCart(){
+    // async logout() {
+    //   console.log('logout')
+    //   this.$root.$refs.appointmentModule &&
+    //     this.$root.$refs.appointmentModule.destroyObjects();
+    //   await userService.logout();
+    //   this.removeUserInfo();
+    //   this.removeFCMToken();
+    //   userService.removeGuestId();
+    //   console.log('prior clear cart');
+      // this.clearCart();
+    //   this.navigateTo({ name: "Login Dashboard" });
+    // },
+    goToCart() {
       this.navigateTo('Add To Cart');
     },
-    getCart(){
+    getCart() {
       EPharmacyService.getCart().then((resp) => {
         const status = resp.data.status;
-        if(status){
+        if (status) {
           const count = resp.data.data.items.length;
           this.setCart(count);
         }
       })
     },
-    goToOrderDetail(){
-      this.$router.push({name: 'Order Detail', query: {status: 'rejected'}});
+    goToOrderDetail() {
+      this.$router.push({ name: 'Order Detail', query: { status: 'rejected' } });
       this.showNotificationsDialog = false;
     },
     handleClickOutside() {
@@ -410,7 +418,11 @@ export default {
       }
     },
     toggleMyAccountDialog() {
-      this.showMyAccountDialog = !this.showMyAccountDialog;
+      if(userService.isAuthenticatedUser()){
+        this.showMyAccountDialog = !this.showMyAccountDialog;
+      }else{
+        this.navigateTo('Login Dashboard');
+      }
     },
     toggleNotificationsDialog() {
       this.showNotificationsDialog = !this.showNotificationsDialog;
@@ -538,6 +550,8 @@ export default {
       await userService.logout();
       this.removeUserInfo();
       this.removeFCMToken();
+      userService.removeGuestId();
+      this.clearCart();
       this.navigateTo({ name: "Login Dashboard" });
     },
     viewProfile() {
@@ -563,16 +577,29 @@ export default {
       if (this.$route.path != path) this.$router.push(path);
     },
   },
+  // mounted() {
+  //   document.addEventListener('click', this.handleClickOutside);
+  //   const lang = this.$i18n.locale;
+  //   if (lang == 'ar') {
+  //     document.dir = 'rtl';
+  //   } else {
+  //     document.dir = 'ltr'
+  //   }
+  //   console.log(this.isAuthenticatedUser, 'is user')
+  //   if (this.isAuthenticatedUser) {
+  //     this.getCart();
+  //   }
+  // },
   mounted() {
-    document.addEventListener('click', this.handleClickOutside);
-    const lang = this.$i18n.locale;
-    if (lang == 'ar') {
-      document.dir = 'rtl';
-    } else {
-      document.dir = 'ltr'
+    let layout = "ltr";
+    if (userService.getSelectedLayout()) {
+      layout = userService.getSelectedLayout();
+    } else if (this.currentAppLang == "ar") {
+      layout = "rtl";
     }
-    console.log(this.isAuthenticatedUser, 'is user')
-    if(this.isAuthenticatedUser){
+    this.currentRouteName = this.$route.name;
+    if (this.isAuthenticatedUser) {
+      this.toggleLayout(layout);
       this.getCart();
     }
   },
@@ -590,7 +617,7 @@ export default {
 </script>
 
 <style lang="scss" scoped>
-.header-wrapper{
+.header-wrapper {
   width: var(--standard-width) !important;
   margin: 0 auto;
 
@@ -598,18 +625,20 @@ export default {
     padding-left: 1.5em !important;
     padding-right: 1.5em !important;
   }
-  @media screen and (max-width: 420px){
+
+  @media screen and (max-width: 420px) {
     padding-left: 1em !important;
     padding-right: 1em !important;
   }
 }
+
 .left-section {
   display: flex;
   gap: 2.5em;
   align-items: center;
 }
 
-.middle-section{
+.middle-section {
   .search-field-wrapper {
     width: 620px;
     height: 56px;

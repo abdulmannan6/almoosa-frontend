@@ -168,10 +168,10 @@
           </div>
           <div class="methods-wrapper">
             <div class="particular-method" v-for="(paymentMethod, index) of paymentMethods" :key="index"
-              @click="onChangePaymentMethod(paymentMethod.name)"
-              :class="{ active: paymentMethod.name === currentPaymentMethod }">
+              @click="onChangePaymentMethod(paymentMethod.value)"
+              :class="{ active: paymentMethod.value === order.payment_method }">
               <div class="radio-field">
-                <input type="radio" :checked="currentPaymentMethod === paymentMethod.name" />
+                <input type="radio" :checked="order.payment_method === paymentMethod.value" />
               </div>
               <div class="method-logo">
                 <img :src="paymentMethod.icon" alt="" />
@@ -317,6 +317,7 @@ export default {
         time: null,
         date: null,
         address_id: null,
+        payment_method: 'hyperpay'
       },
       paymentSummary: {
         subTotalExcelVat: {
@@ -339,15 +340,16 @@ export default {
       currentDeliveryAddress: null,
       freeDeliveryAmount: 0,
       productStatus: "",
-      currentPaymentMethod: "",
       paymentMethods: [
         {
           icon: require("../../assets/images/pharmacy/tamara-logo.png"),
           name: "Tamara Payment",
+          value: 'tamara'
         },
         {
           icon: require("../../assets/images/pharmacy/hyper-pay.png"),
           name: "HyperPay",
+          value: 'hyperpay'
         },
       ],
       deliveryType: "pickup",
@@ -368,7 +370,7 @@ export default {
       this.navigateTo("Order Placed");
     },
     onChangePaymentMethod(paymentMethod) {
-      this.currentPaymentMethod = paymentMethod;
+      this.order.payment_method = paymentMethod;
     },
     onDeliveryTypeChange(deliveryType) {
       this.deliveryType = deliveryType;
@@ -380,12 +382,12 @@ export default {
       this.order.time = '';
       this.order.date = '';
     },
-    goToChangeAddress(){
+    goToChangeAddress() {
       const query = {
         tab: 'addresses',
         addressPicker: true
       }
-      this.$router.push({name: 'My Account', query });
+      this.$router.push({ name: 'My Account', query });
     },
     getCmsSettings() {
       EPharmacyService.getCmsSettings().then((resp) => {
@@ -433,27 +435,32 @@ export default {
     },
     createOrder() {
       const body = { ...this.order, delivery_method: this.deliveryType, order_mode: this.subDeliveryType };
-      if(body.couponDetail){
+      if (body.couponDetail) {
         body['coupon_code'] = body.couponDetail.COUPON_CODE;
         delete body.couponDetail;
       }
-      if(this.order.subDeliveryType !== 'normal_delivery' || this.order.subDeliveryType !== 'regular_pickup'){
+      if (body.order_mode === 'fast_delivery' || body.order_mode === 'pickup_now') {
         delete body.time;
         delete body.date;
+      } else {
+        body.time += `:00`
       }
       const formData = new FormData();
-      for(let key in body){
-        if(Array.isArray(body[key])){
-          body[key].map(i => formData.append(key, i));
-        }else{
-          formData.append(key, body[key]);
+      for (let key in body) {
+        if (body[key]) {
+          if (Array.isArray(body[key])) {
+            body[key].map(i => formData.append(key, i));
+          } else {
+            formData.append(key, body[key]);
+          }
         }
       }
       EPharmacyService.createOrder(formData).then((resp) => {
         const { status } = resp.data;
         if (status) {
           this.clearCart();
-          this.navigateTo("Order Placed");
+          // this.navigateTo("Order Placed");
+          console.log(resp, 'resp')
         }
       })
     },
@@ -472,11 +479,11 @@ export default {
             } else {
               this.createOrder();
             }
-          } else if(this.deliveryType === 'home_delivery'){
-            if(!this.currentDeliveryAddress){
+          } else if (this.deliveryType === 'home_delivery') {
+            if (!this.currentDeliveryAddress) {
               this.warningToast(this.$t('deliveryAddressRequired'))
             }
-          }else {
+          } else {
             this.createOrder();
           }
         }
@@ -492,12 +499,12 @@ export default {
     this.getCart();
     if (this.orderData) {
       const { prescriptions = [] } = this.orderData || {};
-      this.order = { ...this.order, ...this.orderData  };
-      if(this.currentDeliveryAddress){
+      this.order = { ...this.order, ...this.orderData };
+      if (this.currentDeliveryAddress) {
         this.order.address_id = this.currentDeliveryAddress.ID;
       }
       this.prescriptions = prescriptions.map((f) => URL.createObjectURL(f));
-    }else{
+    } else {
       this.$router.back();
     }
   },

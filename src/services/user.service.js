@@ -50,7 +50,10 @@ export const userService = {
     getTempOrderData,
     setDeliveryAddress,
     removeDeliveryAddress,
-    getDeliveryAddress
+    getDeliveryAddress,
+    removeGuestId,
+    setGuestId,
+    getGuestId
 };
 
 import axios from "axios";
@@ -67,6 +70,7 @@ const userRole = 'userRole';
 const paymentToBeBook = 'booking'
 const tempOrderDataKey = 'tempOrderData';
 const deliveryAddressKey = 'deliveryAddress';
+const guestIdKey = 'guestId'
 
 let userDataStorage = sessionStorage;
 
@@ -96,7 +100,19 @@ function removeLoginInfo() {
     localStorage.removeItem(jwtTokenKey);
 }
 
-function setTempOrderData(key,value){
+function setGuestId(id) {
+    userDataStorage.setItem(guestIdKey, id);
+}
+
+function removeGuestId() {
+    userDataStorage.removeItem(guestIdKey);
+}
+
+function getGuestId() {
+    return userDataStorage.getItem(guestIdKey);
+}
+
+function setTempOrderData(key, value) {
     const tempDataModel = {
         prescriptions: [],
         coupon: null,
@@ -107,15 +123,15 @@ function setTempOrderData(key,value){
     userDataStorage.setItem(tempOrderDataKey, JSON.stringify(tempData));
 }
 
-function removeTempOrderData(){
+function removeTempOrderData() {
     userDataStorage.removeItem(tempOrderDataKey);
 }
 
-function getTempOrderData(){
+function getTempOrderData() {
     const tempData = userDataStorage.getItem(tempOrderDataKey);
-    if(tempData){
+    if (tempData) {
         return JSON.parse(tempData)
-    }else{
+    } else {
         return null;
     }
 }
@@ -135,13 +151,13 @@ function storeGuardianInfo(user) {
 function removeGuardianInfo() {
     localStorage.removeItem(guardianInfo);
 }
-function setCart(payload){
+function setCart(payload) {
     userDataStorage.setItem('cartCount', payload);
 }
-function clearCart(){
+function clearCart() {
     userDataStorage.removeItem('cartCount');
 }
-function getCartCount(){
+function getCartCount() {
     const count = userDataStorage.getItem('cartCount');
     return count ? count : 0;
 }
@@ -340,15 +356,15 @@ function redeemLoyaltyPoints(data) {
     })
 }
 
-function setDeliveryAddress(address){
+function setDeliveryAddress(address) {
     userDataStorage.setItem(deliveryAddressKey, JSON.stringify(address));
 }
 
-function removeDeliveryAddress(){
+function removeDeliveryAddress() {
     userDataStorage.removeItem(deliveryAddressKey);
 }
 
-function getDeliveryAddress(){
+function getDeliveryAddress() {
     const address = userDataStorage.getItem(deliveryAddressKey);
     return address ? JSON.parse(address) : null;
 }

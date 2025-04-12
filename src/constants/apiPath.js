@@ -4,6 +4,7 @@ let getApiObject = (method, url, version = "v1", pre = null) => {
     let versionKey = version.toUpperCase();
     let envKey = 'VUE_APP_API_' + versionKey + '_BASE_URL';
     let baseUrl = pre || process.env[envKey];
+    // let baseUrl = "http://192.168.100.17:3000/";
     // let baseUrl = "http://172.18.3.196:3000/";
     // baseUrl = "http://172.16.245.252:3000/";
     // baseUrl = "http://localhost:3000/";
@@ -38,8 +39,8 @@ export const apiPath = {
     appointment: {
         upcoming: (id) => getApiObject("get", "appointments/upcoming?" + id, "v2"),
         clinics: getApiObject("get", "clinics", "v2"),
-        homeHealthcare: getApiObject("get", "clinics/home-health-care", "v2" ),
-        subspecialities : (id) => getApiObject("get", "specialities/sub/" + id, 'v2'),
+        homeHealthcare: getApiObject("get", "clinics/home-health-care", "v2"),
+        subspecialities: (id) => getApiObject("get", "specialities/sub/" + id, 'v2'),
         clinicsV1: getApiObject("get", "clinics"),
         specialities: (query) => getApiObject("get", "specialities/parent" + query, "v2"),
         specialitiesV1: getApiObject("get", "specialities"),
@@ -64,7 +65,7 @@ export const apiPath = {
             return getApiObject("get", "users/doctors" + queryString, "v2");
         },
         fetchTimeslots: (doctor, date, type, location_id) => getApiObject("get", "timeslots/by-location?doctor_id=" + doctor + (date ? "&dated=" + date : '') + (type ? "&type=" + type : '') + (location_id ? "&location_id=" + location_id : ''), "v2"),
-        fetchMonthAvailability:(doctor, type, location_id, month, year)=>  getApiObject("get", "appointments/doctor/calendar?doctor_id=" + doctor +  (type ? "&appointment_type=" + type : '')+ (location_id ? "&location_id=" + location_id : '') + (month ? "&month=" + month : '') + (year ? "&year=" + year : '') , "v2"),
+        fetchMonthAvailability: (doctor, type, location_id, month, year) => getApiObject("get", "appointments/doctor/calendar?doctor_id=" + doctor + (type ? "&appointment_type=" + type : '') + (location_id ? "&location_id=" + location_id : '') + (month ? "&month=" + month : '') + (year ? "&year=" + year : ''), "v2"),
         createAppointment: getApiObject("post", "appointments", "v2"),
         updateAppointment: getApiObject("post", "appointments/reschedule", "v2"),
         cancelAppointment: getApiObject("post", "appointments/cancel", "v2"),
