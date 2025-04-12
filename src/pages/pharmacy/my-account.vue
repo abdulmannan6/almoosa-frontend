@@ -160,7 +160,7 @@
 
 
                         </div>
-                        <div class="particular-address-right-part">
+                        <div class="particular-address-right-part" v-if="!addressPicker">
                             <div class="delete-icon cp" @click="handleDeleteAddress(address.ID)">
                                 <img src="../../assets/images/pharmacy/delete-icon.svg" alt="">
                             </div>
@@ -328,6 +328,12 @@ export default {
             if (value) {
                 EPharmacyService.deleteUserAddress(addressId).then(() => {
                     this.$t('addressDeletedSuccessfully');
+                    const deliveryAddress = userService.getDeliveryAddress();
+                    if(deliveryAddress){
+                        if(deliveryAddress.ID == addressId){
+                            userService.removeDeliveryAddress();
+                        }
+                    }
                     this.getUserAddresses();
                 })
             }
