@@ -8,19 +8,33 @@
               <span>{{ $t("choose-your-preffered-option") }}</span>
             </div>
             <div class="options-wrapper w200">
-              <div class="particular-option" :class="{ active: deliveryType === 'pickup' }"
-                @click="onDeliveryTypeChange('pickup')">
+              <div
+                class="particular-option"
+                :class="{ active: deliveryType === 'pickup' }"
+                @click="onDeliveryTypeChange('pickup')"
+              >
                 <div class="radio-field">
-                  <input type="radio" name="delivery-type" :checked="deliveryType === 'pickup'" />
+                  <input
+                    type="radio"
+                    name="delivery-type"
+                    :checked="deliveryType === 'pickup'"
+                  />
                 </div>
                 <div class="option-title">
                   <span>{{ $t("pickup") }}</span>
                 </div>
               </div>
-              <div class="particular-option" :class="{ active: deliveryType === 'home-delivery' }"
-                @click="onDeliveryTypeChange('home-delivery')">
+              <div
+                class="particular-option"
+                :class="{ active: deliveryType === 'home_delivery' }"
+                @click="onDeliveryTypeChange('home_delivery')"
+              >
                 <div class="radio-field">
-                  <input type="radio" name="delivery-type" :checked="deliveryType === 'home-delivery'" />
+                  <input
+                    type="radio"
+                    name="delivery-type"
+                    :checked="deliveryType === 'home_delivery'"
+                  />
                 </div>
                 <div class="option-title">
                   <span>{{ $t("home-delivery") }}</span>
@@ -29,7 +43,10 @@
             </div>
             <div class="side-info pickup" v-if="deliveryType === 'pickup'">
               <div class="info-icon">
-                <img src="../../assets/images/pharmacy/info-green-icon.svg" alt="" />
+                <img
+                  src="../../assets/images/pharmacy/info-green-icon.svg"
+                  alt=""
+                />
               </div>
               <div class="description w200">
                 {{
@@ -40,13 +57,21 @@
                 }}
               </div>
             </div>
-            <div class="side-info home-delivery" v-if="deliveryType === 'home-delivery'">
+            <div
+              class="side-info home-delivery"
+              v-if="deliveryType === 'home_delivery'"
+            >
               <div class="info-icon">
-                <img src="../../assets/images/pharmacy/info-green-icon.svg" alt="" />
+                <img
+                  src="../../assets/images/pharmacy/info-green-icon.svg"
+                  alt=""
+                />
               </div>
               <div class="description w200">
                 <span>{{ $t("if-total-amount-gte-to") }}</span>
-                <span class="amount w500">{{ $t("SAR") }} {{ freeDeliveryAmount }}</span>
+                <span class="amount w500"
+                  >{{ $t("SAR") }} {{ freeDeliveryAmount }}</span
+                >
                 <span>{{ $t("then-shopping-is-free") }}</span>
               </div>
             </div>
@@ -56,10 +81,17 @@
               <span>{{ $t("select-option") }}</span>
             </div>
             <div class="options-wrapper w200">
-              <div class="particular-option" v-for="option of subDeliveryTypes"
-                :class="{ active: subDeliveryType === option.value }" @click="onSubDeliveryTypeChange(option)">
+              <div
+                class="particular-option"
+                v-for="option of subDeliveryTypes"
+                :class="{ active: subDeliveryType === option.value }"
+                @click="onSubDeliveryTypeChange(option)"
+              >
                 <div class="radio-field">
-                  <input type="radio" :checked="subDeliveryType === option.value" />
+                  <input
+                    type="radio"
+                    :checked="subDeliveryType === option.value"
+                  />
                 </div>
                 <div class="option-title">
                   <span>{{ $t(option.title) }}</span>
@@ -67,12 +99,18 @@
               </div>
             </div>
 
-            <div class="side-info pickup" v-if="
-              deliveryType === 'home-delivery' &&
-              subDeliveryType === 'fast-delivery'
-            ">
+            <div
+              class="side-info pickup"
+              v-if="
+                deliveryType === 'home_delivery' &&
+                subDeliveryType === 'fast-delivery'
+              "
+            >
               <div class="info-icon">
-                <img src="../../assets/images/pharmacy/info-green-icon.svg" alt="" />
+                <img
+                  src="../../assets/images/pharmacy/info-green-icon.svg"
+                  alt=""
+                />
               </div>
               <div class="description w200">
                 <span>{{
@@ -81,20 +119,28 @@
                     fastDeliveryCharges.VALUE_AR
                   )
                 }}</span>
-                <span class="amount w500">{{ $t("SAR") }} {{ fastDeliveryCharges.VALUE_NUMERIC }}</span>
+                <span class="amount w500"
+                  >{{ $t("SAR") }} {{ fastDeliveryCharges.VALUE_NUMERIC }}</span
+                >
                 <span>{{ $t("will be apply") }}</span>
               </div>
             </div>
           </div>
-          <div class="pickup-time-section" v-if="
-            subDeliveryType !== 'fast_delivery' &&
-            subDeliveryType !== 'pickup_now'
-          ">
+          <div
+            class="pickup-time-section"
+            v-if="
+              subDeliveryType !== 'fast_delivery' &&
+              subDeliveryType !== 'pickup_now'
+            "
+          >
             <div class="heading">
-              <span v-if="
-                deliveryType === 'home_delivery' &&
-                subDeliveryType === 'normal_delivery'
-              ">{{ $t("select-delivery-time") }}</span>
+              <span
+                v-if="
+                  deliveryType === 'home_delivery' &&
+                  subDeliveryType === 'normal_delivery'
+                "
+                >{{ $t("select-delivery-time") }}</span
+              >
               <span v-else>{{ $t("select-pickup-time") }}</span>
             </div>
             <div class="input-field">
@@ -119,12 +165,18 @@
             </div>
             <div class="side-info">
               <div class="info-icon">
-                <img src="../../assets/images/pharmacy/info-green-icon.svg" alt="" />
+                <img
+                  src="../../assets/images/pharmacy/info-green-icon.svg"
+                  alt=""
+                />
               </div>
-              <div class="description w200" v-if="
-                subDeliveryType !== 'fast-delivery' &&
-                subDeliveryType !== 'pickup-now'
-              ">
+              <div
+                class="description w200"
+                v-if="
+                  subDeliveryType !== 'fast-delivery' &&
+                  subDeliveryType !== 'pickup-now'
+                "
+              >
                 {{
                   getLangSpecifiedString(
                     homeDeliveryDetail.VALUE_EN,
@@ -138,16 +190,24 @@
       </div>
 
       <div class="cart-right" :class="productStatus">
-        <div class="delivery-address-section" v-if="deliveryType === 'home-delivery'">
+        <div
+          class="delivery-address-section"
+          v-if="deliveryType === 'home_delivery'"
+        >
           <div class="delivery-address-header">
             <div class="heading">
               <span>{{ $t("address") }}</span>
             </div>
             <div class="change-address w200" @click="goToChangeAddress()">
               <div class="icon">
-                <img src="../../assets/images/pharmacy/green-pencil.svg" alt="" />
+                <img
+                  src="../../assets/images/pharmacy/green-pencil.svg"
+                  alt=""
+                />
               </div>
-              <span class="change-text" v-if="currentDeliveryAddress">{{ $t("change") }}</span>
+              <span class="change-text" v-if="currentDeliveryAddress">{{
+                $t("change")
+              }}</span>
               <span class="change-text" v-else>{{ $t("add") }}</span>
             </div>
           </div>
@@ -167,11 +227,18 @@
             <span>{{ $t("select-payment-method") }}</span>
           </div>
           <div class="methods-wrapper">
-            <div class="particular-method" v-for="(paymentMethod, index) of paymentMethods" :key="index"
-              @click="onChangePaymentMethod(paymentMethod.name)"
-              :class="{ active: paymentMethod.name === currentPaymentMethod }">
+            <div
+              class="particular-method"
+              v-for="(paymentMethod, index) of paymentMethods"
+              :key="index"
+              @click="onChangePaymentMethod(paymentMethod.value)"
+              :class="{ active: paymentMethod.value === order.payment_method }"
+            >
               <div class="radio-field">
-                <input type="radio" :checked="currentPaymentMethod === paymentMethod.name" />
+                <input
+                  type="radio"
+                  :checked="order.payment_method === paymentMethod.value"
+                />
               </div>
               <div class="method-logo">
                 <img :src="paymentMethod.icon" alt="" />
@@ -216,7 +283,10 @@
                             </div>
                         </div> -->
           <div class="summary-items w200">
-            <div class="particular-summary-item" v-for="summary of summaryItems">
+            <div
+              class="particular-summary-item"
+              v-for="summary of summaryItems"
+            >
               <div class="item-name">
                 <span>{{ $t(summary.title, { percentage: vatTax }) }}</span>
               </div>
@@ -229,8 +299,10 @@
                 <span>{{ $t("total") }}</span>
               </div>
               <div class="amount">
-                <span>{{ $t("SAR") }}
-                  {{ this.paymentSummary.totalAmount.amount }}</span>
+                <span
+                  >{{ $t("SAR") }}
+                  {{ this.paymentSummary.totalAmount.amount }}</span
+                >
               </div>
             </div>
           </div>
@@ -317,6 +389,7 @@ export default {
         time: null,
         date: null,
         address_id: null,
+        payment_method: "hyperpay",
       },
       paymentSummary: {
         subTotalExcelVat: {
@@ -339,15 +412,16 @@ export default {
       currentDeliveryAddress: null,
       freeDeliveryAmount: 0,
       productStatus: "",
-      currentPaymentMethod: "",
       paymentMethods: [
         {
           icon: require("../../assets/images/pharmacy/tamara-logo.png"),
           name: "Tamara Payment",
+          value: "tamara",
         },
         {
           icon: require("../../assets/images/pharmacy/hyper-pay.png"),
           name: "HyperPay",
+          value: "hyperpay",
         },
       ],
       deliveryType: "pickup",
@@ -363,12 +437,12 @@ export default {
     };
   },
   methods: {
-    ...mapActions("pharmacy", ['setCart', 'clearCart']),
+    ...mapActions("pharmacy", ["setCart", "clearCart"]),
     placeOrder() {
       this.navigateTo("Order Placed");
     },
     onChangePaymentMethod(paymentMethod) {
-      this.currentPaymentMethod = paymentMethod;
+      this.order.payment_method = paymentMethod;
     },
     onDeliveryTypeChange(deliveryType) {
       this.deliveryType = deliveryType;
@@ -377,15 +451,15 @@ export default {
     },
     onSubDeliveryTypeChange(subDeliveryType) {
       this.subDeliveryType = subDeliveryType.value;
-      this.order.time = '';
-      this.order.date = '';
+      this.order.time = "";
+      this.order.date = "";
     },
-    goToChangeAddress(){
+    goToChangeAddress() {
       const query = {
-        tab: 'addresses',
-        addressPicker: true
-      }
-      this.$router.push({name: 'My Account', query });
+        tab: "addresses",
+        addressPicker: true,
+      };
+      this.$router.push({ name: "My Account", query });
     },
     getCmsSettings() {
       EPharmacyService.getCmsSettings().then((resp) => {
@@ -432,30 +506,42 @@ export default {
       });
     },
     createOrder() {
-      const body = { ...this.order, delivery_method: this.deliveryType, order_mode: this.subDeliveryType };
-      if(body.couponDetail){
-        body['coupon_code'] = body.couponDetail.COUPON_CODE;
+      const body = {
+        ...this.order,
+        delivery_method: this.deliveryType,
+        order_mode: this.subDeliveryType,
+      };
+      if (body.couponDetail) {
+        body["coupon_code"] = body.couponDetail.COUPON_CODE;
         delete body.couponDetail;
       }
-      if(this.order.subDeliveryType !== 'normal_delivery' || this.order.subDeliveryType !== 'regular_pickup'){
+      if (
+        body.order_mode === "fast_delivery" ||
+        body.order_mode === "pickup_now"
+      ) {
         delete body.time;
         delete body.date;
+      } else {
+        body.time += `:00`;
       }
       const formData = new FormData();
-      for(let key in body){
-        if(Array.isArray(body[key])){
-          body[key].map(i => formData.append(key, i));
-        }else{
-          formData.append(key, body[key]);
+      for (let key in body) {
+        if (body[key]) {
+          if (Array.isArray(body[key])) {
+            body[key].map((i) => formData.append(key, i));
+          } else {
+            formData.append(key, body[key]);
+          }
         }
       }
       EPharmacyService.createOrder(formData).then((resp) => {
         const { status } = resp.data;
         if (status) {
+          const { checkout_url } = resp.data.data;
           this.clearCart();
-          this.navigateTo("Order Placed");
+          window.location.href = checkout_url;
         }
-      })
+      });
     },
     handleCheckout() {
       if (this.acceptPolicy) {
@@ -470,18 +556,26 @@ export default {
             if (!this.order.time || !this.order.date) {
               this.warningToast(this.$t("timeAndDateRequired"));
             } else {
-              this.createOrder();
+              if (this.deliveryType === "home_delivery") {
+                if (!this.currentDeliveryAddress) {
+                  this.warningToast(this.$t("deliveryAddressRequired"));
+                } else {
+                  this.createOrder();
+                }
+              } else {
+                this.createOrder();
+              }
             }
-          } else if(this.deliveryType === 'home_delivery'){
-            if(!this.currentDeliveryAddress){
-              this.warningToast(this.$t('deliveryAddressRequired'))
+          } else if (this.deliveryType === "home_delivery") {
+            if (!this.currentDeliveryAddress) {
+              this.warningToast(this.$t("deliveryAddressRequired"));
             }
-          }else {
+          } else {
             this.createOrder();
           }
         }
       } else {
-        this.warningToast(this.$t('acceptThePolicyToCheckout'));
+        this.warningToast(this.$t("acceptThePolicyToCheckout"));
       }
     },
   },
@@ -492,12 +586,12 @@ export default {
     this.getCart();
     if (this.orderData) {
       const { prescriptions = [] } = this.orderData || {};
-      this.order = { ...this.order, ...this.orderData  };
-      if(this.currentDeliveryAddress){
+      this.order = { ...this.order, ...this.orderData };
+      if (this.currentDeliveryAddress) {
         this.order.address_id = this.currentDeliveryAddress.ID;
       }
       this.prescriptions = prescriptions.map((f) => URL.createObjectURL(f));
-    }else{
+    } else {
       this.$router.back();
     }
   },
@@ -510,8 +604,10 @@ export default {
     },
     voucherCashback() {
       let cashback = 0;
-      const { couponDetail: { TYPE, DISCOUNT } } = this.order;
-      if (TYPE === 'percentage') {
+      const {
+        couponDetail: { TYPE, DISCOUNT },
+      } = this.order;
+      if (TYPE === "percentage") {
         cashback = DISCOUNT;
       }
       return cashback;

@@ -21,10 +21,12 @@ export default function setup({ dispatch }) {
     axios.interceptors.request.use(function (config) {
         req.pending();
         const token = userService.getToken();
+        const guestId = userService.getGuestId();
         config.signal = controller.signal;
         config.cancelToken = source.token;
         config.headers['Accept-Language'] = userService.getStoredLang();
         config.headers['bypass-ash-deprecated-version'] = "true";
+        if(guestId) config.headers['x-guest-id'] = guestId;
         config.headers['platform'] = "web"
         if (token) {
             config.headers.Authorization = `Bearer ${token}`;

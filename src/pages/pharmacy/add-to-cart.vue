@@ -16,12 +16,8 @@
           <div class="particular-product" v-for="(product, index) of products">
             <div class="product-detail">
               <div class="product-image" @click="goToProductDetail(product)">
-                <img
-                  :src="
-                    getPharmacyImageUrl(product.IMAGE ? product.IMAGE : product.IMAGES ? product.IMAGES[0] : '')
-                  "
-                  alt=""
-                />
+                <img :src="getPharmacyImageUrl(product.IMAGE ? product.IMAGE : product.IMAGES ? product.IMAGES[0] : '')
+                  " alt="" />
               </div>
               <div class="product-desc">
                 <div class="product-title w200">
@@ -38,21 +34,12 @@
               </div>
             </div>
             <div class="action-section">
-              <div
-                class="delete-icon"
-                @click="removeFromCart(product.CART_ID, index)"
-              >
-                <img
-                  src="../../assets/images/pharmacy/delete-icon.svg"
-                  alt=""
-                />
+              <div class="delete-icon" @click="removeFromCart(product.CART_ID, index)">
+                <img src="../../assets/images/pharmacy/delete-icon.svg" alt="" />
               </div>
               <div class="quantity-section w200" v-if="!productId">
-                <div
-                  class="operator"
-                  @click="decreaseProductQuantity(index)"
-                  :class="{ disabled: product.CART_QUANTITY <= 1 }"
-                >
+                <div class="operator" @click="decreaseProductQuantity(index)"
+                  :class="{ disabled: product.CART_QUANTITY <= 1 }">
                   -
                 </div>
                 <div class="quantity">
@@ -65,7 +52,7 @@
             </div>
           </div>
           <div class="add-more-btn" @click="goToHome()" v-if="!productId">
-            <button>{{ products.length ?$t("add-more-products") : $t('addProducts') }}</button>
+            <button>{{ products.length ? $t("add-more-products") : $t('addProducts') }}</button>
           </div>
         </div>
       </div>
@@ -83,29 +70,17 @@
             <div class="right">
               <div class="add-images-btn" v-if="prescriptions.length <= 5">
                 <label for="add-img">{{ $t("add-images") }}</label>
-                <input
-                  type="file"
-                  @change="handleUploadPrescription($event)"
-                  style="display: none"
-                  id="add-img"
-                />
+                <input type="file" @change="handleUploadPrescription($event)" style="display: none" id="add-img" />
               </div>
             </div>
           </div>
           <div class="prescription-images" v-if="prescriptions.length">
             <div class="images-wrapper">
-              <div
-                class="particular-prescription"
-                v-for="image of prescriptions"
-                @click="toggleImagePreview(image)"
-              >
+              <div class="particular-prescription" v-for="image of prescriptions" @click="toggleImagePreview(image)">
                 <div class="presc-image">
                   <img :src="image" alt="" />
                 </div>
-                <div
-                  class="delete-icon cp"
-                  @click="handleDeletePrescription(index)"
-                >
+                <div class="delete-icon cp" @click="handleDeletePrescription(index)">
                   <img src="../../assets/images/pharmacy/delete-icon.svg" />
                 </div>
               </div>
@@ -121,11 +96,7 @@
                   <input type="text" v-model="order.coupon" />
                 </div>
                 <div class="add-btn">
-                  <button
-                    :disabled="!order.coupon"
-                    type="button"
-                    @click="validateCoupon()"
-                  >
+                  <button :disabled="!order.coupon" type="button" @click="validateCoupon()">
                     {{ $t("add") }}
                   </button>
                 </div>
@@ -134,10 +105,7 @@
             <div class="coupon-reward-section" v-else>
               <div class="reward-detail">
                 <div class="reward-icon">
-                  <img
-                    src="../../assets/images/pharmacy/reward-green-svg.svg"
-                    alt=""
-                  />
+                  <img src="../../assets/images/pharmacy/reward-green-svg.svg" alt="" />
                 </div>
                 <div class="reward-text">
                   {{
@@ -151,10 +119,7 @@
               <div class="voucher-implication">
                 <div class="left-part">
                   <div class="check-icon">
-                    <img
-                      src="../../assets/images/pharmacy/dark-blue-check.svg"
-                      alt=""
-                    />
+                    <img src="../../assets/images/pharmacy/dark-blue-check.svg" alt="" />
                   </div>
                   <div class="verify-text w200">
                     {{ $t("voucher-applied") }}
@@ -176,42 +141,25 @@
             <div class="wallet-usage-part w200">
               <div class="radio-field" @click="onChangePaymentType('wallet')">
                 <div class="radio">
-                  <input
-                    type="radio"
-                    :checked="paymentType === 'wallet'"
-                    id="use-wallet"
-                  />
+                  <input type="radio" :checked="paymentType === 'wallet'" id="use-wallet" />
                 </div>
                 <label for="use-wallet">{{ $t("use-wallet") }}</label>
               </div>
               <div class="payment-type">
                 <div class="left-part">
-                  <div
-                    class="radio-field"
-                    @click="onChangePaymentSubType('use-full-amount')"
-                  >
+                  <div class="radio-field" @click="onChangePaymentSubType('use-full-amount')">
                     <div class="radio">
-                      <input
-                        type="radio"
-                        :disabled="paymentType !== 'wallet'"
-                        :checked="paymentSubType === 'use-full-amount'"
-                        id="use-full-amount"
-                      />
+                      <input type="radio" :disabled="paymentType !== 'wallet'"
+                        :checked="paymentSubType === 'use-full-amount'" id="use-full-amount" />
                     </div>
-                    <label
-                      for="use-full-amount"
-                      class="w300"
-                      :class="{ disabled: paymentType !== 'wallet' }"
-                      >{{ $t("use-full-amount") }}</label
-                    >
+                    <label for="use-full-amount" class="w300" :class="{ disabled: paymentType !== 'wallet' }">{{
+                      $t("use-full-amount") }}</label>
                   </div>
                 </div>
                 <div class="right-part">
                   <div class="total-amount w500">
-                    <span
-                      >{{ $t("SAR") }}
-                      {{ paymentSummary.totalAmount.amount }}</span
-                    >
+                    <span>{{ $t("SAR") }}
+                      {{ paymentSummary.totalAmount.amount }}</span>
                   </div>
                   <!-- <div class="radio-field" @click="onChangePaymentSubType('use-partial')">
                                         <div class="radio"><input type="radio" :disabled="paymentType !== 'wallet'"
@@ -238,17 +186,11 @@
 
           <div class="presc-side-info">
             <div class="info-icon">
-              <img
-                src="../../assets/images/pharmacy/info-green-icon.svg"
-                alt=""
-              />
+              <img src="../../assets/images/pharmacy/info-green-icon.svg" alt="" />
             </div>
             <div class="description w200">
-              <span
-                >{{ $t("add-items-worth") }}
-                <span style="color: #6ab654" class="amount w500"
-                  >{{ $t("SAR") }} {{ freeDeliveryAmount }}</span
-                >
+              <span>{{ $t("add-items-worth") }}
+                <span style="color: #6ab654" class="amount w500">{{ $t("SAR") }} {{ freeDeliveryAmount }}</span>
                 {{ $t("to-your-cart-for-free-delivery") }}
               </span>
             </div>
@@ -260,10 +202,7 @@
             </div>
 
             <div class="summary-items w200">
-              <div
-                class="particular-summary-item"
-                v-for="summary of summaryItems"
-              >
+              <div class="particular-summary-item" v-for="summary of summaryItems">
                 <div class="item-name">
                   <span>{{ $t(summary.title, { percentage: vatTax }) }}</span>
                 </div>
@@ -276,18 +215,14 @@
                   <span>{{ $t("total") }}</span>
                 </div>
                 <div class="amount">
-                  <span
-                    >{{ $t("SAR") }}
-                    {{ this.paymentSummary.totalAmount.amount }}</span
-                  >
+                  <span>{{ $t("SAR") }}
+                    {{ this.paymentSummary.totalAmount.amount }}</span>
                 </div>
               </div>
             </div>
           </div>
           <div class="only-text">
-            <span
-              >{{ $t('*Some medications require a prescription. Please upload your prescription to proceed with checkout.')}}</span
-            >
+            <span>{{ $t('*Some medications require a prescription. Please upload your prescription to proceed with checkout.')}}</span>
           </div>
           <template v-if="products.length">
             <div class="delivery-method-btn" v-if="!productId">
@@ -305,17 +240,10 @@
       </div>
     </div>
     <div class="free-shipping-dialog" v-if="openFreeShippingDialog">
-      <freeShipping
-        @handleClose="handleCloseFreeShippingDialog"
-        :amount="freeDeliveryAmount"
-      />
+      <freeShipping @handleClose="handleCloseFreeShippingDialog" :amount="freeDeliveryAmount" />
     </div>
     <template v-if="openImagePreview">
-      <image-preview
-        @on-close="toggleImagePreview"
-        :imageToPreviewFirst="imageToPreview"
-        :images="prescriptions"
-      />
+      <image-preview @on-close="toggleImagePreview" :imageToPreviewFirst="imageToPreview" :images="prescriptions" />
     </template>
   </div>
 </template>
@@ -323,7 +251,7 @@
 <script>
 import freeShipping from "../../components/pharmacy/dialogs/free-shopping.vue";
 import imagePreview from "../../components/pharmacy/image-preview.vue";
-import { EPharmacyService } from "../../services";
+import { EPharmacyService, userService } from "../../services";
 import { mapActions, mapGetters } from "vuex";
 export default {
   name: "add-to-cart",
@@ -373,15 +301,15 @@ export default {
   mounted() {
     this.getCmsSettings();
     this.productId = this.$route.query.productId;
-    if(this.productId){
-        this.getProductById();
-    }else{
-        this.getCart();
-        if (this.orderData) {
-            const { prescriptions = [] } = this.orderData || {};
-            this.order = { ...this.orderData };
-            this.prescriptions = prescriptions.map(f => URL.createObjectURL(f));
-        }
+    if (this.productId) {
+      this.getProductById();
+    } else {
+      this.getCart();
+      if (this.orderData) {
+        const { prescriptions = [] } = this.orderData || {};
+        this.order = { ...this.orderData };
+        this.prescriptions = prescriptions.map(f => URL.createObjectURL(f));
+      }
     }
   },
   methods: {
@@ -404,15 +332,15 @@ export default {
     },
     createOrder() {
       const body = { ...this.order, productId: this.productId, quantity: 1 };
-      if(body.couponDetail){
+      if (body.couponDetail) {
         body['coupon_code'] = body.couponDetail.COUPON_CODE;
         delete body.couponDetail;
       }
       const formData = new FormData();
-      for(let key in body){
-        if(Array.isArray(body[key])){
+      for (let key in body) {
+        if (Array.isArray(body[key])) {
           body[key].map(i => formData.append(key, i));
-        }else{
+        } else {
           formData.append(key, body[key]);
         }
       }
@@ -424,10 +352,10 @@ export default {
       })
     },
     handleCheckout() {
-        if (this.isPrescriptionRequired && !this.order.prescriptions.length) {
-          this.warningToast(this.$t("prescriptionRequired"));
-        } else {
-            this.createOrder();
+      if (this.isPrescriptionRequired && !this.order.prescriptions.length) {
+        this.warningToast(this.$t("prescriptionRequired"));
+      } else {
+        this.createOrder();
       }
     },
     goToProductDetail(product) {
@@ -525,6 +453,10 @@ export default {
           if (!status) {
             this.products[index].CART_QUANTITY--;
             this.products[index].STOCK_QUANTITY++;
+          } else {
+            const GUEST_ID = resp.data.data.GUEST_ID;
+            if (GUEST_ID)
+              userService.setGuestId(GUEST_ID)
           }
         });
       } else {
@@ -563,13 +495,13 @@ export default {
     removeFromCart(id, index) {
       if (this.productId) {
         this.$router.replace({ path: this.$route.path });
-    } else {
+      } else {
         EPharmacyService.removeFromCart(id).then((resp) => {
           const status = resp.data.status;
           if (status) {
             this.products.splice(index, 1);
             this.setCart(this.products.length);
-            if(!this.products.length){
+            if (!this.products.length) {
               this.removeOrderData();
               this.navigateTo('Pharmacy Dashboard');
             }
@@ -578,14 +510,18 @@ export default {
       }
     },
     goToDeliveryMethod() {
-      if (this.isPrescriptionRequired && !this.prescriptions.length) {
-        this.warningToast(this.$t("prescriptionRequired"));
-      } else {
-        // if (this.productStatus === 'pre-order') {
-        // this.$router.push({ name: "Delivery Method", query: { productStatus: this.productStatus } })
-        // } else {
-        this.openFreeShippingDialog = true;
-        // }
+      if(userService.isAuthenticatedUser()){
+        if (this.isPrescriptionRequired && !this.prescriptions.length) {
+          this.warningToast(this.$t("prescriptionRequired"));
+        } else {
+          // if (this.productStatus === 'pre-order') {
+          // this.$router.push({ name: "Delivery Method", query: { productStatus: this.productStatus } })
+          // } else {
+          this.openFreeShippingDialog = true;
+          // }
+        }
+      }else{
+        this.toggleAuthDialog();
       }
     },
     handleCloseFreeShippingDialog(openFreeShippingDialog) {

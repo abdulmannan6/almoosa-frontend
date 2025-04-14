@@ -13,7 +13,7 @@
                             <span>{{ getLangSpecifiedString(product.VIEWPRODUCT_MEDICINE_NAME,
                                 product.VIEWPRODUCT_ARABIC_NAME) }}</span>
                         </div>
-                        <div class="limited-stock-section" v-if="product.IS_LIMITED_STOCK">
+                        <div class="limited-stock-section" v-if="product.PRODUCT_IS_LIMITED_STOCK">
                             <div class="button-part">
                                 <button>{{ $t('limited-stock') }}</button>
                             </div>
@@ -24,10 +24,11 @@
                         <div class="pre-order-btn action-btn" v-if="product.PRODUCT_IS_PRE_ORDER_ITEM">
                             <button class="blue">{{ $t('pre-order') }}</button>
                         </div>
-                        <div class="notify-availability" v-if="product.IS_NO_STOCK">
+                        <div class="notify-availability" v-if="product.PRODUCT_IS_NO_STOCK">
                             <div class="btn-wrapper">
-                                <button :class="{ notify: product.NOTIFY_WHEN_AVAILABLE }" @click="toggleNotifyAvailability()">{{
-                                    $t('notify-when-available') }}</button>
+                                <button :class="{ notify: product.NOTIFY_WHEN_AVAILABLE }"
+                                    @click="toggleNotifyAvailability()">{{
+                                        $t('notify-when-available') }}</button>
                             </div>
                         </div>
                         <div class="btn-group w200">
@@ -67,10 +68,11 @@
                         </div>
                         <div class="price-info">
                             <div class="price">
-                                <span>{{ $t('SAR') }} {{ product.STOCK_SELLING_PRICE ? product.STOCK_SELLING_PRICE.toFixed(2) : 0 }}</span>
+                                <span>{{ $t('SAR') }} {{ product.STOCK_SELLING_PRICE ?
+                                    product.STOCK_SELLING_PRICE.toFixed(2) : 0 }}</span>
                             </div>
                         </div>
-                        <div class="btn-group w200" v-if="!product.IS_NO_STOCK">
+                        <div class="btn-group w200" v-if="!product.PRODUCT_IS_NO_STOCK">
                             <div class="quantify-box" v-if="!product.PRODUCT_IS_PRE_ORDER_ITEM && product.CART_COUNT">
                                 <div class="operator-icon" @click="increaseQuantity()">
                                     <img src="../../assets/images/pharmacy/plus-operator.svg" alt="">
@@ -96,7 +98,7 @@
                 <div class="particular-image" v-for="(image, index) of product.IMAGES ? product.IMAGES : []"
                     :key="index" :class="{ active: image === currentProdImage }" @click="setCurrentProdImage(image)">
                     <div class="image-container">
-                        <img :src="getPharmacyImageUrl(image)" :alt="image + index">
+                        <img :src="getPharmacyImageUrl(image)">
                     </div>
                 </div>
             </div>
@@ -123,7 +125,8 @@
                         </div>
                         <div class="answer-part" :ref="`description_${index}`"
                             :class="{ opened: description.isOpened }">
-                            <div class="w200">{{ description.answer_en ? getLangSpecifiedString(description.answer_en, description.answer_ar) : $t('noContentFound') }}
+                            <div class="w200">{{ description.answer_en ? getLangSpecifiedString(description.answer_en,
+                                description.answer_ar) : $t('noContentFound') }}
                             </div>
                         </div>
                     </div>
@@ -153,7 +156,7 @@
 <script>
 import ProductCard from '../../components/pharmacy/product-card.vue';
 import { mapActions } from 'vuex';
-import { EPharmacyService } from '../../services';
+import { EPharmacyService, userService } from '../../services';
 
 export default {
     components: {
@@ -211,41 +214,41 @@ export default {
 
             this.descriptions[index].isOpened = !this.descriptions[index].isOpened;
         },
-        handleBuyNow(){
-            if(this.isUserAuthenticated){
-                if(this.product.PRODUCT_IS_PRE_ORDER_ITEM){
+        handleBuyNow() {
+            if (this.isUserAuthenticated) {
+                if (this.product.PRODUCT_IS_PRE_ORDER_ITEM) {
                     this.goToCartPage(this.product.PRODUCT_ID);
-                }else{
+                } else {
                     this.increaseQuantity(true);
                 }
-            }else{
+            } else {
                 this.toggleAuthDialog();
             }
         },
-        goToCartPage(productId){
+        goToCartPage(productId) {
             const query = {};
-            if(productId){
+            if (productId) {
                 query['productId'] = productId;
             }
-            this.$router.push({name: 'Add To Cart', query});
+            this.$router.push({ name: 'Add To Cart', query });
         },
         toggleNotifyAvailability() {
-            if(this.isUserAuthenticated){
+            if (this.isUserAuthenticated) {
                 this.product.NOTIFY_WHEN_AVAILABLE = this.product.NOTIFY_WHEN_AVAILABLE == 1 ? 0 : 1;
                 this.notifyWhenAvailable();
-            }else{
+            } else {
                 this.toggleAuthDialog();
             }
         },
-        notifyWhenAvailable(){
-            if(this.isUserAuthenticated){
+        notifyWhenAvailable() {
+            if (this.isUserAuthenticated) {
                 EPharmacyService.notifyWhenAvailable(this.product.PRODUCT_ID).then((resp) => {
                     const { status = false, message = '' } = resp.data;
-                    if(status){
+                    if (status) {
                         this.successToast(message);
                     }
                 })
-            }else{
+            } else {
                 this.toggleAuthDialog();
             }
         },
@@ -253,14 +256,15 @@ export default {
             this.currentProdImage = image;
         },
         increaseQuantity(shouldNavigate = false) {
-            if(this.isUserAuthenticated){
-                if(this.product.CART_COUNT <= this.product.STOCK_QUANTITY) {
+            if (this.isUserAuthenticated) {
+                if (this.product.CART_COUNT <= this.product.STOCK_QUANTITY) {
                     const count = this.product.CART_COUNT;
                     this.product.CART_COUNT++;
                     this.product.STOCK_QUANTITY--;
                     const { PRODUCT_ID } = this.product;
                     EPharmacyService.addToCart({ PRODUCT_ID, QUANTITY: 1 }).then((resp) => {
-                        const status = resp.data.status;
+                        const { status = false } = resp.data;
+                        const { GUEST_ID } = resp.data.data;
                         if (!status) {
                             this.product.CART_COUNT--;
                             this.product.STOCK_QUANTITY++;
@@ -268,20 +272,23 @@ export default {
                             if (count == 0) {
                                 this.setCart(this.product.CART_COUNT);
                             }
-                            if(shouldNavigate){
+                            if (GUEST_ID) {
+                                userService.setGuestId(GUEST_ID);
+                            }
+                            if (shouldNavigate) {
                                 this.goToCartPage();
                             }
                         }
                     })
-                }else{
+                } else {
                     this.warningToast(this.$t('productStockFull'))
                 }
-            }else{
+            } else {
                 this.toggleAuthDialog();
             }
         },
         decreaseQuantity() {
-            if(this.isUserAuthenticated){
+            if (this.isUserAuthenticated) {
                 if (this.product.CART_COUNT > 1) {
                     this.product.CART_COUNT--;
                     this.product.STOCK_QUANTITY++;
@@ -294,7 +301,7 @@ export default {
                         }
                     })
                 }
-            }else{
+            } else {
                 this.toggleAuthDialog();
             }
         },

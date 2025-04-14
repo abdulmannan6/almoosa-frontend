@@ -17,8 +17,11 @@ export default {
         this.$t("selectPaymentMethod.paymentFailedText"),
         "m-payment-failure"
       ).then(() => {
+        if(window.location.pathname.includes('pharmacy')){
+        this.navigateTo('Pharmacy Dashboard');
+      }else{
         this.navigateTo("default");
-      });
+      }      });
     },
   },
   computed: {},

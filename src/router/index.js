@@ -142,23 +142,23 @@ const routes = [
           title: "Coming Soon | Almoosa Health Group",
         },
       },
-          //RIDER SECTION FOR ORDER RIDERS   
-    {
-      path:'rider-orders',
-      component: RiderOrder,
-      name: 'Rider Order',
-      meta: {
-        public: true
-      }
-       },
-       {
-        path:'order-deliverd',
+      //RIDER SECTION FOR ORDER RIDERS   
+      {
+        path: 'rider-orders',
+        component: RiderOrder,
+        name: 'Rider Order',
+        meta: {
+          public: true
+        }
+      },
+      {
+        path: 'order-deliverd',
         component: OrderDeliverd,
         name: 'Order Deliverd',
         meta: {
           public: true
         }
-         },
+      },
 
       {
         path: "contact-us",
@@ -1134,7 +1134,7 @@ const routes = [
           public: true
         }
       },
-       
+
       {
         path: 'my-favorites',
         component: MyFavorites,
@@ -1154,6 +1154,24 @@ const routes = [
         component: CategoriesListing,
         name: 'Categories Listing',
         meta: { public: true }
+      },
+      {
+        path: 'payment-success',
+        component: paymentSuccess,
+        name: 'Payment Success',
+        meta: { public: false }
+      },
+      {
+        path: 'payment-failure',
+        component: paymentFailure,
+        name: 'Payment Failure',
+        meta: { public: false }
+      },
+      {
+        path: 'payment-cancelled',
+        component: paymentCancelled,
+        name: 'Payment Failure',
+        meta: { public: false }
       },
       {
         path: 'brands-listing',
