@@ -290,6 +290,56 @@
         </div>
 
         <div class="profile-section" v-if="activeTab === 'Profile'">
+
+
+            <!-- <div class="fields-wrapper">
+  <div class="profile">
+    <div class="profile-pic">
+      <img src="../../assets/images/pharmacy/rider-pic.svg" alt="Profile Pic">
+    </div>
+    <div class="profile-info">
+      <h2>{{ rider.name }}</h2>
+      <h3>{{ rider.email }}</h3>
+    </div>
+  </div>
+
+  <div class="input-field">
+    <label>National ID</label>
+    <input type="text" v-model="rider.national_id" />
+  </div>
+
+  <div class="input-field">
+    <label>Phone No</label>
+    <input type="text" v-model="rider.phone" />
+  </div>
+
+  <div class="input-field">
+    <label>Gender</label>
+    <input type="text" v-model="rider.gender" />
+  </div>
+
+  <div class="input-field">
+    <label>Age</label>
+    <input type="text" v-model="rider.age" />
+  </div>
+
+  <div class="input-field">
+    <label>Address</label>
+    <input type="text" v-model="rider.address" />
+  </div>
+
+  <div class="input-field">
+    <label>{{ $t('Vehical Numeber') }}</label>
+    <input type="text" v-model="rider.vehicle_number" />
+  </div>
+
+  <div class="input-field">
+    <label>{{ $t('Vehical Type') }}</label>
+    <input type="text" v-model="rider.vehicle_type" />
+  </div>
+</div> -->
+
+
             <div class="fields-wrapper">
                 <div class="profile">
                     <div class="profile-pic">
@@ -301,17 +351,15 @@
                     </div>
                 </div>
                 <div class="input-field">
-                    <!-- <label for="">{{ $t('national-id') }}</label> -->
-                     <label for="">National ID</label>
+                    <label for="">{{ $t('national-id') }}</label>
                     <div class="field-wrap">
                         <div class="field">
-                            <input type="text" :placeholder="'3475634538547'">
+                            <input type="text" v-model="rider.id" :placeholder="'3475634538547'">
                         </div>
                     </div>
                 </div>
                 <div class="input-field">
-                    <!-- <label for="">{{ $t('phone-no') }}</label> -->
-                    <label for="">Phone No</label>
+                    <label for="">{{ $t('phone-no') }}</label>
                     <div class="field-wrap">
                         <div class="field">
                             <input type="text" :placeholder="'+966 1472364342'">
@@ -320,8 +368,7 @@
                 </div>
 
                 <div class="input-field">
-                    <!-- <label for="">{{ $t('gender') }}</label> -->
-                    <label for="">Gender</label>
+                    <label for="">{{ $t('gender') }}</label>
                     <div class="field-wrap">
                         <div class="field">
                             <input type="text" :placeholder="'Male'">
@@ -329,8 +376,7 @@
                     </div>
                 </div>
                 <div class="input-field">
-                    <!-- <label for="">{{ $t('age') }}</label> -->
-                    <label for="">Age</label>
+                    <label for="">{{ $t('age') }}</label>
                     <div class="field-wrap">
                         <div class="field">
                             <input type="text" :placeholder="'18'">
@@ -338,8 +384,7 @@
                     </div>
                 </div>
                 <div class="input-field">
-                    <!-- <label for="">{{ $t('address') }}</label> -->
-                    <label for="">Address</label>
+                    <label for="">{{ $t('address') }}</label>
                     <div class="field-wrap">
                         <div class="field">
                             <input type="text" :placeholder="'B-II 8, Riyadh , Saudia Arabia'">
@@ -370,9 +415,13 @@
 
 
 <script>
+import { EPharmacyService } from '../../services';
+
 export default {
     data() {
         return {
+            rideri:null,
+            rider: {}, 
             activeTab: 'Active Order',
             orderTabs: [
                 { title: 'Active Order' },
@@ -382,34 +431,30 @@ export default {
         }
     },
     methods: {
+        getRiderById(){
+            const id=this.riderid
+            EPharmacyService.getRiderById(id).then(
+                (response)=>{
+                    console.log("this is the response of rider by id",response)
+                    this.rider=response
+                    console.log("this is rider variable",this.rider)
+                }
+            )
+        },
+   
         goBack() {
             this.$router.go(-1);
         },
-        // goToOrderHistory(query) {
-        //     console.log("this  method is working");
-
-        //     if(query==='Active Order'){
-        //         this.activeOrder=true;
-        //         this.orderHistory=false;
-        //         this.profile=false;     
-        //     console.log("this  method is working on active order");
-
-        //     }
-        //     else if(query==='Order History'){
-        //         this.activeOrder=false;
-        //         this.orderHistory=true;
-        //         this.profile=false;
-        //     console.log("this  method is working in order history");
-        //     }
-        //     else{
-        //         this.profile=true
-        //     }
-        // }
         goToOrderHistory(query) {
             this.activeTab = query; // Update the active tab
             console.log("Switched to:", query);
         }
-    }
+    },
+    mounted() {
+        this.riderid=this.$route.query.id
+        this.getRiderById()
+  console.log("Query ID:", this.$route.query.id);
+}
 }
 </script>
 <style scoped lang="scss">

@@ -7,16 +7,24 @@ let getApiObject = (method, url, version = "v1", pre = null) => {
     // let baseUrl = "http://172.18.3.196:3000/";
     // baseUrl = "http://172.16.245.252:3000/";
     // baseUrl = "http://localhost:3000/";
+
+    // this is the base url now backend using in the postman 
+    // baseUrl="http://172.18.3.196:3000/api/"
     return { method, url: baseUrl + "api/" + version + "/" + url };
+    // return { method, url: baseUrl + "api/" + version + "/" + url };
 }
 
 export const apiPath = {
     //Login
     login: {
         doctor: getApiObject("post", "auth/doctor/login", "v2"),
+        // for rider login
+        rider: getApiObject("post", "epharmacy-users/rider/login"),
         viaPassword: getApiObject("post", "auth/patient/login"),
         viaOTP: getApiObject("post", "otp/send", "v1", process.env.VUE_APP_API_V2_BASE_URL),
         verifyOTP: getApiObject("post", "otp/verify"),
+        forgetpassword: getApiObject("post", "auth/user/otp"),
+
         resetPassword: getApiObject("post", "password/reset"),
         changePassword: getApiObject("post", "password/change")
     },
@@ -219,6 +227,7 @@ export const apiPath = {
         updateUserAddress: (id) => getApiObject('patch', 'user-address/' + id),
         getUserAddresses: (query) => getApiObject('get', 'user-address' + query),
         getUserAddressById: (id) => getApiObject('get', 'user-address/' + id),
-        deleteUserAddress: (id) => getApiObject('delete', 'user-address/' + id)
+        deleteUserAddress: (id) => getApiObject('delete', 'user-address/' + id),
+        getRiderById: (id) => getApiObject('get', 'epharmacy-users/' + id),
     }
 }

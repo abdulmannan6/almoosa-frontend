@@ -15,22 +15,72 @@
         <div class="instruction-line">
             <p>{{$t('registerEmail')}}</p>
         </div>
-        <form action="">
+        <form action="" @submit.prevent="handleSubmit">
             <div class="form">
                 <div class="form-fields">
                     <img src="../../assets/images/login/name.svg" alt="">
-                    <input type="text"
+                    <input type="email"
+                    v-model="formData.email_address"
                      :placeholder="$t('enterEmailPhoneNumber')">
                 </div>
             </div>
 
             <div class="submit">
-                <button>{{ $t('sendCode') }}</button>
-                <button class="gray">{{ $t("back") }}</button>
+                <button type="submit">{{ $t('sendCode') }}</button>
+                <button class="gray" @click="goBack">{{ $t("back") }}</button>
             </div>
         </form>
     </div>
 </template>
+
+
+<script>
+import { authService} from "../../services";
+
+export default {
+    name: 'user-register',
+    data() {
+        return {
+
+            formData: {
+                email_address: '',
+      },
+
+            loginOptions: [
+                {
+                    text: "male",
+                    placeholder: "enterLoginId",
+                    autofill: "saudi",
+                },
+                {
+                    text: "female",
+                    placeholder: "enterLoginId",
+                },
+            ],
+        }
+    },
+    methods: {
+        handleSubmit() {
+      console.log("Form Submitted:");
+      console.log(this.formData);
+      authService.resendOtp(this.formData).then(
+           (data)=>{
+            // console.log("this is api response data ",data)
+            if(data){
+                this.$router.push({name:'OTP'})
+                console.log("this is router from forget password to otp")
+            }
+           }
+      );
+      // You can proceed to make API call here
+    },
+
+        goBack(){
+            this.$router.go(-1);
+        }
+    }
+}
+</script>
 
 <style lang="scss" scoped>
 .user-register-main {
@@ -200,28 +250,3 @@
 
 }
 </style>
-<script>
-export default {
-    name: 'user-register',
-    data() {
-        return {
-            loginOptions: [
-                {
-                    text: "male",
-                    placeholder: "enterLoginId",
-                    autofill: "saudi",
-                },
-                {
-                    text: "female",
-                    placeholder: "enterLoginId",
-                },
-            ],
-        }
-    },
-    methods: {
-        goBack(){
-            this.$router.go(-1);
-        }
-    }
-}
-</script>

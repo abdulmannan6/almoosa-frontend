@@ -17,7 +17,47 @@
         <div class="instruction-line">
             <p>{{$t("tologinyour")}}</p>
         </div>
-        <form action="">
+        <form @submit.prevent="handleSubmit">
+    <div class="form">
+      <div class="form-fields">
+        <img src="../../assets/images/login/name.svg" alt="">
+        <input
+          type="email"
+          v-model="formData.username"
+          :placeholder="$t('userName')"
+        />
+      </div>
+
+      <div class="form-fields">
+        <img src="../../assets/images/login/password.svg" alt="">
+        <input
+          type="password"
+          v-model="formData.password"
+          :placeholder="$t('enter-Password')"
+        />
+      </div>
+
+      <div class="forget-password">
+        <div class="check">
+          <input
+            type="checkbox"
+            id="remember-me"
+          />
+          <label for="remember-me">{{ $t("rememberMe") }}</label>
+        </div>
+
+        <div class="forget-span">
+          <span @click="goToVerfication">{{ $t('forgotPassword') }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="submit">
+      <button type="submit">{{ $t("Login") }}</button>
+    </div>
+  </form>
+
+        <!-- <form action="">
             <div class="form">
                 <div class="form-fields">
                     <img src="../../assets/images/login/name.svg" alt="">
@@ -31,7 +71,7 @@
                 <div class="forget-password">
                     <div class="check">
                         <input type="checkbox" id="remember-me" name="remember-me" >
-                        <label for="remember-me">{{$t("remember-me")}}</label>
+                        <label for="remember-me">{{$t("rememberMe")}}</label>
                     </div>
                     <div class="forget-span">
                         <span @click="goToVerfication()">{{ $t('forgotPassword') }}</span>
@@ -41,9 +81,91 @@
             <div class="submit">
                 <button>{{ $t("Login") }}</button>
             </div>
-        </form>
+        </form> -->
     </div>
 </template>
+
+
+
+<script>
+import { authService,userService} from "../../services";
+export default {
+    name: 'user-register',
+    data() {
+        return {
+            // rememberMe:true,
+            formData: {
+                 username: '',
+                 password: '', 
+                 field_name: "email_address",
+                 is_admin: true
+      },
+
+            loginOptions: [
+                {
+                    text: "male",
+                    placeholder: "enterLoginId",
+                    autofill: "saudi",
+                },
+                {
+                    text: "female",
+                    placeholder: "enterLoginId",
+                },
+            ],
+        }
+    },
+    methods: {
+        handleSubmit() {
+      console.log("Form Submitted:");
+      console.log(this.formData);
+      authService.riderLogin(this.formData).then(
+        (response) => {
+          if (response.data.status) {
+            let data = response.data.data;
+            if (data.access_token) {
+              if (data.user && data.user.id) {
+                userService.storeLoginInfo(
+                  data.user,
+                  data.access_token,
+                  this.rememberMe,
+
+                );
+                this.$router.push({
+  path: '/rider-orders',
+  query: { id: data.user.id }
+});
+                // this.$router.push('/rider-orders');
+                // this.$router.push({ path: 'rider-orders' });
+              } else {
+                this.failureToast();
+              }
+            } else {
+              this.failureToast(
+                error.response &&
+                  error.response.data &&
+                  error.response.data.message
+              );
+            }
+          } else {
+            this.failureToast(response.data.message);
+          }
+        },
+        (error) => {
+          if (!this.isAPIAborted(error))
+            this.failureToast(error.response && error.response.data.message);
+        }
+      );
+      // You can proceed to make API call here
+    },
+        goBack(){
+            this.$router.go(-1);
+        },
+        goToVerfication(){
+            this.$router.push({name:"Rider Forgot Password"});
+        }
+    }
+}
+</script>
 
 <style lang="scss" scoped>
 .user-register-main {
@@ -159,13 +281,13 @@
         display: flex;
         align-items: center;
         gap: 5px;
-        input{
-                    accent-color: green;
-            color: green;
-            border: 1px solid green;
-            width: 30px;
-            height: 15px;
-        cursor: pointer;
+        input{ 
+               accent-color: green;
+    color: green;
+    border: 1px solid green;
+    width: 30px;
+    height: 20px;
+    cursor: pointer;
         }
         label{
             color: #6AB654;
@@ -229,33 +351,3 @@
 
 }
 </style>
-
-<script>
-export default {
-    name: 'user-register',
-    data() {
-        return {
-
-            loginOptions: [
-                {
-                    text: "male",
-                    placeholder: "enterLoginId",
-                    autofill: "saudi",
-                },
-                {
-                    text: "female",
-                    placeholder: "enterLoginId",
-                },
-            ],
-        }
-    },
-    methods: {
-        goBack(){
-            this.$router.go(-1);
-        },
-        goToVerfication(){
-            this.$router.push({name:"Rider Forgot Password"});
-        }
-    }
-}
-</script>
