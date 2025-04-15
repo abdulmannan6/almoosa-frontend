@@ -1,27 +1,25 @@
 <template>
     <div class="user-register-main">
-    <div class="back-navigation" @click="goBack()">
-                <div class="arrow-icon">
-                    <img src="../../assets/images/pharmacy/chevron_backward.svg" alt="">
-                </div>
-                <div class="navigation-text">
-                    <span>{{ $t('back') }}</span>
-                </div>
+        <div class="back-navigation" @click="goBack()">
+            <div class="arrow-icon">
+                <img src="../../assets/images/pharmacy/chevron_backward.svg" alt="">
             </div>
+            <div class="navigation-text">
+                <span>{{ $t('back') }}</span>
+            </div>
+        </div>
 
         <div class="heading">
-            <h2>{{$t("enterVerificationCode")}}</h2>
+            <h2>{{ $t("enterVerificationCode") }}</h2>
         </div>
         <div class="instruction-line">
-            <p>{{$t('registerEmail')}}</p>
+            <p>{{ $t('registerEmail') }}</p>
         </div>
         <form action="" @submit.prevent="handleSubmit">
             <div class="form">
                 <div class="form-fields">
                     <img src="../../assets/images/login/name.svg" alt="">
-                    <input type="email"
-                    v-model="formData.email_address"
-                     :placeholder="$t('enterEmailPhoneNumber')">
+                    <input type="email" v-model="formData.email_address" :placeholder="$t('enterEmailPhoneNumber')">
                 </div>
             </div>
 
@@ -35,7 +33,7 @@
 
 
 <script>
-import { authService} from "../../services";
+import { authService } from "../../services";
 
 export default {
     name: 'user-register',
@@ -44,7 +42,7 @@ export default {
 
             formData: {
                 email_address: '',
-      },
+            },
 
             loginOptions: [
                 {
@@ -61,21 +59,17 @@ export default {
     },
     methods: {
         handleSubmit() {
-      console.log("Form Submitted:");
-      console.log(this.formData);
-      authService.resendOtp(this.formData).then(
-           (data)=>{
-            // console.log("this is api response data ",data)
-            if(data){
-                this.$router.push({name:'OTP'})
-                console.log("this is router from forget password to otp")
-            }
-           }
-      );
-      // You can proceed to make API call here
-    },
+            authService.resendOtp(this.formData).then(
+                (data) => {
+                    if (data.data.status) {
+                        const email = data.data.data.email_address;
+                        this.$router.push({name: "Rider OTP", query: {email}});
+                    }
+                }
+            );
+        },
 
-        goBack(){
+        goBack() {
             this.$router.go(-1);
         }
     }
@@ -86,39 +80,46 @@ export default {
 .user-register-main {
     width: 730px;
     padding: 60px;
+
     @media screen and (max-width:1200px) {
-          padding: 0px;
-          width: 100%;
-            }
-            @media screen and (max-width: 830px) {
-            width: 100%;
-            }
-        .back-navigation {
-            display: flex;
-            gap: 1em;
-            align-items: center;
-            cursor: pointer;
+        padding: 0px;
+        width: 100%;
+    }
 
-            .navigation-text {
-                span {
-                    font-size: 24px;
-                    font-weight: 400;
-                    color: var(--theme-default);
-                }
-            }
-            .arrow-icon {
-                padding-top: .4em;
+    @media screen and (max-width: 830px) {
+        width: 100%;
+    }
 
-                :dir(rtl) {
-                    rotate: 180deg;
-                }
+    .back-navigation {
+        display: flex;
+        gap: 1em;
+        align-items: center;
+        cursor: pointer;
+
+        .navigation-text {
+            span {
+                font-size: 24px;
+                font-weight: 400;
+                color: var(--theme-default);
             }
         }
+
+        .arrow-icon {
+            padding-top: .4em;
+
+            :dir(rtl) {
+                rotate: 180deg;
+            }
+        }
+    }
+
     .heading {
         padding-top: 6rem;
+
         @media screen and (max-width:991px) {
-          padding-top: 0px;
-            }
+            padding-top: 0px;
+        }
+
         h2 {
             font-size: 42px;
             font-weight: 400;
@@ -126,6 +127,7 @@ export default {
 
         }
     }
+
     .instruction-line {
         p {
             color: black;
@@ -133,6 +135,7 @@ export default {
             font-weight: 400;
         }
     }
+
     form {
         .form {
             width: 100%;
@@ -171,27 +174,32 @@ export default {
                     height: 30px;
                 }
             }
-.forget-password{
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 1rem;
-    .check {
-        display: flex;
-        align-items: center;
-        gap: 5px;
-        input{
-            accent-color: green;
-            color: green;
-        }
-        label{
-            color: #6AB654;
-        }
-        span{
-            cursor: pointer;
-        }
-    }
-}
+
+            .forget-password {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                gap: 1rem;
+
+                .check {
+                    display: flex;
+                    align-items: center;
+                    gap: 5px;
+
+                    input {
+                        accent-color: green;
+                        color: green;
+                    }
+
+                    label {
+                        color: #6AB654;
+                    }
+
+                    span {
+                        cursor: pointer;
+                    }
+                }
+            }
 
 
 
@@ -202,18 +210,20 @@ export default {
             margin-top: 2rem;
             display: flex;
             gap: 10px;
+
             button {
                 background-color: #6AB654;
                 color: white;
                 border: none;
                 border-radius: 7px;
-                width:200px;
+                width: 200px;
                 padding: 10px;
                 cursor: pointer;
                 font-size: 18px;
                 font-weight: 400;
             }
-            .gray{
+
+            .gray {
                 background-color: lightgray;
                 color: white;
                 border: none;

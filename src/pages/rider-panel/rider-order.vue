@@ -417,7 +417,7 @@
 
 
 <script>
-import { EPharmacyService } from '../../services';
+import { EPharmacyService, userService } from '../../services';
 
 export default {
     data() {
@@ -434,7 +434,9 @@ export default {
     },
     methods: {
         getRiderById(){
-            const id=this.riderid
+            const user = userService.currentUser();
+            console.log(user, 'user');
+            const id = user.id;
             EPharmacyService.getRiderById(id).then((res) => {
       const data = res.data.data;
       this.rider = {
@@ -448,7 +450,6 @@ export default {
         vehicle_number: data.card_id,
         vehicle_type: data.photo_id,
       };
-      console.log("this is rider detail",this.rider)
     });
         },
    
@@ -461,9 +462,7 @@ export default {
         }
     },
     mounted() {
-        this.riderid=this.$route.query.id
         this.getRiderById()
-  console.log("Query ID:", this.$route.query.id);
 }
 }
 </script>
