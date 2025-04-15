@@ -291,55 +291,6 @@
 
         <div class="profile-section" v-if="activeTab === 'Profile'">
 
-
-            <!-- <div class="fields-wrapper">
-  <div class="profile">
-    <div class="profile-pic">
-      <img src="../../assets/images/pharmacy/rider-pic.svg" alt="Profile Pic">
-    </div>
-    <div class="profile-info">
-      <h2>{{ rider.name }}</h2>
-      <h3>{{ rider.email }}</h3>
-    </div>
-  </div>
-
-  <div class="input-field">
-    <label>National ID</label>
-    <input type="text" v-model="rider.national_id" />
-  </div>
-
-  <div class="input-field">
-    <label>Phone No</label>
-    <input type="text" v-model="rider.phone" />
-  </div>
-
-  <div class="input-field">
-    <label>Gender</label>
-    <input type="text" v-model="rider.gender" />
-  </div>
-
-  <div class="input-field">
-    <label>Age</label>
-    <input type="text" v-model="rider.age" />
-  </div>
-
-  <div class="input-field">
-    <label>Address</label>
-    <input type="text" v-model="rider.address" />
-  </div>
-
-  <div class="input-field">
-    <label>{{ $t('Vehical Numeber') }}</label>
-    <input type="text" v-model="rider.vehicle_number" />
-  </div>
-
-  <div class="input-field">
-    <label>{{ $t('Vehical Type') }}</label>
-    <input type="text" v-model="rider.vehicle_type" />
-  </div>
-</div> -->
-
-
             <div class="fields-wrapper">
                 <div class="profile">
                     <div class="profile-pic">

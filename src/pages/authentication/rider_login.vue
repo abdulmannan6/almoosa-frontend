@@ -123,8 +123,6 @@ export default {
                   path: '/rider-orders',
                   query: { id: data.user.id }
                 });
-                // this.$router.push('/rider-orders');
-                // this.$router.push({ path: 'rider-orders' });
               } else {
                 this.failureToast();
               }
