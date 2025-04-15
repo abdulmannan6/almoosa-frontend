@@ -441,6 +441,23 @@ export default {
     placeOrder() {
       this.navigateTo("Order Placed");
     },
+  getDistanceFromLatLonInKm(lat1, lon1, lat2, lon2) {
+  const R = 6371; // Radius of the Earth in km
+  const dLat = this.deg2rad(lat2 - lat1);
+  const dLon = this.deg2rad(lon2 - lon1);
+  const a =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(this.deg2rad(lat1)) *
+      Math.cos(this.deg2rad(lat2)) *
+      Math.sin(dLon / 2) *
+      Math.sin(dLon / 2);
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  return R * c; // Distance in km
+},
+
+deg2rad(deg) {
+  return deg * (Math.PI / 180);
+},
     onChangePaymentMethod(paymentMethod) {
       this.order.payment_method = paymentMethod;
     },
@@ -580,6 +597,7 @@ export default {
     },
   },
   mounted() {
+    console.log(this.getDistanceFromLatLonInKm(28.4212,70.2989,31.5204,74.3587))
     this.productStatus = this.$route.query.productStatus;
     this.currentDeliveryAddress = userService.getDeliveryAddress();
     this.getCmsSettings();

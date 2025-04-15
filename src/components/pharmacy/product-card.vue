@@ -25,7 +25,7 @@
         </div>
         <div class="product-detail">
             <div class="remaining-quantity">
-                <span v-if="product.IS_LIMITED_STOCK">{{ $t('remaining-quantity') }} {{
+                <span v-if="product.PRODUCT_IS_LIMITED_STOCK">{{ $t('remaining-quantity') }} {{
                     product.STOCK_QUANTITY }}</span>
             </div>
             <div class="product-title w300">
@@ -36,7 +36,7 @@
                 <span v-if="product.PRODUCT_PRESCRIPTION_REQUIRED">{{ $t('prescription-needed') }}</span>
             </div>
             <div class="bottom-section">
-                <div class="notify-availability-btn" v-if="product.IS_NO_STOCK">
+                <div class="notify-availability-btn" v-if="product.PRODUCT_IS_NO_STOCK">
                     <button @click="toggleNotifyAvailability()" :class="{ notify: product.NOTIFY_WHEN_AVAILABLE }">{{
                         $t('notify-when-available')
                     }}</button>
