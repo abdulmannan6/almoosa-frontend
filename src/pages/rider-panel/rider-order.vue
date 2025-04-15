@@ -290,75 +290,73 @@
         </div>
 
         <div class="profile-section" v-if="activeTab === 'Profile'">
+
             <div class="fields-wrapper">
                 <div class="profile">
                     <div class="profile-pic">
                         <img src="../../assets/images/pharmacy/rider-pic.svg" alt="Profile Pic">
                     </div>
                     <div class="profile-info">
-                        <h2>Magida Abbas Saad</h2>
-                        <h3>Magida@gmail.com</h3>
+                        <h2>{{ rider.name }}</h2>
+                        <!-- <h2>Magida Abbas Saad</h2> -->
+                        <h3>{{ rider.email }}</h3>
+                        <!-- <h3>Magida@gmail.com</h3> -->
                     </div>
                 </div>
                 <div class="input-field">
-                    <!-- <label for="">{{ $t('national-id') }}</label> -->
-                     <label for="">National ID</label>
+                    <label for="">{{ $t('national-id') }}</label>
                     <div class="field-wrap">
                         <div class="field">
-                            <input type="text" :placeholder="'3475634538547'">
+                            <input type="text" v-model="rider.national_id" :placeholder="'8976787422'">
                         </div>
                     </div>
                 </div>
                 <div class="input-field">
-                    <!-- <label for="">{{ $t('phone-no') }}</label> -->
-                    <label for="">Phone No</label>
+                    <label for="">{{ $t('phone-no') }}</label>
                     <div class="field-wrap">
                         <div class="field">
-                            <input type="text" :placeholder="'+966 1472364342'">
+                            <input type="text" v-model="rider.phone" :placeholder="'+966 1472364342'">
                         </div>
                     </div>
                 </div>
 
                 <div class="input-field">
-                    <!-- <label for="">{{ $t('gender') }}</label> -->
-                    <label for="">Gender</label>
+                    <label for="">{{ $t('gender') }}</label>
                     <div class="field-wrap">
                         <div class="field">
-                            <input type="text" :placeholder="'Male'">
+                            <input type="text" v-model="rider.gender" :placeholder="'Male'">
+                        </div>
+                    </div>
+                </div>
+                <!-- <div class="input-field">
+                    <label for="">{{ $t('age') }}</label>
+                    <div class="field-wrap">
+                        <div class="field">
+                            <input type="text" v-model="rider.phone" :placeholder="'18'">
+                        </div>
+                    </div>
+                </div> -->
+                <div class="input-field">
+                    <label for="">{{ $t('address') }}</label>
+                    <div class="field-wrap">
+                        <div class="field">
+                            <input type="text"  v-model="rider.address" :placeholder="'B-II 8, Riyadh , Saudia Arabia'">
                         </div>
                     </div>
                 </div>
                 <div class="input-field">
-                    <!-- <label for="">{{ $t('age') }}</label> -->
-                    <label for="">Age</label>
+                    <label for="">{{ $t('vehicalNumeber') }}</label>
                     <div class="field-wrap">
                         <div class="field">
-                            <input type="text" :placeholder="'18'">
+                            <input type="text" v-model="rider.vehicle_number" :placeholder="'LXZ 0123'">
                         </div>
                     </div>
                 </div>
                 <div class="input-field">
-                    <!-- <label for="">{{ $t('address') }}</label> -->
-                    <label for="">Address</label>
+                    <label for="">{{ $t('vehicalType') }}</label>
                     <div class="field-wrap">
                         <div class="field">
-                            <input type="text" :placeholder="'B-II 8, Riyadh , Saudia Arabia'">
-                        </div>
-                    </div>
-                </div>
-                <div class="input-field">
-                    <label for="">{{ $t('Vehical Numeber') }}</label>
-                    <div class="field-wrap">
-                        <div class="field">
-                            <input type="text" :placeholder="'LXZ 0123'">
-                        </div>
-                    </div>
-                </div>
-                <div class="input-field">
-                    <label for="">{{ $t('Vehical Type') }}</label>
-                    <div class="field-wrap">
-                        <div class="field">
-                            <input type="text" :placeholder="'car'">
+                            <input type="text" v-model="rider.vehicle_type" :placeholder="'car'">
                         </div>
                     </div>
                 </div>
@@ -370,9 +368,13 @@
 
 
 <script>
+import { EPharmacyService, userService } from '../../services';
+
 export default {
     data() {
         return {
+            riderid:null,
+            rider: {}, 
             activeTab: 'Active Order',
             orderTabs: [
                 { title: 'Active Order' },
@@ -382,34 +384,37 @@ export default {
         }
     },
     methods: {
+        getRiderById(){
+            const user = userService.currentUser();
+            console.log(user, 'user');
+            const id = user.id;
+            EPharmacyService.getRiderById(id).then((res) => {
+      const data = res.data.data;
+      this.rider = {
+        name: data.first_name,
+        email: data.email_address,
+        national_id: data.id,
+        phone: data.phone_number,
+        gender: data.gender,
+        age: data.dob, // or calculate from DOB if needed
+        address: data.location,
+        vehicle_number: data.card_id,
+        vehicle_type: data.photo_id,
+      };
+    });
+        },
+   
         goBack() {
             this.$router.go(-1);
         },
-        // goToOrderHistory(query) {
-        //     console.log("this  method is working");
-
-        //     if(query==='Active Order'){
-        //         this.activeOrder=true;
-        //         this.orderHistory=false;
-        //         this.profile=false;     
-        //     console.log("this  method is working on active order");
-
-        //     }
-        //     else if(query==='Order History'){
-        //         this.activeOrder=false;
-        //         this.orderHistory=true;
-        //         this.profile=false;
-        //     console.log("this  method is working in order history");
-        //     }
-        //     else{
-        //         this.profile=true
-        //     }
-        // }
         goToOrderHistory(query) {
             this.activeTab = query; // Update the active tab
             console.log("Switched to:", query);
         }
-    }
+    },
+    mounted() {
+        this.getRiderById()
+}
 }
 </script>
 <style scoped lang="scss">

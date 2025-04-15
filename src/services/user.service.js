@@ -88,6 +88,8 @@ function storeLoginInfo(user, token, rememberMe = false) {
     if (rememberMe) {
         userDataStorage = localStorage;
     }
+   
+    console.log("this is the userdatastorage",userDataStorage.setItem(userInfo, JSON.stringify(user))  )
     // store user details and jwt token in local storage to keep user logged in between page refreshes
     userDataStorage.setItem(userInfo, JSON.stringify(user));
     userDataStorage.setItem(jwtTokenKey, token);

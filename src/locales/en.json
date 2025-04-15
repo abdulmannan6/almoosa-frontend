@@ -1041,5 +1041,7 @@
  "ticketID":"Ticket ID",
  "status":"Status",
  "lastUpdated":"Last Updated",
- "actions":"Actions"
+    "rememberMe": "Remember Me",
+ "actions":"Actions",
+ "userName":"User name"
 }

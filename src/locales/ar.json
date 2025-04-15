@@ -1038,6 +1038,8 @@
  "ticketID":"معرف التذكرة",
  "status":"حالة",
  "lastUpdated":"آخر تحديث",
- "actions":"الإجراءات"
+ "actions":"الإجراءات",
+ "rememberMe": "تذكرنى",
+ "userName":"اسم المستخدم"
 
 }

@@ -7,7 +7,7 @@
         </router-link>
       </div>
     </div>
-    <div class="nav-right pull-right right-header p-0">
+    <div class="nav-right pull-right right-header p-0" v-if="!isRider">
       <ul class="nav-menus w200 mt-1">
         <template v-if="!isDoctor">
           <li
@@ -156,6 +156,7 @@ export default {
       isFullScreen: false,
       currentRouteName: "default",
       showProfileDropdown: false,
+      isRider: false,
     };
   },
   components: {
@@ -177,6 +178,8 @@ export default {
     } else if (this.currentAppLang == "ar") {
       layout = "rtl";
     }
+    const user = userService.currentUser();
+    this.isRider = user.role_id === 13;
     this.toggleLayout(layout);
     this.currentRouteName = this.$route.name;
   },

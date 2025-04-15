@@ -27,9 +27,18 @@ export const EPharmacyService = {
     updateUserAddress,
     getUserAddressById,
     getUserAddresses,
-    deleteUserAddress
+    deleteUserAddress,
+    getRiderById
 }
 
+
+
+function getRiderById (id){
+  return axios({
+    method: apiPath.ePharmacy.getRiderById(id).method,
+    url: apiPath.ePharmacy.getRiderById(id).url
+  })
+}
 function homePageListing() {
     return axios({
       method: apiPath.ePharmacy.homePageListing().method,
