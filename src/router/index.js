@@ -195,14 +195,7 @@ const routes = [
           title: "Confirm Survey | Almoosa Health Group",
         },
       },
-      {
-        path: "tickets-listing",
-        name: "tickets Listing ",
-        component: ticketsListing,
-        meta: {
-          title: "Support | Almoosa Health Group",
-        },
-      },
+   
       {
         path: "survey",
         name: "Survey",
@@ -1143,6 +1136,14 @@ const routes = [
         meta: {
           public: true
         }
+      },
+      {
+        path: "tickets-listing",
+        name: "tickets Listing ",
+        component: ticketsListing,
+        meta: {
+          title: "Support | Almoosa Health Group",
+        },
       },
 
       {

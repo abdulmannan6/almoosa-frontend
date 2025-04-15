@@ -26,7 +26,7 @@
 
         <div class="form-fields">
           <img src="../../assets/images/login/password.svg" alt="">
-          <input type="password" v-model="formData.password" :placeholder="$t('enter-Password')" />
+          <input type="password" v-model="formData.password" :placeholder="$t('password')" />
         </div>
 
         <div class="forget-password">

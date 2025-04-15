@@ -9,6 +9,7 @@
         </div>
       </div>
     </div>
+
     <div class="middle-section">
       <div class="search-field-wrapper">
         <div class="icon">
@@ -648,6 +649,9 @@ export default {
     display: flex;
     gap: .5em;
     align-items: center;
+    @media screen and (max-width:1205px){
+      
+    }
 
     .field {
       width: 100%;
