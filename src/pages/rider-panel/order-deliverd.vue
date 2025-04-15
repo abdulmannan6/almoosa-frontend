@@ -6,15 +6,15 @@
             </div>
             <div class="content-part">
                 <div class="heading">
-                    <span>Order Delivered</span>
+                    <span>{{ $t('orderDelivered') }}</span>
                 </div>
                 <div class="description">
-                    The Order Number<span>46568799</span> Has Been Successfully Delivered
+                    {{ $t('TheOrderNumber') }}<span>46568799</span> {{ $t('hasBeenSuccessfullyDelivered') }}
                 </div>
             </div>
 
             <div class="shop-btn">
-                <button @click="goToProductsDashboard()">Go To Home</button>
+                <button @click="goToProductsDashboard()">{{ $t('goToHome') }}</button>
             </div>
         </div>
     </div>

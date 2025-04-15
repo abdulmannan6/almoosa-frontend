@@ -1044,9 +1044,8 @@
     "rememberMe": "Remember Me",
  "actions":"Actions",
  "userName":"User name",
- "favorites": "Favorites",
- "support": "Support",
- "cart": "Cart",
- "orders": "Orders",
- "myAccount": "My Account"
+ "orderDelivered":"Order Delivered",
+ "TheOrderNumber":"The Order Number",
+ "hasBeenSuccessfullyDelivered":"Has Been Successfully Delivered",
+"goToHome":"Go To Home"
 }

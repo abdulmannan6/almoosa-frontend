@@ -421,7 +421,11 @@ export default {
 .rider-orders-main {
     padding: .5rem;
     background-color: #d3d3d340;
-
+    label {
+                        color: #1E445C;
+                        font-size: 14px;
+                        font-weight: 400;
+                    }
     .profile-section {
         width: 100%;
         padding: 1rem;
@@ -495,14 +499,14 @@ export default {
                     .field {
                         width: 100%;
                         height: 45px;
-                        border: 1px solid #E2E8F0;
+                        border: none;
                         border-radius: 8px;
                         padding: .1em 1em;
                         background-color: #FFFFFF;
                         input {
                             width: 100%;
                             height: 100%;
-                            color: #808D9E;
+                            color: black;
                             font-size: 14px;
                             font-weight: 400;
                             border: none;

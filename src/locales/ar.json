@@ -1041,9 +1041,12 @@
  "actions":"الإجراءات",
  "rememberMe": "تذكرنى",
  "userName":"اسم المستخدم",
- "favorites": "المفضلة",
- "cart": "السلة",
- "orders": "الطلبات",
- "myAccount": "حسابي",
- "support": "الدعم"
+ "orderDelivered":"تم تسليم الطلب",
+ "TheOrderNumber":"رقم الطلب",
+ "hasBeenSuccessfullyDelivered":"تم تسليمها بنجاح",
+"goToHome":"Go To Home"
+
+
+
+
 }
