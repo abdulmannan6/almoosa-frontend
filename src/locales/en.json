@@ -1043,5 +1043,9 @@
  "lastUpdated":"Last Updated",
     "rememberMe": "Remember Me",
  "actions":"Actions",
- "userName":"User name"
+ "userName":"User name",
+ "orderDelivered":"Order Delivered",
+ "TheOrderNumber":"The Order Number",
+ "hasBeenSuccessfullyDelivered":"Has Been Successfully Delivered",
+"goToHome":"Go To Home"
 }

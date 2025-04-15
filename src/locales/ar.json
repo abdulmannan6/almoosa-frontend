@@ -1040,6 +1040,13 @@
  "lastUpdated":"آخر تحديث",
  "actions":"الإجراءات",
  "rememberMe": "تذكرنى",
- "userName":"اسم المستخدم"
+ "userName":"اسم المستخدم",
+ "orderDelivered":"تم تسليم الطلب",
+ "TheOrderNumber":"رقم الطلب",
+ "hasBeenSuccessfullyDelivered":"تم تسليمها بنجاح",
+"goToHome":"Go To Home"
+
+
+
 
 }
