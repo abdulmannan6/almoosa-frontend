@@ -23,7 +23,7 @@
     </div>
     <div class="right-section">
       <div class="menu-wrapper w200">
-        <template v-if="isAuthenticatedUser">
+        <template>
           <div class="particular-menu" @click="goToTicketLiting()">
             <div class="menu-icon">
               <img src="../../assets/images/header/support.svg" alt="">
@@ -34,7 +34,7 @@
           </div>
 
 
-          <div class="particular-menu" ref="notifications" @click="toggleNotificationsDialog()">
+          <div class="particular-menu" ref="notifications" @click="goToNotifications()">
             <div class="menu-icon">
               <img src="../../assets/images/header/white-bell.svg" alt="">
             </div>
@@ -89,12 +89,10 @@
               <img src="../../assets/images/header/white-heart.svg" alt="">
             </div>
             <div class="menu-text">
-              {{ $t('my-favorites') }}
+              {{ $t('favorites') }}
             </div>
           </div>
         </template>
-
-
 
         <div class="particular-menu" @click="goToCart()">
           <div class="menu-icon">
@@ -102,20 +100,28 @@
             <img src="../../assets/images/header/white-cart.svg" alt="">
           </div>
           <div class="menu-text">
-            {{ $t('add-to-cart') }}
+            {{ $t('cart') }}
           </div>
         </div>
-        <div class="particular-menu" @click="toggleMyAccountDialog()" ref="myAccount">
+        <div class="particular-menu" @click="goToOrders()">
+          <div class="menu-icon">
+            <img src="../../assets/images/orders-icon.svg" alt="">
+          </div>
+          <div class="menu-text">
+            {{ $t('orders') }}
+          </div>
+        </div>
+        <div class="particular-menu" @click="goToMyAccount()" ref="myAccount">
           <div class="menu-icon">
             <img src="../../assets/images/header/white-user.svg" alt="">
           </div>
           <div class="menu-text">
-            {{ $t('my-account') }}
+            {{ $t('myAccount') }}
           </div>
-          <div class="sub-menu-section" v-if="showMyAccountDialog" @click.stop>
+          <!-- <div class="sub-menu-section" v-if="showMyAccountDialog" @click.stop>
             <h2 class="profile" @click="goToMyAccount()">{{ $t('my-profile') }}</h2>
             <h2 class="logout" @click="logout()">{{ $t('header.logOut') }}</h2>
-          </div>
+          </div> -->
         </div>
       </div>
     </div>
@@ -381,18 +387,13 @@ export default {
         await userService.changeLanguage(this.currentAppLang);
       }
     },
-    // async logout() {
-    //   console.log('logout')
-    //   this.$root.$refs.appointmentModule &&
-    //     this.$root.$refs.appointmentModule.destroyObjects();
-    //   await userService.logout();
-    //   this.removeUserInfo();
-    //   this.removeFCMToken();
-    //   userService.removeGuestId();
-    //   console.log('prior clear cart');
-      // this.clearCart();
-    //   this.navigateTo({ name: "Login Dashboard" });
-    // },
+    goToOrders() {
+      if (this.isAuthenticatedUser) {
+        this.navigateTo('My Account');
+      } else {
+        this.toggleAuthDialog();
+      }
+    },
     goToCart() {
       this.navigateTo('Add To Cart');
     },
@@ -419,25 +420,42 @@ export default {
       }
     },
     toggleMyAccountDialog() {
-      if(userService.isAuthenticatedUser()){
+      if (userService.isAuthenticatedUser()) {
         this.showMyAccountDialog = !this.showMyAccountDialog;
-      }else{
+      } else {
         this.navigateTo('Login Dashboard');
+      }
+    },
+    goToMyAccount() {
+      if (userService.isAuthenticatedUser()) {
+        this.navigateTo('Profile');
+      } else {
+        this.toggleAuthDialog();
+      }
+    },
+    goToNotifications() {
+      if (userService.isAuthenticatedUser()) {
+        this.navigateTo('All Notifications');
+      } else {
+        this.toggleAuthDialog();
       }
     },
     toggleNotificationsDialog() {
       this.showNotificationsDialog = !this.showNotificationsDialog;
     },
     goToTicketLiting() {
-      this.navigateTo('tickets Listing ');
-      console.lot("this is ticket listing methdo clicking")
-    },
-    goToMyAccount() {
-      this.navigateTo('My Account');
-      this.toggleMyAccountDialog();
+      if (userService.isAuthenticatedUser()) {
+        this.navigateTo('tickets Listing ');
+      } else {
+        this.toggleAuthDialog();
+      }
     },
     goToMyFavs() {
-      this.navigateTo('My Favorites')
+      if (this.isAuthenticatedUser) {
+        this.navigateTo('My Favorites')
+      } else {
+        this.toggleAuthDialog();
+      }
     },
     toggleProfileDropdown(event, status) {
       event.preventDefault();
