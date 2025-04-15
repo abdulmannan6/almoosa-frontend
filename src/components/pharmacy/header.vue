@@ -143,6 +143,15 @@
     display: flex;
     gap: .5em;
     align-items: center;
+    @media screen and (max-width:540px){
+        height: 44px;
+    }
+    @media screen and (max-width:415px){
+        //  width: 620px;
+        width: 100%;
+        height: 44px;
+    }
+  
 
     .field {
       width: 100%;
@@ -649,6 +658,7 @@ export default {
     padding-left: 1em !important;
     padding-right: 1em !important;
   }
+  
 }
 
 .left-section {
@@ -668,7 +678,16 @@ export default {
     gap: .5em;
     align-items: center;
     @media screen and (max-width:1205px){
-      
+         width: 330px;
+    }
+    @media screen and (max-width:915px){
+        //  width: 620px;
+        width: 370px;
+    }
+    @media screen and (max-width:415px){
+        //  width: 620px;
+        width: 100%;
+        height: 44px;
     }
 
     .field {
@@ -705,6 +724,12 @@ export default {
         font-size: 12px;
         font-weight: 400;
         cursor: pointer;
+        @media screen and (max-width:415px){
+        font-size: 10px;
+    }
+    @media screen and (max-width:380px){
+        font-size: 9px;
+    }
       }
 
       .sub-menu-section {
