@@ -1040,6 +1040,10 @@
  "lastUpdated":"آخر تحديث",
  "actions":"الإجراءات",
  "rememberMe": "تذكرنى",
- "userName":"اسم المستخدم"
-
+ "userName":"اسم المستخدم",
+ "favorites": "المفضلة",
+ "cart": "السلة",
+ "orders": "الطلبات",
+ "myAccount": "حسابي",
+ "support": "الدعم"
 }

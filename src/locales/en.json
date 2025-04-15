@@ -1043,5 +1043,10 @@
  "lastUpdated":"Last Updated",
     "rememberMe": "Remember Me",
  "actions":"Actions",
- "userName":"User name"
+ "userName":"User name",
+ "favorites": "Favorites",
+ "support": "Support",
+ "cart": "Cart",
+ "orders": "Orders",
+ "myAccount": "My Account"
 }
