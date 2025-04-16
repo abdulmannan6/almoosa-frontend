@@ -31,7 +31,9 @@ export default {
     methods: {
         goToLogin(){
             this.toggleAuthDialog();
-            this.navigateTo('Login')
+            const currentRoute = window.location.pathname;
+            this.$router.push({name: 'Login', query: {currentRoute}})
+            // this.navigateTo('Login')
         }
     },
 }

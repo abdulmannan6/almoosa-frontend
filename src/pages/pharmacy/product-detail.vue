@@ -215,15 +215,15 @@ export default {
             this.descriptions[index].isOpened = !this.descriptions[index].isOpened;
         },
         handleBuyNow() {
-            if (this.isUserAuthenticated) {
+            // if (this.isUserAuthenticated) {
                 if (this.product.PRODUCT_IS_PRE_ORDER_ITEM) {
                     this.goToCartPage(this.product.PRODUCT_ID);
                 } else {
                     this.increaseQuantity(true);
                 }
-            } else {
-                this.toggleAuthDialog();
-            }
+            // } else {
+            //     this.toggleAuthDialog();
+            // }
         },
         goToCartPage(productId) {
             const query = {};
@@ -256,7 +256,7 @@ export default {
             this.currentProdImage = image;
         },
         increaseQuantity(shouldNavigate = false) {
-            if (this.isUserAuthenticated) {
+            // if (this.isUserAuthenticated) {
                 if (this.product.CART_COUNT <= this.product.STOCK_QUANTITY) {
                     const count = this.product.CART_COUNT;
                     this.product.CART_COUNT++;
@@ -283,12 +283,12 @@ export default {
                 } else {
                     this.warningToast(this.$t('productStockFull'))
                 }
-            } else {
-                this.toggleAuthDialog();
-            }
+            // } else {
+            //     this.toggleAuthDialog();
+            // }
         },
         decreaseQuantity() {
-            if (this.isUserAuthenticated) {
+            // if (this.isUserAuthenticated) {
                 if (this.product.CART_COUNT > 1) {
                     this.product.CART_COUNT--;
                     this.product.STOCK_QUANTITY++;
@@ -301,9 +301,9 @@ export default {
                         }
                     })
                 }
-            } else {
-                this.toggleAuthDialog();
-            }
+            // } else {
+            //     this.toggleAuthDialog();
+            // }
         },
         getProductDetail() {
             EPharmacyService.getProductById(this.productId).then((resp) => {
