@@ -140,7 +140,11 @@ export default {
               this.$t("login.resetPasswordModalTitle"),
               this.$t("login.resetPasswordModalText")
             );
-            this.navigateTo("Login");
+            if(response.data.role_id == 13){
+              this.navigateTo('Rider Login');
+            }else{
+              this.navigateTo("Login");
+            }
           } else {
             this.failureToast(response.data.message);
           }
