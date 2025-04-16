@@ -365,14 +365,18 @@ export default {
       this.$router.push({ name: "Pharmacy Dashboard" });
     },
     handleUploadPrescription(event) {
-      const {
-        target: { files },
-      } = event;
-      const file = files[0];
-      this.order.prescriptions = [...this.order.prescriptions, file];
-      this.prescriptions = [...this.prescriptions, URL.createObjectURL(file)];
-      this.setOrderData(this.order);
-      event.target.value = "";
+      if(userService.isAuthenticatedUser()){
+        const {
+          target: { files },
+        } = event;
+        const file = files[0];
+        this.order.prescriptions = [...this.order.prescriptions, file];
+        this.prescriptions = [...this.prescriptions, URL.createObjectURL(file)];
+        this.setOrderData(this.order);
+        event.target.value = "";
+      }else{
+        this.toggleAuthDialog();
+      }
     },
     handleDeletePrescription(index) {
       this.prescriptions.splice(index, 1);
@@ -380,30 +384,34 @@ export default {
       this.setOrderData(this.order);
     },
     validateCoupon() {
-      if (this.order.coupon) {
-        EPharmacyService.validateCoupon(this.order.coupon).then((resp) => {
-          const { status } = resp.data;
-          if (status) {
-            const { MIN_PURCHASE_AMOUNT } = resp.data.data;
-            if (MIN_PURCHASE_AMOUNT) {
-              if (
-                MIN_PURCHASE_AMOUNT <= this.paymentSummary.totalAmount.amount
-              ) {
-                this.order.couponDetail = resp.data.data;
-                this.setOrderData(this.order);
-                this.order.coupon = "";
-              } else {
-                this.warningToast(
-                  this.$t("voucherApplyLimitation", {
-                    amount: MIN_PURCHASE_AMOUNT,
-                  })
-                );
+      if(userService.isAuthenticatedUser()){
+        if (this.order.coupon) {
+          EPharmacyService.validateCoupon(this.order.coupon).then((resp) => {
+            const { status } = resp.data;
+            if (status) {
+              const { MIN_PURCHASE_AMOUNT } = resp.data.data;
+              if (MIN_PURCHASE_AMOUNT) {
+                if (
+                  MIN_PURCHASE_AMOUNT <= this.paymentSummary.totalAmount.amount
+                ) {
+                  this.order.couponDetail = resp.data.data;
+                  this.setOrderData(this.order);
+                  this.order.coupon = "";
+                } else {
+                  this.warningToast(
+                    this.$t("voucherApplyLimitation", {
+                      amount: MIN_PURCHASE_AMOUNT,
+                    })
+                  );
+                }
               }
             }
-          }
-        });
-      } else {
-        this.warningToast(this.$t("couponCodeRequired"));
+          });
+        } else {
+          this.warningToast(this.$t("couponCodeRequired"));
+        }
+      }else{
+        this.toggleAuthDialog();
       }
     },
     decreaseProductQuantity(index) {
