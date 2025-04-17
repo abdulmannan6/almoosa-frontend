@@ -76,7 +76,7 @@
                 </div>
                 <div class="content">
                   <p>
-                    {{ $t('order-successfully-places') }}
+                    {{ $t('order-successfully-places') }}     
                   </p>
                 </div>
               </div>
