@@ -191,7 +191,8 @@ export default {
         (res) => {
           if (res.data.status) {
             this.updateUserInfo({ ...data });
-            if(this.isRider){
+            const roleId = userService.getUserRole();
+            if(this.isRider || roleId == 13){
               this.navigateTo('Rider Order');
             }else{
               this.navigateTo("default");

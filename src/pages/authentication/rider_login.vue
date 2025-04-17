@@ -21,7 +21,7 @@
       <div class="form">
         <div class="form-fields">
           <img src="../../assets/images/login/name.svg" alt="">
-          <input type="email" v-model="formData.username" :placeholder="$t('userName')" />
+          <input type="email" v-model="formData.username" :placeholder="$t('email')" />
         </div>
 
         <div class="form-fields">
@@ -105,8 +105,6 @@ export default {
   },
   methods: {
     handleSubmit() {
-      console.log("Form Submitted:");
-      console.log(this.formData);
       authService.riderLogin(this.formData).then(
         (response) => {
           if (response.data.status) {
