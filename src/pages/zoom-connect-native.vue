@@ -630,9 +630,14 @@ export default {
           id: this.getTeleConsultation.id,
           end_session_only: true,
         });
-        this.navigateTo("default");
+        // this.navigateTo("default");
+        setTimeout(() => {
+          this.openFeedbackModal();
+        }, 1000);
       } else {
-        this.openFeedbackModal();
+        setTimeout(() => {
+          this.openFeedbackModal();
+        }, 1000);
       }
     },
     openFeedbackModal() {
@@ -660,5 +665,8 @@ export default {
 <style lang='scss'>
 .loader-wrapper.loderhide {
   display: none;
+}
+.disabled {
+  display: none !important;
 }
 </style>
