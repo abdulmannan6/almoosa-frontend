@@ -712,6 +712,9 @@ export default {
   @media screen and (max-width:915px){
         width: 100%;
     }
+  @media screen and (max-width:915px){
+        width: 100%;
+    }
   .menu-wrapper {
     display: flex;
     gap: 1em;
