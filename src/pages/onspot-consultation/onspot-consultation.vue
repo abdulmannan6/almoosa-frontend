@@ -161,6 +161,7 @@ export default {
       } else {
         this.requestConsultation();
         this.$bvModal.show("onSpotCustomModal");
+        this.agreedTerms();
       }
     },
     initializeSocket() {
@@ -210,7 +211,6 @@ export default {
     async handleCallConnect(data) {
       let response = await data;
       this.setSelectedOnspotConsultation(response);
-      this.agreedTerms();
       this.navigateTo("Connect Native Zoom");
     },
   },

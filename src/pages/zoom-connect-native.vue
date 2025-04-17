@@ -652,9 +652,14 @@ export default {
       // console.log("Session name is:", this.consultaion_type);
       // console.log("Session is:", this.getTeleConsultation);
       if (this.isDoctor) {
-        this.navigateTo("default");
+        // this.navigateTo("default");
+        setTimeout(() => {
+          this.openFeedbackModal();
+        }, 1000);
       } else {
-        this.openFeedbackModal();
+        setTimeout(() => {
+          this.openFeedbackModal();
+        }, 1000);
       }
     },
     openFeedbackModal() {
@@ -682,5 +687,8 @@ export default {
 <style lang='scss'>
 .loader-wrapper.loderhide {
   display: none;
+}
+.disabled {
+  display: none !important;
 }
 </style>
