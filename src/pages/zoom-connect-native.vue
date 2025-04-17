@@ -232,6 +232,7 @@ export default {
           (x) => x.userId != this.currentUser.userId
         );
         if (participantList.length) {
+          this.timer = 0;
           return true;
         }
         return false;
