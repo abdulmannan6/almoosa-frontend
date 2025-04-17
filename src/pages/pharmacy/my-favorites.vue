@@ -19,6 +19,9 @@
                     <ProductCard :product="product" @onChangeFavorite="onChangeFavorite($event)" />
                 </div>
             </div>
+            <div class="load-more-btn" v-if="filters.totalPages > filters.page">
+                <button @click="getMyFavoriteProducts()">{{$t('loadMore')}}</button>
+            </div>
         </div>
     </div>
 </template>
@@ -50,6 +53,22 @@
                     color: #1E445C;
                     font-weight: 600;
                 }
+            }
+        }
+
+        .load-more-btn{
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            margin-top: 2em;
+
+            button{
+                width: 120px;
+                height: 45px;
+                background: transparent;
+                color: #6AB654;
+                border: 1px solid #6AB654;
+                border-radius: 4px;
             }
         }
 
@@ -104,17 +123,24 @@ export default {
     data() {
         return {
             products: [],
+            filters: {
+                page: 0,
+                totalPages: 0,
+                limit: 2
+            },
         }
     },
     methods: {
         getMyFavoriteProducts() {
-            const query = '?page=1&perPage=1000';
+            this.filters.page++;
+            const query = `?page=${this.filters.page}&perPage=${this.filters.limit}`;
             EPharmacyService.getFavoriteProducts(query)
                 .then((resp) => {
                     const status = resp.data.status;
-                    if (status) {
-                        this.products = resp.data.data.items;
-                    }
+                if (status) {
+                    this.products = [...this.products, ...resp.data.data.items];
+                    this.filters.totalPages = resp.data.data.totalPages;
+                }
                 })
         },
         onChangeFavorite() {

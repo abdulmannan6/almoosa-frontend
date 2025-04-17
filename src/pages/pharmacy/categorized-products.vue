@@ -18,6 +18,9 @@
                     <ProductCard :product="product" />
                 </div>
             </div>
+            <div class="load-more-btn" v-if="filters.totalPages > filters.page">
+                <button @click="getProducts()">{{$t('loadMore')}}</button>
+            </div>
         </div>
     </div>
 </template>
@@ -49,6 +52,22 @@
                     color: #1E445C;
                     font-weight: 600;
                 }
+            }
+        }
+
+        .load-more-btn{
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            margin-top: 2em;
+
+            button{
+                width: 120px;
+                height: 45px;
+                background: transparent;
+                color: #6AB654;
+                border: 1px solid #6AB654;
+                border-radius: 4px;
             }
         }
 
@@ -104,6 +123,11 @@ export default {
                 title_ar: '',
                 title_en: '',
             },
+            filters: {
+                page: 0,
+                totalPages: 0,
+                limit: 20
+            },
             type: 'category',
         }
     },
@@ -116,16 +140,18 @@ export default {
     },
     methods: {
         getProducts() {
+            this.filters.page++;
             const query = this.getQuery();
             EPharmacyService.getProducts(query).then((resp) => {
                 const status = resp.data.status;
                 if (status) {
-                    this.products = resp.data.data.items;
+                    this.products = [...this.products, ...resp.data.data.items];
+                    this.filters.totalPages = resp.data.data.totalPages;
                 }
             })
         },
         getQuery() {
-            return `?${this.type === 'symptom' ? `reliefIds=${this.id}` : this.type === 'category' ? `categoryIds=${this.id}` : this.type === 'brand' ? `brandIds=${this.id}` : `type=${this.title.title_en}`}&perPage=10000&page=1`;
+            return `?${this.type === 'symptom' ? `reliefIds=${this.id}` : this.type === 'category' ? `categoryIds=${this.id}` : this.type === 'brand' ? `brandId=${this.id}` : `type=${this.title.title_en}`}&perPage=${this.filters.limit}&page=${this.filters.page}`;
         }
     },
 }

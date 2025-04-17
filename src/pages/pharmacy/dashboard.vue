@@ -464,7 +464,7 @@ export default {
             })
         },
         getBrands(){
-            const query = `?page=1&perPage=8`;
+            const query = `?page=1&perPage=8&status=1`;
             EPharmacyService.getBrands(query).then((resp) => {
                 const status = resp.data.status;
                 if(status){
@@ -473,7 +473,7 @@ export default {
             })
         },
         getCategories(){
-            const query = `?page=1&perPage=8`;
+            const query = `?page=1&perPage=8&status=1`;
             EPharmacyService.getCategories(query).then((resp) => {
                 const status = resp.data.status
                 if(status){
@@ -482,7 +482,7 @@ export default {
             })
         },
         getSymptoms(){
-            const query = `?page=1&perPage=8`;
+            const query = `?page=1&perPage=8&status=1`;
             EPharmacyService.getSymptoms(query).then((resp) => {
                 const status = resp.data.status;
                 if(status){
