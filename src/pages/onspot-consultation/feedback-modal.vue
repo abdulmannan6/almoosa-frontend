@@ -46,7 +46,6 @@ export default {
         ...mapGetters("appointment", ["getConsultation"]),
         ...mapGetters("appointment", ["getTeleConsultation"]),
         ...mapGetters("appointment", ["getOnspotConsultation"]),
-
     },
     methods: {
         closeModal() {
@@ -57,41 +56,50 @@ export default {
         },
         submitFeedback() {
             let consultaion_type = localStorage.getItem("consultation_type");
-            let teleconsultation_id = this.getTeleConsultation ? this.getTeleConsultation.id : "";
-            let onspot_id = this.getOnspotConsultation ? this.getOnspotConsultation.session ? this.getOnspotConsultation.session.id : "" : "";
+            let teleconsultation_id = this.getTeleConsultation
+                ? this.getTeleConsultation.id
+                : "";
+            let onspot_id = this.getOnspotConsultation
+                ? this.getOnspotConsultation.session
+                    ? this.getOnspotConsultation.session.id
+                    : ""
+                : "";
             if (teleconsultation_id) {
                 onspot_id = "";
                 console.log("Teleconsultation ID:", teleconsultation_id);
-            }
-            else if (onspot_id) {
+            } else if (onspot_id) {
                 teleconsultation_id = "";
                 console.log("Onspot ID:", onspot_id);
-            }
-            else {
+            } else {
                 this.failureToast(this.$t("doctorDetail.feedbackRequired"));
                 return;
             }
-       
+
             if (!this.feedbackText.trim()) {
                 this.failureToast(this.$t("doctorDetail.feedbackRequired"));
                 return;
             }
 
             const data = {
-                id: consultaion_type === "teleconsultation" ? teleconsultation_id : onspot_id,
+                id:
+                    consultaion_type === "teleconsultation"
+                        ? teleconsultation_id
+                        : onspot_id,
                 feedback: this.feedbackText,
             };
             appointmentService.sesionFeedback(data).then(
                 (response) => {
                     if (response.data.status) {
-                        this.successToast(
-                            this.$t("doctorDetail.feedbackSubmitted")
-                        );
+                        this.successToast(this.$t("doctorDetail.feedbackSubmitted"));
                         if (consultaion_type === "teleconsultation") {
-                            // this.closeModal();
-                            setTimeout(() => {
-                                this.navigateTo("Rate Doctor");
-                            }, 1000);
+                            if (!this.isDoctor) {
+                                console.log("Teleconsultation ID:", teleconsultation_id);
+                                setTimeout(() => {
+                                    this.navigateTo("Rate Doctor");
+                                }, 1000);
+                            } else {
+                                this.closeModal();
+                            }
                         } else {
                             this.closeModal();
                         }
@@ -100,7 +108,6 @@ export default {
                     }
                     this.feedbackText = "";
                     localStorage.removeItem("consultation_type");
-
                 },
                 (error) => {
                     this.feedbackText = "";

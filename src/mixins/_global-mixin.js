@@ -202,6 +202,10 @@ export default {
             });
         },
         ratingIconModal(title, text, icon, confirmText, cancelText, doctorRatingPayload) {
+            if(this.isDoctor) {
+                this.navigateTo('default');
+                return;
+            }
             const imagePath = require("../assets/images/" + (icon || 'm-check') + ".svg");
             let selectedRating = null;
             let innerHTML = `
