@@ -195,6 +195,7 @@ export default {
       audioEnabled: null,
       videoEnabled: null,
       screenShared: false,
+      userInterval: null,
       users: [],
       isZoomReady: false,
       audioStarted: false,
@@ -337,6 +338,7 @@ export default {
 
       // event listener to see when desktop Safari has initialized audio
       this.client.on("media-sdk-change", (payload) => {
+        this.$set(this, "users", [...this.client.getAllUser()]);
         if (payload.type === "audio" && payload.result === "success") {
           if (payload.action === "encode") {
             // encode for sending audio stream (speak)
@@ -348,7 +350,7 @@ export default {
         }
       });
       this.client.on("active-speaker", (payload) => {
-        console.log("Active speaker, use for CSS visuals", payload); // new active speaker, for example, use for microphone visuals, css video border, etc.
+        this.$set(this, "users", [...this.client.getAllUser()]);
         if (this.users && this.users.length) {
           let filterUser = this.users.filter(
             (x) => x.userId == payload[0].userId
@@ -368,11 +370,11 @@ export default {
 
       this.client.on("video-active-change", (payload) => {
         this.$set(this, "users", [...this.client.getAllUser()]);
-        console.log("Active speaker, use for any video adjustments", payload); // new active speaker, for example, use for video rendering changes, size changes, depending on your use case.
       });
 
       this.client.on("passively-stop-share", (payload) => {
         this.screenShared = false;
+        this.$set(this, "users", [...this.client.getAllUser()]);
         document.querySelector(
           "#my-screen-share-content-canvas"
         ).style.display = "none";
@@ -381,6 +383,7 @@ export default {
       });
 
       this.client.on("active-share-change", (payload) => {
+        this.$set(this, "users", [...this.client.getAllUser()]);
         if (payload.state === "Active") {
           this.stream.startShareView(
             document.querySelector("#users-screen-share-content-canvas"),
@@ -413,6 +416,9 @@ export default {
       // await this.connectVideo();
       // this.videoEnabled = false;
       this.$set(this, "users", [...this.client.getAllUser()]);
+      this.userInterval = setInterval(() => {
+        this.$set(this, "users", [...this.client.getAllUser()]);
+      }, 1000);
       let chatHistory = await this.chat.getHistory();
       this.$set(this, "chatHistory", [...chatHistory]);
       this.isZoomReady = true;
@@ -435,6 +441,7 @@ export default {
       this.client.off("chat-on-message", () => {});
       this.client.off("user-removed", () => {});
       this.client.off("connection-change", () => {});
+      clearInterval(this.userInterval);
       await this.client.leave();
     }
     ZoomVideo.destroyClient();
@@ -442,6 +449,17 @@ export default {
   },
   methods: {
     ...mapActions("appointment", ["setConsultation"]),
+    getMicStatusForParticipant() {
+      if (this.currentUser && this.users && this.users.length) {
+        let participantList = this.users.filter(
+          (x) => x.userId != this.currentUser.userId
+        );
+        if (participantList.length) {
+          return participantList[0].muted;
+        }
+      }
+      return false;
+    },
     saveLogs(status) {
       if (this.$socket.connected) {
         this.$socket.emit("save-log", {
