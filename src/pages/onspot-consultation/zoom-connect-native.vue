@@ -54,6 +54,20 @@
           height="1080"
         ></canvas>
         <div class="display-name responsive">
+          <i
+            class="fa fa-volume-off"
+            aria-hidden="true"
+            v-if="getMicStatusForParticipant() == undefined"
+          ></i>
+          <i
+            v-else
+            class="fa"
+            :class="{
+              'fa-microphone': !getMicStatusForParticipant(),
+              'fa-microphone-slash': getMicStatusForParticipant(),
+            }"
+            aria-hidden="true"
+          ></i>
           {{
             isParticipantJoined
               ? getFullName(getOnspotConsultation.user)
@@ -188,6 +202,7 @@ export default {
       audioEnabled: null,
       videoEnabled: null,
       screenShared: false,
+      userInterval: null,
       users: [],
       isZoomReady: false,
       audioStarted: false,
@@ -240,8 +255,6 @@ export default {
     "feedback-modal": FeedbackModal,
   },
   async mounted() {
-    console.log("WebSocket connected in zoom native:", this.$socket);
-    console.log("On-Spot Consultation Data is:", this.getOnspotConsultation);
     if (!this.getOnspotConsultation) {
       this.navigateTo("default");
       return;
@@ -326,6 +339,7 @@ export default {
 
       // event listener to see when desktop Safari has initialized audio
       this.client.on("media-sdk-change", (payload) => {
+        this.$set(this, "users", [...this.client.getAllUser()]);
         if (payload.type === "audio" && payload.result === "success") {
           if (payload.action === "encode") {
             // encode for sending audio stream (speak)
@@ -337,7 +351,7 @@ export default {
         }
       });
       this.client.on("active-speaker", (payload) => {
-        console.log("Active speaker, use for CSS visuals", payload); // new active speaker, for example, use for microphone visuals, css video border, etc.
+        this.$set(this, "users", [...this.client.getAllUser()]);
         if (this.users && this.users.length) {
           let filterUser = this.users.filter(
             (x) => x.userId == payload[0].userId
@@ -357,12 +371,11 @@ export default {
 
       this.client.on("video-active-change", (payload) => {
         this.$set(this, "users", [...this.client.getAllUser()]);
-        console.log("Active speaker, use for any video adjustments", payload); // new active speaker, for example, use for video rendering changes, size changes, depending on your use case.
       });
 
       this.client.on("passively-stop-share", (payload) => {
         this.screenShared = false;
-        console.log("Payload is", payload);
+        this.$set(this, "users", [...this.client.getAllUser()]);
         document.querySelector(
           "#my-screen-share-content-canvas"
         ).style.display = "none";
@@ -371,6 +384,7 @@ export default {
       });
 
       this.client.on("active-share-change", (payload) => {
+        this.$set(this, "users", [...this.client.getAllUser()]);
         if (payload.state === "Active") {
           this.stream.startShareView(
             document.querySelector("#users-screen-share-content-canvas"),
@@ -417,6 +431,9 @@ export default {
       // await this.connectVideo();
       // this.videoEnabled = false;
       this.$set(this, "users", [...this.client.getAllUser()]);
+      this.userInterval = setInterval(() => {
+        this.$set(this, "users", [...this.client.getAllUser()]);
+      }, 1000);
       let chatHistory = await this.chat.getHistory();
       this.$set(this, "chatHistory", [...chatHistory]);
       this.isZoomReady = true;
@@ -438,6 +455,8 @@ export default {
       this.client.off("active-share-change", () => {});
       this.client.off("chat-on-message", () => {});
       this.client.off("user-removed", () => {});
+      this.client.off("connection-change", () => {});
+      clearInterval(this.userInterval);
       await this.client.leave();
     }
     ZoomVideo.destroyClient();
@@ -446,6 +465,17 @@ export default {
   },
   methods: {
     ...mapActions("appointment", ["setSelectedOnspotConsultation"]),
+    getMicStatusForParticipant() {
+      if (this.currentUser && this.users && this.users.length) {
+        let participantList = this.users.filter(
+          (x) => x.userId != this.currentUser.userId
+        );
+        if (participantList.length) {
+          return participantList[0].muted;
+        }
+      }
+      return false;
+    },
     saveLogs(status) {
       if (this.$socket.connected) {
         this.$socket.emit("save-log", {
@@ -453,12 +483,6 @@ export default {
           user_id: this.getUserInfo.id,
           status: status,
         });
-        console.log(
-          "status is:",
-          this.getOnspotConsultation.session.id,
-          status,
-          this.getUserInfo.id
-        );
       } else {
         console.log("socket is", this.$socket);
       }
@@ -485,7 +509,6 @@ export default {
       );
     },
     async startScreenShare() {
-      console.log("startScreenShare");
       if (this.stream.isStartShareScreenWithVideoElement()) {
         await this.stream.startShareScreen(
           document.querySelector("#my-screen-share-content-video")
@@ -505,7 +528,6 @@ export default {
       this.screenShared = true;
     },
     stopScreenShare() {
-      console.log("stopScreenShare");
       this.stream.stopShareScreen();
       this.screenShared = false;
       document.querySelector("#my-screen-share-content-canvas").style.display =
@@ -610,7 +632,6 @@ export default {
         let response = await appointmentService.ringPatient({
           session_name: this.getOnspotConsultation.connect.sessionName,
         });
-        console.log("response", response);
         let timeInSeconds =
           (this.systemConfig &&
             this.systemConfig.virtual &&
