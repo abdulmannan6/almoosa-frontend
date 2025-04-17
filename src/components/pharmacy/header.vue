@@ -668,6 +668,10 @@ export default {
 }
 
 .middle-section {
+  // width:100%;
+  @media screen and (max-width:915px){
+        width: 100%;
+    }
   .search-field-wrapper {
     width: 620px;
     height: 56px;
@@ -682,7 +686,8 @@ export default {
     }
     @media screen and (max-width:915px){
         //  width: 620px;
-        width: 370px;
+        // width: 370px;
+        width: 100%;
     }
     @media screen and (max-width:415px){
         //  width: 620px;
@@ -707,9 +712,16 @@ export default {
 }
 
 .right-section {
+  @media screen and (max-width:915px){
+        width: 100%;
+    }
   .menu-wrapper {
     display: flex;
     gap: 1em;
+    @media screen and (max-width:915px){
+        width: 100%;
+        justify-content: space-between;;
+    }
 
     .particular-menu {
       display: flex;
