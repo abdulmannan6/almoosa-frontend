@@ -1049,11 +1049,8 @@
  "orderDelivered":"تم تسليم الطلب",
  "TheOrderNumber":"رقم الطلب",
  "hasBeenSuccessfullyDelivered":"تم تسليمها بنجاح",
-"goToHome":"اذهب إلى المنزل",
-"password":"كلمة المرور"
-
-
-
-
-
+ "goToHome":"اذهب إلى المنزل",
+ "password":"كلمة المرور",
+ "yourCartIsEmpty": "سلة مشترياتك فارغة",
+ "pleaseAddItemsToCartToProceed": "الرجاء إضافة عناصر للمتابعة"
 }

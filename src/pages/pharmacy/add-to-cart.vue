@@ -63,8 +63,7 @@
               <div class="heading">
                 <span>{{ $t("add-prescription") }}</span>
               </div>
-              <div class="description w200">
-                <span>{{ $t("you-can-upload-5-images") }}</span>
+              <div class="description w200" v-html="getLangSpecifiedString(prescriptionReqText.VALUE_EN, prescriptionReqText. VALUE_AR)">
               </div>
             </div>
             <div class="right">
@@ -280,6 +279,7 @@ export default {
       },
       productId: null,
       freeDeliveryAmount: 0,
+      prescriptionReqText: {},
       order: {
         prescriptions: [],
         coupon: null,
@@ -352,10 +352,14 @@ export default {
       })
     },
     handleCheckout() {
-      if (this.isPrescriptionRequired && !this.order.prescriptions.length) {
-        this.warningToast(this.$t("prescriptionRequired"));
-      } else {
-        this.createOrder();
+      if(userService.isAuthenticatedUser()){
+        if (this.isPrescriptionRequired && !this.order.prescriptions.length) {
+          this.warningToast(this.$t("prescriptionRequired"));
+        } else {
+          this.createOrder();
+        }
+      }else{
+        this.toggleAuthDialog();
       }
     },
     goToProductDetail(product) {
@@ -443,6 +447,8 @@ export default {
           const freeDelivery = items.find(
             (i) => i.SETTING_KEY === "Minimum Range for free Delivery"
           );
+          const prescriptionReqText = items.find(i => i.SETTING_KEY === 'Prescription');
+          this.prescriptionReqText = prescriptionReqText;
           if (vat) {
             this.vatTax = vat.VALUE_NUMERIC ? vat.VALUE_NUMERIC.toFixed(2) : 0;
             this.freeDeliveryAmount = freeDelivery.VALUE_NUMERIC;
@@ -495,8 +501,13 @@ export default {
     getCart() {
       EPharmacyService.getCart().then((resp) => {
         const status = resp.data.status;
-        if (status) {
+        if (status && resp.data.data) {
           this.products = resp.data.data.items;
+          if(!this.products.length){
+            this.showModal();
+          }
+        }else{
+          this.showModal();
         }
       });
     },
@@ -511,7 +522,8 @@ export default {
             this.setCart(this.products.length);
             if (!this.products.length) {
               this.removeOrderData();
-              this.navigateTo('Pharmacy Dashboard');
+              // this.navigateTo('Pharmacy Dashboard');
+              this.showModal();
             }
           }
         });
@@ -522,15 +534,20 @@ export default {
         if (this.isPrescriptionRequired && !this.prescriptions.length) {
           this.warningToast(this.$t("prescriptionRequired"));
         } else {
-          // if (this.productStatus === 'pre-order') {
-          // this.$router.push({ name: "Delivery Method", query: { productStatus: this.productStatus } })
-          // } else {
           this.openFreeShippingDialog = true;
-          // }
         }
       }else{
         this.toggleAuthDialog();
       }
+    },
+    showModal() {
+      this.successIconModal(
+        this.$t("yourCartIsEmpty"),
+        this.$t("pleaseAddItemsToCartToProceed"),
+        "m-payment-failure"
+      ).then(() => {
+        this.$router.back();
+    });
     },
     handleCloseFreeShippingDialog(openFreeShippingDialog) {
       this.openFreeShippingDialog = openFreeShippingDialog;

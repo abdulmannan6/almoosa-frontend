@@ -48,14 +48,7 @@
                   alt=""
                 />
               </div>
-              <div class="description w200">
-                {{
-                  getLangSpecifiedString(
-                    pickupAddress.VALUE_EN,
-                    pickupAddress.VALUE_AR
-                  )
-                }}
-              </div>
+              <div class="description w200" v-html="getLangSpecifiedString(pickupAddress.VALUE_EN, pickupAddress.VALUE_AR)"></div>
             </div>
             <div
               class="side-info home-delivery"
@@ -176,13 +169,11 @@
                   subDeliveryType !== 'fast-delivery' &&
                   subDeliveryType !== 'pickup-now'
                 "
-              >
-                {{
-                  getLangSpecifiedString(
+                v-html="getLangSpecifiedString(
                     homeDeliveryDetail.VALUE_EN,
                     homeDeliveryDetail.VALUE_AR
-                  )
-                }}
+                  )"
+              >
               </div>
             </div>
           </div>
@@ -798,6 +789,15 @@ deg2rad(deg) {
               padding-inline: 0.3em;
             }
           }
+
+          .description /deep/ p {
+              margin-block-start: 0 !important;
+              margin-block-end: 0 !important;
+              margin: 0 !important;
+              font-size: inherit !important;
+              line-height: inherit !important;
+              letter-spacing: inherit !important;
+            }
         }
 
         .pickup-time-section {

@@ -1053,5 +1053,7 @@
  "TheOrderNumber":"The Order Number",
  "hasBeenSuccessfullyDelivered":"Has Been Successfully Delivered",
 "goToHome":"Go To Home",
-"password":"Password"
+"password":"Password",
+"yourCartIsEmpty": "Your cart is empty",
+"pleaseAddItemsToCartToProceed": "Please add items to proceed further"
 }

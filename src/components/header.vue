@@ -185,6 +185,7 @@ export default {
   },
   methods: {
     ...mapActions("user", ["removeUserInfo", "setUserInfo", "updateUserInfo"]),
+    ...mapActions("pharmacy", ['clearCart']),
     async checkUserLanguage() {
       if (this.getUserInfo.app_language != this.currentAppLang) {
         await userService.changeLanguage(this.currentAppLang);
@@ -302,6 +303,8 @@ export default {
       await userService.logout();
       this.removeUserInfo();
       this.removeFCMToken();
+      userService.removeGuestId();
+      this.clearCart();
       this.navigateTo({ name: "Login Dashboard" });
     },
     viewProfile() {
