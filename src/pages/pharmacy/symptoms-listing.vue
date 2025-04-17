@@ -40,7 +40,8 @@ export default {
     },
     methods: {
         getSymptoms() {
-            EPharmacyService.getSymptoms().then((resp) => {
+            const query = '?status=1';
+            EPharmacyService.getSymptoms(query).then((resp) => {
                 const status = resp.data.status;
                 if (status) {
                     this.symptoms = resp.data.data.items;

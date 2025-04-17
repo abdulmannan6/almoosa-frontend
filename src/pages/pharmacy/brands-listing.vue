@@ -187,7 +187,8 @@ export default {
             this.$router.push({ name: 'Categorized Products', query: { title_en, title_ar, id, type: CATEGORIZED_PROD_TYPES.BRAND  } })
         },
         getBrands(){
-            EPharmacyService.getBrands().then((resp) => {
+            const query = '?status=1';
+            EPharmacyService.getBrands(query).then((resp) => {
                 const status = resp.data.status;
                 if(status){
                     this.brands = resp.data.data.items;
