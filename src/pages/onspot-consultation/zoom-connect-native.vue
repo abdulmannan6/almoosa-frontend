@@ -54,20 +54,22 @@
           height="1080"
         ></canvas>
         <div class="display-name responsive">
-          <i
-            class="fa fa-volume-off"
-            aria-hidden="true"
-            v-if="getMicStatusForParticipant() == undefined"
-          ></i>
-          <i
-            v-else
-            class="fa"
-            :class="{
-              'fa-microphone': !getMicStatusForParticipant(),
-              'fa-microphone-slash': getMicStatusForParticipant(),
-            }"
-            aria-hidden="true"
-          ></i>
+          <template v-if="isParticipantJoined">
+            <i
+              class="fa fa-volume-off"
+              aria-hidden="true"
+              v-if="getMicStatusForParticipant() == undefined"
+            ></i>
+            <i
+              v-else
+              class="fa"
+              :class="{
+                'fa-microphone': !getMicStatusForParticipant(),
+                'fa-microphone-slash': getMicStatusForParticipant(),
+              }"
+              aria-hidden="true"
+            ></i>
+          </template>
           {{
             isParticipantJoined
               ? getFullName(getOnspotConsultation.user)
