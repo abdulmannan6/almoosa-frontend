@@ -656,7 +656,9 @@ export default {
       }
     },
     destroySession() {
-      this.$socket.emit("remove-request-consultation");
+      // setTimeout(() => {
+      //   this.$socket.emit("remove-request-consultation");
+      // }, 1000);
       this.openFeedbackModal();
     },
     openFeedbackModal() {
