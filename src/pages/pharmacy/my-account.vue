@@ -146,7 +146,7 @@
                         <div class="particular-address-left-part">
 
                             <div class="radio-btn" v-if="addressPicker">
-                                <input type="radio" accentcolor="green" @change="handlePickAddress(address)" :checked="address.ID == selectedDeliveryAddress ? currentDeliveryAddress.ID : null">
+                                <input type="radio" accentcolor="green" @change="handlePickAddress(address)" :checked="isSelectedAddress(address)">
                             </div>
 
                             <div class="second-left-part">
@@ -272,6 +272,7 @@ export default {
                 LATITUDE: 24.72,
                 LONGITUDE: 46.69
             },
+            deliveryMethodQuery: {},
             addressPicker: false,
             orders: [],
             center: { lat: 37.7749, lng: -122.4194 },
@@ -317,10 +318,18 @@ export default {
         handlePickAddress(address){
             this.selectedDeliveryAddress = address;
             userService.setDeliveryAddress(address);
-            this.$router.back();
+            this.$router.push({name: 'Delivery Method', query: this.deliveryMethodQuery})
+            // this.$router.back();
         },
         goToReorder() {
             this.$router.push({ name: 'Add To Cart' })
+        },
+        isSelectedAddress(address){
+            if(this.selectedDeliveryAddress){
+                return address.ID == this.selectedDeliveryAddress.ID
+            }else{
+                return false;
+            }
         },
         async handleDeleteAddress(addressId) {
             const resp = await this.confirmModal('areYouSureYouWantToDelete', 'yes', 'no');
@@ -424,6 +433,11 @@ export default {
         this.addressPicker = this.$route.query.addressPicker;
         if (this.addressPicker) {
             this.tabs.splice(0, 1);
+            const query = {...this.$route.query};
+            delete query.tab;
+            delete query.addressPicker;
+            this.deliveryMethodQuery = query;
+
         } else {
             this.getMyOrders();
             this.$gmapApiPromiseLazy().then(() => {
@@ -432,6 +446,7 @@ export default {
         }
         this.getUserAddresses();
         this.selectedDeliveryAddress = userService.getDeliveryAddress();
+        console.log(this.selectedDeliveryAddress, 'address')
     }
 }
 </script>

@@ -77,6 +77,12 @@
                 grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
             }
 
+            &.short {
+                @media screen and (min-width: 768px) {
+                    justify-content: flex-start !important;
+                }
+            }
+
             .particular-brand {
                 width: 150px;
                 display: flex;

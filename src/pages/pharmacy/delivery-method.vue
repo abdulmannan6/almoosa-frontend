@@ -8,33 +8,19 @@
               <span>{{ $t("choose-your-preffered-option") }}</span>
             </div>
             <div class="options-wrapper w200">
-              <div
-                class="particular-option"
-                :class="{ active: deliveryType === 'pickup' }"
-                @click="onDeliveryTypeChange('pickup')"
-              >
+              <div class="particular-option" :class="{ active: deliveryType === 'pickup' }"
+                @click="onDeliveryTypeChange('pickup')">
                 <div class="radio-field">
-                  <input
-                    type="radio"
-                    name="delivery-type"
-                    :checked="deliveryType === 'pickup'"
-                  />
+                  <input type="radio" name="delivery-type" :checked="deliveryType === 'pickup'" />
                 </div>
                 <div class="option-title">
                   <span>{{ $t("pickup") }}</span>
                 </div>
               </div>
-              <div
-                class="particular-option"
-                :class="{ active: deliveryType === 'home_delivery' }"
-                @click="onDeliveryTypeChange('home_delivery')"
-              >
+              <div class="particular-option" :class="{ active: deliveryType === 'home_delivery' }"
+                @click="onDeliveryTypeChange('home_delivery')">
                 <div class="radio-field">
-                  <input
-                    type="radio"
-                    name="delivery-type"
-                    :checked="deliveryType === 'home_delivery'"
-                  />
+                  <input type="radio" name="delivery-type" :checked="deliveryType === 'home_delivery'" />
                 </div>
                 <div class="option-title">
                   <span>{{ $t("home-delivery") }}</span>
@@ -43,28 +29,18 @@
             </div>
             <div class="side-info pickup" v-if="deliveryType === 'pickup'">
               <div class="info-icon">
-                <img
-                  src="../../assets/images/pharmacy/info-green-icon.svg"
-                  alt=""
-                />
+                <img src="../../assets/images/pharmacy/info-green-icon.svg" alt="" />
               </div>
-              <div class="description w200" v-html="getLangSpecifiedString(pickupAddress.VALUE_EN, pickupAddress.VALUE_AR)"></div>
+              <div class="description w200"
+                v-html="getLangSpecifiedString(pickupAddress.VALUE_EN, pickupAddress.VALUE_AR)"></div>
             </div>
-            <div
-              class="side-info home-delivery"
-              v-if="deliveryType === 'home_delivery'"
-            >
+            <div class="side-info home-delivery" v-if="deliveryType === 'home_delivery'">
               <div class="info-icon">
-                <img
-                  src="../../assets/images/pharmacy/info-green-icon.svg"
-                  alt=""
-                />
+                <img src="../../assets/images/pharmacy/info-green-icon.svg" alt="" />
               </div>
               <div class="description w200">
                 <span>{{ $t("if-total-amount-gte-to") }}</span>
-                <span class="amount w500"
-                  >{{ $t("SAR") }} {{ freeDeliveryAmount }}</span
-                >
+                <span class="amount w500">{{ $t("SAR") }} {{ freeDeliveryAmount }}</span>
                 <span>{{ $t("then-shopping-is-free") }}</span>
               </div>
             </div>
@@ -74,17 +50,10 @@
               <span>{{ $t("select-option") }}</span>
             </div>
             <div class="options-wrapper w200">
-              <div
-                class="particular-option"
-                v-for="option of subDeliveryTypes"
-                :class="{ active: subDeliveryType === option.value }"
-                @click="onSubDeliveryTypeChange(option)"
-              >
+              <div class="particular-option" v-for="option of subDeliveryTypes"
+                :class="{ active: subDeliveryType === option.value }" @click="onSubDeliveryTypeChange(option)">
                 <div class="radio-field">
-                  <input
-                    type="radio"
-                    :checked="subDeliveryType === option.value"
-                  />
+                  <input type="radio" :checked="subDeliveryType === option.value" />
                 </div>
                 <div class="option-title">
                   <span>{{ $t(option.title) }}</span>
@@ -92,48 +61,34 @@
               </div>
             </div>
 
-            <div
-              class="side-info pickup"
-              v-if="
-                deliveryType === 'home_delivery' &&
-                subDeliveryType === 'fast-delivery'
-              "
-            >
+            <div class="side-info pickup" v-if="
+              deliveryType === 'home_delivery' &&
+              subDeliveryType === 'fast_delivery'
+            ">
               <div class="info-icon">
-                <img
-                  src="../../assets/images/pharmacy/info-green-icon.svg"
-                  alt=""
-                />
+                <img src="../../assets/images/pharmacy/info-green-icon.svg" alt="" />
               </div>
               <div class="description w200">
-                <span>{{
+                <span v-html="
                   getLangSpecifiedString(
                     fastDeliveryCharges.VALUE_EN,
                     fastDeliveryCharges.VALUE_AR
                   )
-                }}</span>
-                <span class="amount w500"
-                  >{{ $t("SAR") }} {{ fastDeliveryCharges.VALUE_NUMERIC }}</span
-                >
+                "></span>
+                <span class="amount w500">{{ $t("SAR") }} {{ fastDeliveryCharges.VALUE_NUMERIC }}</span>
                 <span>{{ $t("will be apply") }}</span>
               </div>
             </div>
           </div>
-          <div
-            class="pickup-time-section"
-            v-if="
-              subDeliveryType !== 'fast_delivery' &&
-              subDeliveryType !== 'pickup_now'
-            "
-          >
+          <div class="pickup-time-section" v-if="
+            subDeliveryType !== 'fast_delivery' &&
+            subDeliveryType !== 'pickup_now'
+          ">
             <div class="heading">
-              <span
-                v-if="
-                  deliveryType === 'home_delivery' &&
-                  subDeliveryType === 'normal_delivery'
-                "
-                >{{ $t("select-delivery-time") }}</span
-              >
+              <span v-if="
+                deliveryType === 'home_delivery' &&
+                subDeliveryType === 'normal_delivery'
+              ">{{ $t("select-delivery-time") }}</span>
               <span v-else>{{ $t("select-pickup-time") }}</span>
             </div>
             <div class="input-field">
@@ -158,22 +113,15 @@
             </div>
             <div class="side-info">
               <div class="info-icon">
-                <img
-                  src="../../assets/images/pharmacy/info-green-icon.svg"
-                  alt=""
-                />
+                <img src="../../assets/images/pharmacy/info-green-icon.svg" alt="" />
               </div>
-              <div
-                class="description w200"
-                v-if="
-                  subDeliveryType !== 'fast-delivery' &&
-                  subDeliveryType !== 'pickup-now'
-                "
-                v-html="getLangSpecifiedString(
-                    homeDeliveryDetail.VALUE_EN,
-                    homeDeliveryDetail.VALUE_AR
-                  )"
-              >
+              <div class="description w200" v-if="
+                subDeliveryType !== 'fast-delivery' &&
+                subDeliveryType !== 'pickup-now'
+              " v-html="getLangSpecifiedString(
+                homeDeliveryDetail.VALUE_EN,
+                homeDeliveryDetail.VALUE_AR
+              )">
               </div>
             </div>
           </div>
@@ -181,20 +129,14 @@
       </div>
 
       <div class="cart-right" :class="productStatus">
-        <div
-          class="delivery-address-section"
-          v-if="deliveryType === 'home_delivery'"
-        >
+        <div class="delivery-address-section" v-if="deliveryType === 'home_delivery'">
           <div class="delivery-address-header">
             <div class="heading">
               <span>{{ $t("address") }}</span>
             </div>
             <div class="change-address w200" @click="goToChangeAddress()">
               <div class="icon">
-                <img
-                  src="../../assets/images/pharmacy/green-pencil.svg"
-                  alt=""
-                />
+                <img src="../../assets/images/pharmacy/green-pencil.svg" alt="" />
               </div>
               <span class="change-text" v-if="currentDeliveryAddress">{{
                 $t("change")
@@ -218,18 +160,11 @@
             <span>{{ $t("select-payment-method") }}</span>
           </div>
           <div class="methods-wrapper">
-            <div
-              class="particular-method"
-              v-for="(paymentMethod, index) of paymentMethods"
-              :key="index"
+            <div class="particular-method" v-for="(paymentMethod, index) of paymentMethods" :key="index"
               @click="onChangePaymentMethod(paymentMethod.value)"
-              :class="{ active: paymentMethod.value === order.payment_method }"
-            >
+              :class="{ active: paymentMethod.value === order.payment_method }">
               <div class="radio-field">
-                <input
-                  type="radio"
-                  :checked="order.payment_method === paymentMethod.value"
-                />
+                <input type="radio" :checked="order.payment_method === paymentMethod.value" />
               </div>
               <div class="method-logo">
                 <img :src="paymentMethod.icon" alt="" />
@@ -274,10 +209,7 @@
                             </div>
                         </div> -->
           <div class="summary-items w200">
-            <div
-              class="particular-summary-item"
-              v-for="summary of summaryItems"
-            >
+            <div class="particular-summary-item" v-for="summary of summaryItems">
               <div class="item-name">
                 <span>{{ $t(summary.title, { percentage: vatTax }) }}</span>
               </div>
@@ -290,10 +222,8 @@
                 <span>{{ $t("total") }}</span>
               </div>
               <div class="amount">
-                <span
-                  >{{ $t("SAR") }}
-                  {{ this.paymentSummary.totalAmount.amount }}</span
-                >
+                <span>{{ $t("SAR") }}
+                  {{ this.paymentSummary.totalAmount.amount }}</span>
               </div>
             </div>
           </div>
@@ -432,23 +362,23 @@ export default {
     placeOrder() {
       this.navigateTo("Order Placed");
     },
-  getDistanceFromLatLonInKm(lat1, lon1, lat2, lon2) {
-  const R = 6371; // Radius of the Earth in km
-  const dLat = this.deg2rad(lat2 - lat1);
-  const dLon = this.deg2rad(lon2 - lon1);
-  const a =
-    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-    Math.cos(this.deg2rad(lat1)) *
-      Math.cos(this.deg2rad(lat2)) *
-      Math.sin(dLon / 2) *
-      Math.sin(dLon / 2);
-  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-  return R * c; // Distance in km
-},
+    getDistanceFromLatLonInKm(lat1, lon1, lat2, lon2) {
+      const R = 6371; // Radius of the Earth in km
+      const dLat = this.deg2rad(lat2 - lat1);
+      const dLon = this.deg2rad(lon2 - lon1);
+      const a =
+        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos(this.deg2rad(lat1)) *
+        Math.cos(this.deg2rad(lat2)) *
+        Math.sin(dLon / 2) *
+        Math.sin(dLon / 2);
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      return R * c; // Distance in km
+    },
 
-deg2rad(deg) {
-  return deg * (Math.PI / 180);
-},
+    deg2rad(deg) {
+      return deg * (Math.PI / 180);
+    },
     onChangePaymentMethod(paymentMethod) {
       this.order.payment_method = paymentMethod;
     },
@@ -466,6 +396,10 @@ deg2rad(deg) {
       const query = {
         tab: "addresses",
         addressPicker: true,
+        deliveryType: this.deliveryType,
+        subDeliveryType: this.subDeliveryType,
+        time: this.order.time,
+        date: this.order.date,
       };
       this.$router.push({ name: "My Account", query });
     },
@@ -564,14 +498,18 @@ deg2rad(deg) {
             if (!this.order.time || !this.order.date) {
               this.warningToast(this.$t("timeAndDateRequired"));
             } else {
-              if (this.deliveryType === "home_delivery") {
-                if (!this.currentDeliveryAddress) {
-                  this.warningToast(this.$t("deliveryAddressRequired"));
+              if (!this.isDateTimeInFuture(this.order.date, this.order.time)) {
+                this.warningToast('Date and time are in the past');
+              } else {
+                if (this.deliveryType === "home_delivery") {
+                  if (!this.currentDeliveryAddress) {
+                    this.warningToast(this.$t("deliveryAddressRequired"));
+                  } else {
+                    this.createOrder();
+                  }
                 } else {
                   this.createOrder();
                 }
-              } else {
-                this.createOrder();
               }
             }
           } else if (this.deliveryType === "home_delivery") {
@@ -588,8 +526,20 @@ deg2rad(deg) {
     },
   },
   mounted() {
-    console.log(this.getDistanceFromLatLonInKm(28.4212,70.2989,31.5204,74.3587))
-    this.productStatus = this.$route.query.productStatus;
+    const query = this.$route.query;
+    this.productStatus = query.productStatus;
+    if(query.deliveryType){
+      this.deliveryType = query.deliveryType;
+    }
+    if(query.subDeliveryType){
+      this.subDeliveryType = query.subDeliveryType;
+    }
+    if(query.time){
+      this.order.time = query.time;
+    }
+    if(query.date){
+      this.order.date = query.date;
+    }
     this.currentDeliveryAddress = userService.getDeliveryAddress();
     this.getCmsSettings();
     this.getCart();
@@ -613,12 +563,10 @@ deg2rad(deg) {
     },
     voucherCashback() {
       let cashback = 0;
-      const {
-        couponDetail: { TYPE, DISCOUNT },
-      } = this.order;
-      if (TYPE === "percentage") {
-        cashback = DISCOUNT;
-      }
+      const { couponDetail: { DISCOUNT } } = this.order;
+      // if (TYPE === "percentage") {
+      cashback = DISCOUNT;
+      // }
       return cashback;
     },
     flatSummaryItems() {
@@ -645,9 +593,18 @@ deg2rad(deg) {
         totalVatAmount + totalAmountExcelVat
       ).toFixed(2);
       this.paymentSummary.totalVat.amount = totalVatAmount.toFixed(2);
-      couponDiscount =
-        this.paymentSummary.subTotalInclVat.amount *
-        (this.order.couponDetail ? this.voucherCashback / 100 : 0);
+      // couponDiscount =
+      //   this.paymentSummary.subTotalInclVat.amount *
+      //   (this.order.couponDetail ? this.voucherCashback / 100 : 0);
+      if (this.order.couponDetail) {
+        if (this.order.couponDetail.TYPE === 'percentage') {
+          couponDiscount = this.paymentSummary.subTotalInclVat.amount * this.voucherCashback / 100
+        } else {
+          couponDiscount = this.voucherCashback;
+        }
+      } else {
+        couponDiscount = 0;
+      }
       this.paymentSummary.totalAmount.amount = (
         totalVatAmount +
         totalAmountExcelVat -
@@ -791,13 +748,13 @@ deg2rad(deg) {
           }
 
           .description /deep/ p {
-              margin-block-start: 0 !important;
-              margin-block-end: 0 !important;
-              margin: 0 !important;
-              font-size: inherit !important;
-              line-height: inherit !important;
-              letter-spacing: inherit !important;
-            }
+            margin-block-start: 0 !important;
+            margin-block-end: 0 !important;
+            margin: 0 !important;
+            font-size: inherit !important;
+            line-height: inherit !important;
+            letter-spacing: inherit !important;
+          }
         }
 
         .pickup-time-section {

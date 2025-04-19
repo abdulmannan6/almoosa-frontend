@@ -939,7 +939,7 @@
   "purchase-Now":"Purchase Now",
   "special-offer": "Special Offer",
   "add": "Add",
-  "cashback-rewarded-to-you": "{cashback}% Cashback rewarded to you",
+  "cashback-rewarded-to-you": "{cashback} Cashback rewarded to you",
   "Subtotal (Excel. VAT)": "Subtotal (Excel. VAT)",
   "Subtotal (Incl. VAT)": "Subtotal (Incl. VAT)",
   "Total VAT": "Total VAT",
@@ -1058,5 +1058,6 @@
 "pleaseAddItemsToCartToProceed": "Please add items to proceed further",
 "search-for-brands": "Search for brands",
 "search-for-symptoms": "Search for symptoms",
-"search-for-categories": "Search for categories"
+"search-for-categories": "Search for categories",
+"fileTypeMustBeImage": "File type must be image"
 }

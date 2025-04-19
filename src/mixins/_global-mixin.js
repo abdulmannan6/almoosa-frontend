@@ -457,6 +457,11 @@ export default {
                 return date.format("DD MMM");
             }
         },
+        isDateTimeInFuture(dateInput, timeInput) {        
+            const combinedDateTime = new Date(`${dateInput}T${timeInput}`);
+            const now = new Date();
+            return combinedDateTime > now;
+          },
         getYear(dateString, utc = true) {
             let date = this.moment(dateString);
             if (utc) {
@@ -784,7 +789,11 @@ export default {
             }
         },
         getLangSpecifiedString(engStr, arStr) {
-            return document.dir === 'ltr' ? engStr : arStr;
+            if(typeof engStr === 'string'){
+                return document.dir === 'ltr' ? engStr : arStr;
+            }else{
+                return ''
+            }
         },
         isAllowedToPay(appointment_time) {
             let now = this.moment().utcOffset(0, true);

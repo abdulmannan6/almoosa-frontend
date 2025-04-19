@@ -157,8 +157,9 @@ export default {
     this.checkTermsAndConditions();
   },
   mounted() {
+    console.log(this.$i18n.locale, 'locale')
     this.layoutType = this.$i18n.locale == "en" ? "ltr" : "rtl";
-    this.switchLanguage(this.layoutType);
+    this.$i18n.locale = this.layoutType == "rtl" ? "ar" : "en";
   },
   methods: {
 
@@ -170,6 +171,7 @@ export default {
         this.layoutType = this.layoutType == "ltr" ? "rtl" : "ltr";
       }
       this.$store.dispatch("layout/setLayoutType", this.layoutType);
+      console.log(this.layoutType, 'laouttype')
       this.$i18n.locale = this.layoutType == "rtl" ? "ar" : "en";
     },
 

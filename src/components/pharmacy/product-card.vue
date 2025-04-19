@@ -82,7 +82,6 @@ export default {
             this.navigateTo('Add To Cart');
         },
         handleAddToCart() {
-            // if(this.isUserAuthenticated){
             const { PRODUCT_ID } = this.product;
             EPharmacyService.addToCart({ PRODUCT_ID, QUANTITY: 1 }).then((resp) => {
                 const status = resp.data.status;
@@ -94,9 +93,6 @@ export default {
                     }
                 }
             })
-            // }else{
-            // this.toggleAuthDialog();
-            // }
         },
         goToProductDetail() {
             this.$router.push({ name: 'Product Detail', query: { id: this.product.PRODUCT_ID } });

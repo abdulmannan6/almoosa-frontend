@@ -216,11 +216,11 @@ export default {
         },
         handleBuyNow() {
             // if (this.isUserAuthenticated) {
-                if (this.product.PRODUCT_IS_PRE_ORDER_ITEM) {
-                    this.goToCartPage(this.product.PRODUCT_ID);
-                } else {
-                    this.increaseQuantity(true);
-                }
+            if (this.product.PRODUCT_IS_PRE_ORDER_ITEM) {
+                this.goToCartPage(this.product.PRODUCT_ID);
+            } else {
+                this.increaseQuantity(true);
+            }
             // } else {
             //     this.toggleAuthDialog();
             // }
@@ -256,51 +256,50 @@ export default {
             this.currentProdImage = image;
         },
         increaseQuantity(shouldNavigate = false) {
-            // if (this.isUserAuthenticated) {
-                if (this.product.CART_COUNT <= this.product.STOCK_QUANTITY) {
-                    const count = this.product.CART_COUNT;
-                    this.product.CART_COUNT++;
-                    this.product.STOCK_QUANTITY--;
-                    const { PRODUCT_ID } = this.product;
-                    EPharmacyService.addToCart({ PRODUCT_ID, QUANTITY: 1 }).then((resp) => {
-                        const { status = false } = resp.data;
-                        const { GUEST_ID } = resp.data.data;
-                        if (!status) {
-                            this.product.CART_COUNT--;
-                            this.product.STOCK_QUANTITY++;
-                        } else {
-                            if (count == 0) {
-                                this.setCart(this.product.CART_COUNT);
-                            }
-                            if (GUEST_ID) {
-                                userService.setGuestId(GUEST_ID);
-                            }
-                            if (shouldNavigate) {
-                                this.goToCartPage();
-                            }
+            if (this.product.STOCK_QUANTITY) {
+                const count = this.product.CART_COUNT;
+                this.product.CART_COUNT++;
+                this.product.STOCK_QUANTITY--;
+                const { PRODUCT_ID } = this.product;
+                EPharmacyService.addToCart({ PRODUCT_ID, QUANTITY: 1 }).then((resp) => {
+                    const { status = false } = resp.data;
+                    const { GUEST_ID } = resp.data.data;
+                    if (!status) {
+                        this.product.CART_COUNT--;
+                        this.product.STOCK_QUANTITY++;
+                    } else {
+                        if (count == 0) {
+                            this.setCart(this.product.CART_COUNT);
                         }
-                    })
-                } else {
-                    this.warningToast(this.$t('productStockFull'))
-                }
+                        if (GUEST_ID) {
+                            userService.setGuestId(GUEST_ID);
+                        }
+                        if (shouldNavigate) {
+                            this.goToCartPage();
+                        }
+                    }
+                })
+            } else {
+                this.warningToast(this.$t('productStockFull'))
+            }
             // } else {
             //     this.toggleAuthDialog();
             // }
         },
         decreaseQuantity() {
             // if (this.isUserAuthenticated) {
-                if (this.product.CART_COUNT > 1) {
-                    this.product.CART_COUNT--;
-                    this.product.STOCK_QUANTITY++;
-                    const { PRODUCT_ID, CART_COUNT: QUANTITY, CART_ID } = this.product;
-                    EPharmacyService.updateCart(CART_ID, { PRODUCT_ID, QUANTITY }).then((resp) => {
-                        const status = resp.data.status;
-                        if (!status) {
-                            this.product.CART_COUNT++;
-                            this.product.STOCK_QUANTITY--;
-                        }
-                    })
-                }
+            if (this.product.CART_COUNT > 1) {
+                this.product.CART_COUNT--;
+                this.product.STOCK_QUANTITY++;
+                const { PRODUCT_ID, CART_COUNT: QUANTITY, CART_ID } = this.product;
+                EPharmacyService.updateCart(CART_ID, { PRODUCT_ID, QUANTITY }).then((resp) => {
+                    const status = resp.data.status;
+                    if (!status) {
+                        this.product.CART_COUNT++;
+                        this.product.STOCK_QUANTITY--;
+                    }
+                })
+            }
             // } else {
             //     this.toggleAuthDialog();
             // }
@@ -310,6 +309,9 @@ export default {
                 const status = resp.data.status;
                 if (status) {
                     this.product = resp.data.data;
+                    if (this.product.CART_COUNT) {
+                        this.product.STOCK_QUANTITY = this.product.STOCK_QUANTITY - this.product.CART_COUNT;
+                    }
                     this.currentProdImage = this.product.IMAGES[0];
                     this.descriptions[0].answer_en = this.product.PRODUCT_DESCRIPTION_EN;
                     this.descriptions[0].answer_ar = this.product.PRODUCT_DESCRIPTION_AR;

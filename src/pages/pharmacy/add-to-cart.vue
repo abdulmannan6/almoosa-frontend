@@ -15,7 +15,7 @@
         <div class="products-listing">
           <div class="particular-product" v-for="(product, index) of products">
             <div class="product-detail">
-              <div class="product-image" @click="goToProductDetail(product)">
+              <div class="product-image" @click="goToProductDetail(product.PRODUCT_ID)">
                 <img :src="getPharmacyImageUrl(product.IMAGE ? product.IMAGE : product.IMAGES ? product.IMAGES[0] : '')
                   " alt="" />
               </div>
@@ -29,7 +29,7 @@
                   }}</span>
                 </div>
                 <div class="product-price">
-                  <span>{{ $t("SAR") }} {{ product.price }}</span>
+                  <span>{{ $t("SAR") }} {{ product.STOCK_SELLING_PRICE.toPrecision(4) }}</span>
                 </div>
               </div>
             </div>
@@ -69,7 +69,7 @@
             <div class="right">
               <div class="add-images-btn" v-if="prescriptions.length <= 5">
                 <label for="add-img">{{ $t("add-images") }}</label>
-                <input type="file" @change="handleUploadPrescription($event)" style="display: none" id="add-img" />
+                <input type="file" @change="handleUploadPrescription($event)" style="display: none" id="add-img" accept="image/*" />
               </div>
             </div>
           </div>
@@ -108,7 +108,10 @@
                 </div>
                 <div class="reward-text">
                   {{
+                    order.couponDetail.TYPE === 'percentage' ?
                     $t("cashback-rewarded-to-you", {
+                      cashback: `${voucherCashback}%`,
+                    }): $t('sar') + ' ' + $t("cashback-rewarded-to-you", {
                       cashback: voucherCashback,
                     })
                   }}
@@ -220,8 +223,7 @@
               </div>
             </div>
           </div>
-          <div class="only-text">
-            <span>{{ $t('*Some medications require a prescription. Please upload your prescription to proceed with checkout.')}}</span>
+          <div class="only-text injected-html" v-html="getLangSpecifiedString(presRequiredText.VALUE_EN, presRequiredText.VALUE_AR)">
           </div>
           <template v-if="products.length">
             <div class="delivery-method-btn" v-if="!productId">
@@ -286,6 +288,7 @@ export default {
         wallet_amount: 0,
       },
       vatTax: 0,
+      presRequiredText: {},
       prescriptions: [],
       couponDetail: null,
       products: [],
@@ -362,22 +365,25 @@ export default {
         this.toggleAuthDialog();
       }
     },
-    goToProductDetail(product) {
-      this.$router.push({ name: "Product Detail", query: { ...product } });
+    goToProductDetail(id) {
+      this.$router.push({ name: "Product Detail", query: { id } });
     },
     goToHome() {
       this.$router.push({ name: "Pharmacy Dashboard" });
     },
     handleUploadPrescription(event) {
       if(userService.isAuthenticatedUser()){
-        const {
-          target: { files },
-        } = event;
+        const {target: { files }} = event;
         const file = files[0];
-        this.order.prescriptions = [...this.order.prescriptions, file];
-        this.prescriptions = [...this.prescriptions, URL.createObjectURL(file)];
-        this.setOrderData(this.order);
-        event.target.value = "";
+        const isImage = file.type.startsWith('image/');
+        if(isImage){
+          this.order.prescriptions = [...this.order.prescriptions, file];
+          this.prescriptions = [...this.prescriptions, URL.createObjectURL(file)];
+          this.setOrderData(this.order);
+          event.target.value = "";
+        }else{
+          this.warningToast(this.$t('fileTypeMustBeImage'));
+        }
       }else{
         this.toggleAuthDialog();
       }
@@ -448,7 +454,9 @@ export default {
             (i) => i.SETTING_KEY === "Minimum Range for free Delivery"
           );
           const prescriptionReqText = items.find(i => i.SETTING_KEY === 'Prescription');
+          const presRequiredText = items.find(i => i.SETTING_KEY === 'Prescription Required');
           this.prescriptionReqText = prescriptionReqText;
+          this.presRequiredText = presRequiredText;
           if (vat) {
             this.vatTax = vat.VALUE_NUMERIC ? vat.VALUE_NUMERIC.toFixed(2) : 0;
             this.freeDeliveryAmount = freeDelivery.VALUE_NUMERIC;
@@ -576,9 +584,6 @@ export default {
         this.vatTax = parseFloat(this.vatTax);
         CART_QUANTITY = parseFloat(CART_QUANTITY);
         totalAmountExcelVat += STOCK_SELLING_PRICE * product.CART_QUANTITY;
-        console.log(CART_QUANTITY, "cart quantity");
-        console.log(STOCK_SELLING_PRICE, "selling price");
-        console.log(this.vatTax, "vat tax");
       });
       this.paymentSummary.subTotalExcelVat.amount =
         totalAmountExcelVat.toFixed(2);
@@ -588,9 +593,18 @@ export default {
         totalVatAmount + totalAmountExcelVat
       ).toFixed(2);
       this.paymentSummary.totalVat.amount = totalVatAmount.toFixed(2);
-      couponDiscount =
-        this.paymentSummary.subTotalInclVat.amount *
-        (this.order.couponDetail ? this.voucherCashback / 100 : 0);
+      if(this.order.couponDetail){
+        if(this.order.couponDetail.TYPE === 'percentage'){
+          couponDiscount = this.paymentSummary.subTotalInclVat.amount * this.voucherCashback / 100
+        }else{
+          couponDiscount = this.voucherCashback;
+        }
+      }else{
+        couponDiscount = 0;
+      }
+      // couponDiscount =
+      //   this.paymentSummary.subTotalInclVat.amount *
+      //   (this.order.couponDetail ? this.voucherCashback / 100 : 0);
       this.paymentSummary.totalAmount.amount = (
         totalVatAmount +
         totalAmountExcelVat -
@@ -613,11 +627,13 @@ export default {
     voucherCashback() {
       let cashback = 0;
       const {
-        couponDetail: { TYPE, DISCOUNT },
+        couponDetail: { DISCOUNT },
       } = this.order;
-      if (TYPE === "percentage") {
+      // if (TYPE === "percentage") {
         cashback = DISCOUNT;
-      }
+      // }else{
+      //   cashback = 
+      // }
       return cashback;
     },
   },
@@ -647,6 +663,15 @@ export default {
   display: flex;
   flex-direction: column;
   gap: 2em;
+
+  .injected-html /deep/ p {
+            margin-block-start: 0 !important;
+            margin-block-end: 0 !important;
+            margin: 0 !important;
+            font-size: inherit !important;
+            line-height: inherit !important;
+            letter-spacing: inherit !important;
+          }
 
   .back-navigation-section {
     width: 100%;
