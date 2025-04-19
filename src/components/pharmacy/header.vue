@@ -684,6 +684,10 @@ export default {
 }
 
 .middle-section {
+  @media screen and (max-width:915px) {
+    width: 100%;
+  }
+
   .search-field-wrapper {
     width: 620px;
     height: 56px;
@@ -699,8 +703,7 @@ export default {
     }
 
     @media screen and (max-width:915px) {
-      //  width: 620px;
-      width: 370px;
+      width: 100%;
     }
 
     @media screen and (max-width:415px) {
@@ -726,9 +729,22 @@ export default {
 }
 
 .right-section {
+  @media screen and (max-width:915px) {
+    width: 100%;
+  }
+
+  @media screen and (max-width:915px) {
+    width: 100%;
+  }
+
   .menu-wrapper {
     display: flex;
     gap: 1em;
+
+    @media screen and (max-width:915px) {
+      justify-content: space-between;
+      width: 100%;
+    }
 
     .particular-menu {
       display: flex;
