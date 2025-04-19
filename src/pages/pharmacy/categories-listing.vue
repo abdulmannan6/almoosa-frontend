@@ -1,7 +1,7 @@
 <template>
     <div class="brands-main">
-        <div class="brands-header">
-            <div class="heading" v-if="brands.length">
+        <div class="brands-header" v-if="brands.length">
+            <div class="heading" >
                 <span>{{ $t('categories') }}</span>
             </div>
         </div>
@@ -69,7 +69,7 @@
         align-items: center;
         justify-content: center;
         width: 100%;
-        height:40vh;
+        height:50vh;
     }
 
         .section-header {
