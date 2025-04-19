@@ -16,7 +16,7 @@
           <img src="../../assets/images/header/white-search.svg" />
         </div>
         <div class="field">
-          <input type="search" :placeholder="$t(searchFieldPlaceholder)" class="w300"
+          <input type="search" v-model="search" :placeholder="$t(searchFieldPlaceholder)" class="w300"
             @input="handleSearchChange($event)">
         </div>
       </div>
@@ -371,6 +371,7 @@ export default {
       showNotificationsDialog: false,
       searchFieldPlaceholder: 'search-for-products',
       searchTimeout: null,
+      search: ''
     };
   },
   components: {
@@ -645,6 +646,10 @@ export default {
       this.getCart();
     }
     this.setSearchFieldPlaceholder();
+    const search = this.$route.query.search;
+    if (search) {
+      this.search = search;
+    }
   },
   watch: {
     menuItems: function () {

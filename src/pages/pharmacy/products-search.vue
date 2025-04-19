@@ -5,16 +5,16 @@
                 <span>{{ $t(getLangSpecifiedString(title.title_en, title.title_ar)) }}</span>
             </div>
         </div> -->
-                
-<div class="data-not-found" v-if="!products.length ">
-    <div class="message">
-        <h3>{{ $t('dataNotFound') }}</h3>
-    </div>
-</div>
+
+        <div class="data-not-found" v-if="!products.length && !getLoading">
+            <div class="message">
+                <h3>{{ $t('dataNotFound') }}</h3>
+            </div>
+        </div>
         <div class="section product-section">
             <div class="section-header" v-if="products.length">
                 <div class="header-left">
-                    <span >
+                    <span>
                         {{ $t('products') }}
                     </span>
                 </div>
@@ -41,13 +41,14 @@
     padding-block-start: 1em;
 
 
-    .data-not-found{
+    .data-not-found {
         display: flex;
         align-items: center;
         justify-content: center;
         width: 100%;
         height: 60vh;
     }
+
     .product-section {
         width: 100%;
         display: flex;
@@ -122,6 +123,7 @@
 </style>
 
 <script>
+import { mapGetters } from 'vuex';
 import ProductCard from '../../components/pharmacy/product-card.vue';
 import { EPharmacyService } from '../../services';
 
@@ -172,6 +174,9 @@ export default {
             deep: true,
             immediate: true
         }
+    },
+    computed: {
+        ...mapGetters("user", ['getLoading']),
     }
 }
 </script>

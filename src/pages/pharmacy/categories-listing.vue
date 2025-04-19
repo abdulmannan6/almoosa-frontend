@@ -1,7 +1,7 @@
 <template>
     <div class="brands-main">
         <div class="brands-header" v-if="brands.length">
-            <div class="heading" >
+            <div class="heading">
                 <span>{{ $t('categories') }}</span>
             </div>
         </div>
@@ -15,11 +15,11 @@
             </div> -->
             <!-- <h2>this is brand length  class="brands-wrapper w300" {{ brands.length }}</h2> -->
 
-            <div class="data-not-found" v-if="!brands.length ">
-    <div class="message">
-        <h3>{{ $t('dataNotFound') }}</h3>
-    </div>
-</div>
+            <div class="data-not-found" v-if="!brands.length && !getLoading">
+                <div class="message">
+                    <h3>{{ $t('dataNotFound') }}</h3>
+                </div>
+            </div>
 
 
 
@@ -64,13 +64,13 @@
         gap: 1em;
 
 
-        .data-not-found{
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        width: 100%;
-        height:50vh;
-    }
+        .data-not-found {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 50vh;
+        }
 
         .section-header {
             width: 100%;
@@ -86,14 +86,15 @@
                 }
             }
         }
-          
 
 
 
-         .flex-data{
+
+        .flex-data {
             display: flex;
             align-items: center;
-         }
+        }
+
         .brands-wrapper {
             display: flex;
             align-items: center;
@@ -210,6 +211,7 @@
 <script>
 import { EPharmacyService } from '../../services';
 import { CATEGORIZED_PROD_TYPES } from '../../constants/enums.js'
+import { mapGetters } from 'vuex';
 
 export default {
     name: 'brands',
@@ -251,6 +253,9 @@ export default {
             deep: true,
             immediate: true
         }
+    },
+    computed: {
+        ...mapGetters("user", ['getLoading']),
     }
 }
 </script>

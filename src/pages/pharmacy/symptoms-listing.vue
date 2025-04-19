@@ -6,7 +6,7 @@
             </div>
         </div>
         <div class="symptoms-section">
-            <div class="section-header" v-if="symptoms.length"> 
+            <div class="section-header" v-if="symptoms.length">
                 <div class="header-left">
                     <span>
                         {{ $t('symptoms.symptom') }}
@@ -15,11 +15,11 @@
             </div>
 
 
-            <div class="data-not-found" v-if="!symptoms.length ">
-    <div class="message">
-        <h3>{{ $t('dataNotFound') }}</h3>
-    </div>
-</div>
+            <div class="data-not-found" v-if="!symptoms.length && !getLoading">
+                <div class="message">
+                    <h3>{{ $t('dataNotFound') }}</h3>
+                </div>
+            </div>
             <div class="symptoms-wrapper">
                 <div class="particular-symptom" v-for="(symptom, index) of symptoms" :key="index"
                     @click="goToSymptomProducts(symptom)">
@@ -38,6 +38,7 @@
 <script>
 import { EPharmacyService } from '../../services';
 import { CATEGORIZED_PROD_TYPES } from '../../constants/enums.js'
+import { mapGetters } from 'vuex';
 
 export default {
     name: 'symptoms-listing',
@@ -79,6 +80,9 @@ export default {
             deep: true,
             immediate: true
         }
+    },
+    computed: {
+        ...mapGetters("user", ['getLoading']),
     }
 }
 </script>
@@ -114,13 +118,14 @@ export default {
     gap: 2em;
 
 
-    .data-not-found{
+    .data-not-found {
         display: flex;
         align-items: center;
         justify-content: center;
         width: 100%;
         height: 50vh;
     }
+
     .section-header {
         width: 100%;
         display: flex;
