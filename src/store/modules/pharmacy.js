@@ -43,8 +43,6 @@ export default{
             state.order = null;
         },
         SET_OPEN_AUTH_DIALOG(state, openAuthDialog){
-            console.log(openAuthDialog, 'openAuthdialog')
-            console.log(state.openAuthDialog, 'state')
             state.openAuthDialog = openAuthDialog;
         },
     },
