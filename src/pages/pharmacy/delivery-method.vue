@@ -260,7 +260,7 @@
         <!-- these are the condition and button that have seprate style from the payment summary  -->
         <div class="conditions-section" v-if="productStatus !== 'pre-order'">
           <div class="checkbox-field">
-            <input type="checkbox" v-model="acceptPolicy" />
+            <input type="checkbox" v-model="acceptPolicy" :checked="acceptPolicy" />
           </div>
           <div class="text-part w200">
             <span>{{
@@ -400,6 +400,7 @@ export default {
         subDeliveryType: this.subDeliveryType,
         time: this.order.time,
         date: this.order.date,
+        payment_method: this.payment_method
       };
       this.$router.push({ name: "My Account", query });
     },
@@ -481,6 +482,14 @@ export default {
         if (status) {
           const { checkout_url } = resp.data.data;
           this.clearCart();
+          const query = {
+            deliveryType: this.deliveryType,
+        subDeliveryType: this.subDeliveryType,
+        time: this.order.time,
+        date: this.order.date,
+        payment_method: this.payment_method
+          }
+          this.$router.push({name: 'Delivery Method', query});
           window.location.href = checkout_url;
         }
       });
@@ -526,6 +535,10 @@ export default {
     },
   },
   mounted() {
+    console.log(this.deliveryType);
+    console.log(this.subDeliveryType);
+    console.log(this.order, 'this.orders');
+    console.log(this.acceptPolicy)
     const query = this.$route.query;
     this.productStatus = query.productStatus;
     if(query.deliveryType){
@@ -539,6 +552,9 @@ export default {
     }
     if(query.date){
       this.order.date = query.date;
+    }
+    if(query.payment_method){
+      this.payment_method = query.payment_method
     }
     this.currentDeliveryAddress = userService.getDeliveryAddress();
     this.getCmsSettings();

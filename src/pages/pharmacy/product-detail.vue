@@ -68,8 +68,7 @@
                         </div>
                         <div class="price-info">
                             <div class="price">
-                                <span>{{ $t('SAR') }} {{ product.STOCK_SELLING_PRICE ?
-                                    product.STOCK_SELLING_PRICE.toFixed(2) : 0 }}</span>
+                                <span>{{ $t('SAR') }} {{ getProductPrice }}</span>
                             </div>
                         </div>
                         <div class="btn-group w200" v-if="!product.PRODUCT_IS_NO_STOCK">
@@ -269,7 +268,7 @@ export default {
                         this.product.STOCK_QUANTITY++;
                     } else {
                         if (count == 0) {
-                            this.setCart(this.product.CART_COUNT);
+                            this.setCart(resp.data.data.count);
                         }
                         if (GUEST_ID) {
                             userService.setGuestId(GUEST_ID);
@@ -337,6 +336,18 @@ export default {
         productsData() {
             return this.product.status === 'pre-order' ? this.pre_order_products : this.products
         },
+        getProductPrice() {
+            let price = 0;
+            if (this.product.STOCK_SELLING_PRICE) {
+                if (this.product.CART_COUNT) {
+                    price = this.product.CART_COUNT * this.product.STOCK_SELLING_PRICE;
+                } else {
+                    price = this.product.STOCK_SELLING_PRICE;
+                }
+            }
+
+            return `${price.toFixed(2)}${this.product.CART_COUNT ? ` (${this.product.CART_COUNT}x)` : ''}`;
+        }
     },
     mounted() {
         this.productId = this.$route.query.id;
