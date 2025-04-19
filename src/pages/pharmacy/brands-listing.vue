@@ -6,13 +6,21 @@
             </div>
         </div>
         <div class="brands-section">
-            <div class="section-header">
+            <div class="section-header" v-if="brands.length">
                 <div class="header-left">
                     <span>
                         {{ $t('brands') }}
                     </span>
                 </div>
             </div>
+
+
+
+            <div class="data-not-found" v-if="!brands.length">
+    <div class="message">
+        <h3>{{ $t('dataNotFound') }}</h3>
+    </div>
+</div>
 
             <div class="brands-wrapper w300">
                 <div class="particular-brand" v-for="(brand, index) of brands" @click="goToBrandProducts(brand)"
@@ -52,6 +60,14 @@
         flex-direction: column;
         gap: 1em;
 
+
+        .data-not-found{
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        height: 40vh;
+    }
         .section-header {
             width: 100%;
             display: flex;

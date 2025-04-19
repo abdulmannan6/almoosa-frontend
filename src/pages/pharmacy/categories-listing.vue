@@ -1,7 +1,7 @@
 <template>
     <div class="brands-main">
         <div class="brands-header">
-            <div class="heading">
+            <div class="heading" v-if="brands.length">
                 <span>{{ $t('categories') }}</span>
             </div>
         </div>
@@ -14,6 +14,16 @@
                 </div>
             </div> -->
             <!-- <h2>this is brand length  class="brands-wrapper w300" {{ brands.length }}</h2> -->
+
+            <div class="data-not-found" v-if="!brands.length ">
+    <div class="message">
+        <h3>{{ $t('dataNotFound') }}</h3>
+    </div>
+</div>
+
+
+
+
 
             <div class="brands-wrapper w300">
                 <div class="particular-brand" v-for="(brand, index) of brands" @click="goToCategoryProducts(brand)"
@@ -52,6 +62,15 @@
         display: flex;
         flex-direction: column;
         gap: 1em;
+
+
+        .data-not-found{
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        height:40vh;
+    }
 
         .section-header {
             width: 100%;
