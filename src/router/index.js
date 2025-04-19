@@ -125,6 +125,7 @@ import ticketsListing from "../pages/pharmacy/tickets-listing.vue";
 import RiderOrder from "../pages/rider-panel/rider-order.vue";
 import OrderDeliverd from "../pages/rider-panel/order-deliverd.vue";
 import RiderOtp from "../pages/authentication/rider-otp.vue";
+import ProductsSearch from "../pages/pharmacy/products-search.vue";
 
 
 Vue.use(Router);
@@ -195,7 +196,7 @@ const routes = [
           title: "Confirm Survey | Almoosa Health Group",
         },
       },
-   
+
       {
         path: "survey",
         name: "Survey",
@@ -1150,6 +1151,14 @@ const routes = [
         path: 'my-favorites',
         component: MyFavorites,
         name: 'My Favorites',
+        meta: {
+          public: false
+        }
+      },
+      {
+        path: 'products-search',
+        component: ProductsSearch,
+        name: 'Products Search',
         meta: {
           public: true
         }

@@ -14,7 +14,8 @@
                 </div>
             </div>
             <div class="symptoms-wrapper">
-                <div class="particular-symptom" v-for="(symptom, index) of symptoms" :key="index" @click="goToSymptomProducts(symptom)">
+                <div class="particular-symptom" v-for="(symptom, index) of symptoms" :key="index"
+                    @click="goToSymptomProducts(symptom)">
                     <div class="symptom-title">
                         {{ getLangSpecifiedString(symptom.NAME_EN, symptom.NAME_AR) }}
                     </div>
@@ -36,11 +37,15 @@ export default {
     data() {
         return {
             symptoms: [],
+            search: null
         }
     },
     methods: {
         getSymptoms() {
-            const query = '?status=1';
+            let query = '?status=1';
+            if (this.search) {
+                query += `&search=${this.search}`
+            }
             EPharmacyService.getSymptoms(query).then((resp) => {
                 const status = resp.data.status;
                 if (status) {
@@ -52,11 +57,21 @@ export default {
             const title_en = item.NAME_EN ? item.NAME_EN : item.title_en;
             const title_ar = item.NAME_AR ? item.NAME_AR : item.title_ar;
             const id = item.ID;
-            this.$router.push({ name: 'Categorized Products', query: { title_en, title_ar, id, type: CATEGORIZED_PROD_TYPES.SYMPTOM  } })
+            this.$router.push({ name: 'Categorized Products', query: { title_en, title_ar, id, type: CATEGORIZED_PROD_TYPES.SYMPTOM } })
         },
     },
-    mounted() {
-        this.getSymptoms();
+    watch: {
+        '$route.query': {
+            handler(newQuery) {
+                const search = newQuery.search;
+                if (typeof search === 'string') {
+                    this.search = newQuery.search;
+                }
+                this.getSymptoms();
+            },
+            deep: true,
+            immediate: true
+        }
     }
 }
 </script>

@@ -1052,5 +1052,8 @@
  "goToHome":"اذهب إلى المنزل",
  "password":"كلمة المرور",
  "yourCartIsEmpty": "سلة مشترياتك فارغة",
- "pleaseAddItemsToCartToProceed": "الرجاء إضافة عناصر للمتابعة"
+ "pleaseAddItemsToCartToProceed": "الرجاء إضافة عناصر للمتابعة",
+ "search-for-brands": "البحث عن العلامات التجارية",
+ "search-for-symptoms": "البحث عن الأعراض",
+ "search-for-categories": "البحث عن التصنيفات"
 }

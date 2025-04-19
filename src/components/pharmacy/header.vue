@@ -16,7 +16,8 @@
           <img src="../../assets/images/header/white-search.svg" />
         </div>
         <div class="field">
-          <input type="text" :placeholder="$t('search-for-products')" class="w300">
+          <input type="search" :placeholder="$t(searchFieldPlaceholder)" class="w300"
+            @input="handleSearchChange($event)">
         </div>
       </div>
 
@@ -76,7 +77,7 @@
                 </div>
                 <div class="content">
                   <p>
-                    {{ $t('order-successfully-places') }}     
+                    {{ $t('order-successfully-places') }}
                   </p>
                 </div>
               </div>
@@ -143,15 +144,17 @@
     display: flex;
     gap: .5em;
     align-items: center;
-    @media screen and (max-width:540px){
-        height: 44px;
+
+    @media screen and (max-width:540px) {
+      height: 44px;
     }
-    @media screen and (max-width:415px){
-        //  width: 620px;
-        width: 100%;
-        height: 44px;
+
+    @media screen and (max-width:415px) {
+      //  width: 620px;
+      width: 100%;
+      height: 44px;
     }
-  
+
 
     .field {
       width: 100%;
@@ -365,7 +368,9 @@ export default {
       currentRouteName: "default",
       showProfileDropdown: false,
       showMyAccountDialog: false,
-      showNotificationsDialog: false
+      showNotificationsDialog: false,
+      searchFieldPlaceholder: 'search-for-products',
+      searchTimeout: null,
     };
   },
   components: {
@@ -378,16 +383,6 @@ export default {
       return userService.isAuthenticatedUser();
     }
   },
-  // mounted() {
-  //   // let layout = "ltr";
-  //   // if (userService.getSelectedLayout()) {
-  //   //   layout = userService.getSelectedLayout();
-  //   // } else if (this.currentAppLang == "ar") {
-  //   //   layout = "rtl";
-  //   // }
-  //   // this.toggleLayout(layout);
-  //   // this.currentRouteName = this.$route.name;
-  // },
   methods: {
     ...mapActions("pharmacy", ['setCart', 'clearCart']),
     ...mapActions("user", ["removeUserInfo", "setUserInfo", "updateUserInfo"]),
@@ -395,6 +390,38 @@ export default {
       if (this.getUserInfo.app_language != this.currentAppLang) {
         await userService.changeLanguage(this.currentAppLang);
       }
+    },
+    setSearchFieldPlaceholder() {
+      const paths = ['/pharmacy/brands-listing', '/pharmacy/symptoms-listing', '/pharmacy/categories-listing'];
+      const { pathname } = window.location;
+      if (pathname === paths[0]) {
+        this.searchFieldPlaceholder = 'search-for-brands';
+      } else if (pathname === paths[1]) {
+        this.searchFieldPlaceholder = 'search-for-symptoms';
+      } else if (pathname === paths[2]) {
+        this.searchFieldPlaceholder = 'search-for-categories'
+      } else {
+        this.searchFieldPlaceholder = 'search-for-products'
+      }
+    },
+    handleSearchChange(event) {
+      if (this.searchTimeout) clearTimeout(this.searchTimeout);
+      this.searchTimeout = setTimeout(() => {
+        const paths = ['/pharmacy/brands-listing', '/pharmacy/symptoms-listing', '/pharmacy/categories-listing'];
+        const search = event.target.value;
+        const { pathname } = window.location;
+        let routeNameToNavigate = 'Products Search';
+        if (paths.includes(pathname)) {
+          if (pathname === paths[0]) {
+            routeNameToNavigate = 'Brands Listing';
+          } else if (pathname === paths[1]) {
+            routeNameToNavigate = 'Symptoms Listing';
+          } else if (pathname === paths[2]) {
+            routeNameToNavigate = 'Categories Listing';
+          }
+        }
+        this.$router.push({ name: routeNameToNavigate, query: { search } });
+      }, 1000);
     },
     goToOrders() {
       if (this.isAuthenticatedUser) {
@@ -605,19 +632,6 @@ export default {
       if (this.$route.path != path) this.$router.push(path);
     },
   },
-  // mounted() {
-  //   document.addEventListener('click', this.handleClickOutside);
-  //   const lang = this.$i18n.locale;
-  //   if (lang == 'ar') {
-  //     document.dir = 'rtl';
-  //   } else {
-  //     document.dir = 'ltr'
-  //   }
-  //   console.log(this.isAuthenticatedUser, 'is user')
-  //   if (this.isAuthenticatedUser) {
-  //     this.getCart();
-  //   }
-  // },
   mounted() {
     let layout = "ltr";
     if (userService.getSelectedLayout()) {
@@ -630,6 +644,7 @@ export default {
       this.toggleLayout(layout);
       this.getCart();
     }
+    this.setSearchFieldPlaceholder();
   },
   watch: {
     menuItems: function () {
@@ -639,6 +654,7 @@ export default {
     },
     $route: function (route) {
       this.currentRouteName = route.name;
+      this.setSearchFieldPlaceholder();
     },
   },
 };
@@ -658,7 +674,7 @@ export default {
     padding-left: 1em !important;
     padding-right: 1em !important;
   }
-  
+
 }
 
 .left-section {
@@ -677,17 +693,20 @@ export default {
     display: flex;
     gap: .5em;
     align-items: center;
-    @media screen and (max-width:1205px){
-         width: 330px;
+
+    @media screen and (max-width:1205px) {
+      width: 330px;
     }
-    @media screen and (max-width:915px){
-        //  width: 620px;
-        width: 370px;
+
+    @media screen and (max-width:915px) {
+      //  width: 620px;
+      width: 370px;
     }
-    @media screen and (max-width:415px){
-        //  width: 620px;
-        width: 100%;
-        height: 44px;
+
+    @media screen and (max-width:415px) {
+      //  width: 620px;
+      width: 100%;
+      height: 44px;
     }
 
     .field {
@@ -724,12 +743,14 @@ export default {
         font-size: 12px;
         font-weight: 400;
         cursor: pointer;
-        @media screen and (max-width:415px){
-        font-size: 10px;
-    }
-    @media screen and (max-width:380px){
-        font-size: 9px;
-    }
+
+        @media screen and (max-width:415px) {
+          font-size: 10px;
+        }
+
+        @media screen and (max-width:380px) {
+          font-size: 9px;
+        }
       }
 
       .sub-menu-section {

@@ -1055,5 +1055,8 @@
 "goToHome":"Go To Home",
 "password":"Password",
 "yourCartIsEmpty": "Your cart is empty",
-"pleaseAddItemsToCartToProceed": "Please add items to proceed further"
+"pleaseAddItemsToCartToProceed": "Please add items to proceed further",
+"search-for-brands": "Search for brands",
+"search-for-symptoms": "Search for symptoms",
+"search-for-categories": "Search for categories"
 }

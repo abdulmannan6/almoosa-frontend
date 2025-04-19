@@ -19,7 +19,7 @@
                 </div>
             </div>
             <div class="load-more-btn" v-if="filters.totalPages > filters.page">
-                <button @click="getProducts()">{{$t('loadMore')}}</button>
+                <button @click="getProducts()">{{ $t('loadMore') }}</button>
             </div>
         </div>
     </div>
@@ -55,13 +55,13 @@
             }
         }
 
-        .load-more-btn{
+        .load-more-btn {
             width: 100%;
             display: flex;
             justify-content: center;
             margin-top: 2em;
 
-            button{
+            button {
                 width: 120px;
                 height: 45px;
                 background: transparent;
@@ -119,6 +119,7 @@ export default {
     data() {
         return {
             products: [],
+            id: null,
             title: {
                 title_ar: '',
                 title_en: '',
