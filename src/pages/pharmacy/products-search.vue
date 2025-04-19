@@ -131,11 +131,15 @@ export default {
         getProducts() {
             this.filters.page++;
             // const query = this.getQuery();
-            const query = `?search=${this.search}&searchBy=VIEWPRODUCT.NAME`;
+            const query = `?search=${this.search}&searchBy=VIEWPRODUCT.NAME&page=${this.filters.page}&perPage=${this.filters.limit}`;
             EPharmacyService.getProducts(query).then((resp) => {
                 const status = resp.data.status;
                 if (status) {
-                    this.products = [...this.products, ...resp.data.data.items];
+                    if (this.filters.page === 1) {
+                        this.products = [...resp.data.data.items];
+                    } else {
+                        this.products = [...this.products, ...resp.data.data.items];
+                    }
                     this.filters.totalPages = resp.data.data.totalPages;
                 }
             })
