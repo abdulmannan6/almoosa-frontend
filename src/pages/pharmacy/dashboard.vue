@@ -761,7 +761,8 @@ export default {
             .brands-wrapper {
                 width: 100%;
                 display: flex;
-                justify-content: space-between;
+                // justify-content: space-between;
+                flex-wrap: wrap;
                 gap: 1em;
 
                 &.short{

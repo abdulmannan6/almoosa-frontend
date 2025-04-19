@@ -13,6 +13,7 @@
                     </span>
                 </div>
             </div> -->
+            <!-- <h2>this is brand length  class="brands-wrapper w300" {{ brands.length }}</h2> -->
 
             <div class="brands-wrapper w300">
                 <div class="particular-brand" v-for="(brand, index) of brands" @click="goToCategoryProducts(brand)"
@@ -66,11 +67,23 @@
                 }
             }
         }
+          
 
+
+
+         .flex-data{
+            display: flex;
+            align-items: center;
+         }
         .brands-wrapper {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+            display: flex;
+            align-items: center;
+            justify-content: start;
             gap: 1em;
+            flex-wrap: wrap;
+            // display: grid;
+            // grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+            // gap: 1em;
 
             @media screen and (max-width: 1280px) {
                 display: grid;
