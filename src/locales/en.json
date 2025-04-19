@@ -1061,5 +1061,6 @@
 "search-for-categories": "Search for categories",
 "dataNotFound":"Data Not Found",
 "fileTypeMustBeImage": "File type must be image",
-"youHaveGotFreeDelivery": "You have got free delivery"
+"youHaveGotFreeDelivery": "You have got free delivery",
+"prescriptionReq": "*Prescription required"
 }

@@ -28,6 +28,9 @@
                     )
                   }}</span>
                 </div>
+                <span class="presc-req" v-if="product.PRODUCT_PRESCRIPTION_REQUIRED">
+                  {{ $t('prescriptionReq') }}
+                </span>
                 <div class="product-price">
                   <span>{{ $t("SAR") }} {{ getProductPrice(product) }}</span>
                 </div>
@@ -807,6 +810,11 @@ export default {
             .product-desc {
               display: flex;
               flex-direction: column;
+
+              .presc-req {
+                color: #FF6B6B;
+              }
+
               /* gap: .5em; */
 
               .product-title {
