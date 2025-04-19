@@ -145,7 +145,7 @@
             <div class="wallet-usage-part w200">
               <div class="radio-field">
                 <div class="radio">
-                  <input type="radio" :checked="true" id="use-wallet" />
+                  <input type="radio" disabled :checked="false" id="use-wallet" />
                 </div>
                 <label for="use-wallet">{{ $t("use-wallet") }}</label>
               </div>

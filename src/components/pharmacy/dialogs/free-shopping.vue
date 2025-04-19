@@ -9,7 +9,7 @@
                     {{ $t('youHaveGotFreeDelivery') }}
                 </div>
                 <div class="description w200" v-else>
-                    {{ $t('youAre') }} <span class="w500">{{ $t('sar') }} {{ amount }}</span>
+                    {{ $t('youAre') }} <span class="w500">{{ $t('sar') }} {{ +amount - +currentAmount }}</span>
                     {{ $t('behindForFreeDelivery') }}
                 </div>
 
@@ -19,7 +19,7 @@
                     </div>
                     <div class="particular-button">
                         <button class="delivery-btn" @click="goToDeliveryMethods()">{{ $t('go-to-delivery-method')
-                        }}</button>
+                            }}</button>
                     </div>
                 </div>
             </div>
