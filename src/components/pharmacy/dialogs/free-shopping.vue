@@ -5,8 +5,12 @@
                 <div class="heading">
                     <span>{{ $t('free-shipping') }}</span>
                 </div>
-                <div class="description w200">
-                    {{$t('youAre')}} <span class="w500">{{ $t('sar') }} {{amount}}</span> {{$t('behindForFreeDelivery')}}
+                <div class="description w200" v-if="currentAmount >= amount">
+                    {{ $t('youHaveGotFreeDelivery') }}
+                </div>
+                <div class="description w200" v-else>
+                    {{ $t('youAre') }} <span class="w500">{{ $t('sar') }} {{ +amount - +currentAmount }}</span>
+                    {{ $t('behindForFreeDelivery') }}
                 </div>
 
                 <div class="action-buttons w300">
@@ -32,7 +36,8 @@ export default {
         }
     },
     props: {
-        amount: {type: String, default: 0}
+        amount: { type: String, default: 0 },
+        currentAmount: { type: Number, default: 0 }
     },
     methods: {
         handleClose() {

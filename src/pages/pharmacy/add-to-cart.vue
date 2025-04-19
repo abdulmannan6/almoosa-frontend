@@ -29,7 +29,7 @@
                   }}</span>
                 </div>
                 <div class="product-price">
-                  <span>{{ $t("SAR") }} {{ product.STOCK_SELLING_PRICE.toPrecision(4) }}</span>
+                  <span>{{ $t("SAR") }} {{ getProductPrice(product) }}</span>
                 </div>
               </div>
             </div>
@@ -63,13 +63,15 @@
               <div class="heading">
                 <span>{{ $t("add-prescription") }}</span>
               </div>
-              <div class="description w200" v-html="getLangSpecifiedString(prescriptionReqText.VALUE_EN, prescriptionReqText. VALUE_AR)">
+              <div class="description w200"
+                v-html="getLangSpecifiedString(prescriptionReqText.VALUE_EN, prescriptionReqText.VALUE_AR)">
               </div>
             </div>
             <div class="right">
               <div class="add-images-btn" v-if="prescriptions.length <= 5">
                 <label for="add-img">{{ $t("add-images") }}</label>
-                <input type="file" @change="handleUploadPrescription($event)" style="display: none" id="add-img" accept="image/*" />
+                <input type="file" @change="handleUploadPrescription($event)" style="display: none" id="add-img"
+                  accept="image/*" />
               </div>
             </div>
           </div>
@@ -109,11 +111,11 @@
                 <div class="reward-text">
                   {{
                     order.couponDetail.TYPE === 'percentage' ?
-                    $t("cashback-rewarded-to-you", {
-                      cashback: `${voucherCashback}%`,
-                    }): $t('sar') + ' ' + $t("cashback-rewarded-to-you", {
-                      cashback: voucherCashback,
-                    })
+                      $t("cashback-rewarded-to-you", {
+                        cashback: `${voucherCashback}%`,
+                      }) : $t('sar') + ' ' + $t("cashback-rewarded-to-you", {
+                        cashback: voucherCashback,
+                      })
                   }}
                 </div>
               </div>
@@ -141,18 +143,17 @@
               <span>{{ $t("wallet") }}</span>
             </div>
             <div class="wallet-usage-part w200">
-              <div class="radio-field" @click="onChangePaymentType('wallet')">
+              <div class="radio-field">
                 <div class="radio">
-                  <input type="radio" :checked="paymentType === 'wallet'" id="use-wallet" />
+                  <input type="radio" disabled :checked="false" id="use-wallet" />
                 </div>
                 <label for="use-wallet">{{ $t("use-wallet") }}</label>
               </div>
               <div class="payment-type">
                 <div class="left-part">
-                  <div class="radio-field" @click="onChangePaymentSubType('use-full-amount')">
+                  <div class="radio-field">
                     <div class="radio">
-                      <input type="radio" :disabled="paymentType !== 'wallet'"
-                        :checked="paymentSubType === 'use-full-amount'" id="use-full-amount" />
+                      <input type="radio" :disabled="true" id="use-full-amount" />
                     </div>
                     <label for="use-full-amount" class="w300" :class="{ disabled: paymentType !== 'wallet' }">{{
                       $t("use-full-amount") }}</label>
@@ -223,7 +224,8 @@
               </div>
             </div>
           </div>
-          <div class="only-text injected-html" v-html="getLangSpecifiedString(presRequiredText.VALUE_EN, presRequiredText.VALUE_AR)">
+          <div class="only-text injected-html"
+            v-html="getLangSpecifiedString(presRequiredText.VALUE_EN, presRequiredText.VALUE_AR)">
           </div>
           <template v-if="products.length">
             <div class="delivery-method-btn" v-if="!productId">
@@ -241,7 +243,8 @@
       </div>
     </div>
     <div class="free-shipping-dialog" v-if="openFreeShippingDialog">
-      <freeShipping @handleClose="handleCloseFreeShippingDialog" :amount="freeDeliveryAmount" />
+      <freeShipping @handleClose="handleCloseFreeShippingDialog" :amount="freeDeliveryAmount"
+        :currentAmount="this.paymentSummary.totalAmount.amount" />
     </div>
     <template v-if="openImagePreview">
       <image-preview @on-close="toggleImagePreview" :imageToPreviewFirst="imageToPreview" :images="prescriptions" />
@@ -333,6 +336,18 @@ export default {
         }
       });
     },
+    getProductPrice(product) {
+      let price = 0;
+      if (product.CART_PRICE) {
+        if (product.CART_QUANTITY) {
+          price = product.CART_QUANTITY * product.CART_PRICE;
+        } else {
+          price = product.CART_PRICE;
+        }
+      }
+
+      return price.toFixed(2);
+    },
     createOrder() {
       const body = { ...this.order, productId: this.productId, quantity: 1 };
       if (body.couponDetail) {
@@ -355,13 +370,13 @@ export default {
       })
     },
     handleCheckout() {
-      if(userService.isAuthenticatedUser()){
+      if (userService.isAuthenticatedUser()) {
         if (this.isPrescriptionRequired && !this.order.prescriptions.length) {
           this.warningToast(this.$t("prescriptionRequired"));
         } else {
           this.createOrder();
         }
-      }else{
+      } else {
         this.toggleAuthDialog();
       }
     },
@@ -372,19 +387,19 @@ export default {
       this.$router.push({ name: "Pharmacy Dashboard" });
     },
     handleUploadPrescription(event) {
-      if(userService.isAuthenticatedUser()){
-        const {target: { files }} = event;
+      if (userService.isAuthenticatedUser()) {
+        const { target: { files } } = event;
         const file = files[0];
         const isImage = file.type.startsWith('image/');
-        if(isImage){
+        if (isImage) {
           this.order.prescriptions = [...this.order.prescriptions, file];
           this.prescriptions = [...this.prescriptions, URL.createObjectURL(file)];
           this.setOrderData(this.order);
           event.target.value = "";
-        }else{
+        } else {
           this.warningToast(this.$t('fileTypeMustBeImage'));
         }
-      }else{
+      } else {
         this.toggleAuthDialog();
       }
     },
@@ -394,7 +409,7 @@ export default {
       this.setOrderData(this.order);
     },
     validateCoupon() {
-      if(userService.isAuthenticatedUser()){
+      if (userService.isAuthenticatedUser()) {
         if (this.order.coupon) {
           EPharmacyService.validateCoupon(this.order.coupon).then((resp) => {
             const { status } = resp.data;
@@ -420,7 +435,7 @@ export default {
         } else {
           this.warningToast(this.$t("couponCodeRequired"));
         }
-      }else{
+      } else {
         this.toggleAuthDialog();
       }
     },
@@ -511,10 +526,10 @@ export default {
         const status = resp.data.status;
         if (status && resp.data.data) {
           this.products = resp.data.data.items;
-          if(!this.products.length){
+          if (!this.products.length) {
             this.showModal();
           }
-        }else{
+        } else {
           this.showModal();
         }
       });
@@ -538,13 +553,13 @@ export default {
       }
     },
     goToDeliveryMethod() {
-      if(userService.isAuthenticatedUser()){
+      if (userService.isAuthenticatedUser()) {
         if (this.isPrescriptionRequired && !this.prescriptions.length) {
           this.warningToast(this.$t("prescriptionRequired"));
         } else {
           this.openFreeShippingDialog = true;
         }
-      }else{
+      } else {
         this.toggleAuthDialog();
       }
     },
@@ -555,7 +570,7 @@ export default {
         "m-payment-failure"
       ).then(() => {
         this.$router.back();
-    });
+      });
     },
     handleCloseFreeShippingDialog(openFreeShippingDialog) {
       this.openFreeShippingDialog = openFreeShippingDialog;
@@ -593,13 +608,13 @@ export default {
         totalVatAmount + totalAmountExcelVat
       ).toFixed(2);
       this.paymentSummary.totalVat.amount = totalVatAmount.toFixed(2);
-      if(this.order.couponDetail){
-        if(this.order.couponDetail.TYPE === 'percentage'){
+      if (this.order.couponDetail) {
+        if (this.order.couponDetail.TYPE === 'percentage') {
           couponDiscount = this.paymentSummary.subTotalInclVat.amount * this.voucherCashback / 100
-        }else{
+        } else {
           couponDiscount = this.voucherCashback;
         }
-      }else{
+      } else {
         couponDiscount = 0;
       }
       // couponDiscount =
@@ -630,7 +645,7 @@ export default {
         couponDetail: { DISCOUNT },
       } = this.order;
       // if (TYPE === "percentage") {
-        cashback = DISCOUNT;
+      cashback = DISCOUNT;
       // }else{
       //   cashback = 
       // }
@@ -665,13 +680,13 @@ export default {
   gap: 2em;
 
   .injected-html /deep/ p {
-            margin-block-start: 0 !important;
-            margin-block-end: 0 !important;
-            margin: 0 !important;
-            font-size: inherit !important;
-            line-height: inherit !important;
-            letter-spacing: inherit !important;
-          }
+    margin-block-start: 0 !important;
+    margin-block-end: 0 !important;
+    margin: 0 !important;
+    font-size: inherit !important;
+    line-height: inherit !important;
+    letter-spacing: inherit !important;
+  }
 
   .back-navigation-section {
     width: 100%;
