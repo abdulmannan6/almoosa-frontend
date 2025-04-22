@@ -698,10 +698,12 @@ export default {
 </script>
 
 <style lang='scss'>
-.loader-wrapper.loderhide {
-  display: none;
-}
-.disabled {
-  display: none !important;
+.zoom-connect {
+  .loader-wrapper.loderhide {
+    display: none;
+  }
+  .disabled {
+    display: none !important;
+  }
 }
 </style>
