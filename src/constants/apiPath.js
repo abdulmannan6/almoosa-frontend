@@ -114,6 +114,7 @@ export const apiPath = {
         getDepartments: (query) => getApiObject("get", "patient-queue/departments" + query),
         getCheckinDepartments: getApiObject("get", "patient-queue/departments/checkin"),
         checkinAppointment: getApiObject("post", "appointments/check-in", "v2"),
+        sesionFeedback: getApiObject("post", "tele-consultation/feedback"),
     },
 
     promotions: {
@@ -203,6 +204,7 @@ export const apiPath = {
     cmsPages: {
         fetch: (query) => getApiObject("get", "cms-content" + query),
         cmsContentFields: (id) => getApiObject("get", "cms-content-fields/" + id),
+        agreedTerms: getApiObject("post", "agreed-terms"),
     },
 
     freeAppointmentPromo: {

@@ -24,7 +24,7 @@
                 {{ getDate(timeline.start_date) }}
               </div>
               <div class="appointment-time-day">
-                {{ getYear(timeline.booked_date) }}
+                {{ getYear(timeline.start_date) }}
               </div>
               <div class="appointment-time-time">
                 {{ getTimeFromDate(timeline.start_date, true) }}
