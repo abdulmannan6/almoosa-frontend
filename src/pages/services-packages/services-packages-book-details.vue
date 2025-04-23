@@ -377,7 +377,8 @@ export default {
   }
 }
 .default-symbol-md {
-  max-width: 1.65rem;
+  max-width: 2rem;
+  max-height: 2rem;
 }
 .rtl div {
   text-align: right;

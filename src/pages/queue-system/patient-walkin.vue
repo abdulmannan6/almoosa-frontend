@@ -159,7 +159,7 @@ export default {
     this.fetchClinics();
   },
   methods: {
-    ...mapActions("appointment", ["setBookingSpeciality"]),
+    ...mapActions("appointment", ["setBookingSpeciality" , "setBookingClinic"]),
     fetchClinics() {
       appointmentService.getQueueClinics().then(
         (response) => {
@@ -207,6 +207,7 @@ export default {
     setSelectedClinic(clinic) {
       this.selectedClinic = clinic;
       console.log("Selected clinic is:", clinic);
+      this.setBookingClinic(this.selectedClinic);
       this.fetchDepartment(clinic.id);
     },
     selectDepartment(department) {

@@ -52,8 +52,8 @@
                 <div class="appointment-card default w-100">
                   <div class="appointment-details">
                     <div class="doctor-name">
-                      {{
-                        ticket.current_department[getLocaleKey("title")] ||
+                      {{ ticket.current_department ?
+                        ticket.current_department[getLocaleKey("title")] :
                         "N/A"
                       }}
                     </div>

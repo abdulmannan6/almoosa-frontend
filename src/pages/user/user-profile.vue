@@ -1289,7 +1289,8 @@ $primary-color: #55b047;
   width: 2.5rem;
 }
 .dark-symbol-sm {
-  max-width: 0.8rem;
+  max-width: 1rem;
+  max-height: 1rem;
 }
 .direction-ltr {
   display: inline-block !important; 
