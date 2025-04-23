@@ -51,7 +51,7 @@ export default {
 
             return isElligible;
         },
-        isUserAuthenticated(){
+        isUserAuthenticated() {
             return userService.isAuthenticatedUser();
         },
     },
@@ -80,7 +80,7 @@ export default {
                 return (this.checkRoleFromUser ? userService.getUserRole() : userService.getRole())
             }
         },
-        toggleAuthDialog(){
+        toggleAuthDialog() {
             this.setOpenAuthDialog(!this.openAuthDialog);
         },
         getImageUrl(profile) {
@@ -106,9 +106,9 @@ export default {
                 path = getPathFromUrl(profile.profile_photo_url)
             return path
         },
-        getPharmacyImageUrl(url){
+        getPharmacyImageUrl(url) {
             let path = url;
-            if(typeof url === 'string' && !url.includes('http')){
+            if (typeof url === 'string' && !url.includes('http')) {
                 path = process.env.VUE_APP_SERVER + url;
             }
 
@@ -457,11 +457,11 @@ export default {
                 return date.format("DD MMM");
             }
         },
-        isDateTimeInFuture(dateInput, timeInput) {        
+        isDateTimeInFuture(dateInput, timeInput) {
             const combinedDateTime = new Date(`${dateInput}T${timeInput}`);
             const now = new Date();
             return combinedDateTime > now;
-          },
+        },
         getYear(dateString, utc = true) {
             let date = this.moment(dateString);
             if (utc) {
@@ -686,8 +686,8 @@ export default {
             let paymentVerifyObject = JSON.parse(
                 localStorage.getItem("paymentVerifyObject")
             );
-            console.log("object",paymentVerifyObject)
-            console.log("tdsada",localStorage.getItem("paymentVerifyObject"));
+            console.log("object", paymentVerifyObject)
+            console.log("tdsada", localStorage.getItem("paymentVerifyObject"));
             localStorage.removeItem("paymentVerifyObject");
             if (!paymentVerifyObject) {
                 this.navigateTo("default");
@@ -789,11 +789,18 @@ export default {
             }
         },
         getLangSpecifiedString(engStr, arStr) {
-            if(typeof engStr === 'string'){
+            if (typeof engStr === 'string') {
                 return document.dir === 'ltr' ? engStr : arStr;
-            }else{
+            } else {
                 return ''
             }
+        },
+        formatToDateOnly(dateString) {
+            const date = new Date(dateString);
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0'); // months are 0-indexed
+            const day = String(date.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
         },
         isAllowedToPay(appointment_time) {
             let now = this.moment().utcOffset(0, true);

@@ -1033,7 +1033,7 @@
  "enteryourPhonenumber":"Enter your Phone number",
  "enteryourEmail":"Enter your Email",
  "enteryourSubject":"Enter your Subject",
- "enteryourmessage":"Enter your message here.....",
+ "enterYourMessage":"Enter your message here.....",
  "subject":"Subject",
  "phoneNumber":"Phone Number",
  "createNewTicket":"Create New Ticket",
@@ -1062,5 +1062,9 @@
 "dataNotFound":"Data Not Found",
 "fileTypeMustBeImage": "File type must be image",
 "youHaveGotFreeDelivery": "You have got free delivery",
-"prescriptionReq": "*Prescription required"
+"prescriptionReq": "*Prescription required",
+"writeYourMsgHere": "Write your message here",
+"messageCouldntBeSentTryAgain": "Message couldn't be sent. Please try again",
+"deleteTicketConfirmation": "Are you sure you want to delete this ticket?",
+"ticketDeletedSuccessfully": "Ticket Deleted Successfully"
 }

@@ -230,5 +230,10 @@ export const apiPath = {
         getUserAddressById: (id) => getApiObject('get', 'user-address/' + id),
         deleteUserAddress: (id) => getApiObject('delete', 'user-address/' + id),
         getRiderById: (id) => getApiObject('get', 'epharmacy-users/' + id),
+        getSupportTickets: (query) => getApiObject('get', 'tickets/my-tickets' + query),
+        createSupportTicket: () => getApiObject('post', 'tickets'),
+        deleteSupportTicket: (id) => getApiObject('delete', 'tickets/' + id),
+        getSupportTicketMessages: (id, query) => getApiObject('get', 'tickets/' + id + '/messages' + query,),
+        sendTicketMessage: (id) => getApiObject('post', 'tickets/' + id + '/message'),
     }
 }

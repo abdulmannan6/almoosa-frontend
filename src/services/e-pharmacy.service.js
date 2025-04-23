@@ -2,84 +2,89 @@ import { apiPath } from "../constants/apiPath";
 import { axios } from "./axios";
 
 export const EPharmacyService = {
-    homePageListing,
-    getCategories,
-    getBrands,
-    getFavoriteProducts,
-    toggleFavoriteProduct,
-    getSymptoms,
-    getRelatedProducts,
-    getProducts,
-    getProductById,
-    getCart,
-    addToCart,
-    updateCart,
-    removeFromCart,
-    clearCart,
-    validateCoupon,
-    getCmsSettings,
-    createOrder,
-    notifyWhenAvailable,
-    getMyOrders,
-    getOrderById,
-    cancelUserOrder,
-    createUserAddress,
-    updateUserAddress,
-    getUserAddressById,
-    getUserAddresses,
-    deleteUserAddress,
-    getRiderById
+  homePageListing,
+  getCategories,
+  getBrands,
+  getFavoriteProducts,
+  toggleFavoriteProduct,
+  getSymptoms,
+  getRelatedProducts,
+  getProducts,
+  getProductById,
+  getCart,
+  addToCart,
+  updateCart,
+  removeFromCart,
+  clearCart,
+  validateCoupon,
+  getCmsSettings,
+  createOrder,
+  notifyWhenAvailable,
+  getMyOrders,
+  getOrderById,
+  cancelUserOrder,
+  createUserAddress,
+  updateUserAddress,
+  getUserAddressById,
+  getUserAddresses,
+  deleteUserAddress,
+  getRiderById,
+  getSupportTicketMessages,
+  getSupportTickets,
+  sendTicketMessage,
+  createSupportTicket,
+  deleteSupportTicket
 }
 
 
 
-function getRiderById (id){
+function getRiderById(id) {
   return axios({
     method: apiPath.ePharmacy.getRiderById(id).method,
     url: apiPath.ePharmacy.getRiderById(id).url
   })
 }
 function homePageListing() {
-    return axios({
-      method: apiPath.ePharmacy.homePageListing().method,
-      url: apiPath.ePharmacy.homePageListing().url,
-    })
+  return axios({
+    method: apiPath.ePharmacy.homePageListing().method,
+    url: apiPath.ePharmacy.homePageListing().url,
+  })
 }
 
-function getProducts(query){
+function getProducts(query) {
   return axios({
     method: apiPath.ePharmacy.getProducts(query).method,
     url: apiPath.ePharmacy.getProducts(query).url
   })
 }
 function getCategories(query = '') {
-    return axios({
-      method: apiPath.ePharmacy.getCategories(query).method, 
-      url: apiPath.ePharmacy.getCategories(query).url,
-    })
+  return axios({
+    method: apiPath.ePharmacy.getCategories(query).method,
+    url: apiPath.ePharmacy.getCategories(query).url,
+  })
 }
 function getSymptoms(query = '') {
-    return axios({
-      method: apiPath.ePharmacy.getSymptoms(query).method,
-      url: apiPath.ePharmacy.getSymptoms(query).url,
-    })
+  return axios({
+    method: apiPath.ePharmacy.getSymptoms(query).method,
+    url: apiPath.ePharmacy.getSymptoms(query).url,
+  })
 }
 
-function getBrands(query = ''){
+function getBrands(query = '') {
   return axios({
     method: apiPath.ePharmacy.getBrands(query).method,
     url: apiPath.ePharmacy.getBrands(query).url
   })
 }
 
-function getProductById (id){
+function getProductById(id) {
   return axios({
     method: apiPath.ePharmacy.getProductById(id).method,
     url: apiPath.ePharmacy.getProductById(id).url
   })
 }
 
-function getRelatedProducts(id){
+function getRelatedProducts(id) {
   return axios({
     method: apiPath.ePharmacy.getRelatedProducts(id).method,
     url: apiPath.ePharmacy.getRelatedProducts(id).url
@@ -87,21 +92,21 @@ function getRelatedProducts(id){
 }
 
 
-function toggleFavoriteProduct(id){
+function toggleFavoriteProduct(id) {
   return axios({
     method: apiPath.ePharmacy.toggleFavoriteProduct(id).method,
     url: apiPath.ePharmacy.toggleFavoriteProduct(id).url
   })
 }
 
-function getFavoriteProducts(query = ''){
+function getFavoriteProducts(query = '') {
   return axios({
     method: apiPath.ePharmacy.getFavoriteProducts(query).method,
     url: apiPath.ePharmacy.getFavoriteProducts(query).url
   })
 }
 
-function addToCart(data){
+function addToCart(data) {
   return axios({
     method: apiPath.ePharmacy.addToCart().method,
     url: apiPath.ePharmacy.addToCart().url,
@@ -109,7 +114,7 @@ function addToCart(data){
   })
 }
 
-function updateCart(id, data){
+function updateCart(id, data) {
   return axios({
     method: apiPath.ePharmacy.updateCart(id).method,
     url: apiPath.ePharmacy.updateCart(id).url,
@@ -117,42 +122,42 @@ function updateCart(id, data){
   })
 }
 
-function removeFromCart(id){
+function removeFromCart(id) {
   return axios({
     method: apiPath.ePharmacy.removeFromCart(id).method,
     url: apiPath.ePharmacy.removeFromCart(id).url
   })
 }
 
-function clearCart(){
+function clearCart() {
   return axios({
     method: apiPath.ePharmacy.clearCart().method,
     url: apiPath.ePharmacy.clearCart().url
   })
 }
 
-function getCart(){
+function getCart() {
   return axios({
     method: apiPath.ePharmacy.getCart().method,
     url: apiPath.ePharmacy.getCart().url
   })
 }
 
-function validateCoupon(code){
+function validateCoupon(code) {
   return axios({
     method: apiPath.ePharmacy.validateCoupon(code).method,
     url: apiPath.ePharmacy.validateCoupon(code).url
   })
 }
 
-function getCmsSettings(){
+function getCmsSettings() {
   return axios({
     method: apiPath.ePharmacy.getCmsSettings().method,
     url: apiPath.ePharmacy.getCmsSettings().url
   })
 }
 
-function createOrder(data){
+function createOrder(data) {
   return axios({
     method: apiPath.ePharmacy.createOrder().method,
     url: apiPath.ePharmacy.createOrder().url,
@@ -160,28 +165,43 @@ function createOrder(data){
   })
 }
 
-function notifyWhenAvailable(productId){
+function createSupportTicket(data) {
+  return axios({
+    method: apiPath.ePharmacy.createSupportTicket().method,
+    url: apiPath.ePharmacy.createSupportTicket().url,
+    data
+  })
+}
+
+function deleteSupportTicket(id) {
+  return axios({
+    method: apiPath.ePharmacy.deleteSupportTicket(id).method,
+    url: apiPath.ePharmacy.deleteSupportTicket(id).url,
+  })
+}
+
+function notifyWhenAvailable(productId) {
   return axios({
     method: apiPath.ePharmacy.notifyWhenAvailable(productId).method,
     url: apiPath.ePharmacy.notifyWhenAvailable(productId).url,
   })
 }
 
-function getMyOrders(query){
+function getMyOrders(query) {
   return axios({
     method: apiPath.ePharmacy.getMyOrders(query).method,
     url: apiPath.ePharmacy.getMyOrders(query).url,
   })
 }
 
-function getOrderById(id){
+function getOrderById(id) {
   return axios({
     method: apiPath.ePharmacy.getOrderById(id).method,
     url: apiPath.ePharmacy.getOrderById(id).url,
   })
 }
 
-function cancelUserOrder(id,data){
+function cancelUserOrder(id, data) {
   return axios({
     method: apiPath.ePharmacy.cancelUserOrder(id).method,
     url: apiPath.ePharmacy.cancelUserOrder(id).url,
@@ -189,7 +209,7 @@ function cancelUserOrder(id,data){
   })
 }
 
-function createUserAddress(data){
+function createUserAddress(data) {
   return axios({
     method: apiPath.ePharmacy.createUserAddress().method,
     url: apiPath.ePharmacy.createUserAddress().url,
@@ -197,7 +217,7 @@ function createUserAddress(data){
   })
 }
 
-function updateUserAddress(id, data){
+function updateUserAddress(id, data) {
   return axios({
     method: apiPath.ePharmacy.updateUserAddress(id).method,
     url: apiPath.ePharmacy.updateUserAddress(id).url,
@@ -205,23 +225,44 @@ function updateUserAddress(id, data){
   })
 }
 
-function getUserAddresses(query = ''){
+function getUserAddresses(query = '') {
   return axios({
     method: apiPath.ePharmacy.getUserAddresses(query).method,
     url: apiPath.ePharmacy.getUserAddresses(query).url,
   })
 }
 
-function getUserAddressById(query){
+function getUserAddressById(query) {
   return axios({
     method: apiPath.ePharmacy.getUserAddressById(query).method,
     url: apiPath.ePharmacy.getUserAddressById(query).url,
   })
 }
 
-function deleteUserAddress(query){
+function deleteUserAddress(query) {
   return axios({
     method: apiPath.ePharmacy.deleteUserAddress(query).method,
     url: apiPath.ePharmacy.deleteUserAddress(query).url,
+  })
+}
+
+function getSupportTickets(query) {
+  return axios({
+    method: apiPath.ePharmacy.getSupportTickets(query).method,
+    url: apiPath.ePharmacy.getSupportTickets(query).url,
+  })
+}
+function getSupportTicketMessages(id, query) {
+  return axios({
+    method: apiPath.ePharmacy.getSupportTicketMessages(id, query).method,
+    url: apiPath.ePharmacy.getSupportTicketMessages(id, query).url,
+  })
+}
+
+function sendTicketMessage(id, data) {
+  return axios({
+    method: apiPath.ePharmacy.sendTicketMessage(id).method,
+    url: apiPath.ePharmacy.sendTicketMessage(id).url,
+    data
   })
 }

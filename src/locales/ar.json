@@ -1059,5 +1059,9 @@
 "dataNotFound":"لم يتم العثور على البيانات",
  "fileTypeMustBeImage": "يجب أن يكون نوع الملف صورة",
  "youHaveGotFreeDelivery": "لقد حصلت على توصيل مجاني",
- "prescriptionReq": "*وصفة طبية مطلوبة"
+ "prescriptionReq": "*وصفة طبية مطلوبة",
+ "writeYourMsgHere": "اكتب رسالتك هنا",
+ "messageCouldntBeSentTryAgain": "لم يتم إرسال الرسالة. يرجى المحاولة مرة أخرى",
+"deleteTicketConfirmation": "هل أنت متأكد أنك تريد حذف هذه التذكرة؟",
+"ticketDeletedSuccessfully": "تم حذف التذكرة بنجاح"
 }

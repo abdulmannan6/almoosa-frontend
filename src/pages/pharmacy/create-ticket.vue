@@ -13,38 +13,12 @@
                 </div>
 
                 <form @submit.prevent="submitForm">
-                    <div class="input-field">
-                        <label class="w200">{{ $t('name') }}</label>
-                        <div class="field-wrap">
-                            <div class="field-2">
-                                <input type="text" v-model="form.name" :placeholder="$t('enteryourName')" required>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="input-field">
-                        <label class="w200">{{ $t('phoneNumber') }}</label>
-                        <div class="field-wrap">
-                            <div class="field-2">
-                                <input type="text" v-model="form.phone":placeholder="$t('enteryourPhonenumber')"  required>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="input-field">
-                        <label class="w200">{{ $t('Email') }}</label>
-                        <div class="field-wrap">
-                            <div class="field-2">
-                                <input type="email" v-model="form.email"  :placeholder="$t('enteryourEmail')" required>
-                            </div>
-                        </div>
-                    </div>
 
                     <div class="input-field">
                         <label class="w200">{{ $t('subject') }}</label>
                         <div class="field-wrap">
                             <div class="field-2">
-                                <input type="text" v-model="form.subject" :placeholder="$t('enteryourmessage')" >
+                                <input type="text" v-model="form.subject" :placeholder="$t('enterYourMessage')">
                             </div>
                         </div>
                     </div>
@@ -88,16 +62,16 @@ export default {
                 email: "",
                 subject: "",
                 description: "",
-                attachment: null, 
+                attachment: null,
             },
         };
     },
     methods: {
         triggerFileInput() {
-            this.$refs.fileInput.click(); 
+            this.$refs.fileInput.click();
         },
         handleFileUpload(event) {
-            this.form.attachment = event.target.files[0]; 
+            this.form.attachment = event.target.files[0];
         },
         submitForm() {
             console.log("Form Data:", this.form);

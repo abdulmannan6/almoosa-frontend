@@ -1,7 +1,7 @@
 <template>
   <div class="ticket-listing">
     <div class="button-section">
-      <button @click="handleShowCategoryDialog()">{{ $t('createNewTicket') }}</button>
+      <button @click="handleOpenCreateDialog()">{{ $t('createNewTicket') }}</button>
     </div>
 
 
@@ -9,124 +9,360 @@
       <table>
         <tr class="light-gray">
           <th>{{ $t('ticketID') }} </th>
-          <th>{{ $t('name') }}</th>
-          <th>{{ $t('email') }}</th>
+          <!-- <th>{{ $t('name') }}</th>
+          <th>{{ $t('email') }}</th> -->
+          <th>{{ $t('subject') }}</th>
           <th>{{ $t('status') }}</th>
           <th>{{ $t('lastUpdated') }} </th>
-          <th>{{ $t('subject') }}</th>
           <th>{{ $t('description') }}</th>
           <th>{{ $t('actions') }}</th>
         </tr>
-        <tr class="solid" v-for="i in [1, 1, 1, 1, 1]">
-          <td>#TKT-8456</td>
-          <td>Ali Shah</td>
-          <td>Ali Shah@gmail.com</td>
-          <td>On Hold</td>
-          <td>25 Sep 2023</td>
-          <td>Payment Failed</td>
-          <td>I tried to make a payment but it shows an error.Please help me resolve this issue .....</td>
-          <td>
-            <button @click="toggleChat()">
-              <img src="../../assets/images/pharmacy/view.svg" alt="">
-            </button>
+        <template v-for="(ticket, index) of tickets">
+          <tr class="solid">
+            <td>#{{ ticket.ID }}</td>
+            <td>{{ ticket.SUBJECT }}</td>
+            <td>{{ ticket.STATUS }}</td>
+            <td>{{ formatToDateOnly(ticket.UPDATED_AT) }}</td>
+            <td>{{ ticket.firstMessage.MESSAGE }}</td>
+            <td>
+              <button @click="toggleRow(ticket, index)">
+                <img src="../../assets/images/pharmacy/view.svg" alt="">
+              </button>
 
-            <button>
-              <img src="../../assets/images/pharmacy/delete-icon.svg" alt="">
-            </button>
-          </td>
-        </tr>
+              <button @click="handleDeleteFile(ticket.ID)">
+                <img src="../../assets/images/pharmacy/delete-icon.svg" alt="">
+              </button>
+            </td>
+          </tr>
+          <tr v-if="isRowOpen(index)">
+            <td colspan="8">
+              <div class="chat-section" :ref="'chat_' + ticket.ID" @scroll="onChatScroll(ticket)">
+                <template v-if="currentTicket.STATUS === 'pending' || currentTicket.STATUS === 'in_progress'">
+                  <div class="chat-header">
+                    <img src="../../assets/images/pharmacy/ticket/admin.svg" alt="">
+                    <div class="message-with-attachment">
+                      <div class="top-section">
+                        <div class="left-section">
+                          <input type="text" :placeholder="$t('writeYourMsgHere')" v-model="message"
+                            @keyup.enter="handleSendMessage">
+                        </div>
+                        <div class="right-section">
+                          <label for="file">
+                            <input type="file" style="display: none" id="file" @change="handleUploadFile($event)">
+                            <img class="cp" src="../../assets/images/pharmacy/ticket/attach_file.svg" alt="">
+                          </label>
+                          <button @click="handleSendMessage">{{ $t('send') }}</button>
+                        </div>
+                      </div>
+                      <div class="bottom-section" v-if="files.length">
+                        <div class="files-wrapper">
+                          <div class="particular-file" v-for="(file, index) of files">
+                            <img class="delete" src="../../assets/images/pharmacy/delete.svg"
+                              @click="handleDeleteFile(index)">
+                            <img class="file" :src="file.url" alt="">
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </template>
+
+                <div class="message-section border-top" v-for="message of messages">
+                  <div class="left">
+                    <img src="../../assets/images/pharmacy/ticket/customer.svg" alt="">
+                    <div class="name-message">
+                      <span>{{ isMyMessage(message.SENDER_ID) ? myUser.first_name + ' ' + myUser.family_name :
+                        $t('support')
+                      }}</span>
+                      <p>{{ message.MESSAGE }}</p>
+                      <div class="files-wrapper" v-if="message.TICKET_MESSAGE_ATTACHMENTS.length">
+                        <img class="image" v-for="file of message.TICKET_MESSAGE_ATTACHMENTS"
+                          :src="getPharmacyImageUrl(file.FILE_PATH)" alt="">
+                      </div>
+                    </div>
+
+                  </div>
+                  <div class="right">
+                    <div class="created-at">2 hours ago</div>
+                  </div>
+                </div>
+                <div class="loader-section" v-if="isLoading">
+                  <span class="loader"></span>
+                </div>
+              </div>
+            </td>
+          </tr>
+        </template>
       </table>
 
-      <div v-if="chat" class="chat-section">
+      <!-- <div v-if="chat" class="chat-section">
         <div class="chat-header">
-           <img src="../../assets/images/pharmacy/ticket/admin.svg" alt="">
-           <div class="message-with-attachment">
-              <span>right your message here</span>
-              <div class="right-section">
-                <img src="../../assets/images/pharmacy/ticket/attach_file.svg" alt="">
-                <button>{{ $t('send') }}</button>
-              </div>
-           </div>
+          <img src="../../assets/images/pharmacy/ticket/admin.svg" alt="">
+          <div class="message-with-attachment">
+            <span>right your message here</span>
+            <div class="right-section">
+              <img src="../../assets/images/pharmacy/ticket/attach_file.svg" alt="">
+              <button>{{ $t('send') }}</button>
+            </div>
+          </div>
 
         </div>
-      <div class="message-section">
-        <div class="left">
-          <img src="../../assets/images/pharmacy/ticket/admin.svg" alt="">
-          <div class="name-message">
-            <span>Gon</span>
-            <p>Minimum text check, Hide check icon </p>
+        <div class="message-section">
+          <div class="left">
+            <img src="../../assets/images/pharmacy/ticket/admin.svg" alt="">
+            <div class="name-message">
+              <span>Gon</span>
+              <p>Minimum text check, Hide check icon </p>
+            </div>
+          </div>
+          <div class="right">
+            <span>2 hours ago</span>
           </div>
         </div>
-        <div class="right">
-          <span>2 hours ago</span>
-        </div>
-      </div>
 
-      <div class="message-section border-top">
-        <div class="left">
-          <img src="../../assets/images/pharmacy/ticket/customer.svg" alt="">
-          <div class="name-message">
-            <span>kim</span>
-            <p>I tried to make a payment but it shows an error.Please help me resolve this issue .....</p>
-            <img class="image" src="../../assets/images/pharmacy/ticket/tablet-box.png" alt="">
+        <div class="message-section border-top">
+          <div class="left">
+            <img src="../../assets/images/pharmacy/ticket/customer.svg" alt="">
+            <div class="name-message">
+              <span>kim</span>
+              <p>I tried to make a payment but it shows an error.Please help me resolve this issue .....</p>
+              <img class="image" src="../../assets/images/pharmacy/ticket/tablet-box.png" alt="">
+            </div>
+
           </div>
-          
-        </div>
-        <div class="right">
-          <span>2 hours ago</span>
-        </div>
-      </div>
-      <div class="message-section border-top">
-        <div class="left">
-          <img src="../../assets/images/pharmacy/ticket/admin.svg" alt="">
-          <div class="name-message">
-            <span>Gon</span>
-            <p>lets check this out</p>
+          <div class="right">
+            <span>2 hours ago</span>
           </div>
         </div>
-        <div class="right">
-          <span>2 hours ago</span>
+        <div class="message-section border-top">
+          <div class="left">
+            <img src="../../assets/images/pharmacy/ticket/admin.svg" alt="">
+            <div class="name-message">
+              <span>Gon</span>
+              <p>lets check this out</p>
+            </div>
+          </div>
+          <div class="right">
+            <span>2 hours ago</span>
+          </div>
         </div>
-      </div>
-      </div>
+      </div> -->
 
     </div>
-    <template v-if="showPopup">
-      <CreateTicket :category="showPopup" @onClose="handleCloseCategoryDialog($event)" />
+    <template v-if="showCreateDialog">
+      <CreateTicket :category="showCreateDialog" @onClose="handleCloseTicketDialog($event)" />
     </template>
-
   </div>
-
-
 </template>
 
 <script>
+import { EPharmacyService } from '../../services/e-pharmacy.service';
 import CreateTicket from './create-ticket.vue';
+import { userService } from '../../services';
 
 export default {
   components: { CreateTicket },
   data() {
     return {
-      showPopup: false,
-      chat: false
-    };
+      expandedRows: [],
+      searchQuery: "",
+      totalRows: 1,
+      myUser: {},
+      currentPage: 1,
+      isLoading: false,
+      currentMsgsPage: 1,
+      totalMsgsPages: 1,
+      currentTicket: {},
+      messages: [],
+      getPerPageSelection: 5,
+      showCreateDialog: false,
+      tableFields: [
+        { key: "id", label: "ticketID" },
+
+        { key: "subject", label: "subject" },
+        { key: "name", label: "name" },
+        { key: "email", label: "email" },
+        { key: "status", label: "status" },
+        { key: "lastupdate", label: "lastUpdate" },
+        { key: "created", label: "createdDate" },
+        { key: "actions", label: "actions" },
+      ],
+      status: '',
+      files: [],
+      message: '',
+      statusOptions: [
+        { title: 'all', value: '' },
+        { title: 'onHold', value: 'on_hold' },
+        { title: 'pending', value: 'pending' },
+        { title: 'progress', value: 'in_progress' },
+        { title: 'completed', value: 'completed' },
+      ],
+      tickets: []
+    }
   },
   methods: {
-    togglepopup() {
-      this.showPopup = !this.showPopup;
-      console.log("this popup is clicking ")
+    onPerPageChange(event) {
+      this.getPerPageSelection = event.target.value;
+      this.getSupportTickets();
     },
-    toggleChat() {
-      this.chat = !this.chat;
+    onChangeStatus(status) {
+      this.status = status;
+      this.getSupportTickets();
     },
-    handleShowCategoryDialog(category) {
-      //   this.categoryToUpdate = category;
-      this.showPopup = true;
+    handleDelete(id) {
+      const title = this.$t('deleteTicketConfirmation')
+      this.confirmModal(title, this.$t('yes'), this.$t('no')).then((confirm) => {
+        if (confirm.value) {
+          EPharmacyService.deleteSupportTicket(id).then((resp) => {
+            console.log(resp, 'response')
+            const { status = false } = resp.data;
+            if (status) {
+              this.successToast(this.$t('ticketDeletedSuccessfully'));
+              this.currentPage = 1;
+              this.getSupportTickets(this.currentPage);
+            }
+          })
+        }
+      })
     },
-    handleCloseCategoryDialog(hasSomethingChanged) {
-      this.showPopup = false;
-      this.categoryToUpdate = null;
+    handleCloseTicketDialog() {
+      this.showCreateDialog = false;
     },
+    getSupportTickets(currentPage = 1) {
+      this.currentPage = currentPage;
+      let query = `?page=${this.currentPage}&perPage=${this.getPerPageSelection}`;
+      if (this.searchQuery) {
+        query += `&search=${this.searchQuery}`;
+      }
+      if (this.status) {
+        query += `&status=${this.status}`
+      }
+      EPharmacyService.getSupportTickets(query).then((resp) => {
+        const { status = false } = resp.data;
+        if (status) {
+          const { items, total_records } = resp.data.data;
+          this.tickets = items;
+          this.totalRows = total_records;
+        }
+      });
+    },
+
+    toggleRow(ticket, index) {
+      if (this.isRowOpen(index)) {
+        this.expandedRows.splice(this.expandedRows.indexOf(index), 1);
+      } else {
+        this.currentTicket = ticket;
+        this.messages = [];
+        this.expandedRows = [];
+        this.expandedRows.push(index);
+        this.currentMsgsPage = 1;
+        this.getTicketMessages(this.currentMsgsPage);
+      }
+    },
+    handleOpenCreateDialog() {
+      this.showCreateDialog = true;
+    },
+    // rowClass(item, type) {
+    //   if (type === "row" && this.expandedRows.includes(item._index)) {
+    //     return "expanded-row";
+    //   }
+    //   return "";
+    // },
+    handleSendMessage() {
+      if (this.message) {
+        const body = new FormData();
+        this.files.forEach((file) => {
+          body.append('FILES', file.file);
+        })
+        body.append('MESSAGE', this.message);
+        this.messages.unshift({
+          MESSAGE: this.message,
+          TICKET_MESSAGE_ATTACHMENTS: this.files.map(i => ({ ...i, FILE_PATH: i.url })),
+          SENDER_ID: this.myUser.id,
+        })
+        this.message = '';
+        this.files = []
+        EPharmacyService.sendTicketMessage(this.currentTicket.ID, body).then((resp) => {
+          const { status = false } = resp.data || {};
+          if (status) {
+            this.currentTicket.STATUS = resp.data.data.TICKET.STATUS;
+            const index = this.tickets.findIndex(i => i.ID === this.currentTicket.ID);
+            console.log(index, 'index')
+            this.tickets[index] = this.currentTicket;
+          } else {
+            this.messages.shift();
+            this.warningToast(this.$t('messageCouldntBeSentTryAgain'));
+          }
+        }).catch(() => {
+          this.messages.shift();
+          this.warningToast(this.$t('pharmacist.messageCouldntBeSentTryAgain'));
+        })
+      }
+    },
+    isMyMessage(userId) {
+      return userId === this.myUser.id;
+    },
+    onChatScroll() {
+      const container = this.$refs['chat_' + this.currentTicket.ID][0];
+      const scrollBottom = container.scrollHeight - container.scrollTop - container.clientHeight;
+      if (scrollBottom <= 1 && this.currentMsgsPage < this.totalMsgsPages && !this.isLoading) {
+        this.currentMsgsPage++;
+        this.getTicketMessages(this.currentMsgsPage);
+      }
+    },
+    getTicketMessages(page) {
+      this.isLoading = true;
+      const query = `?page=${page}&perPage=${30}`;
+      EPharmacyService.getSupportTicketMessages(this.currentTicket.ID, query).then((resp) => {
+        this.isLoading = false;
+        const { status = false } = resp.data;
+        if (status) {
+          const { items, totalPages } = resp.data.data;
+          if (page === 1) {
+            this.messages = items;
+          } else {
+            this.messages = [...this.messages, ...items];
+          }
+          this.totalMsgsPages = totalPages;
+        }
+      }).catch(() => {
+        this.isLoading = false;
+      })
+    },
+    handleUploadFile(event) {
+      const file = event.target.files[0];
+      if (file.type.startsWith('image')) {
+        this.files = [{ url: URL.createObjectURL(file), file }];
+      } else {
+        this.warningToast(this.$t('fileMustBeImage'))
+      }
+    },
+    handleDeleteFile(index) {
+      this.files.splice(index, 1);
+    },
+    isRowOpen(index) {
+      return this.expandedRows.includes(index);
+    },
+    async handleChangeTicketStatus(status) {
+      const title = this.$t('ticketStatusChange', { status: status.replaceAll('_', ' ').toUpperCase() })
+      const confirm = await this.confirmModal(title, this.$t('yes'), this.$t('no'));
+      if (confirm.value) {
+        EPharmacyService.changeTicketStatus(this.currentTicket.ID, { STATUS: status }).then((resp) => {
+          const { status = false } = resp.data;
+          if (status) {
+            this.successToast(this.$t('ticketStatusChanged'));
+            const index = this.items.findIndex(i => i.ID === this.currentTicket.ID);
+            this.currentTicket.STATUS = status;
+            this.items[index] = this.currentTicket;
+            this.items = [...this.items];
+          }
+        })
+      }
+    }
+  },
+  mounted() {
+    this.getSupportTickets();
+    this.myUser = userService.currentUser();
   }
 };
 
@@ -135,6 +371,34 @@ export default {
 <style scoped lang="scss">
 .ticket-listing {
   padding: 2rem;
+
+  .loader-section {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    padding-top: 1em;
+
+    .loader {
+      width: 40px;
+      height: 40px;
+      border: 5px solid #6AB654;
+      border-bottom-color: transparent;
+      border-radius: 50%;
+      display: inline-block;
+      box-sizing: border-box;
+      animation: rotation 1s linear infinite;
+    }
+
+    @keyframes rotation {
+      0% {
+        transform: rotate(0deg);
+      }
+
+      100% {
+        transform: rotate(360deg);
+      }
+    }
+  }
 
   .button-section {
     display: flex;
@@ -215,102 +479,236 @@ export default {
       }
 
       .solid {
-    
+
         border-radius: 8px;
         box-shadow: 0px 1px 2px -1px #0000001A;
-box-shadow: 0px 1px 3px 0px #0000001A;
+        box-shadow: 0px 1px 3px 0px #0000001A;
       }
     }
 
     .chat-section {
       width: 100%;
+      max-height: 700px;
+      overflow-y: auto;
       background-color: #EFF4FF;
-      padding: 1rem 1em 1em 2em ;
+      padding: 1rem 1em 1em 2em;
       border-radius: 5px;
-     .chat-header{
-      display: flex;
-      align-items: center;
-      gap: 1em;
-      img{
-        width:58px;
-        height: 55px;
-      }
-      .message-with-attachment{
+
+      .chat-header {
         display: flex;
         align-items: center;
-        justify-content: space-between;
-        width: 100%;
-        gap: 0.5em;
-        background-color: #E2E8F0;
-        border-radius: 8px;
-        padding: 10px;
-        .right-section{
+        gap: 1em;
+
+        img {
+          width: 58px;
+          height: 55px;
+        }
+
+        .message-with-attachment {
+          width: 100%;
           display: flex;
-          align-items: center;
-          gap: 0.4em;
-       img{
-        width: 24px;
-        height: 24px;
-       }
-       button{
-        width: 102px;
-        height: 35px;
-        font-size: 18px;
-        font-weight: 400;
-        color: white;
-        border-radius: 9px;
-        background: #6AB654;
-        border: none;
-        outline: none;
-        border-radius: 27px;
-       }
+          flex-direction: column;
+          width: 100%;
+          gap: 0.5em;
+          background-color: #E2E8F0;
+          border-radius: 8px;
+          padding: .8em;
+
+          .top-section {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: .5em;
+
+            .right-section img {
+              cursor: pointer;
+            }
+          }
+
+          .bottom-section {
+            width: 100%;
+
+            .files-wrapper {
+              width: 100%;
+              display: flex;
+              gap: .5em;
+
+              .particular-file {
+                width: 100px;
+                height: 100px;
+                position: relative;
+
+                img.file {
+                  width: 100%;
+                  height: 100%;
+                  border-radius: 8px;
+                }
+
+                img.delete {
+                  position: absolute;
+                  top: -.2em;
+                  right: -.2em;
+                  width: 18px;
+                  height: 18px;
+                  cursor: pointer;
+                }
+              }
+            }
+          }
+
+          .right-section {
+            display: flex;
+            align-items: center;
+            gap: 0.4em;
+
+            img {
+              width: 24px;
+              height: 24px;
+            }
+
+            button {
+              width: 102px;
+              height: 35px;
+              font-size: 18px;
+              font-weight: 400;
+              color: white;
+              border-radius: 9px;
+              background: #6AB654;
+              border: none;
+              outline: none;
+              border-radius: 27px;
+            }
+          }
+
+          .left-section {
+            width: 100%;
+            height: 100%;
+
+            input {
+              width: 100%;
+              height: 100%;
+              outline: none;
+              border: none;
+              background: transparent;
+            }
+          }
+
         }
 
       }
-    
-     }
-     .message-section{
-        display:flex;
+
+      .status {
+        display: flex;
+        align-items: center;
+        justify-content: end;
+        padding: 1em;
+
+        .buttons {
+          display: flex;
+          align-items: center;
+          gap: .5em;
+
+          .onhold {
+            width: 102px;
+            height: 35px;
+            font-size: 18px;
+            font-weight: 400;
+            color: white;
+            border-radius: 9px;
+            background: #FF6B02;
+            border: none;
+            outline: none;
+            border-radius: 27px;
+          }
+
+          .completed {
+            width: 115px;
+            height: 35px;
+            font-size: 18px;
+            font-weight: 400;
+            color: white;
+            border-radius: 9px;
+            background: #6AB654;
+            border: none;
+            outline: none;
+            border-radius: 27px;
+          }
+        }
+      }
+
+      .message-section {
+        display: flex;
         align-items: start;
         justify-content: space-between;
-      padding: 2rem 2rem 1em 1rem;
-        .left{
+        padding: 2rem 2rem 1em 1rem;
+
+        .left {
           display: flex;
           gap: 1em;
-          img{
+
+          img {
             width: 45px;
             height: 45px;
           }
-          .image{
-              width: 200px;
-              height: 300px;
-            }
-          .name-messsage{
+
+          .image {
+            width: 200px;
+            height: 300px;
+          }
+
+          .name-messsage {
             display: flex;
-            span{
+
+            span {
               color: #000000;
               font-size: 14px;
               font-weight: 400;
             }
-            p{
+
+            p {
               color: #1E445C;
               font-size: 15px;
               font-weight: 400;
             }
-         
+
+            .files-wrapper {
+              width: 100%;
+              display: flex;
+              gap: .5em;
+              flex-wrap: wrap;
+            }
+
           }
 
         }
-        .right{
+
+        .right {
+          .created-at {
+            min-width: 75px;
+          }
+        }
+
+        .name-message {
+          .files-wrapper {
+            width: 100%;
+            display: flex;
+            gap: .5em;
+            flex-wrap: wrap;
+          }
+        }
+
+        .right {
           color: #808D9E;
           font-size: 14px;
           font-weight: 400;
         }
       }
-      .border-top{
+
+      .border-top {
         border-top: 1px solid #000000;
       }
-   
+
 
 
 
