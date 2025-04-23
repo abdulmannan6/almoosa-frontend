@@ -363,7 +363,8 @@ export default {
   }
 }
 .default-symbol-sm {
-  max-width: 1.6rem;
+  max-width: 2rem;
+  max-height: 2rem;
 }
 
 .rtl div {
