@@ -26,7 +26,7 @@
             <td>{{ ticket.firstMessage.MESSAGE }}</td>
             <td>
               <button @click="toggleRow(ticket, index)">
-                <img src="../../assets/images/pharmacy/view.svg" alt="">
+                <img src="../../assets/images/pharmacy/arrow-down.svg" alt="">
               </button>
 
               <button @click="handleDeleteFile(ticket.ID)">
