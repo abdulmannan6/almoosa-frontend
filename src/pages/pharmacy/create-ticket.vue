@@ -12,13 +12,13 @@
                     </div>
                 </div>
 
-                <form @submit.prevent="submitForm">
+                <form @submit.prevent="onSubmit">
 
                     <div class="input-field">
                         <label class="w200">{{ $t('subject') }}</label>
                         <div class="field-wrap">
                             <div class="field-2">
-                                <input type="text" v-model="form.subject" :placeholder="$t('enterYourMessage')">
+                                <input type="text" v-model="formData.subject" :placeholder="$t('enterYourMessage')">
                             </div>
                         </div>
                     </div>
@@ -27,7 +27,7 @@
                         <label class="w200">{{ $t('description') }}</label>
                         <div class="field-wrap">
                             <div class="field-2">
-                                <textarea class="custom-textarea" v-model="form.description"
+                                <textarea class="custom-textarea" v-model="formData.description"
                                     :placeholder="$t('Your description here')"></textarea>
                             </div>
                         </div>
@@ -36,10 +36,13 @@
                     <div class="input-field">
                         <label class="w200">{{ $t('attachment') }}</label>
                         <div class="field-wrap">
-                            <div class="field-attach">
-                                <img src="../../assets/images/header/attach-icon.svg" alt="" @click="triggerFileInput">
-                                <input type="file" ref="fileInput" @change="handleFileUpload" class="hidden-input">
-                            </div>
+                            <label class="field-attach" for="attachment">
+                                <img src="../../assets/images/header/attach-icon.svg" @click="triggerFileInput">
+                                <input type="file" @change="handleFileUpload" class="hidden-input" id="attachment"
+                                    accept="image/*,application/pdf">
+                                <div class="file-name" v-if="formData.attachment">{{
+                                    formData.attachment.name }}</div>
+                            </label>
                         </div>
                     </div>
 
@@ -56,10 +59,7 @@
 export default {
     data() {
         return {
-            form: {
-                name: "",
-                phone: "",
-                email: "",
+            formData: {
                 subject: "",
                 description: "",
                 attachment: null,
@@ -71,9 +71,16 @@ export default {
             this.$refs.fileInput.click();
         },
         handleFileUpload(event) {
-            this.form.attachment = event.target.files[0];
+            const allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'application/pdf'];
+            const file = event.target.files[0];
+            if (allowedTypes.includes(file.type)) {
+                this.formData.attachment = file;
+                event.target.value = '';
+            } else {
+                this.warningToast(this.$t('fileMustBeImageOrPdf'));
+            }
         },
-        submitForm() {
+        onSubmit() {
             console.log("Form Data:", this.form);
         },
         onClose(isCancelled = false) {
@@ -207,9 +214,15 @@ export default {
                         align-items: center;
                         padding-block: 1rem;
                         margin-bottom: 1em;
+                        flex-direction: column;
 
                         img {
                             cursor: pointer;
+                        }
+
+                        .file-name {
+                            width: 100%;
+                            text-align: center;
                         }
 
                         .hidden-input {
