@@ -29,7 +29,7 @@
                 <img src="../../assets/images/pharmacy/arrow-down.svg" alt="">
               </button>
 
-              <button @click="handleDeleteFile(ticket.ID)">
+              <button @click="handleDelete(ticket.ID)">
                 <img src="../../assets/images/pharmacy/delete-icon.svg" alt="">
               </button>
             </td>
@@ -221,16 +221,22 @@ export default {
       this.confirmModal(title, this.$t('yes'), this.$t('no')).then((confirm) => {
         if (confirm.value) {
           EPharmacyService.deleteSupportTicket(id).then((resp) => {
-            console.log(resp, 'response')
             const { status = false } = resp.data;
             if (status) {
               this.successToast(this.$t('ticketDeletedSuccessfully'));
-              this.currentPage = 1;
+              this.resetPagination();
               this.getSupportTickets(this.currentPage);
             }
           })
         }
       })
+    },
+    resetPagination() {
+      this.currentPage = 1;
+      this.tickets = [];
+      this.currentTicket = null;
+      this.currentMsgsPage = 1;
+      this.totalMsgsPages = 1;
     },
     handleCloseTicketDialog() {
       this.showCreateDialog = false;
@@ -345,11 +351,7 @@ export default {
     },
     handleCloseTicketDialog(isSuccess) {
       if (isSuccess) {
-        this.currentPage = 1;
-        this.tickets = [];
-        this.currentTicket = null;
-        this.currentMsgsPage = 1;
-        this.totalMsgsPages = 1;
+        this.resetPagination();
         this.getSupportTickets(this.currentPage);
       }
       this.showCreateDialog = false;
