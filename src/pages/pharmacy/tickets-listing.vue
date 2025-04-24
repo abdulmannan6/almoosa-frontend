@@ -59,7 +59,10 @@
                           <div class="particular-file" v-for="(file, index) of files">
                             <img class="delete" src="../../assets/images/pharmacy/delete.svg"
                               @click="handleDeleteFile(index)">
-                            <img class="file" :src="file.url" alt="">
+                            <!-- <img class="file" :src="file.url" alt=""> -->
+                            <img class="file"
+                              :src="file.isPdf ? require('../../assets/images/pharmacy/pdf-placeholder.png') : file.url"
+                              alt="">
                           </div>
                         </div>
                       </div>
@@ -76,8 +79,12 @@
                       }}</span>
                       <p>{{ message.MESSAGE }}</p>
                       <div class="files-wrapper" v-if="message.TICKET_MESSAGE_ATTACHMENTS.length">
-                        <img class="image" v-for="file of message.TICKET_MESSAGE_ATTACHMENTS"
-                          :src="getPharmacyImageUrl(file.FILE_PATH)" alt="">
+                        <a :href="getPharmacyImageUrl(file.FILE_PATH)" target="_blank"
+                          v-for="file of message.TICKET_MESSAGE_ATTACHMENTS">
+                          <img class="image"
+                            :src="(file.isPdf || isPdfFile(file.FILE_PATH)) ? require('../../assets/images/pharmacy/pdf-placeholder.png') : getPharmacyImageUrl(file.FILE_PATH)"
+                            alt="">
+                        </a>
                       </div>
                     </div>
 
@@ -329,12 +336,17 @@ export default {
         this.isLoading = false;
       })
     },
+    isPdfFile(fileUrl) {
+      if (!fileUrl) return false;
+      const extension = fileUrl.split('.').pop().toLowerCase();
+      return extension === 'pdf';
+    },
     handleUploadFile(event) {
       const file = event.target.files[0];
-      if (file.type.startsWith('image')) {
-        this.files = [{ url: URL.createObjectURL(file), file }];
+      if (file.type.startsWith('image') || file.type.includes('/pdf')) {
+        this.files = [{ url: URL.createObjectURL(file), file, isPdf: file.type.includes('/pdf') }];
       } else {
-        this.warningToast(this.$t('fileMustBeImage'))
+        this.warningToast(this.$t('fileMustBeImageOrPdf'));
       }
     },
     handleDeleteFile(index) {

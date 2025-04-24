@@ -70,12 +70,10 @@ export default {
         triggerFileInput() {
             this.$refs.fileInput.click();
         },
-        handleFileUpload(event) {
-            const allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'application/pdf'];
+        handleUploadFile(event) {
             const file = event.target.files[0];
-            if (allowedTypes.includes(file.type)) {
+            if (file.type.startsWith('image') || file.type.includes('/pdf')) {
                 this.formData.attachment = file;
-                event.target.value = '';
             } else {
                 this.warningToast(this.$t('fileMustBeImageOrPdf'));
             }
