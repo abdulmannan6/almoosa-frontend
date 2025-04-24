@@ -18,17 +18,18 @@
                         <label class="w200">{{ $t('subject') }}</label>
                         <div class="field-wrap">
                             <div class="field-2">
-                                <input type="text" v-model="formData.subject" :placeholder="$t('enterYourMessage')">
+                                <input type="text" v-model="formData.SUBJECT" :placeholder="$t('enterYourMessage')"
+                                    required>
                             </div>
                         </div>
                     </div>
 
                     <div class="textarea-field">
-                        <label class="w200">{{ $t('description') }}</label>
+                        <label class="w200">{{ $t('MESSAGE') }}</label>
                         <div class="field-wrap">
                             <div class="field-2">
-                                <textarea class="custom-textarea" v-model="formData.description"
-                                    :placeholder="$t('Your description here')"></textarea>
+                                <textarea class="custom-textarea" v-model="formData.MESSAGE"
+                                    :placeholder="$t('Your MESSAGE here')" required></textarea>
                             </div>
                         </div>
                     </div>
@@ -36,12 +37,12 @@
                     <div class="input-field">
                         <label class="w200">{{ $t('attachment') }}</label>
                         <div class="field-wrap">
-                            <label class="field-attach" for="attachment">
+                            <label class="field-attach" for="ATTACHMENT">
                                 <img src="../../assets/images/header/attach-icon.svg" @click="triggerFileInput">
-                                <input type="file" @change="handleFileUpload" class="hidden-input" id="attachment"
-                                    accept="image/*,application/pdf">
-                                <div class="file-name" v-if="formData.attachment">{{
-                                    formData.attachment.name }}</div>
+                                <input type="file" @change="handleFileUpload" class="hidden-input" id="ATTACHMENT"
+                                    accept="image/*,application/pdf" required>
+                                <div class="file-name" v-if="formData.ATTACHMENT">{{
+                                    formData.ATTACHMENT.name }}</div>
                             </label>
                         </div>
                     </div>
@@ -56,13 +57,15 @@
 </template>
 
 <script>
+import { EPharmacyService } from '../../services';
+
 export default {
     data() {
         return {
             formData: {
-                subject: "",
-                description: "",
-                attachment: null,
+                SUBJECT: "",
+                MESSAGE: "",
+                ATTACHMENT: null,
             },
         };
     },
@@ -70,16 +73,44 @@ export default {
         triggerFileInput() {
             this.$refs.fileInput.click();
         },
+        onClose(isSuccess = false) {
+            this.$emit("onClose", isSuccess);
+        },
         handleUploadFile(event) {
             const file = event.target.files[0];
             if (file.type.startsWith('image') || file.type.includes('/pdf')) {
-                this.formData.attachment = file;
+                this.formData.ATTACHMENT = file;
             } else {
                 this.warningToast(this.$t('fileMustBeImageOrPdf'));
             }
         },
         onSubmit() {
-            console.log("Form Data:", this.form);
+            const formData = { ...this.formData };
+            const body = new FormData();
+            formData.FILES = [formData.ATTACHMENT];
+            delete formData.ATTACHMENT;
+            for (let key in formData) {
+                if (Array.isArray(formData[key])) {
+                    formData[key].forEach(i => body.append(key, i));
+                } else {
+                    body.append(key, formData[key])
+                }
+            };
+            EPharmacyService.createSupportTicket(body).then((resp) => {
+                const { status = false } = resp.data || {};
+                if (status) {
+                    this.successToast(this.$t('ticketCreatedSuccessfully'));
+                    this.onClose(true);
+                }
+            })
+        },
+        handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (file.type.startsWith('image') || file.type.includes('/pdf')) {
+                this.formData.ATTACHMENT = file;
+            } else {
+                this.warningToast(this.$t('fileMustBeImageOrPdf'));
+            }
         },
         onClose(isCancelled = false) {
             this.$emit('onClose', isCancelled)

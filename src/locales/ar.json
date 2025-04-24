@@ -1064,5 +1064,6 @@
  "messageCouldntBeSentTryAgain": "لم يتم إرسال الرسالة. يرجى المحاولة مرة أخرى",
 "deleteTicketConfirmation": "هل أنت متأكد أنك تريد حذف هذه التذكرة؟",
 "ticketDeletedSuccessfully": "تم حذف التذكرة بنجاح",
-"fileMustBeImageOrPdf": "يجب أن يكون الملف صورة أو PDF"
+"fileMustBeImageOrPdf": "يجب أن يكون الملف صورة أو PDF",
+"ticketCreatedSuccessfully": "تم إنشاء التذكرة بنجاح"
 }

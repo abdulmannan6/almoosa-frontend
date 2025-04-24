@@ -1067,5 +1067,6 @@
 "messageCouldntBeSentTryAgain": "Message couldn't be sent. Please try again",
 "deleteTicketConfirmation": "Are you sure you want to delete this ticket?",
 "ticketDeletedSuccessfully": "Ticket Deleted Successfully",
-"fileMustBeImageOrPdf": "File must be IMAGE or PDF"
+"fileMustBeImageOrPdf": "File must be IMAGE or PDF",
+"ticketCreatedSuccessfully": "Ticket created successfully"
 }

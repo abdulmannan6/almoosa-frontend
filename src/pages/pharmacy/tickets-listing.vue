@@ -157,7 +157,7 @@
 
     </div>
     <template v-if="showCreateDialog">
-      <CreateTicket :category="showCreateDialog" @onClose="handleCloseTicketDialog($event)" />
+      <CreateTicket @onClose="handleCloseTicketDialog($event)" />
     </template>
   </div>
 </template>
@@ -269,12 +269,6 @@ export default {
     handleOpenCreateDialog() {
       this.showCreateDialog = true;
     },
-    // rowClass(item, type) {
-    //   if (type === "row" && this.expandedRows.includes(item._index)) {
-    //     return "expanded-row";
-    //   }
-    //   return "";
-    // },
     handleSendMessage() {
       if (this.message) {
         const body = new FormData();
@@ -348,6 +342,17 @@ export default {
       } else {
         this.warningToast(this.$t('fileMustBeImageOrPdf'));
       }
+    },
+    handleCloseTicketDialog(isSuccess) {
+      if (isSuccess) {
+        this.currentPage = 1;
+        this.tickets = [];
+        this.currentTicket = null;
+        this.currentMsgsPage = 1;
+        this.totalMsgsPages = 1;
+        this.getSupportTickets(this.currentPage);
+      }
+      this.showCreateDialog = false;
     },
     handleDeleteFile(index) {
       this.files.splice(index, 1);
