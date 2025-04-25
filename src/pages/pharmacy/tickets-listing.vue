@@ -235,7 +235,7 @@ export default {
     resetPagination() {
       this.currentPage = 1;
       this.tickets = [];
-      this.currentTicket = null;
+      this.currentTicket = {};
       this.currentMsgsPage = 1;
       this.totalMsgsPages = 1;
     },
