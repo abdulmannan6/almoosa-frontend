@@ -48,7 +48,8 @@
                         </div>
                         <div class="right-section">
                           <label for="file">
-                            <input type="file" style="display: none" id="file" @change="handleUploadFile($event)">
+                            <input type="file" style="display: none" id="file" @change="handleUploadFile($event)"
+                              accept="image/*,application/pdf">
                             <img class="cp" src="../../assets/images/pharmacy/ticket/attach_file.svg" alt="">
                           </label>
                           <button @click="handleSendMessage">{{ $t('send') }}</button>
@@ -302,7 +303,6 @@ export default {
           }
         }).catch(() => {
           this.messages.shift();
-          this.warningToast(this.$t('pharmacist.messageCouldntBeSentTryAgain'));
         })
       }
     },
