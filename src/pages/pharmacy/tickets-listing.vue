@@ -21,16 +21,27 @@
           <tr class="solid">
             <td>#{{ ticket.ID }}</td>
             <td>{{ ticket.SUBJECT }}</td>
-            <td>{{ ticket.STATUS }}</td>
+
+            <!-- completed green  pending yellow onhold red_orange -->
+            <!-- <td class="status-tile">
+              <div class="orange"></div>
+              {{ formatString(ticket.STATUS) }}
+            </td> -->
+
+            <td class="status-tile">
+              <div :class="getStatusColor(ticket.STATUS)"></div>
+              <span> {{ formatString(ticket.STATUS) }}</span>
+             
+            </td>
             <td>{{ formatToDateOnly(ticket.UPDATED_AT) }}</td>
             <td>{{ ticket.firstMessage.MESSAGE }}</td>
             <td>
-              <button @click="toggleRow(ticket, index)">
-                <img src="../../assets/images/pharmacy/arrow-down.svg" alt="">
-              </button>
 
               <button @click="handleDelete(ticket.ID)">
                 <img src="../../assets/images/pharmacy/delete-icon.svg" alt="">
+              </button>
+              <button @click="toggleRow(ticket, index)">
+                <img src="../../assets/images/pharmacy/arrow-down.svg" alt="">
               </button>
             </td>
           </tr>
@@ -103,59 +114,6 @@
         </template>
       </table>
 
-      <!-- <div v-if="chat" class="chat-section">
-        <div class="chat-header">
-          <img src="../../assets/images/pharmacy/ticket/admin.svg" alt="">
-          <div class="message-with-attachment">
-            <span>right your message here</span>
-            <div class="right-section">
-              <img src="../../assets/images/pharmacy/ticket/attach_file.svg" alt="">
-              <button>{{ $t('send') }}</button>
-            </div>
-          </div>
-
-        </div>
-        <div class="message-section">
-          <div class="left">
-            <img src="../../assets/images/pharmacy/ticket/admin.svg" alt="">
-            <div class="name-message">
-              <span>Gon</span>
-              <p>Minimum text check, Hide check icon </p>
-            </div>
-          </div>
-          <div class="right">
-            <span>2 hours ago</span>
-          </div>
-        </div>
-
-        <div class="message-section border-top">
-          <div class="left">
-            <img src="../../assets/images/pharmacy/ticket/customer.svg" alt="">
-            <div class="name-message">
-              <span>kim</span>
-              <p>I tried to make a payment but it shows an error.Please help me resolve this issue .....</p>
-              <img class="image" src="../../assets/images/pharmacy/ticket/tablet-box.png" alt="">
-            </div>
-
-          </div>
-          <div class="right">
-            <span>2 hours ago</span>
-          </div>
-        </div>
-        <div class="message-section border-top">
-          <div class="left">
-            <img src="../../assets/images/pharmacy/ticket/admin.svg" alt="">
-            <div class="name-message">
-              <span>Gon</span>
-              <p>lets check this out</p>
-            </div>
-          </div>
-          <div class="right">
-            <span>2 hours ago</span>
-          </div>
-        </div>
-      </div> -->
-
     </div>
     <template v-if="showCreateDialog">
       <CreateTicket @onClose="handleCloseTicketDialog($event)" />
@@ -209,6 +167,20 @@ export default {
     }
   },
   methods: {
+
+    formatString(str) {
+      return str
+        .split('_')
+        .map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())
+        .join(' ');
+    },
+    getStatusColor(status) {
+      const s = status.toLowerCase();
+      if (s === 'on_hold') return 'orange';
+      if (s === 'completed') return 'green';
+      if (s === 'pending') return 'yellow';
+      return ''; // default
+    },
     onPerPageChange(event) {
       this.getPerPageSelection = event.target.value;
       this.getSupportTickets();
@@ -382,7 +354,12 @@ export default {
   mounted() {
     this.getSupportTickets();
     this.myUser = userService.currentUser();
-  }
+  },
+  computed: {
+    capitalizedText() {
+      return this.formatString(this.inputText)
+    }
+  },
 };
 
 
@@ -448,6 +425,38 @@ export default {
       width: 100%;
       // border: 1px solid #ddd;
       background-color: white;
+      // status tile for the table
+
+
+      .status-tile {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+         span{
+          margin-bottom: 6px;
+         }
+        .orange {
+          width: 10px;
+          height: 10px;
+          border-radius: 50%;
+          background-color: #FF6B02;
+        }
+
+        .green {
+          width: 10px;
+          height: 10px;
+          border-radius: 50%;
+          background-color: green;
+        }
+
+        .yellow {
+          width: 10px;
+          height: 10px;
+          border-radius: 50%;
+          background-color: yellow;
+        }
+      }
+
 
       tr {
         background: white;
