@@ -1066,5 +1066,6 @@
 "ticketDeletedSuccessfully": "تم حذف التذكرة بنجاح",
 "fileMustBeImageOrPdf": "يجب أن يكون الملف صورة أو PDF",
 "ticketCreatedSuccessfully": "تم إنشاء التذكرة بنجاح",
-"send":"يرسل"
+"send":"يرسل",
+"message":"رسالة"
 }

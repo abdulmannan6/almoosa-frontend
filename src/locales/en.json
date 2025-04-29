@@ -1069,5 +1069,6 @@
 "ticketDeletedSuccessfully": "Ticket Deleted Successfully",
 "fileMustBeImageOrPdf": "File must be IMAGE or PDF",
 "ticketCreatedSuccessfully": "Ticket created successfully",
-"send":"Send"
+"send":"Send",
+"message":"Message"
 }

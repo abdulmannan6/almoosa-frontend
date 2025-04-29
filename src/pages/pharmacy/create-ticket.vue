@@ -1,7 +1,7 @@
 <template>
     <div class="cancel-order-main">
-        <div class="main-wrapper">
-            <div class="dialog">
+        <div class="main-wrapper" @click="handleClickOutside">
+            <div class="dialog" ref="dialog">
                 <div class="header-section">
                     <div class="empty"></div>
                     <div class="heading">
@@ -25,7 +25,7 @@
                     </div>
 
                     <div class="textarea-field">
-                        <label class="w200">{{ $t('MESSAGE') }}</label>
+                        <label class="w200">{{ $t('message') }}</label>
                         <div class="field-wrap">
                             <div class="field-2">
                                 <textarea class="custom-textarea" v-model="formData.MESSAGE"
@@ -114,7 +114,15 @@ export default {
         },
         onClose(isCancelled = false) {
             this.$emit('onClose', isCancelled)
+        },
+
+        //for hiding the modal on outside click
+        handleClickOutside(event) {
+        const dialog = this.$refs.dialog;
+        if (dialog && !dialog.contains(event.target)) {
+            this.onClose();
         }
+    }
     }
 }
 </script>
