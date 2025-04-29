@@ -30,8 +30,8 @@
 
             <td class="status-tile">
               <div :class="getStatusColor(ticket.STATUS)"></div>
-              <span> {{ formatString(ticket.STATUS) }}</span>
-             
+              <!-- <span> {{ formatString(ticket.STATUS) }}</span> -->
+              <span>{{ getTranslatedStatus(ticket.STATUS) }}</span>
             </td>
             <td>{{ formatToDateOnly(ticket.UPDATED_AT) }}</td>
             <td>{{ ticket.firstMessage.MESSAGE }}</td>
@@ -174,6 +174,11 @@ export default {
         .map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())
         .join(' ');
     },
+
+    getTranslatedStatus(status) {
+    if (!status) return '';
+    return this.$t(status.toLowerCase());
+  },
     getStatusColor(status) {
       const s = status.toLowerCase();
       if (s === 'on_hold') return 'orange';
@@ -492,11 +497,13 @@ export default {
 
       /* Apply border-radius only to the first and last <th> */
       th:first-child {
-        border-top-left-radius: 10px;
+        // border-top-left-radius: 10px;
+        border-start-start-radius: 12px;
       }
 
       th:last-child {
-        border-top-right-radius: 10px;
+        // border-top-right-radius: 10px;
+        border-start-end-radius: 12px;
       }
 
       .light-gray {

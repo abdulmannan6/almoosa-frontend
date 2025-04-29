@@ -1070,5 +1070,7 @@
 "fileMustBeImageOrPdf": "File must be IMAGE or PDF",
 "ticketCreatedSuccessfully": "Ticket created successfully",
 "send":"Send",
-"message":"Message"
+"message":"Message",
+"on_hold":"On Hold"
+
 }

@@ -1067,5 +1067,6 @@
 "fileMustBeImageOrPdf": "يجب أن يكون الملف صورة أو PDF",
 "ticketCreatedSuccessfully": "تم إنشاء التذكرة بنجاح",
 "send":"يرسل",
-"message":"رسالة"
+"message":"رسالة",
+"on_hold":"في الانتظار"
 }
