@@ -21,16 +21,8 @@
           <tr class="solid">
             <td>#{{ ticket.ID }}</td>
             <td>{{ ticket.SUBJECT }}</td>
-
-            <!-- completed green  pending yellow onhold red_orange -->
-            <!-- <td class="status-tile">
-              <div class="orange"></div>
-              {{ formatString(ticket.STATUS) }}
-            </td> -->
-
             <td class="status-tile">
               <div :class="getStatusColor(ticket.STATUS)"></div>
-              <!-- <span> {{ formatString(ticket.STATUS) }}</span> -->
               <span>{{ getTranslatedStatus(ticket.STATUS) }}</span>
             </td>
             <td>{{ formatToDateOnly(ticket.UPDATED_AT) }}</td>
@@ -82,7 +74,7 @@
                   </div>
                 </template>
 
-                <div class="message-section border-top" v-for="message of messages">
+                <div cl ass="message-section border-top" v-for="message of messages">
                   <div class="left">
                     <img src="../../assets/images/pharmacy/ticket/customer.svg" alt="">
                     <div class="name-message">
