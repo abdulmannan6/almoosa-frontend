@@ -21,6 +21,7 @@
           <tr class="solid">
             <td>#{{ ticket.ID }}</td>
             <td>{{ ticket.SUBJECT }}</td>
+
             <td class="status-tile">
               <div :class="getStatusColor(ticket.STATUS)"></div>
               <span>{{ getTranslatedStatus(ticket.STATUS) }}</span>
@@ -74,7 +75,7 @@
                   </div>
                 </template>
 
-                <div cl ass="message-section border-top" v-for="message of messages">
+                <div class="message-section border-top" v-for="message of messages">
                   <div class="left">
                     <img src="../../assets/images/pharmacy/ticket/customer.svg" alt="">
                     <div class="name-message">
