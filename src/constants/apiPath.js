@@ -235,5 +235,6 @@ export const apiPath = {
         deleteSupportTicket: (id) => getApiObject('delete', 'tickets/' + id),
         getSupportTicketMessages: (id, query) => getApiObject('get', 'tickets/' + id + '/messages' + query,),
         sendTicketMessage: (id) => getApiObject('post', 'tickets/' + id + '/message'),
+        getOffers: (query) => getApiObject('get', 'offers/active' + query),
     }
 }
