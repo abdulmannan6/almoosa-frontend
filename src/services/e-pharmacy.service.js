@@ -33,7 +33,8 @@ export const EPharmacyService = {
   getSupportTickets,
   sendTicketMessage,
   createSupportTicket,
-  deleteSupportTicket
+  deleteSupportTicket,
+  getOffers
 }
 
 
@@ -170,6 +171,13 @@ function createSupportTicket(data) {
     method: apiPath.ePharmacy.createSupportTicket().method,
     url: apiPath.ePharmacy.createSupportTicket().url,
     data
+  })
+}
+
+function getOffers(query) {
+  return axios({
+      method: apiPath.ePharmacy.getOffers(query).method,
+      url: apiPath.ePharmacy.getOffers(query).url,
   })
 }
 
