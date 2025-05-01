@@ -316,7 +316,7 @@ export default {
 .language-switcher {
   position: fixed;
   right: -5px;
-  top: 1rem;
+  top: -0.5rem;
   background: var(--theme-default);
   padding-block: 1rem;
   border-radius: 1.25rem 0 0 1.25rem;

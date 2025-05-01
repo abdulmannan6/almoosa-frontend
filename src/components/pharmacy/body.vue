@@ -288,7 +288,7 @@ export default {
 .language-switcher {
   position: absolute;
   right: -5px;
-  top: 0.5rem;
+  top: -0.5rem;
   background: var(--theme-default);
   padding: 1rem;
   border-radius: 5px;
