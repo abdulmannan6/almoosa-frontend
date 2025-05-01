@@ -21,18 +21,18 @@
            gap: 10px ;
       }
 
-      .header-wrapper{
-        @media screen and (max-width:920px){
-            // position:static !important ;
-            display: flex !important;
-            align-items: center;
-            justify-content: center;
-            flex-direction: column;
-            padding-inline: 1rem;
-            gap: 10px ;
-       }
-       @media screen and (max-width:415px){
-        padding-inline: 1px;
-    }
-      }
+    //   .header-wrapper{
+    //     @media screen and (max-width:920px){
+    //         // position:static !important ;
+    //         display: flex !important;
+    //         align-items: center;
+    //         justify-content: center;
+    //         flex-direction: column;
+    //         padding-inline: 1rem;
+    //         gap: 10px ;
+    //    }
+    //    @media screen and (max-width:415px){
+    //     padding-inline: 1px;
+    // }
+    //   }
   }

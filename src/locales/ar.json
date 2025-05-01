@@ -1065,5 +1065,8 @@
 "deleteTicketConfirmation": "هل أنت متأكد أنك تريد حذف هذه التذكرة؟",
 "ticketDeletedSuccessfully": "تم حذف التذكرة بنجاح",
 "fileMustBeImageOrPdf": "يجب أن يكون الملف صورة أو PDF",
-"ticketCreatedSuccessfully": "تم إنشاء التذكرة بنجاح"
+"ticketCreatedSuccessfully": "تم إنشاء التذكرة بنجاح",
+"send":"يرسل",
+"message":"رسالة",
+"on_hold":"في الانتظار"
 }
