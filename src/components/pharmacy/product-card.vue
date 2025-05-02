@@ -157,6 +157,7 @@ export default {
     border-radius: 15px;
     padding-bottom: .8em;
     border: 1px solid #E2E8F0;
+    height: 307px;
 
     .fav-icon {
         padding-block-start: .5em;
@@ -245,7 +246,7 @@ export default {
         }
 
         .bottom-section {
-            padding-top: 1em;
+            padding-top: 2.3em;
             display: flex;
             flex-direction: column;
             gap: .5em;
