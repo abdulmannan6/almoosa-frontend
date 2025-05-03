@@ -95,7 +95,7 @@
 
                   </div>
                   <div class="right">
-                    <div class="created-at">2 hours ago</div>
+                    <div class="created-at">{{ message.MESSAGE_TIME }}</div>
                   </div>
                 </div>
                 <div class="loader-section" v-if="isLoading">
@@ -133,7 +133,7 @@ export default {
       totalMsgsPages: 1,
       currentTicket: {},
       messages: [],
-      getPerPageSelection: 5,
+      getPerPageSelection: 10,
       showCreateDialog: false,
       tableFields: [
         { key: "id", label: "ticketID" },
@@ -156,6 +156,7 @@ export default {
         { title: 'progress', value: 'in_progress' },
         { title: 'completed', value: 'completed' },
       ],
+      messageTimeInterval: null,
       tickets: []
     }
   },
@@ -169,9 +170,9 @@ export default {
     },
 
     getTranslatedStatus(status) {
-    if (!status) return '';
-    return this.$t(status.toLowerCase());
-  },
+      if (!status) return '';
+      return this.$t(status.toLowerCase());
+    },
     getStatusColor(status) {
       const s = status.toLowerCase();
       if (s === 'on_hold') return 'orange';
@@ -201,6 +202,41 @@ export default {
           })
         }
       })
+    },
+    getMessageTime(dateString) {
+      const date = new Date(dateString);
+      const now = new Date();
+      const diffMs = now - date;
+      const diffMinutes = Math.floor(diffMs / 60000);
+      const diffHours = Math.floor(diffMs / 3600000);
+
+      const isToday = now.toDateString() === date.toDateString();
+      const yesterday = new Date();
+      yesterday.setDate(now.getDate() - 1);
+      const isYesterday = yesterday.toDateString() === date.toDateString();
+
+      if (diffMinutes < 1) {
+        return 'Just now';
+      }
+
+      if (diffMinutes < 60) {
+        return `${diffMinutes} minute${diffMinutes > 1 ? 's' : ''} ago`;
+      }
+
+      if (diffHours < 24 && isToday) {
+        return `${diffHours} hour${diffHours > 1 ? 's' : ''} ago`;
+      }
+
+      const timeOptions = { hour: 'numeric', minute: 'numeric', hour12: true };
+
+      if (isYesterday) {
+        return `Yesterday at ${date.toLocaleTimeString(undefined, timeOptions)}`;
+      }
+
+      const dateOptions = { year: 'numeric', month: '2-digit', day: '2-digit' };
+      const formattedDate = date.toLocaleDateString(undefined, dateOptions);
+      const formattedTime = date.toLocaleTimeString(undefined, timeOptions);
+      return `${formattedDate} at ${formattedTime}`;
     },
     resetPagination() {
       this.currentPage = 1;
@@ -242,6 +278,7 @@ export default {
         this.currentMsgsPage = 1;
         this.getTicketMessages(this.currentMsgsPage);
       }
+      clearInterval(this.messageTimeInterval);
     },
     handleOpenCreateDialog() {
       this.showCreateDialog = true;
@@ -257,6 +294,8 @@ export default {
           MESSAGE: this.message,
           TICKET_MESSAGE_ATTACHMENTS: this.files.map(i => ({ ...i, FILE_PATH: i.url })),
           SENDER_ID: this.myUser.id,
+          CREATED_AT: new Date().toISOString(),
+          MESSAGE_TIME: 'Just Now'
         })
         this.message = '';
         this.files = []
@@ -265,7 +304,6 @@ export default {
           if (status) {
             this.currentTicket.STATUS = resp.data.data.TICKET.STATUS;
             const index = this.tickets.findIndex(i => i.ID === this.currentTicket.ID);
-            console.log(index, 'index')
             this.tickets[index] = this.currentTicket;
           } else {
             this.messages.shift();
@@ -300,11 +338,23 @@ export default {
           } else {
             this.messages = [...this.messages, ...items];
           }
+          this.setMessageTimeUpdater();
+          this.updateMessageTime();
           this.totalMsgsPages = totalPages;
         }
       }).catch(() => {
         this.isLoading = false;
       })
+    },
+    setMessageTimeUpdater() {
+      if (this.messageTimeInterval) clearInterval(this.messageTimeInterval);
+      this.messageTimeInterval = setInterval(() => {
+        this.updateMessageTime();
+      }, 60000);
+    },
+    updateMessageTime() {
+      this.messages = this.messages.map(m => ({ ...m, MESSAGE_TIME: this.getMessageTime(m.CREATED_AT) }));
+      console.log(this.messages, 'this.messates')
     },
     isPdfFile(fileUrl) {
       if (!fileUrl) return false;
@@ -430,9 +480,11 @@ export default {
         display: flex;
         gap: 10px;
         align-items: center;
-         span{
+
+        span {
           margin-bottom: 6px;
-         }
+        }
+
         .orange {
           width: 10px;
           height: 10px;
