@@ -41,9 +41,11 @@
           <tr v-if="isRowOpen(index)">
             <td colspan="8">
               <div class="chat-section" :ref="'chat_' + ticket.ID" @scroll="onChatScroll(ticket)">
-                <template v-if="currentTicket.STATUS === 'pending' || currentTicket.STATUS === 'in_progress'">
+                <template v-if="currentTicket.STATUS === 'in_progress'">
                   <div class="chat-header">
-                    <img src="../../assets/images/pharmacy/ticket/admin.svg" alt="">
+                    <img
+                      :src="myUser.photo ? getPharmacyImageUrl(myUser.photo.path) : require('../../assets/images/other-images/blank-profile.webp')"
+                      alt="">
                     <div class="message-with-attachment">
                       <div class="top-section">
                         <div class="left-section">
@@ -77,7 +79,9 @@
 
                 <div class="message-section border-top" v-for="message of messages">
                   <div class="left">
-                    <img src="../../assets/images/pharmacy/ticket/customer.svg" alt="">
+                    <img class="support-profile-image"
+                      :src="currentTicket.USER && currentTicket.USER.photo ? getPharmacyImageUrl(currentTicket.USER.photo.path) : require('../../assets/images/other-images/blank-profile.webp')"
+                      alt="">
                     <div class="name-message">
                       <span>{{ isMyMessage(message.SENDER_ID) ? myUser.first_name + ' ' + myUser.family_name :
                         $t('support')
@@ -329,6 +333,7 @@ export default {
       this.isLoading = true;
       const query = `?page=${page}&perPage=${30}`;
       EPharmacyService.getSupportTicketMessages(this.currentTicket.ID, query).then((resp) => {
+        console.log(resp.data, 'resp.dat')
         this.isLoading = false;
         const { status = false } = resp.data;
         if (status) {
@@ -580,8 +585,9 @@ export default {
         gap: 1em;
 
         img {
-          width: 58px;
+          width: 55px;
           height: 55px;
+          border-radius: 50%;
         }
 
         .message-with-attachment {
@@ -727,9 +733,10 @@ export default {
           display: flex;
           gap: 1em;
 
-          img {
+          img.support-profile-image {
             width: 45px;
             height: 45px;
+            border-radius: 50%;
           }
 
           .image {
