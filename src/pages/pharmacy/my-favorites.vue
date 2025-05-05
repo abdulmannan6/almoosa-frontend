@@ -2,12 +2,16 @@
 
 
     <div class="my-favorites-main" >
-
-        <div class="data-not-found" v-if="!products.length && !getLoading ">
+        <!-- <div class="data-not-found" v-if="!products.length && chekcresponse ">
                 <div class="message">
                     <h3>{{ $t('dataNotFound') }}</h3>
                 </div>
-            </div>
+            </div> -->
+            <div class="data-not-found" v-if="!products.length && chekcresponse ">
+    <div class="message">
+        <h3>{{ $t('dataNotFound') }}</h3>
+    </div>
+</div>
         <div class="my-favorites-header" v-if="products.length">
             <div class="heading">
                 <span>{{ $t('my-favorites') }}</span>
@@ -139,6 +143,7 @@ export default {
     },
     data() {
         return {
+            chekcresponse:false,
             products: [],
             filters: {
                 page: 0,
@@ -155,6 +160,7 @@ export default {
                 .then((resp) => {
                     const status = resp.data.status;
                 if (status) {
+                    this.chekcresponse = status;
                     if(append){
                         this.products = [...this.products, ...resp.data.data.items];
                     }else{
