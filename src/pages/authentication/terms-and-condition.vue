@@ -84,6 +84,7 @@ export default {
     return {
       agreeTerms: false,
       submitted: false,
+      isRider: false,
       agreement: [
         {
           description: "description",
@@ -113,6 +114,7 @@ export default {
   },
   mounted() {
     this.setAppLanguageFromRoute();
+    this.isRider = this.$route.query.isRider;
 
     if (!this.isWebView) {
       this.setUserInfo(userService.currentUser());
@@ -189,7 +191,12 @@ export default {
         (res) => {
           if (res.data.status) {
             this.updateUserInfo({ ...data });
-            this.navigateTo("default");
+            const roleId = userService.getUserRole();
+            if(this.isRider || roleId == 13){
+              this.navigateTo('Rider Order');
+            }else{
+              this.navigateTo("default");
+            }
           } else {
             this.failureToast(res.data.message);
           }

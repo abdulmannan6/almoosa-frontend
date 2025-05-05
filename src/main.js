@@ -29,6 +29,15 @@ import socket from './plugins/socket';
 socket.install(Vue)
 
 import VueAnalytics from 'vue-analytics';
+import VueCarousel from 'vue-carousel';
+import * as VueGoogleMaps from "vue2-google-maps";
+
+Vue.use(VueGoogleMaps, {
+  load: {
+    key: "AIzaSyCR94MG720F5L0-nTdVJBhx0uQqYQdiy40",
+    libraries: "places",
+  },
+});
 
 // Configuration VueAnalytics
 Vue.use(VueAnalytics, {
@@ -49,6 +58,7 @@ Vue.component('perpage', PerPage)
 Vue.component('ash-datepicker', ASHDatePicker)
 Vue.component('date-picker', DatePicker)
 Vue.component('multiselect', Multiselect)
+Vue.use(VueCarousel)
 
 // Multi Language Add
 import en from './locales/en.json';

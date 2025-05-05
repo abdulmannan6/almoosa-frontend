@@ -436,6 +436,11 @@ export default {
           icon: "queue-svg",
           link: "queue-system",
         },
+        {
+          text: "Al Moosa Pharmacy",
+          icon: "pharmacy-svg",
+          link: "Pharmacy Dashboard",
+        },
       ],
       todayAppointments: null,
       swiperOption: {

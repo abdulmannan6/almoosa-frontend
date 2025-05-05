@@ -98,6 +98,8 @@ import NewPassword from "../pages/authentication/new_password";
 import Register from "../pages/authentication/register";
 import RegisterMedicalFile from "../pages/authentication/registerMedicalFile";
 import LoginDashboard from "../pages/authentication/login_dashboard";
+import Rider_login from "../pages/authentication/rider_login.vue";
+import Rider_verification from "../pages/authentication/rider_verification.vue";
 
 import CriticalCare from "../pages/critical-care";
 import InPatients from "../pages/in-patients";
@@ -123,6 +125,18 @@ import medicalSessionList from "../pages/medical-reports/medical-session-list";
 import detailMedicalList from "../pages/medical-reports/detail-medical-list";
 
 import medicalFileList from "../pages/medical-file/medical-file-list";
+import PharmacyBody from '../components/pharmacy/body.vue';
+import PharmacyDashboard from '../pages/pharmacy/dashboard.vue';
+import CategorizedProducts from "../pages/pharmacy/categorized-products.vue";
+// import UserRegister from '../pages/authentication/user-register.vue';
+import CategoriesListing from "../pages/pharmacy/categories-listing.vue";
+import ticketsListing from "../pages/pharmacy/tickets-listing.vue";
+
+import RiderOrder from "../pages/rider-panel/rider-order.vue";
+import OrderDeliverd from "../pages/rider-panel/order-deliverd.vue";
+import RiderOtp from "../pages/authentication/rider-otp.vue";
+import ProductsSearch from "../pages/pharmacy/products-search.vue";
+
 
 Vue.use(Router);
 
@@ -140,6 +154,24 @@ const routes = [
           title: "Coming Soon | Almoosa Health Group",
         },
       },
+      //RIDER SECTION FOR ORDER RIDERS   
+      {
+        path: 'rider-orders',
+        component: RiderOrder,
+        name: 'Rider Order',
+        meta: {
+          public: true
+        }
+      },
+      {
+        path: 'order-deliverd',
+        component: OrderDeliverd,
+        name: 'Order Deliverd',
+        meta: {
+          public: true
+        }
+      },
+
       {
         path: "contact-us",
         name: "Contact Us",
@@ -174,6 +206,7 @@ const routes = [
           title: "Confirm Survey | Almoosa Health Group",
         },
       },
+
       {
         path: "survey",
         name: "Survey",
@@ -317,6 +350,9 @@ const routes = [
           },
         ],
       },
+
+
+
       {
         path: "appointment",
         component: AppointmentModule,
@@ -916,6 +952,24 @@ const routes = [
             },
           },
           {
+            path: "rider-login",
+            name: "Rider Login",
+            component: Rider_login,
+            meta: {
+              title: "Rider Login | Almoosa Health Group",
+              public: true,
+            },
+          },
+          {
+            path: "rider-forgot-password",
+            name: "Rider Forgot Password",
+            component: Rider_verification,
+            meta: {
+              title: "Forgot Password | Almoosa Health Group",
+              public: true,
+            },
+          },
+          {
             path: "otp",
             name: "OTP",
             component: OTP,
@@ -923,6 +977,15 @@ const routes = [
               title: "OTP | Almoosa Health Group",
               public: true,
               hideButtons: true,
+            },
+          },
+          {
+            path: "rider-otp",
+            name: "Rider OTP",
+            component: RiderOtp,
+            meta: {
+              title: "Rider OTP | Almoosa Health Group",
+              public: true,
             },
           },
           {
@@ -966,6 +1029,15 @@ const routes = [
                 },
               },
             ],
+          },
+          {
+            path: 'user-register',
+            component: UserRegister,
+            name: 'User Register',
+            meta: {
+              title: "User Register | Almoosa Health Group",
+              public: true,
+            },
           },
           {
             path: "terms-and-condition",
@@ -1119,6 +1191,134 @@ const routes = [
     ],
   },
   {
+    path: '/pharmacy',
+    component: PharmacyBody,
+    children: [
+      {
+        path: 'dashboard',
+        component: PharmacyDashboard,
+        name: 'Pharmacy Dashboard',
+        meta: {
+          public: true
+        }
+      },
+      {
+        path: "tickets-listing",
+        name: "tickets Listing ",
+        component: ticketsListing,
+        meta: {
+          title: "Support | Almoosa Health Group",
+        },
+      },
+
+      {
+        path: 'my-favorites',
+        component: MyFavorites,
+        name: 'My Favorites',
+        meta: {
+          public: false
+        }
+      },
+      {
+        path: 'products-search',
+        component: ProductsSearch,
+        name: 'Products Search',
+        meta: {
+          public: true
+        }
+      },
+      {
+        path: 'categorized-products',
+        component: CategorizedProducts,
+        name: 'Categorized Products',
+        meta: { public: true }
+      },
+      {
+        path: 'categories-listing',
+        component: CategoriesListing,
+        name: 'Categories Listing',
+        meta: { public: true }
+      },
+      {
+        path: 'payment-success',
+        component: paymentSuccess,
+        name: 'Payment Success',
+        meta: { public: false }
+      },
+      {
+        path: 'payment-failure',
+        component: paymentFailure,
+        name: 'Payment Failure',
+        meta: { public: false }
+      },
+      {
+        path: 'payment-cancelled',
+        component: paymentCancelled,
+        name: 'Payment Failure',
+        meta: { public: false }
+      },
+      {
+        path: 'brands-listing',
+        component: BrandsListing,
+        name: 'Brands Listing',
+        meta: { public: true }
+      },
+      {
+        path: 'product-detail',
+        component: ProductDetail,
+        name: 'Product Detail',
+        meta: { public: true }
+      },
+      {
+        path: 'offers-listing',
+        component: OffersListing,
+        name: 'Offers Listing',
+        meta: { public: true }
+      },
+      {
+        path: 'symptoms-listing',
+        component: SymptomsListing,
+        name: 'Symptoms Listing',
+        meta: { public: true }
+      },
+      {
+        path: 'add-to-cart',
+        component: AddToCart,
+        name: 'Add To Cart',
+        meta: { public: true }
+      },
+      {
+        path: 'delivery-method',
+        component: DeliveryMethod,
+        name: 'Delivery Method',
+        meta: { public: true }
+      },
+      {
+        path: 'order-placed',
+        component: OrderPlaced,
+        name: 'Order Placed',
+        meta: { public: true }
+      },
+      {
+        path: 'my-account',
+        component: MyAccount,
+        name: 'My Account',
+        meta: { public: true }
+      },
+      {
+        path: 'order-detail',
+        component: OrderDetail,
+        name: 'Order Detail',
+        meta: { public: true }
+      },
+    ]
+  },
+
+
+
+
+
+  {
     path: "*",
     redirect: "/coming-soon",
   },
@@ -1138,6 +1338,17 @@ const router = new Router({
 import { resetCancellation } from "../services/axios";
 import OnspotConsultation from "../pages/onspot-consultation/onspot-consultation.vue";
 let previousRoute = null;
+import MyFavorites from "../pages/pharmacy/my-favorites.vue";
+import BrandsListing from "../pages/pharmacy/brands-listing.vue";
+import ProductDetail from "../pages/pharmacy/product-detail.vue";
+import OffersListing from "../pages/pharmacy/offers-listing.vue";
+import SymptomsListing from "../pages/pharmacy/symptoms-listing.vue";
+import AddToCart from "../pages/pharmacy/add-to-cart.vue";
+import DeliveryMethod from "../pages/pharmacy/delivery-method.vue";
+import OrderPlaced from "../pages/pharmacy/order-placed.vue";
+import MyAccount from "../pages/pharmacy/my-account.vue";
+import OrderDetail from "../pages/pharmacy/order-detail.vue";
+import UserRegister from "../pages/authentication/user-register.vue";
 
 router.beforeEach((to, from, next) => {
   previousRoute = from;

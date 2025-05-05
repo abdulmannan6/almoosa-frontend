@@ -1,0 +1,1387 @@
+<template>
+    <div class="order-detail-main">
+        <div class="header-section">
+            <div class="back-navigation" @click="goBack()">
+                <div class="arrow-icon">
+                    <img src="../../assets/images/pharmacy/chevron_backward.svg" alt="">
+                </div>
+                <div class="navigation-text">
+                    <span>{{ $t('back') }}</span>
+                </div>
+            </div>
+            <div class="heading">
+                <span v-if="showCancelForm">{{ $t('cancel-your-order') }}</span>
+                <span v-else-if="(orderStatus == 'active' || orderStatus == 'completed')">{{ $t(`${orderStatus}-order`)
+                }}</span>
+                <span v-else class="danger">{{ $t(`${orderStatus}-order`) }}</span>
+            </div>
+            <div></div>
+        </div>
+        <div class="content-section">
+            <div class="content-section-left-part">
+                <div class="section-heading">
+                    <span>{{ $t('order-status') }}</span>
+                </div>
+                <div class="rejection-section" v-if="orderStatus === 'rejected'">
+                    <div class="heading-section">
+                        <span>{{ $t('order-rejected') }}</span>
+                    </div>
+                    <div class="rejection-reasons">
+                        <div class="title">
+                            <span>{{ $t('rejection-reasons') }}</span>
+                        </div>
+                        <div class="reason">
+                            <span>{{ $t('prescription-invalid') }}</span>
+                        </div>
+                        <div class="description w300">
+                            {{ $t('invalid-prescription-description') }}
+                        </div>
+                    </div>
+                    <div class="admin-support-section" @click="toggleChat()">
+                        <div class="admin-support-section-left-part">
+                            <div class="admin-support-icon">
+                                <img src="../../assets/images/pharmacy/admin-support.svg" alt="">
+                            </div>
+                            <div class="detail-part w300">
+                                <div class="admin-support">
+                                    {{ $t('admin-support') }}
+                                </div>
+                                <div class="last-msg-time">
+                                    {{ $t('mins-ago', { minutes: 10 }) }}
+                                </div>
+                                <div class="see-msgs">
+                                    {{ $t('see-msg-and-reply') }}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="admin-support-section-right-part">
+                            <div class="arrow-icon">
+                                <img src="../../assets/images/pharmacy/right-black-arrow.svg" alt="">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="cant-decide-section" v-if="isChatOpen">
+                        <div class="heading">
+                            <span>{{ $t('cant-decide') }}</span>
+                        </div>
+                        <div class="capsules-wrapper">
+                            <div class="particular-capsule green">
+                                <div class="icon-part">
+                                    <img src="../../assets/images/pharmacy/strethoscope-primary.svg" alt="">
+                                </div>
+                                <div class="title">
+                                    {{ $t('consult-a-doctor') }}
+                                </div>
+                            </div>
+                            <div class="particular-capsule blue">
+                                <div class="icon-part">
+                                    <img src="../../assets/images/pharmacy/whatsapp.svg" alt="">
+                                </div>
+                                <div class="title">
+                                    {{ $t('consult-a-pharmacist') }}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="order-progress-section" v-if="orderStatus !== 'rejected'">
+                    <div class="progress-wrapper">
+                        <div class="particular-progress" v-for="(progress, index) of progresses">
+                            <div class="particular-progress-left-part">
+                                <div class="progress-date w300">
+                                    <span v-if="progress.status !== 'pending'">{{ progress.date }}</span>
+                                </div>
+                                <div class="progress-box" :class="progress.status">
+                                    <div class="circle-wrapper">
+                                        <div class="circle"></div>
+                                    </div>
+                                    <div class="line" :class="{ pending: progresses[index + 1].status == 'pending' }"
+                                        v-if="index !== progresses.length - 1"></div>
+                                </div>
+                            </div>
+                            <div class="particular-progress-right-part" :class="progress.status">
+                                <div class="progress-name">
+                                    <span>{{ $t(progress.title) }}</span>
+                                </div>
+                                <div class="description w300">
+                                    {{ $t(progress.description) + ' ' + progress.time }}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="products-listing">
+                    <div class="heading">
+                        <span>{{ $t('products') }}</span>
+                    </div>
+                    <div class="particular-product" v-for="product of order.ITEMS">
+                        <div class="product-detail">
+                            <div class="product-image">
+                                <img :src="getPharmacyImageUrl(product.IMAGE)" alt="">
+                            </div>
+                            <div class="product-desc">
+                                <div class="product-title w300">
+                                    <span>{{ getLangSpecifiedString(product.PRODUCT_NAME_EN, product.PRODUCT_NAME_AR)
+                                        }}</span>
+                                </div>
+                                <div class="product-price">
+                                    <span>{{ $t('SAR') }} {{ product.TOTAL_PRICE }}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="product-quantity">
+                            <span>{{ product.QUANTITY }}x</span>
+                        </div>
+                    </div>
+                </div>
+                <template v-if="showCancelForm">
+                    <div class="delivery-address-section">
+                        <div class="delivery-address-header">
+                            <div class="heading">
+                                <span>{{ $t('delivery-address') }}</span>
+                            </div>
+                        </div>
+
+                        <div class="address-detail">
+                            <div class="region-name">
+                                <span>AL-KHOBAR Asharqia</span>
+                            </div>
+                            <div class="street-address w300">
+                                Flat no. 25, Building no. 12, Street no. 17, Dammam, Saudi Arabia
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pickup-time-section">
+                        <div class="heading">
+                            <span>{{ $t('order-schedule') }}</span>
+                        </div>
+                        <div class="input-field">
+                            <label for="">{{ $t('Order Created Date & Time:') }}</label>
+                            <div class="field-part">
+                                <div class="input">{{ formatDateTime(order.ORDER_DATE) }}</div> 
+                            </div>
+                        </div>
+                        <div class="input-field">
+                            <label for="">{{ $t('Order Schedule Date and Time:') }}</label>
+                            <div class="field-part">
+                                <div class="input">{{ order.SCHEDULE_DATE ? formatDateTime(order.SCHEDULE_DATE) : '-' }}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="payment-summary">
+                        <div class="heading">
+                            <span>{{ $t('Order Summary') }}</span>
+                        </div>
+                        <div class="summary-items w300" v-if="showCancelForm">
+                            <div class="particular-summary-item" v-for="(summary, index) of summaryItems"
+                                :class="{ divider: index == 3 }">
+                                <div class="item-name">
+                                    <span>{{ summary.title }}</span>
+                                </div>
+                                <div class="item-amount">
+                                    <span>{{ summary.amount }}</span>
+                                </div>
+                            </div>
+                            <div class="total-amount w500">
+                                <div class="title">
+                                    <span>{{ $t("total-amount") }}</span>
+                                </div>
+                                <div class="amount">
+                                    <span>{{ $t('SAR') }} {{ totalAmount }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </template>
+                <template v-if="isChatOpen">
+                    <div class="delivery-address-section">
+                        <div class="delivery-address-header">
+                            <div class="heading">
+                                <span>{{ $t('delivery-address') }}</span>
+                            </div>
+                        </div>
+
+                        <div class="address-detail">
+                            <div class="region-name">
+                                <span>AL-KHOBAR Asharqia</span>
+                            </div>
+                            <div class="street-address w300">
+                                Flat no. 25, Building no. 12, Street no. 17, Dammam, Saudi Arabia
+                            </div>
+                        </div>
+                    </div>
+                    <div class="pickup-time-section">
+                        <div class="heading">
+                            <span>{{ $t('order-schedule') }}</span>
+                        </div>
+                        <div class="input-field">
+                            <label for="">{{ $t('Order Created Date & Time:') }}</label>
+                            <div class="field-part">
+                                <div class="input">{{ formatDateTime(order.ORDER_DATE) }}</div>
+                            </div>
+                        </div>
+                        <div class="input-field">
+                            <label for="">{{ $t('Order Schedule Date and Time:') }}</label>
+                            <div class="field-part">
+                                <div class="input">{{ order.SCHEDULE_DATE ? formatDateTime(order.SCHEDULE_DATE) : '-' }}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="payment-summary">
+                        <div class="heading">
+                            <span>{{ $t('Order Summary') }}</span>
+                        </div>
+
+                        <div class="summary-items w300" >
+                            <div class="particular-summary-item" v-for="(summary, index) of summaryItems"
+                                :class="{ divider: index == 3 }">
+                                <div class="item-name">
+                                    <span>{{ summary.title }}</span>
+                                </div>
+                                <div class="item-amount">
+                                    <span>{{ summary.amount }}</span>
+                                </div>
+                            </div>
+                            <div class="total-amount w500">
+                                <div class="title">
+                                    <span>{{ $t("total-amount") }}</span>
+                                </div>
+                                <div class="amount">
+                                    <span>{{ $t('SAR') }} {{ totalAmount }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </template>
+
+
+
+            </div>
+            <div class="content-section-right-part">
+                <div class="chat-section" v-if="isChatOpen">
+                    <div class="heading">
+                        <span>{{ $t('chats') }}</span>
+                    </div>
+                    <div class="chat-wrapper">
+                        <div class="particular-chat">
+                            <div class="chat-header">
+                                <div class="profile-image">
+                                    <img src="../../assets/images/pharmacy/admin-support.svg" alt="">
+                                </div>
+                                <div class="personal-detail w300">
+                                    <div class="account-name">{{ $t('admin-support') }}</div>
+                                    <div class="online-status">{{ $t('mins-ago', { minutes: 10 }) }}</div>
+                                </div>
+                            </div>
+
+                            <div class="message-section w300">
+                                <div class="message">
+                                    {{ $t('invalid-prescription-description') }}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="particular-chat">
+                            <div class="chat-header">
+                                <div class="profile-image">
+                                    <img src="../../assets/images/pharmacy/arab-man-image.png" alt="">
+                                </div>
+                                <div class="personal-detail w300">
+                                    <div class="account-name">{{ $t('me') }}</div>
+                                    <div class="online-status">{{ $t('mins-ago', { minutes: 10 }) }}</div>
+                                </div>
+                            </div>
+
+                            <div class="message-section w300">
+                                <div class="message">
+                                    {{ $t('invalid-prescription-description') }}
+                                </div>
+                                <div class="images">
+                                    <div class="images-wrapper">
+                                        <div class="particular-prescription" v-for="image of [1, 1, 1, 1]">
+                                            <div class="presc-image">
+                                                <img src="../../assets/images/pharmacy/dummy-prescription.png" alt="">
+                                            </div>
+                                            <div class="delete-icon">
+                                                <img src="../../assets/images/pharmacy/delete-icon.svg" alt="">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <template v-else>
+                    <template v-if="!showCancelForm">
+                        <div class="delivery-address-section">
+                            <div class="delivery-address-header">
+                                <div class="heading">
+                                    <span>{{ $t('delivery-address') }}</span>
+                                </div>
+                            </div>
+
+                            <div class="address-detail">
+                                <div class="region-name">
+                                    <span>AL-KHOBAR Asharqia</span>
+                                </div>
+                                <div class="street-address w300">
+                                    Flat no. 25, Building no. 12, Street no. 17, Dammam, Saudi Arabia
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="pickup-time-section">
+                            <div class="heading">
+                                <span>{{ $t('order-schedule') }}</span>
+                            </div>
+                            <div class="input-field">
+                                <label for="">{{ $t('Order Created Date & Time:') }}</label>
+                                <div class="field-part">
+                                    <div class="input">{{ formatDateTime(order.ORDER_DATE) }}</div>
+                                </div>
+                            </div>
+                            <div class="input-field">
+                                <label for="">{{ $t('Order Schedule Date and Time:') }}</label>
+                                <div class="field-part">
+                                    <div class="input">{{ order.SCHEDULE_DATE ? formatDateTime(order.SCHEDULE_DATE) :
+                                        '-' }}</div>
+                                </div>
+                            </div>
+                        </div>
+
+
+                        <!-- <div class="payment-summary">
+                            <div class="heading">
+                                <span>{{ $t('Order Summary') }}</span>
+                            </div>
+                            <div class="summary-items w300">
+                                <div class="particular-summary-item" v-for="(summary, index) of summaryItems"
+                                    :class="{ divider: index == 3 }">
+                                    <div class="item-name">
+                                        <span>{{ summary.title }}</span>
+                                    </div>
+                                    <div class="item-amount">
+                                        <span>{{ summary.amount }}</span>
+                                    </div>
+                                </div>
+                                <div class="total-amount w500">
+                                    <div class="title">
+                                        <span>{{ $t("total-amount") }}</span>
+                                    </div>
+                                    <div class="amount">
+                                        <span>{{ $t('SAR') }} {{ totalAmount }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div> -->
+                        <div class="payment-summary">
+                            <div class="heading">
+                                <span>{{ $t('Order Summary') }}</span>
+                            </div>
+                            <div class="summary-items w300">
+                                <div class="particular-summary-item" v-for="(summary, index) of summaryItems"
+                                    :class="{ divider: index == 3 }">
+                                    <div class="item-name">
+                                        <span>{{ summary.title }}</span>
+                                    </div>
+                                    <div class="item-amount">
+                                        <span>{{ summary.amount }}</span>
+                                    </div>
+                                </div>
+                                <div class="total-amount w500">
+                                    <div class="title">
+                                        <span>{{ $t("total-amount") }}</span>
+                                    </div>
+                                    <div class="amount">
+                                        <span>{{ $t('SAR') }} {{ totalAmount }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                       
+
+                    </template>
+
+                    <div class="cancel-reason-section" v-else>
+                        <div class="heading">
+                            <span>{{ $t('select-any-reason') }}</span>
+                        </div>
+
+                        <div class="options-wrapper">
+                            <div class="particular-option w300" v-for="reason of cancellationReasons">
+                                <div class="checkbox-field">
+                                    <input type="checkbox" :id="reason.title" :checked="reason.title === cancelReason"
+                                        @change="handleChangeCancelReason(reason.title)"
+                                        :readonly="reason.title === cancelReason">
+                                </div>
+                                <label :for="reason.title">{{ $t(reason.title) }}</label>
+                            </div>
+                        </div>
+
+                        <div class="other-reason-field" v-if="cancelReason === 'other'">
+                            <textarea name="" id="" rows="7" v-model="cancelDescription"></textarea>
+                        </div>
+                    </div>
+
+                    <div class="cancel-btn">
+                        <button @click="cancelOrder()" v-if="orderStatus == 'active'">{{ $t('cancel-order') }}</button>
+                    </div>
+                </template>
+
+            </div>
+
+
+
+        </div>
+    </div>
+</template>
+
+<script>
+import { EPharmacyService } from "../../services";
+export default {
+    name: 'order-detail',
+    data() {
+        return {
+            progresses: [
+                { title: 'order-placed', description: 'We have received your order on', status: 'pending', date: '', time: '' },
+                { title: 'order-confirmed', description: 'We have been confirmed on', status: 'pending', date: '', time: '' },
+                { title: 'order-processed', description: 'We are preparing your order', status: 'pending', date: '', time: '' },
+                { title: 'ready-to-ship', description: 'Your order is ready for shipping', status: 'pending', date: '', time: '' },
+                { title: 'out-to-delivery', description: 'Your order is out for delivery', status: 'pending', date: '', time: '' },
+            ],
+            summaryItems: [
+                { title: 'Subtotal (Excel. VAT)', amount: 0 },
+                { title: 'Subtotal (Incl. VAT)', amount: 0 },
+                { title: 'Total VAT', amount: 0 },
+                { title: 'Coupon Discount', amount: 0 },
+                { title: 'Shipping Charges', amount: 0 },
+            ],
+            cancelReason: '',
+            cancelDescription: '',
+            order: {},
+            isChatOpen: false,
+            orderId: null,
+            cancellationReasons: [
+                // { title: 'select-any-reason' },
+                { title: 'wrong-item-order' },
+                { title: 'doctor-change-prescription' },
+                { title: 'order-too-many-medicine' },
+                { title: 'dont-know' },
+                { title: 'other' },
+            ],
+            totalAmount: 0,
+            vatTax: 0,
+            orderStatus: '',
+            showCancelForm: false
+        }
+    },
+    methods: {
+        cancelOrder() {
+            if (this.showCancelForm) {
+                this.handleCancelOrder();
+            } else {
+                this.showCancelForm = true;
+            }
+        },
+        goBack() {
+            this.$router.go(-1);
+        },
+        getOrderById() {
+            EPharmacyService.getOrderById(this.orderId).then((resp) => {
+                const { status } = resp.data;
+                if (status) {
+                    this.order = resp.data.data;
+                    this.order.LOGS.map((log, index) => {
+                        this.progresses[index].status = 'done';
+                        this.progresses[index].date = this.getDate(log.UPDATED_AT);
+                        this.progresses[index].time = this.getTimeFromDate(log.UPDATED_AT);
+                        this.progresses[index + 1].status = 'active';
+
+                        console.log(this.progresses[index].date, 'date')
+                        console.log(this.progresses[index].time, 'time')
+                    })
+                    this.summaryItems[0].amount = this.order.SUB_TOTAL.toFixed(2);
+                    this.summaryItems[1].amount = (this.order.VAT_AMOUNT + this.order.SUB_TOTAL).toFixed(2);
+                    this.summaryItems[2].amount = this.order.VAT_AMOUNT.toFixed(2);
+                    this.summaryItems[3].amount = this.order.COUPON_DISCOUNT.toFixed(2);
+                    this.summaryItems[4].amount = this.order.SHIPPING_CHARGES.toFixed(2);
+                    this.totalAmount = this.order.AMOUNT.toFixed(2);
+                    this.vatTax = this.order.VAT_PERCENTAGE.toFixed(2);
+                }
+            })
+        },
+        toggleChat() {
+            this.isChatOpen = !this.isChatOpen
+            if (!this.isChatOpen) {
+                this.summaryItems = [
+                    { title: 'Subtotal (Excel. VAT)', amount: 0 },
+                    { title: 'Subtotal (Incl. VAT)', amount: 0 },
+                    { title: 'Total VAT', amount: 0 },
+                    { title: 'Coupon Discount', amount: 0 },
+                    { title: 'Shipping Charges', amount: 0 },
+                ]
+            }
+        },
+        handleChangeCancelReason(reason) {
+            this.cancelReason = reason;
+            this.cancelDescription = '';
+        },
+        handleCancelOrder() {
+            if (this.cancelReason) {
+                if (this.cancelReason === 'other' && !this.cancelDescription) {
+                    this.warningToast(this.$t('cancelDescriptionRequired'));
+                } else {
+                    const body = { CANCELLATION_REASON: this.cancelReason === 'other' ? this.cancelDescription : this.cancelReason };
+                    this.cancelUserOrder(body);
+                }
+            } else {
+                this.warningToast(this.$t('cancelDescriptionRequired'));
+            }
+        },
+        cancelUserOrder(body) {
+            EPharmacyService.cancelUserOrder(this.orderId, body).then((resp) => {
+                const { status } = resp.data;
+                if (status) {
+                    this.successToast(this.$t('orderCancelledSuccessfully'));
+                    this.$router.back();
+                }
+            })
+        }
+    },
+    mounted() {
+        this.orderId = this.$route.query.id;
+        if (this.orderId) this.getOrderById();
+
+        const { status: orderStatus } = this.$route.query;
+        this.orderStatus = orderStatus;
+        // if (this.orderStatus === 'completed') {
+        //     this.progresses = [...this.progresses].map((progress) => ({ ...progress, status: 'done' }));
+        // }
+    }
+}
+</script>
+
+<style lang="scss" scoped>
+.order-detail-main {
+    width: var(--standard-width) !important;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 2em;
+
+
+
+    .payment-summary {
+        border: 1px solid #6AB654;
+        border-radius: 9px;
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        gap: .5rem;
+
+        .heading {
+            font-size: 20px;
+            font-weight: 400;
+            color: white;
+            background-color: #1E445C;
+            border-radius: 9px 9px 0px 0px;
+            padding: 10px 15px 10px 25px;
+
+        }
+
+        .summary-items {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+
+            .particular-summary-item {
+                width: 100%;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                font-size: 16px;
+                font-weight: 400;
+                color: #1C1C27;
+                // padding-inline: 15px;
+                // padding-bottom: 10px;
+                padding: 6px 15px 6px 25px;
+
+                .item-name {
+                    span {
+                        font-size: 14px;
+                        font-weight: 400;
+                        color: #1E445C;
+                    }
+
+                }
+
+                .item-amount {
+                    span {
+                        font-size: 14px;
+                        font-weight: 600;
+                        color: #1E445C;
+                    }
+
+
+                }
+
+            }
+
+            .total-amount {
+                width: 100%;
+                display: flex;
+                justify-content: space-between;
+                color: white;
+                background-color: #6AB654;
+                font-size: 16px;
+                font-weight: bold;
+                border-radius: 0px 0px 9px 9px;
+                padding: 10px 15px 10px 25px;
+
+
+                @media screen and (max-width: 490px) {
+                    font-size: 18px;
+                }
+            }
+        }
+    }
+
+    .header-section {
+        width: 100%;
+        display: flex;
+        justify-content: space-between;
+
+        .back-navigation {
+            display: flex;
+            gap: 1em;
+            align-items: center;
+            cursor: pointer;
+
+            .navigation-text {
+                span {
+                    font-size: 24px;
+                    font-weight: 400;
+                    color: var(--theme-default);
+                }
+            }
+
+            .arrow-icon {
+                padding-top: .4em;
+            }
+        }
+
+        .heading {
+            font-size: 24px;
+            font-weight: 400;
+            color: var(--theme-default);
+
+            span.danger {
+                color: #FF6B6B;
+            }
+        }
+    }
+
+    .content-section {
+        width: 100%;
+        display: flex;
+        gap: 2em;
+
+        &-left-part {
+            width: 50%;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5em;
+
+            .section-heading {
+                color: #1E445C;
+                font-size: 20px;
+                font-weight: 400;
+            }
+
+            .rejection-section {
+                width: 100%;
+                display: flex;
+                flex-direction: column;
+                gap: 1em;
+
+                .heading-section {
+                    span {
+                        font-size: 24px;
+                        font-weight: 400;
+                        color: #FF6B6B;
+                    }
+                }
+
+                .rejection-reasons {
+                    display: flex;
+                    flex-direction: column;
+
+                    .title,
+                    .reason {
+                        font-size: 16px;
+                        font-weight: 400;
+                        color: #FF6B6B;
+                    }
+
+                    .title {
+                        color: var(--theme-default);
+                    }
+
+                    .description {
+                        padding-top: .5em;
+                    }
+                }
+
+                .admin-support-section {
+                    width: 100%;
+                    padding: .5em 1em;
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                    border: 1px solid #E2E8F0;
+                    border-radius: 12px;
+                    cursor: pointer;
+
+                    &-left-part {
+                        display: flex;
+                        gap: 1.5em;
+                        align-items: center;
+
+                        .detail-part {
+                            display: flex;
+                            flex-direction: column;
+
+                            .admin-support {
+                                font-size: 16px;
+                                font-weight: 400;
+                                color: #1E445C;
+                            }
+
+                            .last-msg-time {
+                                color: #808D9E;
+                                font-size: 12px;
+                                font-weight: 400;
+                            }
+
+                            .see-msgs {
+                                font-size: 14px;
+                                font-weight: 400;
+                                color: var(--theme-default);
+                                padding-top: .2em;
+                            }
+                        }
+                    }
+                }
+
+                .cant-decide-section {
+                    width: 100%;
+                    display: flex;
+                    flex-direction: column;
+                    gap: 1.5em;
+
+                    .capsules-wrapper {
+                        width: 100%;
+                        display: flex;
+                        gap: 1em;
+
+
+                        .particular-capsule {
+                            width: 50%;
+                            height: 42px;
+                            display: flex;
+                            gap: .5em;
+                            align-items: center;
+                            justify-content: center;
+                            border: 1px solid var(--theme-default);
+                            border-radius: 200px;
+                            cursor: pointer;
+
+
+                            .icon-part {
+                                img {
+                                    width: 18px;
+                                    height: 18px;
+                                }
+                            }
+
+                            .title {
+                                font-size: 14px;
+                                font-weight: 600;
+                                color: white;
+
+                                // color: #1E445C;
+                            }
+                        }
+
+                        .green {
+                            background-color: #6AB654;
+                        }
+
+                        .blue {
+                            background-color: #1E445C;
+                        }
+
+                    }
+                }
+            }
+
+            .order-progress-section {
+                .progress-wrapper {
+                    display: flex;
+                    flex-direction: column;
+
+                    .particular-progress {
+                        display: flex;
+                        gap: 1.5em;
+
+                        &-left-part {
+                            display: flex;
+                            gap: 1em;
+
+                            .progress-date {
+                                width: 40px;
+                                color: var(--theme-default);
+                                font-size: 14px;
+                                font-weight: 400;
+                                margin-top: -.5em;
+                            }
+
+                            .progress-box {
+                                display: flex;
+                                flex-direction: column;
+                                align-items: center;
+
+                                &.active {
+                                    margin-left: -4px;
+
+                                    .circle-wrapper {
+                                        width: 24px;
+                                        height: 24px;
+                                        display: flex;
+                                        justify-content: center;
+                                        align-items: center;
+                                        border-radius: 50%;
+                                        border: 1px solid var(--theme-default);
+                                    }
+                                }
+
+                                &.pending {
+                                    .circle-wrapper {
+                                        .circle {
+                                            background: #1E445C;
+                                        }
+                                    }
+                                }
+
+                                .circle-wrapper {
+                                    .circle {
+                                        width: 16px;
+                                        height: 16px;
+                                        border-radius: 50%;
+                                        background: var(--theme-default);
+                                    }
+                                }
+
+                                .line {
+                                    height: 80px;
+                                    border-left: 2px solid var(--theme-default);
+
+                                    &.pending {
+                                        border-left: 2px solid #1E445C;
+                                    }
+                                }
+                            }
+                        }
+
+                        &-right-part {
+                            display: flex;
+                            flex-direction: column;
+                            margin-top: -.6em;
+
+                            &.pending {
+                                .progress-name {
+                                    color: #808D9E;
+                                }
+                            }
+
+                            .progress-name {
+                                font-size: 16px;
+                                font-weight: 400;
+                                color: #313131;
+                            }
+
+                            .description {
+                                font-size: 14px;
+                                font-weight: 400;
+                                color: #808D9E;
+                            }
+                        }
+                    }
+                }
+            }
+
+            .products-listing {
+                width: 100%;
+                display: flex;
+                flex-direction: column;
+                gap: 1em;
+                padding-top: 2em;
+
+                .heading {
+                    font-size: 20px;
+                    font-weight: 400;
+                    color: #1E445C;
+                }
+
+                .particular-product {
+                    width: 100%;
+                    border: 1px solid #E2E8F0;
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                    padding: 1em 1.5em;
+                    border-radius: 12px;
+
+                    .product-detail {
+                        display: flex;
+                        gap: 1em;
+                        align-items: center;
+
+                        .product-image {
+                            width: 70px;
+                            height: 65px;
+                            display: flex;
+                            align-items: center;
+
+                            img {
+                                max-width: 100%;
+                                max-height: 100%;
+                            }
+                        }
+
+                        .product-desc {
+                            display: flex;
+                            flex-direction: column;
+                            /* gap: .5em; */
+
+                            .product-title {
+                                font-size: 14px;
+                                font-weight: 400;
+                                color: #1E445C;
+                            }
+
+                            .product-price {
+                                font-size: 16px;
+                                font-weight: 400;
+                                color: var(--theme-default);
+                            }
+                        }
+                    }
+
+                    .product-quantity {
+                        font-size: 20px;
+                        font-weight: 400;
+                        color: var(--theme-default);
+                    }
+                }
+
+            }
+
+            .delivery-address-section {
+                width: 100%;
+                display: flex;
+                flex-direction: column;
+                gap: 1em;
+
+                .delivery-address-header {
+                    width: 100%;
+                    display: flex;
+                    justify-content: space-between;
+
+                    .heading {
+                        font-size: 20px;
+                        font-weight: 400;
+                        color: #1E445C;
+                    }
+
+                    .change-address {
+                        display: flex;
+                        gap: .1em;
+
+                        .change-text {
+                            color: var(--theme-default);
+                            font-size: 16px;
+                            font-weight: 400;
+                        }
+                    }
+                }
+
+                .address-detail {
+                    width: 100%;
+                    display: flex;
+                    flex-direction: column;
+                    gap: .5em;
+
+                    .region-name {
+                        color: var(--theme-default);
+                        font-size: 14px;
+                        font-weight: 400;
+                    }
+
+                    .street-address {
+                        font-size: 15px;
+                        font-weight: 400;
+                        color: #1E445C;
+                    }
+                }
+            }
+
+            .pickup-time-section {
+                width: 100%;
+                display: flex;
+                flex-direction: column;
+                gap: 1em;
+
+                .heading {
+                    font-size: 20px;
+                    font-weight: 400;
+                    color: #1E445C;
+                }
+
+                .input-field {
+                    width: 100%;
+                    display: flex;
+                    flex-direction: column;
+                    gap: .5em;
+
+                    label {
+                        color: #1E445C;
+                        font-size: 15px;
+                        font-weight: 400;
+                    }
+
+                    .field-part {
+                        width: 100%;
+                        display: flex;
+                        align-items: center;
+                        height: 48px;
+                        border: 1px solid #E2E8F0;
+                        border-radius: 8px;
+                        padding: 0 1em;
+
+                        .input {
+                            width: 100%;
+                            height: 100%;
+                            color: #1C1C27;
+                            font-size: 16px;
+                            font-weight: 400;
+                            display: flex;
+                            align-items: center;
+                        }
+                    }
+                }
+            }
+
+        }
+
+        &-right-part {
+            width: 50%;
+            display: flex;
+            flex-direction: column;
+            gap: 1em;
+
+            .delivery-address-section {
+                width: 100%;
+                display: flex;
+                flex-direction: column;
+                gap: 1em;
+
+                .delivery-address-header {
+                    width: 100%;
+                    display: flex;
+                    justify-content: space-between;
+
+                    .heading {
+                        font-size: 20px;
+                        font-weight: 400;
+                        color: #1E445C;
+                    }
+
+                    .change-address {
+                        display: flex;
+                        gap: .1em;
+
+                        .change-text {
+                            color: var(--theme-default);
+                            font-size: 16px;
+                            font-weight: 400;
+                        }
+                    }
+                }
+
+                .address-detail {
+                    width: 100%;
+                    display: flex;
+                    flex-direction: column;
+                    gap: .5em;
+
+                    .region-name {
+                        color: var(--theme-default);
+                        font-size: 14px;
+                        font-weight: 400;
+                    }
+
+                    .street-address {
+                        font-size: 15px;
+                        font-weight: 400;
+                        color: #1E445C;
+                    }
+                }
+            }
+
+            .chat-section {
+                width: 100%;
+                display: flex;
+                flex-direction: column;
+                gap: 1em;
+
+                .heading {
+                    font-size: 20px;
+                    font-weight: 400;
+                    color: #1E445C;
+                }
+
+                .chat-wrapper {
+                    width: 100%;
+                    display: flex;
+                    flex-direction: column;
+                    gap: 1em;
+
+                    .particular-chat {
+                        width: 100%;
+                        display: flex;
+                        flex-direction: column;
+                        gap: 1em;
+                        border: 1px solid #E2E8F0;
+                        border-radius: 12px;
+                        padding: 1em 1.5em;
+
+                        .chat-header {
+                            display: flex;
+                            align-items: center;
+                            gap: 1em;
+
+                            .profile-image {
+                                width: 38px;
+                                height: 38px;
+
+                                img {
+                                    width: 100%;
+                                    height: 100%;
+                                    border-radius: 50%;
+                                }
+                            }
+
+                            .personal-detail {
+                                .account-name {
+                                    font-size: 16px;
+                                    font-weight: 400;
+                                    color: #1E445C;
+                                }
+
+                                .online-status {
+                                    font-size: 12px;
+                                    font-weight: 400;
+                                    color: #808D9E;
+                                }
+                            }
+                        }
+
+                        .message-section {
+                            width: 100%;
+                            display: flex;
+                            flex-direction: column;
+                            gap: .5em;
+
+                            .text-message {
+                                font-size: 16px;
+                                font-weight: 400;
+                                color: #1C1C27;
+                            }
+
+                            .images {
+                                max-width: 100%;
+                                background: #F9F9F9;
+                                padding: 1.3em;
+
+                                .images-wrapper {
+                                    width: 100%;
+                                    display: flex;
+                                    gap: 1em;
+
+                                    .particular-prescription {
+                                        width: 65px;
+                                        height: 75px;
+                                        position: relative;
+
+                                        .presc-image {
+                                            width: 100%;
+                                            height: 100%;
+
+                                            img {
+                                                width: 100%;
+                                                height: 100%;
+                                                object-fit: cover;
+                                            }
+                                        }
+
+                                        .delete-icon {
+                                            width: 20px;
+                                            height: 19px;
+                                            position: absolute;
+                                            right: -5px;
+                                            top: -1.2em;
+
+                                            img {
+                                                width: 100%;
+                                                height: 100%;
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+
+
+            .cancel-btn {
+                width: 100%;
+
+                button {
+                    width: 100%;
+                    height: 56px;
+                    border-radius: 9px;
+                    font-size: 16px;
+                    font-weight: 400;
+                    background: #FF6B6B;
+                    outline: none;
+                    border: none;
+                    color: white;
+                }
+            }
+
+            .pickup-time-section {
+                width: 100%;
+                display: flex;
+                flex-direction: column;
+                gap: 1em;
+
+                .heading {
+                    font-size: 20px;
+                    font-weight: 400;
+                    color: #1E445C;
+                }
+
+                .input-field {
+                    width: 100%;
+                    display: flex;
+                    flex-direction: column;
+                    gap: .5em;
+
+                    label {
+                        color: #1E445C;
+                        font-size: 15px;
+                        font-weight: 400;
+                    }
+
+                    .field-part {
+                        width: 100%;
+                        display: flex;
+                        align-items: center;
+                        height: 48px;
+                        border: 1px solid #E2E8F0;
+                        border-radius: 8px;
+                        padding: 0 1em;
+
+                        .input {
+                            width: 100%;
+                            height: 100%;
+                            color: #1C1C27;
+                            font-size: 16px;
+                            font-weight: 400;
+                            display: flex;
+                            align-items: center;
+                        }
+                    }
+                }
+            }
+
+            .cancel-reason-section {
+                width: 100%;
+                display: flex;
+                flex-direction: column;
+                gap: 1.5em;
+
+                .heading {
+                    font-size: 20px;
+                    font-weight: 400;
+                    color: #1E445C;
+                }
+
+                .options-wrapper {
+                    width: 100%;
+                    display: flex;
+                    flex-direction: column;
+                    gap: 1em;
+
+                    .particular-option {
+                        display: flex;
+                        gap: 1em;
+                        align-items: center;
+
+                        .checkbox-field {
+                            input {
+                                width: 16px;
+                                height: 16px;
+                            }
+                        }
+
+                        label {
+                            font-size: 14px;
+                            font-weight: 400;
+                            color: #1E445C;
+                        }
+                    }
+                }
+
+                .other-reason-field {
+                    width: 100%;
+                    font-size: 14px;
+                    border: 1px solid #E5E5EA;
+                    border-radius: 5px;
+                    padding: .1em;
+
+                    textarea {
+                        width: 100%;
+                        border: none;
+                        outline: none;
+                        resize: none;
+                        outline: none;
+                        padding: .5em;
+                        color: black;
+                    }
+                }
+            }
+        }
+    }
+}
+</style>

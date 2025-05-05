@@ -1,0 +1,1049 @@
+<template>
+    <div class="my-profile-main">
+        <div class="left-section">
+            <div class="heading">
+                <span>{{ $t('profile.profile') }}</span>
+            </div>
+            <div class="tabs-section">
+                <div class="tabs-wrapper">
+                    <div class="particular-tab" v-for="tab of tabs" @click="handleChangeTab(tab.title)"
+                        :class="{ active: tab.title == activeTab }">
+                        <div class="tab-title">
+                            <span>{{ $t(tab.title) }}</span>
+                        </div>
+                        <div class="arrow-icon">
+                            <img src="../../assets/images/pharmacy/dark-blue-right-arrow.svg" alt=""
+                                v-if="tab.title != activeTab">
+                            <img src="../../assets/images/pharmacy/right-arrow-green-icon.svg" alt="" v-else>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="right-section">
+            <div class="section-header">
+                <div class="heading">
+                    <span>{{ $t(activeTab) }}</span>
+                </div>
+
+                <div class="action-buttons w400">
+
+                    <div class="update-btn small" v-if="activeTab == 'addresses' && !addAddressMode">
+                        <button @click="handleOpenAddressForm()">{{ $t('add-new') }}</button>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="my-orders-section" v-if="activeTab == 'my-orders'">
+                <div class="my-orders-tabs">
+                    <div class="tabs-wrapper">
+                        <div class="particular-tab" v-for="orderTab of orderTabs"
+                            :class="{ active: orderTab.title == activeOrderTab }"
+                            @click="changeOrderTab(orderTab.title)">
+                            <div class="tab-title">
+                                <span>{{ $t(orderTab.title) }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="orders-wrapper">
+                    <div class="particular-order" v-for="order of orders">
+                        <div class="upper-section">
+                            <div class="info-part">
+                                <div class="title w200">
+                                    <span>{{ $t('order-id') }}</span>
+                                </div>
+                                <div class="info prominant">
+                                    <span>{{ order.ID }}</span>
+                                </div>
+                            </div>
+                            <div class="info-part">
+                                <div class="title w200">
+                                    <span>{{ $t('delivery-mode') }}</span>
+                                </div>
+                                <div class="info">
+                                    <span>{{ order.ORDER_MODE }}</span>
+                                </div>
+                            </div>
+                            <div class="info-part">
+                                <div class="title w200">
+                                    <span>{{ $t('order-status') }}</span>
+                                </div>
+                                <div class="info">
+                                    <span>{{ order.STATUS }}</span>
+                                </div>
+                            </div>
+                            <div class="capsule-btn" @click="goToReorder()">
+                                <span class="text w200">{{ $t('reorder') }}</span>
+                                <!-- <div class="reset-icon"> -->
+                                <img src="../../assets/images/pharmacy/reset-green-icon.svg" alt="">
+                                <!-- </div> -->
+                            </div>
+                            <div class="capsule-btn view" @click="goToOrderDetail(order.ID)">
+                                <span class="text w200">{{ $t('view') }}</span>
+                            </div>
+                        </div>
+                        <div class="lower-section">
+                            <div class="address-section">
+                                <div class="address-section-left-section">
+                                    <div class="location-icon">
+                                        <img src="../../assets/images/pharmacy/green-location.svg" alt="">
+                                    </div>
+                                </div>
+                                <div class="address-section-right-section">
+                                    <div class="heading">
+                                        <span>{{ $t('address') }}</span>
+                                    </div>
+                                    <div class="address w200">
+                                        {{ order.ADDRESS ? order.ADDRESS.ADDRESS : '-' }}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="order-schedule-section">
+                                <div class="schedule-wrapper">
+                                    <div class="particular-schedule">
+                                        <div class="calendar-icon">
+                                            <img src="../../assets/images/pharmacy/green-calendar.svg" alt="">
+                                        </div>
+                                        <div class="schedule">
+                                            <div class="heading">
+                                                <span>{{ $t('Order Create Date & Time: ') }}</span>
+                                            </div>
+                                            <div class="schedule-text w200">{{ formatDateTime(order.CREATED_AT) }}</div>
+                                        </div>
+                                    </div>
+                                    <div class="particular-schedule">
+                                        <div class="calendar-icon">
+                                            <img src="../../assets/images/pharmacy/green-calendar.svg" alt="">
+                                        </div>
+                                        <div class="schedule">
+                                            <div class="heading">
+                                                <span>{{ $t('Order Schedule Date & Time:') }}</span>
+                                            </div>
+                                            <div class="schedule-text w200">{{ formatDateTime(order.ORDER_DATE) }}</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="order-amount-section">
+                                <div class="info-part">
+                                    <div class="title w200">
+                                        <span>{{ $t('paid-amount') }}</span>
+                                    </div>
+                                    <div class="info prominant">
+                                        <span>{{ $t('SAR') }} 300.00</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="address-section" v-else>
+                <div class="address-wrapper" v-if="!addAddressMode">
+                    <div class="particular-address" v-for="address of addresses">
+                        <div class="particular-address-left-part">
+
+                            <div class="radio-btn" v-if="addressPicker">
+                                <input type="radio" accentcolor="green" @change="handlePickAddress(address)" :checked="isSelectedAddress(address)">
+                            </div>
+
+                            <div class="second-left-part">
+                                <div class="address-type">
+                                    <span>{{ address.ADDRESS_NAME }}</span>
+                                </div>
+                                <div class="street-address w200">
+                                    <span>{{ address.ADDRESS }}</span>
+                                </div>
+                            </div>
+
+
+                        </div>
+                        <div class="particular-address-right-part" v-if="!addressPicker">
+                            <div class="delete-icon cp" @click="handleDeleteAddress(address.ID)">
+                                <img src="../../assets/images/pharmacy/delete-icon.svg" alt="">
+                            </div>
+                            <div class="icon cp" @click="handleOpenAddressForm(address)">
+                                <img src="../../assets/images/pharmacy/green-pencil.svg" alt="">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <form class="add-address-section" v-if="addAddressMode" @submit.prevent="onSubmit">
+                    <div class="action-buttons">
+                        <div class="update-btn small green" v-if="addAddressMode">
+                            <button>{{ addressForm.ID ? $t('update') : $t('save') }}</button>
+                        </div>
+                        <div class="update-btn small gray" v-if="addAddressMode">
+                            <button @click="resetAddressForm()">{{ $t('cancel') }}</button>
+                        </div>
+                    </div>
+                    <div class="map-section">
+                        <div class="map-container">
+                            <GmapMap :center="center" :zoom="12" style="width: 100%; height: 500px"
+                                @click="placeMarker">
+                                <GmapMarker v-if="marker.position" :position="marker.position" :clickable="true"
+                                    :draggable="false" />
+                            </GmapMap>
+                            <!-- <img src="../../assets/images/pharmacy/dummy-gmap.png" alt=""> -->
+                        </div>
+                    </div>
+
+                    <div class="fields-wrapper less-gap">
+                        <div class="input-field">
+                            <label for="">{{ $t('address') }}</label>
+                            <div class="field-wrap">
+                                <div class="field">
+                                    <input type="text" :placeholder="'Balad, Al Al Munawarah'"
+                                        v-model="addressForm.ADDRESS" required>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="input-field">
+                            <label for="">{{ $t('address-name') }}</label>
+                            <div class="field-wrap">
+                                <div class="field">
+                                    <input type="text" :placeholder="'Home 2'" v-model="addressForm.ADDRESS_NAME"
+                                        required>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="input-field">
+                            <label for="">{{ $t('street') }}</label>
+                            <div class="field-wrap">
+                                <div class="field">
+                                    <input type="text" :placeholder="'Street no 2'" v-model="addressForm.STREET"
+                                        required>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="input-field">
+                            <label for="">{{ $t('city') }}</label>
+                            <div class="field-wrap">
+                                <div class="field">
+                                    <input type="text" :placeholder="'Al Madinah Balad'" v-model="addressForm.CITY"
+                                        required>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="input-field">
+                            <label for="">{{ $t('state') }}</label>
+                            <div class="field-wrap">
+                                <div class="field">
+                                    <input type="text" :placeholder="'Madinah'" v-model="addressForm.STATE" required>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="input-field">
+                            <label for="">{{ $t('country') }}</label>
+                            <div class="field-wrap">
+                                <div class="field">
+                                    <input type="text" :placeholder="'Saudi Arabia'" v-model="addressForm.COUNTRY"
+                                        required>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</template>
+<script>
+import { EPharmacyService, userService } from "../../services";
+import { GmapMap, GmapMarker } from "vue2-google-maps";
+
+export default {
+    name: 'my-account',
+    data() {
+        return {
+            tabs: [
+                { title: 'my-orders' },
+                { title: 'addresses' },
+            ],
+            addressForm: {
+                ADDRESS: "",
+                ADDRESS_NAME: "",
+                STREET: "",
+                CITY: "",
+                STATE: "",
+                COUNTRY: "",
+                LATITUDE: 24.72,
+                LONGITUDE: 46.69
+            },
+            deliveryMethodQuery: {},
+            addressPicker: false,
+            orders: [],
+            center: { lat: 37.7749, lng: -122.4194 },
+            marker: {
+                position: null,
+                details: null,
+            },
+            geocoder: null,
+            orderTabs: [
+                { title: 'active' },
+                { title: 'completed' },
+                { title: 'cancelled' },
+                { title: 'rejected' },
+            ],
+            activeTab: 'my-orders',
+            activeOrderTab: 'active',
+            addAddressMode: false,
+            selectedDeliveryAddress: null,
+            addresses: []
+        }
+    },
+    watch: {
+        '$route.query': {
+            handler(query) {
+                const { tab = '', orderTab = '' } = query;
+                if (tab) {
+                    this.activeTab = tab;
+                }
+                if (orderTab) {
+                    this.activeOrderTab = orderTab;
+                    this.getMyOrders();
+                }
+            },
+            immediate: true,
+            deep: true
+        }
+    },
+    methods: {
+        handleChangeTab(tab) {
+            // this.activeTab = tab;
+            this.$router.push({ name: 'My Account', query: { tab, orderTab: this.activeOrderTab } });
+        },
+        handlePickAddress(address){
+            this.selectedDeliveryAddress = address;
+            userService.setDeliveryAddress(address);
+            this.$router.push({name: 'Delivery Method', query: this.deliveryMethodQuery})
+            // this.$router.back();
+        },
+        goToReorder() {
+            this.$router.push({ name: 'Add To Cart' })
+        },
+        isSelectedAddress(address){
+            if(this.selectedDeliveryAddress){
+                return address.ID == this.selectedDeliveryAddress.ID
+            }else{
+                return false;
+            }
+        },
+        async handleDeleteAddress(addressId) {
+            const resp = await this.confirmModal('areYouSureYouWantToDelete', 'yes', 'no');
+            const { value = false } = resp || {};
+            if (value) {
+                EPharmacyService.deleteUserAddress(addressId).then(() => {
+                    this.$t('addressDeletedSuccessfully');
+                    const deliveryAddress = userService.getDeliveryAddress();
+                    if(deliveryAddress){
+                        if(deliveryAddress.ID == addressId){
+                            userService.removeDeliveryAddress();
+                        }
+                    }
+                    this.getUserAddresses();
+                })
+            }
+        },
+        onSubmit() {
+            if (this.addressForm.ID) {
+                this.updateUserAddress();
+            } else {
+                this.createUserAddress();
+            }
+        },
+        createUserAddress() {
+            EPharmacyService.createUserAddress(this.addressForm).then((resp) => {
+                const { status } = resp.data;
+                if (status) {
+                    this.addAddressMode = false;
+                    this.successToast(this.$t('addressCreatedSuccessfully'));
+                    this.getUserAddresses();
+                }
+            })
+        },
+        updateUserAddress() {
+            const body = { ...this.addressForm };
+            delete body.ID;
+            EPharmacyService.updateUserAddress(this.addressForm.ID, body).then((resp) => {
+                const { status } = resp.data;
+                if (status) {
+                    this.addAddressMode = false;
+                    this.successToast(this.$t('addressUpdatedSuccessfully'));
+                    this.getUserAddresses();
+                }
+            })
+        },
+        placeMarker(event) {
+            const lat = event.latLng.lat();
+            const lng = event.latLng.lng();
+            this.marker.position = { lat, lng };
+
+            // Fetch place details using Google Maps Geocoder API
+            this.geocoder.geocode({ location: { lat, lng } }, (results, status) => {
+                console.log(this.marker.details, 'details')
+                if (status === "OK" && results[0]) {
+                    this.marker.details = results[0];
+                } else {
+                    this.marker.details = { formatted_address: "No address found" };
+                }
+            });
+        },
+
+        handleOpenAddressForm(address = null) {
+            this.addAddressMode = true;
+            if (address) {
+                this.addressForm = address;
+            }
+        },
+
+        getMyOrders() {
+            const query = `?status=${this.activeOrderTab}`
+            EPharmacyService.getMyOrders(query).then((resp) => {
+                const { status } = resp.data;
+                if (status) {
+                    const items = resp.data.data.items;
+                    this.orders = items;
+                }
+            })
+        },
+        getUserAddresses() {
+            EPharmacyService.getUserAddresses().then((resp) => {
+                const { status } = resp.data;
+                if (status) {
+                    this.addresses = resp.data.data.items;
+                }
+            })
+        },
+        changeOrderTab(orderTab) {
+            // this.activeOrderTab = orderTab;
+            this.$router.push({ name: 'My Account', query: { tab: this.activeTab, orderTab } });
+        },
+        resetAddressForm() {
+            this.addAddressMode = !this.addAddressMode;
+            for (let key in this.addressForm) this.addressForm[key] = '';
+        },
+        goToOrderDetail(id) {
+            this.$router.push({ name: 'Order Detail', query: { id, status: this.activeOrderTab } });
+        }
+    },
+    mounted() {
+        this.addressPicker = this.$route.query.addressPicker;
+        if (this.addressPicker) {
+            this.tabs.splice(0, 1);
+            const query = {...this.$route.query};
+            delete query.tab;
+            delete query.addressPicker;
+            this.deliveryMethodQuery = query;
+
+        } else {
+            this.getMyOrders();
+            this.$gmapApiPromiseLazy().then(() => {
+                this.geocoder = new google.maps.Geocoder();
+            });
+        }
+        this.getUserAddresses();
+        this.selectedDeliveryAddress = userService.getDeliveryAddress();
+        console.log(this.selectedDeliveryAddress, 'address')
+    }
+}
+</script>
+
+<style lang="scss" scoped>
+.my-profile-main {
+    width: var(--standard-width) !important;
+    margin: 0 auto;
+    display: flex;
+    gap: 2em;
+
+    @media screen and (max-width:1100px) {
+        flex-direction: column;
+
+    }
+
+    @media screen and (max-width:575.98px) {
+        padding-bottom: 3rem;
+    }
+
+    .left-section {
+        width: 30%;
+        display: flex;
+        flex-direction: column;
+        gap: 1.5em;
+
+        @media screen and (max-width:1100px) {
+            width: 100%;
+
+        }
+
+        .heading {
+            font-size: 20px;
+            font-weight: 400;
+            color: #1E445C;
+        }
+
+        .tabs-section {
+            width: 100%;
+
+            .tabs-wrapper {
+                width: 100%;
+                display: flex;
+                flex-direction: column;
+                gap: 1em;
+
+                .particular-tab {
+                    width: 100%;
+                    height: 48px;
+                    padding: 0 1.5em;
+                    border-radius: 12px;
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between;
+                    border: 1px solid #E2E8F0;
+                    cursor: pointer;
+
+                    .tab-title {
+                        font-size: 16px;
+                        font-weight: 400;
+                        color: #1E445C;
+                    }
+
+                    .arrow-icon {
+                        img {
+                            &:dir(rtl) {
+                                rotate: 180deg;
+                            }
+                        }
+                    }
+
+                    &.active {
+                        background: var(--theme-default);
+                        border: none;
+
+                        .tab-title {
+                            color: white;
+                        }
+                    }
+
+                    /* .arrow-icon{} */
+                }
+            }
+        }
+    }
+
+    .right-section {
+        width: 70%;
+        display: flex;
+        flex-direction: column;
+        gap: 3.5em;
+
+        @media screen and (max-width:1100px) {
+            width: 100%;
+        }
+
+
+        .action-buttons {
+            display: flex;
+            gap: 1em;
+            justify-content: flex-end;
+
+            @media screen and (max-width:350px) {
+                width: 100%;
+
+            }
+        }
+
+        .section-header {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+
+            @media screen and (max-width:500px) {
+                flex-direction: column;
+                gap: 10px;
+                align-items: start;
+
+            }
+
+            .heading {
+                font-size: 20px;
+                font-weight: 400;
+                color: #1E445C;
+            }
+        }
+
+        .update-btn {
+            @media screen and (max-width:350px) {
+                width: 100%;
+            }
+
+            button {
+                width: 160px;
+                height: 56px;
+                font-size: 16px;
+                font-weight: 400;
+                color: white;
+                border-radius: 9px;
+                background: #1E445C;
+                border: none;
+                outline: none;
+
+                @media screen and (max-width:350px) {
+                    width: 100%;
+                }
+            }
+
+            &.small {
+                button {
+                    height: 40px;
+                }
+            }
+
+            &.green {
+                button {
+                    background: var(--theme-default);
+                }
+            }
+
+            &.gray {
+                button {
+                    background: none;
+                    color: #808D9E;
+                    border: 1px solid #E2E8F0;
+                }
+            }
+        }
+
+        .fields-wrapper {
+            width: 100%;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(calc(50% - 1em), 1fr));
+            gap: 3em 2em;
+
+            @media screen and (max-width:800px) {
+                gap: 1em 1em;
+                grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+
+            }
+
+            &.less-gap {
+                gap: .8em 2em;
+
+                .input-field {
+                    gap: .5em;
+                }
+            }
+
+            &.change-password {
+                display: flex;
+                flex-direction: column;
+                gap: 1em;
+
+                .input-field {
+                    width: 440px;
+
+                    @media screen and (max-width:1100px) {
+                        width: 100%;
+
+                    }
+                }
+            }
+
+            .input-field {
+                width: 100%;
+                display: flex;
+                flex-direction: column;
+                gap: 1.5em;
+
+                label {
+                    color: #1E445C;
+                    font-size: 14px;
+                    font-weight: 400;
+                }
+
+                .field-wrap {
+                    width: 100%;
+                    display: flex;
+                    flex-direction: column;
+
+                    .field {
+                        width: 100%;
+                        height: 45px;
+                        border: 1px solid #E2E8F0;
+                        border-radius: 8px;
+                        padding: .1em 1em;
+
+                        input {
+                            width: 100%;
+                            height: 100%;
+                            color: #808D9E;
+                            font-size: 14px;
+                            font-weight: 400;
+                            border: none;
+                            outline: none;
+                        }
+                    }
+                }
+            }
+        }
+
+        .profile-section {
+            width: 100%;
+        }
+
+        .my-orders-section {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5em;
+
+            @media screen and (max-width:600px) {
+                width: 100%;
+            }
+
+            .my-orders-tabs {
+                width: 100%;
+
+                .tabs-wrapper {
+                    width: 100%;
+                    display: flex;
+
+                    .particular-tab {
+                        width: 110px;
+                        display: flex;
+                        justify-content: center;
+                        cursor: pointer;
+                        border-bottom: 3px solid #E2E8F0;
+
+                        .tab-title {
+                            font-size: 16px;
+                            font-weight: 400;
+                            color: #808D9E;
+                            padding-bottom: 1em;
+                        }
+
+                        &.active {
+                            border-bottom: 3px solid var(--theme-default);
+
+                            .tab-title {
+                                color: var(--theme-default);
+                            }
+                        }
+                    }
+                }
+            }
+
+            .orders-wrapper {
+                width: 100%;
+                display: flex;
+                flex-direction: column;
+                gap: 1em;
+
+                .particular-order {
+                    width: 100%;
+                    display: flex;
+                    flex-direction: column;
+                    gap: 1em;
+                    padding: 1em;
+                    border-radius: 12px;
+                    border: 1px solid #E2E8F0;
+
+                    @media screen and (max-width:600px) {
+                        flex-direction: column;
+                    }
+
+                    .info-part {
+                        text-transform: capitalize;
+
+                        .title {
+                            font-size: 10px;
+                            font-weight: 400;
+                            color: #4C4C4C;
+                        }
+
+                        .info {
+                            color: var(--theme-default);
+                            ;
+                            font-size: 10px;
+                            font-weight: 400;
+
+                            &.prominant {
+                                color: #1E445C;
+                                font-size: 12px;
+                            }
+                        }
+                    }
+
+                    .upper-section {
+                        width: 100%;
+                        display: flex;
+                        justify-content: space-between;
+                        align-items: flex-start;
+
+                        @media screen and (max-width:600px) {
+                            flex-direction: column;
+                            width: 100%;
+                            gap: 10px;
+                        }
+
+                        .capsule-btn {
+                            padding: 0 1em;
+                            height: 24px;
+                            display: flex;
+                            justify-content: center;
+                            align-items: center;
+                            gap: .5em;
+                            border: 1px solid var(--theme-default);
+                            border-radius: 200px;
+                            cursor: pointer;
+
+                            @media screen and (max-width:600px) {
+                                width: 100%;
+                                gap: 10px;
+                            }
+
+
+                            &.view {
+                                padding: 0 2em;
+                            }
+
+                            .text {
+                                color: #1E445C;
+                                font-size: 10px;
+                                font-weight: 400;
+                            }
+                        }
+                    }
+
+                    .lower-section {
+                        width: 100%;
+                        display: flex;
+                        justify-content: space-between;
+                        align-items: center;
+                        gap: 15px;
+
+                        @media screen and (max-width:600px) {
+                            flex-direction: column;
+                            width: 100%;
+                        }
+
+                        .address-section {
+                            width: 100%;
+                            display: flex;
+                            gap: .8em;
+                            // /* align-items: center; */
+                            color: #4C4C4C;
+
+                            @media screen and (max-width:600px) {
+                                width: 100%;
+                            }
+
+                            &-right-section {
+                                width: 100%;
+                                display: flex;
+                                flex-direction: column;
+
+                                .heading {
+                                    font-size: 12px;
+                                    font-weight: 400;
+                                }
+
+                                .address {
+                                    width: 100%;
+                                    word-wrap: break-word;
+                                }
+                            }
+
+                            &-left-section {
+                                padding: 0;
+                            }
+                        }
+
+                        .order-schedule-section {
+                            width: 60%;
+
+                            @media screen and (max-width:600px) {
+
+                                width: 100%;
+                            }
+
+                            .schedule-wrapper {
+                                width: 100%;
+                                display: flex;
+                                flex-direction: column;
+                                gap: .5em;
+
+                                .particular-schedule {
+                                    font-size: 10px;
+                                    font-weight: 400;
+                                    color: #4C4C4C;
+                                    display: flex;
+                                    gap: 1em;
+                                    align-items: center;
+
+                                    .schedule {
+                                        display: flex;
+                                        gap: .5em;
+                                    }
+
+                                    .calendar-icon {
+                                        img {
+                                            width: 13.5px;
+                                            height: 13.5px;
+                                        }
+                                    }
+                                }
+
+
+                            }
+
+                        }
+
+                        .order-amount-section {
+
+                            width: 35%;
+
+                            @media screen and (max-width:600px) {
+
+                                width: 100%;
+                            }
+
+                            .info-part {
+                                // display: flex;
+                                // gap: 10px;
+                                // flex-direction: row
+                                display: flex;
+                                gap: 10px;
+                                justify-content: end;
+                                -webkit-box-orient: horizontal;
+                                -webkit-box-direction: normal;
+                                -ms-flex-direction: row;
+                                flex-direction: column;
+                                align-items: end;
+                                text-transform: capitalize;
+                            }
+
+                        }
+                    }
+                }
+            }
+        }
+
+        .address-section {
+            width: 100%;
+
+            .address-wrapper {
+                width: 100%;
+                display: flex;
+                flex-direction: column;
+                gap: 1.5em;
+
+                .particular-address {
+                    width: 100%;
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: start;
+
+                    @media screen and (max-width:510px) {
+                        gap: 10px;
+                    }
+
+                    &-left-part {
+                        display: flex;
+                        align-items: start;
+                        gap: 2em;
+                        color: #1E445C;
+                        font-weight: 400;
+
+                        @media screen and (max-width:510px) {
+                            gap: .4em;
+                        }
+
+                        .radio-btn {
+                            padding-top: 9px;
+                            cursor: pointer;
+
+                            input {
+                                cursor: pointer;
+                                width: 20px;
+                                height: 20px;
+                                accent-color: green;
+
+                            }
+                        }
+
+                        .address-type {
+                            font-size: 16px;
+
+                            @media screen and (max-width:510px) {
+                                font-size: 14px;
+                            }
+
+                        }
+
+                        .address {
+                            font-size: 15px;
+                        }
+                    }
+
+                    &-right-part {
+                        display: flex;
+                        gap: 1em;
+                        align-items: center;
+
+                        .delete-icon {
+                            width: 19px;
+                            height: 19px;
+
+                            img {
+                                width: 100%;
+                                height: 100%;
+                            }
+                        }
+
+                        .icon {
+                            width: 19px;
+                            height: 19px;
+
+                            img {
+                                width: 100%;
+                                height: 100%;
+                            }
+                        }
+                    }
+                }
+            }
+
+            .add-address-section {
+                width: 100%;
+                display: flex;
+                flex-direction: column;
+                gap: 2em;
+
+                .map-section {
+                    width: 100%;
+
+                    .map-container {
+                        width: 100%;
+                        /* height: 380px; */
+
+                        img {
+                            width: 100%;
+                            height: 100%;
+                            object-fit: cover;
+                        }
+
+                        canvas {
+                            width: 100%;
+                            height: 100%;
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+</style>

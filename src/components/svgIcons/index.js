@@ -52,6 +52,13 @@ import shieldBgSvg from './shield-bg-svg.vue'
 import pillBgSvg from './pill-bg-svg.vue'
 import switchProfileSvg from './switch-profile-svg.vue'
 import feedbackSvg from './/modules/feedback.vue'
+import pharmacySvg from './/modules/pharmacy.vue'
+import beautySvg from './categories/beauty.vue';
+import healthcareSvg from './categories/healthcare.vue';
+import personalCareSvg from './categories/personal-care.vue';
+import pregnantSvg from './categories/pregnant.vue';
+import teatmentAndMedicineSvg from './categories/treatment-and-medicine.vue';
+import vitaminsSvg from './categories/vitamins.vue';
 
 Vue.component('new-badge-svg', newBadgeSvg)
 Vue.component('username-svg', usernameSvg)
@@ -105,3 +112,10 @@ Vue.component('shield-bg-svg', shieldBgSvg)
 Vue.component('pill-bg-svg', pillBgSvg)
 Vue.component('switch-profile-svg', switchProfileSvg)
 Vue.component('feedback-svg', feedbackSvg)
+Vue.component('pharmacy-svg', pharmacySvg)
+Vue.component('beauty-svg', beautySvg)
+Vue.component('healthcare-svg', healthcareSvg)
+Vue.component('personal-care-svg', personalCareSvg)
+Vue.component('pregnant-svg', pregnantSvg)
+Vue.component('treatment-and-medicine-svg', teatmentAndMedicineSvg)
+Vue.component('vitamins-svg', vitaminsSvg)

@@ -1,6 +1,7 @@
 import { axios, controller, source } from './services/axios';
 import { userService } from './services';
 import router from './router';
+import Vue from "vue";
 
 
 export default function setup({ dispatch }) {
@@ -20,10 +21,12 @@ export default function setup({ dispatch }) {
     axios.interceptors.request.use(function (config) {
         req.pending();
         const token = userService.getToken();
+        const guestId = userService.getGuestId();
         config.signal = controller.signal;
         config.cancelToken = source.token;
         config.headers['Accept-Language'] = userService.getStoredLang();
         config.headers['bypass-ash-deprecated-version'] = "true";
+        if(guestId) config.headers['x-guest-id'] = guestId;
         config.headers['platform'] = "web"
         if (token) {
             config.headers.Authorization = `Bearer ${token}`;
@@ -51,5 +54,20 @@ function checkAccess(response) {
         userService.removeLoginInfo();
         userService.removeGuardianInfo();
         router.push({ name: "Login Dashboard" })
+    }else if(response && response.status == 422 && isPharmacyModule()){
+        failureToast(response.data.message);
     }
+}
+
+function isPharmacyModule(){
+    return router.currentRoute.path.includes('pharmacy');
+}
+
+function failureToast(message) {
+    Vue.toasted.show(message || this.$t("error.somethingWentWrong"), {
+        theme: "bubble",
+        position: "top-right",
+        type: "error",
+        duration: 5000,
+    });
 }

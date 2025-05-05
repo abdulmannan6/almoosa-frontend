@@ -1,20 +1,31 @@
+import { query } from "vue-analytics";
+
 let getApiObject = (method, url, version = "v1", pre = null) => {
     let versionKey = version.toUpperCase();
     let envKey = 'VUE_APP_API_' + versionKey + '_BASE_URL';
     let baseUrl = pre || process.env[envKey];
-    // baseUrl = "http://172.16.247.126:3000/";
+    // let baseUrl = "http://192.168.100.17:3000/";
+    // let baseUrl = "http://172.18.3.196:3000/";
     // baseUrl = "http://172.16.245.252:3000/";
     // baseUrl = "http://localhost:3000/";
+
+    // this is the base url now backend using in the postman 
+    // baseUrl="http://172.18.3.196:3000/api/"
     return { method, url: baseUrl + "api/" + version + "/" + url };
+    // return { method, url: baseUrl + "api/" + version + "/" + url };
 }
 
 export const apiPath = {
     //Login
     login: {
         doctor: getApiObject("post", "auth/doctor/login", "v2"),
+        // for rider login
+        rider: getApiObject("post", "epharmacy-users/rider/login"),
         viaPassword: getApiObject("post", "auth/patient/login"),
         viaOTP: getApiObject("post", "otp/send", "v1", process.env.VUE_APP_API_V2_BASE_URL),
         verifyOTP: getApiObject("post", "otp/verify"),
+        forgetpassword: getApiObject("post", "auth/user/otp"),
+
         resetPassword: getApiObject("post", "password/reset"),
         changePassword: getApiObject("post", "password/change")
     },
@@ -228,4 +239,35 @@ export const apiPath = {
         checkPatientEducationAvailability: (query) => getApiObject("get", "medical-reports/is-patient-education-available" + query),
         download: (en, type, query) => getApiObject("get", `medical-reports/download/${en}/${type}` + query),
     },
-};
+
+    ePharmacy: {
+        homePageListing: () => getApiObject('get', 'products/home-listing'),
+        getProductById: (id) => getApiObject('get', 'products/' + id),
+        getRelatedProducts: (id) => getApiObject('get', 'products/' + id + '/related'),
+        getCategories: (query) => getApiObject('get', 'categories' + query),
+        getCategoryById: (id) => getApiObject('get', 'categories/' + id),
+        getSymptoms: (query) => getApiObject('get', 'symptoms-relief' + query),
+        getBrands: (query) => getApiObject('get', 'brands' + query),
+        toggleFavoriteProduct: (id) => getApiObject('post', 'favorites/' + id),
+        getFavoriteProducts: (query) => getApiObject('get', 'favorites' + query),
+        getProducts: (query) => getApiObject('get', 'products/listing' + query),
+        addToCart: () => getApiObject('post', 'cart'),
+        updateCart: (id) => getApiObject('patch', 'cart/' + id),
+        removeFromCart: (id) => getApiObject('delete', 'cart/' + id),
+        clearCart: () => getApiObject('delete', 'cart/clear-cart'),
+        getCart: () => getApiObject('get', 'cart'),
+        validateCoupon: (code) => getApiObject('get', 'coupons/' + code),
+        getCmsSettings: () => getApiObject('get', 'cms-settings'),
+        createOrder: () => getApiObject('post', 'orders'),
+        notifyWhenAvailable: (productId) => getApiObject('post', `products/${productId}/notify-when-available`),
+        getMyOrders: (query) => getApiObject('get', 'orders/user-orders' + query),
+        getOrderById: (orderId) => getApiObject('get', 'orders/' + orderId),
+        cancelUserOrder: (orderId) => getApiObject('post', `orders/${orderId}/cancel`),
+        createUserAddress: () => getApiObject('post', 'user-address'),
+        updateUserAddress: (id) => getApiObject('patch', 'user-address/' + id),
+        getUserAddresses: (query) => getApiObject('get', 'user-address' + query),
+        getUserAddressById: (id) => getApiObject('get', 'user-address/' + id),
+        deleteUserAddress: (id) => getApiObject('delete', 'user-address/' + id),
+        getRiderById: (id) => getApiObject('get', 'epharmacy-users/' + id),
+    }
+}

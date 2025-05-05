@@ -14,6 +14,7 @@ export default {
     computed: {
         ...mapGetters("user", ["getUserRole", "getUserInfo", "getIsGuest", "getLoading"]),
         ...mapGetters("appointment", ["getSelectedAppointment"]),
+        ...mapGetters("pharmacy", ["openAuthDialog"]),
         isDoctor() {
             let roleLS = this.getLSRole();
             let roleS = this.getUserRole;
@@ -50,6 +51,9 @@ export default {
 
             return isElligible;
         },
+        isUserAuthenticated(){
+            return userService.isAuthenticatedUser();
+        },
     },
     mounted() {
         this.moment.locale(this.$i18n.locale)
@@ -65,6 +69,7 @@ export default {
     },
     methods: {
         ...mapActions("appointment", ["setSelectedAppointment"]),
+        ...mapActions("pharmacy", ["setOpenAuthDialog"]),
         checkWebView() {
             this.isWebView = this.$route.meta.webview;
         },
@@ -74,6 +79,9 @@ export default {
             } else {
                 return (this.checkRoleFromUser ? userService.getUserRole() : userService.getRole())
             }
+        },
+        toggleAuthDialog(){
+            this.setOpenAuthDialog(!this.openAuthDialog);
         },
         getImageUrl(profile) {
             let path = '/profile.png'
@@ -97,6 +105,14 @@ export default {
             else if (profile.profile_photo_url)
                 path = getPathFromUrl(profile.profile_photo_url)
             return path
+        },
+        getPharmacyImageUrl(url){
+            let path = url;
+            if(typeof url === 'string' && !url.includes('http')){
+                path = process.env.VUE_APP_SERVER + url;
+            }
+
+            return path;
         },
         getLocaleKey: function (key, enLocale = "", arLocale = "_ar", wordCase = "camel") {
             let postKey = this.$i18n.locale == "ar" ? arLocale : enLocale;
@@ -152,12 +168,12 @@ export default {
 
         confirmModal(title, confirmText, cancelText) {
             return this.$swal({
-                text: title || this.$t('areYouSure'),
+                text: this.$t(title) || this.$t('areYouSure'),
                 type: 'question',
                 showCancelButton: true,
-                confirmButtonText: confirmText || this.$t("ok"),
+                confirmButtonText: this.$t(confirmText) || this.$t("ok"),
                 confirmButtonColor: "#4466f2",
-                cancelButtonText: cancelText || this.$t("cancel"),
+                cancelButtonText: this.$t(cancelText) || this.$t("cancel"),
                 cancelButtonColor: "#4466f2",
             });
         },
@@ -356,6 +372,14 @@ export default {
                 duration: 5000,
             });
         },
+        warningToast(message) {
+            this.$toasted.show(message || this.$t("success"), {
+                theme: "bubble",
+                position: "top-right",
+                type: "warning",
+                duration: 5000,
+            });
+        },
         failureToast(message) {
             this.$toasted.show(message || this.$t("error.somethingWentWrong"), {
                 theme: "bubble",
@@ -437,6 +461,11 @@ export default {
                 return date.format("DD MMM");
             }
         },
+        isDateTimeInFuture(dateInput, timeInput) {        
+            const combinedDateTime = new Date(`${dateInput}T${timeInput}`);
+            const now = new Date();
+            return combinedDateTime > now;
+          },
         getYear(dateString, utc = true) {
             let date = this.moment(dateString);
             if (utc) {
@@ -769,6 +798,13 @@ export default {
             if (this.$messaging) {
                 await this.$messaging.deleteToken();
                 userService.removeFCMToken();
+            }
+        },
+        getLangSpecifiedString(engStr, arStr) {
+            if(typeof engStr === 'string'){
+                return document.dir === 'ltr' ? engStr : arStr;
+            }else{
+                return ''
             }
         },
         isAllowedToPay(appointment_time) {

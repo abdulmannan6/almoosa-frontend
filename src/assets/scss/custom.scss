@@ -2975,6 +2975,7 @@ html {
 
   --standard-web-app-padding: #{$web-app-dashboard-padding};
   --standard-max-width: calc(100vw - (var(--standard-web-app-padding) * 2));
+  --standard-width: min(1280px, 100%);
   @media (min-width: 2048px) {
     --standard-max-width: 1785px;
   }
