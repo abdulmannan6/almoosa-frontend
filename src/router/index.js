@@ -126,6 +126,7 @@ import RiderOrder from "../pages/rider-panel/rider-order.vue";
 import OrderDeliverd from "../pages/rider-panel/order-deliverd.vue";
 import RiderOtp from "../pages/authentication/rider-otp.vue";
 import ProductsSearch from "../pages/pharmacy/products-search.vue";
+import OfferDetail from '../pages/pharmacy/offer-detail.vue';
 
 
 Vue.use(Router);
@@ -1153,6 +1154,14 @@ const routes = [
         name: 'My Favorites',
         meta: {
           public: false
+        }
+      },
+      {
+        path: 'offer-detail',
+        component: OfferDetail,
+        name: 'Offer Detail',
+        meta: {
+          public: true
         }
       },
       {

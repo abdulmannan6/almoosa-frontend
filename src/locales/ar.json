@@ -1068,5 +1068,8 @@
 "ticketCreatedSuccessfully": "تم إنشاء التذكرة بنجاح",
 "send":"يرسل",
 "message":"رسالة",
-"on_hold":"في الانتظار"
+"on_hold":"في الانتظار",
+"productsToBuy": "بشراء هذه المنتجات",
+"freeProductsToGet": "ستحصل على هذه المنتجات مجاناً",
+"discountProductsToGet": "ستحصل على خصم {discount} على هذه المنتجات"
 }
