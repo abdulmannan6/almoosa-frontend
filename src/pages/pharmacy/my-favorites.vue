@@ -126,25 +126,31 @@ export default {
             filters: {
                 page: 0,
                 totalPages: 0,
-                limit: 2
+                limit: 20
             },
         }
     },
     methods: {
-        getMyFavoriteProducts() {
+        getMyFavoriteProducts(append = true) {
             this.filters.page++;
             const query = `?page=${this.filters.page}&perPage=${this.filters.limit}`;
             EPharmacyService.getFavoriteProducts(query)
                 .then((resp) => {
                     const status = resp.data.status;
                 if (status) {
-                    this.products = [...this.products, ...resp.data.data.items];
+                    if(append){
+                        this.products = [...this.products, ...resp.data.data.items];
+                    }else{
+                        this.products = resp.data.data.items;
+                    }
                     this.filters.totalPages = resp.data.data.totalPages;
                 }
                 })
         },
         onChangeFavorite() {
-            this.getMyFavoriteProducts();
+            this.products = [];
+            this.filters.page = 0;
+            this.getMyFavoriteProducts(false);
         },
     },
     mounted() {

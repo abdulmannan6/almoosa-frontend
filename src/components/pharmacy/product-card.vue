@@ -110,6 +110,9 @@ export default {
                 this.toggleAuthDialog();
             }
         },
+        onChangeFavorite(isFavorite){
+            this.$emit('onChangeFavorite', isFavorite);
+        },
         toggleFavorite() {
             if (this.isUserAuthenticated) {
                 this.product = { ...this.product, IS_FAVORITE: !this.product.IS_FAVORITE };
