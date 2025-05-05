@@ -110,6 +110,9 @@ export default {
                 this.toggleAuthDialog();
             }
         },
+        onChangeFavorite(isFavorite){
+            this.$emit('onChangeFavorite', isFavorite);
+        },
         toggleFavorite() {
             if (this.isUserAuthenticated) {
                 this.product = { ...this.product, IS_FAVORITE: !this.product.IS_FAVORITE };
@@ -157,6 +160,7 @@ export default {
     border-radius: 15px;
     padding-bottom: .8em;
     border: 1px solid #E2E8F0;
+    height: 290px;
 
     .fav-icon {
         padding-block-start: .5em;
