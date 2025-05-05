@@ -1,11 +1,19 @@
 <template>
-    <div class="my-favorites-main">
-        <div class="my-favorites-header">
+
+
+    <div class="my-favorites-main" >
+
+        <div class="data-not-found" v-if="!products.length && !getLoading ">
+                <div class="message">
+                    <h3>{{ $t('dataNotFound') }}</h3>
+                </div>
+            </div>
+        <div class="my-favorites-header" v-if="products.length">
             <div class="heading">
                 <span>{{ $t('my-favorites') }}</span>
             </div>
         </div>
-        <div class="product-section">
+        <div class="product-section" v-if="products.length">
             <div class="section-header">
                 <div class="header-left">
                     <span>
@@ -27,6 +35,14 @@
 </template>
 
 <style lang="scss" scoped>
+
+.data-not-found {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 40vh;
+        }
 .my-favorites-main {
     width: var(--standard-width) !important;
     margin: 0 auto;
@@ -114,6 +130,7 @@
 <script>
 import ProductCard from '../../components/pharmacy/product-card.vue';
 import { EPharmacyService } from '../../services';
+import { mapGetters } from 'vuex';
 
 export default {
     name: 'my-favorites',
@@ -155,6 +172,9 @@ export default {
     },
     mounted() {
         this.getMyFavoriteProducts();
+    },
+    computed: {
+        ...mapGetters("user", ['getLoading']),
     }
 }
 </script>
