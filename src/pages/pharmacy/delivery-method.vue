@@ -351,8 +351,7 @@ export default {
         { title: "regular-pickup", value: "regular_pickup" },
         { title: "pickup-now", value: "pickup_now" },
       ],
-      productId: null,
-      homeDeliverySubOptions: [
+     homeDeliverySubOptions: [
         { title: "normal-delivery", value: "normal_delivery" },
         { title: "fast-delivery", value: "fast_delivery" },
       ],
@@ -453,16 +452,11 @@ export default {
       });
     },
     createOrder() {
-      console.log('came inside')
-      return;
       const body = {
         ...this.order,
         delivery_method: this.deliveryType,
         order_mode: this.subDeliveryType,
       };
-      if(this.productId){
-        body['productId'] = this.productId;
-      }
       if (body.couponDetail) {
         body["coupon_code"] = body.couponDetail.COUPON_CODE;
         delete body.couponDetail;
@@ -518,7 +512,7 @@ export default {
             } else {
               if (!this.isDateTimeInFuture(this.order.date, this.order.time)) {
                 this.warningToast(this.$t('dateAndTimeAreInThePast'));
-              } else if(!this.isDateTimeWithinFiveDays(this.order.date, this.order.time)){
+              } else if(this.isDateTimeWithinFiveDays(this.order.date, this.order.time)){
                 this.warningToast(this.$t('orderScheduleMustBeInside5Days'))
               }else {
                 if (this.deliveryType === "home_delivery") {
@@ -563,9 +557,6 @@ export default {
     this.productStatus = query.productStatus;
     if(query.deliveryType){
       this.deliveryType = query.deliveryType;
-    }
-    if(query.productId){
-      this.productId = query.productId;
     }
     if(query.subDeliveryType){
       this.subDeliveryType = query.subDeliveryType;

@@ -91,6 +91,26 @@
             </div>
           </div>
         </div>
+        <div class="payment-method-section" v-if="productId">
+          <div class="heading">
+            <span>{{ $t("select-payment-method") }}</span>
+          </div>
+          <div class="methods-wrapper">
+            <div class="particular-method" v-for="(paymentMethod, index) of paymentMethods" :key="index"
+              @click="onChangePaymentMethod(paymentMethod.value)"
+              :class="{ active: paymentMethod.value === currentPaymentMethod }">
+              <div class="radio-field">
+                <input type="radio" :checked="currentPaymentMethod === paymentMethod.value" />
+              </div>
+              <div class="method-logo">
+                <img :src="paymentMethod.icon" alt="" />
+              </div>
+              <div class="method-title w200">
+                <span>{{ paymentMethod.name }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
         <div class="coupon-section">
           <template v-if="!productId">
             <div class="coupon-code-field" v-if="!order.couponDetail">
@@ -231,16 +251,16 @@
             v-html="getLangSpecifiedString(presRequiredText.VALUE_EN, presRequiredText.VALUE_AR)">
           </div>
           <template v-if="products.length">
-            <div class="delivery-method-btn">
+            <div class="delivery-method-btn" v-if="!productId">
               <button @click="goToDeliveryMethod()" class="w500">
                 {{ $t("select-delivery-method") }}
               </button>
             </div>
-            <!-- <div class="delivery-method-btn" v-else>
+            <div class="delivery-method-btn" v-else>
               <button @click="handleCheckout()" class="w500">
                 {{ $t("payNow") }}
               </button>
-            </div> -->
+            </div>
           </template>
         </div>
       </div>
@@ -293,6 +313,18 @@ export default {
         coupon: null,
         wallet_amount: 0,
       },
+      paymentMethods: [
+        {
+          icon: require("../../assets/images/pharmacy/tamara-logo.png"),
+          name: "Tamara Payment",
+          value: "tamara",
+        },
+        {
+          icon: require("../../assets/images/pharmacy/hyper-pay.png"),
+          name: "HyperPay",
+          value: "hyperpay",
+        },
+      ],
       vatTax: 0,
       presRequiredText: {},
       prescriptions: [],
@@ -305,6 +337,7 @@ export default {
       paymentType: "wallet",
       paymentSubType: "use-full-amount",
       productStatus: "",
+      currentPaymentMethod: 'hyperpay'
     };
   },
   mounted() {
@@ -330,6 +363,9 @@ export default {
       this.order.couponDetail = null;
       this.setOrderData(this.order);
     },
+    onChangePaymentMethod(paymentMethod) {
+      this.currentPaymentMethod = paymentMethod;
+    },
     getProductById() {
       EPharmacyService.getProductById(this.productId).then((resp) => {
         const { status } = resp.data;
@@ -353,7 +389,7 @@ export default {
       return price;
     },
     createOrder() {
-      const body = { ...this.order, productId: this.productId, quantity: 1 };
+      const body = { ...this.order, productId: this.productId, quantity: 1, payment_method: this.currentPaymentMethod };
       if (body.couponDetail) {
         body['coupon_code'] = body.couponDetail.COUPON_CODE;
         delete body.couponDetail;
@@ -371,7 +407,10 @@ export default {
       EPharmacyService.createOrder(formData).then((resp) => {
         const { status } = resp.data;
         if (status) {
-          this.navigateTo("Order Placed");
+          const { checkout_url } = resp.data.data;
+          if(checkout_url){
+            window.location.href = checkout_url;
+          }
         }
       })
     },
@@ -564,11 +603,7 @@ export default {
         if (this.isPrescriptionRequired && !this.prescriptions.length) {
           this.warningToast(this.$t("prescriptionRequired"));
         } else {
-          if(this.productId){
-            this.$router.push({name: 'Delivery Method', query: {productId: this.productId}})
-          }else{
-            this.openFreeShippingDialog = true;
-          }
+          this.openFreeShippingDialog = true;
         }
       } else {
         this.toggleAuthDialog();
@@ -581,7 +616,7 @@ export default {
           this.$t("pleaseAddItemsToCartToProceed"),
           "m-payment-failure"
         ).then(() => {
-          this.navigateTo('Pharmacy Dashboard')
+          this.$router.back();
         });
       }
     },
@@ -692,6 +727,73 @@ export default {
   display: flex;
   flex-direction: column;
   gap: 2em;
+
+  .payment-method-section {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        gap: 1.5em;
+
+        .heading {
+          color: #1e445c;
+          font-size: 20px;
+          font-weight: 400;
+        }
+
+        .methods-wrapper {
+          width: 100%;
+          display: flex;
+          flex-direction: column;
+          gap: 1em;
+
+          .particular-method {
+            width: 100%;
+            display: flex;
+            gap: 1.5em;
+            align-items: center;
+            padding: 0.5em 1.5em;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            cursor: pointer;
+
+            &.active {
+              border: 1px solid var(--theme-default);
+            }
+
+            .radio-field {
+              input[type="radio"] {
+                width: 20px;
+                height: 20px;
+                accent-color: var(--theme-default-accent-color);
+                border: none;
+                outline: none;
+              }
+            }
+
+            .method-logo {
+              width: 59px;
+              height: 59px;
+              background: #f8f8f8;
+              border-radius: 5px;
+              display: flex;
+              align-items: center;
+              justify-content: center;
+
+              img {
+                width: 42px;
+                height: 15px;
+                object-fit: cover;
+              }
+            }
+
+            .method-title {
+              font-size: 20px;
+              font-weight: 400;
+              color: #1c1c27;
+            }
+          }
+        }
+      }
 
   .injected-html /deep/ p {
     margin-block-start: 0 !important;
@@ -951,7 +1053,6 @@ export default {
 
           .right {
             .add-images-btn {
-              cursor: pointer;
               label {
                 background: var(--theme-default);
                 width: 126px;
