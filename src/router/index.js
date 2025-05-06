@@ -160,7 +160,7 @@ const routes = [
         component: RiderOrder,
         name: 'Rider Order',
         meta: {
-          public: true
+          public: false
         }
       },
       {

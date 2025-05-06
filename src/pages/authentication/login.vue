@@ -245,7 +245,6 @@ export default {
       }
     },
     doPatientLogin(payload) {
-      console.log('came inside', this.$route.query, 'query')
       authService.login(payload).then(
         (response) => {
           if (response.data.status) {
@@ -263,10 +262,8 @@ export default {
             }
             const query = this.$route.query;
             if(Object.keys(query || {}).length){
-              console.log(query, 'came inside');
               this.$router.push({name: 'OTP', query})
             }else{
-              console.log(query, 'came inside the else section');
               this.navigateTo("OTP");
             }
           } else {
