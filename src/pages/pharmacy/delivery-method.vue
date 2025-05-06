@@ -453,6 +453,8 @@ export default {
       });
     },
     createOrder() {
+      console.log('came inside')
+      return;
       const body = {
         ...this.order,
         delivery_method: this.deliveryType,
@@ -515,8 +517,10 @@ export default {
               this.warningToast(this.$t("timeAndDateRequired"));
             } else {
               if (!this.isDateTimeInFuture(this.order.date, this.order.time)) {
-                this.warningToast('Date and time are in the past');
-              } else {
+                this.warningToast(this.$t('dateAndTimeAreInThePast'));
+              } else if(!this.isDateTimeWithinFiveDays(this.order.date, this.order.time)){
+                this.warningToast(this.$t('orderScheduleMustBeInside5Days'))
+              }else {
                 if (this.deliveryType === "home_delivery") {
                   if (!this.currentDeliveryAddress) {
                     this.warningToast(this.$t("deliveryAddressRequired"));
@@ -540,6 +544,19 @@ export default {
         this.warningToast(this.$t("acceptThePolicyToCheckout"));
       }
     },
+    isDateTimeWithinFiveDays(dateInput, timeInput) {
+    if (!dateInput || !timeInput) return false;
+
+    // Combine date and time into ISO format
+    const combinedDateTimeString = `${dateInput}T${timeInput}`;
+    const selectedDateTime = new Date(combinedDateTimeString);
+
+    const now = new Date();
+    const fiveDaysLater = new Date();
+    fiveDaysLater.setDate(now.getDate() + 5);
+
+    return selectedDateTime >= now && selectedDateTime <= fiveDaysLater;
+  }
   },
   mounted() {
     const query = this.$route.query;

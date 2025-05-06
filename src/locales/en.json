@@ -1131,5 +1131,7 @@
 "fileTypeMustBeImage": "File type must be image",
 "youHaveGotFreeDelivery": "You have got free delivery",
 "prescriptionReq": "*Prescription required",
-"preOrder":"Pre Order"
+"preOrder":"Pre Order",
+"orderScheduleMustBeInside5Days": "Order Schedule must be in the limit of 5 days from now",
+"dateAndTimeAreInThePast": "Date and time are in the past"
 }
