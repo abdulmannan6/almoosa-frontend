@@ -43,7 +43,7 @@
                 </div>
                 <div class="price-section" v-else>
                     <div class="price">
-                        {{ $t('SAR') }} {{ product.STOCK_SELLING_PRICE.toFixed(2) }}
+                        {{ $t('SAR') }} {{ product.STOCK_SELLING_PRICE }}
                     </div>
                     <div class="add-button" @click="handleAddToCart()" v-if="!product.PRODUCT_IS_PRE_ORDER_ITEM">
                         <img src="../../assets/images/pharmacy/add_circle.svg" alt="">
