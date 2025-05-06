@@ -1029,9 +1029,9 @@ export default {
                     &.short{
                         display: flex;
                         gap: 1em;
-                        .particular-product{
+                        /* .particular-product{
                             width: 180px;
-                        }
+                        } */
                     }
                 }
             }

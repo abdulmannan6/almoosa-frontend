@@ -117,9 +117,9 @@
                 gap: 1em;
                 flex-wrap: wrap;
 
-                .particular-product {
+                /* .particular-product {
                     width: 180px;
-                }
+                } */
             }
         }
     }
