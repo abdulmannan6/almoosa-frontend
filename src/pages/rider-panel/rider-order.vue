@@ -294,7 +294,7 @@
             <div class="fields-wrapper">
                 <div class="profile">
                     <div class="profile-pic">
-                        <img src="../../assets/images/pharmacy/rider-pic.svg" alt="Profile Pic">
+                        <img :src="getPharmacyImageUrl(rider.photo.path)" alt="Profile Pic">
                     </div>
                     <div class="profile-info">
                         <h2>{{ rider.name }}</h2>
@@ -307,7 +307,7 @@
                     <label for="">{{ $t('national-id') }}</label>
                     <div class="field-wrap">
                         <div class="field">
-                            <input type="text" v-model="rider.national_id" :placeholder="'8976787422'">
+                            <input type="text" v-model="rider.national_id" :placeholder="'8976787422'" disabled>
                         </div>
                     </div>
                 </div>
@@ -315,7 +315,7 @@
                     <label for="">{{ $t('phone-no') }}</label>
                     <div class="field-wrap">
                         <div class="field">
-                            <input type="text" v-model="rider.phone" :placeholder="'+966 1472364342'">
+                            <input type="text" v-model="rider.phone" :placeholder="'+966 1472364342'" disabled>
                         </div>
                     </div>
                 </div>
@@ -324,7 +324,7 @@
                     <label for="">{{ $t('gender') }}</label>
                     <div class="field-wrap">
                         <div class="field">
-                            <input type="text" v-model="rider.gender" :placeholder="'Male'">
+                            <input type="text" v-model="rider.gender" :placeholder="'Male'" disabled>
                         </div>
                     </div>
                 </div>
@@ -340,7 +340,7 @@
                     <label for="">{{ $t('address') }}</label>
                     <div class="field-wrap">
                         <div class="field">
-                            <input type="text"  v-model="rider.address" :placeholder="'B-II 8, Riyadh , Saudia Arabia'">
+                            <input type="text" v-model="rider.address" :placeholder="'B-II 8, Riyadh , Saudia Arabia'" disabled>
                         </div>
                     </div>
                 </div>
@@ -348,7 +348,7 @@
                     <label for="">{{ $t('vehicalNumeber') }}</label>
                     <div class="field-wrap">
                         <div class="field">
-                            <input type="text" v-model="rider.vehicle_number" :placeholder="'LXZ 0123'">
+                            <input type="text" v-model="rider.vehicle_number" :placeholder="'LXZ 0123'" disabled>
                         </div>
                     </div>
                 </div>
@@ -356,7 +356,7 @@
                     <label for="">{{ $t('vehicalType') }}</label>
                     <div class="field-wrap">
                         <div class="field">
-                            <input type="text" v-model="rider.vehicle_type" :placeholder="'car'">
+                            <input type="text" v-model="rider.vehicle_type" :placeholder="'car'" disabled>
                         </div>
                     </div>
                 </div>
@@ -373,8 +373,8 @@ import { EPharmacyService, userService } from '../../services';
 export default {
     data() {
         return {
-            riderid:null,
-            rider: {}, 
+            riderid: null,
+            rider: {},
             activeTab: 'Active Order',
             orderTabs: [
                 { title: 'Active Order' },
@@ -384,26 +384,26 @@ export default {
         }
     },
     methods: {
-        getRiderById(){
+        getRiderById() {
             const user = userService.currentUser();
-            console.log(user, 'user');
-            const id = user.id;
+           const id = user.id;
             EPharmacyService.getRiderById(id).then((res) => {
-      const data = res.data.data;
-      this.rider = {
-        name: data.first_name,
-        email: data.email_address,
-        national_id: data.id,
-        phone: data.phone_number,
-        gender: data.gender,
-        age: data.dob, // or calculate from DOB if needed
-        address: data.location,
-        vehicle_number: data.card_id,
-        vehicle_type: data.photo_id,
-      };
-    });
+                const data = res.data.data;
+                this.rider = {
+                    name: data.first_name,
+                    email: data.email_address,
+                    national_id: data.userExtraInfo.NATIONAL_ID,
+                    phone: data.phone_number,
+                    gender: data.gender.toUpperCase(),
+                    age: data.dob, // or calculate from DOB if needed
+                    address: data.userExtraInfo.ADDRESS,
+                    vehicle_number: data.userExtraInfo.VEHICLE_NUMBER,
+                    vehicle_type: data.userExtraInfo.VEHICLE_TYPE,
+                    photo: data.photo
+                };
+            });
         },
-   
+
         goBack() {
             this.$router.go(-1);
         },
@@ -414,18 +414,20 @@ export default {
     },
     mounted() {
         this.getRiderById()
-}
+    }
 }
 </script>
 <style scoped lang="scss">
 .rider-orders-main {
     padding: .5rem;
     background-color: #d3d3d340;
+
     label {
-                        color: #1E445C;
-                        font-size: 14px;
-                        font-weight: 400;
-                    }
+        color: #1E445C;
+        font-size: 14px;
+        font-weight: 400;
+    }
+
     .profile-section {
         width: 100%;
         padding: 1rem;
@@ -503,6 +505,7 @@ export default {
                         border-radius: 8px;
                         padding: .1em 1em;
                         background-color: #FFFFFF;
+
                         input {
                             width: 100%;
                             height: 100%;
@@ -532,6 +535,7 @@ export default {
             width: 100%;
             display: flex;
             justify-content: space-between;
+
             .particular-tab {
                 width: 110px;
                 display: flex;
@@ -603,19 +607,20 @@ export default {
                         color: #6AB654;
                     }
                 }
-                .navigate{
-                    button{
-                    display: flex;
-                    align-items: center;
-                    gap:5px;
-                    cursor: pointer;
-                    background-color: #6AB654;
-                    color: #FFFFFF;
-                    border: none;
-                    outline: none;
-                    border-radius: 27px;
-                    height: 30px;
-                    width: 130px;
+
+                .navigate {
+                    button {
+                        display: flex;
+                        align-items: center;
+                        gap: 5px;
+                        cursor: pointer;
+                        background-color: #6AB654;
+                        color: #FFFFFF;
+                        border: none;
+                        outline: none;
+                        border-radius: 27px;
+                        height: 30px;
+                        width: 130px;
                     }
                 }
             }
@@ -665,7 +670,7 @@ export default {
                         align-items: center;
                         gap: 5px;
 
-                        img{
+                        img {
                             width: 13px;
                             height: 13px;
                         }
@@ -708,7 +713,7 @@ export default {
                 align-items: center;
                 justify-content: space-between;
                 padding-block: 15px;
-                gap:10px;
+                gap: 10px;
 
                 .status {
                     width: 200px;
@@ -730,6 +735,7 @@ export default {
                         }
                     }
                 }
+
                 .status {
                     width: 200px;
                     border: 1px solid lightgray;
@@ -748,17 +754,20 @@ export default {
                             color: green;
                         }
                     }
+
                     .span-orange {
                         background-color: #FF6B021A;
                         padding-inline: 8px;
                         border-radius: 24px;
                         width: 120px;
-                        .orange{
+
+                        .orange {
                             color: #FFA500;
-                            width: 120px;     
+                            width: 120px;
                         }
                     }
                 }
+
                 .btn-section {
                     button {
                         border: none;
