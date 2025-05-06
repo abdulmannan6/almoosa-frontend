@@ -286,6 +286,7 @@ export default {
                 { title: 'completed' },
                 { title: 'cancelled' },
                 { title: 'rejected' },
+                {title:'preOrder'},
             ],
             activeTab: 'my-orders',
             activeOrderTab: 'active',

@@ -1130,5 +1130,6 @@
 "dataNotFound":"Data Not Found",
 "fileTypeMustBeImage": "File type must be image",
 "youHaveGotFreeDelivery": "You have got free delivery",
-"prescriptionReq": "*Prescription required"
+"prescriptionReq": "*Prescription required",
+"preOrder":"Pre Order"
 }

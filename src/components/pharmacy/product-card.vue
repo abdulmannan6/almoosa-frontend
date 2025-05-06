@@ -161,6 +161,10 @@ export default {
     padding-bottom: .8em;
     border: 1px solid #E2E8F0;
     height: 290px;
+    // width: 193px;
+    @media screen and(max-width:407px){
+          width: 200px;
+    }
 
     .fav-icon {
         padding-block-start: .5em;

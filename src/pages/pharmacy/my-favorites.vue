@@ -2,11 +2,6 @@
 
 
     <div class="my-favorites-main" >
-        <!-- <div class="data-not-found" v-if="!products.length && chekcresponse ">
-                <div class="message">
-                    <h3>{{ $t('dataNotFound') }}</h3>
-                </div>
-            </div> -->
             <div class="data-not-found" v-if="!products.length && chekcresponse ">
     <div class="message">
         <h3>{{ $t('dataNotFound') }}</h3>
@@ -90,6 +85,7 @@
                 border: 1px solid #6AB654;
                 border-radius: 4px;
             }
+            
         }
 
         .products-wrapper {
@@ -98,9 +94,16 @@
             grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
             gap: 1em;
 
+            @media screen and(max-width:407px){
+                display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+    }
+
             &.short {
                 display: flex;
                 gap: 1em;
+                flex-wrap: wrap;
 
                 .particular-product {
                     width: 180px;
@@ -179,8 +182,8 @@ export default {
     mounted() {
         this.getMyFavoriteProducts();
     },
-    computed: {
-        ...mapGetters("user", ['getLoading']),
-    }
+    // computed: {
+    //     ...mapGetters("user", ['getLoading']),
+    // }
 }
 </script>

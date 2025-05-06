@@ -77,9 +77,16 @@
             grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
             gap: 1em;
 
+            @media screen and(max-width:407px){
+                display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+    }
+
             &.short {
                 display: flex;
                 gap: 1em;
+                flex-wrap: wrap;
 
                 .particular-product {
                     width: 180px;
