@@ -25,7 +25,7 @@
         </div>
         <div class="product-detail">
             <div class="remaining-quantity">
-                <span v-if="product.PRODUCT_IS_LIMITED_STOCK">{{ $t('remaining-quantity') }} {{
+                <span v-if="product.PRODUCT_IS_LIMITED_STOCK && !product.PRODUCT_IS_NO_STOCK">{{ $t('remaining-quantity') }} {{
                     product.STOCK_QUANTITY }}</span>
             </div>
             <div class="product-title w300">

@@ -71,7 +71,7 @@
               </div>
             </div>
             <div class="right">
-              <div class="add-images-btn" v-if="prescriptions.length <= 5">
+              <div class="add-images-btn cp" v-if="prescriptions.length <= 4">
                 <label for="add-img">{{ $t("add-images") }}</label>
                 <input type="file" @change="handleUploadPrescription($event)" style="display: none" id="add-img"
                   accept="image/*" />
@@ -231,16 +231,16 @@
             v-html="getLangSpecifiedString(presRequiredText.VALUE_EN, presRequiredText.VALUE_AR)">
           </div>
           <template v-if="products.length">
-            <div class="delivery-method-btn" v-if="!productId">
+            <div class="delivery-method-btn">
               <button @click="goToDeliveryMethod()" class="w500">
                 {{ $t("select-delivery-method") }}
               </button>
             </div>
-            <div class="delivery-method-btn" v-else>
+            <!-- <div class="delivery-method-btn" v-else>
               <button @click="handleCheckout()" class="w500">
                 {{ $t("payNow") }}
               </button>
-            </div>
+            </div> -->
           </template>
         </div>
       </div>
@@ -341,11 +341,12 @@ export default {
     },
     getProductPrice(product) {
       let price = 0;
-      if (product.CART_PRICE) {
+      const prodPrice = product.CART_PRICE || product.STOCK_SELLING_PRICE;
+      if (prodPrice) {
         if (product.CART_QUANTITY) {
-          price = product.CART_QUANTITY * product.CART_PRICE;
+          price = product.CART_QUANTITY * prodPrice;
         } else {
-          price = product.CART_PRICE;
+          price = prodPrice;
         }
       }
 
@@ -359,10 +360,12 @@ export default {
       }
       const formData = new FormData();
       for (let key in body) {
-        if (Array.isArray(body[key])) {
-          body[key].map(i => formData.append(key, i));
-        } else {
-          formData.append(key, body[key]);
+        if(body[key]){
+          if (Array.isArray(body[key])) {
+            body[key].map(i => formData.append(key, i));
+          } else {
+            formData.append(key, body[key]);
+          }
         }
       }
       EPharmacyService.createOrder(formData).then((resp) => {
@@ -407,6 +410,7 @@ export default {
       // }
     },
     handleDeletePrescription(index) {
+      console.log(index, 'index');
       this.prescriptions.splice(index, 1);
       this.order.prescriptions.splice(index, 1);
       this.setOrderData(this.order);
@@ -560,20 +564,26 @@ export default {
         if (this.isPrescriptionRequired && !this.prescriptions.length) {
           this.warningToast(this.$t("prescriptionRequired"));
         } else {
-          this.openFreeShippingDialog = true;
+          if(this.productId){
+            this.$router.push({name: 'Delivery Method', query: {productId: this.productId}})
+          }else{
+            this.openFreeShippingDialog = true;
+          }
         }
       } else {
         this.toggleAuthDialog();
       }
     },
     showModal() {
-      this.successIconModal(
-        this.$t("yourCartIsEmpty"),
-        this.$t("pleaseAddItemsToCartToProceed"),
-        "m-payment-failure"
-      ).then(() => {
-        this.$router.back();
-      });
+      if(!this.productId){
+        this.successIconModal(
+          this.$t("yourCartIsEmpty"),
+          this.$t("pleaseAddItemsToCartToProceed"),
+          "m-payment-failure"
+        ).then(() => {
+          this.navigateTo('Pharmacy Dashboard')
+        });
+      }
     },
     handleCloseFreeShippingDialog(openFreeShippingDialog) {
       this.openFreeShippingDialog = openFreeShippingDialog;
@@ -639,8 +649,9 @@ export default {
       array.pop();
       return array;
     },
+
     isPrescriptionRequired() {
-      return !this.productId && this.products.some((i) => i.PRODUCT_PRESCRIPTION_REQUIRED);
+      return this.products.some((i) => i.PRODUCT_PRESCRIPTION_REQUIRED);
     },
     voucherCashback() {
       let cashback = 0;
@@ -940,6 +951,7 @@ export default {
 
           .right {
             .add-images-btn {
+              cursor: pointer;
               label {
                 background: var(--theme-default);
                 width: 126px;

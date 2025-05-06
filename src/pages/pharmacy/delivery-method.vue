@@ -260,7 +260,7 @@
         <!-- these are the condition and button that have seprate style from the payment summary  -->
         <div class="conditions-section" v-if="productStatus !== 'pre-order'">
           <div class="checkbox-field">
-            <input type="checkbox" v-model="acceptPolicy" :checked="acceptPolicy" />
+            <input type="checkbox" :checked="acceptPolicy" @change="onChangeAcceptPolicy($event)"/>
           </div>
           <div class="text-part w200">
             <span>{{
@@ -351,6 +351,7 @@ export default {
         { title: "regular-pickup", value: "regular_pickup" },
         { title: "pickup-now", value: "pickup_now" },
       ],
+      productId: null,
       homeDeliverySubOptions: [
         { title: "normal-delivery", value: "normal_delivery" },
         { title: "fast-delivery", value: "fast_delivery" },
@@ -404,6 +405,9 @@ export default {
       };
       this.$router.push({ name: "My Account", query });
     },
+    onChangeAcceptPolicy(event){
+      this.acceptPolicy = event.target.checked;
+    },
     getCmsSettings() {
       EPharmacyService.getCmsSettings().then((resp) => {
         const { status } = resp.data;
@@ -454,6 +458,9 @@ export default {
         delivery_method: this.deliveryType,
         order_mode: this.subDeliveryType,
       };
+      if(this.productId){
+        body['productId'] = this.productId;
+      }
       if (body.couponDetail) {
         body["coupon_code"] = body.couponDetail.COUPON_CODE;
         delete body.couponDetail;
@@ -535,14 +542,13 @@ export default {
     },
   },
   mounted() {
-    console.log(this.deliveryType);
-    console.log(this.subDeliveryType);
-    console.log(this.order, 'this.orders');
-    console.log(this.acceptPolicy)
     const query = this.$route.query;
     this.productStatus = query.productStatus;
     if(query.deliveryType){
       this.deliveryType = query.deliveryType;
+    }
+    if(query.productId){
+      this.productId = query.productId;
     }
     if(query.subDeliveryType){
       this.subDeliveryType = query.subDeliveryType;
