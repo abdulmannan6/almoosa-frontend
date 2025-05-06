@@ -80,7 +80,8 @@ export default {
                 return (this.checkRoleFromUser ? userService.getUserRole() : userService.getRole())
             }
         },
-        toggleAuthDialog(){
+        toggleAuthDialog(routeToNavigate){
+            this.$router.push({name: this.$route.name, query: {routeToNavigate}});
             this.setOpenAuthDialog(!this.openAuthDialog);
         },
         getImageUrl(profile) {

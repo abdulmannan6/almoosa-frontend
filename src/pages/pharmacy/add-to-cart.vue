@@ -349,7 +349,7 @@ export default {
         }
       }
 
-      return price.toFixed(2);
+      return price;
     },
     createOrder() {
       const body = { ...this.order, productId: this.productId, quantity: 1 };
@@ -390,7 +390,7 @@ export default {
       this.$router.push({ name: "Pharmacy Dashboard" });
     },
     handleUploadPrescription(event) {
-      if (userService.isAuthenticatedUser()) {
+      // if (userService.isAuthenticatedUser()) {
         const { target: { files } } = event;
         const file = files[0];
         const isImage = file.type.startsWith('image/');
@@ -402,9 +402,9 @@ export default {
         } else {
           this.warningToast(this.$t('fileTypeMustBeImage'));
         }
-      } else {
-        this.toggleAuthDialog();
-      }
+      // } else {
+      //   this.toggleAuthDialog();
+      // }
     },
     handleDeletePrescription(index) {
       this.prescriptions.splice(index, 1);
@@ -476,7 +476,7 @@ export default {
           this.prescriptionReqText = prescriptionReqText;
           this.presRequiredText = presRequiredText;
           if (vat) {
-            this.vatTax = vat.VALUE_NUMERIC ? vat.VALUE_NUMERIC.toFixed(2) : 0;
+            this.vatTax = vat.VALUE_NUMERIC ? vat.VALUE_NUMERIC : 0;
             this.freeDeliveryAmount = freeDelivery.VALUE_NUMERIC;
           }
         }
@@ -604,13 +604,13 @@ export default {
         totalAmountExcelVat += STOCK_SELLING_PRICE * product.CART_QUANTITY;
       });
       this.paymentSummary.subTotalExcelVat.amount =
-        totalAmountExcelVat.toFixed(2);
+        totalAmountExcelVat;
       totalVatAmount +=
         (this.vatTax ? this.vatTax / 100 : 0) * totalAmountExcelVat;
       this.paymentSummary.subTotalInclVat.amount = (
         totalVatAmount + totalAmountExcelVat
-      ).toFixed(2);
-      this.paymentSummary.totalVat.amount = totalVatAmount.toFixed(2);
+      );
+      this.paymentSummary.totalVat.amount = totalVatAmount;
       if (this.order.couponDetail) {
         if (this.order.couponDetail.TYPE === 'percentage') {
           couponDiscount = this.paymentSummary.subTotalInclVat.amount * this.voucherCashback / 100
@@ -627,8 +627,8 @@ export default {
         totalVatAmount +
         totalAmountExcelVat -
         couponDiscount
-      ).toFixed(2);
-      this.paymentSummary.couponDiscount.amount = couponDiscount.toFixed(2);
+      );
+      this.paymentSummary.couponDiscount.amount = couponDiscount;
 
       let array = [];
 

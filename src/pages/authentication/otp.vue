@@ -97,7 +97,14 @@ export default {
       this.setAuthState(null);
     },
     async proceedToDashboard() {
-      this.navigateTo("default");
+      const query = this.$route.query;
+      const routeToNavigate = query.routeToNavigate;
+      if(routeToNavigate){
+        delete query.routeToNavigate
+        this.$router.push({name: routeToNavigate, query });
+      }else{
+        this.navigateTo("default");
+      }
     },
     processData() {
       this.phone = this.getOtp.phone_number;

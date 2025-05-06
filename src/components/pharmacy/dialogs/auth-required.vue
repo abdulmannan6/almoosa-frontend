@@ -12,8 +12,8 @@
                         {{ $t('authRequiredForThisFeature') }}
                     </div>
                     <div class="submit-buttons">
-                        <button class="w500 stay-btn" @click="toggleAuthDialog()">{{ $t('stayHere') }}</button>
-                        <button class="w500" @click="goToLogin()">{{ $t('goToLogin') }}</button>
+                        <button class="w500 stay-btn" @click="handleStayHere()" type="button">{{ $t('stayHere') }}</button>
+                        <button class="w500" @click="goToLogin()" type="button">{{ $t('goToLogin') }}</button>
                     </div>
                 </form>
             </div>
@@ -30,10 +30,21 @@ export default {
     },
     methods: {
         goToLogin(){
+            const query = this.$route.query;
+            let routeToNavigate = this.$route.name;
+            if(query.routeToNavigate){
+                routeToNavigate = query.routeToNavigate;
+            }
             this.toggleAuthDialog();
-            const currentRoute = window.location.pathname;
-            this.$router.push({name: 'Login', query: {currentRoute}})
-            // this.navigateTo('Login')
+            this.$router.push({name: 'Login', query: { ...query, routeToNavigate}});
+        },
+        handleStayHere(){
+            const query = this.$route.query;
+            if(query.routeToNavigate){
+                delete query.routeToNavigate;
+                this.$router.push({name: this.$route.name, query});
+            }
+            this.toggleAuthDialog();
         }
     },
 }

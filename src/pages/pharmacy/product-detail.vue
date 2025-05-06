@@ -346,7 +346,7 @@ export default {
                 }
             }
 
-            return `${price.toFixed(2)}${this.product.CART_COUNT ? ` (${this.product.CART_COUNT}x)` : ''}`;
+            return `${price}${this.product.CART_COUNT ? ` (${this.product.CART_COUNT}x)` : ''}`;
         }
     },
     mounted() {

@@ -428,7 +428,7 @@ export default {
             (i) => i.SETTING_KEY === "Fast Shipping Charges"
           );
           if (vat) {
-            this.vatTax = vat.VALUE_NUMERIC ? vat.VALUE_NUMERIC.toFixed(2) : 0;
+            this.vatTax = vat.VALUE_NUMERIC ? vat.VALUE_NUMERIC : 0;
             this.freeDeliveryAmount = freeDelivery.VALUE_NUMERIC;
             this.homeDeliveryDetail = homeDelivery;
             this.pickupAddress = pickupAddress;
@@ -602,13 +602,13 @@ export default {
         totalAmountExcelVat += STOCK_SELLING_PRICE * product.CART_QUANTITY;
       });
       this.paymentSummary.subTotalExcelVat.amount =
-        totalAmountExcelVat.toFixed(2);
+        totalAmountExcelVat;
       totalVatAmount +=
         (this.vatTax ? this.vatTax / 100 : 0) * totalAmountExcelVat;
       this.paymentSummary.subTotalInclVat.amount = (
         totalVatAmount + totalAmountExcelVat
-      ).toFixed(2);
-      this.paymentSummary.totalVat.amount = totalVatAmount.toFixed(2);
+      );
+      this.paymentSummary.totalVat.amount = totalVatAmount;
       // couponDiscount =
       //   this.paymentSummary.subTotalInclVat.amount *
       //   (this.order.couponDetail ? this.voucherCashback / 100 : 0);
@@ -625,8 +625,8 @@ export default {
         totalVatAmount +
         totalAmountExcelVat -
         couponDiscount
-      ).toFixed(2);
-      this.paymentSummary.couponDiscount.amount = couponDiscount.toFixed(2);
+      );
+      this.paymentSummary.couponDiscount.amount = couponDiscount;
 
       let array = [];
 

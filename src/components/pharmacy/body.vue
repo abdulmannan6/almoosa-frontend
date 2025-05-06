@@ -27,7 +27,7 @@
             <router-view class="view"></router-view>
           </transition> -->
           <div class="page-container">
-            <div @click="switchLanguage" class="language-switcher">
+            <div @click="updateLayout(layoutType === 'ltr' ? 'rtl' : 'ltr')" class="language-switcher">
               {{ layoutType == "ltr" ? "ع" : "En" }}
             </div>
             <router-view></router-view>
@@ -71,7 +71,6 @@ export default {
       resized: false,
       layoutType: "ltr",
       layoutobj: {},
-      layoutType: 'ltr',
       categories: [
         { title: 'personal-care', icon: 'personal-care-svg' },
         { title: 'treatment-and-medicine', icon: 'treatment-and-medicine-svg' },
@@ -157,11 +156,20 @@ export default {
     this.checkTermsAndConditions();
   },
   mounted() {
-    console.log(this.$i18n.locale, 'locale')
-    this.layoutType = this.$i18n.locale == "en" ? "ltr" : "rtl";
-    this.$i18n.locale = this.layoutType == "rtl" ? "ar" : "en";
+    const currentLayout = userService.getSelectedLayout();
+    console.log(userService.getSelectedLayout(), 'currne')
+    if(currentLayout){
+      this.layoutType = currentLayout;
+    }
+    this.updateLayout();
   },
   methods: {
+    updateLayout(layoutType){
+      if(layoutType) this.layoutType = layoutType;
+      this.$store.dispatch("layout/setLayoutType", this.layoutType);
+      this.$i18n.locale = this.layoutType == "rtl" ? "ar" : "en";
+      userService.setSelectedLayout(this.layoutType);
+    },
 
     switchLanguage() {
       const layout = null
@@ -171,7 +179,6 @@ export default {
         this.layoutType = this.layoutType == "ltr" ? "rtl" : "ltr";
       }
       this.$store.dispatch("layout/setLayoutType", this.layoutType);
-      console.log(this.layoutType, 'laouttype')
       this.$i18n.locale = this.layoutType == "rtl" ? "ar" : "en";
     },
 
