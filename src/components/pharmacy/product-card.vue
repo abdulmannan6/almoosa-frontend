@@ -2,10 +2,10 @@
     <div class="product-card">
         <div class="product-card-header">
             <div class="offer-label-wrapper">
-                <div class="offer-label" v-if="product.PRODUCT_IS_NO_STOCK">
+                <div class="offer-label" v-if="product.PRODUCT_IS_NO_STOCK && !product.PRODUCT_IS_PRE_ORDER_ITEM">
                     {{ $t('sold-out') }}
                 </div>
-                <div class="offer-label limited-stock" v-else-if="product.PRODUCT_IS_LIMITED_STOCK">
+                <div class="offer-label limited-stock" v-else-if="product.PRODUCT_IS_LIMITED_STOCK && !product.PRODUCT_IS_NO_STOCK">
                     {{ $t('limited-stock') }}
                 </div>
                 <div class="offer-label" v-if="product.PRODUCT_IS_PRE_ORDER_ITEM"
@@ -161,7 +161,7 @@ export default {
     padding-bottom: .8em;
     border: 1px solid #E2E8F0;
     height: 290px;
-    // width: 193px;
+    width: 193px;
     @media screen and(max-width:407px){
           width: 200px;
     }

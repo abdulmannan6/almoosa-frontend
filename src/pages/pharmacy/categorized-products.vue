@@ -73,11 +73,23 @@
 
         .products-wrapper {
             width: 100%;
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-            gap: 1em;
+    //         display: grid;
+    //         grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    //         gap: 1em;
 
-            @media screen and(max-width:407px){
+    //         @media screen and(max-width:407px){
+    //             display: flex;
+    //         justify-content: center;
+    //         flex-wrap: wrap;
+    // }
+                    display: flex;
+                    justify-content:start;
+                    gap: 10px;
+                    flex-wrap: wrap;
+                    // display: grid;
+                    // grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+                    // gap: 1em;
+                    @media screen and(max-width:444px){
                 display: flex;
             justify-content: center;
             flex-wrap: wrap;
