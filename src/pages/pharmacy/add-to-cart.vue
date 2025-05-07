@@ -609,6 +609,7 @@ export default {
         this.toggleAuthDialog();
       }
     },
+
     showModal() {
       if(!this.productId){
         this.successIconModal(

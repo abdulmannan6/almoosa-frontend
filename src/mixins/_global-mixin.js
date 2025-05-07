@@ -325,6 +325,7 @@ export default {
                 text: text || this.$t('changesDone'),
                 confirmButtonText: confirmText,
                 confirmButtonColor: "#4466f2",
+                showConfirmButton: true, // ✅ Ensure confirm button exists
                 imageUrl: imagePath,
                 customClass: {
                     container: 'swal-custom-icon-top-padding',

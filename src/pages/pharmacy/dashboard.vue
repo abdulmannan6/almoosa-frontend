@@ -125,7 +125,7 @@
                         </span>
                     </div>
                 </div>
-                <div class="brands-wrapper w300" :class="{short: categories.length < 4}">
+                <div class="brands-wrapper w300" :class="{short: categories.length < 6}">
                     <div class="particular-brand" v-for="(category, index) of categories"
                         @click="goToCategorizedProducts(category, 'category')" :class="{ first: index === 0 }">
                         <div class="brand-circle">
@@ -202,7 +202,7 @@
                         </div>
                     </div>
 
-                    <div class="products-wrapper" :class="{short: section.products.length < 4}">
+                    <div class="products-wrapper" :class="{short: section.products.length < 6}">
                         <div class="particular-product" v-for="product of section.products">
                             <productCard :product="product" />
                         </div>
@@ -1013,13 +1013,13 @@ export default {
 
                 .products-wrapper {
                     width: 100%;
-                    display: flex;
-                    justify-content:start;
-                    gap: 10px;
-                    flex-wrap: wrap;
-                    // display: grid;
-                    // grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-                    // gap: 1em;
+                    // display: flex;
+                    // justify-content:start;
+                    // gap: 10px;
+                    // flex-wrap: wrap;
+                    display: grid;
+                    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+                    gap: 1em;
                     @media screen and(max-width:444px){
                 display: flex;
             justify-content: center;
@@ -1028,7 +1028,8 @@ export default {
 
                     &.short{
                         display: flex;
-                        gap: 1em;
+                        gap: 1.6em;
+                        flex-wrap: wrap;
                         /* .particular-product{
                             width: 180px;
                         } */
