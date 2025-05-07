@@ -1,9 +1,6 @@
 <template>
   <div class="lab-works-doctors-container page-body-container standard-width">
-    <back-navigation
-      :title="$t('myMedication.title')"
-      :backLink="backLink"
-    />
+    <back-navigation :title="$t('myMedication.title')" :backLink="backLink" />
     <b-card
       header-tag="div"
       no-body
@@ -47,7 +44,7 @@
                 </div>
                 <div class="appointment-details">
                   <div class="doctor-name">
-                    {{ timeline.doctor[getLocaleKey("speciality")] || "N/A" }}
+                    {{ parseAppointmentSpeciality(timeline) }}
                   </div>
                   <div class="doctor-speciality">
                     {{ getFullName(timeline.doctor, $t("dr")) }}

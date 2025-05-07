@@ -202,6 +202,10 @@ export default {
             });
         },
         ratingIconModal(title, text, icon, confirmText, cancelText, doctorRatingPayload) {
+            if(this.isDoctor) {
+                this.navigateTo('default');
+                return;
+            }
             const imagePath = require("../assets/images/" + (icon || 'm-check') + ".svg");
             let selectedRating = null;
             let innerHTML = `
@@ -777,6 +781,32 @@ export default {
         },
         reportUrl(type, query, method = 'download') {
             return `${process.env.VUE_APP_SERVER}api/v1/medical-reports/${method}/${this.currentAppLang}/${type}?${query}`;
-        }
+        },
+        parseDoctorSpeciality(doctor) {
+            let speciality = "N/A";
+            if (doctor.default_speciality) {
+                speciality = doctor.default_speciality[this.getLocaleKey("title")];
+            } else if (doctor.department) {
+                speciality = doctor[this.getLocaleKey("department")];
+            }
+
+            return speciality;
+        },
+        parseAppointmentSpeciality(appointment) {
+            let speciality = "N/A";
+            if (appointment.app_speciality) {
+                speciality = appointment.app_speciality[this.getLocaleKey("title")];
+                if(appointment.location)
+                    speciality = `${speciality} (${appointment.location[this.getLocaleKey("title")]})`;
+            } else if (appointment.doctor && appointment.doctor.default_speciality) {
+                speciality = appointment.doctor.default_speciality[this.getLocaleKey("title")];
+                if(appointment.location)
+                    speciality = `${speciality} (${appointment.location[this.getLocaleKey("title")]})`;
+            } else if (appointment.department) {
+                speciality = appointment[this.getLocaleKey("department")];
+            }
+
+            return speciality;
+        },
     },
 }

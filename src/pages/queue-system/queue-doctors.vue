@@ -1,5 +1,8 @@
 <template>
-  <div class="doctor-list-container page-body-container standard-width" v-show="!getLoading">
+  <div
+    class="doctor-list-container page-body-container standard-width"
+    v-show="!getLoading"
+  >
     <back-navigation
       :backLink="'Patient Walkin'"
       :title="$t('doctorList.physicianList')"
@@ -44,8 +47,10 @@
           </div>
           <div class="doctor-speciality">
             {{
-              doctor.speciality
-                ? doctor.speciality[getLocaleKey("title")]
+              getBookingSelectedSpeciality
+                ? getBookingSelectedSpeciality[getLocaleKey("title")]
+                : doctor.default_speciality
+                ? doctor.default_speciality[getLocaleKey("title")]
                 : doctor.speciality_id || "N/A"
             }}
           </div>
@@ -88,6 +93,7 @@ export default {
   },
   mounted() {
     console.log("Speciality Id is", this.getBookingSelectedSpeciality.id);
+    console.log("Clinic Id is", this.getBookingClinic);
     this.setBookingDoctor(null);
     this.fetchDoctorList();
   },
@@ -116,7 +122,7 @@ export default {
     walkinTicket() {
       let payload = {
         type: "W",
-        department_id: this.getBookingSelectedSpeciality.id,
+        department_id: this.getBookingSelectedSpeciality.his_code,
         doctor_id: this.getBookingDoctor
           ? parseInt(this.getBookingDoctor.id)
           : null,
@@ -151,12 +157,13 @@ export default {
       this.walkinTicket();
     },
     fetchDoctorList() {
+      console.log("speciality is:", this.getBookingSelectedSpeciality);
       let speciality = this.getBookingSelectedSpeciality.id;
-      let clinic = null;
-      let method = null;
+      let clinic = this.getBookingClinic ? this.getBookingClinic.id : null;
+      let method = "ONSITE";
 
       appointmentService
-        .findDoctors(speciality, clinic, method, this.currentAppLang)
+        .searchDoctors(speciality, clinic, method, this.currentAppLang)
         .then(
           (res) => {
             let response = res.data;

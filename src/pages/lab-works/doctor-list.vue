@@ -44,9 +44,7 @@
                 </div>
                 <div class="appointment-details">
                   <div class="doctor-name">
-                    {{
-                      appointment.doctor[getLocaleKey("speciality")] || "N/A"
-                    }}
+                    {{ parseAppointmentSpeciality(appointment) }}
                   </div>
                   <div class="doctor-speciality">
                     {{ getFullName(appointment.doctor, $t("dr")) }}

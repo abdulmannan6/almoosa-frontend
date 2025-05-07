@@ -23,8 +23,13 @@
                     <div class="content--name">
                       {{ $t("selectPaymentMethod.currentBalance") }}
                     </div>
-                    <div class="content--price">
-                      {{ $t("sar") + " " + translateNumber(walletAmount) }}
+                    <div class="content--price direction-ltr">
+                      <img
+                        class="light-symbol-md"
+                        :src="getImageUrl(light_symbol)"
+                        alt="icon"
+                      />
+                      {{ translateNumber(walletAmount) }}
                     </div>
                   </div>
                   <div class="content--action">
@@ -145,8 +150,12 @@
                 </span>
 
                 <span class="number" v-else>
+                  <img
+                    class="dark-symbol-sm"
+                    :src="getImageUrl(default_symbol)"
+                    alt="icon"
+                  />
                   {{ $t("discount") }}: {{ selectedPromotion.discount }}
-                  {{ $t("sar") }}
                 </span>
               </span>
 
@@ -220,8 +229,21 @@
                         {{ $t("selectPaymentMethod." + method.title) }}
                       </div>
                       <div class="content--info">
-                        <div class="content--price">
-                          {{
+                        <div class="content--price direction-ltr">
+                          <template v-if="insuranceAmount === null"></template>
+                          <template v-else-if="insuranceAmount === 0">
+                            {{ $t("selectPaymentMethod.fullyCovered") }}
+                          </template>
+                          <template v-else>
+                            <img
+                              class="default-symbol-sm"
+                              :src="getImageUrl(light_symbol)"
+                              alt=""
+                            />
+                            {{ translateNumber(insuranceAmount) }}
+                          </template>
+
+                          <!-- {{
                             insuranceAmount == null
                               ? ""
                               : insuranceAmount == 0
@@ -229,7 +251,7 @@
                               : $t("sar") +
                                 " " +
                                 translateNumber(insuranceAmount)
-                          }}
+                          }} -->
                         </div>
                         <i
                           :class="
@@ -296,19 +318,37 @@
                           }"
                         >
                           <div class="d-flex payment-dropdown-option">
-                            <div class="">
+                            <div>
                               {{ $t("selectPaymentMethod.payIn") }}
                               {{ installment.instalments }}
                               {{ $t("selectPaymentMethod.installments") }}
                             </div>
-                            <div class="">
-                              {{
-                                $t("sar") +
-                                " " +
-                                (+(
-                                  getAmountPayable / installment.instalments
-                                )).toFixed(2)
-                              }}
+                            <div class="direction-ltr">
+                              <!-- Default (Dark Symbol) -->
+                              <img
+                                class="default-symbol-sm default-img"
+                                :src="getImageUrl(dark_symbol)"
+                                alt=""
+                              />
+                              <!-- Hovered Image -->
+                              <img
+                                class="default-symbol-sm hover-img"
+                                :src="getImageUrl(default_symbol)"
+                                alt=""
+                              />
+                              <!-- Selected Image -->
+                              <img
+                                class="default-symbol-sm selected-img"
+                                :src="getImageUrl(default_symbol)"
+                                alt=""
+                              />
+                              <span>
+                                {{
+                                  (
+                                    getAmountPayable / installment.instalments
+                                  ).toFixed(2)
+                                }}
+                              </span>
                             </div>
                           </div>
                         </div>
@@ -378,18 +418,25 @@
                     {{ $t("selectPaymentMethod." + method.title) }}
                   </div>
                   <div class="content--info">
-                    <div class="content--price">
-                      {{
-                        method.partialCash || !getPaymentObject.otherPayment
-                          ? $t("sar") +
-                            " " +
-                            translateNumber(
-                              amountLoading
-                                ? "N/A"
-                                : method.partialCash || getAmountPayable
-                            )
-                          : ""
-                      }}
+                    <div class="content--price direction-ltr">
+                      <template
+                        v-if="
+                          method.partialCash || !getPaymentObject.otherPayment
+                        "
+                      >
+                        <img
+                          class="dark-symbol-sm"
+                          :src="getImageUrl(default_symbol)"
+                          alt=""
+                        />
+                        {{
+                          translateNumber(
+                            amountLoading
+                              ? "N/A"
+                              : method.partialCash || getAmountPayable
+                          )
+                        }}
+                      </template>
                     </div>
                     <span v-if="getPaymentObject.otherPayment">
                       <i
@@ -462,8 +509,13 @@
                 )
               }}
             </div>
-            <div class="value">
-              {{ $t("sar") + " " + translateNumber(getPaymentObject.amount) }}
+            <div class="value direction-ltr">
+              <img
+                class="dark-symbol-sm"
+                :src="getImageUrl(dark_symbol)"
+                alt="icon"
+              />
+              {{ translateNumber(getPaymentObject.amount) }}
             </div>
           </div>
           <template v-for="(partial, pindex) in partialPayments">
@@ -475,8 +527,13 @@
                 -
                 {{ pindex + 1 }}
               </div>
-              <div class="value">
-                {{ $t("sar") + " " + (partial.amount + partial.wallet_amount) }}
+              <div class="value direction-ltr">
+                <img
+                  class="dark-symbol-sm"
+                  :src="getImageUrl(dark_symbol)"
+                  alt="icon"
+                />
+                {{ partial.amount + partial.wallet_amount }}
               </div>
             </div>
           </template>
@@ -485,12 +542,13 @@
               <div class="title">
                 {{ $t("selectPaymentMethod.insuranceCanCoverUpto") }}
               </div>
-              <div class="value">
-                {{
-                  $t("sar") +
-                  " " +
-                  translateNumber(getPaymentObject.amount - insuranceAmount)
-                }}
+              <div class="value direction-ltr">
+                <img
+                  class="dark-symbol-sm"
+                  :src="getImageUrl(dark_symbol)"
+                  alt="icon"
+                />
+                {{ translateNumber(getPaymentObject.amount - insuranceAmount) }}
               </div>
             </div>
           </template>
@@ -517,10 +575,13 @@
               <div class="title">
                 {{ $t("discount") }}
               </div>
-              <div class="value">
+              <div class="value direction-ltr">
+                <img
+                  class="dark-symbol-sm"
+                  :src="getImageUrl(dark_symbol)"
+                  alt="icon"
+                />
                 {{
-                  $t("sar") +
-                  " " +
                   translateNumber(
                     (getAppointmentAmount - getCalculatedAmount).toFixed(2)
                   )
@@ -534,10 +595,13 @@
                 {{ partialWallet ? $t("partial") : "" }}
                 {{ $t("selectPaymentMethod.walletAmount") }}
               </div>
-              <div class="value">
-                {{
-                  $t("sar") + " " + translateNumber(getWalletDeductionAmount())
-                }}
+              <div class="value direction-ltr">
+                <img
+                  class="dark-symbol-sm"
+                  :src="getImageUrl(dark_symbol)"
+                  alt="icon"
+                />
+                {{ translateNumber(getWalletDeductionAmount()) }}
               </div>
             </div>
           </template>
@@ -550,8 +614,13 @@
                 <div class="title">
                   {{ $t("selectPaymentMethod." + method.title) }}
                 </div>
-                <div class="value">
-                  {{ $t("sar") + " " + translateNumber(method.partialCash) }}
+                <div class="value direction-ltr">
+                  <img
+                    class="dark-symbol-sm"
+                    :src="getImageUrl(dark_symbol)"
+                    alt=""
+                  />
+                  {{ translateNumber(method.partialCash) }}
                 </div>
               </div>
             </template>
@@ -569,12 +638,20 @@
                 )
               }}
             </div>
-            <div class="value">
-              {{
-                amountLoading
-                  ? "--"
-                  : $t("sar") + " " + translateNumber(getAmountPayable)
-              }}
+            <div class="value direction-ltr">
+              <template v-if="amountLoading">
+                <span>--</span>
+              </template>
+              <template v-else>
+                <span>
+                  <img
+                    class="dark-symbol-sm"
+                    :src="getImageUrl(dark_symbol)"
+                    alt="icon"
+                  />
+                  {{ translateNumber(getAmountPayable) }}
+                </span>
+              </template>
             </div>
           </div>
         </div>
@@ -661,6 +738,9 @@ export default {
       onsite_appointment: null,
       speciality: null,
       paymentConfig: {},
+      light_symbol: {},
+      default_symbol: {},
+      dark_symbol: {},
     };
   },
   computed: {
@@ -827,6 +907,7 @@ export default {
       this.fetchPartialPayments();
       this.fetchPaymentsType();
       this.fetchPaymentConfig();
+      this.fetchCurrency();
     } else {
       localStorage.removeItem("paymentVerifyObject");
       userService.removeBooking();
@@ -849,6 +930,36 @@ export default {
   methods: {
     ...mapActions("appointment", ["setPaymentObject", "setPaymentIntent"]),
     ...mapActions("user", ["updateUserInfo"]),
+    fetchCurrency() {
+      systemConfigService.fetchConfig("?title=APPLICATION_CONFIG").then(
+        (response) => {
+          if (response.data.status) {
+            let data = response.data.data.items;
+            this.systemConfig = { ...data[0] };
+
+            let config = JSON.parse(this.systemConfig.value);
+            console.log("Config is", config);
+
+            if (config && config.currency) {
+              this.light_symbol = config.currency.light_symbol;
+              this.dark_symbol = config.currency.dark_symbol;
+              this.default_symbol = config.currency.default_symbol;
+              console.log("Default Image is", this.default_symbol);
+              console.log("Light Image is", config.currency.light_symbol);
+              console.log("Dark Image is", config.currency.dark_symbol);
+            }
+          } else {
+            this.failureToast(response.data.message);
+          }
+        },
+        (error) => {
+          if (!this.isAPIAborted(error)) {
+            this.failureToast(error.response.data.message);
+          }
+        }
+      );
+    },
+
     oneStepCheckout() {
       let tamara_amount = this.selectedInstallment ? +this.getAmountPayable : 0;
       let hyperpay_amount = +this.partialCash;
@@ -1145,6 +1256,7 @@ export default {
         }
       );
       this.fetchPaymentConfig();
+      this.fetchCurrency();
     },
     fetchPaymentConfig() {
       systemConfigService.fetchConfig("?title=PAYMENT_CONFIG").then(
@@ -1771,7 +1883,7 @@ export default {
       align-items: center;
       justify-content: space-between;
       font-size: 1rem;
-      color: #8696b8;
+      // color: #8696b8;
       &.total {
         border-top: 1px solid #eaeaea;
         margin-top: 0.25rem;
@@ -1792,5 +1904,41 @@ export default {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+}
+.light-symbol-md {
+  max-width: 1.625rem;
+  max-height: 1.625rem;
+}
+.default-symbol-sm {
+  max-width: 1rem;
+  max-height: 1rem;
+}
+.dark-symbol-sm {
+  max-width: 1rem;
+  max-height: 1rem;
+}
+.payment-dropdown-option {
+  cursor: pointer;
+  position: relative;
+}
+.payment-dropdown-option .default-img {
+  display: inline-block;
+}
+.payment-dropdown-option .hover-img,
+.payment-dropdown-option .selected-img {
+  display: none;
+}
+.payment-dropdown-option:hover .default-img {
+  display: none;
+}
+.payment-dropdown-option:hover .hover-img {
+  display: inline-block;
+}
+.payment-dropdown-option.selected .default-img,
+.payment-dropdown-option.selected .hover-img {
+  display: none;
+}
+.payment-dropdown-option.selected .selected-img {
+  display: inline-block;
 }
 </style>

@@ -206,11 +206,7 @@
                     {{ getFullName(doctor, $t("dr")) }}
                   </div>
                   <div class="doctor-speciality">
-                    {{
-                      doctor.speciality
-                        ? doctor.speciality[getLocaleKey("title")]
-                        : doctor.speciality_id || "N/A"
-                    }}
+                    {{ parseDoctorSpeciality(doctor) }}
                   </div>
                 </div>
               </template>
@@ -403,7 +399,7 @@ export default {
     },
     fetchDoctors(speciality_id) {
       appointmentService
-        .findDoctors(speciality_id, null, null, null, this.currentAppLang)
+        .searchDoctors(speciality_id, null, null, this.currentAppLang)
         .then(
           (res) => {
             let response = res.data;
