@@ -88,9 +88,17 @@
 
         .products-wrapper {
             width: 100%;
+            // display: grid;
+            // grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            // gap: 1em;
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-            gap: 1em;
+                    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+                    gap: 1em;
+                    @media screen and(max-width:457px){
+                display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+    }
 
             &.short {
                 display: flex;

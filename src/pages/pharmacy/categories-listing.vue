@@ -105,10 +105,10 @@
             // grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
             // gap: 1em;
 
-            @media screen and (max-width: 1280px) {
-                display: grid;
-                grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-            }
+            // @media screen and (max-width: 1280px) {
+            //     display: grid;
+            //     grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            // }
 
             &.short {
                 @media screen and (min-width: 768px) {
