@@ -609,17 +609,34 @@ export default {
         this.toggleAuthDialog();
       }
     },
+
     showModal() {
-      if(!this.productId){
-        this.successIconModal(
-          this.$t("yourCartIsEmpty"),
-          this.$t("pleaseAddItemsToCartToProceed"),
-          "m-payment-failure"
-        ).then(() => {
-          this.$router.back();
-        });
+  if (!this.productId) {
+    this.successIconModal(
+      this.$t("yourCartIsEmpty"),
+      this.$t("pleaseAddItemsToCartToProceed"),
+      "m-payment-failure"
+    ).then((r)=>{
+      console.log("this is result of then ",r)
+      console.log("this is result of then ",r.isConfirmed)
+      if(r.value){
+        this.$router.back()
+
       }
-    },
+    })
+  }
+},
+    // showModal() {
+    //   if(!this.productId){
+    //     this.successIconModal(
+    //       this.$t("yourCartIsEmpty"),
+    //       this.$t("pleaseAddItemsToCartToProceed"),
+    //       "m-payment-failure"
+    //     ).then(() => {
+    //       // this.$router.back();
+    //     });
+    //   }
+    // },
     handleCloseFreeShippingDialog(openFreeShippingDialog) {
       this.openFreeShippingDialog = openFreeShippingDialog;
     },

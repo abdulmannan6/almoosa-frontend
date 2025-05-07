@@ -13,7 +13,7 @@
                     </span>
                 </div>
             </div>
-            <div class="products-wrapper" :class="{ short: products.length < 4 }">
+            <div class="products-wrapper" :class="{ short: products.length < 6 }">
                 <div class="particular-product" v-for="product of products">
                     <ProductCard :product="product" />
                 </div>
@@ -73,27 +73,27 @@
 
         .products-wrapper {
             width: 100%;
-    //         display: grid;
-    //         grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-    //         gap: 1em;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1em;
 
-    //         @media screen and(max-width:407px){
-    //             display: flex;
-    //         justify-content: center;
-    //         flex-wrap: wrap;
-    // }
-                    display: flex;
-                    justify-content:start;
-                    gap: 10px;
-                    flex-wrap: wrap;
-                    // display: grid;
-                    // grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-                    // gap: 1em;
-                    @media screen and(max-width:444px){
+            @media screen and(max-width:447px){
                 display: flex;
             justify-content: center;
             flex-wrap: wrap;
     }
+    //                 display: flex;
+    //                 justify-content:start;
+    //                 gap: 10px;
+    //                 flex-wrap: wrap;
+    //                 // display: grid;
+    //                 // grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    //                 // gap: 1em;
+    //                 @media screen and(max-width:444px){
+    //             display: flex;
+    //         justify-content: center;
+    //         flex-wrap: wrap;
+    // }
 
             &.short {
                 display: flex;
