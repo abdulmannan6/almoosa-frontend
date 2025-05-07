@@ -355,7 +355,7 @@ export default {
     }
   },
   methods: {
-    ...mapActions("pharmacy", ["removeOrderData", "setOrderData", 'setCart']),
+    ...mapActions("pharmacy", ["removeOrderData", "setOrderData", 'setCart', 'clearCart']),
     toggleCoupon() {
       this.couponAdded = !this.couponAdded;
     },
@@ -574,6 +574,7 @@ export default {
           this.products = resp.data.data.items;
           if (!this.products.length) {
             this.showModal();
+            this.clearCart();
           }
         } else {
           this.showModal();
