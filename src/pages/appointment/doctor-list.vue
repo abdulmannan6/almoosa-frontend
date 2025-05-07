@@ -22,7 +22,7 @@
         ></b-form-input>
       </div>
     </div>
-    <div class="date-time-container row mt-3">
+    <div class="date-time-container row mt-3" v-if="isBookingFlow" >
       <div class="col-md-3">
         <ash-datepicker
           :placeholder="$t('doctorList.date')"
