@@ -617,8 +617,6 @@ export default {
       this.$t("pleaseAddItemsToCartToProceed"),
       "m-payment-failure"
     ).then((r)=>{
-      console.log("this is result of then ",r)
-      console.log("this is result of then ",r.isConfirmed)
       if(r.value){
         this.$router.back()
 
