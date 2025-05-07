@@ -616,7 +616,7 @@ export default {
           this.$t("pleaseAddItemsToCartToProceed"),
           "m-payment-failure"
         ).then(() => {
-          this.$router.back();
+          this.navigateTo('Pharmacy Dashboard');
         });
       }
     },
