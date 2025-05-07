@@ -245,7 +245,9 @@ span.btn.disabled.focus {
 
 .ash-datetime-container {
   max-width: 22rem;
-  z-index: 1;
+  &:has(.show){
+    z-index: 1;
+  }
   &.full-width {
     max-width: 100%;
   }
@@ -329,4 +331,6 @@ body {
     max-width: 100%;
   }
 }
+
+
 </style>

@@ -184,6 +184,7 @@
   "profile": {
     "updateSuccess": "تم تحديث الملف الشخصي بنجاح",
     "uploadPicture": "تحميل الصورة",
+    "email": "البريد الإلكتروني",
     "address": "العنوان",
     "activeProblem": "المشاكل الصحية",
     "phoneNumber": "رقم الهاتف",
@@ -417,6 +418,10 @@
   },
   "doctorList": {
     "title": "جدولة موعد",
+    "date": "التاريخ",
+    "filterDoctor": "تصفية الأطباء",
+    "fromTime": "من الوقت",
+    "toTime": "إلى الوقت",
     "makeAppointment": "حدد موعدًا",
     "search": "ابحث عن طبيبك",
     "bookingDate": "تاريخ الحجز",

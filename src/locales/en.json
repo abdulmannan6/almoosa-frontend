@@ -182,6 +182,7 @@
     }
   },
   "profile": {
+    "email": "Email Address",
     "updateSuccess": "Profile updated successfully",
     "uploadPicture": "Upload Picture",
     "address": "Address",
@@ -417,6 +418,14 @@
   },
   "doctorList": {
     "title": "Schedule Appointment",
+    "date": "Select Date",
+    "filterDoctor": "Filter Doctors",
+    "fromTime": "From Time",
+    "toTime": "To Time",
+    "selectTime": "Please select both From Time and To Time.",
+    "toTimeGreaterError": "To Time must be greater than From Time.",
+    "apply": "Apply",
+    "clear": "Clear",
     "makeAppointment": "Schedule Appointment",
     "search": "Search Doctor",
     "bookingDate": "Booking Date",

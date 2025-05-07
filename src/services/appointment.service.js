@@ -121,10 +121,10 @@ function findDoctors(speciality, clinic, bookingType, currentLang) {
         url: apiPath.appointment.findDoctors(speciality, clinic, bookingType, currentLang).url
     })
 }
-function searchDoctors(speciality, clinic, bookingType, currentLang, query, limit, page) {
+function searchDoctors(speciality, clinic, bookingType, currentLang, query, limit, page, from, to, date) {
     return axios({
-        method: apiPath.appointment.searchDoctors(speciality, clinic, bookingType, currentLang, query, limit, page).method,
-        url: apiPath.appointment.searchDoctors(speciality, clinic, bookingType, currentLang, query, limit, page).url
+        method: apiPath.appointment.searchDoctors(speciality, clinic, bookingType, currentLang, query, limit, page, from, to, date).method,
+        url: apiPath.appointment.searchDoctors(speciality, clinic, bookingType, currentLang, query, limit, page, from, to, date).url
     })
 }
 

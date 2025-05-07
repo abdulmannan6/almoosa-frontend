@@ -22,6 +22,57 @@
         ></b-form-input>
       </div>
     </div>
+    <div class="date-time-container row mt-3" v-if="isBookingFlow" >
+      <div class="col-md-3">
+        <ash-datepicker
+          :placeholder="$t('doctorList.date')"
+          v-model="selectedDate"
+          disableDate="forward"
+        />
+      </div>
+
+      <div
+        class="col-md-3 from-timepicker"
+        :style="{ zIndex: openTimepicker === 'from' ? 1 : 'auto' }"
+      >
+        <ash-timepicker
+          :placeholder="$t('doctorList.fromTime')"
+          v-model="fromSelectedTime"
+          id="fromTimePicker"
+          :step="getBookingSelectedSpeciality ? getBookingSelectedSpeciality.time_slot_step : ''"
+          :disableTimes="[]"
+          :disabled="!selectedDate"
+        />
+      </div>
+
+      <div class="col-md-3 to-timepicker">
+        <ash-timepicker
+          :placeholder="$t('doctorList.toTime')"
+          v-model="toSelectedTime"
+          id="toTimePicker"
+          :step="getBookingSelectedSpeciality ? getBookingSelectedSpeciality.time_slot_step : ''"
+          :disableTimes="[]"
+          :disabled="!selectedDate"
+        />
+      </div>
+      <div class="col-md-3 btn-container">
+        <button
+          :disabled="!selectedDate"
+          class="btn btn-primary make-appointment filter-doctor"
+          @click="fetchFilteredDoctors()"
+        >
+          {{ $t("doctorList.apply") }}
+        </button>
+
+        <button
+          v-if="selectedDate"
+          class="btn btn-secondary make-appointment filter-doctor"
+          @click="clearFilter()"
+        >
+          {{ $t("doctorList.clear") }}
+        </button>
+      </div>
+    </div>
     <div class="doctor-card-container">
       <div class="no-data" v-if="filteredDoctors == null">
         {{ $t("loading") }}
@@ -90,6 +141,12 @@ export default {
       currentPage: 1,
       loadingMore: false,
       allDoctorsFetched: false,
+      selectedDate: null,
+      fromSelectedTime: null,
+      toSelectedTime: null,
+      fromTime: null,
+      toTime: null,
+      openTimepicker: null,
     };
   },
   components: {
@@ -196,7 +253,54 @@ export default {
           (this.getIsGuest ? " Guest" : "")
       );
     },
+    clearFilter() {
+      this.selectedDate = null;
+      this.fromSelectedTime = null;
+      this.toSelectedTime = null;
+    },
+    fetchFilteredDoctors() {
+      if (!this.fromSelectedTime || !this.toSelectedTime) {
+        console.error("Please select both 'From' and 'To' times.");
+        this.failureToast(this.$t("doctorList.selectTime"));
+        return;
+      }
+
+      const from = this.moment(this.fromSelectedTime, "HH:mm:ss");
+      let to = this.moment(this.toSelectedTime, "HH:mm:ss");
+
+      // If "to" is before "from", assume next day
+      // if (to.isBefore(from)) {
+      //   to.add(1, "day");
+      // }
+
+      const durationInMinutes = to.diff(from, "minutes");
+
+      // Maximum allowed duration (you can adjust as needed)
+      const MAX_DURATION_MINUTES = 720; // 12 hours
+      // const MAX_DURATION_MINUTES = 1440; // 24 hours
+
+      // if (durationInMinutes <= 0 || durationInMinutes > MAX_DURATION_MINUTES) {
+      if (this.toSelectedTime <= this.fromSelectedTime) {
+        this.failureToast(this.$t("doctorList.toTimeGreaterError"));
+        return;
+      }
+
+      this.fromTime = from.format("hh:mm A");
+      this.toTime = to.format("hh:mm A");
+      this.currentPage = 1;
+      this.filteredDoctors = [];
+      this.loadingMore = false;
+      this.allDoctorsFetched = false;
+
+      this.fetchDoctorList();
+    },
     fetchDoctorList() {
+      let date = this.selectedDate;
+      let from = this.fromTime;
+      let to = this.toTime;
+
+      // if ((this.loadingMore || this.allDoctorsFetched) && !(this.selectedDate && this.fromTime && this.toTime)) return;
+
       if (this.loadingMore || this.allDoctorsFetched) return;
 
       this.loadingMore = true;
@@ -226,7 +330,10 @@ export default {
           this.currentAppLang,
           this.searchDoctorQuery,
           12,
-          this.currentPage
+          this.currentPage,
+          from,
+          to,
+          date
         )
         .then(
           (res) => {
@@ -278,4 +385,19 @@ export default {
 };
 </script>
 
-<style lang="scss" scoped></style>
+<style lang="scss" scoped>
+.filter-doctor {
+  margin-block: 0.5rem;
+  max-width: 100%;
+}
+.btn-container {
+  display: flex;
+  gap: 0.5rem;
+}
+@media only screen and (max-width: 575.98px) {
+  .btn-container {
+    flex-direction: column;
+    gap: 0rem;
+  }
+}
+</style>
