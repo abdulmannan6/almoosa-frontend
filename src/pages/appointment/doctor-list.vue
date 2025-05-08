@@ -22,7 +22,7 @@
         ></b-form-input>
       </div>
     </div>
-    <div class="date-time-container row mt-3" v-if="isBookingFlow" >
+    <div class="date-time-container row mt-3" v-if="isBookingFlow">
       <div class="col-md-3">
         <ash-datepicker
           :placeholder="$t('doctorList.date')"
@@ -39,7 +39,11 @@
           :placeholder="$t('doctorList.fromTime')"
           v-model="fromSelectedTime"
           id="fromTimePicker"
-          :step="getBookingSelectedSpeciality ? getBookingSelectedSpeciality.time_slot_step : ''"
+          :step="
+            getBookingSelectedSpeciality
+              ? getBookingSelectedSpeciality.time_slot_step
+              : ''
+          "
           :disableTimes="[]"
           :disabled="!selectedDate"
         />
@@ -50,7 +54,11 @@
           :placeholder="$t('doctorList.toTime')"
           v-model="toSelectedTime"
           id="toTimePicker"
-          :step="getBookingSelectedSpeciality ? getBookingSelectedSpeciality.time_slot_step : ''"
+          :step="
+            getBookingSelectedSpeciality
+              ? getBookingSelectedSpeciality.time_slot_step
+              : ''
+          "
           :disableTimes="[]"
           :disabled="!selectedDate"
         />
@@ -132,6 +140,7 @@ import { mapActions, mapGetters } from "vuex";
 import { appointmentService } from "../../services";
 import NearestAppointmentModal from "./nearest-availability-modal";
 import SelectAppointmentTypeModal from "./select-appointment-type-modal";
+import moment from "moment";
 export default {
   data() {
     return {
@@ -257,6 +266,15 @@ export default {
       this.selectedDate = null;
       this.fromSelectedTime = null;
       this.toSelectedTime = null;
+
+      this.fromTime = null;
+      this.toTime = null;
+
+      this.currentPage = 1;
+      this.filteredDoctors = [];
+      this.allDoctorsFetched = false;
+
+      this.fetchDoctorList();
     },
     fetchFilteredDoctors() {
       if (!this.fromSelectedTime || !this.toSelectedTime) {
@@ -267,19 +285,22 @@ export default {
 
       const from = this.moment(this.fromSelectedTime, "HH:mm:ss");
       let to = this.moment(this.toSelectedTime, "HH:mm:ss");
+      const now = this.moment();
 
-      // If "to" is before "from", assume next day
-      // if (to.isBefore(from)) {
-      //   to.add(1, "day");
-      // }
+      const isToday =
+        this.selectedDate && this.moment(this.selectedDate).isSame(now, "day");
+      if (isToday) {
+        if (from.isBefore(now)) {
+          this.failureToast(this.$t("doctorList.fromTimePastError"));
+          return;
+        }
 
-      const durationInMinutes = to.diff(from, "minutes");
+        if (to.isBefore(now)) {
+          this.failureToast(this.$t("doctorList.toTimePastError"));
+          return;
+        }
+      }
 
-      // Maximum allowed duration (you can adjust as needed)
-      const MAX_DURATION_MINUTES = 720; // 12 hours
-      // const MAX_DURATION_MINUTES = 1440; // 24 hours
-
-      // if (durationInMinutes <= 0 || durationInMinutes > MAX_DURATION_MINUTES) {
       if (this.toSelectedTime <= this.fromSelectedTime) {
         this.failureToast(this.$t("doctorList.toTimeGreaterError"));
         return;

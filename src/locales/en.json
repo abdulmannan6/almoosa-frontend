@@ -441,7 +441,9 @@
     "viewAvailability": "View Availability",
     "selectToContinue": "Select to Continue",
     "selectOneOption": "Select one of these options to continue",
-    "selectBookingType": "Select Booking Type"
+    "selectBookingType": "Select Booking Type",
+    "fromTimePastError": "The 'From' time cannot be earlier than the current time.",
+    "toTimePastError": "The 'To' time cannot be earlier than the current time."
   },
   "doctorDetail": {
     "tabs": {
