@@ -2,7 +2,7 @@
 
 
     <div class="my-favorites-main" >
-            <div class="data-not-found" v-if="!products.length && chekcresponse ">
+            <div class="data-not-found" v-if="!products.length && !getLoading">
     <div class="message">
         <h3>{{ $t('dataNotFound') }}</h3>
     </div>
@@ -158,7 +158,6 @@ export default {
     },
     data() {
         return {
-            chekcresponse:false,
             products: [],
             filters: {
                 page: 0,
@@ -175,7 +174,6 @@ export default {
                 .then((resp) => {
                     const status = resp.data.status;
                 if (status) {
-                    this.chekcresponse = status;
                     if(append){
                         this.products = [...this.products, ...resp.data.data.items];
                     }else{
@@ -194,8 +192,8 @@ export default {
     mounted() {
         this.getMyFavoriteProducts();
     },
-    // computed: {
-    //     ...mapGetters("user", ['getLoading']),
-    // }
+    computed: {
+        ...mapGetters("user", ['getLoading']),
+    }
 }
 </script>
