@@ -106,7 +106,7 @@
                 <img :src="paymentMethod.icon" alt="" />
               </div>
               <div class="method-title w200">
-                <span>{{ paymentMethod.name }}</span>
+                <span>{{ $t(paymentMethod.name) }}</span>
               </div>
             </div>
           </div>
@@ -316,12 +316,12 @@ export default {
       paymentMethods: [
         {
           icon: require("../../assets/images/pharmacy/tamara-logo.png"),
-          name: "Tamara Payment",
+          name: "tamara",
           value: "tamara",
         },
         {
           icon: require("../../assets/images/pharmacy/hyper-pay.png"),
-          name: "HyperPay",
+          name: "hyperpay",
           value: "hyperpay",
         },
       ],

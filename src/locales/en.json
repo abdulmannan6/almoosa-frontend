@@ -1133,5 +1133,7 @@
 "prescriptionReq": "*Prescription required",
 "preOrder":"Pre Order",
 "orderScheduleMustBeInside5Days": "Order Schedule must be in the limit of 5 days from now",
-"dateAndTimeAreInThePast": "Date and time are in the past"
+"dateAndTimeAreInThePast": "Date and time are in the past",
+"tamara": "Tamara",
+"hyperpay": "Hyperpay"
 }

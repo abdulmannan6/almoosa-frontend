@@ -1130,5 +1130,7 @@
  "prescriptionReq": "*وصفة طبية مطلوبة",
 "preOrder":"النظام السابق",
 "orderScheduleMustBeInside5Days": "يجب أن يكون جدول الطلب في حدود 5 أيام من الآن",
-"dateAndTimeAreInThePast": "التاريخ والوقت في الماضي"
+"dateAndTimeAreInThePast": "التاريخ والوقت في الماضي",
+"tamara": "تمارا",
+"hyperpay": "هايبر باي"
 }
