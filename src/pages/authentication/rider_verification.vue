@@ -63,7 +63,8 @@ export default {
                 (data) => {
                     if (data.data.status) {
                         const email = data.data.data.email_address;
-                        this.$router.push({name: "Rider OTP", query: {email}});
+                        const otp = data.data.data.otp_code
+                        this.$router.push({name: "Rider OTP", query: {email,otp}});
                     }
                 }
             );
