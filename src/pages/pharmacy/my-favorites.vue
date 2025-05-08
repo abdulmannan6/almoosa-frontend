@@ -1,12 +1,12 @@
 <template>
 
 
-    <div class="my-favorites-main" >
-            <div class="data-not-found" v-if="!products.length && !getLoading">
-    <div class="message">
-        <h3>{{ $t('dataNotFound') }}</h3>
-    </div>
-</div>
+    <div class="my-favorites-main">
+        <div class="data-not-found" v-if="!products.length && !getLoading">
+            <div class="message">
+                <h3>{{ $t('dataNotFound') }}</h3>
+            </div>
+        </div>
         <div class="my-favorites-header" v-if="products.length">
             <div class="heading">
                 <span>{{ $t('my-favorites') }}</span>
@@ -27,21 +27,25 @@
                 </div>
             </div>
             <div class="load-more-btn" v-if="filters.totalPages > filters.page">
-                <button @click="getMyFavoriteProducts()">{{$t('loadMore')}}</button>
+                <button @click="getMyFavoriteProducts()">{{ $t('loadMore') }}</button>
             </div>
         </div>
     </div>
 </template>
 
 <style lang="scss" scoped>
+    .data-not-found {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        height: 70vh;
 
-.data-not-found {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            width: 100%;
-            height: 40vh;
+        @media screen and (max-width: 920px){
+            height: 50vh;
         }
+    }
+
 .my-favorites-main {
     width: var(--standard-width) !important;
     margin: 0 auto;
@@ -71,13 +75,13 @@
             }
         }
 
-        .load-more-btn{
+        .load-more-btn {
             width: 100%;
             display: flex;
             justify-content: center;
             margin-top: 2em;
 
-            button{
+            button {
                 width: 120px;
                 height: 45px;
                 background: transparent;
@@ -85,7 +89,7 @@
                 border: 1px solid #6AB654;
                 border-radius: 4px;
             }
-            
+
         }
 
         .products-wrapper {
@@ -94,23 +98,25 @@
             //         justify-content:start;
             //         gap: 10px;
             //         flex-wrap: wrap;
-                    display: grid;
-                    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-                    gap: 1em;
-                    @media screen and(max-width:457px){
-                display: flex;
-            justify-content: center;
-            flex-wrap: wrap;
-    }
-    //         display: grid;
-    //         grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-    //         gap: 1em;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1em;
 
-    //         @media screen and(max-width:407px){
-    //             display: flex;
-    //         justify-content: center;
-    //         flex-wrap: wrap;
-    // }
+            @media screen and(max-width:457px) {
+                display: flex;
+                justify-content: center;
+                flex-wrap: wrap;
+            }
+
+            //         display: grid;
+            //         grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            //         gap: 1em;
+
+            //         @media screen and(max-width:407px){
+            //             display: flex;
+            //         justify-content: center;
+            //         flex-wrap: wrap;
+            // }
 
             &.short {
                 display: flex;
@@ -173,14 +179,14 @@ export default {
             EPharmacyService.getFavoriteProducts(query)
                 .then((resp) => {
                     const status = resp.data.status;
-                if (status) {
-                    if(append){
-                        this.products = [...this.products, ...resp.data.data.items];
-                    }else{
-                        this.products = resp.data.data.items;
+                    if (status) {
+                        if (append) {
+                            this.products = [...this.products, ...resp.data.data.items];
+                        } else {
+                            this.products = resp.data.data.items;
+                        }
+                        this.filters.totalPages = resp.data.data.totalPages;
                     }
-                    this.filters.totalPages = resp.data.data.totalPages;
-                }
                 })
         },
         onChangeFavorite() {

@@ -4,7 +4,7 @@
             <div class="product-detail">
                 <div class="product-image-section">
                     <div class="product-image">
-                        <img :src="getPharmacyImageUrl(currentProdImage)" alt="">
+                        <img :src="currentProdImage ? getPharmacyImageUrl(currentProdImage) : require('../../assets/images/pharmacy/product-placeholder.png')" alt="">
                     </div>
                 </div>
                 <div class="product-information">

@@ -20,7 +20,7 @@
         </div>
         <div class="product-image-wrapper" @click="goToProductDetail()">
             <div class="product-image">
-                <img :src="getPharmacyImageUrl(product.IMAGE)" alt="">
+                <img :src="product.IMAGE ? getPharmacyImageUrl(product.IMAGE) : require('../../assets/images/pharmacy/product-placeholder.png')" alt="">
             </div>
         </div>
         <div class="product-detail">

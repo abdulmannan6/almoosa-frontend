@@ -123,7 +123,11 @@ export default {
         align-items: center;
         justify-content: center;
         width: 100%;
-        height: 50vh;
+        height: 70vh;
+
+        @media screen and (max-width: 920px){
+            height: 50vh;
+        }
     }
 
     .section-header {

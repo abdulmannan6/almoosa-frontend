@@ -65,12 +65,16 @@
 
 
         .data-not-found {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        height: 70vh;
+
+        @media screen and (max-width: 920px){
             height: 50vh;
         }
+    }
 
         .section-header {
             width: 100%;
