@@ -135,6 +135,7 @@ import ticketsListing from "../pages/pharmacy/tickets-listing.vue";
 import RiderOrder from "../pages/rider-panel/rider-order.vue";
 import OrderDeliverd from "../pages/rider-panel/order-deliverd.vue";
 import RiderOtp from "../pages/authentication/rider-otp.vue";
+import RiderNewPassword from "../pages/authentication/rider-new-password.vue";
 import ProductsSearch from "../pages/pharmacy/products-search.vue";
 
 
@@ -964,6 +965,15 @@ const routes = [
             path: "rider-forgot-password",
             name: "Rider Forgot Password",
             component: Rider_verification,
+            meta: {
+              title: "Forgot Password | Almoosa Health Group",
+              public: true,
+            },
+          },
+          {
+            path: "rider-new-password",
+            name: "Rider New Password",
+            component: RiderNewPassword,
             meta: {
               title: "Forgot Password | Almoosa Health Group",
               public: true,

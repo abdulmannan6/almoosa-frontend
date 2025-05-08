@@ -61,10 +61,12 @@ export default {
         handleSubmit() {
             authService.resendOtp(this.formData).then(
                 (data) => {
+                    
                     if (data.data.status) {
+                        this.successToast(this.$t('oTPSentToYouraccount'));
                         const email = data.data.data.email_address;
                         const otp = data.data.data.otp_code
-                        this.$router.push({name: "Rider OTP", query: {email,otp}});
+                        // this.$router.push({name: "Rider OTP", query: {email,otp}});
                     }
                 }
             );

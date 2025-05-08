@@ -115,12 +115,16 @@
                     if (data.user && data.user.id) {
                       userService.storeLoginInfo(data.user, data.access_token);
                       this.setUserInfo(data.user);
-                      console.log(data.user, 'data.user')
+                      // console.log(data.user, 'data.user')
                       if (data.user.is_privacy_agreed) {
                         this.navigateTo('Rider Order')
+                        // this.navigateTo('Rider New Password')
                       } else {
                         this.$router.push({name: "Terms and Condition", query: {isRider: true}});
                       }
+
+                      this.navigateTo('New Password')
+
                     } else {
                       this.failureToast();
                     }
