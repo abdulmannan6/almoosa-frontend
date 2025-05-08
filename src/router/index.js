@@ -1291,7 +1291,7 @@ const routes = [
         path: 'delivery-method',
         component: DeliveryMethod,
         name: 'Delivery Method',
-        meta: { public: true }
+        meta: { public: false }
       },
       {
         path: 'order-placed',
