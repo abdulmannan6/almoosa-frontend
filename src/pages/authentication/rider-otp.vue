@@ -10,7 +10,21 @@
       <div class="login-form">
         <div class="row">
           <div class="col-md-12" @keydown.enter="doVerify">
-            <v-otp-input
+
+                          <v-otp-input
+                          ref="otp"
+                          :class="'otp-filled s' + otp.length"
+                          input-classes="otp-input"
+                          separator=""
+                          :num-inputs="4"
+                          :should-auto-focus="true"
+                          :is-input-num="true"
+                          input-type="number"
+                          @on-change="handleOnChange"
+              />
+
+            <!-- <v-otp-input
+             :value="otp"
               ref="otpInput"
               :class="'otp-filled s' + otp.length"
               input-classes="otp-input"
@@ -20,7 +34,7 @@
               :is-input-num="true"
               input-type="number"
               @on-change="handleOnChange"
-            />
+            /> -->
           </div>
         </div>
         <div class="row">
@@ -28,7 +42,7 @@
             <button class="btn btn-primary" @click="doVerify">
               {{ $t("login.verify") }}
             </button>
-            <button class="btn btn-tertiary" @click="navigateTo('Login')">
+            <button class="btn btn-tertiary" @click="navigateTo('Rider Forgot Password')">
               {{ $t("back") }}
             </button>
           </div>
@@ -62,6 +76,14 @@
     mounted() {
         const query = this.$route.query;
         this.email = query.email;
+        this.otp=query.otp
+
+        this.$nextTick(() => {
+  if (this.$refs.otp && this.otp) {
+    const otpArray = ("" + this.otp).split("");
+    this.$refs.otp.otp = [...otpArray];
+  }
+});
     },
     methods: {
         ...mapActions("user", [
@@ -70,8 +92,10 @@
       "setAuthState",
       "setUserInfo",
     ]),
-      handleOnChange(e) {
-        this.otp = e;
+      handleOnChange(value) {
+        // this.otp = e;
+        this.otp = value;
+
       },
       doVerify() {
         if (!this.otp || this.otp.length < 4) {
@@ -91,12 +115,16 @@
                     if (data.user && data.user.id) {
                       userService.storeLoginInfo(data.user, data.access_token);
                       this.setUserInfo(data.user);
-                      console.log(data.user, 'data.user')
+                      // console.log(data.user, 'data.user')
                       if (data.user.is_privacy_agreed) {
                         this.navigateTo('Rider Order')
+                        // this.navigateTo('Rider New Password')
                       } else {
                         this.$router.push({name: "Terms and Condition", query: {isRider: true}});
                       }
+
+                      this.navigateTo('New Password')
+
                     } else {
                       this.failureToast();
                     }

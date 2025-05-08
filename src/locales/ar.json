@@ -1132,5 +1132,7 @@
 "orderScheduleMustBeInside5Days": "يجب أن يكون جدول الطلب في حدود 5 أيام من الآن",
 "dateAndTimeAreInThePast": "التاريخ والوقت في الماضي",
 "tamara": "دفعة تمارا",
-"hyperpay": "هايبر باي"
+"hyperpay": "هايبر باي",
+"oTPSentToYouraccount":"تم إرسال OTP إلى حسابك"
+
 }

@@ -1135,5 +1135,6 @@
 "orderScheduleMustBeInside5Days": "Order Schedule must be in the limit of 5 days from now",
 "dateAndTimeAreInThePast": "Date and time are in the past",
 "tamara": "Tamara",
-"hyperpay": "Hyperpay"
+"hyperpay": "Hyperpay",
+"oTPSentToYouraccount":"OTP sent to your account"
 }
