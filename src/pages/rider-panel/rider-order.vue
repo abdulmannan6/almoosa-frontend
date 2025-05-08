@@ -294,7 +294,9 @@
             <div class="fields-wrapper">
                 <div class="profile">
                     <div class="profile-pic">
-                        <img :src="getPharmacyImageUrl(rider.photo.path)" alt="Profile Pic">
+                        <!-- <img :src="rider?getPharmacyImageUrl(rider.photo.path ):default" alt="Profile"> -->
+                        <img :src="rider && rider.photo ? getPharmacyImageUrl(rider.photo.path) : require('../../assets/images/pharmacy/shadow-image.webp')" alt="Profile">
+
                     </div>
                     <div class="profile-info">
                         <h2>{{ rider.name }}</h2>
@@ -375,6 +377,7 @@ export default {
         return {
             riderid: null,
             rider: {},
+            default:"../../assets/images/pharmacy/green-pencil.svg",
             activeTab: 'Active Order',
             orderTabs: [
                 { title: 'Active Order' },
@@ -399,7 +402,7 @@ export default {
                     address: data.userExtraInfo.ADDRESS,
                     vehicle_number: data.userExtraInfo.VEHICLE_NUMBER,
                     vehicle_type: data.userExtraInfo.VEHICLE_TYPE,
-                    photo: data.photo
+                    photo: data.photo,
                 };
             });
         },
