@@ -40,6 +40,7 @@ export default {
         },
         handleStayHere(){
             const query = this.$route.query;
+            console.log(query, 'query');
             if(query.routeToNavigate){
                 delete query.routeToNavigate;
                 this.$router.push({name: this.$route.name, query});

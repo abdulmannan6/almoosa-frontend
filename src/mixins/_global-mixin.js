@@ -81,7 +81,11 @@ export default {
             }
         },
         toggleAuthDialog(routeToNavigate){
-            this.$router.push({name: this.$route.name, query: {routeToNavigate}});
+            const query = {...this.$route.query};
+            if(routeToNavigate){
+                query['routeToNavigate'] = routeToNavigate;
+                this.$router.push({name: this.$route.name, query})
+            }
             this.setOpenAuthDialog(!this.openAuthDialog);
         },
         getImageUrl(profile) {

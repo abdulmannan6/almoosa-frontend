@@ -355,7 +355,7 @@ export default {
     }
   },
   methods: {
-    ...mapActions("pharmacy", ["removeOrderData", "setOrderData", 'setCart']),
+    ...mapActions("pharmacy", ["removeOrderData", "setOrderData", 'setCart', 'clearCart']),
     toggleCoupon() {
       this.couponAdded = !this.couponAdded;
     },
@@ -574,6 +574,7 @@ export default {
           this.products = resp.data.data.items;
           if (!this.products.length) {
             this.showModal();
+            this.clearCart();
           }
         } else {
           this.showModal();
@@ -611,30 +612,16 @@ export default {
     },
 
     showModal() {
-  if (!this.productId) {
-    this.successIconModal(
-      this.$t("yourCartIsEmpty"),
-      this.$t("pleaseAddItemsToCartToProceed"),
-      "m-payment-failure"
-    ).then((r)=>{
-      if(r.value){
-        this.$router.back()
-
+      if(!this.productId){
+        this.successIconModal(
+          this.$t("yourCartIsEmpty"),
+          this.$t("pleaseAddItemsToCartToProceed"),
+          "m-payment-failure"
+        ).then(() => {
+          this.navigateTo('Pharmacy Dashboard');
+        });
       }
-    })
-  }
-},
-    // showModal() {
-    //   if(!this.productId){
-    //     this.successIconModal(
-    //       this.$t("yourCartIsEmpty"),
-    //       this.$t("pleaseAddItemsToCartToProceed"),
-    //       "m-payment-failure"
-    //     ).then(() => {
-    //       // this.$router.back();
-    //     });
-    //   }
-    // },
+    },
     handleCloseFreeShippingDialog(openFreeShippingDialog) {
       this.openFreeShippingDialog = openFreeShippingDialog;
     },

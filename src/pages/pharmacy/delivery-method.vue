@@ -98,7 +98,7 @@
                                 <div class="icon">
                                     <img src="../../assets/images/pharmacy/green-calendar.svg" alt="">
                                 </div> -->
-                <input type="date" v-model="order.date" />
+                <input type="date" @change="handleDateChange($event)"/>
               </div>
             </div>
             <div class="input-field">
@@ -362,6 +362,10 @@ export default {
     placeOrder() {
       this.navigateTo("Order Placed");
     },
+    handleDateChange(event){
+      this.order.date = event.target.value;
+      console.log(event.target.value, 'value');
+    },
     getDistanceFromLatLonInKm(lat1, lon1, lat2, lon2) {
       const R = 6371; // Radius of the Earth in km
       const dLat = this.deg2rad(lat2 - lat1);
@@ -512,7 +516,7 @@ export default {
             } else {
               if (!this.isDateTimeInFuture(this.order.date, this.order.time)) {
                 this.warningToast(this.$t('dateAndTimeAreInThePast'));
-              } else if(this.isDateTimeWithinFiveDays(this.order.date, this.order.time)){
+              } else if(!this.isDateTimeWithinFiveDays(this.order.date, this.order.time)){
                 this.warningToast(this.$t('orderScheduleMustBeInside5Days'))
               }else {
                 if (this.deliveryType === "home_delivery") {

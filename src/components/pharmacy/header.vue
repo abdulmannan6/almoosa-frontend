@@ -425,7 +425,7 @@ export default {
       }, 1000);
     },
     goToOrders() {
-      if (this.isAuthenticatedUser) {
+      if (userService.isAuthenticatedUser()) {
         this.navigateTo('My Account');
       } else {
         this.toggleAuthDialog('My Account');
@@ -488,7 +488,7 @@ export default {
       }
     },
     goToMyFavs() {
-      if (this.isAuthenticatedUser) {
+      if (userService.isAuthenticatedUser()) {
         this.navigateTo('My Favorites')
       } else {
         this.toggleAuthDialog('My Favorites');
@@ -641,10 +641,10 @@ export default {
       layout = "rtl";
     }
     this.currentRouteName = this.$route.name;
-    if (this.isAuthenticatedUser) {
+    if (userService.isAuthenticatedUser()) {
       this.toggleLayout(layout);
-      this.getCart();
     }
+    this.getCart();
     this.setSearchFieldPlaceholder();
     const search = this.$route.query.search;
     if (search) {

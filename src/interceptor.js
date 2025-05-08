@@ -2,14 +2,18 @@ import { axios, controller, source } from './services/axios';
 import { userService } from './services';
 import router from './router';
 import Vue from "vue";
+import { store } from './store';
 
 
 export default function setup({ dispatch }) {
     let requestsPending = 0;
     const req = {
-        pending: () => {
+        pending: (config) => {
             requestsPending++;
-            dispatch(`user/setLoading`, true);
+            // dispatch(`user/setLoading`, true);
+            if (!isPreventLoadingAPI(config.url)) {
+                dispatch(`user/setLoading`, true);
+            }
         },
         done: () => {
             requestsPending--;
@@ -19,14 +23,14 @@ export default function setup({ dispatch }) {
         }
     };
     axios.interceptors.request.use(function (config) {
-        req.pending();
+        req.pending(config);
         const token = userService.getToken();
         const guestId = userService.getGuestId();
         config.signal = controller.signal;
         config.cancelToken = source.token;
         config.headers['Accept-Language'] = userService.getStoredLang();
         config.headers['bypass-ash-deprecated-version'] = "true";
-        if(guestId) config.headers['x-guest-id'] = guestId;
+        if (guestId) config.headers['x-guest-id'] = guestId;
         config.headers['platform'] = "web"
         if (token) {
             config.headers.Authorization = `Bearer ${token}`;
@@ -53,14 +57,21 @@ function checkAccess(response) {
     if (response && response.status == 401 && !router.currentRoute.path.includes('auth')) {
         userService.removeLoginInfo();
         userService.removeGuardianInfo();
+        store.dispatch('pharmacy/clearCart');
         router.push({ name: "Login Dashboard" })
-    }else if(response && response.status == 422 && isPharmacyModule()){
+    } else if (response && response.status == 422 && isPharmacyModule()) {
         failureToast(response.data.message);
     }
 }
 
-function isPharmacyModule(){
+function isPharmacyModule() {
     return router.currentRoute.path.includes('pharmacy');
+}
+
+function isPreventLoadingAPI(url) {
+    const path = url.split('?')[0];
+    const apis = [/\/api\/v[1-3]\/tickets\/(\d+)\/messages$/,/\/api\/v[1-9]\/favorites\/\d+$/];
+    return apis.some(api => path.match(api));
 }
 
 function failureToast(message) {
