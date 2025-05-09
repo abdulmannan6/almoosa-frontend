@@ -39,11 +39,7 @@
           :placeholder="$t('doctorList.fromTime')"
           v-model="fromSelectedTime"
           id="fromTimePicker"
-          :step="
-            getBookingSelectedSpeciality
-              ? getBookingSelectedSpeciality.time_slot_step
-              : ''
-          "
+          :step="timeSlotStep"
           :disableTimes="[]"
           :disabled="!selectedDate"
         />
@@ -54,11 +50,7 @@
           :placeholder="$t('doctorList.toTime')"
           v-model="toSelectedTime"
           id="toTimePicker"
-          :step="
-            getBookingSelectedSpeciality
-              ? getBookingSelectedSpeciality.time_slot_step
-              : ''
-          "
+          :step="timeSlotStep"
           :disableTimes="[]"
           :disabled="!selectedDate"
         />
@@ -177,6 +169,32 @@ export default {
         this.getBookingMethod
       );
     },
+    timeSlotStep() {
+      const parent = this.getBookingSpeciality;
+      const selected = this.getBookingSelectedSpeciality;
+
+      // console.log("Selected Speciality:", selected);
+      // console.log("Parent Speciality:", parent);
+
+      if (!parent || !selected) {
+        console.log("Either parent or selected speciality is missing");
+        return "";
+      }
+
+      const matchedChild = parent.childSpecialities.find(
+        (child) => child.id === selected.id
+      );
+
+      // console.log("Matched Child:", matchedChild);
+
+      if (matchedChild && matchedChild.time_slot_step) {
+        console.log("Using child time_slot_step:", matchedChild.time_slot_step);
+        return matchedChild.time_slot_step;
+      }
+
+      console.log("Using parent time_slot_step:", parent.time_slot_step);
+      return parent.time_slot_step || "";
+    },
   },
   mounted() {
     this.isBookingFlow = ["Doctor List", "Doctor List Guest"].includes(
@@ -235,6 +253,7 @@ export default {
       this.setBookingStartTime(null);
       this.setBookingEndTime(null);
       this.setBookingAmount(100);
+      this.setBookingDate(this.selectedDate);
       if (this.isBookingFlow && this.isBookAConsultationFlow) {
         this.openSelectAppointmentTypeModal();
         return;
