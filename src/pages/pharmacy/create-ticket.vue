@@ -118,11 +118,11 @@ export default {
 
         //for hiding the modal on outside click
         handleClickOutside(event) {
-        const dialog = this.$refs.dialog;
-        if (dialog && !dialog.contains(event.target)) {
-            this.onClose();
+            const dialog = this.$refs.dialog;
+            if (dialog && !dialog.contains(event.target)) {
+                this.onClose();
+            }
         }
-    }
     }
 }
 </script>

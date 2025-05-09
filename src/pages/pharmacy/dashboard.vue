@@ -125,7 +125,7 @@
                         </span>
                     </div>
                 </div>
-                <div class="brands-wrapper w300" :class="{short: categories.length < 6}">
+                <div class="brands-wrapper w300" :class="{ short: categories.length < 6 }">
                     <div class="particular-brand" v-for="(category, index) of categories"
                         @click="goToCategorizedProducts(category, 'category')" :class="{ first: index === 0 }">
                         <div class="brand-circle">
@@ -202,7 +202,7 @@
                         </div>
                     </div>
 
-                    <div class="products-wrapper" :class="{short: section.products.length < 6}">
+                    <div class="products-wrapper" :class="{ short: section.products.length < 6 }">
                         <div class="particular-product" v-for="product of section.products">
                             <productCard :product="product" />
                         </div>
@@ -315,7 +315,8 @@ export default {
                 const status = resp.data.status;
                 if (status) {
                     this.offers = resp.data.data.items;
-                    this.offers = [...this.offers, ...this.offers, ...this.offers];
+                    for (let i = 0; i < 4; i++) this.offers = [...this.offers, ...this.offers];
+                    // this.offers = [...this.offers, ...this.offers, ...this.offers];
                     setTimeout(() => {
                         const slider = document.querySelector('.slider-wrapper');
                         slider.style.animationDuration = `${this.offers.length * 3}s`
@@ -845,11 +846,12 @@ export default {
                     display: grid;
                     grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
                     gap: 1em;
-                    @media screen and(max-width:444px){
-                display: flex;
-            justify-content: center;
-            flex-wrap: wrap;
-    }
+
+                    @media screen and(max-width:444px) {
+                        display: flex;
+                        justify-content: center;
+                        flex-wrap: wrap;
+                    }
 
                     &.short {
                         display: flex;
