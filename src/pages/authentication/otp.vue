@@ -97,14 +97,16 @@ export default {
       this.setAuthState(null);
     },
     async proceedToDashboard() {
-      this.navigateTo("default");
+      const query = this.$route.query;
+      const routeToNavigate = query.routeToNavigate;
+      if(routeToNavigate){
+        delete query.routeToNavigate
+        this.$router.push({name: routeToNavigate, query });
+      }else{
+        this.navigateTo("default");
+      }
     },
     processData() {
-      if (process.env.NODE_ENV !== "production") {
-        let otp = ("" + this.getOtp.otp_code).split("").map((x) => x);
-        this.$refs.otpInput.otp = [...otp];
-        this.otp = this.getOtp.otp_code;
-      }
       this.phone = this.getOtp.phone_number;
       this.email = this.getOtp.email_address;
       if (this.getUserId) {
@@ -118,6 +120,12 @@ export default {
           clearInterval(interval);
         }
       }, 1000);
+
+      if (process.env.NODE_ENV !== "production") {
+        let otp = ("" + this.getOtp.otp_code).split("").map((x) => x);
+        this.$refs.otpInput.otp = [...otp];
+        this.otp = this.getOtp.otp_code;
+      }
     },
     handleOnChange(e) {
       this.otp = e;
@@ -139,6 +147,7 @@ export default {
         .then(
           (response) => {
             if (response.data.status) {
+              this.setOtp({ otp_code: this.otp });
               let data = response.data.data;
               if (this.isResetPassword) {
                 this.setAuthState(constants.auth.forgotPassword);

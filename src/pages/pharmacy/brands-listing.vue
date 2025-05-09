@@ -22,7 +22,7 @@
                 </div>
             </div>
 
-            <div class="brands-wrapper w300">
+            <div class="brands-wrapper w300" :class="{short: brands.length < 7}">
                 <div class="particular-brand" v-for="(brand, index) of brands" @click="goToBrandProducts(brand)"
                     :class="{ first: index === 0 }">
                     <div class="brand-circle">
@@ -62,12 +62,16 @@
 
 
         .data-not-found {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            width: 100%;
-            height: 40vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        height: 70vh;
+
+        @media screen and (max-width: 920px){
+            height: 50vh;
         }
+    }
 
         .section-header {
             width: 100%;
@@ -84,14 +88,55 @@
             }
         }
 
+// this is other code
+.products-wrapper {
+                    width: 100%;
+                    display: grid;
+                    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+                    gap: 1em;
+                    @media screen and(max-width:457px){
+                display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+    }
+
+            &.short {
+                display: flex;
+                gap: 1.6em;
+                flex-wrap: wrap;
+
+                /* .particular-product {
+                    width: 180px;
+                } */
+            }
+        }
+
+
+
+
+
+
         .brands-wrapper {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
             gap: 1em;
+            // @media screen and (max-width: 1280px) {
+            //     display: grid;
+            //     grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            // }
+            @media screen and(max-width:457px){
+                display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+    }
+            &.short {
+                display: flex;
+                gap: 1.6em;
+                flex-wrap: wrap;
 
-            @media screen and (max-width: 1280px) {
-                display: grid;
-                grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+                /* .particular-product {
+                    width: 180px;
+                } */
             }
 
             .particular-brand {

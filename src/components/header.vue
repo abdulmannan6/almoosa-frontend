@@ -179,7 +179,7 @@ export default {
       layout = "rtl";
     }
     const user = userService.currentUser();
-    this.isRider = user.role_id === 13;
+    this.isRider = user.role_id === 14;
     this.toggleLayout(layout);
     this.currentRouteName = this.$route.name;
   },

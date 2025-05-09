@@ -146,7 +146,8 @@
                         <div class="particular-address-left-part">
 
                             <div class="radio-btn" v-if="addressPicker">
-                                <input type="radio" accentcolor="green" @change="handlePickAddress(address)" :checked="isSelectedAddress(address)">
+                                <input type="radio" accentcolor="green" @change="handlePickAddress(address)"
+                                    :checked="isSelectedAddress(address)">
                             </div>
 
                             <div class="second-left-part">
@@ -286,6 +287,7 @@ export default {
                 { title: 'completed' },
                 { title: 'cancelled' },
                 { title: 'rejected' },
+                { title: 'preOrder' },
             ],
             activeTab: 'my-orders',
             activeOrderTab: 'active',
@@ -315,19 +317,19 @@ export default {
             // this.activeTab = tab;
             this.$router.push({ name: 'My Account', query: { tab, orderTab: this.activeOrderTab } });
         },
-        handlePickAddress(address){
+        handlePickAddress(address) {
             this.selectedDeliveryAddress = address;
             userService.setDeliveryAddress(address);
-            this.$router.push({name: 'Delivery Method', query: this.deliveryMethodQuery})
+            this.$router.push({ name: 'Delivery Method', query: this.deliveryMethodQuery })
             // this.$router.back();
         },
         goToReorder() {
             this.$router.push({ name: 'Add To Cart' })
         },
-        isSelectedAddress(address){
-            if(this.selectedDeliveryAddress){
+        isSelectedAddress(address) {
+            if (this.selectedDeliveryAddress) {
                 return address.ID == this.selectedDeliveryAddress.ID
-            }else{
+            } else {
                 return false;
             }
         },
@@ -338,8 +340,8 @@ export default {
                 EPharmacyService.deleteUserAddress(addressId).then(() => {
                     this.$t('addressDeletedSuccessfully');
                     const deliveryAddress = userService.getDeliveryAddress();
-                    if(deliveryAddress){
-                        if(deliveryAddress.ID == addressId){
+                    if (deliveryAddress) {
+                        if (deliveryAddress.ID == addressId) {
                             userService.removeDeliveryAddress();
                         }
                     }
@@ -383,20 +385,52 @@ export default {
 
             // Fetch place details using Google Maps Geocoder API
             this.geocoder.geocode({ location: { lat, lng } }, (results, status) => {
-                console.log(this.marker.details, 'details')
                 if (status === "OK" && results[0]) {
                     this.marker.details = results[0];
+                    const place = results[0];
+                    const components = place.address_components;
+                    const getComponent = (types) => {
+                        return (components.find(c => types.every(t => c.types.includes(t))) || {}).long_name || '';
+                    }
+
+                    this.addressForm = {
+                        ADDRESS: place.formatted_address,
+                        ADDRESS_NAME: '',
+                        STREET: getComponent(['route']),
+                        CITY: getComponent(['locality']) || getComponent(['sublocality']),
+                        STATE: getComponent(['administrative_area_level_1']),
+                        COUNTRY: getComponent(['country']),
+                        LATITUDE: lat,
+                        LONGITUDE: lng,
+                        ID: this.addressForm.ID
+                    };
                 } else {
                     this.marker.details = { formatted_address: "No address found" };
                 }
             });
+
         },
 
         handleOpenAddressForm(address = null) {
             this.addAddressMode = true;
             if (address) {
                 this.addressForm = address;
+                this.center.lat = address.LATITUDE;
+                this.center.lng = address.LONGITUDE;
+                this.marker.position = {lat: address.LATITUDE, lng: address.LONGITUDE}
+            }else{
+                this.getUserLocation();
             }
+        },
+        getUserLocation() {
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    const lat = position.coords.latitude;
+                    const lng = position.coords.longitude;
+                    this.center.lat = lat;
+                    this.center.lng = lng;
+                }
+            );
         },
 
         getMyOrders() {
@@ -433,7 +467,7 @@ export default {
         this.addressPicker = this.$route.query.addressPicker;
         if (this.addressPicker) {
             this.tabs.splice(0, 1);
-            const query = {...this.$route.query};
+            const query = { ...this.$route.query };
             delete query.tab;
             delete query.addressPicker;
             this.deliveryMethodQuery = query;
@@ -446,7 +480,6 @@ export default {
         }
         this.getUserAddresses();
         this.selectedDeliveryAddress = userService.getDeliveryAddress();
-        console.log(this.selectedDeliveryAddress, 'address')
     }
 }
 </script>

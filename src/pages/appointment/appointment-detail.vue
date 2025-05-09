@@ -85,15 +85,8 @@
                 <div class="appointment-detail--label">
                   {{ $t("appointmentDetail.medicalType") }}
                 </div>
-                <div class="appointment-detail--value" v-if="isDoctor">
-                  {{ doctorSpeciality }}
-                </div>
-                <div class="appointment-detail--value" v-else>
-                  {{
-                    details.doctor.speciality[getLocaleKey("title")] ||
-                    details.doctor[getLocaleKey("speciality")] ||
-                    "N/A"
-                  }}
+                <div class="appointment-detail--value">
+                  {{ parseAppointmentSpeciality(details) }}
                 </div>
               </div>
               <div class="appointment-detail--sepecialist">
@@ -205,6 +198,7 @@ export default {
       "setBookingDoctor",
       "setBookingAmount",
       "setBookingMethod",
+      "setBookingSpeciality",
       "setIsReschedule",
       "setPaymentObject",
       "setTeleConsultation",
@@ -320,6 +314,22 @@ export default {
       this.setBookingAmount(this.details.amount);
       this.setIsReschedule(this.details.id);
       this.setBookingMethod(this.details.type);
+      let speciality = null;
+      if (this.details.app_speciality) {
+        speciality = this.details.app_speciality;
+      } else if (
+        this.details.doctor &&
+        this.details.doctor.default_speciality
+      ) {
+        speciality = this.details.doctor.default_speciality;
+      } else {
+        speciality = {
+          id: this.details.department_id,
+          title: this.details.department,
+          title_ar: this.details.department_ar,
+        };
+      }
+      this.setBookingSpeciality(speciality);
       this.navigateTo("Doctor Details");
     },
     showCancelModal() {
@@ -388,11 +398,14 @@ export default {
     ...mapGetters("appointment", ["getSelectedAppointment", "getIsReschedule"]),
     ...mapGetters("user", ["getUserInfo"]),
     doctorSpeciality() {
-      return (
-        (this.getUserInfo.speciality &&
-          this.getUserInfo.speciality[this.getLocaleKey("title")]) ||
-        "N/A"
-      );
+      return this.getSelectedAppointment &&
+        this.getSelectedAppointment.speciality
+        ? this.getSelectedAppointment.speciality[this.getLocaleKey("title")]
+        : this.getUserInfo.speciality
+        ? this.getUserInfo.speciality[this.getLocaleKey("title")]
+        : this.getSelectedAppointment.department
+        ? this.getSelectedAppointment[this.getLocaleKey("department")]
+        : "N/A";
     },
   },
 };

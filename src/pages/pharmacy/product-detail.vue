@@ -4,7 +4,7 @@
             <div class="product-detail">
                 <div class="product-image-section">
                     <div class="product-image">
-                        <img :src="getPharmacyImageUrl(currentProdImage)" alt="">
+                        <img :src="currentProdImage ? getPharmacyImageUrl(currentProdImage) : require('../../assets/images/pharmacy/product-placeholder.png')" alt="">
                     </div>
                 </div>
                 <div class="product-information">
@@ -346,7 +346,7 @@ export default {
                 }
             }
 
-            return `${price.toFixed(2)}${this.product.CART_COUNT ? ` (${this.product.CART_COUNT}x)` : ''}`;
+            return `${price}${this.product.CART_COUNT ? ` (${this.product.CART_COUNT}x)` : ''}`;
         }
     },
     mounted() {

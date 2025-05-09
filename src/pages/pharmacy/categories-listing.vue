@@ -65,12 +65,16 @@
 
 
         .data-not-found {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        height: 70vh;
+
+        @media screen and (max-width: 920px){
             height: 50vh;
         }
+    }
 
         .section-header {
             width: 100%;
@@ -105,10 +109,10 @@
             // grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
             // gap: 1em;
 
-            @media screen and (max-width: 1280px) {
-                display: grid;
-                grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-            }
+            // @media screen and (max-width: 1280px) {
+            //     display: grid;
+            //     grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            // }
 
             &.short {
                 @media screen and (min-width: 768px) {

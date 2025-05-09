@@ -131,6 +131,7 @@ export default {
         ...this.userId,
         otp_code: this.otp,
         password: this.password,
+        role_id: 3,
       };
       authService.resetPassword(payload).then(
         (response) => {
@@ -140,12 +141,7 @@ export default {
               this.$t("login.resetPasswordModalTitle"),
               this.$t("login.resetPasswordModalText")
             );
-            const user = response.data.data;
-            if(user && user.role_id == 13){
-              this.navigateTo('Rider Login');
-            }else{
-              this.navigateTo("Login");
-            }
+            this.navigateTo("Login");
           } else {
             this.failureToast(response.data.message);
           }

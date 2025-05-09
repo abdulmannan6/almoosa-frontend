@@ -142,15 +142,17 @@
                           </div>
                         </template>
                         <div class="doctor-speciality" v-else>
-                          {{ appointment.doctor[getLocaleKey("speciality")] }}
+                          {{ parseAppointmentSpeciality(appointment) }}
                           {{
                             appointment.doctor.location
                               ? ", " + appointment.doctor.location
                               : ""
                           }}
                           {{
-                            !appointment.doctor.speciality &&
-                            !appointment.doctor.location
+                            !(
+                              appointment.doctor.speciality ||
+                              appointment.speciality
+                            ) && !appointment.doctor.location
                               ? "N/A"
                               : ""
                           }}
@@ -177,6 +179,14 @@
                                   appointment.status.toLowerCase()
                               )
                             }}
+                            <template v-if="shouldShowCheckin('online')">
+                              <button
+                                class="btn btn-primary checkin-button"
+                                @click.stop="handleCheckin(appointment)"
+                              >
+                                {{ $t("bookAppointment.checkIn") }}
+                              </button>
+                            </template>
                           </template>
                         </div>
                       </div>
@@ -267,18 +277,17 @@
                           </div>
                         </template>
                         <div class="doctor-speciality" v-else>
-                          {{
-                            appointment.doctor[getLocaleKey("speciality")] ||
-                            appointment[getLocaleKey("speciality")]
-                          }}
+                          {{ parseAppointmentSpeciality(appointment) }}
                           {{
                             appointment.doctor.location
                               ? ", " + appointment.doctor.location
                               : ""
                           }}
                           {{
-                            !appointment.doctor.speciality &&
-                            !appointment.doctor.location
+                            !(
+                              appointment.doctor.speciality ||
+                              appointment.speciality
+                            ) && !appointment.doctor.location
                               ? "N/A"
                               : ""
                           }}
@@ -299,12 +308,22 @@
                             }}
                           </template>
                           <template v-else>
-                            {{
-                              $t(
-                                "paymentStatus." +
-                                  appointment.status.toLowerCase()
-                              )
-                            }}
+                            <div class="checkin-container">
+                              {{
+                                $t(
+                                  "paymentStatus." +
+                                    appointment.status.toLowerCase()
+                                )
+                              }}
+                              <template v-if="shouldShowCheckin('onsite')">
+                                <button
+                                  class="btn btn-primary checkin-button"
+                                  @click.stop="handleCheckin(appointment)"
+                                >
+                                  {{ $t("bookAppointment.checkIn") }}
+                                </button>
+                              </template>
+                            </div>
                           </template>
                         </div>
                       </div>
@@ -323,12 +342,20 @@
         </b-card>
       </div>
     </div>
+    <checkin-appointment-modal
+      v-if="checkinAppointment"
+      :status="selectedAppointmentStatus"
+      :appointment="appointmentData"
+      @close="closeAppointmentModal"
+    />
   </div>
 </template>
 
 <script>
 import { mapActions, mapGetters } from "vuex";
-import { appointmentService } from "../../services";
+import { appointmentService, systemConfigService } from "../../services";
+import checkinAppointmentModal from "./checkin-appointment-modal.vue";
+
 export default {
   data() {
     return {
@@ -344,6 +371,14 @@ export default {
       defaultEnd: null,
       totalOnsiteAppointments: [],
       totalVirtualAppointments: [],
+      selectedAppointmentStatus: null,
+      appointmentData: null,
+      appointmentConfig: null,
+      checkinAppointment: false,
+      allowedDuration: 0,
+      allowedDurationAfter: 0,
+      message_en: "",
+      message_ar: "",
     };
   },
   watch: {
@@ -351,11 +386,16 @@ export default {
       this.activeTab = val.params.method;
     },
   },
+  components: {
+    "checkin-appointment-modal": checkinAppointmentModal,
+  },
   mounted() {
+    this.fetchAppointmentConfig();
     this.getAppointments();
     this.checkScreenOffset();
     this.setSelectedAppointment(null);
     this.activeTab = this.$route.params.method == "online" ? 0 : 1;
+    console.log("Language is", this.$i18n.locale);
   },
   computed: {
     ...mapGetters("appointment", ["getSelectedAppointment"]),
@@ -369,6 +409,15 @@ export default {
         return "Medical File";
       }
     },
+    shouldShowCheckin() {
+      return (tabType) => {
+        if (!this.appointmentConfig || !this.appointmentConfig.checkin)
+          return false;
+
+        const type = this.appointmentConfig.checkin.type;
+        return type === "both" || type === tabType;
+      };
+    },
   },
   methods: {
     ...mapActions("appointment", ["setSelectedAppointment"]),
@@ -378,10 +427,178 @@ export default {
         this.activeTab = appointment.type == "onsite" ? 1 : 0;
       }
     },
+    fetchAppointmentConfig() {
+      systemConfigService.fetchConfig("?title=APPOINTMENT_CONFIG").then(
+        (response) => {
+          if (response.data.status) {
+            let data = response.data.data.items;
+            let config = JSON.parse(data[0].value);
+            this.appointmentConfig = config;
+            this.allowedDuration = parseInt(config.checkin.allowed_duration); // Store allowed duration
+            this.allowedDurationAfter = parseInt(
+              config.checkin.allowed_duration_after
+            ); // Store allowed duration
+            this.message_en = config.checkin.message_en; // Store allowed duration
+            this.message_ar = config.checkin.message_ar; // Store allowed duration
+          } else {
+            this.failureToast(response.data.messsage);
+          }
+        },
+        (error) => {
+          if (!this.isAPIAborted(error))
+            this.failureToast(
+              error.response &&
+                error.response.data &&
+                error.response.data.message
+            );
+        }
+      );
+    },
     setActiveTab(x) {
       this.navigateTo("Upcoming Appointment", {
         method: x ? "onsite" : "online",
       });
+    },
+    handleCheckin(appointment) {
+      this.checkinAppointment = true;
+      this.appointmentData = appointment;
+
+      console.log("🔹 Starting Check-in Process for Appointment:", appointment);
+
+      // Step 1: If bill number exists, open Check-in Modal directly
+      if (appointment.bill_number) {
+        console.log("📄 Bill exists. Opening Check-in Modal...");
+        this.selectedAppointmentStatus = {
+          billNo: appointment.bill_number,
+          allocationDate: this.getLongDateAndTimeFromDateUtc(
+            appointment.start_time
+          ),
+        };
+
+        this.$nextTick(() => {
+          this.openCheckinAppointmentModal();
+        });
+        return;
+      }
+      if (
+        !appointment.bill_number &&
+        appointment.status.toLowerCase() === "unpaid"
+      ) {
+        console.log(" Appointment is unpaid. Redirecting to payment...");
+        this.setSelectedAppointment(appointment);
+        this.navigateTo("Select Payment Method");
+        return;
+      }
+
+      const allowedDuration = this.allowedDuration; // 300 minutes (5 hours)
+      const allowedDurationAfter = this.allowedDurationAfter;
+      console.log(
+        `Allowed Check-in Duration Before: ${allowedDuration} minutes`
+      );
+      console.log(
+        `Allowed Check-in Duration After: ${allowedDurationAfter} minutes`
+      );
+
+      const appointmentStart = new Date(appointment.start_time);
+      const appointmentEnd = new Date(appointment.end_time);
+
+      // Use toLocaleString to format the date and time based on UTC
+      const formattedStartTime = appointmentStart.toLocaleString("en-US", {
+        timeZone: "UTC",
+      });
+      const formattedEndTime = appointmentEnd.toLocaleString("en-US", {
+        timeZone: "UTC",
+      });
+
+      console.log("Formatted Start Time:", formattedStartTime);
+      console.log("Formatted End Time:", formattedEndTime);
+
+      // Calculate allowed check-in time range
+      const checkinStart = new Date(formattedStartTime);
+      checkinStart.setMinutes(checkinStart.getMinutes() - allowedDuration);
+
+      const checkinEnd = new Date(formattedEndTime);
+      checkinEnd.setMinutes(checkinEnd.getMinutes() + allowedDurationAfter);
+
+      const now = new Date(); // Current time
+      console.log("Raw Current Time:", now);
+      console.log("Check-in Allowed From:", checkinStart);
+      console.log("Check-in Allowed Until:", checkinEnd);
+
+      // Format times for better readability
+      const formattedCheckinStart =
+        this.getLongDateAndTimeFromDate(checkinStart);
+      const formattedCheckinEnd = this.getLongDateAndTimeFromDate(checkinEnd);
+      const formattedNow = this.getLongDateAndTimeFromDate(now);
+
+      console.log(`Formatted Allowed Check-in Start: ${formattedCheckinStart}`);
+      console.log(`Formatted Allowed Check-in End: ${formattedCheckinEnd}`);
+      console.log(`Formatted Current Time: ${formattedNow}`);
+
+      // Step 3: Check if current time is within allowed check-in range
+      if (
+        (now >= checkinStart && now <= checkinEnd) ||
+        (formattedNow >= formattedCheckinStart &&
+          formattedNow <= formattedCheckinEnd)
+        ) {
+        // console.log(" Check-in is ALLOWED! Proceeding...");
+
+        let payload = {
+          mrn_number: appointment.mrn_number,
+          appointment_id: appointment.id,
+          is_free_follow_up: false,
+          hospital_id: appointment.hospital_id,
+          approval_no: "",
+        };
+
+        // console.log(" Check-in Payload:", payload);
+
+        appointmentService.checkinAppointmentv2(payload).then(
+          (response) => {
+            if (response.data.status) {
+              let data = response.data.data;
+              // console.log(" Check-in SUCCESS:", data);
+
+              this.selectedAppointmentStatus = data;
+
+              this.$nextTick(() => {
+                this.openCheckinAppointmentModal();
+              });
+
+              this.successToast(response.data.message);
+              this.getAppointments();
+            } else {
+              // console.warn(" Check-in FAILED:", response.data.message);
+              this.failureToast(response.data.message);
+            }
+          },
+          (error) => {
+            if (!this.isAPIAborted(error)) {
+              console.error(
+                " API ERROR during check-in:",
+                error.response.data.message || error
+              );
+              this.failureToast(
+                error.response.data.message || "Check-in failed."
+              );
+            }
+          }
+        );
+      } else {
+        // console.warn(
+        //   `🚫 Check-in RESTRICTED. Current time (${formattedNow}) is outside allowed range.`
+        // );
+        const message =
+          this.$i18n.locale === "en" ? this.message_en : this.message_ar;
+        this.failureToast(message);
+      }
+    },
+
+    openCheckinAppointmentModal() {
+      this.$bvModal.show("checkinAppointmentCustomModal");
+    },
+    closeAppointmentModal() {
+      this.selectedAppointmentStatus = null;
     },
     viewDetails(appointment) {
       this.setSelectedAppointment(appointment);
@@ -495,5 +712,12 @@ export default {
 
 .d-flex {
   justify-content: space-between;
+}
+
+.checkin-container {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 1rem;
 }
 </style>

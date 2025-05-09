@@ -42,8 +42,9 @@
                       <div class="doctor-speciality">
                         {{ content[getLocaleKey("description")] }}
                       </div>
-                      <div class="doctor-name font-secondary mt-auto mb-3">
-                        {{ $t("sar") + " " + translateNumber(content.price) }}
+                      <div class="doctor-name direction-ltr mt-auto mb-3">
+                        <img class="dark-symbol-sm" :src="getImageUrl(dark_symbol)" alt="" />
+                        {{ translateNumber(content.price) }}
                       </div>
                       <button
                         class="btn btn-primary make-appointment"
@@ -86,10 +87,9 @@
                       <div class="doctor-speciality">
                         {{ content.package[getLocaleKey("description")] }}
                       </div>
-                      <div class="doctor-name font-secondary mt-auto">
+                      <div class="doctor-name direction-ltr mt-auto">
+                        <img class="dark-symbol-sm" :src="getImageUrl(dark_symbol)" alt="">
                         {{
-                          $t("sar") +
-                          " " +
                           translateNumber(
                             content.transaction_status == "completed"
                               ? content.amount
@@ -135,18 +135,22 @@
 
 <script>
 import { mapActions } from "vuex";
-import { servicesPackagesService } from "../../services";
+import { servicesPackagesService, systemConfigService } from "../../services";
 export default {
   data() {
     return {
       servicesPackagesContent: null,
       activeTab: 0,
       bookedPackagesList: null,
+      light_symbol: {},
+      default_symbol: {},
+      dark_symbol: {},
     };
   },
   mounted() {
     this.initializeData();
     this.fetchBookedPackages();
+    this.fetchCurrency();
   },
   methods: {
     ...mapActions("servicesPackages", ["setSelectedPackage"]),
@@ -179,6 +183,35 @@ export default {
                 error.response.data &&
                 error.response.data.message
             );
+        }
+      );
+    },
+    fetchCurrency() {
+      systemConfigService.fetchConfig("?title=APPLICATION_CONFIG").then(
+        (response) => {
+          if (response.data.status) {
+            let data = response.data.data.items;
+            this.systemConfig = { ...data[0] };
+
+            let config = JSON.parse(this.systemConfig.value);
+            console.log("Config is", config);
+
+            if (config && config.currency) {
+              this.light_symbol = config.currency.light_symbol;
+              this.dark_symbol = config.currency.dark_symbol;
+              this.default_symbol = config.currency.default_symbol;
+              console.log("Default Image is", this.default_symbol);
+              console.log("Light Image is", config.currency.light_symbol);
+              console.log("Dark Image is", config.currency.dark_symbol);
+            }
+          } else {
+            this.failureToast(response.data.message);
+          }
+        },
+        (error) => {
+          if (!this.isAPIAborted(error)) {
+            this.failureToast(error.response.data.message);
+          }
         }
       );
     },
@@ -261,5 +294,10 @@ export default {
   right: 0.5rem;
   color: #ff0000;
   font-size: 1.5rem;
+}
+.dark-symbol-sm{
+  max-width: 1.4rem;
+  max-height: 1.4rem;
+
 }
 </style>

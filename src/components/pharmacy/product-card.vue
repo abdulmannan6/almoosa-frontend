@@ -2,10 +2,10 @@
     <div class="product-card">
         <div class="product-card-header">
             <div class="offer-label-wrapper">
-                <div class="offer-label" v-if="product.PRODUCT_IS_NO_STOCK">
+                <div class="offer-label" v-if="product.PRODUCT_IS_NO_STOCK && !product.PRODUCT_IS_PRE_ORDER_ITEM">
                     {{ $t('sold-out') }}
                 </div>
-                <div class="offer-label limited-stock" v-else-if="product.PRODUCT_IS_LIMITED_STOCK">
+                <div class="offer-label limited-stock" v-else-if="product.PRODUCT_IS_LIMITED_STOCK && !product.PRODUCT_IS_NO_STOCK">
                     {{ $t('limited-stock') }}
                 </div>
                 <div class="offer-label" v-if="product.PRODUCT_IS_PRE_ORDER_ITEM"
@@ -20,12 +20,12 @@
         </div>
         <div class="product-image-wrapper" @click="goToProductDetail()">
             <div class="product-image">
-                <img :src="getPharmacyImageUrl(product.IMAGE)" alt="">
+                <img :src="product.IMAGE ? getPharmacyImageUrl(product.IMAGE) : require('../../assets/images/pharmacy/product-placeholder.png')" alt="">
             </div>
         </div>
         <div class="product-detail">
             <div class="remaining-quantity">
-                <span v-if="product.PRODUCT_IS_LIMITED_STOCK">{{ $t('remaining-quantity') }} {{
+                <span v-if="product.PRODUCT_IS_LIMITED_STOCK && !product.PRODUCT_IS_NO_STOCK">{{ $t('remaining-quantity') }} {{
                     product.STOCK_QUANTITY }}</span>
             </div>
             <div class="product-title w300">
@@ -43,7 +43,7 @@
                 </div>
                 <div class="price-section" v-else>
                     <div class="price">
-                        {{ $t('SAR') }} {{ product.STOCK_SELLING_PRICE.toFixed(2) }}
+                        {{ $t('SAR') }} {{ product.STOCK_SELLING_PRICE }}
                     </div>
                     <div class="add-button" @click="handleAddToCart()" v-if="!product.PRODUCT_IS_PRE_ORDER_ITEM">
                         <img src="../../assets/images/pharmacy/add_circle.svg" alt="">
@@ -161,6 +161,10 @@ export default {
     padding-bottom: .8em;
     border: 1px solid #E2E8F0;
     height: 290px;
+    width: 193px;
+    @media screen and(max-width:407px){
+          width: 200px;
+    }
 
     .fav-icon {
         padding-block-start: .5em;

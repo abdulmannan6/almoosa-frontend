@@ -425,10 +425,10 @@ export default {
       }, 1000);
     },
     goToOrders() {
-      if (this.isAuthenticatedUser) {
+      if (userService.isAuthenticatedUser()) {
         this.navigateTo('My Account');
       } else {
-        this.toggleAuthDialog();
+        this.toggleAuthDialog('My Account');
       }
     },
     goToCart() {
@@ -467,14 +467,14 @@ export default {
       if (userService.isAuthenticatedUser()) {
         this.navigateTo('Profile');
       } else {
-        this.toggleAuthDialog();
+        this.toggleAuthDialog('Profile');
       }
     },
     goToNotifications() {
       if (userService.isAuthenticatedUser()) {
         this.navigateTo('All Notifications');
       } else {
-        this.toggleAuthDialog();
+        this.toggleAuthDialog('All Notifications');
       }
     },
     toggleNotificationsDialog() {
@@ -484,14 +484,14 @@ export default {
       if (userService.isAuthenticatedUser()) {
         this.navigateTo('tickets Listing ');
       } else {
-        this.toggleAuthDialog();
+        this.toggleAuthDialog('tickets Listing ');
       }
     },
     goToMyFavs() {
-      if (this.isAuthenticatedUser) {
+      if (userService.isAuthenticatedUser()) {
         this.navigateTo('My Favorites')
       } else {
-        this.toggleAuthDialog();
+        this.toggleAuthDialog('My Favorites');
       }
     },
     toggleProfileDropdown(event, status) {
@@ -641,10 +641,10 @@ export default {
       layout = "rtl";
     }
     this.currentRouteName = this.$route.name;
-    if (this.isAuthenticatedUser) {
+    if (userService.isAuthenticatedUser()) {
       this.toggleLayout(layout);
-      this.getCart();
     }
+    this.getCart();
     this.setSearchFieldPlaceholder();
     const search = this.$route.query.search;
     if (search) {

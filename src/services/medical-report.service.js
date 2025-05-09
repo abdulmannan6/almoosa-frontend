@@ -7,7 +7,10 @@ export const medicalReportsService = {
     fetchDetailMedicalReportRequest,
     createDetailMedicalReportRequest,
     downloadSickLeave,
-    checkDischargeSummaryAvailability
+    checkDischargeSummaryAvailability,
+    checkEscortFormAvailability,
+    checkDischargeInstructionAvailability,
+    checkPatientEducationAvailability
 }
 
 function fetchSickLeaveReports(query) {
@@ -39,6 +42,24 @@ function checkDischargeSummaryAvailability(query) {
     return axios({
         method: apiPath.medicalReports.checkDischargeSummaryAvailability(query).method,
         url: apiPath.medicalReports.checkDischargeSummaryAvailability(query).url
+    })
+}
+function checkEscortFormAvailability(query) {
+    return axios({
+        method: apiPath.medicalReports.checkEscortFormAvailability(query).method,
+        url: apiPath.medicalReports.checkEscortFormAvailability(query).url
+    })
+}
+function checkDischargeInstructionAvailability(query) {
+    return axios({
+        method: apiPath.medicalReports.checkDischargeInstructionAvailability(query).method,
+        url: apiPath.medicalReports.checkDischargeInstructionAvailability(query).url
+    })
+}
+function checkPatientEducationAvailability(query) {
+    return axios({
+        method: apiPath.medicalReports.checkPatientEducationAvailability(query).method,
+        url: apiPath.medicalReports.checkPatientEducationAvailability(query).url
     })
 }
 function downloadSickLeave(en, type, query) {

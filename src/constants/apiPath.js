@@ -50,7 +50,10 @@ export const apiPath = {
         homeHealthcare: getApiObject("get", "clinics/home-health-care", "v2"),
         subspecialities: (id) => getApiObject("get", "specialities/sub/" + id, 'v2'),
         clinicsV1: getApiObject("get", "clinics"),
+        queueClinics: getApiObject("get", "patient-queue/clinics"),
+        searchSpecialities: (query) => getApiObject("get", "specialities/search" + query),
         specialities: (query) => getApiObject("get", "specialities/parent" + query, "v2"),
+        clinicSpecialities: (query) => getApiObject("get", "specialities/search" + query, "v1"),
         specialitiesV1: getApiObject("get", "specialities"),
         symptomsSpecialitiesV1: getApiObject("get", "specialities/selected-questions"),
         findDoctors: (speciality, clinic, bookingType, currentLang) => {
@@ -72,26 +75,57 @@ export const apiPath = {
             }
             return getApiObject("get", "users/doctors" + queryString, "v2");
         },
+        searchDoctors: (speciality, clinic, bookingType, currentLang, query, limit = 0, page = 1) => {
+            let queryString = '';
+            if(limit){
+                queryString += "?limit=" + limit + "&page=" + page;
+            } else {
+                queryString += "?fetch_all=true";
+            }
+            if(query){
+                queryString += "&query=" + query;
+            }
+            if (speciality) {
+                queryString += "&speciality_id=" + speciality;
+            }
+            if (clinic) {
+                queryString += "&clinic_id=" + clinic;
+            }
+            if (bookingType) {
+                queryString += "&method=" + bookingType.toUpperCase();
+            }
+            return getApiObject("get", "find/doctors" + queryString);
+        },
         fetchTimeslots: (doctor, date, type, location_id) => getApiObject("get", "timeslots/by-location?doctor_id=" + doctor + (date ? "&dated=" + date : '') + (type ? "&type=" + type : '') + (location_id ? "&location_id=" + location_id : ''), "v2"),
         fetchMonthAvailability: (doctor, type, location_id, month, year) => getApiObject("get", "appointments/doctor/calendar?doctor_id=" + doctor + (type ? "&appointment_type=" + type : '') + (location_id ? "&location_id=" + location_id : '') + (month ? "&month=" + month : '') + (year ? "&year=" + year : ''), "v2"),
-        createAppointment: getApiObject("post", "appointments", "v2"),
+        createAppointment: getApiObject("post", "appointments/create", "v2"),
         updateAppointment: getApiObject("post", "appointments/reschedule", "v2"),
         cancelAppointment: getApiObject("post", "appointments/cancel", "v2"),
         todayAppointment: (id) => getApiObject("get", "appointments/today?doctor_id=" + id, 'v2'),
         doctorRating: (id) => getApiObject("get", "user-ratings/summary/" + id, 'v1'),
         currentDoctorRating: (query) => getApiObject("get", "user-ratings" + query),
+        queueAppointemnts: (query) => getApiObject("get", "appointments/patient/today" + query, 'v2'),
         ratePhysician: getApiObject("post", "user-ratings"),
         fetchAppointmentHistory: (patient_id, doctor_id) => getApiObject("get", "appointments/history?mrn_number=" + patient_id + "&doctor_id=" + doctor_id, "v2"),
-        createPayment: getApiObject("post", "payments/create", "v2"),
-        initializePayment: getApiObject("post", "payments/initialize", "v2"),
+        createPayment: getApiObject("post", "payment/confirm", "v2"),
+        initializePayment: getApiObject("post", "payment/intent", "v2"),
         getInstructions: (query) => getApiObject("get", "system-settings" + query),
         getNearestAvailability: getApiObject("post", "appointments/nearest-availability", "v2"),
         getPaymentsTypes: (query) =>
-            getApiObject("get", "payments/tamara/options" + query, "v1"),
-        getTamaraUrl: getApiObject("post", "payments/tamara/checkout", "v1"),
-        oneStepCheckout: getApiObject("post", "payments/one-step-checkout/step-one"),
+            getApiObject("get", "payment/tamara/options" + query, "v1"),
+        getTamaraUrl: getApiObject("post", "payment/tamara/checkout", "v1"),
+        oneStepCheckout: getApiObject("post", "payment/checkout-wizard/step-one"),
         joinTeleConsultation: getApiObject("post", "tele-consultation/token"),
         ringPatient: getApiObject("post", "tele-consultation/ring"),
+        getTicket: getApiObject("get", "patient-queue"),
+        getStatus: getApiObject("post", "patient-queue/token/status"),
+        walkinTicket: getApiObject("post", "patient-queue", "v1"),
+        appointmentTicket: getApiObject("post", "patient-queue"),
+        makeCheckin: getApiObject("post", "patient-queue/check-in"),
+        getDepartments: (query) => getApiObject("get", "patient-queue/departments" + query),
+        getCheckinDepartments: getApiObject("get", "patient-queue/departments/checkin"),
+        checkinAppointment: getApiObject("post", "appointments/check-in", "v2"),
+        sesionFeedback: getApiObject("post", "tele-consultation/feedback"),
     },
 
     promotions: {
@@ -110,7 +144,7 @@ export const apiPath = {
         getAppointmentMedication: (id) => getApiObject("get", "appointments/with-medications?mrn_number=" + id, "v2"),
         getMedications: (id) => getApiObject("get", "medications?appointment_id=" + id + "&is_active=2", "v2"),
         getMedicationReminders: (id) => getApiObject("get", "medications?appointment_id=" + id),
-        getMedicationRequest: (id) => getApiObject("get", "medication-refills?medication_id=" + id),
+        getMedicationRequest: (id) => getApiObject("get", "medication-refills?status=pending&medication_id=" + id),
         getReminderSlots: getApiObject("get", "reminder-slots"),
         updateReminder: (id) => getApiObject("patch", "medications/" + id),
         createMedication: getApiObject("post", "medications"),
@@ -125,18 +159,18 @@ export const apiPath = {
         getProfile: (profile, mrn) => getApiObject("get", "auth/" + profile + "/profile?mrn_number=" + mrn, (profile == 'doctor' ? 'v1' : "v2")),
         getDoctorProfile: (id) => getApiObject("get", "users?id=" + id),
         getProfileById: (id) => getApiObject("get", "users?id=" + id),
-        getWalletAmount: (id) => getApiObject("get", "payments/wallet?mrn_number=" + id, "v2"),
+        getWalletAmount: (id) => getApiObject("get", "payment/wallet?mrn_number=" + id, "v2"),
         getBanner: (query) => getApiObject("get", "banner" + query),
-        getServiceBaseRate: getApiObject("post", "payments/service/rate", "v2"),
-        getPaymentAmount: getApiObject("post", "payments/amount", "v2"),
+        getServiceBaseRate: getApiObject("post", "payment/service/rate", "v2"),
+        getPaymentAmount: getApiObject("post", "payment/amount", "v2"),
         changeLanguage: getApiObject("post", "user/change-language"),
         logout: getApiObject("post", "user/logout"),
         fetchNotifications: (query) => getApiObject("get", "notifications/fetch" + query),
         markAllAsRead: getApiObject("patch", "notifications/read"),
         fetchNotificationsSetting: (id) => getApiObject("get", "notification-config/" + id),
         updateNotificationSetting: (id) => getApiObject("patch", "notification-config/" + id),
-        redeemLoyaltyPoints: getApiObject("post", "payments/redeem-loyalty-points", "v2"),
-        getPartialPayments: (query) => getApiObject("get", "payments/partial" + query),
+        redeemLoyaltyPoints: getApiObject("post", "payment/redeem-loyalty-points", "v2"),
+        getPartialPayments: (query) => getApiObject("get", "payment/partial" + query),
     },
 
     patient: {
@@ -181,6 +215,7 @@ export const apiPath = {
     cmsPages: {
         fetch: (query) => getApiObject("get", "cms-content" + query),
         cmsContentFields: (id) => getApiObject("get", "cms-content-fields/" + id),
+        agreedTerms: getApiObject("post", "agreed-terms"),
     },
 
     freeAppointmentPromo: {
@@ -190,6 +225,7 @@ export const apiPath = {
     systemConfig: {
         fetchSystemConfig: (query) => getApiObject("get", "system-settings" + query),
         encryptMrn: (mrn) => getApiObject("get", "encrypt/" + mrn),
+        fetchQueueConfig: (query) => getApiObject("get", "system-settings" + query),
     },
 
     medicalReports: {
@@ -198,6 +234,9 @@ export const apiPath = {
         fetchDetailMedicalReportRequest: (query) => getApiObject("get", "detail-medical-report-request" + query),
         createDetailMedicalReportRequest: getApiObject("post", "detail-medical-report-request"),
         checkDischargeSummaryAvailability: (query) => getApiObject("get", "medical-reports/is-discharge-summary-available" + query),
+        checkEscortFormAvailability: (query) => getApiObject("get", "medical-reports/is-escort-available" + query),
+        checkDischargeInstructionAvailability: (query) => getApiObject("get", "medical-reports/is-discharge-instruction-available" + query),
+        checkPatientEducationAvailability: (query) => getApiObject("get", "medical-reports/is-patient-education-available" + query),
         download: (en, type, query) => getApiObject("get", `medical-reports/download/${en}/${type}` + query),
     },
 

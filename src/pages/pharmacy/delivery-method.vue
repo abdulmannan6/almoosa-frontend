@@ -98,7 +98,7 @@
                                 <div class="icon">
                                     <img src="../../assets/images/pharmacy/green-calendar.svg" alt="">
                                 </div> -->
-                <input type="date" v-model="order.date" />
+                <input type="date" @change="handleDateChange($event)"/>
               </div>
             </div>
             <div class="input-field">
@@ -170,7 +170,7 @@
                 <img :src="paymentMethod.icon" alt="" />
               </div>
               <div class="method-title w200">
-                <span>{{ paymentMethod.name }}</span>
+                <span>{{ $t(paymentMethod.name) }}</span>
               </div>
             </div>
           </div>
@@ -260,7 +260,7 @@
         <!-- these are the condition and button that have seprate style from the payment summary  -->
         <div class="conditions-section" v-if="productStatus !== 'pre-order'">
           <div class="checkbox-field">
-            <input type="checkbox" v-model="acceptPolicy" :checked="acceptPolicy" />
+            <input type="checkbox" :checked="acceptPolicy" @change="onChangeAcceptPolicy($event)"/>
           </div>
           <div class="text-part w200">
             <span>{{
@@ -336,12 +336,12 @@ export default {
       paymentMethods: [
         {
           icon: require("../../assets/images/pharmacy/tamara-logo.png"),
-          name: "Tamara Payment",
+          name: "tamara",
           value: "tamara",
         },
         {
           icon: require("../../assets/images/pharmacy/hyper-pay.png"),
-          name: "HyperPay",
+          name: "hyperpay",
           value: "hyperpay",
         },
       ],
@@ -351,7 +351,7 @@ export default {
         { title: "regular-pickup", value: "regular_pickup" },
         { title: "pickup-now", value: "pickup_now" },
       ],
-      homeDeliverySubOptions: [
+     homeDeliverySubOptions: [
         { title: "normal-delivery", value: "normal_delivery" },
         { title: "fast-delivery", value: "fast_delivery" },
       ],
@@ -361,6 +361,10 @@ export default {
     ...mapActions("pharmacy", ["setCart", "clearCart"]),
     placeOrder() {
       this.navigateTo("Order Placed");
+    },
+    handleDateChange(event){
+      this.order.date = event.target.value;
+      console.log(event.target.value, 'value');
     },
     getDistanceFromLatLonInKm(lat1, lon1, lat2, lon2) {
       const R = 6371; // Radius of the Earth in km
@@ -404,6 +408,9 @@ export default {
       };
       this.$router.push({ name: "My Account", query });
     },
+    onChangeAcceptPolicy(event){
+      this.acceptPolicy = event.target.checked;
+    },
     getCmsSettings() {
       EPharmacyService.getCmsSettings().then((resp) => {
         const { status } = resp.data;
@@ -428,7 +435,7 @@ export default {
             (i) => i.SETTING_KEY === "Fast Shipping Charges"
           );
           if (vat) {
-            this.vatTax = vat.VALUE_NUMERIC ? vat.VALUE_NUMERIC.toFixed(2) : 0;
+            this.vatTax = vat.VALUE_NUMERIC ? vat.VALUE_NUMERIC : 0;
             this.freeDeliveryAmount = freeDelivery.VALUE_NUMERIC;
             this.homeDeliveryDetail = homeDelivery;
             this.pickupAddress = pickupAddress;
@@ -508,8 +515,10 @@ export default {
               this.warningToast(this.$t("timeAndDateRequired"));
             } else {
               if (!this.isDateTimeInFuture(this.order.date, this.order.time)) {
-                this.warningToast('Date and time are in the past');
-              } else {
+                this.warningToast(this.$t('dateAndTimeAreInThePast'));
+              } else if(!this.isDateTimeWithinFiveDays(this.order.date, this.order.time)){
+                this.warningToast(this.$t('orderScheduleMustBeInside5Days'))
+              }else {
                 if (this.deliveryType === "home_delivery") {
                   if (!this.currentDeliveryAddress) {
                     this.warningToast(this.$t("deliveryAddressRequired"));
@@ -533,12 +542,21 @@ export default {
         this.warningToast(this.$t("acceptThePolicyToCheckout"));
       }
     },
+    isDateTimeWithinFiveDays(dateInput, timeInput) {
+    if (!dateInput || !timeInput) return false;
+
+    // Combine date and time into ISO format
+    const combinedDateTimeString = `${dateInput}T${timeInput}`;
+    const selectedDateTime = new Date(combinedDateTimeString);
+
+    const now = new Date();
+    const fiveDaysLater = new Date();
+    fiveDaysLater.setDate(now.getDate() + 5);
+
+    return selectedDateTime >= now && selectedDateTime <= fiveDaysLater;
+  }
   },
   mounted() {
-    console.log(this.deliveryType);
-    console.log(this.subDeliveryType);
-    console.log(this.order, 'this.orders');
-    console.log(this.acceptPolicy)
     const query = this.$route.query;
     this.productStatus = query.productStatus;
     if(query.deliveryType){
@@ -602,13 +620,13 @@ export default {
         totalAmountExcelVat += STOCK_SELLING_PRICE * product.CART_QUANTITY;
       });
       this.paymentSummary.subTotalExcelVat.amount =
-        totalAmountExcelVat.toFixed(2);
+        totalAmountExcelVat;
       totalVatAmount +=
         (this.vatTax ? this.vatTax / 100 : 0) * totalAmountExcelVat;
       this.paymentSummary.subTotalInclVat.amount = (
         totalVatAmount + totalAmountExcelVat
-      ).toFixed(2);
-      this.paymentSummary.totalVat.amount = totalVatAmount.toFixed(2);
+      );
+      this.paymentSummary.totalVat.amount = totalVatAmount;
       // couponDiscount =
       //   this.paymentSummary.subTotalInclVat.amount *
       //   (this.order.couponDetail ? this.voucherCashback / 100 : 0);
@@ -625,8 +643,8 @@ export default {
         totalVatAmount +
         totalAmountExcelVat -
         couponDiscount
-      ).toFixed(2);
-      this.paymentSummary.couponDiscount.amount = couponDiscount.toFixed(2);
+      );
+      this.paymentSummary.couponDiscount.amount = couponDiscount;
 
       let array = [];
 

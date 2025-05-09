@@ -24,7 +24,7 @@
                 {{ getDate(timeline.start_date) }}
               </div>
               <div class="appointment-time-day">
-                {{ getYear(timeline.booked_date) }}
+                {{ getYear(timeline.start_date) }}
               </div>
               <div class="appointment-time-time">
                 {{ getTimeFromDate(timeline.start_date, true) }}
@@ -39,10 +39,10 @@
               </div>
               <div class="appointment-details">
                 <div class="doctor-name">
-                  {{ timeline[getLocaleKey("department")] || "N/A" }}
+                  {{ parseAppointmentSpeciality(timeline) }}
                 </div>
                 <div class="doctor-speciality">
-                  {{ timeline[getLocaleKey("doctor_name")] }}
+                  {{ timeline.doctor[getLocaleKey("name")] }}
                 </div>
                 <div class="appointment-status success">
                   <div class="appointment-time-span">

@@ -2,6 +2,7 @@ import { axios, controller, source } from './services/axios';
 import { userService } from './services';
 import router from './router';
 import Vue from "vue";
+import { store } from './store';
 
 
 export default function setup({ dispatch }) {
@@ -56,6 +57,7 @@ function checkAccess(response) {
     if (response && response.status == 401 && !router.currentRoute.path.includes('auth')) {
         userService.removeLoginInfo();
         userService.removeGuardianInfo();
+        store.dispatch('pharmacy/clearCart');
         router.push({ name: "Login Dashboard" })
     } else if (response && response.status == 422 && isPharmacyModule()) {
         failureToast(response.data.message);
@@ -68,7 +70,7 @@ function isPharmacyModule() {
 
 function isPreventLoadingAPI(url) {
     const path = url.split('?')[0];
-    const apis = [/\/api\/v[1-3]\/tickets\/(\d+)\/messages$/];
+    const apis = [/\/api\/v[1-3]\/tickets\/(\d+)\/messages$/,/\/api\/v[1-9]\/favorites\/\d+$/];
     return apis.some(api => path.match(api));
 }
 

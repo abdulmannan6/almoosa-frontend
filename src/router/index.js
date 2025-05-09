@@ -59,6 +59,15 @@ import radiologyReportDoctors from "../pages/radiology-reports/doctor-list";
 import radiologyReportReports from "../pages/radiology-reports/report-list";
 import radiologyReportDetails from "../pages/radiology-reports/report-detail";
 
+import patientWalkin from "../pages/queue-system/patient-walkin";
+import checkinDepartments from "../pages/queue-system/checkin-departments";
+import queueDoctors from "../pages/queue-system/queue-doctors";
+import queueAppointment from "../pages/queue-system/queue-appointment";
+import ticketList from "../pages/queue-system/ticket-list";
+
+
+
+
 import healthEducationModule from "../pages/health-education";
 import healthEducationList from "../pages/health-education/health-education-list";
 import healthEducationDetails from "../pages/health-education/health-education-details";
@@ -94,6 +103,7 @@ import Rider_verification from "../pages/authentication/rider_verification.vue";
 
 import CriticalCare from "../pages/critical-care";
 import InPatients from "../pages/in-patients";
+import Ovr from "../pages/ovr";
 
 import TermsAndCondition from "../pages/authentication/terms-and-condition";
 
@@ -125,6 +135,7 @@ import ticketsListing from "../pages/pharmacy/tickets-listing.vue";
 import RiderOrder from "../pages/rider-panel/rider-order.vue";
 import OrderDeliverd from "../pages/rider-panel/order-deliverd.vue";
 import RiderOtp from "../pages/authentication/rider-otp.vue";
+import RiderNewPassword from "../pages/authentication/rider-new-password.vue";
 import ProductsSearch from "../pages/pharmacy/products-search.vue";
 import OfferDetail from '../pages/pharmacy/offer-detail.vue';
 
@@ -151,7 +162,7 @@ const routes = [
         component: RiderOrder,
         name: 'Rider Order',
         meta: {
-          public: true
+          public: false
         }
       },
       {
@@ -598,6 +609,14 @@ const routes = [
         },
       },
       {
+        path: "ovr",
+        name: "Ovr",
+        component: Ovr,
+        meta: {
+          title: "Ovr - Reports | Almoosa Health Group",
+        },
+      },
+      {
         path: "inpatients",
         name: "InPatients",
         component: InPatients,
@@ -842,7 +861,53 @@ const routes = [
           title: "All Notifications | Almoosa Health Group",
         },
       },
-      // notification-settings-route
+      {
+        path: "queue",
+        component: RouterViewModule,
+        children: [
+          {
+            path: "departments",
+            name: "Patient Walkin",
+            component: patientWalkin,
+            meta: {
+              title: "Patient Walk-in | Almoosa Health Group",
+            },
+          },
+          {
+            path: "checkin-departments",
+            name: "Checkin Departments",
+            component: checkinDepartments,
+            meta: {
+              title: "Checkin Departments | Almoosa Health Group",
+            },
+          },
+          {
+            path: "queue-doctors",
+            name: "Queue Doctors",
+            component: queueDoctors,
+            meta: {
+              title: "Queue Doctor | Almoosa Health Group",
+            },
+          },
+          {
+            path: "queue-appointment",
+            name: "Queue Appointment",
+            component: queueAppointment,
+            meta: {
+              title: "Queue Appointment| Almoosa Health Group",
+            },
+          },
+          
+          {
+            path: "ticket-list",
+            name: "Ticket List",
+            component: ticketList,
+            meta: {
+              title: "Ticket List | Almoosa Health Group",
+            },
+          },
+        ]
+      },
       {
         path: "notifications-settings",
         name: "Notifications Settings",
@@ -901,6 +966,15 @@ const routes = [
             path: "rider-forgot-password",
             name: "Rider Forgot Password",
             component: Rider_verification,
+            meta: {
+              title: "Forgot Password | Almoosa Health Group",
+              public: true,
+            },
+          },
+          {
+            path: "rider-new-password",
+            name: "Rider New Password",
+            component: RiderNewPassword,
             meta: {
               title: "Forgot Password | Almoosa Health Group",
               public: true,
@@ -1236,7 +1310,7 @@ const routes = [
         path: 'delivery-method',
         component: DeliveryMethod,
         name: 'Delivery Method',
-        meta: { public: true }
+        meta: { public: false }
       },
       {
         path: 'order-placed',
@@ -1282,6 +1356,7 @@ const router = new Router({
 
 import { resetCancellation } from "../services/axios";
 import OnspotConsultation from "../pages/onspot-consultation/onspot-consultation.vue";
+let previousRoute = null;
 import MyFavorites from "../pages/pharmacy/my-favorites.vue";
 import BrandsListing from "../pages/pharmacy/brands-listing.vue";
 import ProductDetail from "../pages/pharmacy/product-detail.vue";
@@ -1295,6 +1370,7 @@ import OrderDetail from "../pages/pharmacy/order-detail.vue";
 import UserRegister from "../pages/authentication/user-register.vue";
 
 router.beforeEach((to, from, next) => {
+  previousRoute = from;
   resetCancellation();
   if (to.meta.title) document.title = to.meta.title;
   if (
@@ -1306,5 +1382,5 @@ router.beforeEach((to, from, next) => {
   }
   next({ name: "Login Dashboard" });
 });
-
+export { previousRoute };
 export default router;

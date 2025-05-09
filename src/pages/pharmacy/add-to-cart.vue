@@ -71,7 +71,7 @@
               </div>
             </div>
             <div class="right">
-              <div class="add-images-btn" v-if="prescriptions.length <= 5">
+              <div class="add-images-btn cp" v-if="prescriptions.length <= 4">
                 <label for="add-img">{{ $t("add-images") }}</label>
                 <input type="file" @change="handleUploadPrescription($event)" style="display: none" id="add-img"
                   accept="image/*" />
@@ -87,6 +87,26 @@
                 <div class="delete-icon cp" @click="handleDeletePrescription(index)">
                   <img src="../../assets/images/pharmacy/delete-icon.svg" />
                 </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="payment-method-section" v-if="productId">
+          <div class="heading">
+            <span>{{ $t("select-payment-method") }}</span>
+          </div>
+          <div class="methods-wrapper">
+            <div class="particular-method" v-for="(paymentMethod, index) of paymentMethods" :key="index"
+              @click="onChangePaymentMethod(paymentMethod.value)"
+              :class="{ active: paymentMethod.value === currentPaymentMethod }">
+              <div class="radio-field">
+                <input type="radio" :checked="currentPaymentMethod === paymentMethod.value" />
+              </div>
+              <div class="method-logo">
+                <img :src="paymentMethod.icon" alt="" />
+              </div>
+              <div class="method-title w200">
+                <span>{{ $t(paymentMethod.name) }}</span>
               </div>
             </div>
           </div>
@@ -293,6 +313,18 @@ export default {
         coupon: null,
         wallet_amount: 0,
       },
+      paymentMethods: [
+        {
+          icon: require("../../assets/images/pharmacy/tamara-logo.png"),
+          name: "tamara",
+          value: "tamara",
+        },
+        {
+          icon: require("../../assets/images/pharmacy/hyper-pay.png"),
+          name: "hyperpay",
+          value: "hyperpay",
+        },
+      ],
       vatTax: 0,
       presRequiredText: {},
       prescriptions: [],
@@ -305,6 +337,7 @@ export default {
       paymentType: "wallet",
       paymentSubType: "use-full-amount",
       productStatus: "",
+      currentPaymentMethod: 'hyperpay'
     };
   },
   mounted() {
@@ -322,13 +355,16 @@ export default {
     }
   },
   methods: {
-    ...mapActions("pharmacy", ["removeOrderData", "setOrderData", 'setCart']),
+    ...mapActions("pharmacy", ["removeOrderData", "setOrderData", 'setCart', 'clearCart']),
     toggleCoupon() {
       this.couponAdded = !this.couponAdded;
     },
     handleRemoveCoupon() {
       this.order.couponDetail = null;
       this.setOrderData(this.order);
+    },
+    onChangePaymentMethod(paymentMethod) {
+      this.currentPaymentMethod = paymentMethod;
     },
     getProductById() {
       EPharmacyService.getProductById(this.productId).then((resp) => {
@@ -341,34 +377,40 @@ export default {
     },
     getProductPrice(product) {
       let price = 0;
-      if (product.CART_PRICE) {
+      const prodPrice = product.CART_PRICE || product.STOCK_SELLING_PRICE;
+      if (prodPrice) {
         if (product.CART_QUANTITY) {
-          price = product.CART_QUANTITY * product.CART_PRICE;
+          price = product.CART_QUANTITY * prodPrice;
         } else {
-          price = product.CART_PRICE;
+          price = prodPrice;
         }
       }
 
-      return price.toFixed(2);
+      return price;
     },
     createOrder() {
-      const body = { ...this.order, productId: this.productId, quantity: 1 };
+      const body = { ...this.order, productId: this.productId, quantity: 1, payment_method: this.currentPaymentMethod };
       if (body.couponDetail) {
         body['coupon_code'] = body.couponDetail.COUPON_CODE;
         delete body.couponDetail;
       }
       const formData = new FormData();
       for (let key in body) {
-        if (Array.isArray(body[key])) {
-          body[key].map(i => formData.append(key, i));
-        } else {
-          formData.append(key, body[key]);
+        if(body[key]){
+          if (Array.isArray(body[key])) {
+            body[key].map(i => formData.append(key, i));
+          } else {
+            formData.append(key, body[key]);
+          }
         }
       }
       EPharmacyService.createOrder(formData).then((resp) => {
         const { status } = resp.data;
         if (status) {
-          this.navigateTo("Order Placed");
+          const { checkout_url } = resp.data.data;
+          if(checkout_url){
+            window.location.href = checkout_url;
+          }
         }
       })
     },
@@ -390,7 +432,7 @@ export default {
       this.$router.push({ name: "Pharmacy Dashboard" });
     },
     handleUploadPrescription(event) {
-      if (userService.isAuthenticatedUser()) {
+      // if (userService.isAuthenticatedUser()) {
         const { target: { files } } = event;
         const file = files[0];
         const isImage = file.type.startsWith('image/');
@@ -402,11 +444,12 @@ export default {
         } else {
           this.warningToast(this.$t('fileTypeMustBeImage'));
         }
-      } else {
-        this.toggleAuthDialog();
-      }
+      // } else {
+      //   this.toggleAuthDialog();
+      // }
     },
     handleDeletePrescription(index) {
+      console.log(index, 'index');
       this.prescriptions.splice(index, 1);
       this.order.prescriptions.splice(index, 1);
       this.setOrderData(this.order);
@@ -476,7 +519,7 @@ export default {
           this.prescriptionReqText = prescriptionReqText;
           this.presRequiredText = presRequiredText;
           if (vat) {
-            this.vatTax = vat.VALUE_NUMERIC ? vat.VALUE_NUMERIC.toFixed(2) : 0;
+            this.vatTax = vat.VALUE_NUMERIC ? vat.VALUE_NUMERIC : 0;
             this.freeDeliveryAmount = freeDelivery.VALUE_NUMERIC;
           }
         }
@@ -531,6 +574,7 @@ export default {
           this.products = resp.data.data.items;
           if (!this.products.length) {
             this.showModal();
+            this.clearCart();
           }
         } else {
           this.showModal();
@@ -566,14 +610,17 @@ export default {
         this.toggleAuthDialog();
       }
     },
+
     showModal() {
-      this.successIconModal(
-        this.$t("yourCartIsEmpty"),
-        this.$t("pleaseAddItemsToCartToProceed"),
-        "m-payment-failure"
-      ).then(() => {
-        this.$router.back();
-      });
+      if(!this.productId){
+        this.successIconModal(
+          this.$t("yourCartIsEmpty"),
+          this.$t("pleaseAddItemsToCartToProceed"),
+          "m-payment-failure"
+        ).then(() => {
+          this.navigateTo('Pharmacy Dashboard');
+        });
+      }
     },
     handleCloseFreeShippingDialog(openFreeShippingDialog) {
       this.openFreeShippingDialog = openFreeShippingDialog;
@@ -604,13 +651,13 @@ export default {
         totalAmountExcelVat += STOCK_SELLING_PRICE * product.CART_QUANTITY;
       });
       this.paymentSummary.subTotalExcelVat.amount =
-        totalAmountExcelVat.toFixed(2);
+        totalAmountExcelVat;
       totalVatAmount +=
         (this.vatTax ? this.vatTax / 100 : 0) * totalAmountExcelVat;
       this.paymentSummary.subTotalInclVat.amount = (
         totalVatAmount + totalAmountExcelVat
-      ).toFixed(2);
-      this.paymentSummary.totalVat.amount = totalVatAmount.toFixed(2);
+      );
+      this.paymentSummary.totalVat.amount = totalVatAmount;
       if (this.order.couponDetail) {
         if (this.order.couponDetail.TYPE === 'percentage') {
           couponDiscount = this.paymentSummary.subTotalInclVat.amount * this.voucherCashback / 100
@@ -627,8 +674,8 @@ export default {
         totalVatAmount +
         totalAmountExcelVat -
         couponDiscount
-      ).toFixed(2);
-      this.paymentSummary.couponDiscount.amount = couponDiscount.toFixed(2);
+      );
+      this.paymentSummary.couponDiscount.amount = couponDiscount;
 
       let array = [];
 
@@ -639,8 +686,9 @@ export default {
       array.pop();
       return array;
     },
+
     isPrescriptionRequired() {
-      return !this.productId && this.products.some((i) => i.PRODUCT_PRESCRIPTION_REQUIRED);
+      return this.products.some((i) => i.PRODUCT_PRESCRIPTION_REQUIRED);
     },
     voucherCashback() {
       let cashback = 0;
@@ -681,6 +729,73 @@ export default {
   display: flex;
   flex-direction: column;
   gap: 2em;
+
+  .payment-method-section {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        gap: 1.5em;
+
+        .heading {
+          color: #1e445c;
+          font-size: 20px;
+          font-weight: 400;
+        }
+
+        .methods-wrapper {
+          width: 100%;
+          display: flex;
+          flex-direction: column;
+          gap: 1em;
+
+          .particular-method {
+            width: 100%;
+            display: flex;
+            gap: 1.5em;
+            align-items: center;
+            padding: 0.5em 1.5em;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            cursor: pointer;
+
+            &.active {
+              border: 1px solid var(--theme-default);
+            }
+
+            .radio-field {
+              input[type="radio"] {
+                width: 20px;
+                height: 20px;
+                accent-color: var(--theme-default-accent-color);
+                border: none;
+                outline: none;
+              }
+            }
+
+            .method-logo {
+              width: 59px;
+              height: 59px;
+              background: #f8f8f8;
+              border-radius: 5px;
+              display: flex;
+              align-items: center;
+              justify-content: center;
+
+              img {
+                width: 42px;
+                height: 15px;
+                object-fit: cover;
+              }
+            }
+
+            .method-title {
+              font-size: 20px;
+              font-weight: 400;
+              color: #1c1c27;
+            }
+          }
+        }
+      }
 
   .injected-html /deep/ p {
     margin-block-start: 0 !important;

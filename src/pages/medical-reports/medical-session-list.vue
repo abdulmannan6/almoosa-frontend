@@ -39,7 +39,7 @@
               </div>
               <div class="appointment-details">
                 <div class="doctor-name">
-                  {{ timeline[getLocaleKey("department")] || "N/A" }}
+                  {{ parseAppointmentSpeciality(timeline) }}
                 </div>
                 <div class="doctor-speciality">
                   {{ timeline[getLocaleKey("doctor_name")] }}
@@ -109,7 +109,7 @@ export default {
     viewDetails(appointment) {
       this.setSelectedTimeline(appointment);
       this.navigateTo("Detail Medical", {
-        visit_no: appointment.id,
+        visit_no: appointment.visit_no,
       });
     },
   },

@@ -6,11 +6,13 @@ export const appointmentService = {
     getClinics,
     getClinicsV1,
     getHomeHealthcare,
+    searchSpecialities,
     getSpecialities,
     getSubSpecialities,
     getSpecialitiesV1,
     getSymptomsSpecialitiesV1,
     findDoctors,
+    searchDoctors,
     fetchTimeslots,
     createAppointment,
     updateAppointment,
@@ -30,7 +32,19 @@ export const appointmentService = {
     joinTeleConsultation,
     ringPatient,
     fetchCurrentDoctorRating,
-    fetchMonthAvailability
+    fetchMonthAvailability,
+    getTicketV1,
+    walkinTicketV1,
+    appointmentTicketV1,
+    makeCheckinV1,
+    getDepartmentsV1,
+    getCheckinDepartmentsV1,
+    getStatusV1,
+    getQueueClinics,
+    getQueueAppointemnts,
+    getClinicSpecialities,
+    checkinAppointmentv2,
+    sesionFeedback
 }
 
 function getUpcomingAppointemnts(id) {
@@ -40,7 +54,7 @@ function getUpcomingAppointemnts(id) {
     })
 }
 
-function getSubSpecialities(id){
+function getSubSpecialities(id) {
     return axios({
         method: apiPath.appointment.subspecialities(id).method,
         url: apiPath.appointment.subspecialities(id).url
@@ -61,10 +75,24 @@ function getClinicsV1() {
     })
 }
 
+function getQueueClinics() {
+    return axios({
+        method: apiPath.appointment.queueClinics.method,
+        url: apiPath.appointment.queueClinics.url
+    })
+}
+
 function getHomeHealthcare() {
-    return axios ({
+    return axios({
         method: apiPath.appointment.homeHealthcare.method,
         url: apiPath.appointment.homeHealthcare.url
+    })
+}
+
+function searchSpecialities(query) {
+    return axios({
+        method: apiPath.appointment.searchSpecialities(query).method,
+        url: apiPath.appointment.searchSpecialities(query).url
     })
 }
 
@@ -93,6 +121,12 @@ function findDoctors(speciality, clinic, bookingType, currentLang) {
         url: apiPath.appointment.findDoctors(speciality, clinic, bookingType, currentLang).url
     })
 }
+function searchDoctors(speciality, clinic, bookingType, currentLang, query, limit, page) {
+    return axios({
+        method: apiPath.appointment.searchDoctors(speciality, clinic, bookingType, currentLang, query, limit, page).method,
+        url: apiPath.appointment.searchDoctors(speciality, clinic, bookingType, currentLang, query, limit, page).url
+    })
+}
 
 function fetchTimeslots(doctor, date, type, location_id) {
     return axios({
@@ -101,21 +135,14 @@ function fetchTimeslots(doctor, date, type, location_id) {
     })
 }
 
-function createAppointment(type, patient, doctor, date, timeslot, amount, promo) {
+function createAppointment(type, patient, timeslot, speciality) {
     let data = {
         "slot_id": timeslot.id,
         "mrn_number": patient.mrn_number,
         "type": type,
         "is_rescheduled": 0,
-        "reschedule_app_id": null
-    }
-    if (promo) {
-        if (promo == 'points') {
-            data.use_loyality = true;
-        } else {
-            data.use_loyality = false;
-            data.promo_code = promo;
-        }
+        "reschedule_app_id": null,
+        "speciality_id": speciality.id
     }
     return axios({
         method: apiPath.appointment.createAppointment.method,
@@ -166,6 +193,12 @@ function fetchCurrentDoctorRating(query) {
     return axios({
         method: apiPath.appointment.currentDoctorRating(query).method,
         url: apiPath.appointment.currentDoctorRating(query).url,
+    })
+}
+function getQueueAppointemnts(query) {
+    return axios({
+        method: apiPath.appointment.queueAppointemnts(query).method,
+        url: apiPath.appointment.queueAppointemnts(query).url,
     })
 }
 
@@ -258,5 +291,80 @@ function fetchMonthAvailability(doctor, type, location_id, month, year) {
     return axios({
         method: apiPath.appointment.fetchMonthAvailability(doctor, type, location_id, month, year).method,
         url: apiPath.appointment.fetchMonthAvailability(doctor, type, location_id, month, year).url
+    })
+}
+
+
+function makeCheckinV1(data) {
+    return axios({
+        method: apiPath.appointment.makeCheckin.method,
+        url: apiPath.appointment.makeCheckin.url,
+        data
+    })
+}
+
+function checkinAppointmentv2(data) {
+    return axios({
+        method: apiPath.appointment.checkinAppointment.method,
+        url: apiPath.appointment.checkinAppointment.url,
+        data
+    })
+}
+
+
+function getDepartmentsV1(query) {
+    return axios({
+        method: apiPath.appointment.getDepartments(query).method,
+        url: apiPath.appointment.getDepartments(query).url,
+    })
+}
+
+function getCheckinDepartmentsV1() {
+    return axios({
+        method: apiPath.appointment.getCheckinDepartments.method,
+        url: apiPath.appointment.getCheckinDepartments.url,
+    })
+}
+function getStatusV1(data) {
+    return axios({
+        method: apiPath.appointment.getStatus.method,
+        url: apiPath.appointment.getStatus.url,
+        data
+    })
+}
+function getTicketV1() {
+    return axios({
+        method: apiPath.appointment.getTicket.method,
+        url: apiPath.appointment.getTicket.url
+    })
+}
+function walkinTicketV1(data) {
+    return axios({
+        method: apiPath.appointment.walkinTicket.method,
+        url: apiPath.appointment.walkinTicket.url,
+        data
+    })
+}
+function appointmentTicketV1(data) {
+    return axios({
+        method: apiPath.appointment.appointmentTicket.method,
+        url: apiPath.appointment.appointmentTicket.url,
+        data
+    })
+}
+
+
+function getClinicSpecialities(query) {
+    return axios({
+        method: apiPath.appointment.clinicSpecialities(query).method,
+        url: apiPath.appointment.clinicSpecialities(query).url
+    })
+}
+
+function sesionFeedback(data) {
+    return axios({
+        method: apiPath.appointment.sesionFeedback.method,
+        url: apiPath.appointment.sesionFeedback.url,
+        data
     })
 }
