@@ -33,7 +33,8 @@
                         </swiper-slide>
                     </swiper> -->
                     <div class="slider-wrapper" ref="track" :style="{ width: `${offers.length * 85}%` }">
-                        <div class="slide" v-for="(slide, index) of offers" :key="index" @click="goToProductDetail()">
+                        <div class="slide" v-for="(slide, index) of offers" :key="index"
+                            @click="goToOfferDetail(slide)">
                             <img :src="getPharmacyImageUrl(slide.BANNER_URL)" :alt="index">
                         </div>
                     </div>
@@ -331,8 +332,8 @@ export default {
             console.log(e, 'event');
             console.log(this.$refs.track, 'track')
         },
-        goToProductDetail() {
-            this.$router.push({ name: 'Product Detail', query: { id } });
+        goToOfferDetail(offer) {
+            this.$router.push({ name: 'Offer Detail', query: { offer: JSON.stringify(offer) } });
         },
     },
     mounted() {

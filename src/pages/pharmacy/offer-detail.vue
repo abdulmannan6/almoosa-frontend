@@ -2,14 +2,14 @@
     <div class="my-favorites-main">
         <div class="my-favorites-header">
             <div class="heading">
-                <span>{{ $t('my-favorites') }}</span>
+                <span>{{ getLangSpecifiedString(offer.TITLE, offer.TITLE_AR) }}</span>
             </div>
         </div>
         <div class="product-section">
             <div class="section-header">
                 <div class="header-left">
                     <span>
-                        {{ $t('favorite-products') }}
+                        {{ $t('products') }}
                     </span>
                 </div>
             </div>
@@ -19,12 +19,54 @@
                     <ProductCard :product="product" @onChangeFavorite="onChangeFavorite($event)" />
                 </div>
             </div>
-            <div class="load-more-btn" v-if="filters.totalPages > filters.page">
-                <button @click="getMyFavoriteProducts()">{{$t('loadMore')}}</button>
-            </div>
         </div>
     </div>
 </template>
+
+<script>
+import ProductCard from '../../components/pharmacy/product-card.vue';
+import { EPharmacyService } from '../../services';
+
+export default {
+    name: 'offer-detail',
+    components: {
+        ProductCard
+    },
+    data() {
+        return {
+            products: [],
+            offer: {}
+        }
+    },
+    methods: {
+        getOfferProducts() {
+            EPharmacyService.getOfferProducts(this.offer.ID)
+                .then((resp) => {
+                    const status = resp.data.status;
+                    if (status) {
+                        const products = resp.data.data.items;
+                        this.products = products;
+                        // products.forEach((product) => {
+                        //     console.log(product.FREE_PRODUCT_ID, 'product.')
+                        //     if (product.FREE_PRODUCT_ID) {
+                        //         this.freeProducts.push(product);
+                        //     } else {
+                        //         this.offerProducts.push(product);
+                        //     }
+                        // })
+                    }
+                })
+        },
+    },
+    mounted() {
+        const offer = this.$route.query.offer;
+        if (offer) {
+            this.offer = JSON.parse(offer);
+            this.getOfferProducts();
+        }
+    }
+}
+</script>
 
 <style lang="scss" scoped>
 .my-favorites-main {
@@ -56,13 +98,13 @@
             }
         }
 
-        .load-more-btn{
+        .load-more-btn {
             width: 100%;
             display: flex;
             justify-content: center;
             margin-top: 2em;
 
-            button{
+            button {
                 width: 120px;
                 height: 45px;
                 background: transparent;
@@ -110,45 +152,3 @@
     }
 }
 </style>
-
-<script>
-import ProductCard from '../../components/pharmacy/product-card.vue';
-import { EPharmacyService } from '../../services';
-
-export default {
-    name: 'my-favorites',
-    components: {
-        ProductCard
-    },
-    data() {
-        return {
-            products: [],
-            filters: {
-                page: 0,
-                totalPages: 0,
-                limit: 2
-            },
-        }
-    },
-    methods: {
-        getMyFavoriteProducts() {
-            this.filters.page++;
-            const query = `?page=${this.filters.page}&perPage=${this.filters.limit}`;
-            EPharmacyService.getFavoriteProducts(query)
-                .then((resp) => {
-                    const status = resp.data.status;
-                if (status) {
-                    this.products = [...this.products, ...resp.data.data.items];
-                    this.filters.totalPages = resp.data.data.totalPages;
-                }
-                })
-        },
-        onChangeFavorite() {
-            this.getMyFavoriteProducts();
-        },
-    },
-    mounted() {
-        this.getMyFavoriteProducts();
-    }
-}
-</script>

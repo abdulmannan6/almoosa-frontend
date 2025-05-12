@@ -16,8 +16,13 @@
           <div class="particular-product" v-for="(product, index) of products">
             <div class="product-detail">
               <div class="product-image" @click="goToProductDetail(product.PRODUCT_ID)">
-                <img :src="getPharmacyImageUrl(product.IMAGE ? product.IMAGE : product.IMAGES ? product.IMAGES[0] : '')
-                  " alt="" />
+                <template v-if="product.IMAGE || product.IMAGES">
+                  <img :src="getPharmacyImageUrl(product.IMAGE ? product.IMAGE : product.IMAGES ? product.IMAGES[0] : '')
+                    " alt="" />
+                </template>
+                <template v-else>
+                  <img :src="require('../../assets/images/pharmacy/product-placeholder.png')" alt="" />
+                </template>
               </div>
               <div class="product-desc">
                 <div class="product-title w200">
@@ -31,8 +36,15 @@
                 <span class="presc-req" v-if="product.PRODUCT_PRESCRIPTION_REQUIRED">
                   {{ $t('prescriptionReq') }}
                 </span>
-                <div class="product-price">
-                  <span>{{ $t("SAR") }} {{ getProductPrice(product) }}</span>
+                <div class="product-price" v-if="product.CART_IS_FREE">
+                  <span>{{ $t('SAR') }} 0</span>
+                </div>
+                <div class="product-price" v-else>
+                  <span :class="{ strike: product.STOCK_PRICE_AFTER_DISCOUNT }">{{ $t("SAR") }} {{
+                    getProductPrice(product) }}</span>
+                  <span v-if="product.STOCK_PRICE_AFTER_DISCOUNT">{{ $t("SAR") }} {{ product.STOCK_PRICE_AFTER_DISCOUNT
+                  }}</span>
+                  <span>({{ product.STOCK_VAT_PERCENTAGE }}% {{ $t('vat') }})</span>
                 </div>
               </div>
             </div>
@@ -40,7 +52,7 @@
               <div class="delete-icon" @click="removeFromCart(product.CART_ID, index)">
                 <img src="../../assets/images/pharmacy/delete-icon.svg" alt="" />
               </div>
-              <div class="quantity-section w200" v-if="!productId">
+              <div class="quantity-section w200" v-if="!productId && !product.CART_IS_FREE">
                 <div class="operator" @click="decreaseProductQuantity(index)"
                   :class="{ disabled: product.CART_QUANTITY <= 1 }">
                   -
@@ -51,6 +63,9 @@
                 <div class="operator" @click="increaseProductQuantity(index)">
                   +
                 </div>
+              </div>
+              <div class="quantity-section w200" v-else>
+                <span class="free-quantity">{{ $t('quantity') }}: {{ product.CART_QUANTITY }}</span>
               </div>
             </div>
           </div>
@@ -230,7 +245,7 @@
             <div class="summary-items w200">
               <div class="particular-summary-item" v-for="summary of summaryItems">
                 <div class="item-name">
-                  <span>{{ $t(summary.title, { percentage: vatTax }) }}</span>
+                  <span>{{ $t(summary.title) }}</span>
                 </div>
                 <div class="item-amount">
                   <span>{{ summary.amount }}</span>
@@ -377,7 +392,7 @@ export default {
     },
     getProductPrice(product) {
       let price = 0;
-      const prodPrice = product.CART_PRICE || product.STOCK_SELLING_PRICE;
+      const prodPrice = product.STOCK_SELLING_PRICE;
       if (prodPrice) {
         if (product.CART_QUANTITY) {
           price = product.CART_QUANTITY * prodPrice;
@@ -396,7 +411,7 @@ export default {
       }
       const formData = new FormData();
       for (let key in body) {
-        if(body[key]){
+        if (body[key]) {
           if (Array.isArray(body[key])) {
             body[key].map(i => formData.append(key, i));
           } else {
@@ -408,7 +423,7 @@ export default {
         const { status } = resp.data;
         if (status) {
           const { checkout_url } = resp.data.data;
-          if(checkout_url){
+          if (checkout_url) {
             window.location.href = checkout_url;
           }
         }
@@ -433,17 +448,17 @@ export default {
     },
     handleUploadPrescription(event) {
       // if (userService.isAuthenticatedUser()) {
-        const { target: { files } } = event;
-        const file = files[0];
-        const isImage = file.type.startsWith('image/');
-        if (isImage) {
-          this.order.prescriptions = [...this.order.prescriptions, file];
-          this.prescriptions = [...this.prescriptions, URL.createObjectURL(file)];
-          this.setOrderData(this.order);
-          event.target.value = "";
-        } else {
-          this.warningToast(this.$t('fileTypeMustBeImage'));
-        }
+      const { target: { files } } = event;
+      const file = files[0];
+      const isImage = file.type.startsWith('image/');
+      if (isImage) {
+        this.order.prescriptions = [...this.order.prescriptions, file];
+        this.prescriptions = [...this.prescriptions, URL.createObjectURL(file)];
+        this.setOrderData(this.order);
+        event.target.value = "";
+      } else {
+        this.warningToast(this.$t('fileTypeMustBeImage'));
+      }
       // } else {
       //   this.toggleAuthDialog();
       // }
@@ -538,8 +553,9 @@ export default {
             this.products[index].STOCK_QUANTITY++;
           } else {
             const GUEST_ID = resp.data.data.GUEST_ID;
-            if (GUEST_ID)
-              userService.setGuestId(GUEST_ID)
+            if (GUEST_ID) userService.setGuestId(GUEST_ID);
+            const find = this.products.find(p => product.CART_LINKED_ITEM_ID == p.CART_ID);
+            find.CART_QUANTITY = find.OFFER_PRODUCT_FREE_PRODUCT_QUANTITY * 2;
           }
         });
       } else {
@@ -571,7 +587,8 @@ export default {
       EPharmacyService.getCart().then((resp) => {
         const status = resp.data.status;
         if (status && resp.data.data) {
-          this.products = resp.data.data.items;
+          const products = resp.data.data.items;
+          this.products = products;
           if (!this.products.length) {
             this.showModal();
             this.clearCart();
@@ -612,7 +629,7 @@ export default {
     },
 
     showModal() {
-      if(!this.productId){
+      if (!this.productId) {
         this.successIconModal(
           this.$t("yourCartIsEmpty"),
           this.$t("pleaseAddItemsToCartToProceed"),
@@ -645,15 +662,27 @@ export default {
       let couponDiscount = 0;
       this.products.forEach((product) => {
         let { STOCK_SELLING_PRICE, CART_QUANTITY = 1 } = product;
-        STOCK_SELLING_PRICE = parseFloat(STOCK_SELLING_PRICE);
-        this.vatTax = parseFloat(this.vatTax);
-        CART_QUANTITY = parseFloat(CART_QUANTITY);
-        totalAmountExcelVat += STOCK_SELLING_PRICE * product.CART_QUANTITY;
+        STOCK_SELLING_PRICE = +STOCK_SELLING_PRICE;
+        // product['STOCK_PRICE_AFTER_DISCOUNT'] = STOCK_SELLING_PRICE;
+        // this.vatTax = parseFloat(this.vatTax);
+        CART_QUANTITY = +CART_QUANTITY
+        if (product.OFFER_DISCOUNT_VALUE) {
+          const stockPriceXQuantity = STOCK_SELLING_PRICE * CART_QUANTITY;
+          if (product.OFFER_DISCOUNT_TYPE === 'percentage') {
+            product['STOCK_PRICE_AFTER_DISCOUNT'] = stockPriceXQuantity - (stockPriceXQuantity * (product.OFFER_DISCOUNT_VALUE / 100));
+          } else {
+            product['STOCK_PRICE_AFTER_DISCOUNT'] = stockPriceXQuantity - product.OFFER_DISCOUNT_VALUE;
+          }
+        }
+        let productPriceXQuantity = (product['STOCK_PRICE_AFTER_DISCOUNT'] ? product['STOCK_PRICE_AFTER_DISCOUNT'] : STOCK_SELLING_PRICE * product.CART_QUANTITY);
+        totalAmountExcelVat += productPriceXQuantity;
+        totalVatAmount += (product.STOCK_VAT_PERCENTAGE ? product.STOCK_VAT_PERCENTAGE / 100 : 0) * productPriceXQuantity
       });
       this.paymentSummary.subTotalExcelVat.amount =
         totalAmountExcelVat;
-      totalVatAmount +=
-        (this.vatTax ? this.vatTax / 100 : 0) * totalAmountExcelVat;
+      // totalVatAmount +=
+      //   (this.vatTax ? this.vatTax / 100 : 0) * totalAmountExcelVat;
+
       this.paymentSummary.subTotalInclVat.amount = (
         totalVatAmount + totalAmountExcelVat
       );
@@ -704,7 +733,7 @@ export default {
     },
   },
   watch: {
-    $route(to, from) {
+    $route() {
       this.getCmsSettings();
       this.productId = this.$route.query.productId;
       if (this.productId) {
@@ -731,71 +760,71 @@ export default {
   gap: 2em;
 
   .payment-method-section {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5em;
+
+    .heading {
+      color: #1e445c;
+      font-size: 20px;
+      font-weight: 400;
+    }
+
+    .methods-wrapper {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 1em;
+
+      .particular-method {
         width: 100%;
         display: flex;
-        flex-direction: column;
         gap: 1.5em;
+        align-items: center;
+        padding: 0.5em 1.5em;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        cursor: pointer;
 
-        .heading {
-          color: #1e445c;
-          font-size: 20px;
-          font-weight: 400;
+        &.active {
+          border: 1px solid var(--theme-default);
         }
 
-        .methods-wrapper {
-          width: 100%;
-          display: flex;
-          flex-direction: column;
-          gap: 1em;
-
-          .particular-method {
-            width: 100%;
-            display: flex;
-            gap: 1.5em;
-            align-items: center;
-            padding: 0.5em 1.5em;
-            border: 1px solid #e2e8f0;
-            border-radius: 10px;
-            cursor: pointer;
-
-            &.active {
-              border: 1px solid var(--theme-default);
-            }
-
-            .radio-field {
-              input[type="radio"] {
-                width: 20px;
-                height: 20px;
-                accent-color: var(--theme-default-accent-color);
-                border: none;
-                outline: none;
-              }
-            }
-
-            .method-logo {
-              width: 59px;
-              height: 59px;
-              background: #f8f8f8;
-              border-radius: 5px;
-              display: flex;
-              align-items: center;
-              justify-content: center;
-
-              img {
-                width: 42px;
-                height: 15px;
-                object-fit: cover;
-              }
-            }
-
-            .method-title {
-              font-size: 20px;
-              font-weight: 400;
-              color: #1c1c27;
-            }
+        .radio-field {
+          input[type="radio"] {
+            width: 20px;
+            height: 20px;
+            accent-color: var(--theme-default-accent-color);
+            border: none;
+            outline: none;
           }
         }
+
+        .method-logo {
+          width: 59px;
+          height: 59px;
+          background: #f8f8f8;
+          border-radius: 5px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+
+          img {
+            width: 42px;
+            height: 15px;
+            object-fit: cover;
+          }
+        }
+
+        .method-title {
+          font-size: 20px;
+          font-weight: 400;
+          color: #1c1c27;
+        }
       }
+    }
+  }
 
   .injected-html /deep/ p {
     margin-block-start: 0 !important;
@@ -942,6 +971,14 @@ export default {
                 font-size: 16px;
                 font-weight: 400;
                 color: var(--theme-default);
+                display: flex;
+                align-items: center;
+                gap: .5em;
+
+                span.strike {
+                  text-decoration: line-through;
+                  color: rgb(196, 189, 189);
+                }
               }
             }
           }
@@ -965,6 +1002,12 @@ export default {
               @media screen and (max-width: 535px) {
                 flex-direction: column;
                 gap: 3px;
+              }
+
+              .free-quantity {
+                color: #6ab654;
+                font-size: 16px;
+                font-weight: 400;
               }
 
               .operator {

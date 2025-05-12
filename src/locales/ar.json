@@ -1057,7 +1057,7 @@
  "productStockFull": "لا يمكنك شراء أكثر من الأسهم",
  "subTotalExcelVat": "المجموع الفرعي (باستثناء ضريبة القيمة المضافة)",
  "subTotalInclVat": "المجموع الفرعي (شامل ضريبة القيمة المضافة)",
- "totalVat": "إجمالي ضريبة القيمة المضافة ({percentage}٪)",
+ "totalVat": "إجمالي ضريبة القيمة المضافة",
  "couponDiscount": "خصم قسيمة",
  "tologinyour":"لتسجيل الدخول إلى حسابك، أدخل التفاصيل المطلوبة",
  "Login": "سجل دخولك",
@@ -1145,5 +1145,6 @@
 "on_hold":"في الانتظار",
 "productsToBuy": "بشراء هذه المنتجات",
 "freeProductsToGet": "ستحصل على هذه المنتجات مجاناً",
-"discountProductsToGet": "ستحصل على خصم {discount} على هذه المنتجات"
+"discountProductsToGet": "ستحصل على خصم {discount} على هذه المنتجات",
+"quantity": "الكمية"
 }

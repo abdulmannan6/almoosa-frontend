@@ -1060,7 +1060,7 @@
  "productStockFull": "You cannot buy more than the stock",
  "subTotalExcelVat": "Subtotal (Excel. VAT)",
  "subTotalInclVat": "Subtotal (Incl. VAT)",
-  "totalVat": "Total VAT ({percentage}%)",
+  "totalVat": "Total VAT",
   "couponDiscount": "Coupon Discount",
   "tologinyour":"To login to your account ,enter the Required Details",
   "Login": "login",
@@ -1149,5 +1149,6 @@
 "productsToBuy": "By buying these products",
 "freeProductsToGet": "You'll get these products free",
 "discountProductsToGet": "You'll get the discount of {discount} on these products",
-"fillOutThisField": "Please fill out this field"
+"fillOutThisField": "Please fill out this field",
+"quantity": "Quantity"
 }

@@ -34,7 +34,9 @@ export const EPharmacyService = {
   sendTicketMessage,
   createSupportTicket,
   deleteSupportTicket,
-  getOffers
+  getOffers,
+  getOfferById,
+  getOfferProducts
 }
 
 
@@ -206,6 +208,20 @@ function getOrderById(id) {
   return axios({
     method: apiPath.ePharmacy.getOrderById(id).method,
     url: apiPath.ePharmacy.getOrderById(id).url,
+  })
+}
+
+function getOfferById(id) {
+  return axios({
+    method: apiPath.ePharmacy.getOfferById(id).method,
+    url: apiPath.ePharmacy.getOfferById(id).url,
+  })
+}
+
+function getOfferProducts(id) {
+  return axios({
+    method: apiPath.ePharmacy.getOfferProducts(id).method,
+    url: apiPath.ePharmacy.getOfferProducts(id).url,
   })
 }
 
