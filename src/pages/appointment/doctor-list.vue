@@ -325,8 +325,12 @@ export default {
         return;
       }
 
-      this.fromTime = from.format("hh:mm A");
-      this.toTime = to.format("hh:mm A");
+      this.fromTime = from.locale("en").format("hh:mm A");
+      this.toTime = to.locale("en").format("hh:mm A");
+
+      console.log("From:", this.fromTime);
+      console.log("To:", this.toTime);
+
       this.currentPage = 1;
       this.filteredDoctors = [];
       this.loadingMore = false;
