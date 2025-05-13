@@ -1104,7 +1104,7 @@ export default {
         return !Object.values(this.doctorState).includes(false);
       } else {
         this.areaState = this.area != "";
-        this.emailState = this.email != "";
+        // this.emailState = this.email != "";
         this.cityState = this.city != "";
         this.districtState = this.district != "";
         this.phoneNumberState = this.validPhoneNumber(this.phoneNumber);
@@ -1114,7 +1114,7 @@ export default {
         return (
           this.areaState &&
           this.cityState &&
-          this.emailState &&
+          // this.emailState &&
           this.districtState &&
           this.phoneNumberState &&
           this.secondaryPhoneNumberState
