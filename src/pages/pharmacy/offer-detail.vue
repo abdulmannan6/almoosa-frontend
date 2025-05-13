@@ -14,7 +14,7 @@
                 </div>
             </div>
 
-            <div class="products-wrapper" :class="{ short: products.length < 4 }">
+            <div class="products-wrapper" :class="{ short: products.length < 6 }">
                 <div class="particular-product" v-for="product of products">
                     <ProductCard :product="product" @onChangeFavorite="onChangeFavorite($event)" />
                 </div>
@@ -114,21 +114,54 @@ export default {
             }
         }
 
-        .products-wrapper {
-            width: 100%;
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-            gap: 1em;
 
-            &.short {
-                display: flex;
-                gap: 1em;
+                .products-wrapper {
+                    width: 100%;
+                    // display: flex;
+                    // justify-content:start;
+                    // gap: 10px;
+                    // flex-wrap: wrap;
+                    display: grid;
+                    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+                    gap: 1em;
 
-                .particular-product {
-                    width: 180px;
+                    @media screen and(max-width:444px) {
+                        display: flex;
+                        justify-content: center;
+                        flex-wrap: wrap;
+                    }
+
+                    &.short {
+                        display: flex;
+                        gap: 1.6em;
+                        flex-wrap: wrap;
+                        /* .particular-product{
+                            width: 180px;
+                        } */
+                    }
                 }
-            }
-        }
+        // .products-wrapper {
+        //     width: 100%;
+        //     display: grid;
+        //     grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        //     gap: 1em;
+        //         &.short {
+        //                 display: flex;
+        //                 gap: 1.6em;
+        //                 flex-wrap: wrap;
+        //                 /* .particular-product{
+        //                     width: 180px;
+        //                 } */
+        //             }
+        //     // &.short {
+        //     //     display: flex;
+        //     //     gap: 1em;
+
+        //     //     .particular-product {
+        //     //         width: 180px;
+        //     //     }
+        //     // }
+        // }
     }
 
     .my-favorites-header {
