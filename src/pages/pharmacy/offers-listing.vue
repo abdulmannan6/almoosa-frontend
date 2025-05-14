@@ -14,29 +14,8 @@
                 </div>
             </div>
             <div class="offers-wrapper">
-                <div class="particular-offer" v-for="offer of offers">
+                <div class="particular-offer" v-for="offer of offers" @click="goToOfferDetail(offer)">
                     <img :src="getPharmacyImageUrl(offer.BANNER_URL)" alt="">
-                    <!-- <div class="offer-left">
-                        <div class="offer-detail">
-                            <div class="offer-label">
-                                <span>{{ $t('special-offer') }}</span>
-                            </div>
-                            <div class="offer-title">
-                                <span>Claritin® Tablets</span>
-                            </div>
-                            <div class="offer-discount w300">
-                                <span>Get 20% off</span>
-                            </div>
-                            <div class="purchase-btn">
-                                <button>{{ $t('purchase-Now') }} </button>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="offer-right">
-                        <div class="product-image">
-                            <img src="../../assets/images/pharmacy/claritin medicine.png" alt="">
-                        </div>
-                    </div> -->
                 </div>
             </div>
         </div>
@@ -59,9 +38,12 @@ export default {
                 const status = resp.data.status;
                 if (status) {
                     this.offers = resp.data.data.items;
-                    this.offers = [...this.offers, ...this.offers, ...this.offers]
+                    this.offers = [...this.offers]
                 }
             })
+        },
+        goToOfferDetail(offer) {
+            this.$router.push({ name: 'Offer Detail', query: { offer: JSON.stringify(offer) } });
         },
     },
     mounted() {

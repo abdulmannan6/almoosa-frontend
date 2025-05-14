@@ -34,14 +34,13 @@
                     </swiper> -->
 
 
-  <div
-    class="slider-wrapper"
-    :style="{ transform: `translateX(-${currentIndex * (slideWidthWithGap)}%)` }"
-  >
-    <div class="slide" v-for="(slide, index) in offers" :key="index">
-      <img :src="getPharmacyImageUrl(slide.BANNER_URL)" :alt="'Slide ' + index" />
-    </div>
-  </div>
+                    <div class="slider-wrapper"
+                        :style="{ transform: `translateX(-${currentIndex * (slideWidthWithGap)}%)` }">
+                        <div class="slide" v-for="(slide, index) in offers" :key="index"
+                            @click="goToOfferDetail(slide)">
+                            <img :src="getPharmacyImageUrl(slide.BANNER_URL)" :alt="'Slide ' + index" />
+                        </div>
+                    </div>
 
                     <!-- <div class="slider-wrapper" ref="track" :style="{ width: `${offers.length * 85}%` }">
                         <div class="slide" v-for="(slide, index) of offers" :key="index"
@@ -243,9 +242,9 @@ export default {
     data() {
         return {
 
-   currentIndex: 0,
-      intervalId: null,
-      slideWidthWithGap: 94, // 92% width + 2% gap
+            currentIndex: 0,
+            intervalId: null,
+            slideWidthWithGap: 94, // 92% width + 2% gap
             symptoms: [],
             categories: [],
             brands: [],
@@ -350,11 +349,11 @@ export default {
         goToOfferDetail(offer) {
             this.$router.push({ name: 'Offer Detail', query: { offer: JSON.stringify(offer) } });
         },
-         startSlider() {
-     this.intervalId = setInterval(() => {
-        this.currentIndex = (this.currentIndex + 1) % this.offers.length;
-      }, 1500);
-    },
+        startSlider() {
+            this.intervalId = setInterval(() => {
+                this.currentIndex = (this.currentIndex + 1) % this.offers.length;
+            }, 1500);
+        },
     },
     mounted() {
         this.getHomePageListing();
@@ -366,8 +365,8 @@ export default {
         this.startSlider()
     },
     beforeDestroy() {
-    clearInterval(this.intervalId);
-  },
+        clearInterval(this.intervalId);
+    },
 }
 </script>
 
@@ -508,29 +507,29 @@ export default {
 
 
 
-.slider-main {
-  overflow: hidden;
-  width: 100%;
+    .slider-main {
+        overflow: hidden;
+        width: 100%;
 
-  .slider-wrapper {
-    display: flex;
-    transition: transform 0.5s ease-in-out;
-    gap: 2%;
-  }
+        .slider-wrapper {
+            display: flex;
+            transition: transform 0.5s ease-in-out;
+            gap: 2%;
+        }
 
-  .slide {
-    flex: 0 0 92%;
-    height: 430px;
+        .slide {
+            flex: 0 0 92%;
+            height: 430px;
 
-    img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      border-radius: 14px;
-      display: block;
+            img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+                border-radius: 14px;
+                display: block;
+            }
+        }
     }
-  }
-}
 
 
 

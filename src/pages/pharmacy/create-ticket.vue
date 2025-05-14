@@ -40,7 +40,7 @@
                             <label class="field-attach" for="ATTACHMENT">
                                 <img src="../../assets/images/header/attach-icon.svg" @click="triggerFileInput">
                                 <input type="file" @change="handleFileUpload" class="hidden-input" id="ATTACHMENT"
-                                    accept="image/*,application/pdf" required>
+                                    accept="image/*,application/pdf">
                                 <div class="file-name" v-if="formData.ATTACHMENT">{{
                                     formData.ATTACHMENT.name }}</div>
                             </label>
@@ -87,8 +87,10 @@ export default {
         onSubmit() {
             const formData = { ...this.formData };
             const body = new FormData();
-            formData.FILES = [formData.ATTACHMENT];
-            delete formData.ATTACHMENT;
+            if (formData.ATTACHMENT) {
+                formData.FILES = [formData.ATTACHMENT];
+                delete formData.ATTACHMENT;
+            }
             for (let key in formData) {
                 if (Array.isArray(formData[key])) {
                     formData[key].forEach(i => body.append(key, i));
