@@ -34,14 +34,14 @@
                     </swiper> -->
 
 
-  <div
-    class="slider-wrapper"
-    :style="{ transform: `translateX(-${currentIndex * (slideWidthWithGap)}%)` }"
-  >
-    <div class="slide" v-for="(slide, index) in offers" :key="index">
-      <img :src="getPharmacyImageUrl(slide.BANNER_URL)" :alt="'Slide ' + index" />
-    </div>
-  </div>
+                    <div
+                        class="slider-wrapper"
+                        :style="{ transform: `translateX(-${currentIndex * (slideWidthWithGap)}%)` }"
+                    >
+                        <div class="slide" v-for="(slide, index) in offers" :key="index">
+                        <img :src="getPharmacyImageUrl(slide.BANNER_URL)" :alt="'Slide ' + index" />
+                        </div>
+                    </div>
 
                     <!-- <div class="slider-wrapper" ref="track" :style="{ width: `${offers.length * 85}%` }">
                         <div class="slide" v-for="(slide, index) of offers" :key="index"

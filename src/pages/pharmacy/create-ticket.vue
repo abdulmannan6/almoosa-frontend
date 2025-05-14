@@ -18,7 +18,7 @@
                         <label class="w200">{{ $t('subject') }}</label>
                         <div class="field-wrap">
                             <div class="field-2">
-                                <input type="text" v-model="formData.SUBJECT" :placeholder="$t('enterYourMessage')"
+                                <input type="text" v-model="formData.SUBJECT" :placeholder="$t('enteryourSubject')"
                                     required>
                             </div>
                         </div>
@@ -26,10 +26,10 @@
 
                     <div class="textarea-field">
                         <label class="w200">{{ $t('message') }}</label>
-                        <div class="field-wrap">
+                        <div class="field-wrap"> 
                             <div class="field-2">
                                 <textarea class="custom-textarea" v-model="formData.MESSAGE"
-                                    :placeholder="$t('Your MESSAGE here')" required></textarea>
+                                    :placeholder="$t('yourMessageHere')" required></textarea>
                             </div>
                         </div>
                     </div>

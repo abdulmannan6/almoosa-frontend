@@ -1146,5 +1146,8 @@
 "productsToBuy": "بشراء هذه المنتجات",
 "freeProductsToGet": "ستحصل على هذه المنتجات مجاناً",
 "discountProductsToGet": "ستحصل على خصم {discount} على هذه المنتجات",
-"quantity": "الكمية"
+"quantity": "الكمية",
+"yourMessageHere":"رسالتك هنا"
+
+
 }
