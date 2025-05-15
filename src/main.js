@@ -14,6 +14,7 @@ import VueExcelXlsx from "vue-excel-xlsx";
 import moment from 'moment-timezone'
 import PerPage from "./components/per_page"
 import ASHDatePicker from "./components/ash_datepicker"
+import ASHTimePicker from "./components/ash_timepicker"
 import Multiselect from "vue-multiselect";
 import vue2Dropzone from 'vue2-dropzone';
 import "./components/svgIcons"
@@ -47,6 +48,7 @@ Vue.component(PxCard.name, PxCard)
 Vue.component("vueDropzone", vue2Dropzone)
 Vue.component('perpage', PerPage)
 Vue.component('ash-datepicker', ASHDatePicker)
+Vue.component('ash-timepicker', ASHTimePicker)
 Vue.component('date-picker', DatePicker)
 Vue.component('multiselect', Multiselect)
 

@@ -120,8 +120,8 @@
     </div>
   </b-modal>
 </template>
-  
-  <script>
+
+<script>
 export default {
   props: ["doctorId", "appointmentType", "clinicId"],
   data() {
@@ -165,7 +165,10 @@ export default {
         this.showOnlineConfirm = true;
         return;
       }
-      this.$emit("select", this.selectedType);
+      console.log("Selected Clinic ID:", this.clinicId);
+      console.log("Doctor ID:", this.doctorId);
+      console.log("Selected Appointment Type:", this.selectedType);
+      // this.$emit("select", this.selectedType);
     },
     resetSelection() {
       this.showOnlineConfirm = false;
@@ -174,8 +177,8 @@ export default {
   },
 };
 </script>
-  
-  <style lang="scss" scoped>
+
+<style lang="scss" scoped>
 .heading {
   font-size: 1.5rem;
   color: var(--theme-secondary);

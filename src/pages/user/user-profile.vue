@@ -272,6 +272,34 @@
                 />
               </div>
             </div>
+                <div class="profile-info-card">
+              <div class="profile-info-card-logo">
+                <img src="../../assets/images/home.svg" alt="" />
+              </div>
+              <div class="profile-info-card-detail">
+                <div class="profile-info-card-detail-title">
+                  {{ $t("profile.email") }}
+                </div>
+                <div
+                  class="profile-info-card-detail-value"
+                  :class="{ inactive: !isEditing }"
+                >
+                  <b-form-input
+                    v-model="email"
+                    :state="emailState"
+                    :placeholder="$t('profile.email')"
+                    :disabled="!isEditing"
+                  ></b-form-input>
+                </div>
+              </div>
+              <div class="profile-info-card-option">
+                <img
+                  src="../../assets/images/pencil.svg"
+                  alt=""
+                  v-if="isEditing"
+                />
+              </div>
+            </div>
             <div class="profile-info-card">
               <div class="profile-info-card-logo">
                 <img src="../../assets/images/clinical-warning.svg" alt="" />
@@ -637,6 +665,8 @@ export default {
       isEditing: false,
       areaState: null,
       area: "",
+      email: "",
+      emailState: null,
       cityState: null,
       city: "",
       districtState: null,
@@ -1041,8 +1071,10 @@ export default {
         this.district = this.getUserInfo.district;
         this.phoneNumber = this.getUserInfo.phone_number;
         this.secondaryPhoneNumber = this.getUserInfo.secondary_phone_number;
-
+        this.email = this.getUserInfo.email_address;
+        
         this.areaState = null;
+        this.emailState = null;
         this.cityState = null;
         this.districtState = null;
         this.phoneNumberState = null;
@@ -1072,6 +1104,7 @@ export default {
         return !Object.values(this.doctorState).includes(false);
       } else {
         this.areaState = this.area != "";
+        // this.emailState = this.email != "";
         this.cityState = this.city != "";
         this.districtState = this.district != "";
         this.phoneNumberState = this.validPhoneNumber(this.phoneNumber);
@@ -1081,6 +1114,7 @@ export default {
         return (
           this.areaState &&
           this.cityState &&
+          // this.emailState &&
           this.districtState &&
           this.phoneNumberState &&
           this.secondaryPhoneNumberState
@@ -1130,6 +1164,7 @@ export default {
         } else {
           updateUserObj = {
             area: this.area,
+            email: this.email,
             city: this.city,
             district: this.district,
             mobile_number: this.phoneNumber,
