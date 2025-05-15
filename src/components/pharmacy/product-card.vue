@@ -5,7 +5,8 @@
                 <div class="offer-label" v-if="product.PRODUCT_IS_NO_STOCK && !product.PRODUCT_IS_PRE_ORDER_ITEM">
                     {{ $t('sold-out') }}
                 </div>
-                <div class="offer-label limited-stock" v-else-if="product.PRODUCT_IS_LIMITED_STOCK && !product.PRODUCT_IS_NO_STOCK">
+                <div class="offer-label limited-stock"
+                    v-else-if="product.PRODUCT_IS_LIMITED_STOCK && !product.PRODUCT_IS_NO_STOCK">
                     {{ $t('limited-stock') }}
                 </div>
                 <div class="offer-label" v-if="product.PRODUCT_IS_PRE_ORDER_ITEM"
@@ -20,13 +21,15 @@
         </div>
         <div class="product-image-wrapper" @click="goToProductDetail()">
             <div class="product-image">
-                <img :src="product.IMAGE ? getPharmacyImageUrl(product.IMAGE) : require('../../assets/images/pharmacy/product-placeholder.png')" alt="">
+                <img :src="product.IMAGE ? getPharmacyImageUrl(product.IMAGE) : require('../../assets/images/pharmacy/product-placeholder.png')"
+                    alt="">
             </div>
         </div>
         <div class="product-detail">
             <div class="remaining-quantity">
-                <span v-if="product.PRODUCT_IS_LIMITED_STOCK && !product.PRODUCT_IS_NO_STOCK">{{ $t('remaining-quantity') }} {{
-                    product.STOCK_QUANTITY }}</span>
+                <span v-if="product.PRODUCT_IS_LIMITED_STOCK && !product.PRODUCT_IS_NO_STOCK">{{
+                    $t('remaining-quantity') }} {{
+                        product.STOCK_QUANTITY }}</span>
             </div>
             <div class="product-title w300">
                 <span>{{ getTitle(getLangSpecifiedString(product.VIEWPRODUCT_MEDICINE_NAME,
@@ -85,7 +88,7 @@ export default {
             this.product.CART_COUNT++;
             this.product.STOCK_QUANTITY--;
             const { PRODUCT_ID } = this.product;
-            EPharmacyService.addToCart({ PRODUCT_ID, QUANTITY: 1 }).then((resp) => {
+            EPharmacyService.addToCart({ PRODUCT_ID, QUANTITY: 1, IS_OFFERED: window.location.pathname === '/pharmacy/offer-detail' }).then((resp) => {
                 const status = resp.data.status;
                 if (status) {
                     const { count = 0, GUEST_ID = null } = resp.data.data;
@@ -100,7 +103,7 @@ export default {
             })
         },
         goToProductDetail() {
-            this.$router.push({ name: 'Product Detail', query: { id: this.product.PRODUCT_ID } });
+            this.$router.push({ name: 'Product Detail', query: { id: this.product.PRODUCT_ID, isOffered: window.location.pathname === '/pharmacy/offer-detail' } });
         },
         toggleNotifyAvailability() {
             if (this.isUserAuthenticated) {
@@ -110,7 +113,7 @@ export default {
                 this.toggleAuthDialog();
             }
         },
-        onChangeFavorite(isFavorite){
+        onChangeFavorite(isFavorite) {
             this.$emit('onChangeFavorite', isFavorite);
         },
         toggleFavorite() {
@@ -162,8 +165,9 @@ export default {
     border: 1px solid #E2E8F0;
     height: 290px;
     width: 193px;
-    @media screen and(max-width:407px){
-          width: 200px;
+
+    @media screen and(max-width:407px) {
+        width: 200px;
     }
 
     .fav-icon {

@@ -4,7 +4,8 @@
             <div class="product-detail">
                 <div class="product-image-section">
                     <div class="product-image">
-                        <img :src="currentProdImage ? getPharmacyImageUrl(currentProdImage) : require('../../assets/images/pharmacy/product-placeholder.png')" alt="">
+                        <img :src="currentProdImage ? getPharmacyImageUrl(currentProdImage) : require('../../assets/images/pharmacy/product-placeholder.png')"
+                            alt="">
                     </div>
                 </div>
                 <div class="product-information">
@@ -189,6 +190,7 @@ export default {
                     answer_en: '',
                 },
             ],
+            isOffered: false,
             relatedProducts: [],
             currentProdImage: '',
             productId: null,
@@ -260,7 +262,7 @@ export default {
                 this.product.CART_COUNT++;
                 this.product.STOCK_QUANTITY--;
                 const { PRODUCT_ID } = this.product;
-                EPharmacyService.addToCart({ PRODUCT_ID, QUANTITY: 1 }).then((resp) => {
+                EPharmacyService.addToCart({ PRODUCT_ID, QUANTITY: 1, IS_OFFERED: this.isOffered ? true : false }).then((resp) => {
                     const { status = false } = resp.data;
                     const { GUEST_ID } = resp.data.data;
                     if (!status) {
@@ -291,7 +293,7 @@ export default {
                 this.product.CART_COUNT--;
                 this.product.STOCK_QUANTITY++;
                 const { PRODUCT_ID, CART_COUNT: QUANTITY, CART_ID } = this.product;
-                EPharmacyService.updateCart(CART_ID, { PRODUCT_ID, QUANTITY }).then((resp) => {
+                EPharmacyService.updateCart(CART_ID, { PRODUCT_ID, QUANTITY, IS_OFFERED: this.isOffered ? true : false }).then((resp) => {
                     const status = resp.data.status;
                     if (!status) {
                         this.product.CART_COUNT++;
@@ -351,6 +353,7 @@ export default {
     },
     mounted() {
         this.productId = this.$route.query.id;
+        this.isOffered = this.$route.query.isOffered;
         this.getProductDetail();
         this.getRelatedProducts();
     }
