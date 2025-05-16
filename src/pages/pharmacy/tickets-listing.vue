@@ -157,7 +157,7 @@ export default {
         { title: 'all', value: '' },
         { title: 'onHold', value: 'on_hold' },
         { title: 'pending', value: 'pending' },
-        { title: 'progress', value: 'in_progress' },
+        { title: 'progress', value: 'in_Progress' },
         { title: 'completed', value: 'completed' },
       ],
       messageTimeInterval: null,
@@ -182,6 +182,7 @@ export default {
       if (s === 'on_hold') return 'orange';
       if (s === 'completed') return 'green';
       if (s === 'pending') return 'yellow';
+      if (s === 'in_progress') return 'red';
       return ''; // default
     },
     onPerPageChange(event) {
@@ -509,6 +510,12 @@ export default {
           height: 10px;
           border-radius: 50%;
           background-color: yellow;
+        }
+         .red {
+          width: 10px;
+          height: 10px;
+          border-radius: 50%;
+          background-color: red;
         }
       }
 
