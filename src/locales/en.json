@@ -1150,5 +1150,7 @@
 "freeProductsToGet": "You'll get these products free",
 "discountProductsToGet": "You'll get the discount of {discount} on these products",
 "fillOutThisField": "Please fill out this field",
-"quantity": "Quantity"
+"quantity": "Quantity",
+"yourMessageHere":"your message here",
+"enteryourSubject":"Enter your Subject"
 }
