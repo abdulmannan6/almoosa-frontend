@@ -1100,7 +1100,7 @@
  "enteryourName":"Enter your Name",
  "enteryourPhonenumber":"Enter your Phone number",
  "enteryourEmail":"Enter your Email",
- "enteryourSubject":"Enter your Subject",
+ "enteryourSubject":"Enter your subject",
  "enterYourMessage":"Enter your message here.....",
  "subject":"Subject",
  "phoneNumber":"Phone Number",
@@ -1152,5 +1152,5 @@
 "fillOutThisField": "Please fill out this field",
 "quantity": "Quantity",
 "yourMessageHere":"your message here",
-"enteryourSubject":"Enter your Subject"
+"enteryourSubject":"Enter your subject"
 }

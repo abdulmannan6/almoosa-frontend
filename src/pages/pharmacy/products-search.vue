@@ -6,7 +6,7 @@
             </div>
         </div> -->
 
-        <div class="data-not-found" v-if="!products.length && !getLoading">
+        <div class="data-not-found" v-if="!products.length && !getLoading && isLoading">
             <div class="message">
                 <h3>{{ $t('dataNotFound') }}</h3>
             </div>
@@ -24,9 +24,21 @@
                     <ProductCard :product="product" />
                 </div>
             </div>
-            <div class="load-more-btn" v-if="filters.totalPages > filters.page">
+            <!-- <div class="load-more-btn" v-if="filters.totalPages > filters.page">
                 <button @click="getProducts()">{{ $t('loadMore') }}</button>
-            </div>
+            </div> -->
+
+
+             <!-- Show only when not loading -->
+                <div class="load-more-btn" v-if="!isLoading && filters.totalPages > filters.page">
+                    <button @click="getProducts(true)">{{ $t('loadMore') }}</button>
+                </div>
+
+                <!-- Loader shown only when load more is clicked -->
+                <div class="loader-section" v-if="isLoading">
+                    <span class="loader"></span>
+                </div>
+
         </div>
     </div>
 </template>
@@ -73,6 +85,37 @@
                 }
             }
         }
+
+// this si the loader section from the admin panel  to here
+    .loader-section {
+        width: 100%;
+        display: flex;
+        justify-content: center;
+        padding-top: 1em;
+
+        .loader {
+            width: 40px;
+            height: 40px;
+            border: 5px solid #6AB654;
+            border-bottom-color: transparent;
+            border-radius: 50%;
+            display: inline-block;
+            box-sizing: border-box;
+            animation: rotation 1s linear infinite;
+        }
+
+        @keyframes rotation {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+    }
+
+
 
         .load-more-btn {
             width: 100%;
@@ -146,6 +189,7 @@ export default {
     },
     data() {
         return {
+            isLoading:false,
             products: [],
             search: '',
             filters: {
@@ -156,7 +200,16 @@ export default {
         }
     },
     methods: {
-        getProducts() {
+   getProducts(triggeredByLoadMore = false) {
+            if (triggeredByLoadMore) {
+                console.log("condtion fo loadmore then once trigger ")
+                this.isLoading = true;
+                console.log("value of isLoading var", this.isLoading)
+            }
+
+
+
+
             this.filters.page++;
             // const query = this.getQuery();
             const query = `?search=${this.search}&searchBy=VIEWPRODUCT.NAME&page=${this.filters.page}&perPage=${this.filters.limit}`;
@@ -170,7 +223,12 @@ export default {
                     }
                     this.filters.totalPages = resp.data.data.totalPages;
                 }
-            })
+            }).
+            finally(() => {
+                    if (triggeredByLoadMore) {
+                        this.isLoading = false;
+                    }
+                });
         },
         // getQuery() {
         //     return `?${this.type === 'symptom' ? `reliefIds=${this.id}` : this.type === 'category' ? `categoryIds=${this.id}` : this.type === 'brand' ? `brandId=${this.id}` : `type=${this.title.title_en}`}&perPage=${this.filters.limit}&page=${this.filters.page}`;

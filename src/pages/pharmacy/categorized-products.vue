@@ -1,6 +1,6 @@
 <template>
     <div class="my-favorites-main">
-        <div class="data-not-found" v-if="!products.length && !getLoading">
+        <div class="data-not-found" v-if="!products.length && !getLoading ">
             <div class="message">
                 <h3>{{ $t('dataNotFound') }}</h3>
             </div>
@@ -24,13 +24,119 @@
                         <ProductCard :product="product" />
                     </div>
                 </div>
-                <div class="load-more-btn" v-if="filters.totalPages > filters.page">
+
+
+                <!-- Show only when not loading -->
+                <div class="load-more-btn" v-if="!isLoading && filters.totalPages > filters.page">
+                    <button @click="getProducts(true)">{{ $t('loadMore') }}</button>
+                </div>
+
+                <!-- Loader shown only when load more is clicked -->
+                <div class="loader-section" v-if="isLoading">
+                    <span class="loader"></span>
+                </div>
+
+
+                <!-- <div class="load-more-btn" v-if="filters.totalPages > filters.page">
                     <button @click="getProducts()">{{ $t('loadMore') }}</button>
                 </div>
+    
+                    <div class="loader-section" v-if="isLoading">
+                            <span class="loader"></span>
+                    </div> -->
+
+
             </div>
         </template>
     </div>
 </template>
+
+
+<script>
+import ProductCard from '../../components/pharmacy/product-card.vue';
+import { EPharmacyService } from '../../services';
+import { mapGetters } from 'vuex';
+
+export default {
+    name: 'categorized-products',
+    components: {
+        ProductCard
+    },
+    data() {
+        return {
+            isLoading: false,
+            isInitialLoad: true, // track first page load
+            products: [],
+            id: null,
+            title: {
+                title_ar: '',
+                title_en: '',
+            },
+            filters: {
+                page: 0,
+                totalPages: 0,
+                limit: 20
+            },
+            type: 'category',
+        }
+    },
+    mounted() {
+        this.title.title_en = this.$route.query.title_en;
+        this.title.title_ar = this.$route.query.title_ar;
+        this.id = this.$route.query.id;
+        this.type = this.$route.query.type;
+        this.getProducts();
+    },
+    methods: {
+        getProducts(triggeredByLoadMore = false) {
+            if (triggeredByLoadMore) {
+                console.log("condtion fo loadmore then once trigger ")
+                this.isLoading = true;
+                console.log("value of isLoading var", this.isLoading)
+            }
+
+            this.filters.page++;
+            const query = this.getQuery();
+
+            EPharmacyService.getProducts(query)
+                .then((resp) => {
+                    if (resp.data.status) {
+                        this.products = [...this.products, ...resp.data.data.items];
+                        this.filters.totalPages = resp.data.data.totalPages;
+                    }
+                })
+                .finally(() => {
+                    if (triggeredByLoadMore) {
+                        this.isLoading = false;
+                    }
+                });
+        },
+
+
+        // getProducts() {
+        //     this.isLoading=true
+        //     this.filters.page++;
+        //     const query = this.getQuery();
+        //     EPharmacyService.getProducts(query).then((resp) => {
+        //         const status = resp.data.status;
+        //         if (status) {
+        //             this.products = [...this.products, ...resp.data.data.items];
+        //             this.filters.totalPages = resp.data.data.totalPages;
+        //         }
+        //     })
+        //         .finally(() => {
+        //     this.isLoading = false;
+        // });
+        // },
+        getQuery() {
+            return `?${this.type === 'symptom' ? `reliefIds=${this.id}` : this.type === 'category' ? `categoryIds=${this.id}` : this.type === 'brand' ? `brandId=${this.id}` : `type=${this.title.title_en}`}&perPage=${this.filters.limit}&page=${this.filters.page}`;
+        }
+    },
+    computed: {
+        ...mapGetters("user", ['getLoading']),
+    }
+}
+</script>
 
 <style lang="scss" scoped>
 .my-favorites-main {
@@ -49,10 +155,42 @@
         width: 100%;
         height: 70vh;
 
-        @media screen and (max-width: 920px){
+        @media screen and (max-width: 920px) {
             height: 50vh;
         }
     }
+
+    // this si the loader section from the admin panel  to here
+    .loader-section {
+        width: 100%;
+        display: flex;
+        justify-content: center;
+        padding-top: 1em;
+
+        .loader {
+            width: 40px;
+            height: 40px;
+            border: 5px solid #6AB654;
+            border-bottom-color: transparent;
+            border-radius: 50%;
+            display: inline-block;
+            box-sizing: border-box;
+            animation: rotation 1s linear infinite;
+        }
+
+        @keyframes rotation {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+    }
+
+
+
 
     .product-section {
         width: 100%;
@@ -146,58 +284,3 @@
     }
 }
 </style>
-
-<script>
-import ProductCard from '../../components/pharmacy/product-card.vue';
-import { EPharmacyService } from '../../services';
-import { mapGetters } from 'vuex';
-
-export default {
-    name: 'categorized-products',
-    components: {
-        ProductCard
-    },
-    data() {
-        return {
-            products: [],
-            id: null,
-            title: {
-                title_ar: '',
-                title_en: '',
-            },
-            filters: {
-                page: 0,
-                totalPages: 0,
-                limit: 20
-            },
-            type: 'category',
-        }
-    },
-    mounted() {
-        this.title.title_en = this.$route.query.title_en;
-        this.title.title_ar = this.$route.query.title_ar;
-        this.id = this.$route.query.id;
-        this.type = this.$route.query.type;
-        this.getProducts();
-    },
-    methods: {
-        getProducts() {
-            this.filters.page++;
-            const query = this.getQuery();
-            EPharmacyService.getProducts(query).then((resp) => {
-                const status = resp.data.status;
-                if (status) {
-                    this.products = [...this.products, ...resp.data.data.items];
-                    this.filters.totalPages = resp.data.data.totalPages;
-                }
-            })
-        },
-        getQuery() {
-            return `?${this.type === 'symptom' ? `reliefIds=${this.id}` : this.type === 'category' ? `categoryIds=${this.id}` : this.type === 'brand' ? `brandId=${this.id}` : `type=${this.title.title_en}`}&perPage=${this.filters.limit}&page=${this.filters.page}`;
-        }
-    },
-    computed: {
-        ...mapGetters("user", ['getLoading']),
-    }
-}
-</script>
