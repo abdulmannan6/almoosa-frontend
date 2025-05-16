@@ -330,7 +330,7 @@ export default {
                 const status = resp.data.status;
                 if (status) {
                     this.offers = resp.data.data.items;
-                    for (let i = 0; i < 4; i++) this.offers = [...this.offers, ...this.offers];
+                    console.log(this.offers, 'this.offers')
                     // this.offers = [...this.offers, ...this.offers, ...this.offers];
                     setTimeout(() => {
                         const slider = document.querySelector('.slider-wrapper');

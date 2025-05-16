@@ -70,7 +70,12 @@ function isPharmacyModule() {
 
 function isPreventLoadingAPI(url) {
     const path = url.split('?')[0];
-    const apis = [/\/api\/v[1-3]\/tickets\/(\d+)\/messages$/,/\/api\/v[1-9]\/favorites\/\d+$/,/\/api\/v[0-9]+\/products\/home-listing$/];
+    const apis = [
+        /\/api\/v[1-3]\/tickets\/(\d+)\/messages$/,
+        /\/api\/v[1-9]\/favorites\/\d+$/,
+        /\/api\/v[0-9]+\/products\/home-listing$/,
+        /\/api\/v\d+\/products\/listing$/
+    ];
     return apis.some(api => path.match(api));
 }
 
