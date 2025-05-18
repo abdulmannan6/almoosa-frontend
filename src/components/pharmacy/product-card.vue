@@ -88,7 +88,11 @@ export default {
             this.product.CART_COUNT++;
             this.product.STOCK_QUANTITY--;
             const { PRODUCT_ID } = this.product;
-            EPharmacyService.addToCart({ PRODUCT_ID, QUANTITY: 1, IS_OFFERED: window.location.pathname === '/pharmacy/offer-detail' }).then((resp) => {
+            const body = { PRODUCT_ID, QUANTITY: 1 };
+            if(this.isOfferDetailPage){
+                body['OFFER_ID'] = this.product.OFFER_ID;
+            }
+            EPharmacyService.addToCart(body).then((resp) => {
                 const status = resp.data.status;
                 if (status) {
                     const { count = 0, GUEST_ID = null } = resp.data.data;
@@ -103,7 +107,12 @@ export default {
             })
         },
         goToProductDetail() {
-            this.$router.push({ name: 'Product Detail', query: { id: this.product.PRODUCT_ID, isOffered: window.location.pathname === '/pharmacy/offer-detail' } });
+            console.log(this.isOfferDetailPage, 'is offer detail page');
+            const query = { id: this.product.PRODUCT_ID };
+            if(this.isOfferDetailPage){
+                query['offerId'] = this.product.OFFER_ID;
+            }
+            this.$router.push({ name: 'Product Detail', query });
         },
         toggleNotifyAvailability() {
             if (this.isUserAuthenticated) {
@@ -149,6 +158,11 @@ export default {
                 this.toggleAuthDialog();
             }
         }
+    },
+    computed: {
+        isOfferDetailPage(){
+            return window.location.pathname === '/pharmacy/offer-detail'
+        },
     },
     mounted() {
         if (this.product.CART_COUNT) {

@@ -14,7 +14,7 @@
                 </div>
             </div>
             <div class="offers-wrapper">
-                <div class="particular-offer" v-for="offer of offers" @click="goToOfferDetail(offer)">
+                <div class="particular-offer" v-for="offer of offers" @click="goToOfferDetail(offer)" :title="getLangSpecifiedString(offer.TITLE, offer.TITLE_AR)">
                     <img :src="getPharmacyImageUrl(offer.BANNER_URL)" alt="">
                 </div>
             </div>

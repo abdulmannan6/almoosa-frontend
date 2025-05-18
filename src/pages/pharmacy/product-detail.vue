@@ -190,7 +190,7 @@ export default {
                     answer_en: '',
                 },
             ],
-            isOffered: false,
+            offerId: false,
             relatedProducts: [],
             currentProdImage: '',
             productId: null,
@@ -262,7 +262,11 @@ export default {
                 this.product.CART_COUNT++;
                 this.product.STOCK_QUANTITY--;
                 const { PRODUCT_ID } = this.product;
-                EPharmacyService.addToCart({ PRODUCT_ID, QUANTITY: 1, IS_OFFERED: this.isOffered ? true : false }).then((resp) => {
+                const body = { PRODUCT_ID, QUANTITY: 1 };
+                if(this.offerId){
+                    body['OFFER_ID'] = this.offerId;
+                }
+                EPharmacyService.addToCart(body).then((resp) => {
                     const { status = false } = resp.data;
                     const { GUEST_ID } = resp.data.data;
                     if (!status) {
@@ -293,7 +297,7 @@ export default {
                 this.product.CART_COUNT--;
                 this.product.STOCK_QUANTITY++;
                 const { PRODUCT_ID, CART_COUNT: QUANTITY, CART_ID } = this.product;
-                EPharmacyService.updateCart(CART_ID, { PRODUCT_ID, QUANTITY, IS_OFFERED: this.isOffered ? true : false }).then((resp) => {
+                EPharmacyService.updateCart(CART_ID, { PRODUCT_ID, QUANTITY, IS_OFFERED: this.offerId ? true : false }).then((resp) => {
                     const status = resp.data.status;
                     if (!status) {
                         this.product.CART_COUNT++;
@@ -353,7 +357,7 @@ export default {
     },
     mounted() {
         this.productId = this.$route.query.id;
-        this.isOffered = this.$route.query.isOffered;
+        this.offerId = this.$route.query.offerId;
         this.getProductDetail();
         this.getRelatedProducts();
     }
