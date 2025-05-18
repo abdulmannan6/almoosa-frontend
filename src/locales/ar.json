@@ -1143,6 +1143,7 @@
 "send":"يرسل",
 "message":"رسالة",
 "on_hold":"في الانتظار",
+"in_progress":"في تَقَدم",
 "productsToBuy": "بشراء هذه المنتجات",
 "freeProductsToGet": "ستحصل على هذه المنتجات مجاناً",
 "discountProductsToGet": "ستحصل على خصم {discount} على هذه المنتجات",

@@ -214,7 +214,7 @@ export default {
                         height: 35px;
                         border: none;
                         outline: none;
-                        cursor: pointer;
+                        // cursor: pointer;
                     }
 
                     label {
