@@ -102,7 +102,7 @@
 </template>
 
 <script>
-import { mapActions } from "vuex";
+import { mapActions, mapGetters } from "vuex";
 import { EPharmacyService, userService } from "../../services";
 export default {
   name: "productCard",
@@ -128,10 +128,8 @@ export default {
       this.navigateTo("Add To Cart");
     },
     canIncreaseProductQuantity() {
-      const {
-        OFFER_PRODUCT_BUY_PRODUCT_QUANTITY,
-        STOCK_QUANTITY,
-      } = this.product;
+      const { OFFER_PRODUCT_BUY_PRODUCT_QUANTITY, STOCK_QUANTITY } =
+        this.product;
       const wantAmountToIncrease = OFFER_PRODUCT_BUY_PRODUCT_QUANTITY || 1;
       return wantAmountToIncrease <= STOCK_QUANTITY;
     },
@@ -153,7 +151,10 @@ export default {
           if (status) {
             const { count = 0, GUEST_ID = null, CART } = resp.data.data;
             this.setCart(count);
-            this.addCartProduct(CART);
+            // this.addCartProduct({
+            //   ...CART,
+            //   PRODUCT_ID: this.product.PRODUCT_ID,
+            // });
             if (GUEST_ID) {
               userService.setGuestId(GUEST_ID);
             }
@@ -170,7 +171,8 @@ export default {
       const query = { id: this.product.PRODUCT_ID };
       if (this.isOfferDetailPage) {
         query["offerId"] = this.product.OFFER_ID;
-        query['OFFER_PRODUCT_BUY_PRODUCT_QUANTITY'] = this.product.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY;
+        query["OFFER_PRODUCT_BUY_PRODUCT_QUANTITY"] =
+          this.product.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY;
       }
       this.$router.push({ name: "Product Detail", query });
     },
@@ -229,18 +231,36 @@ export default {
         this.toggleAuthDialog();
       }
     },
+    handleStockChange() {
+      const find = this.cartProducts.find(
+        (p) => p.PRODUCT_ID == this.product.PRODUCT_ID
+      );
+      if (find) {
+        if (this.product.OFFER_ID) {
+          this.product.CART_COUNT =
+            find.CART_QUANTITY *
+            this.product.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY;
+        } else {
+          this.product.CART_COUNT = find.CART_QUANTITY;
+        }
+        this.product.STOCK_QUANTITY -= this.product.CART_COUNT;
+        // if (!this.product.STOCK_QUANTITY) this.product.PRODUCT_IS_NO_STOCK = 1;
+      }
+    },
   },
   computed: {
+    ...mapGetters("pharmacy", ["cartProducts"]),
     isOfferDetailPage() {
       return window.location.pathname === "/pharmacy/offer-detail";
     },
   },
-  mounted() {
-    if (this.product.CART_COUNT) {
-      this.product.STOCK_QUANTITY -= this.product.CART_COUNT;
-    }else{
-        this.product.CART_COUNT = 0;
+  watch: {
+    cartProducts(){
+        this.handleStockChange();
     }
+  },
+  mounted() {
+    this.handleStockChange();
   },
 };
 </script>
