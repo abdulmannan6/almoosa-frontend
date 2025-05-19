@@ -592,6 +592,7 @@ export default {
     this.getCmsSettings();
     this.getCart();
     if (this.orderData) {
+      console.log(this.orderData, 'this.order data')
       const { prescriptions = [] } = this.orderData || {};
       this.order = { ...this.order, ...this.orderData };
       if (this.currentDeliveryAddress) {

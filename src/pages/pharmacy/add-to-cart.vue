@@ -567,10 +567,7 @@ export default {
     },
     canDecreaseProductQuantity(product) {
       const { OFFER_PRODUCT_BUY_PRODUCT_QUANTITY, PRODUCT_QUANTITY } = product;
-      console.log(PRODUCT_QUANTITY, 'PRODUCT_QUANTITY');
       const increasableQuantity = OFFER_PRODUCT_BUY_PRODUCT_QUANTITY || 1;
-      console.log(increasableQuantity, 'increasableQuantity')
-      console.log(PRODUCT_QUANTITY > increasableQuantity, 'PRODUCT_QUANTITY > increasableQuantity')
       return PRODUCT_QUANTITY > increasableQuantity;
     },
     handleIncreaseOfferQuantity(product) {
@@ -582,10 +579,9 @@ export default {
       product.STOCK_QUANTITY += product.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY;
     },
     canIncreaseProductQuantity(product) {
-      const { OFFER_PRODUCT_BUY_PRODUCT_QUANTITY, PRODUCT_QUANTITY, STOCK_QUANTITY } = product;
+      const { OFFER_PRODUCT_BUY_PRODUCT_QUANTITY, STOCK_QUANTITY } = product;
       const wantAmountToIncrease = OFFER_PRODUCT_BUY_PRODUCT_QUANTITY || 1;
-      // return false;
-      return (wantAmountToIncrease + PRODUCT_QUANTITY) <= STOCK_QUANTITY
+      return wantAmountToIncrease <= STOCK_QUANTITY;
     },
     increaseProductQuantity(id) {
       const index = this.products.findIndex(p => p.CART_ID == id);
@@ -598,10 +594,10 @@ export default {
           product.STOCK_QUANTITY--;
         }
         const { PRODUCT_ID } = product;
-        const body = { PRODUCT_ID, QUANTITY: 1 };
-        // if (product.OFFER_ID) {
-        //   body['QUANTITY'] = product.PRODUCT_QUANTITY / product.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY;
-        // }
+        const body = { PRODUCT_ID, QUANTITY: product.PRODUCT_QUANTITY };
+        if (product.OFFER_ID) {
+          body['QUANTITY'] = product.PRODUCT_QUANTITY / product.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY;
+        }
         EPharmacyService.updateCart(product.CART_ID, body).then((resp) => {
           const status = resp.data.status;
           if (!status) {
@@ -632,7 +628,6 @@ export default {
     deleteProduct(index) {
       if (this.productId) {
         this.navigateTo("Add To Cart");
-        console.log(this.productId, 'product id')
       } else {
         const product = this.products[index];
         if (product.OFFER_ID) {
