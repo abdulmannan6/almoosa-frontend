@@ -57,17 +57,18 @@ export default {
         },
         ADD_CART_PRODUCT(state, CART) {
             const product = {
-                CART_ID: CART.ID,
-                CART_QUANTITY: CART.QUANTITY,
-                OFFER_ID: CART.OFFER ? CART.OFFER.ID : null,
-                STOCK_SELLING_PRICE: CART.ORIGINAL_PRICE
+                CART_ID: CART.ID || CART.CART_ID,
+                CART_QUANTITY: CART.QUANTITY || CART.CART_QUANTITY,
+                OFFER_ID: CART.OFFER_ID ? CART.OFFER_ID : CART.OFFER ? CART.OFFER.ID : null,
+                STOCK_SELLING_PRICE: CART.STOCK_SELLING_PRICE || CART.ORIGINAL_PRICE
             }
+            console.log(product, 'product')
             const products = state.cartProducts;
             const index = products.find(p => p.CART_ID == product.CART_ID);
             if (index >= 0) {
                 state.cartProducts[index] = product;
             } else {
-                state.cartProducts.push(product);
+                state.cartProducts.push({...product, ...CART});
             }
         },
         REMOVE_CART_PRODUCT(state, cartId) {

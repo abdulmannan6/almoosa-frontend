@@ -385,7 +385,7 @@ export default {
     }
   },
   methods: {
-    ...mapActions("pharmacy", ['setCart', 'clearCart']),
+    ...mapActions("pharmacy", ['setCart', 'clearCart', 'addCartProduct']),
     ...mapActions("user", ["removeUserInfo", "setUserInfo", "updateUserInfo"]),
     async checkUserLanguage() {
       if (this.getUserInfo.app_language != this.currentAppLang) {
@@ -438,8 +438,11 @@ export default {
       EPharmacyService.getCart().then((resp) => {
         const status = resp.data.status;
         if (status) {
-          const count = resp.data.data.items.length;
+          const products = resp.data.data.items;
+          const count = products.length;
           this.setCart(count);
+          products.forEach(p => this.addCartProduct(p));
+
         }
       })
     },
