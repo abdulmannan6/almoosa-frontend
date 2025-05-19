@@ -1,7 +1,8 @@
 <template>
     <div class="my-favorites-main">
-        <div class="data-not-found" v-if="!products.length && !getLoading ">
+        <div class="data-not-found" v-if="datalength === 0 && !isLoading && products.length === 0">
             <div class="message">
+                <h2>{{ datalength }}</h2>
                 <h3>{{ $t('dataNotFound') }}</h3>
             </div>
         </div>
@@ -64,6 +65,7 @@ export default {
     },
     data() {
         return {
+            datalength:null,
             isLoading: false,
             isInitialLoad: true, // track first page load
             products: [],
@@ -89,17 +91,20 @@ export default {
     },
     methods: {
         getProducts(triggeredByLoadMore = false) {
-            if (triggeredByLoadMore) {
-                console.log("condtion fo loadmore then once trigger ")
-                this.isLoading = true;
-                console.log("value of isLoading var", this.isLoading)
-            }
+             this.isLoading = true; // ✅ Always set loading before API call
+            // if (triggeredByLoadMore) {
+            //     console.log("condtion fo loadmore then once trigger ")
+            //     this.isLoading = true;
+            //     console.log("value of isLoading var", this.isLoading)
+            // }
 
             this.filters.page++;
             const query = this.getQuery();
 
             EPharmacyService.getProducts(query)
                 .then((resp) => {
+                    this.datalength=resp.data.data.items
+                    console.log("this  is data length ",this.datalength)
                     if (resp.data.status) {
                         this.products = [...this.products, ...resp.data.data.items];
                         this.filters.totalPages = resp.data.data.totalPages;

@@ -6,7 +6,7 @@
             </div>
         </div> -->
 
-        <div class="data-not-found" v-if="!products.length && !getLoading && isLoading">
+        <div class="data-not-found" v-if="datalength === 0 && !isLoading && products.length === 0">
             <div class="message">
                 <h3>{{ $t('dataNotFound') }}</h3>
             </div>
@@ -189,6 +189,9 @@ export default {
     },
     data() {
         return {
+                        datalength:null,
+            isInitialLoading: false,
+    isLoadingMore: false,
             isLoading:false,
             products: [],
             search: '',
@@ -200,36 +203,66 @@ export default {
         }
     },
     methods: {
-   getProducts(triggeredByLoadMore = false) {
-            if (triggeredByLoadMore) {
-                console.log("condtion fo loadmore then once trigger ")
-                this.isLoading = true;
-                console.log("value of isLoading var", this.isLoading)
-            }
+//    getProducts(triggeredByLoadMore = false) {
+//             if (triggeredByLoadMore) {
+//                 console.log("condtion fo loadmore then once trigger ")
+//                 this.isLoading = true;
+//                 console.log("value of isLoading var", this.isLoading)
+//             }
 
 
 
 
-            this.filters.page++;
-            // const query = this.getQuery();
-            const query = `?search=${this.search}&searchBy=VIEWPRODUCT.NAME&page=${this.filters.page}&perPage=${this.filters.limit}`;
-            EPharmacyService.getProducts(query).then((resp) => {
-                const status = resp.data.status;
-                if (status) {
-                    if (this.filters.page === 1) {
-                        this.products = [...resp.data.data.items];
-                    } else {
-                        this.products = [...this.products, ...resp.data.data.items];
-                    }
-                    this.filters.totalPages = resp.data.data.totalPages;
-                }
-            }).
-            finally(() => {
-                    if (triggeredByLoadMore) {
-                        this.isLoading = false;
-                    }
-                });
-        },
+//             this.filters.page++;
+//             // const query = this.getQuery();
+//             const query = `?search=${this.search}&searchBy=VIEWPRODUCT.NAME&page=${this.filters.page}&perPage=${this.filters.limit}`;
+//             EPharmacyService.getProducts(query).then((resp) => {
+//                 const status = resp.data.status;
+//                 if (status) {
+//                     if (this.filters.page === 1) {
+//                         this.products = [...resp.data.data.items];
+//                     } else {
+//                         this.products = [...this.products, ...resp.data.data.items];
+//                     }
+//                     this.filters.totalPages = resp.data.data.totalPages;
+//                 }
+//             }).
+//             finally(() => {
+//                     if (triggeredByLoadMore) {
+//                         this.isLoading = false;
+//                     }
+//                 });
+//         },
+getProducts(triggeredByLoadMore = false) {
+  this.isLoading = true; // Always set loading to true
+
+  this.filters.page++;
+  const query = `?search=${this.search}&searchBy=VIEWPRODUCT.NAME&page=${this.filters.page}&perPage=${this.filters.limit}`;
+
+  EPharmacyService.getProducts(query)
+    .then((resp) => {
+      const status = resp.data.status;
+       const items = resp.data.data.items;
+      
+      // ✅ Assign item length to datalength
+      this.datalength = items.length;
+      if (status) {
+        const items = resp.data.data.items;
+        if (this.filters.page === 1) {
+          this.products = [...items];
+        } else {
+          this.products = [...this.products, ...items];
+        }
+        this.filters.totalPages = resp.data.data.totalPages;
+      }
+    })
+    .finally(() => {
+      this.isLoading = false; // Always stop loader
+    });
+}
+
+
+
         // getQuery() {
         //     return `?${this.type === 'symptom' ? `reliefIds=${this.id}` : this.type === 'category' ? `categoryIds=${this.id}` : this.type === 'brand' ? `brandId=${this.id}` : `type=${this.title.title_en}`}&perPage=${this.filters.limit}&page=${this.filters.page}`;
         // }
