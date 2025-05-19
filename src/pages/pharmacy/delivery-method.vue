@@ -453,9 +453,14 @@ export default {
         if (status) {
         const products = resp.data.data.items;
           this.products = products.map((product) => {
-            product.STOCK_QUANTITY -= product.CART_QUANTITY;
+            if(product.OFFER_ID){
+              product.PRODUCT_QUANTITY = product.CART_QUANTITY * product.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY;
+            }else{
+              product.PRODUCT_QUANTITY = product.CART_QUANTITY;
+            }
+            product.STOCK_QUANTITY -= product.PRODUCT_QUANTITY;
             if (product.OFFER_ID) {
-              const FREE_PRODUCT_CART_QUANTITY = (product.CART_QUANTITY / product.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY) * product.OFFER_PRODUCT_FREE_PRODUCT_QUANTITY;
+              const FREE_PRODUCT_CART_QUANTITY = (product.PRODUCT_QUANTITY / product.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY) * product.OFFER_PRODUCT_FREE_PRODUCT_QUANTITY;
               product.FREE_PRODUCT_STOCK_QUANTITY -= FREE_PRODUCT_CART_QUANTITY;
             }
 
@@ -617,7 +622,7 @@ export default {
         ? this.summaryItems.filter((i) => i.title !== "Coupon Discount (10%)")
         : this.summaryItems;
     },
-        cartProducts() {
+    cartProducts() {
       const freeProductKeys = [
         "FREE_PRODUCT_ARABIC_NAME",
         "FREE_PRODUCT_ID",
@@ -645,15 +650,15 @@ export default {
       ]
       const products = [];
       this.products.map((product) => {
-        const { OFFER_DISCOUNT_VALUE = 0, OFFER_DISCOUNT_TYPE = 'flat', CART_QUANTITY, OFFER_TYPE = null } = product;
-        product['STOCK_PRICE_X_QUANTITY'] = +product.STOCK_SELLING_PRICE * +CART_QUANTITY;
+        const { OFFER_DISCOUNT_VALUE = 0, OFFER_DISCOUNT_TYPE = 'flat', PRODUCT_QUANTITY, OFFER_TYPE = null } = product;
+        product['STOCK_PRICE_X_QUANTITY'] = +product.STOCK_SELLING_PRICE * +PRODUCT_QUANTITY;
         product['TOTAL_PRICE_AFTER_DISCOUNT'] = product.STOCK_PRICE_X_QUANTITY;
         product['TOTAL_PRICE_WITHOUT_DISCOUNT'] = product['STOCK_PRICE_X_QUANTITY'] + (product.STOCK_VAT_PERCENTAGE ? product.STOCK_VAT_PERCENTAGE / 100 : 0) * product['STOCK_PRICE_X_QUANTITY']
         if (OFFER_TYPE && OFFER_TYPE !== 'BUNDLE_DISCOUNT') {
           if (OFFER_DISCOUNT_TYPE === 'percentage') {
             product['TOTAL_PRICE_AFTER_DISCOUNT'] -= ((+OFFER_DISCOUNT_VALUE / 100) * product['TOTAL_PRICE_AFTER_DISCOUNT']);
           } else {
-            product['TOTAL_PRICE_AFTER_DISCOUNT'] -= (+OFFER_DISCOUNT_VALUE * CART_QUANTITY);
+            product['TOTAL_PRICE_AFTER_DISCOUNT'] -= (+OFFER_DISCOUNT_VALUE * PRODUCT_QUANTITY);
           }
         }
 
@@ -661,9 +666,9 @@ export default {
         product['TOTAL_PRICE_AFTER_DISCOUNT'] += product.STOCK_VAT_AMOUNT;
         if (product.OFFER_ID) {
           if (discountOfferTypes.includes(product.OFFER_TYPE)) {
-            const { OFFER_DISCOUNT_VALUE, OFFER_DISCOUNT_TYPE, CART_QUANTITY } = product;
+            const { OFFER_DISCOUNT_VALUE, OFFER_DISCOUNT_TYPE, PRODUCT_QUANTITY } = product;
             if (product.OFFER_TYPE === discountOfferTypes[0]) {
-              const freeProduct = { OFFER_TYPE: product.OFFER_TYPE, IS_FREE: true, CART_QUANTITY };
+              const freeProduct = { OFFER_TYPE: product.OFFER_TYPE, IS_FREE: true, PRODUCT_QUANTITY };
               for (let key in product) {
                 if (freeProductKeys.includes(key)) {
                   if (productNameFields.includes(key)) {
@@ -675,13 +680,13 @@ export default {
               }
 
               //discounted product
-              freeProduct['STOCK_PRICE_X_QUANTITY'] = +freeProduct.STOCK_SELLING_PRICE * +freeProduct.CART_QUANTITY;
+              freeProduct['STOCK_PRICE_X_QUANTITY'] = +freeProduct.STOCK_SELLING_PRICE * +freeProduct.PRODUCT_QUANTITY;
               freeProduct['TOTAL_PRICE_AFTER_DISCOUNT'] = freeProduct.STOCK_PRICE_X_QUANTITY;
               freeProduct['TOTAL_PRICE_WITHOUT_DISCOUNT'] = freeProduct['STOCK_PRICE_X_QUANTITY'] + (freeProduct.STOCK_VAT_PERCENTAGE / 100) * freeProduct['STOCK_PRICE_X_QUANTITY']
               if (OFFER_DISCOUNT_TYPE === 'percentage') {
                 freeProduct['TOTAL_PRICE_AFTER_DISCOUNT'] -= ((+OFFER_DISCOUNT_VALUE / 100) * freeProduct['TOTAL_PRICE_AFTER_DISCOUNT']);
               } else {
-                freeProduct['TOTAL_PRICE_AFTER_DISCOUNT'] -= (+OFFER_DISCOUNT_VALUE * CART_QUANTITY);
+                freeProduct['TOTAL_PRICE_AFTER_DISCOUNT'] -= (+OFFER_DISCOUNT_VALUE * PRODUCT_QUANTITY);
               }
 
               freeProduct['STOCK_VAT_AMOUNT'] = (freeProduct.STOCK_VAT_PERCENTAGE ? freeProduct.STOCK_VAT_PERCENTAGE / 100 : 0) * freeProduct['TOTAL_PRICE_AFTER_DISCOUNT']
@@ -693,7 +698,7 @@ export default {
               products.push(product);
             }
           } else {
-            const freeProduct = { OFFER_TYPE: product.OFFER_TYPE, IS_FREE: true, CART_QUANTITY: (product.CART_QUANTITY / product.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY) * product.OFFER_PRODUCT_FREE_PRODUCT_QUANTITY };
+            const freeProduct = { OFFER_TYPE: product.OFFER_TYPE, IS_FREE: true, PRODUCT_QUANTITY: (product.PRODUCT_QUANTITY / product.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY) * product.OFFER_PRODUCT_FREE_PRODUCT_QUANTITY };
             for (let key in product) {
               if (freeProductKeys.includes(key)) {
                 if (productNameFields.includes(key)) {

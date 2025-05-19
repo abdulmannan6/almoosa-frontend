@@ -63,18 +63,18 @@
               </div>
               <div class="quantity-section w200" v-if="!productId && !product.IS_FREE">
                 <div class="operator" @click="decreaseProductQuantity(product.CART_ID)"
-                  :class="{ disabled: canDecreaseProductQuantity(product) }">
+                  :class="{ disabled: !canDecreaseProductQuantity(product) }">
                   -
                 </div>
                 <div class="quantity">
-                  <span>{{ product.CART_QUANTITY }}</span>
+                  <span>{{ product.PRODUCT_QUANTITY }}</span>
                 </div>
                 <div class="operator" @click="increaseProductQuantity(product.CART_ID)">
                   +
                 </div>
               </div>
               <div class="quantity-section w200" v-else :class="{ margin: product.IS_FREE }">
-                <span class="free-quantity">{{ $t('quantity') }}: {{ product.CART_QUANTITY }}</span>
+                <span class="free-quantity">{{ $t('quantity') }}: {{ product.PRODUCT_QUANTITY }}</span>
               </div>
             </div>
           </div>
@@ -395,7 +395,7 @@ export default {
       EPharmacyService.getProductById(this.productId).then((resp) => {
         const { status } = resp.data;
         if (status) {
-          const product = { ...resp.data.data, CART_QUANTITY: 1 };
+          const product = { ...resp.data.data, PRODUCT_QUANTITY: 1 };
           this.products = [product];
         }
       });
@@ -404,8 +404,8 @@ export default {
       let price = 0;
       const prodPrice = product.STOCK_SELLING_PRICE;
       if (prodPrice) {
-        if (product.CART_QUANTITY) {
-          price = product.CART_QUANTITY * prodPrice;
+        if (product.PRODUCT_QUANTITY) {
+          price = product.PRODUCT_QUANTITY * prodPrice;
         } else {
           price = prodPrice;
         }
@@ -513,16 +513,17 @@ export default {
     decreaseProductQuantity(id) {
       const index = this.products.findIndex(p => p.CART_ID == id);
       const product = this.products[index];
+      console.log(product, 'product')
       if (this.canDecreaseProductQuantity(product)) {
         if (product.OFFER_ID) {
           this.handleDecreaseOfferQuantity(product);
         } else {
-          product.CART_QUANTITY--;
+          product.PRODUCT_QUANTITY--;
           product.STOCK_QUANTITY++;
         }
         const {
           PRODUCT_ID,
-          CART_QUANTITY: QUANTITY,
+          PRODUCT_QUANTITY: QUANTITY,
         } = product;
         const body = { PRODUCT_ID, QUANTITY };
         if (product.OFFER_ID) {
@@ -532,7 +533,7 @@ export default {
           (resp) => {
             const status = resp.data.status;
             if (!status) {
-              product.CART_QUANTITY++;
+              product.PRODUCT_QUANTITY++;
               product.STOCK_QUANTITY--;
             }
           }
@@ -565,23 +566,26 @@ export default {
       });
     },
     canDecreaseProductQuantity(product) {
-      const { OFFER_PRODUCT_BUY_PRODUCT_QUANTITY, CART_QUANTITY } = product;
+      const { OFFER_PRODUCT_BUY_PRODUCT_QUANTITY, PRODUCT_QUANTITY } = product;
+      console.log(PRODUCT_QUANTITY, 'PRODUCT_QUANTITY');
       const increasableQuantity = OFFER_PRODUCT_BUY_PRODUCT_QUANTITY || 1;
-      return CART_QUANTITY <= increasableQuantity;
+      console.log(increasableQuantity, 'increasableQuantity')
+      console.log(PRODUCT_QUANTITY > increasableQuantity, 'PRODUCT_QUANTITY > increasableQuantity')
+      return PRODUCT_QUANTITY > increasableQuantity;
     },
     handleIncreaseOfferQuantity(product) {
-      product.CART_QUANTITY += product.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY;
+      product.PRODUCT_QUANTITY += product.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY;
       product.STOCK_QUANTITY -= product.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY;
     },
     handleDecreaseOfferQuantity(product) {
-      product.CART_QUANTITY -= product.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY;
+      product.PRODUCT_QUANTITY -= product.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY;
       product.STOCK_QUANTITY += product.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY;
     },
     canIncreaseProductQuantity(product) {
-      const { OFFER_PRODUCT_BUY_PRODUCT_QUANTITY, CART_QUANTITY, STOCK_QUANTITY } = product;
+      const { OFFER_PRODUCT_BUY_PRODUCT_QUANTITY, PRODUCT_QUANTITY, STOCK_QUANTITY } = product;
       const wantAmountToIncrease = OFFER_PRODUCT_BUY_PRODUCT_QUANTITY || 1;
       // return false;
-      return (wantAmountToIncrease + CART_QUANTITY) <= STOCK_QUANTITY
+      return (wantAmountToIncrease + PRODUCT_QUANTITY) <= STOCK_QUANTITY
     },
     increaseProductQuantity(id) {
       const index = this.products.findIndex(p => p.CART_ID == id);
@@ -590,22 +594,21 @@ export default {
         if (product.OFFER_ID) {
           this.handleIncreaseOfferQuantity(product);
         } else {
-          product.CART_QUANTITY++;
+          product.PRODUCT_QUANTITY++;
           product.STOCK_QUANTITY--;
         }
         const { PRODUCT_ID } = product;
         const body = { PRODUCT_ID, QUANTITY: 1 };
-        if (product.OFFER_ID) {
-          body['QUANTITY'] = product.CART_QUANTITY / product.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY;
-        }
+        // if (product.OFFER_ID) {
+        //   body['QUANTITY'] = product.PRODUCT_QUANTITY / product.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY;
+        // }
         EPharmacyService.updateCart(product.CART_ID, body).then((resp) => {
           const status = resp.data.status;
-          console.log(status, 'status')
           if (!status) {
             if (product.OFFER_ID) {
               this.handleDecreaseOfferQuantity(product);
             } else {
-              product.CART_QUANTITY--;
+              product.PRODUCT_QUANTITY--;
               product.STOCK_QUANTITY++;
             }
           } else {
@@ -651,9 +654,14 @@ export default {
         if (status && resp.data.data) {
           const products = resp.data.data.items;
           this.products = products.map((product) => {
-            product.STOCK_QUANTITY -= product.CART_QUANTITY;
+            if(product.OFFER_ID){
+              product.PRODUCT_QUANTITY = product.CART_QUANTITY * product.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY;
+            }else{
+              product.PRODUCT_QUANTITY = product.CART_QUANTITY;
+            }
+            product.STOCK_QUANTITY -= product.PRODUCT_QUANTITY;
             if (product.OFFER_ID) {
-              const FREE_PRODUCT_CART_QUANTITY = (product.CART_QUANTITY / product.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY) * product.OFFER_PRODUCT_FREE_PRODUCT_QUANTITY;
+              const FREE_PRODUCT_CART_QUANTITY = (product.PRODUCT_QUANTITY / product.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY) * product.OFFER_PRODUCT_FREE_PRODUCT_QUANTITY;
               product.FREE_PRODUCT_STOCK_QUANTITY -= FREE_PRODUCT_CART_QUANTITY;
             }
 
@@ -677,8 +685,6 @@ export default {
       } else {
         const productsBeforeRemoving = [...this.products.map(p => ({ ...p }))];
         const index = this.products.findIndex(p => p.CART_ID == id);
-        console.log(id, 'id of the cart');
-        console.log(index, 'index of the product');
         this.products.splice(index, 1);
         this.setCart(this.products.length);
         EPharmacyService.removeFromCart(id).then((resp) => {
@@ -770,15 +776,15 @@ export default {
       ]
       const products = [];
       this.products.map((product) => {
-        const { OFFER_DISCOUNT_VALUE = 0, OFFER_DISCOUNT_TYPE = 'flat', CART_QUANTITY, OFFER_TYPE = null } = product;
-        product['STOCK_PRICE_X_QUANTITY'] = +product.STOCK_SELLING_PRICE * +CART_QUANTITY;
+        const { OFFER_DISCOUNT_VALUE = 0, OFFER_DISCOUNT_TYPE = 'flat', PRODUCT_QUANTITY, OFFER_TYPE = null } = product;
+        product['STOCK_PRICE_X_QUANTITY'] = +product.STOCK_SELLING_PRICE * +PRODUCT_QUANTITY;
         product['TOTAL_PRICE_AFTER_DISCOUNT'] = product.STOCK_PRICE_X_QUANTITY;
         product['TOTAL_PRICE_WITHOUT_DISCOUNT'] = product['STOCK_PRICE_X_QUANTITY'] + (product.STOCK_VAT_PERCENTAGE ? product.STOCK_VAT_PERCENTAGE / 100 : 0) * product['STOCK_PRICE_X_QUANTITY']
         if (OFFER_TYPE && OFFER_TYPE !== 'BUNDLE_DISCOUNT') {
           if (OFFER_DISCOUNT_TYPE === 'percentage') {
             product['TOTAL_PRICE_AFTER_DISCOUNT'] -= ((+OFFER_DISCOUNT_VALUE / 100) * product['TOTAL_PRICE_AFTER_DISCOUNT']);
           } else {
-            product['TOTAL_PRICE_AFTER_DISCOUNT'] -= (+OFFER_DISCOUNT_VALUE * CART_QUANTITY);
+            product['TOTAL_PRICE_AFTER_DISCOUNT'] -= (+OFFER_DISCOUNT_VALUE * PRODUCT_QUANTITY);
           }
         }
 
@@ -786,9 +792,9 @@ export default {
         product['TOTAL_PRICE_AFTER_DISCOUNT'] += product.STOCK_VAT_AMOUNT;
         if (product.OFFER_ID) {
           if (discountOfferTypes.includes(product.OFFER_TYPE)) {
-            const { OFFER_DISCOUNT_VALUE, OFFER_DISCOUNT_TYPE, CART_QUANTITY } = product;
+            const { OFFER_DISCOUNT_VALUE, OFFER_DISCOUNT_TYPE, PRODUCT_QUANTITY } = product;
             if (product.OFFER_TYPE === discountOfferTypes[0]) {
-              const freeProduct = { OFFER_TYPE: product.OFFER_TYPE, IS_FREE: true, CART_QUANTITY };
+              const freeProduct = { OFFER_TYPE: product.OFFER_TYPE, IS_FREE: true, PRODUCT_QUANTITY };
               for (let key in product) {
                 if (freeProductKeys.includes(key)) {
                   if (productNameFields.includes(key)) {
@@ -800,13 +806,13 @@ export default {
               }
 
               //discounted product
-              freeProduct['STOCK_PRICE_X_QUANTITY'] = +freeProduct.STOCK_SELLING_PRICE * +freeProduct.CART_QUANTITY;
+              freeProduct['STOCK_PRICE_X_QUANTITY'] = +freeProduct.STOCK_SELLING_PRICE * +freeProduct.PRODUCT_QUANTITY;
               freeProduct['TOTAL_PRICE_AFTER_DISCOUNT'] = freeProduct.STOCK_PRICE_X_QUANTITY;
               freeProduct['TOTAL_PRICE_WITHOUT_DISCOUNT'] = freeProduct['STOCK_PRICE_X_QUANTITY'] + (freeProduct.STOCK_VAT_PERCENTAGE / 100) * freeProduct['STOCK_PRICE_X_QUANTITY']
               if (OFFER_DISCOUNT_TYPE === 'percentage') {
                 freeProduct['TOTAL_PRICE_AFTER_DISCOUNT'] -= ((+OFFER_DISCOUNT_VALUE / 100) * freeProduct['TOTAL_PRICE_AFTER_DISCOUNT']);
               } else {
-                freeProduct['TOTAL_PRICE_AFTER_DISCOUNT'] -= (+OFFER_DISCOUNT_VALUE * CART_QUANTITY);
+                freeProduct['TOTAL_PRICE_AFTER_DISCOUNT'] -= (+OFFER_DISCOUNT_VALUE * PRODUCT_QUANTITY);
               }
 
               freeProduct['STOCK_VAT_AMOUNT'] = (freeProduct.STOCK_VAT_PERCENTAGE ? freeProduct.STOCK_VAT_PERCENTAGE / 100 : 0) * freeProduct['TOTAL_PRICE_AFTER_DISCOUNT']
@@ -818,7 +824,7 @@ export default {
               products.push(product);
             }
           } else {
-            const freeProduct = { OFFER_TYPE: product.OFFER_TYPE, IS_FREE: true, CART_QUANTITY: (product.CART_QUANTITY / product.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY) * product.OFFER_PRODUCT_FREE_PRODUCT_QUANTITY };
+            const freeProduct = { OFFER_TYPE: product.OFFER_TYPE, IS_FREE: true, PRODUCT_QUANTITY: (product.PRODUCT_QUANTITY / product.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY) * product.OFFER_PRODUCT_FREE_PRODUCT_QUANTITY };
             for (let key in product) {
               if (freeProductKeys.includes(key)) {
                 if (productNameFields.includes(key)) {
@@ -1211,6 +1217,7 @@ export default {
 
                 &.disabled {
                   opacity: 0.5;
+                  cursor: not-allowed;
                 }
               }
 
