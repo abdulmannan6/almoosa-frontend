@@ -55,27 +55,35 @@
                   }}</span>
                 </div>
                 <span
+                  class="presc-req no-stock"
+                  v-if="isProductOutOfStock(product)"
+                >
+                  {{ $t("outOfStock") }}
+                </span>
+                <span
                   class="presc-req"
-                  v-if="isProductPrescriptionRequired(product)"
+                  v-else-if="isProductPrescriptionRequired(product)"
                 >
                   {{ $t("prescriptionReq") }}
                 </span>
-                <div class="product-price" v-if="isFreeProduct(product)">
-                  <span>{{ $t("SAR") }} 0</span>
-                </div>
-                <div class="product-price" v-else>
-                  <span :class="{ strike: isDiscountedProduct(product) }"
-                    >{{ $t("SAR") }}
-                    {{ product.TOTAL_PRICE_WITHOUT_DISCOUNT }}</span
-                  >
-                  <span v-if="isDiscountedProduct(product)"
-                    >{{ $t("SAR") }}
-                    {{ product.TOTAL_PRICE_AFTER_DISCOUNT }}</span
-                  >
-                  <span v-if="product.STOCK_VAT_PERCENTAGE"
-                    >({{ product.STOCK_VAT_PERCENTAGE }}% {{ $t("VAT") }})</span
-                  >
-                </div>
+                <template v-if="!isProductOutOfStock(product)">
+                  <div class="product-price" v-if="isFreeProduct(product)">
+                    <span>{{ $t("SAR") }} 0</span>
+                  </div>
+                  <div class="product-price" v-else>
+                    <span :class="{ strike: isDiscountedProduct(product) }"
+                      >{{ $t("SAR") }}
+                      {{ product.TOTAL_PRICE_WITHOUT_DISCOUNT }}</span
+                    >
+                    <span v-if="isDiscountedProduct(product)"
+                      >{{ $t("SAR") }}
+                      {{ product.TOTAL_PRICE_AFTER_DISCOUNT }}</span
+                    >
+                    <span v-if="product.STOCK_VAT_PERCENTAGE"
+                      >({{ product.STOCK_VAT_PERCENTAGE }}% {{ $t("VAT") }})</span
+                    >
+                  </div>
+                </template>
               </div>
             </div>
             <div class="action-section">
@@ -97,7 +105,7 @@
               </div>
               <div
                 class="quantity-section w200"
-                v-if="!productId && !product.IS_FREE"
+                v-if="!productId && !product.IS_FREE && !isProductOutOfStock(product)"
               >
                 <div
                   class="operator"
@@ -118,7 +126,7 @@
               </div>
               <div
                 class="quantity-section w200"
-                v-else
+                v-else-if="!isProductOutOfStock(product)"
                 :class="{ margin: product.IS_FREE }"
               >
                 <span class="free-quantity"
@@ -529,6 +537,9 @@ export default {
       this.order.couponDetail = null;
       this.setOrderData(this.order);
     },
+    isProductOutOfStock(product){
+      return product.PRODUCT_IS_NO_STOCK || product.IS_NO_STOCK
+    },
     onChangePaymentMethod(paymentMethod) {
       this.currentPaymentMethod = paymentMethod;
     },
@@ -587,10 +598,14 @@ export default {
     },
     handleCheckout() {
       if (userService.isAuthenticatedUser()) {
-        if (this.isPrescriptionRequired && !this.order.prescriptions.length) {
-          this.warningToast(this.$t("prescriptionRequired"));
-        } else {
-          this.createOrder();
+        if(!this.removeOutOfStockProducts()){
+          if (this.isPrescriptionRequired && !this.order.prescriptions.length) {
+            this.warningToast(this.$t("prescriptionRequired"));
+          } else {
+            this.createOrder();
+          }
+        }else{
+          this.warningToast(this.$t('removeOutOfStockProducts'));
         }
       } else {
         this.toggleAuthDialog();
@@ -798,6 +813,9 @@ export default {
     onChangePaymentSubType(paymentSubType) {
       this.paymentSubType = paymentSubType;
     },
+    isAnyProductOutOfStock(){
+      return this.cartProducts.some(p => p.PRODUCT_IS_NO_STOCK || p.IS_NO_STOCK)
+    },
     deleteProduct(index) {
       if (this.productId) {
         this.navigateTo("Add To Cart");
@@ -890,10 +908,14 @@ export default {
     },
     goToDeliveryMethod() {
       if (userService.isAuthenticatedUser()) {
-        if (this.isPrescriptionRequired && !this.prescriptions.length) {
-          this.warningToast(this.$t("prescriptionRequired"));
-        } else {
-          this.openFreeShippingDialog = true;
+        if(!this.isAnyProductOutOfStock()){
+          if (this.isPrescriptionRequired && !this.prescriptions.length) {
+            this.warningToast(this.$t("prescriptionRequired"));
+          } else {
+            this.openFreeShippingDialog = true;
+          }
+        }else{
+          this.warningToast(this.$t('removeOutOfStockProducts'));
         }
       } else {
         this.toggleAuthDialog();
@@ -901,7 +923,6 @@ export default {
     },
 
     isProductPrescriptionRequired(product) {
-      console.log(this.cartProducts, "car");
       return (
         product.PRODUCT_PRESCRIPTION_REQUIRED || product.PRESCRIPTION_REQUIRED
       );
@@ -1361,6 +1382,10 @@ export default {
 
               .presc-req {
                 color: #ff6b6b;
+              }
+
+              .no-stock{
+                color: crimson;
               }
 
               /* gap: .5em; */

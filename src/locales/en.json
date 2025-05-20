@@ -1154,5 +1154,7 @@
 "quantity": "Quantity",
 "yourMessageHere":"Enter your message here",
 "enteryourSubject":"Enter your subject",
-"addThisOfferAgain": "Add this offer again"
+"addThisOfferAgain": "Add this offer again",
+"outOfStock": "Out of Stock",
+"removeOutOfStockProducts": "Remove out of stock product(s) to proceed"
 }
