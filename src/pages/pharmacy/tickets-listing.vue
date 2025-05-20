@@ -18,7 +18,7 @@
           <th>{{ $t('actions') }}</th>
         </tr>
         <template v-for="(ticket, index) of tickets">
-          <tr class="solid"    v-if="expandedRowIndex === null || expandedRowIndex === index">
+          <tr class="solid">
             <td>#{{ ticket.ID }}</td>
             <td>{{ ticket.SUBJECT }}</td>
 
@@ -127,13 +127,6 @@ export default {
   components: { CreateTicket },
   data() {
     return {
-      expandedRowIndex: null, // instead of expandedRows
-    currentTicket: null,
-    messages: [],
-    currentMsgsPage: 1,
-    messageTimeInterval: null,
-
-
       expandedRows: [],
       searchQuery: "",
       totalRows: 1,
@@ -283,37 +276,19 @@ export default {
       });
     },
 
-
-
-toggleRow(ticket, index) {
-  if (this.expandedRowIndex === index) {
-    this.expandedRowIndex = null; // Close if already open
-  } else {
-    this.expandedRowIndex = index; // Open only current
-    this.currentTicket = ticket;
-    this.messages = [];
-    this.currentMsgsPage = 1;
-    this.getTicketMessages(this.currentMsgsPage);
-  }
-
-  clearInterval(this.messageTimeInterval);
-}
-
-,
-
-    // toggleRow(ticket, index) {
-    //   if (this.isRowOpen(index)) {
-    //     this.expandedRows.splice(this.expandedRows.indexOf(index), 1);
-    //   } else {
-    //     this.currentTicket = ticket;
-    //     this.messages = [];
-    //     this.expandedRows = [];
-    //     this.expandedRows.push(index);
-    //     this.currentMsgsPage = 1;
-    //     this.getTicketMessages(this.currentMsgsPage);
-    //   }
-    //   clearInterval(this.messageTimeInterval);
-    // },
+    toggleRow(ticket, index) {
+      if (this.isRowOpen(index)) {
+        this.expandedRows.splice(this.expandedRows.indexOf(index), 1);
+      } else {
+        this.currentTicket = ticket;
+        this.messages = [];
+        this.expandedRows = [];
+        this.expandedRows.push(index);
+        this.currentMsgsPage = 1;
+        this.getTicketMessages(this.currentMsgsPage);
+      }
+      clearInterval(this.messageTimeInterval);
+    },
     handleOpenCreateDialog() {
       this.showCreateDialog = true;
     },
@@ -415,8 +390,7 @@ toggleRow(ticket, index) {
       this.files.splice(index, 1);
     },
     isRowOpen(index) {
-      // return this.expandedRows.includes(index);
-       return this.expandedRowIndex === index;
+      return this.expandedRows.includes(index);
     },
     async handleChangeTicketStatus(status) {
       const title = this.$t('ticketStatusChange', { status: status.replaceAll('_', ' ').toUpperCase() })
