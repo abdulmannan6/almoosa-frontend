@@ -28,7 +28,7 @@
             </td>
             <td>{{ formatToDateOnly(ticket.UPDATED_AT) }}</td>
             <td>{{ ticket.firstMessage.MESSAGE }}</td>
-            <td>
+            <td class="btn-style">
 
               <button @click="handleDelete(ticket.ID)">
                 <img src="../../assets/images/pharmacy/delete-icon.svg" alt="">
@@ -99,7 +99,7 @@
 
                   </div>
                   <div class="right">
-                    <div class="created-at">{{ message.MESSAGE_TIME }}</div>
+                    <div class="created-at">{{ formatDateTime(message.CREATED_AT) }}</div>
                   </div>
                 </div>
                 <div class="loader-section" v-if="isLoading">
@@ -480,7 +480,9 @@ export default {
       // border: 1px solid #ddd;
       background-color: white;
       // status tile for the table
-
+    .btn-style{
+      display: flex;
+    }
 
       .status-tile {
         display: flex;
