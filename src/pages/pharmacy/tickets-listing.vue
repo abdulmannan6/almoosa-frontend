@@ -250,7 +250,11 @@ export default {
       this.currentMsgsPage = 1;
       this.totalMsgsPages = 1;
     },
-    handleCloseTicketDialog() {
+    handleCloseTicketDialog(success) {
+      if(success){
+        this.resetPagination();
+        this.getSupportTickets();
+      }
       this.showCreateDialog = false;
     },
     getSupportTickets(currentPage = 1) {

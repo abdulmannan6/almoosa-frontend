@@ -380,7 +380,7 @@ export default {
     }
   },
   methods: {
-    ...mapActions("pharmacy", ["removeOrderData", "setOrderData", 'setCart', 'clearCart', 'addCartProduct']),
+    ...mapActions("pharmacy", ["removeOrderData", "setOrderData", 'setCart', 'clearCart', 'addCartProduct', 'removeCartProduct']),
 
     toggleCoupon() {
       this.couponAdded = !this.couponAdded;
@@ -533,15 +533,20 @@ export default {
         EPharmacyService.updateCart(id, body).then(
           (resp) => {
             const status = resp.data.status;
-            const CART = resp.data.data.CART;
+            const CART = resp.data.data;
             if (!status) {
               product.PRODUCT_QUANTITY++;
               product.STOCK_QUANTITY--;
             }else{
-            // this.addCartProduct({
-            //   ...CART,
-            //   PRODUCT_ID: product.PRODUCT_ID,
-            // });
+            const product = {
+              CART_ID: CART.ID,
+              CART_QUANTITY: CART.QUANTITY,
+              STOCK_SELLING_PRICE: CART.ORIGINAL_PRICE,
+              OFFER_ID: CART.OFFER ? CART.OFFER.ID : null,
+              PRODUCT_ID: CART.PRODUCT.ID
+            }
+            console.log(product, 'product');
+            this.addCartProduct(product);
             }
           }
         );
@@ -607,7 +612,7 @@ export default {
         }
         EPharmacyService.updateCart(product.CART_ID, body).then((resp) => {
           const status = resp.data.status;
-          const CART = resp.data.data.CART;
+          const {CART} = resp.data.data;
           if (!status) {
             if (product.OFFER_ID) {
               this.handleDecreaseOfferQuantity(product);
@@ -616,10 +621,15 @@ export default {
               product.STOCK_QUANTITY++;
             }
           } else {
-            // this.addCartProduct({
-            //   ...CART,
-            //   PRODUCT_ID: product.PRODUCT_ID,
-            // });
+            const product = {
+              CART_ID: CART.ID,
+              CART_QUANTITY: CART.QUANTITY,
+              STOCK_SELLING_PRICE: CART.ORIGINAL_PRICE,
+              OFFER_ID: CART.OFFER ? CART.OFFER.ID : null,
+              PRODUCT_ID: CART.PRODUCT.ID
+            }
+            console.log(product, 'product');
+            this.addCartProduct(product);
             const GUEST_ID = resp.data.data.GUEST_ID;
             if (GUEST_ID) userService.setGuestId(GUEST_ID);
           }
@@ -692,11 +702,13 @@ export default {
       } else {
         const productsBeforeRemoving = [...this.products.map(p => ({ ...p }))];
         const index = this.products.findIndex(p => p.CART_ID == id);
+        const product = this.products[index];
         this.products.splice(index, 1);
         this.setCart(this.products.length);
         EPharmacyService.removeFromCart(id).then((resp) => {
           const status = resp.data.status;
           if (status) {
+            this.removeCartProduct(product.CART_ID);
             if (!this.products.length) {
               this.handleExitFromCart();
             }
