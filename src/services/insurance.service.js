@@ -5,7 +5,8 @@ export const insuranceService = {
     fetchInsurances,
     fetchInsurancesByLocationId,
     fetchInsuranceServices,
-    addNewInsurace
+    addNewInsurace,
+    fetchHospitalsV2,
 }
 
 function fetchInsurances(id, type) {
@@ -32,5 +33,11 @@ function addNewInsurace(insurance) {
         method: apiPath.insurance.addNew.method,
         url: apiPath.insurance.addNew.url,
         data: insurance
+    })
+}
+function fetchHospitalsV2(id) {
+    return axios({
+        method: apiPath.insurance.fetchHospitals.method,
+        url: apiPath.insurance.fetchHospitals.url,
     })
 }

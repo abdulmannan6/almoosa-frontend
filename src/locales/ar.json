@@ -595,6 +595,7 @@
     "noData": "لا توجد بيانات تم تحميلها حتى الآن"
   },
   "insurance": {
+    "selectHospital": "اختر المستشفى",
     "medicalInsurance": "التأمين الطبي",
     "myInsurance": "التأمين الخاص بي",
     "approvals": "الموافقات",
@@ -867,5 +868,6 @@
   "enterMessage": "أدخل رسالة",
   "noOneJoined": "لم ينضم أحد",
   "virtualConsultationNote": "الموعد الافتراضي عن بعد لايتطلب حضور للعيادة ،موافق ؟",
-  "medicalFile": "الملف الطبي"
+  "medicalFile": "الملف الطبي",
+  "hospitalName": "اسم المستشفى"
 }

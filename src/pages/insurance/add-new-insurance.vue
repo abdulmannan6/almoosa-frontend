@@ -18,6 +18,53 @@
     </div>
     <div class="row">
       <div class="col-md-6">
+        <div class="custom-login-input-groups">
+          <multiselect
+            v-model="selectedHospital"
+            :options="hospitalList"
+            track-by="hospital_id"
+            label="hospital_name"
+            :allowEmpty="false"
+            :placeholder="$t('insurance.selectHospital')"
+            :selectLabel="$t('selectLabel')"
+            :selectedLabel="$t('selectedLabel')"
+            :deselectLabel="$t('deselectLabel')"
+            @input="hospitalSelected"
+          >
+            <template slot="placeholder">
+              <div class="multiselect__with-icon">
+                {{ $t("insurance.selectHospital") }}
+              </div>
+            </template>
+            <template slot="singleLabel" slot-scope="props">
+              <div class="multiselect__with-icon">
+
+                {{
+                  isArabic
+                    ? props.option.hospital_name_ar
+                    : props.option.hospital_name
+                }}
+              </div>
+            </template>
+            <template slot="option" slot-scope="props">
+              {{
+                isArabic
+                  ? props.option.hospital_name_ar
+                  : props.option.hospital_name
+              }}
+            </template>
+          </multiselect>
+          <div
+            class="custom-state-invalid icon"
+            :class="{
+              'is-invalid': selectedHospital == null && formSubmitted,
+            }"
+          ></div>
+        </div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-md-6">
         <div class="custom-login-input-groups file-upload-container">
           <template v-if="fileToUpload.length">
             <div class="re-upload-icon">
@@ -71,10 +118,16 @@ export default {
       registerForm: {
         companyName: "",
         insurance_card_id: "",
+        hospital_id: "",
+        hospital_name: "",
+        hospital_name_ar: "",
       },
       registerFormState: {
         companyName: null,
         insurance_card_id: null,
+        hospital_id: null,
+        hospital_name: null,
+        hospital_name_ar: null,
       },
       formSubmitted: false,
       validationdropzoneOptions: {
@@ -85,12 +138,23 @@ export default {
         dictDefaultMessage: "",
       },
       fileToUpload: [],
+      hospitalList: [],
+      selectedHospital: null,
     };
+  },
+  mounted() {
+    this.fetchHospitalData();
   },
   computed: {
     ...mapGetters("user", ["getUserInfo"]),
+    isArabic() {
+      return this.$i18n.locale === "ar";
+    },
   },
   methods: {
+    hospitalSelected(selected) {
+      console.log("Selected hospital:", selected);
+    },
     removeFile() {
       if (this.fileToUpload.length > 1) {
         this.fileToUpload.splice(0, 1);
@@ -128,8 +192,25 @@ export default {
       let form = this.registerForm;
       this.registerFormState.companyName = form.companyName != "";
       this.registerFormState.insurance_card_id = form.insurance_card_id != "";
+      this.registerFormState.hospital_id = this.selectedHospital != null;
 
       return !Object.values(this.registerFormState).includes(false);
+    },
+    fetchHospitalData() {
+      insuranceService.fetchHospitalsV2().then(
+        (response) => {
+          if (response.data.status) {
+            console.log(response.data.data);
+            this.hospitalList = response.data.data.items;
+          } else {
+            this.failureToast(response.data.message);
+          }
+        },
+        (error) => {
+          console.error(error);
+          this.failureToast(error.response.data.message);
+        }
+      );
     },
     addInsurance() {
       this.formSubmitted = true;
@@ -139,6 +220,9 @@ export default {
       let newInsurance = {
         patient_id: this.getUserInfo.id,
         company_name: this.registerForm.companyName,
+        hospital_id: this.selectedHospital.hospital_id,
+        hospital_name: this.selectedHospital.hospital_name,
+        hospital_name_ar: this.selectedHospital.hospital_name_ar,
       };
       if (this.registerForm.insurance_card_id) {
         newInsurance.insurance_card_id = this.registerForm.insurance_card_id;
@@ -162,18 +246,24 @@ export default {
       this.registerForm = {
         companyName: "",
         insurance_card_id: "",
+        hospital_id: "",
+        hospital_name: "",
+        hospital_name_ar: "",
       };
       this.registerFormState = {
         companyName: null,
         insurance_card_id: null,
+        hospital_id: null,
       };
+      this.selectedHospital = null;
+      this.formSubmitted = false;
       this.fileToUpload = [];
       this.$refs.fileUpload.removeAllFiles();
     },
   },
 };
 </script>
-    
+
 <style lang="scss" scoped>
 .login-form {
   padding-top: 2rem;
