@@ -1,7 +1,7 @@
 <template>
     <div class="free-shipping-main">
-        <div class="main-wrapper" @click="handleClose()">
-            <div class="dialog" @click.stop>
+        <div class="main-wrapper">
+            <div class="dialog">
                 <div class="heading">
                     <span>{{ $t('free-shipping') }}</span>
                 </div>

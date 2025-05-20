@@ -203,12 +203,12 @@ export default {
         EPharmacyService.toggleFavoriteProduct(this.product.PRODUCT_ID).then(
           (resp) => {
             const status = resp.data.status;
+            const message = resp.data.message;
             if (status) {
+              this.successToast(this.$t(message));
               if (this.product.IS_FAVORITE) {
-                this.successToast(this.$t("productAddedToFavorites"));
                 this.onChangeFavorite(true);
               } else {
-                this.successToast(this.$t("productRemovedFromFavorites"));
                 this.onChangeFavorite(false);
               }
             } else {
