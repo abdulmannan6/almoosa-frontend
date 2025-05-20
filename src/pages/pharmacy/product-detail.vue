@@ -271,7 +271,7 @@ export default {
     },
   },
   methods: {
-    ...mapActions("pharmacy", ["setCart", "clearCart"]),
+    ...mapActions("pharmacy", ["setCart", "clearCart", 'addCartProduct']),
     toggleAnswerDescription(index) {
       if (!this.descriptions[index].isOpened) {
         const height = this.$refs[`description_${index}`][0].scrollHeight;
@@ -353,12 +353,21 @@ export default {
         }
         EPharmacyService.addToCart(body).then((resp) => {
           const { status = false } = resp.data;
-          const { GUEST_ID } = resp.data.data;
+          const { GUEST_ID, CART } = resp.data.data;
           if (!status) {
             this.product.CART_COUNT -= quantityToBeAdded;
             this.product.STOCK_QUANTITY += quantityToBeAdded;
           } else {
             this.product.CART_ID = resp.data.data.CART.ID;
+            const product = {
+              CART_ID: CART.ID,
+              CART_QUANTITY: CART.QUANTITY,
+              STOCK_SELLING_PRICE: CART.ORIGINAL_PRICE,
+              OFFER_ID: CART.OFFER ? CART.OFFER.ID : null,
+              PRODUCT_ID: CART.PRODUCT.ID
+            }
+            console.log(product, 'product');
+            this.addCartProduct(product);
             if (count == 0) {
               this.setCart(resp.data.data.count);
             }
@@ -393,9 +402,20 @@ export default {
           IS_OFFERED: this.offerId ? true : false,
         }).then((resp) => {
           const status = resp.data.status;
+          const CART = resp.data.data;
           if (!status) {
             this.product.CART_COUNT++;
             this.product.STOCK_QUANTITY--;
+          }else{
+            const product = {
+              CART_ID: CART.ID,
+              CART_QUANTITY: CART.QUANTITY,
+              STOCK_SELLING_PRICE: CART.ORIGINAL_PRICE,
+              OFFER_ID: CART.OFFER ? CART.OFFER.ID : null,
+              PRODUCT_ID: CART.PRODUCT.ID
+            }
+            console.log(product, 'product');
+            this.addCartProduct(product);
           }
         });
       }

@@ -107,7 +107,9 @@ import { EPharmacyService, userService } from "../../services";
 export default {
   name: "productCard",
   data() {
-    return {};
+    return {
+      hasCartBeenUpdatedBySubscriber: false,
+    };
   },
   props: {
     product: {
@@ -151,10 +153,14 @@ export default {
           if (status) {
             const { count = 0, GUEST_ID = null, CART } = resp.data.data;
             this.setCart(count);
-            // this.addCartProduct({
-            //   ...CART,
-            //   PRODUCT_ID: this.product.PRODUCT_ID,
-            // });
+            const product = {
+              CART_ID: CART.ID,
+              CART_QUANTITY: CART.QUANTITY,
+              STOCK_SELLING_PRICE: CART.ORIGINAL_PRICE,
+              OFFER_ID: CART.OFFER ? CART.OFFER.ID : null,
+              PRODUCT_ID: this.product.PRODUCT_ID
+            }
+            this.addCartProduct(product);
             if (GUEST_ID) {
               userService.setGuestId(GUEST_ID);
             }
@@ -242,6 +248,8 @@ export default {
             this.product.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY;
         } else {
           this.product.CART_COUNT = find.CART_QUANTITY;
+          console.log(this.product.CART_COUNT, 'cart count')
+          console.log(find.CART_QUANTITY, 'find.CART_QUANTITY')
         }
         this.product.STOCK_QUANTITY -= this.product.CART_COUNT;
         // if (!this.product.STOCK_QUANTITY) this.product.PRODUCT_IS_NO_STOCK = 1;
@@ -256,7 +264,8 @@ export default {
   },
   watch: {
     cartProducts(){
-        this.handleStockChange();
+      if(!this.hasCartBeenUpdatedBySubscriber) this.handleStockChange();
+      this.hasCartBeenUpdatedBySubscriber = true;
     }
   },
   mounted() {

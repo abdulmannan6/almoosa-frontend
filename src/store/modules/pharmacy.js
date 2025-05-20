@@ -55,20 +55,15 @@ export default {
         SET_OPEN_AUTH_DIALOG(state, openAuthDialog) {
             state.openAuthDialog = openAuthDialog;
         },
-        ADD_CART_PRODUCT(state, CART) {
-            const product = {
-                CART_ID: CART.ID || CART.CART_ID,
-                CART_QUANTITY: CART.QUANTITY || CART.CART_QUANTITY,
-                OFFER_ID: CART.OFFER_ID ? CART.OFFER_ID : CART.OFFER ? CART.OFFER.ID : null,
-                STOCK_SELLING_PRICE: CART.STOCK_SELLING_PRICE || CART.ORIGINAL_PRICE
-            }
+        ADD_CART_PRODUCT(state, product) {
             console.log(product, 'product')
             const products = state.cartProducts;
-            const index = products.find(p => p.CART_ID == product.CART_ID);
+            const index = products.findIndex(p => p.CART_ID == product.CART_ID);
+            console.log(index, 'index')
             if (index >= 0) {
                 state.cartProducts[index] = product;
             } else {
-                state.cartProducts.push({...product, ...CART});
+                state.cartProducts.push(product);
             }
         },
         REMOVE_CART_PRODUCT(state, cartId) {
