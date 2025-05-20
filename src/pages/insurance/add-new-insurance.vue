@@ -18,7 +18,7 @@
     </div>
     <div class="row">
       <div class="col-md-6">
-        <div class="custom-login-input-groups">
+        <div class="custom-login-input-groups hospital-multiselect">
           <multiselect
             v-model="selectedHospital"
             :options="hospitalList"
@@ -286,5 +286,8 @@ export default {
 }
 .sign-up-link {
   text-align: right;
+}
+.hospital-multiselect {
+  z-index: 1;
 }
 </style>
