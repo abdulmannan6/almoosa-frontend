@@ -676,7 +676,6 @@ export default {
     decreaseProductQuantity(id) {
       const index = this.products.findIndex((p) => p.CART_ID == id);
       const product = this.products[index];
-      console.log(product, "product");
       if (this.canDecreaseProductQuantity(product)) {
         if (product.OFFER_ID) {
           this.handleDecreaseOfferQuantity(product);
@@ -694,8 +693,12 @@ export default {
           const status = resp.data.status;
           const CART = resp.data.data;
           if (!status) {
-            product.PRODUCT_QUANTITY++;
-            product.STOCK_QUANTITY--;
+            if(product.OFFER_ID){
+              this.handleIncreaseOfferQuantity(product);
+            }else{
+              product.PRODUCT_QUANTITY++;
+              product.STOCK_QUANTITY--;
+            }
           } else {
             const product = {
               CART_ID: CART.ID,
@@ -704,10 +707,12 @@ export default {
               OFFER_ID: CART.OFFER ? CART.OFFER.ID : null,
               PRODUCT_ID: CART.PRODUCT.ID,
             };
-            console.log(product, "product");
             this.addCartProduct(product);
           }
-        });
+        }).catch(() => {
+            product.PRODUCT_QUANTITY++;
+            product.STOCK_QUANTITY--;
+        })
       }
     },
     isDiscountedProduct(product) {
@@ -799,7 +804,14 @@ export default {
             const GUEST_ID = resp.data.data.GUEST_ID;
             if (GUEST_ID) userService.setGuestId(GUEST_ID);
           }
-        });
+        }).catch(() => {
+           if (product.OFFER_ID) {
+              this.handleDecreaseOfferQuantity(product);
+            } else {
+              product.PRODUCT_QUANTITY--;
+              product.STOCK_QUANTITY++;
+            }
+        })
       } else {
         this.warningToast(this.$t("productStockFull"));
       }

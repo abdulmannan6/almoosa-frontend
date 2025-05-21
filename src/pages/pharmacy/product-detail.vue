@@ -366,7 +366,6 @@ export default {
               OFFER_ID: CART.OFFER ? CART.OFFER.ID : null,
               PRODUCT_ID: CART.PRODUCT.ID
             }
-            console.log(product, 'product');
             this.addCartProduct(product);
             if (count == 0) {
               this.setCart(resp.data.data.count);
@@ -378,7 +377,10 @@ export default {
               this.goToCartPage();
             }
           }
-        });
+        }).catch(() => {
+            this.product.CART_COUNT -= quantityToBeAdded;
+            this.product.STOCK_QUANTITY += quantityToBeAdded;
+        })
       } else {
         this.warningToast(this.$t("productStockFull"));
       }
@@ -417,7 +419,10 @@ export default {
             console.log(product, 'product');
             this.addCartProduct(product);
           }
-        });
+        }).catch(() => {
+            this.product.CART_COUNT++;
+            this.product.STOCK_QUANTITY--;
+        })
       }
     },
 

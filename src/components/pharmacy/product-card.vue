@@ -168,7 +168,11 @@ export default {
             this.product.CART_COUNT -= quantityToBeAdded;
             this.product.STOCK_QUANTITY += quantityToBeAdded;
           }
-        });
+        }).catch(() => {
+            this.product.CART_COUNT -= quantityToBeAdded;
+            this.product.STOCK_QUANTITY += quantityToBeAdded;
+        })
+
       } else {
         this.warningToast(this.$t("productStockFull"));
       }
@@ -248,8 +252,6 @@ export default {
             this.product.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY;
         } else {
           this.product.CART_COUNT = find.CART_QUANTITY;
-          console.log(this.product.CART_COUNT, 'cart count')
-          console.log(find.CART_QUANTITY, 'find.CART_QUANTITY')
         }
         this.product.STOCK_QUANTITY -= this.product.CART_COUNT;
         // if (!this.product.STOCK_QUANTITY) this.product.PRODUCT_IS_NO_STOCK = 1;
