@@ -1114,16 +1114,16 @@ export default {
         // this.cityState = this.city != "";
         // this.districtState = this.district != "";
         this.phoneNumberState = this.validPhoneNumber(this.phoneNumber);
-        this.secondaryPhoneNumberState = this.validPhoneNumber(
-          this.secondaryPhoneNumber
-        );
+        // this.secondaryPhoneNumberState = this.validPhoneNumber(
+        //   this.secondaryPhoneNumber
+        // );
         return (
           // this.areaState &&
           // this.cityState &&
           // this.emailState &&
           // this.districtState &&
-          this.phoneNumberState &&
-          this.secondaryPhoneNumberState
+          this.phoneNumberState 
+          // this.secondaryPhoneNumberState
         );
       }
     },
