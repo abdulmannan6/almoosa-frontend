@@ -13,7 +13,12 @@
                     </span>
                 </div>
             </div>
-            <div class="offers-wrapper">
+
+
+
+
+
+            <div class="offers-wrapper"  :class="{single:offers.length==1}">
                 <div class="particular-offer" v-for="offer of offers" @click="goToOfferDetail(offer)" :title="getLangSpecifiedString(offer.TITLE, offer.TITLE_AR)">
                     <img :src="getPharmacyImageUrl(offer.BANNER_URL)" alt="">
                 </div>
@@ -118,11 +123,33 @@ export default {
         @media screen and (max-width: 450px) {
             grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
         }
+       &.single{
+        display: flex;
+         height: 155px;
+            padding: .5em;
 
+
+            img {
+                width: 30%;
+                height: 100%;
+                border-radius: 15px;
+            }
+       }
         .particular-offer {
             height: 155px;
             padding: .5em;
-            cursor: pointer;
+
+            &.single{
+         height: 155px;
+            padding: .5em;
+
+
+            img {
+                width: 30%;
+                height: 100%;
+                border-radius: 15px;
+            }
+       }
 
             img {
                 width: 100%;
