@@ -155,7 +155,7 @@
           </div>
         </div>
 
-        <div class="payment-method-section">
+        <div class="payment-method-section" v-if="order.paymentSubType ? order.paymentSubType !== 'full' : true">
           <div class="heading">
             <span>{{ $t("select-payment-method") }}</span>
           </div>
@@ -364,7 +364,6 @@ export default {
     },
     handleDateChange(event){
       this.order.date = event.target.value;
-      console.log(event.target.value, 'value');
     },
     getDistanceFromLatLonInKm(lat1, lon1, lat2, lon2) {
       const R = 6371; // Radius of the Earth in km
@@ -592,8 +591,15 @@ export default {
     this.getCmsSettings();
     this.getCart();
     if (this.orderData) {
-      console.log(this.orderData, 'this.order data')
       const { prescriptions = [] } = this.orderData || {};
+      if(this.orderData.paymentSubType){
+        if(this.orderData.paymentSubType === 'full'){
+          this.order.payment_method = 'wallet';
+        }else if(this.orderData.paymentSubType === 'partial'){
+          this.order.wallet_amount = this.orderData.customWalletAmount;
+        }
+      }
+      
       this.order = { ...this.order, ...this.orderData };
       if (this.currentDeliveryAddress) {
         this.order.address_id = this.currentDeliveryAddress.ID;
