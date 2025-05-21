@@ -122,6 +122,7 @@ export default {
         .particular-offer {
             height: 155px;
             padding: .5em;
+            cursor: pointer;
 
             img {
                 width: 100%;

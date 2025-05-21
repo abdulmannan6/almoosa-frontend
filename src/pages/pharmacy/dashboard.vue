@@ -510,6 +510,7 @@ export default {
     .slider-main {
         overflow: hidden;
         width: 100%;
+        cursor: pointer;
 
         .slider-wrapper {
             display: flex;

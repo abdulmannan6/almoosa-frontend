@@ -45,7 +45,7 @@
                   <div class="chat-header">
                     <img
                       :src="myUser.photo ? getPharmacyImageUrl(myUser.photo.path) : require('../../assets/images/other-images/blank-profile.webp')"
-                      alt="">
+                      alt="">   
                     <div class="message-with-attachment">
                       <div class="top-section">
                         <div class="left-section">
