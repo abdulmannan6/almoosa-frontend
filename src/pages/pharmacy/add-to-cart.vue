@@ -732,7 +732,13 @@ export default {
       this.$router.back();
     },
     onChangePaymentType(paymentType) {
-      this.order = {...this.order, paymentType};
+      if(this.order.paymentType === paymentType){
+        this.order.paymentType = '';
+        this.order.paymentSubType = '';
+      }else{
+        this.order.paymentType = paymentType;
+      }
+      this.order = {...this.order};
       this.setOrderData(this.order);
     },
     onChangePaymentSubType(paymentSubType) {

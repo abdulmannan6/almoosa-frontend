@@ -592,6 +592,14 @@ export default {
     this.getCart();
     if (this.orderData) {
       const { prescriptions = [] } = this.orderData || {};
+      if(this.orderData.paymentSubType){
+        if(this.orderData.paymentSubType === 'full'){
+          this.order.payment_method = 'wallet';
+        }else if(this.orderData.paymentSubType === 'partial'){
+          this.order.wallet_amount = this.orderData.customWalletAmount;
+        }
+      }
+      
       this.order = { ...this.order, ...this.orderData };
       if (this.currentDeliveryAddress) {
         this.order.address_id = this.currentDeliveryAddress.ID;
