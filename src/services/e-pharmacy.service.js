@@ -36,7 +36,8 @@ export const EPharmacyService = {
   deleteSupportTicket,
   getOffers,
   getOfferById,
-  getOfferProducts
+  getOfferProducts,
+  getUserWalletAmount
 }
 
 
@@ -288,5 +289,12 @@ function sendTicketMessage(id, data) {
     method: apiPath.ePharmacy.sendTicketMessage(id).method,
     url: apiPath.ePharmacy.sendTicketMessage(id).url,
     data
+  })
+}
+
+function getUserWalletAmount(){
+  return axios({
+    method: apiPath.ePharmacy.getUserWalletAmount().method,
+    url: apiPath.ePharmacy.getUserWalletAmount().url,
   })
 }

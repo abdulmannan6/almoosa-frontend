@@ -276,6 +276,7 @@ export const apiPath = {
         sendTicketMessage: (id) => getApiObject('post', 'tickets/' + id + '/message'),
         getOffers: (query) => getApiObject('get', 'offers/active' + query),
         getOfferById: (offerId) => getApiObject('get', 'offers/' + offerId),
-        getOfferProducts: (offerId) => getApiObject('get', 'offers/' + offerId + '/products')
+        getOfferProducts: (offerId) => getApiObject('get', 'offers/' + offerId + '/products'),
+        getUserWalletAmount: () => getApiObject('get', 'payment/wallet', 'v2'),
     }
 }
