@@ -115,7 +115,7 @@ export default {
            width: 100%;
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
-        gap: 1.5em;
+        gap: 1.5em;         
         color: var(--lightgray-medium);
         font-size: 15px;
         font-weight: 400;

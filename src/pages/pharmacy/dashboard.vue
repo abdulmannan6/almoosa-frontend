@@ -27,21 +27,32 @@
                     </div>
                 </div>
                 <div class="slider-main">
-                    <!-- <swiper :options="swiperOptions" class="swiper">
-                        <swiper-slide v-for="(image, index) in offers" :key="index">
-                            <img :src="image" alt="Slider Image" />
-                        </swiper-slide>
-                    </swiper> -->
+
+                        <div
+  class="slider-wrapper"
+  :style="{ transform: `translateX(-${currentIndex * (slideWidthWithGap)}%)` }"
+>
+  <div class="slide" v-for="(slide, index) in offers" :key="index"
+       @click="goToOfferDetail(slide)">
+    <img :src="getPharmacyImageUrl(slide.BANNER_URL)" :alt="'Slide ' + index" />
+  </div>
+</div>
 
 
-                    <div
-                        class="slider-wrapper"
-                        :style="{ transform: `translateX(-${currentIndex * (slideWidthWithGap)}%)` }"
-                    >
-                        <div class="slide" v-for="(slide, index) in offers" :key="index">
-                        <img :src="getPharmacyImageUrl(slide.BANNER_URL)" :alt="'Slide ' + index" />
+
+
+                 
+                    <!--  this is the working code of slider when use login  -->
+                    <!-- <div class="slider-wrapper"
+                        :style="{ transform: `translateX(-${currentIndex * (slideWidthWithGap)}%)` }">
+                        <div class="slide" v-for="(slide, index) in offers" :key="index"
+                            @click="goToOfferDetail(slide)">
+                            <img :src="getPharmacyImageUrl(slide.BANNER_URL)" :alt="'Slide ' + index" />
                         </div>
-                    </div>
+                    </div> -->
+
+
+                    <!-- this is the previous code  -->
 
                     <!-- <div class="slider-wrapper" ref="track" :style="{ width: `${offers.length * 85}%` }">
                         <div class="slide" v-for="(slide, index) of offers" :key="index"
@@ -325,21 +336,48 @@ export default {
                 }
             })
         },
+        // getOffers() {
+        //     const query = `?page=1&perPage=8`;
+        //     EPharmacyService.getOffers(query).then((resp) => {
+        //         const status = resp.data.status;
+        //         if (status) {
+        //             this.offers = resp.data.data.items;
+        //             console.log(this.offers, 'this.offers')
+        //             // this.offers = [...this.offers, ...this.offers, ...this.offers];
+        //             setTimeout(() => {
+        //                 const slider = document.querySelector('.slider-wrapper');
+        //                 slider.style.animationDuration = `${this.offers.length * 3}s`
+        //             }, 1000);
+        //         }
+        //     })
+        // },
+
+
         getOffers() {
-            const query = `?page=1&perPage=8`;
-            EPharmacyService.getOffers(query).then((resp) => {
-                const status = resp.data.status;
-                if (status) {
-                    this.offers = resp.data.data.items;
-                    console.log(this.offers, 'this.offers')
-                    // this.offers = [...this.offers, ...this.offers, ...this.offers];
-                    setTimeout(() => {
-                        const slider = document.querySelector('.slider-wrapper');
-                        slider.style.animationDuration = `${this.offers.length * 3}s`
-                    }, 1000);
-                }
-            })
-        },
+  return new Promise((resolve) => {
+    const query = `?page=1&perPage=8`;
+    EPharmacyService.getOffers(query).then((resp) => {
+      const status = resp.data.status;
+      if (status) {
+        this.offers = resp.data.data.items;
+
+        console.log(this.offers, 'this.offers');
+
+        setTimeout(() => {
+          const slider = document.querySelector('.slider-wrapper');
+          if (slider) {
+            slider.style.animationDuration = `${this.offers.length * 3}s`;
+          }
+        }, 1000);
+
+        resolve(); // Important!
+      } else {
+        resolve(); // resolve anyway to avoid blocking
+      }
+    });
+  });
+}
+,
         // goToCategorizedProducts(title) {
         //     this.$router.push({ name: 'Categorized Products', query: { title } })
         // },
@@ -350,6 +388,7 @@ export default {
         goToOfferDetail(offer) {
             this.$router.push({ name: 'Offer Detail', query: { offer: JSON.stringify(offer) } });
         },
+        //slider mehtod for slider 
         startSlider() {
             this.intervalId = setInterval(() => {
                 this.currentIndex = (this.currentIndex + 1) % this.offers.length;
@@ -361,10 +400,26 @@ export default {
         this.getSymptoms();
         this.getCategories();
         this.getBrands();
-        this.getOffers();
+        // this.getOffers();
+        this.getOffers().then(() => {
+            console.log("mounterd get offer working before condition and offer",this.offers)
+    if (this.offers.length > 1) {
+      this.startSlider();
+            console.log("mounterd get offer working after condition")
+    }
+  });
 
-        this.startSlider()
+        // this.startSlider()
     },
+
+    // this  is for slider
+    watch: {
+  offers(newVal) {
+    if (newVal.length > 1 && !this.intervalId) {
+      this.startSlider();
+    }
+  }
+},
     beforeDestroy() {
         clearInterval(this.intervalId);
     },

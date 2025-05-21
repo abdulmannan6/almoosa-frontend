@@ -31,7 +31,7 @@
             <td class="btn-style">
 
               <button @click="handleDelete(ticket.ID)">
-                <img src="../../assets/images/pharmacy/delete-icon.svg" alt="">
+                <!-- <img src="../../assets/images/pharmacy/delete-icon.svg" alt=""> -->
               </button>
               <button @click="toggleRow(ticket, index)">
                 <img src="../../assets/images/pharmacy/arrow-down.svg" alt="">
