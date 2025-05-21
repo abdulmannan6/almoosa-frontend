@@ -34,11 +34,12 @@
                     </swiper> -->
 
 
-                    <div class="slider-wrapper"
-                        :style="{ transform: `translateX(-${currentIndex * (slideWidthWithGap)}%)` }">
-                        <div class="slide" v-for="(slide, index) in offers" :key="index"
-                            @click="goToOfferDetail(slide)">
-                            <img :src="getPharmacyImageUrl(slide.BANNER_URL)" :alt="'Slide ' + index" />
+                    <div
+                        class="slider-wrapper"
+                        :style="{ transform: `translateX(-${currentIndex * (slideWidthWithGap)}%)` }"
+                    >
+                        <div class="slide" v-for="(slide, index) in offers" :key="index">
+                        <img :src="getPharmacyImageUrl(slide.BANNER_URL)" :alt="'Slide ' + index" />
                         </div>
                     </div>
 

@@ -1152,6 +1152,9 @@
 "discountProductsToGet": "You'll get the discount of {discount} on these products",
 "fillOutThisField": "Please fill out this field",
 "quantity": "Quantity",
+"yourMessageHere":"your message here",
+"enteryourSubject":"Enter your Subject"
+"quantity": "Quantity",
 "yourMessageHere":"Enter your message here",
 "enteryourSubject":"Enter your subject",
 "addThisOfferAgain": "Add this offer again",

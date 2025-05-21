@@ -26,7 +26,7 @@
 
                     <div class="textarea-field">
                         <label class="w200">{{ $t('message') }}</label>
-                        <div class="field-wrap">
+                        <div class="field-wrap"> 
                             <div class="field-2">
                                 <textarea class="custom-textarea" v-model="formData.MESSAGE"
                                     :placeholder="$t('yourMessageHere')" required></textarea>
