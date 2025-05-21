@@ -1152,6 +1152,7 @@
   "addThisOfferAgain": "أضف هذا العرض مرة أخرى",
   "outOfStock": "نفد المخزون",
   "removeOutOfStockProducts": "قم بإزالة المنتج (المنتجات) الغير متوفرة للمتابعة",
-  "providedAmountLessThanWalletAmount": "المبلغ المقدم أقل من مبلغ المحفظة",
-  "walletAmountNotEnoughForOrder": "مبلغ محفظتك غير كافٍ لهذا الطلب"
+  "providedAmountLessThanWalletAmount": "المبلغ المقدم أكبر من مبلغ الطلب",
+  "walletAmountNotEnoughForOrder": "مبلغ محفظتك غير كافٍ لهذا الطلب",
+  "providedAmountMoreThanTheOrderAmount": "المبلغ المقدم أكبر من مبلغ الطلب"
 }

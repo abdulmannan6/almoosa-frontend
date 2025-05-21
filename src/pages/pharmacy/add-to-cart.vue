@@ -216,7 +216,7 @@
             <div class="wallet-usage-part w200">
               <div class="radio-field">
                 <div class="radio">
-                  <input type="radio" id="use-wallet" @change="onChangePaymentType('wallet')" />
+                  <input type="radio" :checked="order.paymentType === 'wallet'" id="use-wallet" @change="onChangePaymentType('wallet')" />
                 </div>
                 <label for="use-wallet">{{ $t("use-wallet") }}</label>
               </div>
@@ -224,10 +224,10 @@
                 <div class="left-part">
                   <div class="radio-field">
                     <div class="radio">
-                      <input type="radio" id="use-full-amount" @click="onChangeWalletSubType('full')" />
+                      <input type="radio" :checked="order.paymentSubType === 'full'" name="paymentSubType" :disabled="order.paymentType !== 'wallet'" id="use-full-amount" @change="onChangePaymentSubType('full')" />
                     </div>
-                    <label for="use-full-amount" class="w300" :checked="paymentSubType === 'full'"
-                      :class="{ disabled: paymentType !== 'wallet' }" @click="onChangePaymentSubType('full')">{{
+                    <label for="use-full-amount" class="w300"
+                      :class="{ disabled: order.paymentType !== 'wallet' }">{{
                         $t("use-full-amount") }}</label>
                   </div>
                 </div>
@@ -238,19 +238,19 @@
                   </div>
                   <div class="radio-field">
                     <div class="radio">
-                      <input type="radio" @click="onChangePaymentSubType('partial')"
-                        :disabled="paymentType !== 'wallet'" id="use-partial" :checked="paymentSubType === 'partial'" />
+                      <input type="radio" name="paymentSubType" :disabled="order.paymentType !== 'wallet'" @click="onChangePaymentSubType('partial')"
+                         id="use-partial" :checked="order.paymentSubType === 'partial'" />
                     </div>
-                    <label for="use-partial" class="w300" :class="{ disabled: paymentType !== 'wallet' }">{{
+                    <label for="use-partial" class="w300" :class="{ disabled: order.paymentType !== 'wallet' }">{{
                       $t("use-partial")
                       }}</label>
                   </div>
                 </div>
               </div>
-              <div class="wallet-field" v-if="paymentSubType === 'partial'">
+              <div class="wallet-field" v-if="order.paymentSubType === 'partial'">
                 <div class="field-container">
                   <div class="field-part">
-                    <input type="number" v-model="customWalletAmount" />
+                    <input type="number" v-model="order.customWalletAmount" />
                   </div>
                   <!-- <div class="add-btn w500">
                     <button>{{ $t("add") }}</button>
@@ -375,6 +375,9 @@ export default {
         prescriptions: [],
         coupon: null,
         wallet_amount: 0,
+        paymentType: '',
+        paymentSubType: "",
+        customWalletAmount: 0,
       },
       paymentMethods: [
         {
@@ -398,9 +401,6 @@ export default {
       couponAdded: false,
       openFreeShippingDialog: false,
       userWalletAmount: 0,
-      customWalletAmount: 0,
-      paymentType: "wallet",
-      paymentSubType: "use-full-amount",
       productStatus: "",
       currentPaymentMethod: "hyperpay",
     };
@@ -415,7 +415,7 @@ export default {
       this.getCart();
       if (this.orderData) {
         const { prescriptions = [] } = this.orderData || {};
-        this.order = { ...this.orderData };
+        this.order = { ...this.orderData, customWalletAmount: 0 };
         this.prescriptions = prescriptions.map((f) => URL.createObjectURL(f));
       }
     }
@@ -732,13 +732,11 @@ export default {
       this.$router.back();
     },
     onChangePaymentType(paymentType) {
-      this.paymentType = paymentType;
-      this.order.paymentType = paymentType;
+      this.order = {...this.order, paymentType};
       this.setOrderData(this.order);
     },
     onChangePaymentSubType(paymentSubType) {
-      this.paymentSubType = paymentSubType;
-      this.order.paymentSubType = paymentSubType;
+      this.order = {...this.order, paymentSubType};
       this.setOrderData(this.order);
     },
     isAnyProductOutOfStock() {
@@ -838,16 +836,23 @@ export default {
     },
     isWalletAmountEnoughForPayment() {
       let isWalletAmountEnough = true;
-      if (this.paymentType === 'wallet') {
-        if (this.paymentSubType === 'full') {
+      const customWalletAmount = this.order.customWalletAmount || 0;
+      this.order = {...this.order, customWalletAmount};
+      if (this.order.paymentType === 'wallet') {
+        if (this.order.paymentSubType === 'full') {
           isWalletAmountEnough = +this.userWalletAmount >= +this.paymentSummary.totalAmount.amount;
           if (!isWalletAmountEnough) {
             this.warningToast(this.$t("walletAmountNotEnoughForOrder"));
           }
-        } else {
-          isWalletAmountEnough = +this.customWalletAmount <= +this.userWalletAmount;
+        } else if(this.order.paymentSubType === 'partial') {
+          isWalletAmountEnough = +this.order.customWalletAmount < +this.userWalletAmount;
           if (!isWalletAmountEnough) {
             this.warningToast(this.$t("providedAmountLessThanWalletAmount"));
+          }else{
+            isWalletAmountEnough = +this.order.customWalletAmount <= +this.paymentSummary.totalAmount.amount;
+            if (!isWalletAmountEnough) {
+              this.warningToast(this.$t("providedAmountMoreThanTheOrderAmount"));
+            }
           }
         }
       }

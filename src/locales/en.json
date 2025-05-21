@@ -1156,6 +1156,7 @@
 "addThisOfferAgain": "Add this offer again",
 "outOfStock": "Out of Stock",
 "removeOutOfStockProducts": "Remove out of stock product(s) to proceed",
-"providedAmountLessThanWalletAmount": "Provided amount is less than wallet amount",
-"walletAmountNotEnoughForOrder": "Your wallet amount is not enough for this order"
+"providedAmountLessThanWalletAmount": "Provided amount is more than wallet amount",
+"walletAmountNotEnoughForOrder": "Your wallet amount is not enough for this order",
+"providedAmountMoreThanTheOrderAmount": "Provided amount is more than the order amount"
 }
