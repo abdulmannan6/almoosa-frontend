@@ -235,13 +235,13 @@
                   {{ translateNumber(phoneNumber || "N/A") }}
                 </div>
               </div>
-              <div class="profile-info-card-option">
+              <!-- <div class="profile-info-card-option">
                 <img
                   src="../../assets/images/pencil.svg"
                   alt=""
                   v-if="isEditing"
                 />
-              </div>
+              </div> -->
             </div>
             <div class="profile-info-card">
               <div class="profile-info-card-logo">
@@ -270,13 +270,13 @@
                   {{ translateNumber(secondaryPhoneNumber || "N/A") }}
                 </div>
               </div>
-              <div class="profile-info-card-option">
+              <!-- <div class="profile-info-card-option">
                 <img
                   src="../../assets/images/pencil.svg"
                   alt=""
                   v-if="isEditing"
                 />
-              </div>
+              </div> -->
             </div>
             <div class="profile-info-card">
               <div class="profile-info-card-logo">
@@ -1109,19 +1109,19 @@ export default {
 
         return !Object.values(this.doctorState).includes(false);
       } else {
-        this.areaState = this.area != "";
+        // this.areaState = this.area != "";
         // this.emailState = this.email != "";
-        this.cityState = this.city != "";
-        this.districtState = this.district != "";
+        // this.cityState = this.city != "";
+        // this.districtState = this.district != "";
         this.phoneNumberState = this.validPhoneNumber(this.phoneNumber);
         this.secondaryPhoneNumberState = this.validPhoneNumber(
           this.secondaryPhoneNumber
         );
         return (
-          this.areaState &&
-          this.cityState &&
+          // this.areaState &&
+          // this.cityState &&
           // this.emailState &&
-          this.districtState &&
+          // this.districtState &&
           this.phoneNumberState &&
           this.secondaryPhoneNumberState
         );
