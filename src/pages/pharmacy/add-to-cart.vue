@@ -223,7 +223,7 @@
         </div>
         <div class="coupon-section">
           <template v-if="!productId">
-            <div class="coupon-code-field" v-if="!order.couponDetail">
+            <div class="coupon-code-field" v-if="!isCouponApplied()">
               <label for="">{{ $t("coupon-code") }}</label>
               <div class="field-container">
                 <div class="field-part">
@@ -938,6 +938,14 @@ export default {
         });
       }
     },
+    isCouponApplied(){
+      if(this.order.couponDetail){
+        const { MIN_PURCHASE_AMOUNT } = this.order.couponDetail;
+        return MIN_PURCHASE_AMOUNT <= this.paymentSummary.subTotalInclVat.amount
+      }else{
+        return false;
+      }
+    },
     handleCloseFreeShippingDialog(openFreeShippingDialog) {
       this.openFreeShippingDialog = openFreeShippingDialog;
     },
@@ -958,7 +966,6 @@ export default {
     cartProducts() {
       const freeProductKeys = [
         "FREE_PRODUCT_ARABIC_NAME",
-        "FREE_PRODUCT_ID",
         "FREE_PRODUCT_IMAGE",
         "FREE_PRODUCT_IS_LIMITED_STOCK",
         "FREE_PRODUCT_IS_NO_STOCK",
@@ -1027,6 +1034,7 @@ export default {
                 OFFER_TYPE: product.OFFER_TYPE,
                 IS_FREE: true,
                 PRODUCT_QUANTITY,
+                PRODUCT_ID: product["FREE_PRODUCT_ID"],
               };
               for (let key in product) {
                 if (freeProductKeys.includes(key)) {
@@ -1075,6 +1083,7 @@ export default {
             const freeProduct = {
               OFFER_TYPE: product.OFFER_TYPE,
               IS_FREE: true,
+              PRODUCT_ID: product["FREE_PRODUCT_ID"],
               PRODUCT_QUANTITY:
                 (product.PRODUCT_QUANTITY /
                   product.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY) *
@@ -1098,6 +1107,8 @@ export default {
         }
       });
 
+      console.log(products, 'products')
+
       return products;
     },
     summaryItems() {
@@ -1113,16 +1124,19 @@ export default {
       this.paymentSummary.subTotalInclVat.amount =
         totalVatAmount + totalAmountExcelVat;
       this.paymentSummary.totalVat.amount = totalVatAmount;
-      if (this.order.couponDetail) {
-        if (this.order.couponDetail.TYPE === "percentage") {
-          couponDiscount =
-            (this.paymentSummary.subTotalInclVat.amount *
-              this.voucherCashback) /
-            100;
-        } else {
-          couponDiscount = this.voucherCashback;
+      console.log(this.order.couponDetail, 'this.order.couponDetail')
+      console.log(this.paymentSummary.subTotalInclVat, 'this.paymentSummary.subTotalInclVat')
+        if(this.isCouponApplied()){
+          if (this.order.couponDetail.TYPE === "percentage") {
+            couponDiscount =
+              (this.paymentSummary.subTotalInclVat.amount *
+                this.voucherCashback) /
+              100;
+          } else {
+            couponDiscount = this.voucherCashback;
+          }
         }
-      } else {
+       else {
         couponDiscount = 0;
       }
       this.paymentSummary.totalAmount.amount =
@@ -1138,7 +1152,6 @@ export default {
       array.pop();
       return array;
     },
-
     isPrescriptionRequired() {
       return this.cartProducts.some((i) =>
         this.isProductPrescriptionRequired(i)
