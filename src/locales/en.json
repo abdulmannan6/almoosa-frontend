@@ -326,7 +326,7 @@
     "createTicket": "Create Ticket",
     "selectOption": "Select Option",
     "walkin": "Walk-in",
-    "viewDetails":"View Details",
+    "viewDetails": "View Details",
     "ticketDetails": "Ticket Details",
     "appointment": "Appointment",
     "deparmtents": "Deparmtents",
@@ -336,7 +336,7 @@
     "newRequest": "New Ticket Request",
     "checkin": "Check-in",
     "tokenNo": "Token No:",
-    "peopleAhead":"People Ahead:",
+    "peopleAhead": "People Ahead:",
     "minutes": "minutes",
     "waitingTime": "Waiting Time:",
     "bookAppointment": "Book Appointment",
@@ -870,5 +870,6 @@
   "enterMessage": "Enter Message",
   "noOneJoined": "No one joined",
   "virtualConsultationNote": "Appointments available remotely do not require on-site attendance, do you agree?",
-  "medicalFile": "Medical File"
+  "medicalFile": "Medical File",
+  "hospitalName": "Hospital Name"
 }
