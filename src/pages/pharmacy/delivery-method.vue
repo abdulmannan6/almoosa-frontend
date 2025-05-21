@@ -507,7 +507,8 @@ export default {
         subDeliveryType: this.subDeliveryType,
         time: this.order.time,
         date: this.order.date,
-        payment_method: this.payment_method
+        payment_method: this.payment_method,
+        wallet_amount: this.order.wallet_amount
           }
           this.$router.push({name: 'Delivery Method', query});
           window.location.href = checkout_url;
@@ -587,6 +588,9 @@ export default {
     if(query.payment_method){
       this.payment_method = query.payment_method
     }
+    if(query.wallet_amount){
+      this.order.wallet_amount = +query.wallet_amount
+    }
     this.currentDeliveryAddress = userService.getDeliveryAddress();
     this.getCmsSettings();
     this.getCart();
@@ -599,7 +603,7 @@ export default {
           this.order.wallet_amount = this.orderData.customWalletAmount;
         }
       }
-      
+
       this.order = { ...this.order, ...this.orderData };
       if (this.currentDeliveryAddress) {
         this.order.address_id = this.currentDeliveryAddress.ID;

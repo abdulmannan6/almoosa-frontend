@@ -15,7 +15,7 @@
         <div class="products-listing">
           <div class="particular-product" v-for="(product, index) of cartProducts">
             <div class="product-detail">
-              <div class="product-image" @click="goToProductDetail(product.PRODUCT_ID)">
+              <div class="product-image" @click="goToProductDetail(product)">
                 <template v-if="product.IMAGE || product.IMAGES">
                   <img :src="getPharmacyImageUrl(
                     product.IMAGE
@@ -519,8 +519,10 @@ export default {
         this.toggleAuthDialog();
       }
     },
-    goToProductDetail(id) {
-      this.$router.push({ name: "Product Detail", query: { id } });
+    goToProductDetail(product) {
+      const id = product.PRODUCT_ID;
+      const {OFFER_ID: offerId = undefined, OFFER_PRODUCT_BUY_PRODUCT_QUANTITY = undefined} = product;
+      this.$router.push({ name: "Product Detail", query: { id, offerId, OFFER_PRODUCT_BUY_PRODUCT_QUANTITY } });
     },
     goToHome() {
       this.$router.push({ name: "Pharmacy Dashboard" });
@@ -694,9 +696,10 @@ export default {
         }
         EPharmacyService.updateCart(product.CART_ID, body)
           .then((resp) => {
-            const status = resp.data.status;
-            const { CART } = resp.data.data;
+            const {status, data: CART} = resp.data;
+            console.log(CART, 'cart')
             if (!status) {
+              console.log('came inside the failure');
               if (product.OFFER_ID) {
                 this.handleDecreaseOfferQuantity(product);
               } else {
@@ -716,7 +719,7 @@ export default {
               if (GUEST_ID) userService.setGuestId(GUEST_ID);
             }
           })
-          .catch(() => {
+          .catch((error) => {
             if (product.OFFER_ID) {
               this.handleDecreaseOfferQuantity(product);
             } else {
@@ -774,26 +777,38 @@ export default {
       EPharmacyService.getCart().then((resp) => {
         const status = resp.data.status;
         if (status && resp.data.data) {
-          const products = resp.data.data.items;
-          this.products = products.map((product) => {
+          let products = resp.data.data.items;
+          products = products.map((product) => {
             if (product.OFFER_ID) {
-              product.PRODUCT_QUANTITY =
-                product.CART_QUANTITY *
-                product.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY;
+              product.PRODUCT_QUANTITY = product.CART_QUANTITY * product.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY;
             } else {
               product.PRODUCT_QUANTITY = product.CART_QUANTITY;
             }
             product.STOCK_QUANTITY -= product.PRODUCT_QUANTITY;
             if (product.OFFER_ID) {
+              if(product.OFFER_TYPE !== 'VALUE_BASED_DISCOUNT'){
               const FREE_PRODUCT_CART_QUANTITY =
                 (product.PRODUCT_QUANTITY /
                   product.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY) *
                 product.OFFER_PRODUCT_FREE_PRODUCT_QUANTITY;
               product.FREE_PRODUCT_STOCK_QUANTITY -= FREE_PRODUCT_CART_QUANTITY;
+              }
             }
 
             return product;
           });
+
+          this.products = products;
+          // const offerProductsGroups = {};
+          // products.forEach((product) => {
+          //   if(product.OFFER_ID){
+          //     if(offerProductsGroups[product.OFFER_ID]){
+          //       offerProductsGroups[product.OFFER_ID].push(product);
+          //     }else{
+          //       offerProductsGroups[product.OFFER_ID] = [product];
+          //     }
+          //   }
+          // })
           if (!this.products.length) {
             this.showModal();
             this.clearCart();
@@ -1042,7 +1057,82 @@ export default {
             } else {
               products.push(product);
             }
-          } else {
+          } 
+          // else if(product.OFFER_TYPE === 'VALUE_BASED_DISCOUNT') {
+          //   let purchaseAmount = 0;
+          //   let minSpendAmount = 0;
+          //   this.products.forEach((product) => {
+          //     if (product.OFFER_ID === product.OFFER_ID) {
+          //       purchaseAmount += product.STOCK_PRICE_X_QUANTITY;
+          //       minSpendAmount = product.OFFER_MIN_SPEND_AMOUNT;
+          //     }
+          //   })
+          //   const productIndexIfAlreadyExists = products.find(p => p.IS_FREE && p.OFFER_ID == product.OFFER_ID);
+          //   if(minSpendAmount <= purchaseAmount){
+          //     if(productIndexIfAlreadyExists < 0){
+          //     const {
+          //     OFFER_DISCOUNT_VALUE,
+          //     OFFER_DISCOUNT_TYPE,
+          //     PRODUCT_QUANTITY,
+          //   } = product;
+          //   if (product.OFFER_TYPE === discountOfferTypes[0]) {
+          //     const freeProduct = {
+          //       OFFER_TYPE: product.OFFER_TYPE,
+          //       IS_FREE: true,
+          //       PRODUCT_QUANTITY,
+          //       PRODUCT_ID: product["FREE_PRODUCT_ID"],
+          //     };
+          //     for (let key in product) {
+          //       if (freeProductKeys.includes(key)) {
+          //         if (productNameFields.includes(key)) {
+          //           freeProduct[key.replace("FREE_PRODUCT_", "VIEWPRODUCT_")] =
+          //             product[key];
+          //         } else {
+          //           freeProduct[key.replace("FREE_PRODUCT_", "")] =
+          //             product[key];
+          //         }
+          //       }
+          //     }
+
+          //     //discounted product
+          //     freeProduct["STOCK_PRICE_X_QUANTITY"] =
+          //       +freeProduct.STOCK_SELLING_PRICE *
+          //       +freeProduct.PRODUCT_QUANTITY;
+          //     freeProduct["TOTAL_PRICE_AFTER_DISCOUNT"] =
+          //       freeProduct.STOCK_PRICE_X_QUANTITY;
+          //     freeProduct["TOTAL_PRICE_WITHOUT_DISCOUNT"] =
+          //       freeProduct["STOCK_PRICE_X_QUANTITY"] +
+          //       (freeProduct.STOCK_VAT_PERCENTAGE / 100) *
+          //       freeProduct["STOCK_PRICE_X_QUANTITY"];
+          //     if (OFFER_DISCOUNT_TYPE === "percentage") {
+          //       freeProduct["TOTAL_PRICE_AFTER_DISCOUNT"] -=
+          //         (+OFFER_DISCOUNT_VALUE / 100) *
+          //         freeProduct["TOTAL_PRICE_AFTER_DISCOUNT"];
+          //     } else {
+          //       freeProduct["TOTAL_PRICE_AFTER_DISCOUNT"] -=
+          //         +OFFER_DISCOUNT_VALUE * PRODUCT_QUANTITY;
+          //     }
+
+          //     freeProduct["STOCK_VAT_AMOUNT"] =
+          //       (freeProduct.STOCK_VAT_PERCENTAGE
+          //         ? freeProduct.STOCK_VAT_PERCENTAGE / 100
+          //         : 0) * freeProduct["TOTAL_PRICE_AFTER_DISCOUNT"];
+          //     freeProduct["TOTAL_PRICE_AFTER_DISCOUNT"] +=
+          //       freeProduct.STOCK_VAT_AMOUNT;
+          //     }
+
+          //     products.push(product);
+          //     products.push(freeProduct);
+          //   }
+          // }else {
+          //   products.push(product);
+          //   if(productIndexIfAlreadyExists >= 0){
+          //     products.splice(productIndexIfAlreadyExists, 1);
+          //   }
+          // }
+
+          // }
+          else {
             const freeProduct = {
               OFFER_TYPE: product.OFFER_TYPE,
               IS_FREE: true,
