@@ -112,7 +112,7 @@ export default {
     }
 
     .offers-wrapper {
-        width: 100%;
+           width: 100%;
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
         gap: 1.5em;
@@ -127,6 +127,8 @@ export default {
         display: flex;
          height: 155px;
             padding: .5em;
+            cursor: pointer;
+
 
 
             img {
@@ -138,6 +140,7 @@ export default {
         .particular-offer {
             height: 155px;
             padding: .5em;
+            cursor: pointer;
 
             &.single{
          height: 155px;
