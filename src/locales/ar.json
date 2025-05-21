@@ -1154,5 +1154,6 @@
   "removeOutOfStockProducts": "قم بإزالة المنتج (المنتجات) الغير متوفرة للمتابعة",
   "providedAmountLessThanWalletAmount": "المبلغ المقدم أكبر من مبلغ الطلب",
   "walletAmountNotEnoughForOrder": "مبلغ محفظتك غير كافٍ لهذا الطلب",
-  "providedAmountMoreThanTheOrderAmount": "المبلغ المقدم أكبر من مبلغ الطلب"
+  "providedAmountMoreThanTheOrderAmount": "المبلغ المقدم أكبر من مبلغ الطلب",
+  "selectWalletAmount": "الرجاء تحديد مبلغ المحفظة أولاً"
 }
