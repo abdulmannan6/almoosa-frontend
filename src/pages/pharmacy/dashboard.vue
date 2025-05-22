@@ -333,7 +333,9 @@ export default {
                     } else {
                         resolve([]);
                     }
-                });
+                }).catch(() => {
+                    resolve([]);
+                })
             });
         },
         getOffers() {
@@ -347,7 +349,9 @@ export default {
                     } else {
                         resolve([]);
                     }
-                });
+                }).catch(() => {
+                    resolve([]);
+                })
             });
         },
         handleScroll(e) {
