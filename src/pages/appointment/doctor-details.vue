@@ -521,6 +521,7 @@ export default {
   mounted() {
     // console.log("Previous Route:", previousRoute.name || "No previous route");
     // console.log("Current Route:", this.$route.name);
+    // console.log("Booking Date is:", this.getBookingDate);
     if (previousRoute.name == "Find Specialist") {
       this.isNewBookingFlow = true;
     }
@@ -541,6 +542,11 @@ export default {
 
     this.initializeData();
     // this.fetchCalendarAvaiability(this.getMonthAndYear(this.selectedDate));
+  if (this.getBookingDate) {
+    this.selectedDate = this.getBookingDate; // This will also trigger the watcher
+    const dateParts = this.getMonthAndYear(this.getBookingDate);
+    this.fetchCalendarAvaiability(dateParts);
+  }
   },
   methods: {
     ...mapActions("appointment", [

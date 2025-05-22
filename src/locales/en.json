@@ -182,6 +182,7 @@
     }
   },
   "profile": {
+    "email": "Email Address",
     "profile": "Profile",
     "updateSuccess": "Profile updated successfully",
     "uploadPicture": "Upload Picture",
@@ -327,7 +328,7 @@
     "createTicket": "Create Ticket",
     "selectOption": "Select Option",
     "walkin": "Walk-in",
-    "viewDetails":"View Details",
+    "viewDetails": "View Details",
     "ticketDetails": "Ticket Details",
     "appointment": "Appointment",
     "deparmtents": "Deparmtents",
@@ -337,7 +338,7 @@
     "newRequest": "New Ticket Request",
     "checkin": "Check-in",
     "tokenNo": "Token No:",
-    "peopleAhead":"People Ahead:",
+    "peopleAhead": "People Ahead:",
     "minutes": "minutes",
     "waitingTime": "Waiting Time:",
     "bookAppointment": "Book Appointment",
@@ -419,6 +420,14 @@
   },
   "doctorList": {
     "title": "Schedule Appointment",
+    "date": "Select Date",
+    "filterDoctor": "Filter Doctors",
+    "fromTime": "From Time",
+    "toTime": "To Time",
+    "selectTime": "Please select both From Time and To Time.",
+    "toTimeGreaterError": "To Time must be greater than From Time.",
+    "apply": "Apply",
+    "clear": "Clear",
     "makeAppointment": "Schedule Appointment",
     "search": "Search Doctor",
     "bookingDate": "Booking Date",
@@ -434,7 +443,9 @@
     "viewAvailability": "View Availability",
     "selectToContinue": "Select to Continue",
     "selectOneOption": "Select one of these options to continue",
-    "selectBookingType": "Select Booking Type"
+    "selectBookingType": "Select Booking Type",
+    "fromTimePastError": "The 'From' time cannot be earlier than the current time.",
+    "toTimePastError": "The 'To' time cannot be earlier than the current time."
   },
   "doctorDetail": {
     "tabs": {
@@ -861,6 +872,9 @@
   "enterMessage": "Enter Message",
   "noOneJoined": "No one joined",
   "virtualConsultationNote": "Appointments available remotely do not require on-site attendance, do you agree?",
+  "medicalFile": "Medical File",
+  "hospitalName": "Hospital Name"
+}
   "medicalFile": "Medical File",
   "search-for-products": "Search for products",
   "notifications": "Notifications",

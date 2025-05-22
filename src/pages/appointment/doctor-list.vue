@@ -22,6 +22,57 @@
         ></b-form-input>
       </div>
     </div>
+    <div class="date-time-container row mt-3" v-if="isBookingFlow">
+      <div class="col-md-3">
+        <ash-datepicker
+          :placeholder="$t('doctorList.date')"
+          v-model="selectedDate"
+          disableDate="forward"
+        />
+      </div>
+
+      <div
+        class="col-md-3 from-timepicker"
+        :style="{ zIndex: openTimepicker === 'from' ? 1 : 'auto' }"
+      >
+        <ash-timepicker
+          :placeholder="$t('doctorList.fromTime')"
+          v-model="fromSelectedTime"
+          id="fromTimePicker"
+          :step="timeSlotStep"
+          :disableTimes="[]"
+          :disabled="!selectedDate"
+        />
+      </div>
+
+      <div class="col-md-3 to-timepicker">
+        <ash-timepicker
+          :placeholder="$t('doctorList.toTime')"
+          v-model="toSelectedTime"
+          id="toTimePicker"
+          :step="timeSlotStep"
+          :disableTimes="[]"
+          :disabled="!selectedDate"
+        />
+      </div>
+      <div class="col-md-3 btn-container">
+        <button
+          :disabled="!selectedDate"
+          class="btn btn-primary make-appointment filter-doctor"
+          @click="fetchFilteredDoctors()"
+        >
+          {{ $t("doctorList.apply") }}
+        </button>
+
+        <button
+          v-if="selectedDate"
+          class="btn btn-secondary make-appointment filter-doctor"
+          @click="clearFilter()"
+        >
+          {{ $t("doctorList.clear") }}
+        </button>
+      </div>
+    </div>
     <div class="doctor-card-container">
       <div class="no-data" v-if="filteredDoctors == null">
         {{ $t("loading") }}
@@ -81,6 +132,7 @@ import { mapActions, mapGetters } from "vuex";
 import { appointmentService } from "../../services";
 import NearestAppointmentModal from "./nearest-availability-modal";
 import SelectAppointmentTypeModal from "./select-appointment-type-modal";
+import moment from "moment";
 export default {
   data() {
     return {
@@ -90,6 +142,12 @@ export default {
       currentPage: 1,
       loadingMore: false,
       allDoctorsFetched: false,
+      selectedDate: null,
+      fromSelectedTime: null,
+      toSelectedTime: null,
+      fromTime: null,
+      toTime: null,
+      openTimepicker: null,
     };
   },
   components: {
@@ -110,6 +168,32 @@ export default {
       return !["onsite", "online", "home-healthcare"].includes(
         this.getBookingMethod
       );
+    },
+    timeSlotStep() {
+      const parent = this.getBookingSpeciality;
+      const selected = this.getBookingSelectedSpeciality;
+
+      // console.log("Selected Speciality:", selected);
+      // console.log("Parent Speciality:", parent);
+
+      if (!parent || !selected) {
+        console.log("Either parent or selected speciality is missing");
+        return "";
+      }
+
+      const matchedChild = parent.childSpecialities.find(
+        (child) => child.id === selected.id
+      );
+
+      // console.log("Matched Child:", matchedChild);
+
+      if (matchedChild && matchedChild.time_slot_step) {
+        console.log("Using child time_slot_step:", matchedChild.time_slot_step);
+        return matchedChild.time_slot_step;
+      }
+
+      console.log("Using parent time_slot_step:", parent.time_slot_step);
+      return parent.time_slot_step || "";
     },
   },
   mounted() {
@@ -169,6 +253,7 @@ export default {
       this.setBookingStartTime(null);
       this.setBookingEndTime(null);
       this.setBookingAmount(100);
+      this.setBookingDate(this.selectedDate);
       if (this.isBookingFlow && this.isBookAConsultationFlow) {
         this.openSelectAppointmentTypeModal();
         return;
@@ -196,7 +281,70 @@ export default {
           (this.getIsGuest ? " Guest" : "")
       );
     },
+    clearFilter() {
+      this.selectedDate = null;
+      this.fromSelectedTime = null;
+      this.toSelectedTime = null;
+
+      this.fromTime = null;
+      this.toTime = null;
+
+      this.currentPage = 1;
+      this.filteredDoctors = [];
+      this.allDoctorsFetched = false;
+
+      this.fetchDoctorList();
+    },
+    fetchFilteredDoctors() {
+      if (!this.fromSelectedTime || !this.toSelectedTime) {
+        console.error("Please select both 'From' and 'To' times.");
+        this.failureToast(this.$t("doctorList.selectTime"));
+        return;
+      }
+
+      const from = this.moment(this.fromSelectedTime, "HH:mm:ss");
+      let to = this.moment(this.toSelectedTime, "HH:mm:ss");
+      const now = this.moment();
+
+      const isToday =
+        this.selectedDate && this.moment(this.selectedDate).isSame(now, "day");
+      if (isToday) {
+        if (from.isBefore(now)) {
+          this.failureToast(this.$t("doctorList.fromTimePastError"));
+          return;
+        }
+
+        if (to.isBefore(now)) {
+          this.failureToast(this.$t("doctorList.toTimePastError"));
+          return;
+        }
+      }
+
+      if (this.toSelectedTime <= this.fromSelectedTime) {
+        this.failureToast(this.$t("doctorList.toTimeGreaterError"));
+        return;
+      }
+
+      this.fromTime = from.locale("en").format("hh:mm A");
+      this.toTime = to.locale("en").format("hh:mm A");
+
+      console.log("From:", this.fromTime);
+      console.log("To:", this.toTime);
+
+      this.currentPage = 1;
+      this.filteredDoctors = [];
+      this.loadingMore = false;
+      this.allDoctorsFetched = false;
+
+      this.fetchDoctorList();
+    },
     fetchDoctorList() {
+      let date = this.selectedDate;
+      let from = this.fromTime;
+      let to = this.toTime;
+
+      // if ((this.loadingMore || this.allDoctorsFetched) && !(this.selectedDate && this.fromTime && this.toTime)) return;
+
       if (this.loadingMore || this.allDoctorsFetched) return;
 
       this.loadingMore = true;
@@ -226,7 +374,10 @@ export default {
           this.currentAppLang,
           this.searchDoctorQuery,
           12,
-          this.currentPage
+          this.currentPage,
+          from,
+          to,
+          date
         )
         .then(
           (res) => {
@@ -278,4 +429,19 @@ export default {
 };
 </script>
 
-<style lang="scss" scoped></style>
+<style lang="scss" scoped>
+.filter-doctor {
+  margin-block: 0.5rem;
+  max-width: 100%;
+}
+.btn-container {
+  display: flex;
+  gap: 0.5rem;
+}
+@media only screen and (max-width: 575.98px) {
+  .btn-container {
+    flex-direction: column;
+    gap: 0rem;
+  }
+}
+</style>

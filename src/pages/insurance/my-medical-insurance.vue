@@ -51,6 +51,14 @@
                           {{ insurance.medical_support || "N/A" }}
                         </div>
                         <div class="doctor-name w600">
+                          {{ $t("hospitalName") }}
+                        </div>
+                        <div class="doctor-speciality">
+                          {{
+                            insurance[getLocaleKey("hospital_name")] || "N/A"
+                          }}
+                        </div>
+                        <div class="doctor-name w600">
                           {{ $t("insurance.policyNum") }}
                         </div>
                         <div class="doctor-speciality">
@@ -98,6 +106,9 @@
                         </div>
                         <div class="doctor-speciality">
                           {{ insurance.service_name }}
+                        </div>
+                        <div class="last-update-on w200">
+                          {{ insurance[getLocaleKey("hospital_name")] }}
                         </div>
                         <div class="last-update-on w200">
                           {{ $t("insurance.lastUpdate") }}

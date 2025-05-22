@@ -75,7 +75,7 @@ export const apiPath = {
             }
             return getApiObject("get", "users/doctors" + queryString, "v2");
         },
-        searchDoctors: (speciality, clinic, bookingType, currentLang, query, limit = 0, page = 1) => {
+        searchDoctors: (speciality, clinic, bookingType, currentLang, query, limit = 0, page = 1, from, to, date) => {
             let queryString = '';
             if(limit){
                 queryString += "?limit=" + limit + "&page=" + page;
@@ -93,6 +93,13 @@ export const apiPath = {
             }
             if (bookingType) {
                 queryString += "&method=" + bookingType.toUpperCase();
+            }
+            if(date) {
+                queryString += "&date=" + date;
+            }
+            if (from && to){
+                queryString += "&from_time=" + from + "&to_time=" + to;
+                // queryString += `&from_time=${encodeURIComponent(from)}&to_time=${encodeURIComponent(to)}`;
             }
             return getApiObject("get", "find/doctors" + queryString);
         },

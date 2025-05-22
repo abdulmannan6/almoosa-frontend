@@ -340,6 +340,40 @@ input[type="number"] {
       margin-bottom: -0.5rem !important;
     }
   }
+  .b-form-timepicker {
+    padding-inline-end: 0;
+    &.is-invalid {
+      &.b-form-btn-label-control.form-control {
+        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%23dc3545' viewBox='0 0 12 12'%3e%3ccircle cx='6' cy='6' r='4.5'/%3e%3cpath stroke-linejoin='round' d='M5.8 3.6h.4L6 6.5z'/%3e%3ccircle cx='6' cy='8.2' r='.6' fill='%23dc3545' stroke='none'/%3e%3c/svg%3e");
+      }
+      background-position: right 2.275rem center;
+    }
+    .b-calendar-grid-help {
+      display: none;
+    }
+    .dropdown-menu {
+      width: 100%;
+      .form-control {
+        line-height: 1.5rem !important;
+      }
+    }
+    > button.btn {
+      padding: 0;
+      order: 2;
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      right: 0;
+      display: flex;
+      align-items: center;
+      img {
+        height: 100%;
+      }
+    }
+    > label {
+      margin-bottom: -0.5rem !important;
+    }
+  }
   .custom-select {
     background-image: url(../../components/svgIcons/carrot.svg);
     background-size: 1.5rem;
