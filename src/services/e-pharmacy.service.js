@@ -37,7 +37,8 @@ export const EPharmacyService = {
   getOffers,
   getOfferById,
   getOfferProducts,
-  getUserWalletAmount
+  getUserWalletAmount,
+  getAnnouncements
 }
 
 
@@ -181,6 +182,13 @@ function getOffers(query) {
   return axios({
       method: apiPath.ePharmacy.getOffers(query).method,
       url: apiPath.ePharmacy.getOffers(query).url,
+  })
+}
+
+function getAnnouncements() {
+  return axios({
+      method: apiPath.ePharmacy.getAnnouncements().method,
+      url: apiPath.ePharmacy.getAnnouncements().url,
   })
 }
 

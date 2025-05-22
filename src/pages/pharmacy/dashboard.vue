@@ -17,7 +17,7 @@
                 <div class="header">
                     <div class="header-left">
                         <span>
-                            {{ $t('offers') }}
+                            {{ $t('offers-and-announcements') }}
                         </span>
                     </div>
                     <div class="header-right w200">
@@ -30,9 +30,10 @@
 
                     <div class="slider-wrapper"
                         :style="{ transform: `translateX(-${currentIndex * (slideWidthWithGap)}%)` }">
-                        <div class="slide" v-for="(slide, index) in offers" :key="index"
-                            @click="goToOfferDetail(slide)">
-                            <img :src="getPharmacyImageUrl(slide.BANNER_URL)" :alt="'Slide ' + index" />
+                        <div class="slide" :class="{ 'link': slide.URL || !slide.IS_ANNOUNCEMENT }"
+                            v-for="(slide, index) in offers" :key="index" @click="goToOfferDetail(slide)">
+                            <img :src="getPharmacyImageUrl(slide.IS_ANNOUNCEMENT ? slide.IMAGE_URL : slide.BANNER_URL)"
+                                :alt="'Slide ' + index" />
                         </div>
                     </div>
 
@@ -237,8 +238,10 @@ export default {
     },
     data() {
         return {
-
             currentIndex: 0,
+            isAnnouncementResolved: false,
+            isOfferResolved: false,
+            annoumcements: [],
             intervalId: null,
             slideWidthWithGap: 94, // 92% width + 2% gap
             symptoms: [],
@@ -320,57 +323,45 @@ export default {
                 }
             })
         },
-        // getOffers() {
-        //     const query = `?page=1&perPage=8`;
-        //     EPharmacyService.getOffers(query).then((resp) => {
-        //         const status = resp.data.status;
-        //         if (status) {
-        //             this.offers = resp.data.data.items;
-        //             console.log(this.offers, 'this.offers')
-        //             // this.offers = [...this.offers, ...this.offers, ...this.offers];
-        //             setTimeout(() => {
-        //                 const slider = document.querySelector('.slider-wrapper');
-        //                 slider.style.animationDuration = `${this.offers.length * 3}s`
-        //             }, 1000);
-        //         }
-        //     })
-        // },
-
-
+        getAnnouncements() {
+            return new Promise((resolve) => {
+                EPharmacyService.getAnnouncements().then((resp) => {
+                    const status = resp.data.status;
+                    if (status) {
+                        const announcements = resp.data.data.items.map(i => ({ ...i, IS_ANNOUNCEMENT: true }));
+                        resolve(announcements);
+                    } else {
+                        resolve([]);
+                    }
+                });
+            });
+        },
         getOffers() {
             return new Promise((resolve) => {
                 const query = `?page=1&perPage=8`;
                 EPharmacyService.getOffers(query).then((resp) => {
                     const status = resp.data.status;
                     if (status) {
-                        this.offers = resp.data.data.items;
-
-                        console.log(this.offers, 'this.offers');
-
-                        setTimeout(() => {
-                            const slider = document.querySelector('.slider-wrapper');
-                            if (slider) {
-                                slider.style.animationDuration = `${this.offers.length * 3}s`;
-                            }
-                        }, 1000);
-
-                        resolve(); // Important!
+                        const offers = [...resp.data.data.items];
+                        resolve(offers);
                     } else {
-                        resolve(); // resolve anyway to avoid blocking
+                        resolve([]);
                     }
                 });
             });
-        }
-        ,
-        // goToCategorizedProducts(title) {
-        //     this.$router.push({ name: 'Categorized Products', query: { title } })
-        // },
+        },
         handleScroll(e) {
             console.log(e, 'event');
             console.log(this.$refs.track, 'track')
         },
         goToOfferDetail(offer) {
-            this.$router.push({ name: 'Offer Detail', query: { offer: JSON.stringify(offer) } });
+            if (offer.IS_ANNOUNCEMENT) {
+                if (offer.URL) {
+                    window.open(offer.URL, '_blank');
+                }
+            } else {
+                this.$router.push({ name: 'Offer Detail', query: { offer: JSON.stringify(offer) } });
+            }
         },
         // slider mehtod for slider 
         startSlider() {
@@ -385,16 +376,18 @@ export default {
         this.getSymptoms();
         this.getCategories();
         this.getBrands();
-        // this.getOffers();
-        this.getOffers().then(() => {
-            console.log("mounterd get offer working before condition and offer", this.offers)
+        Promise.all([this.getOffers(), this.getAnnouncements()]).then(([offers, announcements]) => {
+            this.offers = [...announcements, ...offers];
             if (this.offers.length > 1) {
+                setTimeout(() => {
+                    const slider = document.querySelector('.slider-wrapper');
+                    if (slider) {
+                        slider.style.animationDuration = `${this.offers.length * 3}s`;
+                    }
+                }, 1000);
                 this.startSlider();
-                console.log("mounterd get offer working after condition")
             }
         });
-
-
     },
 
     beforeDestroy() {
@@ -536,14 +529,9 @@ export default {
         overflow: hidden;
     }
 
-
-
-
-
     .slider-main {
         overflow: hidden;
         width: 100%;
-        cursor: pointer;
 
         .slider-wrapper {
             display: flex;
@@ -555,6 +543,10 @@ export default {
             flex: 0 0 92%;
             height: 430px;
 
+            &.link {
+                cursor: pointer;
+            }
+
             img {
                 width: 100%;
                 height: 100%;
@@ -564,33 +556,6 @@ export default {
             }
         }
     }
-
-
-
-    // .slider-main {
-    //     .slider-wrapper {
-    //         width: 100%;
-    //         overflow: hidden;
-    //         display: flex;
-    //         width: 300%;
-    //         gap: 1em;
-    //         animation: marquee 450s linear infinite;
-
-
-    //         .slide {
-    //             width: 85%;
-    //             height: 430px;
-    //             /* background-color: seagreen; */
-
-    //             img {
-    //                 width: 100%;
-    //                 height: 100%;
-    //                 border-radius: 14px;
-    //             }
-    //         }
-    //     }
-
-    // }
 
     @keyframes marquee {
         0% {
