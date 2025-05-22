@@ -69,12 +69,11 @@
                 <img src="../../assets/images/pharmacy/info-green-icon.svg" alt="" />
               </div>
               <div class="description w200">
-                <span v-html="
-                  getLangSpecifiedString(
-                    fastDeliveryCharges.VALUE_EN,
-                    fastDeliveryCharges.VALUE_AR
-                  )
-                "></span>
+                <span v-html="getLangSpecifiedString(
+                  fastDeliveryCharges.VALUE_EN,
+                  fastDeliveryCharges.VALUE_AR
+                )
+                  "></span>
                 <span class="amount w500">{{ $t("SAR") }} {{ fastDeliveryCharges.VALUE_NUMERIC }}</span>
                 <span>{{ $t("will be apply") }}</span>
               </div>
@@ -98,7 +97,7 @@
                                 <div class="icon">
                                     <img src="../../assets/images/pharmacy/green-calendar.svg" alt="">
                                 </div> -->
-                <input type="date" @change="handleDateChange($event)"/>
+                <input type="date" @change="handleDateChange($event)" />
               </div>
             </div>
             <div class="input-field">
@@ -260,7 +259,7 @@
         <!-- these are the condition and button that have seprate style from the payment summary  -->
         <div class="conditions-section" v-if="productStatus !== 'pre-order'">
           <div class="checkbox-field">
-            <input type="checkbox" :checked="acceptPolicy" @change="onChangeAcceptPolicy($event)"/>
+            <input type="checkbox" :checked="acceptPolicy" @change="onChangeAcceptPolicy($event)" />
           </div>
           <div class="text-part w200">
             <span>{{
@@ -351,18 +350,18 @@ export default {
         { title: "regular-pickup", value: "regular_pickup" },
         { title: "pickup-now", value: "pickup_now" },
       ],
-     homeDeliverySubOptions: [
+      homeDeliverySubOptions: [
         { title: "normal-delivery", value: "normal_delivery" },
         { title: "fast-delivery", value: "fast_delivery" },
       ],
     };
   },
   methods: {
-    ...mapActions("pharmacy", ["setCart", "clearCart"]),
+    ...mapActions("pharmacy", ["setCart", "clearCart", 'setOrderData', 'clearCartProducts', 'removeOrderData']),
     placeOrder() {
       this.navigateTo("Order Placed");
     },
-    handleDateChange(event){
+    handleDateChange(event) {
       this.order.date = event.target.value;
     },
     getDistanceFromLatLonInKm(lat1, lon1, lat2, lon2) {
@@ -407,7 +406,7 @@ export default {
       };
       this.$router.push({ name: "My Account", query });
     },
-    onChangeAcceptPolicy(event){
+    onChangeAcceptPolicy(event) {
       this.acceptPolicy = event.target.checked;
     },
     getCmsSettings() {
@@ -481,7 +480,7 @@ export default {
         delivery_method: this.deliveryType,
         order_mode: this.subDeliveryType,
       };
-      if(this.order.customWalletAmount){
+      if (this.order.customWalletAmount) {
         body.wallet_amount = this.order.customWalletAmount;
       }
       if (body.couponDetail) {
@@ -512,16 +511,23 @@ export default {
         if (status) {
           const { checkout_url } = resp.data.data;
           this.clearCart();
-          const query = {
-            deliveryType: this.deliveryType,
-        subDeliveryType: this.subDeliveryType,
-        time: this.order.time,
-        date: this.order.date,
-        payment_method: this.payment_method,
-        wallet_amount: this.order.customWalletAmount
+          this.clearCartProducts();
+          this.removeOrderData();
+          if (checkout_url) {
+            const query = {
+              deliveryType: this.deliveryType,
+              subDeliveryType: this.subDeliveryType,
+              time: this.order.time,
+              date: this.order.date,
+              payment_method: this.payment_method,
+              wallet_amount: this.order.customWalletAmount,
+              paymentSubType: this.order.paymentSubType
+            }
+            this.$router.push({ name: 'Delivery Method', query });
+            window.location.href = checkout_url;
+          } else {
+            this.$router.push({ name: 'Pharmacy Payment Success' });
           }
-          this.$router.push({name: 'Delivery Method', query});
-          window.location.href = checkout_url;
         }
       });
     },
@@ -540,11 +546,11 @@ export default {
             } else {
               if (!this.isDateTimeInFuture(this.order.date, this.order.time)) {
                 this.warningToast(this.$t('dateAndTimeAreInThePast'));
-              } else if(!this.isDateTimeWithinFiveDays(this.order.date, this.order.time)){
+              } else if (!this.isDateTimeWithinFiveDays(this.order.date, this.order.time)) {
                 this.warningToast(this.$t('orderScheduleMustBeInside5Days'))
-              }else if(isWalletDataAvailable()){
+              } else if (!this.isWalletDataAvailable()) {
 
-              }else {
+              } else {
                 if (this.deliveryType === "home_delivery") {
                   if (!this.currentDeliveryAddress) {
                     this.warningToast(this.$t("deliveryAddressRequired"));
@@ -568,68 +574,83 @@ export default {
         this.warningToast(this.$t("acceptThePolicyToCheckout"));
       }
     },
-    isWalletDataAvailable(){
-      if(this.order.payment_method === 'wallet'){
-        if(!this.order.wallet_amount){
+    isWalletDataAvailable() {
+      console.log(this.order, 'this.order in checker')
+      if (this.order.payment_method === 'wallet') {
+        if (!this.order.wallet_amount) {
           this.warningToast(this.$t('pharmacist.selectWalletAmount'));
-          navigateTo('Add To Cart');
+          // this.navigateTo('Add To Cart');
           return false;
-        }else{
+        } else {
           return true;
         }
-      }else{
+      } else {
         return true;
       }
     },
     isDateTimeWithinFiveDays(dateInput, timeInput) {
-    if (!dateInput || !timeInput) return false;
+      if (!dateInput || !timeInput) return false;
 
-    // Combine date and time into ISO format
-    const combinedDateTimeString = `${dateInput}T${timeInput}`;
-    const selectedDateTime = new Date(combinedDateTimeString);
+      // Combine date and time into ISO format
+      const combinedDateTimeString = `${dateInput}T${timeInput}`;
+      const selectedDateTime = new Date(combinedDateTimeString);
 
-    const now = new Date();
-    const fiveDaysLater = new Date();
-    fiveDaysLater.setDate(now.getDate() + 5);
+      const now = new Date();
+      const fiveDaysLater = new Date();
+      fiveDaysLater.setDate(now.getDate() + 5);
 
-    return selectedDateTime >= now && selectedDateTime <= fiveDaysLater;
-  }
+      return selectedDateTime >= now && selectedDateTime <= fiveDaysLater;
+    }
   },
   mounted() {
+    const orderDataToSaveFromQuery = {};
     const query = this.$route.query;
     this.productStatus = query.productStatus;
-    if(query.deliveryType){
+    if (query.deliveryType) {
       this.deliveryType = query.deliveryType;
+      orderDataToSaveFromQuery.deliveryType = this.deliveryType;
     }
-    if(query.subDeliveryType){
+    if (query.subDeliveryType) {
       this.subDeliveryType = query.subDeliveryType;
+      orderDataToSaveFromQuery.subDeliveryType = this.subDeliveryType;
     }
-    if(query.time){
+    if (query.time) {
       this.order.time = query.time;
     }
-    if(query.date){
+    if (query.date) {
       this.order.date = query.date;
     }
-    if(query.payment_method){
+    if (query.payment_method) {
       this.payment_method = query.payment_method
+      orderDataToSaveFromQuery.payment_method = this.payment_method;
     }
-    if(query.wallet_amount){
+    if (query.wallet_amount) {
       this.order.wallet_amount = +query.wallet_amount
+      orderDataToSaveFromQuery.customWalletAmount = this.order.wallet_amount;
+    }
+    if (query.paymentSubType) {
+      orderDataToSaveFromQuery.paymentSubType = query.paymentSubType;
+    }
+    if (Object.keys(orderDataToSaveFromQuery).length) {
+      this.acceptPolicy = true;
+      this.setOrderData({ ...this.orderData, ...orderDataToSaveFromQuery });
     }
     this.currentDeliveryAddress = userService.getDeliveryAddress();
     this.getCmsSettings();
     this.getCart();
+    console.log(this.orderData, 'this.orderData')
     if (this.orderData) {
       const { prescriptions = [] } = this.orderData || {};
-      if(this.orderData.paymentSubType){
-        if(this.orderData.paymentSubType === 'full'){
+      if (this.orderData.paymentSubType) {
+        if (this.orderData.paymentSubType === 'full') {
           this.order.payment_method = 'wallet';
-        }else if(this.orderData.paymentSubType === 'partial'){
-          this.order.wallet_amount = this.orderData.customWalletAmount;
         }
+        this.order.wallet_amount = this.orderData.customWalletAmount;
       }
 
-      this.order = { ...this.order, ...this.orderData };
+      this.order = { ...this.order, ...this.orderData, wallet_amount: this.order.wallet_amount };
+
+      console.log(this.order, 'this.order after spreading');
       if (this.currentDeliveryAddress) {
         this.order.address_id = this.currentDeliveryAddress.ID;
       }
@@ -701,7 +722,11 @@ export default {
             ? product.STOCK_VAT_PERCENTAGE / 100
             : 0) *
           product["STOCK_PRICE_X_QUANTITY"];
-        if (OFFER_TYPE && OFFER_TYPE !== "BUNDLE_DISCOUNT" && OFFER_TYPE !== "VALUE_BASED_DISCOUNT") {
+        if (
+          OFFER_TYPE &&
+          OFFER_TYPE !== "BUNDLE_DISCOUNT" &&
+          OFFER_TYPE !== "VALUE_BASED_DISCOUNT"
+        ) {
           if (OFFER_DISCOUNT_TYPE === "percentage") {
             product["TOTAL_PRICE_AFTER_DISCOUNT"] -=
               (+OFFER_DISCOUNT_VALUE / 100) *
@@ -710,8 +735,8 @@ export default {
             product["TOTAL_PRICE_AFTER_DISCOUNT"] -=
               +OFFER_DISCOUNT_VALUE * PRODUCT_QUANTITY;
           }
-          if (freeProduct["TOTAL_PRICE_AFTER_DISCOUNT"] < 0) {
-            freeProduct["TOTAL_PRICE_AFTER_DISCOUNT"] = 0;
+          if (product["TOTAL_PRICE_AFTER_DISCOUNT"] < 0) {
+            product["TOTAL_PRICE_AFTER_DISCOUNT"] = 0;
           }
         }
 
@@ -771,14 +796,16 @@ export default {
                   : 0) * freeProduct["TOTAL_PRICE_AFTER_DISCOUNT"];
               freeProduct["TOTAL_PRICE_AFTER_DISCOUNT"] +=
                 freeProduct.STOCK_VAT_AMOUNT;
+              if (freeProduct["TOTAL_PRICE_AFTER_DISCOUNT"] < 0) {
+                freeProduct["TOTAL_PRICE_AFTER_DISCOUNT"] = 0;
+              }
 
               products.push(product);
               products.push(freeProduct);
             } else {
               products.push(product);
             }
-          }
-          else if (product.OFFER_TYPE === 'VALUE_BASED_DISCOUNT') {
+          } else if (product.OFFER_TYPE === "VALUE_BASED_DISCOUNT") {
             let purchaseAmount = 0;
             let minSpendAmount = 0;
             this.products.forEach((product) => {
@@ -786,9 +813,14 @@ export default {
                 purchaseAmount += product.STOCK_PRICE_X_QUANTITY;
                 minSpendAmount = product.OFFER_MIN_SPEND_AMOUNT;
               }
-            })
-            const productIndexIfAlreadyExists = products.findIndex(p => p.IS_FREE && p.OFFER_ID == product.OFFER_ID);
-            console.log(productIndexIfAlreadyExists, 'productIndexIfAlreadyExists')
+            });
+            const productIndexIfAlreadyExists = products.findIndex(
+              (p) => p.IS_FREE && p.OFFER_ID == product.OFFER_ID
+            );
+            console.log(
+              productIndexIfAlreadyExists,
+              "productIndexIfAlreadyExists"
+            );
             if (minSpendAmount <= purchaseAmount) {
               if (productIndexIfAlreadyExists < 0) {
                 const freeProduct = {
@@ -800,8 +832,9 @@ export default {
                 for (let key in product) {
                   if (freeProductKeys.includes(key)) {
                     if (productNameFields.includes(key)) {
-                      freeProduct[key.replace("FREE_PRODUCT_", "VIEWPRODUCT_")] =
-                        product[key];
+                      freeProduct[
+                        key.replace("FREE_PRODUCT_", "VIEWPRODUCT_")
+                      ] = product[key];
                     } else {
                       freeProduct[key.replace("FREE_PRODUCT_", "")] =
                         product[key];
@@ -841,9 +874,7 @@ export default {
                 products.splice(productIndexIfAlreadyExists, 1);
               }
             }
-
-          }
-          else {
+          } else {
             const freeProduct = {
               OFFER_TYPE: product.OFFER_TYPE,
               IS_FREE: true,

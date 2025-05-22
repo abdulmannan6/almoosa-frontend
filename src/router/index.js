@@ -1261,19 +1261,19 @@ const routes = [
       {
         path: 'payment-success',
         component: paymentSuccess,
-        name: 'Payment Success',
+        name: 'Pharmacy Payment Success',
         meta: { public: false }
       },
       {
         path: 'payment-failure',
         component: paymentFailure,
-        name: 'Payment Failure',
+        name: 'Pharmacy Payment Failure',
         meta: { public: false }
       },
       {
         path: 'payment-cancelled',
         component: paymentCancelled,
-        name: 'Payment Failure',
+        name: 'Pharmacy Payment Cancel',
         meta: { public: false }
       },
       {

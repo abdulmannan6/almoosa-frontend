@@ -1159,5 +1159,6 @@
 "providedAmountLessThanWalletAmount": "Provided amount is more than wallet amount",
 "walletAmountNotEnoughForOrder": "Your wallet amount is not enough for this order",
 "providedAmountMoreThanTheOrderAmount": "Provided amount is more than the order amount",
-"selectWalletAmount": "Please select wallet amount first"
+"selectWalletAmount": "Please select wallet amount first",
+"without-wallet": "Without Wallet"
 }

@@ -1155,5 +1155,6 @@
   "providedAmountLessThanWalletAmount": "المبلغ المقدم أكبر من مبلغ الطلب",
   "walletAmountNotEnoughForOrder": "مبلغ محفظتك غير كافٍ لهذا الطلب",
   "providedAmountMoreThanTheOrderAmount": "المبلغ المقدم أكبر من مبلغ الطلب",
-  "selectWalletAmount": "الرجاء تحديد مبلغ المحفظة أولاً"
+  "selectWalletAmount": "الرجاء تحديد مبلغ المحفظة أولاً",
+  "without-wallet": "بدون محفظة"
 }
