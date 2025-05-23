@@ -2,14 +2,14 @@
     <div class="offers-listing-main">
         <div class="offers-listing-header">
             <div class="heading">
-                <span>{{ $t('offers') }}</span>
+                <span>{{ $t('offers-and-announcements') }}</span>
             </div>
         </div>
         <div class="offers-section">
             <div class="section-header">
                 <div class="header-left">
                     <span>
-                        {{ $t('offers') }}
+                        {{ $t('offers-and-announcements') }}
                     </span>
                 </div>
             </div>
