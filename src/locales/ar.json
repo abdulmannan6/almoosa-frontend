@@ -1168,5 +1168,6 @@
   "providedAmountMoreThanTheOrderAmount": "المبلغ المقدم أكبر من مبلغ الطلب",
   "selectWalletAmount": "الرجاء تحديد مبلغ المحفظة أولاً",
   "without-wallet": "بدون محفظة",
-  "offers-and-announcements": "العروض والإعلانات"
+  "offers-and-announcements": "العروض والإعلانات",
+  "providedAmountMustBeGreaterThanZero": "يجب أن يكون المبلغ المقدم أكبر من الصفر"
 }

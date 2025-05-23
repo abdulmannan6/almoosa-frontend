@@ -1016,8 +1016,8 @@ export default {
     },
     isWalletAmountEnoughForPayment() {
       let isWalletAmountEnough = true;
-      const customWalletAmount = this.order.customWalletAmount || 0;
-      this.order = { ...this.order, customWalletAmount };
+      this.order.customWalletAmount =  this.order.customWalletAmount || 0;
+      this.order = { ...this.order, customWalletAmount:  this.order.customWalletAmount };
       if (this.order.paymentType === "wallet") {
         if (this.order.paymentSubType === "full") {
           isWalletAmountEnough =
@@ -1026,8 +1026,13 @@ export default {
             this.warningToast(this.$t("walletAmountNotEnoughForOrder"));
           }
         } else if (this.order.paymentSubType === "partial") {
+          isWalletAmountEnough = this.order.customWalletAmount > 0;
+          if(!isWalletAmountEnough){
+            this.warningToast(this.$t('providedAmountMustBeGreaterThanZero'));
+            return false;
+          }
           isWalletAmountEnough =
-            +this.order.customWalletAmount >= 0 && (+this.order.customWalletAmount < +this.userWalletAmount);
+            (+this.order.customWalletAmount <= +this.userWalletAmount);
           if (!isWalletAmountEnough) {
             this.warningToast(this.$t("providedAmountLessThanWalletAmount"));
           } else {
@@ -1254,7 +1259,6 @@ export default {
                   OFFER_ID: product.OFFER_ID
                 };
 
-                console.log(freeProduct, 'freeProduct')
                 for (let key in product) {
                   if (freeProductKeys.includes(key)) {
                     if (productNameFields.includes(key)) {
@@ -1329,7 +1333,6 @@ export default {
           products.push(product);
         }
       });
-      console.log(products, 'products')
       return products;
     },
     summaryItems() {
@@ -1359,7 +1362,6 @@ export default {
       }
       this.paymentSummary.totalAmount.amount =
         totalVatAmount + totalAmountExcelVat - couponDiscount;
-        console.log(this.order, 'this.order')
         if(this.order.paymentType === 'wallet' && this.order.paymentSubType !== 'partial'){
           this.order.customWalletAmount = this.paymentSummary.totalAmount.amount;
           this.setOrderData({...this.order});
