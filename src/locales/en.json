@@ -1179,9 +1179,7 @@
 "enterName":"Enter Name",
 "enterCity":"Enter City",
 "enterState":"Enter State",
-"enterCountry":"Enter Country"
-
-"providedAmountMustBeGreaterThanZero": "Provided amount must be greater than zero",
+"enterCountry":"Enter Country",
 "addressMustBeWithinRadius": "Address must be within the radius of {radius} KM of Pharmacy",
 "deliveryCharges": "Shipping Charges",
 "fastDeliveryCharges": " +Fast shipping charges"
