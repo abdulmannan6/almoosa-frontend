@@ -1174,5 +1174,11 @@
 "selectWalletAmount": "Please select wallet amount first",
 "without-wallet": "Without Wallet",
 "offers-and-announcements": "Offers & Announcements",
-"providedAmountMustBeGreaterThanZero": "Provided amount must be greater than zero"
+"providedAmountMustBeGreaterThanZero": "Provided amount must be greater than zero",
+"enterAddress":"Enter Address",
+"enterName":"Enter Name",
+"enterCity":"Enter City",
+"enterState":"Enter State",
+"enterCountry":"Enter Country"
+
 }

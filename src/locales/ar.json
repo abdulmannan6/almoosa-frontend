@@ -1169,5 +1169,14 @@
   "selectWalletAmount": "الرجاء تحديد مبلغ المحفظة أولاً",
   "without-wallet": "بدون محفظة",
   "offers-and-announcements": "العروض والإعلانات",
-  "providedAmountMustBeGreaterThanZero": "يجب أن يكون المبلغ المقدم أكبر من الصفر"
+  "providedAmountMustBeGreaterThanZero": "يجب أن يكون المبلغ المقدم أكبر من الصفر",
+"enterAddress":"أدخل العنوان",
+"enterName":"أدخل الاسم",
+"enterCity":"أدخل المدينة",
+"enterState":"أدخل الولاية",
+"enterCountry":"Enter Country"
+
+
+
+
 }

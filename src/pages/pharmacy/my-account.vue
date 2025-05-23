@@ -196,7 +196,7 @@
                             <label for="">{{ $t('address') }}</label>
                             <div class="field-wrap">
                                 <div class="field">
-                                    <input type="text" :placeholder="'Balad, Al Al Munawarah'"
+                                    <input type="text" :placeholder="$t('enterAddress')"
                                         v-model="addressForm.ADDRESS" required>
                                 </div>
                             </div>
@@ -205,7 +205,7 @@
                             <label for="">{{ $t('address-name') }}</label>
                             <div class="field-wrap">
                                 <div class="field">
-                                    <input type="text" :placeholder="'Home 2'" v-model="addressForm.ADDRESS_NAME"
+                                    <input type="text" :placeholder="$t('enterName')" v-model="addressForm.ADDRESS_NAME"
                                         required>
                                 </div>
                             </div>
@@ -214,7 +214,7 @@
                             <label for="">{{ $t('street') }}</label>
                             <div class="field-wrap">
                                 <div class="field">
-                                    <input type="text" :placeholder="'Street no 2'" v-model="addressForm.STREET"
+                                    <input type="text" :placeholder="$t('enterName')" v-model="addressForm.STREET"
                                         required>
                                 </div>
                             </div>
@@ -223,7 +223,7 @@
                             <label for="">{{ $t('city') }}</label>
                             <div class="field-wrap">
                                 <div class="field">
-                                    <input type="text" :placeholder="'Al Madinah Balad'" v-model="addressForm.CITY"
+                                    <input type="text" :placeholder="$t('enterCity')" v-model="addressForm.CITY"
                                         required>
                                 </div>
                             </div>
@@ -232,7 +232,7 @@
                             <label for="">{{ $t('state') }}</label>
                             <div class="field-wrap">
                                 <div class="field">
-                                    <input type="text" :placeholder="'Madinah'" v-model="addressForm.STATE" required>
+                                    <input type="text" :placeholder="$t('enterState')" v-model="addressForm.STATE" required>
                                 </div>
                             </div>
                         </div>
@@ -240,7 +240,7 @@
                             <label for="">{{ $t('country') }}</label>
                             <div class="field-wrap">
                                 <div class="field">
-                                    <input type="text" :placeholder="'Saudi Arabia'" v-model="addressForm.COUNTRY"
+                                    <input type="text" :placeholder="$t('enterCountry')" v-model="addressForm.COUNTRY"
                                         required>
                                 </div>
                             </div>
