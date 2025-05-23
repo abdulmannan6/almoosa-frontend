@@ -14,13 +14,11 @@
                 </div>
             </div>
 
-
-
-
-
-            <div class="offers-wrapper"  :class="{single:offers.length==1}">
-                <div class="particular-offer" v-for="offer of offers" @click="goToOfferDetail(offer)" :title="getLangSpecifiedString(offer.TITLE, offer.TITLE_AR)">
-                    <img :src="getPharmacyImageUrl(offer.BANNER_URL)" alt="">
+            <div class="offers-wrapper" :class="{ single: offers.length == 1 }">
+                <div class="particular-offer" :class="{ 'link': offer.URL || !offer.IS_ANNOUNCEMENT }"
+                    v-for="offer of offers" @click="goToOfferDetail(offer)"
+                    :title="getLangSpecifiedString(offer.TITLE, offer.TITLE_AR)">
+                    <img :src="getPharmacyImageUrl(offer.IS_ANNOUNCEMENT ? offer.IMAGE_URL : offer.BANNER_URL)" alt="">
                 </div>
             </div>
         </div>
@@ -39,20 +37,52 @@ export default {
     },
     methods: {
         getOffers() {
-            EPharmacyService.getOffers('').then((resp) => {
-                const status = resp.data.status;
-                if (status) {
-                    this.offers = resp.data.data.items;
-                    this.offers = [...this.offers]
-                }
+            return new Promise((resolve) => {
+                EPharmacyService.getOffers('').then((resp) => {
+                    const status = resp.data.status;
+                    if (status) {
+                        const offers = resp.data.data.items;
+                        resolve(offers);
+                    } else {
+                        resolve([]);
+                    }
+                }).catch(() => {
+                    resolve([]);
+                })
             })
         },
+        getAnnouncements() {
+            return new Promise((resolve) => {
+                EPharmacyService.getAnnouncements().then((resp) => {
+                    const status = resp.data.status;
+                    if (status) {
+                        const announcements = resp.data.data.items.map(i => ({ ...i, IS_ANNOUNCEMENT: true }));
+                        resolve(announcements);
+                    } else {
+                        resolve([]);
+                    }
+                }).catch(() => {
+                    resolve([]);
+                })
+            });
+        },
         goToOfferDetail(offer) {
-            this.$router.push({ name: 'Offer Detail', query: { offer: JSON.stringify(offer) } });
+            if (offer.IS_ANNOUNCEMENT) {
+                if (offer.URL) {
+                    window.open(offer.URL, '_blank');
+                }
+            } else {
+                this.$router.push({ name: 'Offer Detail', query: { offer: JSON.stringify(offer) } });
+            }
         },
     },
     mounted() {
-        this.getOffers();
+        Promise.all([this.getOffers(), this.getAnnouncements()]).then(([offers, announcements]) => {
+            const combinedOffers = [...offers, ...announcements];
+            if (combinedOffers.length) {
+                this.offers = combinedOffers;
+            }
+        })
     }
 }
 </script>
@@ -112,10 +142,10 @@ export default {
     }
 
     .offers-wrapper {
-           width: 100%;
+        width: 100%;
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
-        gap: 1.5em;         
+        gap: 1.5em;
         color: var(--lightgray-medium);
         font-size: 15px;
         font-weight: 400;
@@ -123,28 +153,13 @@ export default {
         @media screen and (max-width: 450px) {
             grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
         }
-       &.single{
-        display: flex;
-         height: 155px;
-            padding: .5em;
-            cursor: pointer;
 
-
-
-            img {
-                width: 30%;
-                height: 100%;
-                border-radius: 15px;
-            }
-       }
-        .particular-offer {
+        &.single {
+            display: flex;
             height: 155px;
             padding: .5em;
             cursor: pointer;
 
-            &.single{
-         height: 155px;
-            padding: .5em;
 
 
             img {
@@ -152,7 +167,26 @@ export default {
                 height: 100%;
                 border-radius: 15px;
             }
-       }
+        }
+
+        .particular-offer {
+            height: 155px;
+            padding: .5em;
+
+            &.link {
+                cursor: pointer;
+            }
+
+            &.single {
+                height: 155px;
+                padding: .5em;
+
+                img {
+                    width: 30%;
+                    height: 100%;
+                    border-radius: 15px;
+                }
+            }
 
             img {
                 width: 100%;
