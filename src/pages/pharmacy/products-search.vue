@@ -1,12 +1,6 @@
 <template>
     <div class="my-favorites-main">
-        <!-- <div class="my-favorites-header">
-            <div class="heading">
-                <span>{{ $t(getLangSpecifiedString(title.title_en, title.title_ar)) }}</span>
-            </div>
-        </div> -->
-
-        <div class="data-not-found" v-if="datalength === 0 && !isLoading && products.length === 0">
+        <div class="data-not-found" v-if="!isLoading && !products.length">
             <div class="message">
                 <h3>{{ $t('dataNotFound') }}</h3>
             </div>
@@ -24,21 +18,13 @@
                     <ProductCard :product="product" />
                 </div>
             </div>
-            <!-- <div class="load-more-btn" v-if="filters.totalPages > filters.page">
-                <button @click="getProducts()">{{ $t('loadMore') }}</button>
-            </div> -->
-
-
-             <!-- Show only when not loading -->
                 <div class="load-more-btn" v-if="!isLoading && filters.totalPages > filters.page">
                     <button @click="getProducts(true)">{{ $t('loadMore') }}</button>
                 </div>
 
-                <!-- Loader shown only when load more is clicked -->
                 <div class="loader-section" v-if="isLoading">
                     <span class="loader"></span>
                 </div>
-
         </div>
     </div>
 </template>

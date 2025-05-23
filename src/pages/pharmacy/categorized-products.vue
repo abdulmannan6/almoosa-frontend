@@ -1,8 +1,7 @@
 <template>
     <div class="my-favorites-main">
-        <div class="data-not-found" v-if="datalength === 0 && !isLoading && products.length === 0">
+        <div class="data-not-found" v-if="!isLoading && !products.length">
             <div class="message">
-                <h2>{{ datalength }}</h2>
                 <h3>{{ $t('dataNotFound') }}</h3>
             </div>
         </div>
@@ -27,26 +26,13 @@
                 </div>
 
 
-                <!-- Show only when not loading -->
                 <div class="load-more-btn" v-if="!isLoading && filters.totalPages > filters.page">
                     <button @click="getProducts(true)">{{ $t('loadMore') }}</button>
                 </div>
 
-                <!-- Loader shown only when load more is clicked -->
                 <div class="loader-section" v-if="isLoading">
                     <span class="loader"></span>
                 </div>
-
-
-                <!-- <div class="load-more-btn" v-if="filters.totalPages > filters.page">
-                    <button @click="getProducts()">{{ $t('loadMore') }}</button>
-                </div>
-    
-                    <div class="loader-section" v-if="isLoading">
-                            <span class="loader"></span>
-                    </div> -->
-
-
             </div>
         </template>
     </div>
@@ -56,7 +42,6 @@
 <script>
 import ProductCard from '../../components/pharmacy/product-card.vue';
 import { EPharmacyService } from '../../services';
-import { mapGetters } from 'vuex';
 
 export default {
     name: 'categorized-products',
@@ -67,7 +52,7 @@ export default {
         return {
             datalength:null,
             isLoading: false,
-            isInitialLoad: true, // track first page load
+            isInitialLoad: true,
             products: [],
             id: null,
             title: {
@@ -90,55 +75,23 @@ export default {
         this.getProducts();
     },
     methods: {
-        getProducts(triggeredByLoadMore = false) {
-             this.isLoading = true; // ✅ Always set loading before API call
-            // if (triggeredByLoadMore) {
-            //     console.log("condtion fo loadmore then once trigger ")
-            //     this.isLoading = true;
-            //     console.log("value of isLoading var", this.isLoading)
-            // }
-
+        getProducts() {
+            this.isLoading = true;
             this.filters.page++;
             const query = this.getQuery();
 
             EPharmacyService.getProducts(query)
                 .then((resp) => {
-                    this.datalength=resp.data.data.items
-                    console.log("this  is data length ",this.datalength)
+                    this.isLoading = false;
                     if (resp.data.status) {
                         this.products = [...this.products, ...resp.data.data.items];
                         this.filters.totalPages = resp.data.data.totalPages;
                     }
-                })
-                .finally(() => {
-                    if (triggeredByLoadMore) {
-                        this.isLoading = false;
-                    }
-                });
+                }).catch(() => this.isLoading = false)
         },
-
-
-        // getProducts() {
-        //     this.isLoading=true
-        //     this.filters.page++;
-        //     const query = this.getQuery();
-        //     EPharmacyService.getProducts(query).then((resp) => {
-        //         const status = resp.data.status;
-        //         if (status) {
-        //             this.products = [...this.products, ...resp.data.data.items];
-        //             this.filters.totalPages = resp.data.data.totalPages;
-        //         }
-        //     })
-        //         .finally(() => {
-        //     this.isLoading = false;
-        // });
-        // },
         getQuery() {
             return `?${this.type === 'symptom' ? `reliefIds=${this.id}` : this.type === 'category' ? `categoryIds=${this.id}` : this.type === 'brand' ? `brandId=${this.id}` : `type=${this.title.title_en}`}&perPage=${this.filters.limit}&page=${this.filters.page}`;
         }
-    },
-    computed: {
-        ...mapGetters("user", ['getLoading']),
     }
 }
 </script>
