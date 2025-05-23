@@ -164,8 +164,8 @@
               ></div>
             </div>
             <div class="right">
-              <div class="add-images-btn cp" v-if="prescriptions.length <= 4">
-                <label for="add-img">{{ $t("add-images") }}</label>
+              <div class="add-images-btn" v-if="prescriptions.length <= 4">
+                <label for="add-img" style="cursor: pointer;">{{ $t("add-images") }}</label>
                 <input
                   type="file"
                   @change="handleUploadPrescription($event)"
@@ -180,7 +180,7 @@
             <div class="images-wrapper">
               <div
                 class="particular-prescription"
-                v-for="image of prescriptions"
+                v-for="(image,index) of prescriptions"
                 @click="toggleImagePreview(image)"
               >
                 <div class="presc-image">
@@ -369,6 +369,7 @@
                   <div class="field-part">
                     <input
                       type="number"
+                      min="0"
                       v-model="order.customWalletAmount"
                       @change="onChangeWalletAmount($event)"
                     />
@@ -1026,7 +1027,7 @@ export default {
           }
         } else if (this.order.paymentSubType === "partial") {
           isWalletAmountEnough =
-            +this.order.customWalletAmount < +this.userWalletAmount;
+            +this.order.customWalletAmount >= 0 && (+this.order.customWalletAmount < +this.userWalletAmount);
           if (!isWalletAmountEnough) {
             this.warningToast(this.$t("providedAmountLessThanWalletAmount"));
           } else {
@@ -1794,6 +1795,7 @@ export default {
 
           .right {
             .add-images-btn {
+              cursor: pointer;
               label {
                 background: var(--theme-default);
                 width: 126px;

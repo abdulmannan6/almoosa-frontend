@@ -246,8 +246,11 @@ export default {
         VALUE_EN: "",
       },
       deliverySettings: {
-        basePrice: 0,
+        baseCost: 0,
         radius: 0,
+        costIncrementByRadius: 0,
+        baseDistance: 0,
+        maxAreaOfDelivery: 0
       },
       products: [],
       acceptPolicy: false,
@@ -351,8 +354,10 @@ export default {
     },
     getMyDistanceFromPharmacy(){
       const body = {
-        destinationLat: 24.1036834,
-        destinationLong: 48.9167805,
+        destinationLat: this.currentDeliveryAddress.LATITUDE,
+        destinationLong: this.currentDeliveryAddress.LONGITUDE,
+        // destinationLat: 24.1036834,
+        // destinationLong: 48.9167805,
         originLat: this.pharmacyAddress.lat,
         originLong: this.pharmacyAddress.lng,
       }
@@ -376,12 +381,9 @@ export default {
           let fastDeliveryAmount;
           let pharmacyLatitude;
           let pharmacyLongitude;
-          let baseCost;
-          let baseDistance;
-          let costIncrementByRadius;
 
           items.forEach((setting) => {
-            switch(setting.key){
+            switch(setting.SETTING_KEY){
               case "Value Added Tax.(VAT)":
                 vat = setting;
                 break;
@@ -407,15 +409,24 @@ export default {
                 pharmacyLongitude = setting;
                 break;
               case "Base Cost":
-                baseCost = setting;
+                this.deliverySettings.baseCost = setting.VALUE_NUMERIC;
                 break;
               case 'Cost Increment By Radius':
-                costIncrementByRadius = setting;
+                this.deliverySettings.costIncrementByRadius = setting.VALUE_NUMERIC;
                 break;
               case 'Base Distance':
-                baseDistance = setting;
+                this.deliverySettings.baseDistance = setting.VALUE_NUMERIC;
+                break;
+                case 'Max Area of Delivery (Km)':
+                this.deliverySettings.maxAreaOfDelivery = setting.VALUE_NUMERIC;
+                break;
+                case 'Radius':
+                  this.deliverySettings.radius = setting.VALUE_NUMERIC;
             }
           })
+
+          console.log(this.deliverySettings, 'this.deliverySettings');
+
           // const vat = items.find(
           //   (i) => i.SETTING_KEY === "Value Added Tax.(VAT)"
           // );
@@ -559,7 +570,7 @@ export default {
               } else if (!this.isDateTimeWithinFiveDays(this.order.date, this.order.time)) {
                 this.warningToast(this.$t('orderScheduleMustBeInside5Days'))
               } else if (!this.isWalletDataAvailable()) {
-
+                return;
               } else {
                 if (this.deliveryType === "home_delivery") {
                   if (!this.currentDeliveryAddress) {
@@ -935,11 +946,20 @@ export default {
       this.paymentSummary.couponDiscount.amount = couponDiscount;
 
       let array = [];
+      const paymentSummary = JSON.parse(JSON.stringify(this.paymentSummary));
+      delete paymentSummary.deliveryCharges;
 
-      array = Object.entries(this.paymentSummary).map(([key, value]) => ({
+      array = Object.entries(paymentSummary).map(([key, value]) => ({
         title: key,
         amount: value.amount,
       }));
+      // if(deliveryType == 'home_delivery' && this.currentDeliveryAddress){
+      //   let deliveryAmount = 0;
+      //   if(this.myDistanceFromPharmacy <= this.deliverySettings.baseDistance){
+      //     deliveryAmount = 
+
+      //   }
+      // }
       array.pop();
       return array;
     },
