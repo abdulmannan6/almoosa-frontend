@@ -286,6 +286,6 @@ export const apiPath = {
         getOfferProducts: (offerId) => getApiObject('get', 'offers/' + offerId + '/products'),
         getUserWalletAmount: () => getApiObject('get', 'payment/wallet', 'v2'),
         getAnnouncements: () => getApiObject('get', 'announcements?status=1'),
-
+        getMyDistanceFromPharmacy: () => getApiObject('post', 'location/calculate-distance'),
     }
 }

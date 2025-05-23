@@ -38,7 +38,8 @@ export const EPharmacyService = {
   getOfferById,
   getOfferProducts,
   getUserWalletAmount,
-  getAnnouncements
+  getAnnouncements,
+  getMyDistanceFromPharmacy
 }
 
 
@@ -145,6 +146,14 @@ function getCart() {
   return axios({
     method: apiPath.ePharmacy.getCart().method,
     url: apiPath.ePharmacy.getCart().url
+  })
+}
+
+function getMyDistanceFromPharmacy(data) {
+  return axios({
+    method: apiPath.ePharmacy.getMyDistanceFromPharmacy().method,
+    url: apiPath.ePharmacy.getMyDistanceFromPharmacy().url,
+    data
   })
 }
 

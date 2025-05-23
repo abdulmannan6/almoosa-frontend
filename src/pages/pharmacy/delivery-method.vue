@@ -181,32 +181,6 @@
             <span>{{ $t("Order Summary") }}</span>
           </div>
 
-          <!-- <div class="summary-items w200">
-                            <div class="particular-summary-item" v-for="summary of summaryItems">
-                                <div class="item-name">
-                                    <span>{{ $t(summary.title, { discount: 10 }) }}</span>
-                                </div>
-                                <div class="item-amount">
-                                    <span>{{ summary.amount }}</span>
-                                </div>
-                            </div>
-                            <div class="particular-summary-item" v-if="couponAdded">
-                                <div class="item-name">
-                                    <span>{{ $t('Coupon Discount', { discount: 10 }) }}</span>
-                                </div>
-                                <div class="item-amount">
-                                    <span>{{ 21.43 }}</span>
-                                </div>
-                            </div>
-                            <div class="total-amount w500">
-                                <div class="title">
-                                    <span>{{ $t("total") }}</span>
-                                </div>
-                                <div class="amount">
-                                    <span>{{ $t('SAR') }} 192.82</span>
-                                </div>
-                            </div>
-                        </div> -->
           <div class="summary-items w200">
             <div class="particular-summary-item" v-for="summary of summaryItems">
               <div class="item-name">
@@ -228,35 +202,6 @@
           </div>
         </div>
 
-        <!-- this section is from this component -->
-        <!-- <div class="payment-summary">
-                    <div class="heading">
-                        <span>{{ $t('payment-summary') }}</span>
-                    </div>
-
-                    <div class="summary-items w200">
-                        <div class="particular-summary-item" v-for="(summary, index) of flatSummaryItems"
-                            :class="{ divider: index == 3 }">
-                            <div class="item-name">
-                                <span>{{ summary.title }}</span>
-                            </div>
-                            <div class="item-amount">
-                                <span>{{ summary.amount }}</span>
-                            </div>
-                        </div>
-                        <div class="total-amount w500">
-                            <div class="title">
-                                <span>{{ $t("total-amount") }}</span>
-                            </div>
-                            <div class="amount">
-                                <span>{{ $t('SAR') }} 192.82</span>
-                            </div>
-                        </div>
-                    </div>
-                   
-                </div> -->
-
-        <!-- these are the condition and button that have seprate style from the payment summary  -->
         <div class="conditions-section" v-if="productStatus !== 'pre-order'">
           <div class="checkbox-field">
             <input type="checkbox" :checked="acceptPolicy" @change="onChangeAcceptPolicy($event)" />
@@ -300,8 +245,17 @@ export default {
         VALUE_AR: "",
         VALUE_EN: "",
       },
+      deliverySettings: {
+        basePrice: 0,
+        radius: 0,
+      },
       products: [],
       acceptPolicy: false,
+      pharmacyAddress: {
+        lat: 0,
+        lng: 0
+      },
+      myDistanceFromPharmacy: 0,
       order: {
         prescriptions: [],
         coupon: null,
@@ -322,6 +276,9 @@ export default {
           amount: 0,
         },
         couponDiscount: {
+          amount: 0,
+        },
+        deliveryCharges: {
           amount: 0,
         },
         totalAmount: {
@@ -364,23 +321,6 @@ export default {
     handleDateChange(event) {
       this.order.date = event.target.value;
     },
-    getDistanceFromLatLonInKm(lat1, lon1, lat2, lon2) {
-      const R = 6371; // Radius of the Earth in km
-      const dLat = this.deg2rad(lat2 - lat1);
-      const dLon = this.deg2rad(lon2 - lon1);
-      const a =
-        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-        Math.cos(this.deg2rad(lat1)) *
-        Math.cos(this.deg2rad(lat2)) *
-        Math.sin(dLon / 2) *
-        Math.sin(dLon / 2);
-      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-      return R * c; // Distance in km
-    },
-
-    deg2rad(deg) {
-      return deg * (Math.PI / 180);
-    },
     onChangePaymentMethod(paymentMethod) {
       this.order.payment_method = paymentMethod;
     },
@@ -409,29 +349,99 @@ export default {
     onChangeAcceptPolicy(event) {
       this.acceptPolicy = event.target.checked;
     },
+    getMyDistanceFromPharmacy(){
+      const body = {
+        destinationLat: 24.1036834,
+        destinationLong: 48.9167805,
+        originLat: this.pharmacyAddress.lat,
+        originLong: this.pharmacyAddress.lng,
+      }
+      EPharmacyService.getMyDistanceFromPharmacy(body).then((resp) => {
+        const { status, data = {}} = resp || {};
+        if(status){
+          this.myDistanceFromPharmacy = data.distance.value / 1000;
+        }
+      })
+    },
     getCmsSettings() {
       EPharmacyService.getCmsSettings().then((resp) => {
         const { status } = resp.data;
         if (status) {
           const { items } = resp.data.data;
-          const vat = items.find(
-            (i) => i.SETTING_KEY === "Value Added Tax.(VAT)"
-          );
-          const freeDelivery = items.find(
-            (i) => i.SETTING_KEY === "Minimum Range for free Delivery"
-          );
-          const homeDelivery = items.find(
-            (i) => i.SETTING_KEY === "Home Delivery Schedule"
-          );
-          const pickupAddress = items.find(
-            (i) => i.SETTING_KEY === "Pick Up Address"
-          );
-          const fastDeliveryCharges = items.find(
-            (i) => i.SETTING_KEY === "Fast Delivery Charges"
-          );
-          const fastDeliveryAmount = items.find(
-            (i) => i.SETTING_KEY === "Fast Shipping Charges"
-          );
+          let vat;
+          let freeDelivery;
+          let homeDelivery;
+          let pickupAddress;
+          let fastDeliveryCharges;
+          let fastDeliveryAmount;
+          let pharmacyLatitude;
+          let pharmacyLongitude;
+          let baseCost;
+          let baseDistance;
+          let costIncrementByRadius;
+
+          items.forEach((setting) => {
+            switch(setting.key){
+              case "Value Added Tax.(VAT)":
+                vat = setting;
+                break;
+              case "Minimum Range for free Delivery":
+                freeDelivery = setting;
+                break;
+              case "Home Delivery Schedule":
+                homeDelivery = setting;
+                break;
+              case "Pick Up Address":
+                pickupAddress = setting;
+                break;
+              case "Fast Delivery Charges":
+                fastDeliveryCharges = setting;
+                break;
+              case "Fast Shipping Charges":
+                fastDeliveryAmount = setting;
+                break;
+              case "Pharmacy Latitude":
+                pharmacyLatitude = setting;
+                break;
+              case "Pharmacy Longitude":
+                pharmacyLongitude = setting;
+                break;
+              case "Base Cost":
+                baseCost = setting;
+                break;
+              case 'Cost Increment By Radius':
+                costIncrementByRadius = setting;
+                break;
+              case 'Base Distance':
+                baseDistance = setting;
+            }
+          })
+          // const vat = items.find(
+          //   (i) => i.SETTING_KEY === "Value Added Tax.(VAT)"
+          // );
+          // const freeDelivery = items.find(
+          //   (i) => i.SETTING_KEY === "Minimum Range for free Delivery"
+          // );
+          // const homeDelivery = items.find(
+          //   (i) => i.SETTING_KEY === "Home Delivery Schedule"
+          // );
+          // const pickupAddress = items.find(
+          //   (i) => i.SETTING_KEY === "Pick Up Address"
+          // );
+          // const fastDeliveryCharges = items.find(
+          //   (i) => i.SETTING_KEY === "Fast Delivery Charges"
+          // );
+          // const fastDeliveryAmount = items.find(
+          //   (i) => i.SETTING_KEY === "Fast Shipping Charges"
+          // );
+          
+          // const pharmacyLatitude = items.find(i => i.SETTING_KEY === 'Pharmacy Latitude');
+          // const pharmacyLongitude = items.find(i => i.SETTING_KEY === 'Pharmacy Longitude');
+          if(pharmacyLatitude && pharmacyLongitude){
+            this.pharmacyAddress.lat = pharmacyLatitude.VALUE_NUMERIC || 0;
+            this.pharmacyAddress.lng = pharmacyLongitude.VALUE_NUMERIC || 0;
+            if(this.currentDeliveryAddress) this.getMyDistanceFromPharmacy();
+          }
           if (vat) {
             this.vatTax = vat.VALUE_NUMERIC ? vat.VALUE_NUMERIC : 0;
             this.freeDeliveryAmount = freeDelivery.VALUE_NUMERIC;
@@ -638,7 +648,6 @@ export default {
     this.currentDeliveryAddress = userService.getDeliveryAddress();
     this.getCmsSettings();
     this.getCart();
-    console.log(this.orderData, 'this.orderData')
     if (this.orderData) {
       const { prescriptions = [] } = this.orderData || {};
       if (this.orderData.paymentSubType) {
@@ -647,10 +656,7 @@ export default {
         }
         this.order.wallet_amount = this.orderData.customWalletAmount;
       }
-
       this.order = { ...this.order, ...this.orderData, wallet_amount: this.order.wallet_amount };
-
-      console.log(this.order, 'this.order after spreading');
       if (this.currentDeliveryAddress) {
         this.order.address_id = this.currentDeliveryAddress.ID;
       }

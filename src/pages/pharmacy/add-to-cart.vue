@@ -286,7 +286,7 @@
             </div>
           </template>
 
-          <div class="wallet-section">
+          <div class="wallet-section" v-if="isUserAuthenticated">
             <div class="heading">
               <span>{{ $t("wallet") }}</span>
             </div>
@@ -555,7 +555,7 @@ export default {
   },
   mounted() {
     this.getCmsSettings();
-    this.getUserWalletAmount();
+    if(userService.isAuthenticatedUser()) this.getUserWalletAmount();
     this.productId = this.$route.query.productId;
     if (this.productId) {
       this.getProductById();
