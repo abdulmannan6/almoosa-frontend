@@ -303,6 +303,7 @@ export default {
       await userService.logout();
       this.removeUserInfo();
       this.removeFCMToken();
+      userService.removeDeliveryAddress();
       userService.removeGuestId();
       this.clearCart();
       this.navigateTo({ name: "Login Dashboard" });
