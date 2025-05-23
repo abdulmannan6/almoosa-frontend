@@ -964,7 +964,7 @@ export default {
       return array;
     },
     isPrescriptionRequired() {
-      return this.products.some((i) => i.PRODUCT_PRESCRIPTION_REQUIRED);
+      return this.products.some((i) => i.PRODUCT_PRESCRIPTION_REQUIRED || i.PRESCRIPTION_REQUIRED);
     },
   },
 };
