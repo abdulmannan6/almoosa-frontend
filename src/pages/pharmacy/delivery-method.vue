@@ -520,7 +520,7 @@ export default {
         delivery_method: this.deliveryType,
         order_mode: this.subDeliveryType,
       };
-      if (this.order.customWalletAmount) {
+      if (this.order.customWalletAmount && this.order.payment_method === 'wallet') {
         body.wallet_amount = this.order.customWalletAmount;
       }
       if (body.couponDetail) {
@@ -576,7 +576,7 @@ export default {
         (p) => p.PRODUCT_IS_NO_STOCK || p.IS_NO_STOCK);
     },
     isEligibleForFreeDelivery() {
-      return this.freeDeliveryAmount <= this.paymentSummary.totalAmount.amount;
+      return (this.freeDeliveryAmount <= this.paymentSummary.totalAmount.amount) && this.myDistanceFromPharmacy <= this.deliverySettings.baseDistance;
     },
     isProductOfferExpired(product) {
       return product.OFFER_TYPE && product.OFFER_IS_ACTIVE == -1;
@@ -642,6 +642,8 @@ export default {
                 } else if (this.deliveryType === "home_delivery") {
                   if (!this.currentDeliveryAddress) {
                     this.warningToast(this.$t("deliveryAddressRequired"));
+                  }else{
+                    this.createOrder();
                   }
                 } else {
                   this.createOrder();
