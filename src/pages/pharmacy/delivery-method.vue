@@ -154,7 +154,7 @@
           </div>
         </div>
 
-        <div class="payment-method-section" v-if="order.paymentSubType ? order.paymentSubType !== 'full' : true">
+        <div class="payment-method-section" v-if="showPaymentMethodSection">
           <div class="heading">
             <span>{{ $t("select-payment-method") }}</span>
           </div>
@@ -997,6 +997,9 @@ export default {
     isPrescriptionRequired() {
       return this.products.some((i) => i.PRODUCT_PRESCRIPTION_REQUIRED || i.PRESCRIPTION_REQUIRED);
     },
+    showPaymentMethodSection(){
+      return this.order.paymentSubType ? this.order.paymentSubType !== 'full' && this.order.wallet_amount !== this.paymentSummary.totalAmount.amount : true
+    }
   },
 };
 </script>

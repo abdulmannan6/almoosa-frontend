@@ -1182,5 +1182,9 @@
 "enterCountry":"Enter Country",
 "addressMustBeWithinRadius": "Address must be within the radius of {radius} KM of Pharmacy",
 "deliveryCharges": "Shipping Charges",
-"fastDeliveryCharges": " +Fast shipping charges"
+"fastDeliveryCharges": " +Fast shipping charges",
+"offerExpired": "Offer Expired",
+"plsRemoveExpiredOfferToProceed": "Please remove the expired offer to proceed",
+"reduceXQuantityOfProduct": "The remaining stock of {productName} is {stock}. Please reduce atleast {exceededQuantity} quantities to proceed",
+"pleaseSelectLocationOnMap": "Please select your location on map"
 }

@@ -1177,5 +1177,9 @@
   "enterCountry": "Enter Country",
   "addressMustBeWithinRadius": "يجب أن يكون العنوان ضمن دائرة نصف قطرها {radius} كم من الصيدلية",
   "deliveryCharges": "رسوم الشحن",
-  "fastDeliveryCharges": "+رسوم الشحن السريع"
+  "fastDeliveryCharges": "+رسوم الشحن السريع",
+  "offerExpired": "انتهى العرض",
+  "plsRemoveExpiredOfferToProceed": "الرجاء إزالة العرض المنتهي للمتابعة",
+  "reduceXQuantityOfProduct": "الكمية المتبقية من {productName} هي {stock}. يرجى تقليل {exceededQuantity} كمية على الأقل للمتابعة",
+  "pleaseSelectLocationOnMap": "الرجاء تحديد موقعك على الخريطة"
 }

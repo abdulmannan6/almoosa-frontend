@@ -270,8 +270,8 @@ export default {
                 CITY: "",
                 STATE: "",
                 COUNTRY: "",
-                LATITUDE: 24.72,
-                LONGITUDE: 46.69
+                LATITUDE: 0,
+                LONGITUDE: 0,
             },
             deliveryMethodQuery: {},
             addressPicker: false,
@@ -350,6 +350,10 @@ export default {
             }
         },
         onSubmit() {
+            if(!this.addressForm.LATITUDE || !this.addressForm.LONGITUDE) {
+                this.warningToast(this.$t('pleaseSelectLocationOnMap'));
+                return;
+            }
             if (this.addressForm.ID) {
                 this.updateUserAddress();
             } else {
@@ -414,7 +418,7 @@ export default {
         handleOpenAddressForm(address = null) {
             this.addAddressMode = true;
             if (address) {
-                this.addressForm = address;
+                this.addressForm = {...address};
                 this.center.lat = address.LATITUDE;
                 this.center.lng = address.LONGITUDE;
                 this.marker.position = {lat: address.LATITUDE, lng: address.LONGITUDE}
