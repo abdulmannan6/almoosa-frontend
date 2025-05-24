@@ -49,7 +49,7 @@
                 <span class="presc-req no-stock" v-else-if="isProductOfferExpired(product)">
                   {{ $t("offerExpired") }}
                 </span>
-                <template v-if="!isProductOutOfStock(product) && !isProductOfferExpired(product)">
+                <template v-if="!isProductOutOfStock(product) && !product.FREE_PRODUCT_IS_NO_STOCK && !isProductOfferExpired(product)">
                   <div class="product-price" v-if="isFreeProduct(product)">
                     <span>{{ $t("SAR") }} 0</span>
                   </div>
@@ -78,6 +78,7 @@
                 !productId &&
                 !product.IS_FREE &&
                 !isProductOutOfStock(product) &&
+                !product.FREE_PRODUCT_IS_NO_STOCK &&
                 !isProductOfferExpired(product)
               ">
                 <div class="operator" @click="decreaseProductQuantity(product.CART_ID)"
@@ -92,7 +93,7 @@
                 </div>
               </div>
               <div class="quantity-section w200"
-                v-else-if="!isProductOutOfStock(product) && !isProductOfferExpired(product)"
+                v-else-if="!isProductOutOfStock(product) && !product.FREE_PRODUCT_IS_NO_STOCK && !isProductOfferExpired(product)"
                 :class="{ margin: product.IS_FREE }">
                 <span class="free-quantity">{{ $t("quantity") }}: {{ product.PRODUCT_QUANTITY }}</span>
               </div>
@@ -469,7 +470,7 @@ export default {
       this.setOrderData(this.order);
     },
     isProductOutOfStock(product) {
-      return product.PRODUCT_IS_NO_STOCK || product.IS_NO_STOCK || product.FREE_PRODUCT_IS_NO_STOCK;
+      return product.PRODUCT_IS_NO_STOCK || product.IS_NO_STOCK;
     },
     onChangePaymentMethod(paymentMethod) {
       this.currentPaymentMethod = paymentMethod;

@@ -475,11 +475,21 @@ export default {
         }
       });
     },
+    showModal() {
+      this.successIconModal(
+        this.$t("yourCartIsEmpty"),
+        this.$t("pleaseAddItemsToCartToProceed"),
+        "m-payment-failure"
+      ).then(() => {
+        this.navigateTo("Pharmacy Dashboard");
+      });
+    },
     getCart() {
       EPharmacyService.getCart().then((resp) => {
         const status = resp.data.status;
         if (status) {
           let products = resp.data.data.items;
+          if (!products.length) this.showModal();
           products = products.map((product) => {
             if (product.OFFER_ID) {
               product.PRODUCT_QUANTITY = product.CART_QUANTITY * product.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY;
@@ -561,51 +571,88 @@ export default {
         }
       });
     },
+    isAnyProductOutOfStock() {
+      return this.cartProducts.some(
+        (p) => p.PRODUCT_IS_NO_STOCK || p.IS_NO_STOCK);
+    },
+    isProductOfferExpired(product) {
+      return product.OFFER_TYPE && product.OFFER_IS_ACTIVE == -1;
+    },
+    isAnyProductOfferExpired() {
+      return this.cartProducts.some(i => this.isProductOfferExpired(i));
+    },
+    isAnyProductQuantityExceedsStock() {
+      let defectedProduct = null;
+      this.cartProducts.forEach((product) => {
+        const { STOCK_QUANTITY } = product;
+        if (STOCK_QUANTITY < 0) defectedProduct = product;
+      })
+
+      if (defectedProduct) {
+        const { STOCK_QUANTITY, PRODUCT_QUANTITY, VIEWPRODUCT_MEDICINE_NAME, VIEWPRODUCT_ARABIC_NAME } = defectedProduct;
+        const productName = this.getLangSpecifiedString(VIEWPRODUCT_MEDICINE_NAME, VIEWPRODUCT_ARABIC_NAME);
+        const exceededQuantity = Math.abs(STOCK_QUANTITY);
+        const stock = PRODUCT_QUANTITY - exceededQuantity
+        this.warningToast(this.$t('reduceXQuantityOfProduct', { productName, stock, exceededQuantity }));
+      }
+
+      return defectedProduct;
+    },
     handleCheckout() {
-      if (this.acceptPolicy) {
-        if (this.isPrescriptionRequired && !this.order.prescriptions.length) {
-          this.warningToast(this.$t("prescriptionRequired"));
-          this.$router.push({ name: "Add To Cart" });
-        } else {
-          if (
-            this.subDeliveryType === "normal_delivery" ||
-            this.subDeliveryType === "regular_pickup"
-          ) {
-            if (!this.order.time || !this.order.date) {
-              this.warningToast(this.$t("timeAndDateRequired"));
-            } else {
-              if (!this.isDateTimeInFuture(this.order.date, this.order.time)) {
-                this.warningToast(this.$t('dateAndTimeAreInThePast'));
-              } else if (!this.isDateTimeWithinFiveDays(this.order.date, this.order.time)) {
-                this.warningToast(this.$t('orderScheduleMustBeInside5Days'))
-              } else if (!this.isWalletDataAvailable()) {
-                return;
+      if (!this.isAnyProductOutOfStock()) {
+        if (!this.isAnyProductOfferExpired()) {
+          if (!this.isAnyProductQuantityExceedsStock()) {
+            if (this.acceptPolicy) {
+              if (this.isPrescriptionRequired && !this.order.prescriptions.length) {
+                this.warningToast(this.$t("prescriptionRequired"));
+                this.$router.push({ name: "Add To Cart" });
               } else {
-                if (this.deliveryType === "home_delivery") {
+                if (
+                  this.subDeliveryType === "normal_delivery" ||
+                  this.subDeliveryType === "regular_pickup"
+                ) {
+                  if (!this.order.time || !this.order.date) {
+                    this.warningToast(this.$t("timeAndDateRequired"));
+                  } else {
+                    if (!this.isDateTimeInFuture(this.order.date, this.order.time)) {
+                      this.warningToast(this.$t('dateAndTimeAreInThePast'));
+                    } else if (!this.isDateTimeWithinFiveDays(this.order.date, this.order.time)) {
+                      this.warningToast(this.$t('orderScheduleMustBeInside5Days'))
+                    } else if (!this.isWalletDataAvailable()) {
+                      return;
+                    } else {
+                      if (this.deliveryType === "home_delivery") {
+                        if (!this.currentDeliveryAddress) {
+                          this.warningToast(this.$t("deliveryAddressRequired"));
+                        } else {
+                          if (this.isMyDistanceMoreThanMaxDistance) {
+                            this.warningToast(this.$t('addressMustBeWithinRadius', { radius: this.deliverySettings.maxAreaOfDelivery }))
+                          } else {
+                            this.createOrder();
+                          }
+                        }
+                      } else {
+                        this.createOrder();
+                      }
+                    }
+                  }
+                } else if (this.deliveryType === "home_delivery") {
                   if (!this.currentDeliveryAddress) {
                     this.warningToast(this.$t("deliveryAddressRequired"));
-                  } else {
-                    if(this.isMyDistanceMoreThanMaxDistance){
-                      this.warningToast(this.$t('addressMustBeWithinRadius', {radius: this.deliverySettings.maxAreaOfDelivery}))
-                    }else{
-                      this.createOrder();
-                    }
                   }
                 } else {
                   this.createOrder();
                 }
               }
+            } else {
+              this.warningToast(this.$t("acceptThePolicyToCheckout"));
             }
-          } else if (this.deliveryType === "home_delivery") {
-            if (!this.currentDeliveryAddress) {
-              this.warningToast(this.$t("deliveryAddressRequired"));
-            }
-          } else {
-            this.createOrder();
           }
+        } else {
+          this.warningToast(this.$t('plsRemoveExpiredOfferToProceed'));
         }
       } else {
-        this.warningToast(this.$t("acceptThePolicyToCheckout"));
+        this.warningToast(this.$t("removeOutOfStockProducts"));
       }
     },
     isWalletDataAvailable() {
@@ -695,7 +742,7 @@ export default {
         ? [...this.pickupSubOptions]
         : [...this.homeDeliverySubOptions];
     },
-    isMyDistanceMoreThanMaxDistance(){
+    isMyDistanceMoreThanMaxDistance() {
       return this.myDistanceFromPharmacy > this.deliverySettings.maxAreaOfDelivery;
     },
     voucherCashback() {
@@ -976,7 +1023,7 @@ export default {
             delete paymentSummary.fastDeliveryCharges;
           }
           paymentSummary.totalAmount.amount += paymentSummary.deliveryCharges.amount;
-        }else{
+        } else {
           delete paymentSummary.deliveryCharges;
           delete paymentSummary.fastDeliveryCharges;
         }
@@ -997,7 +1044,7 @@ export default {
     isPrescriptionRequired() {
       return this.products.some((i) => i.PRODUCT_PRESCRIPTION_REQUIRED || i.PRESCRIPTION_REQUIRED);
     },
-    showPaymentMethodSection(){
+    showPaymentMethodSection() {
       return this.order.paymentSubType ? this.order.paymentSubType !== 'full' && this.order.wallet_amount !== this.paymentSummary.totalAmount.amount : true
     }
   },
