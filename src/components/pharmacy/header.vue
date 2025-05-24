@@ -385,7 +385,7 @@ export default {
     }
   },
   methods: {
-    ...mapActions("pharmacy", ['setCart', 'clearCart', 'addCartProduct']),
+    ...mapActions("pharmacy", ['setCart', 'clearCart', 'addCartProduct', 'clearCartProducts']),
     ...mapActions("user", ["removeUserInfo", "setUserInfo", "updateUserInfo"]),
     async checkUserLanguage() {
       if (this.getUserInfo.app_language != this.currentAppLang) {
@@ -615,6 +615,7 @@ export default {
       this.removeFCMToken();
       userService.removeGuestId();
       this.clearCart();
+      this.clearCartProducts();
       this.navigateTo({ name: "Login Dashboard" });
     },
     viewProfile() {
