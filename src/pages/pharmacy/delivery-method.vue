@@ -575,6 +575,9 @@ export default {
       return this.cartProducts.some(
         (p) => p.PRODUCT_IS_NO_STOCK || p.IS_NO_STOCK);
     },
+    isEligibleForFreeDelivery() {
+      return this.freeDeliveryAmount <= this.paymentSummary.totalAmount.amount;
+    },
     isProductOfferExpired(product) {
       return product.OFFER_TYPE && product.OFFER_IS_ACTIVE == -1;
     },
@@ -1008,14 +1011,16 @@ export default {
 
       if (this.deliveryType == 'home_delivery' && this.currentDeliveryAddress) {
         if (!this.isMyDistanceMoreThanMaxDistance) {
-          let deliveryAmount = this.deliverySettings.baseCost;
-          if (this.myDistanceFromPharmacy > this.deliverySettings.baseDistance) {
-            const rem = this.myDistanceFromPharmacy - this.deliverySettings.baseDistance;
-            const div = Math.ceil(rem / this.deliverySettings.radius);
-            deliveryAmount += div * this.deliverySettings.costIncrementByRadius;
-          }
+          if (!this.isEligibleForFreeDelivery()) {
+            let deliveryAmount = this.deliverySettings.baseCost;
+            if (this.myDistanceFromPharmacy > this.deliverySettings.baseDistance) {
+              const rem = this.myDistanceFromPharmacy - this.deliverySettings.baseDistance;
+              const div = Math.ceil(rem / this.deliverySettings.radius);
+              deliveryAmount += div * this.deliverySettings.costIncrementByRadius;
+            }
 
-          paymentSummary.deliveryCharges.amount = deliveryAmount + this.deliverySettings.shippingCharges;
+            paymentSummary.deliveryCharges.amount = deliveryAmount + this.deliverySettings.shippingCharges;
+          }
           if (this.subDeliveryType == 'fast_delivery') {
             paymentSummary.fastDeliveryCharges.amount = this.deliverySettings.fastShippingCharges;
             paymentSummary.totalAmount.amount += paymentSummary.fastDeliveryCharges.amount;
