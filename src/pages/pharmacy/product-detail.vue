@@ -416,7 +416,6 @@ export default {
               OFFER_ID: CART.OFFER ? CART.OFFER.ID : null,
               PRODUCT_ID: CART.PRODUCT.ID
             }
-            console.log(product, 'product');
             this.addCartProduct(product);
           }
         }).catch(() => {
@@ -475,7 +474,7 @@ export default {
         }
       }
 
-      return `${price}${
+      return `${this.formatToFourDecimals(price)}${
         this.product.CART_COUNT ? ` (${this.product.CART_COUNT}x)` : ""
       }`;
     },
