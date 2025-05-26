@@ -83,10 +83,10 @@ function getBrands(query = '') {
   })
 }
 
-function getProductById(id) {
+function getProductById(id, query = '') {
   return axios({
-    method: apiPath.ePharmacy.getProductById(id).method,
-    url: apiPath.ePharmacy.getProductById(id).url
+    method: apiPath.ePharmacy.getProductById(id, query).method,
+    url: apiPath.ePharmacy.getProductById(id, query).url
   })
 }
 

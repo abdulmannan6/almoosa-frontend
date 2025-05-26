@@ -289,6 +289,12 @@ export default {
         fastDeliveryCharges: {
           amount: 0
         },
+        payingByWallet: {
+          amount: 0
+        },
+        remainingAmount: {
+          amount: 0
+        },
         totalAmount: {
           amount: 0,
         },
@@ -514,6 +520,9 @@ export default {
         }
       });
     },
+    isUserPayingByWallet(){
+      return this.order.wallet_amount;
+    },
     createOrder() {
       const body = {
         ...this.order,
@@ -521,7 +530,7 @@ export default {
         order_mode: this.subDeliveryType,
       };
       if (this.order.customWalletAmount && this.order.payment_method === 'wallet') {
-        body.wallet_amount = this.order.customWalletAmount;
+        body.wallet_amount = this.order.wallet_amount;
       }
       if (body.couponDetail) {
         body["coupon_code"] = body.couponDetail.COUPON_CODE;
@@ -1037,6 +1046,14 @@ export default {
       } else {
         delete paymentSummary.deliveryCharges;
         delete paymentSummary.fastDeliveryCharges;
+      }
+
+      if(this.isUserPayingByWallet()){
+        paymentSummary.payingByWallet.amount = this.order.wallet_amount;
+        paymentSummary.remainingAmount.amount = this.formatToFourDecimals(paymentSummary.totalAmount.amount - paymentSummary.payingByWallet.amount);
+      } else {
+        delete paymentSummary.payingByWallet;
+        delete paymentSummary.remainingAmount;
       }
 
       this.paymentSummary.totalAmount.amount = paymentSummary.totalAmount.amount;

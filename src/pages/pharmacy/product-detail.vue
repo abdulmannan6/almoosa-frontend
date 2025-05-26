@@ -427,7 +427,8 @@ export default {
     },
 
     getProductDetail() {
-      EPharmacyService.getProductById(this.productId).then((resp) => {
+      const query = this.offerId ? `?offerId=${this.offerId}` : "";
+      EPharmacyService.getProductById(this.productId, query).then((resp) => {
         const status = resp.data.status;
         if (status) {
           this.product = { ...resp.data.data, ...this.product };

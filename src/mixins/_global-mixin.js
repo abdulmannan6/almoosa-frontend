@@ -80,11 +80,14 @@ export default {
                 return (this.checkRoleFromUser ? userService.getUserRole() : userService.getRole())
             }
         },
-        toggleAuthDialog(routeToNavigate){
-            const query = {...this.$route.query};
-            if(routeToNavigate){
+        formatToFourDecimals(num) {
+            return Math.floor(num * 10000) / 10000;
+        },
+        toggleAuthDialog(routeToNavigate) {
+            const query = { ...this.$route.query };
+            if (routeToNavigate) {
                 query['routeToNavigate'] = routeToNavigate;
-                this.$router.push({name: this.$route.name, query})
+                this.$router.push({ name: this.$route.name, query })
             }
             this.setOpenAuthDialog(!this.openAuthDialog);
         },
@@ -223,7 +226,7 @@ export default {
             });
         },
         ratingIconModal(title, text, icon, confirmText, cancelText, doctorRatingPayload) {
-            if(this.isDoctor) {
+            if (this.isDoctor) {
                 this.navigateTo('default');
                 return;
             }
@@ -845,11 +848,11 @@ export default {
             let speciality = "N/A";
             if (appointment.app_speciality) {
                 speciality = appointment.app_speciality[this.getLocaleKey("title")];
-                if(appointment.location)
+                if (appointment.location)
                     speciality = `${speciality} (${appointment.location[this.getLocaleKey("title")]})`;
             } else if (appointment.doctor && appointment.doctor.default_speciality) {
                 speciality = appointment.doctor.default_speciality[this.getLocaleKey("title")];
-                if(appointment.location)
+                if (appointment.location)
                     speciality = `${speciality} (${appointment.location[this.getLocaleKey("title")]})`;
             } else if (appointment.department) {
                 speciality = appointment[this.getLocaleKey("department")];

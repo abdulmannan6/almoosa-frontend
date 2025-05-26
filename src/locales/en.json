@@ -1186,5 +1186,7 @@
 "offerExpired": "Offer Expired",
 "plsRemoveExpiredOfferToProceed": "Please remove the expired offer to proceed",
 "reduceXQuantityOfProduct": "The remaining stock of {productName} is {stock}. Please reduce atleast {exceededQuantity} quantities to proceed",
-"pleaseSelectLocationOnMap": "Please select your location on map"
+"pleaseSelectLocationOnMap": "Please select your location on map",
+"payingByWallet": "Paying by Wallet",
+"remainingAmount": "Payable amount without wallet"
 }

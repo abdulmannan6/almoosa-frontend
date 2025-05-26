@@ -1181,5 +1181,7 @@
   "offerExpired": "انتهى العرض",
   "plsRemoveExpiredOfferToProceed": "الرجاء إزالة العرض المنتهي للمتابعة",
   "reduceXQuantityOfProduct": "الكمية المتبقية من {productName} هي {stock}. يرجى تقليل {exceededQuantity} كمية على الأقل للمتابعة",
-  "pleaseSelectLocationOnMap": "الرجاء تحديد موقعك على الخريطة"
+  "pleaseSelectLocationOnMap": "الرجاء تحديد موقعك على الخريطة",
+  "payingByWallet": "الدفع بالمحفظة",
+  "remainingAmount": "المبلغ المستحق بدون محفظة"
 }
