@@ -86,7 +86,7 @@
         </div>
         <div class="price-section" v-else>
           <div class="price">
-            {{ $t("SAR") }} {{ product.STOCK_SELLING_PRICE }}
+            {{ $t("SAR") }} {{ formatProductPrice(product.STOCK_SELLING_PRICE) }}
           </div>
           <div
             class="add-button"

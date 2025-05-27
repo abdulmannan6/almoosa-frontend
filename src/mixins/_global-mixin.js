@@ -80,8 +80,12 @@ export default {
                 return (this.checkRoleFromUser ? userService.getUserRole() : userService.getRole())
             }
         },
-        formatToFourDecimals(num) {
-            return Math.floor(num * 10000) / 10000;
+        formatProductPrice(num) {
+            try{
+                return (+num).toFixed(2);
+            }catch(error){
+                return 0;
+            }
         },
         toggleAuthDialog(routeToNavigate) {
             const query = { ...this.$route.query };

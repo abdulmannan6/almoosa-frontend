@@ -55,10 +55,10 @@
                   </div>
                   <div class="product-price" v-else>
                     <span :class="{ strike: isDiscountedProduct(product) }">{{ $t("SAR") }}
-                      {{ product.TOTAL_PRICE_WITHOUT_DISCOUNT }}</span>
+                      {{ formatProductPrice(product.TOTAL_PRICE_WITHOUT_DISCOUNT) }}</span>
                     <span v-if="isDiscountedProduct(product)">{{ $t("SAR") }}
-                      {{ product.TOTAL_PRICE_AFTER_DISCOUNT }}</span>
-                    <span v-if="product.STOCK_VAT_PERCENTAGE">({{ product.STOCK_VAT_PERCENTAGE }}%
+                      {{ formatProductPrice(product.TOTAL_PRICE_AFTER_DISCOUNT) }}</span>
+                    <span v-if="product.STOCK_VAT_PERCENTAGE">({{ formatProductPrice(product.STOCK_VAT_PERCENTAGE) }}%
                       {{ $t("VAT") }})</span>
                   </div>
                 </template>
@@ -313,7 +313,7 @@
                     }}</span>
                 </div>
                 <div class="item-amount">
-                  <span>{{ summary.amount }}</span>
+                  <span>{{ formatProductPrice(summary.amount) }}</span>
                 </div>
               </div>
               <div class="total-amount w500">
@@ -322,7 +322,7 @@
                 </div>
                 <div class="amount">
                   <span>{{ $t("SAR") }}
-                    {{ this.paymentSummary.totalAmount.amount }}</span>
+                    {{ formatProductPrice(this.paymentSummary.totalAmount.amount) }}</span>
                 </div>
               </div>
             </div>
@@ -1048,15 +1048,15 @@ export default {
           PRODUCT_QUANTITY,
           OFFER_TYPE = null,
         } = product;
-        product.STOCK_SELLING_PRICE = this.formatToFourDecimals(product.STOCK_SELLING_PRICE);
-        product["STOCK_PRICE_X_QUANTITY"] = this.formatToFourDecimals(+product.STOCK_SELLING_PRICE * +PRODUCT_QUANTITY);
+        // product.STOCK_SELLING_PRICE = this.formatProductPrice(product.STOCK_SELLING_PRICE);
+        product["STOCK_PRICE_X_QUANTITY"] = +product.STOCK_SELLING_PRICE * +PRODUCT_QUANTITY;
         product["TOTAL_PRICE_AFTER_DISCOUNT"] = product.STOCK_PRICE_X_QUANTITY;
         product["TOTAL_PRICE_WITHOUT_DISCOUNT"] =
-          this.formatToFourDecimals(product["STOCK_PRICE_X_QUANTITY"] +
+          product["STOCK_PRICE_X_QUANTITY"] +
           (product.STOCK_VAT_PERCENTAGE
             ? product.STOCK_VAT_PERCENTAGE / 100
             : 0) *
-          product["STOCK_PRICE_X_QUANTITY"]);
+          product["STOCK_PRICE_X_QUANTITY"];
         if (
           OFFER_TYPE &&
           OFFER_TYPE !== "BUNDLE_DISCOUNT" &&
@@ -1064,11 +1064,11 @@ export default {
         ) {
           if (OFFER_DISCOUNT_TYPE === "percentage") {
             product["TOTAL_PRICE_AFTER_DISCOUNT"] -=
-              this.formatToFourDecimals((+OFFER_DISCOUNT_VALUE / 100) *
-              product["TOTAL_PRICE_AFTER_DISCOUNT"]);
+              (+OFFER_DISCOUNT_VALUE / 100) *
+              product["TOTAL_PRICE_AFTER_DISCOUNT"];
           } else {
             product["TOTAL_PRICE_AFTER_DISCOUNT"] -=
-              this.formatToFourDecimals(+OFFER_DISCOUNT_VALUE * PRODUCT_QUANTITY);
+              +OFFER_DISCOUNT_VALUE * PRODUCT_QUANTITY;
           }
           if (product["TOTAL_PRICE_AFTER_DISCOUNT"] < 0) {
             product["TOTAL_PRICE_AFTER_DISCOUNT"] = 0;
@@ -1076,9 +1076,9 @@ export default {
         }
 
         product["STOCK_VAT_AMOUNT"] =
-          this.formatToFourDecimals((product.STOCK_VAT_PERCENTAGE
+          (product.STOCK_VAT_PERCENTAGE
             ? product.STOCK_VAT_PERCENTAGE / 100
-            : 0) * product["TOTAL_PRICE_AFTER_DISCOUNT"]);
+            : 0) * product["TOTAL_PRICE_AFTER_DISCOUNT"];
         product["TOTAL_PRICE_AFTER_DISCOUNT"] += product.STOCK_VAT_AMOUNT;
         if (product.OFFER_ID) {
           if (discountOfferTypes.includes(product.OFFER_TYPE)) {
@@ -1108,26 +1108,26 @@ export default {
               }
 
               //discounted product
-              freeProduct["STOCK_PRICE_X_QUANTITY"] = this.formatToFourDecimals(+freeProduct.STOCK_SELLING_PRICE * +freeProduct.PRODUCT_QUANTITY);
+              freeProduct["STOCK_PRICE_X_QUANTITY"] = +freeProduct.STOCK_SELLING_PRICE * +freeProduct.PRODUCT_QUANTITY;
               freeProduct["TOTAL_PRICE_AFTER_DISCOUNT"] =
                 freeProduct.STOCK_PRICE_X_QUANTITY;
               freeProduct["TOTAL_PRICE_WITHOUT_DISCOUNT"] =
-                this.formatToFourDecimals(freeProduct["STOCK_PRICE_X_QUANTITY"] +
+                freeProduct["STOCK_PRICE_X_QUANTITY"] +
                 (freeProduct.STOCK_VAT_PERCENTAGE / 100) *
-                freeProduct["STOCK_PRICE_X_QUANTITY"]);
+                freeProduct["STOCK_PRICE_X_QUANTITY"];
               if (OFFER_DISCOUNT_TYPE === "percentage") {
                 freeProduct["TOTAL_PRICE_AFTER_DISCOUNT"] -=
-                  this.formatToFourDecimals((+OFFER_DISCOUNT_VALUE / 100) *
-                  freeProduct["TOTAL_PRICE_AFTER_DISCOUNT"]);
+                  (+OFFER_DISCOUNT_VALUE / 100) *
+                  freeProduct["TOTAL_PRICE_AFTER_DISCOUNT"];
               } else {
                 freeProduct["TOTAL_PRICE_AFTER_DISCOUNT"] -=
-                  this.formatToFourDecimals(+OFFER_DISCOUNT_VALUE * PRODUCT_QUANTITY);
+                  +OFFER_DISCOUNT_VALUE * PRODUCT_QUANTITY;
               }
 
               freeProduct["STOCK_VAT_AMOUNT"] =
-                this.formatToFourDecimals((freeProduct.STOCK_VAT_PERCENTAGE
+                (freeProduct.STOCK_VAT_PERCENTAGE
                   ? freeProduct.STOCK_VAT_PERCENTAGE / 100
-                  : 0) * freeProduct["TOTAL_PRICE_AFTER_DISCOUNT"]);
+                  : 0) * freeProduct["TOTAL_PRICE_AFTER_DISCOUNT"];
               freeProduct["TOTAL_PRICE_AFTER_DISCOUNT"] +=
                 freeProduct.STOCK_VAT_AMOUNT;
               if (freeProduct["TOTAL_PRICE_AFTER_DISCOUNT"] < 0) {
@@ -1176,11 +1176,11 @@ export default {
                 }
 
                 //discounted product
-                freeProduct["STOCK_PRICE_X_QUANTITY"] = this.formatToFourDecimals(+freeProduct.STOCK_SELLING_PRICE * +freeProduct.PRODUCT_QUANTITY);
+                freeProduct["STOCK_PRICE_X_QUANTITY"] = this.formatProductPrice(+freeProduct.STOCK_SELLING_PRICE * +freeProduct.PRODUCT_QUANTITY);
                 freeProduct["TOTAL_PRICE_AFTER_DISCOUNT"] =
                   freeProduct.STOCK_PRICE_X_QUANTITY;
                 freeProduct["TOTAL_PRICE_WITHOUT_DISCOUNT"] =
-                  this.formatToFourDecimals(freeProduct["STOCK_PRICE_X_QUANTITY"] +
+                  this.formatProductPrice(freeProduct["STOCK_PRICE_X_QUANTITY"] +
                   (freeProduct.STOCK_VAT_PERCENTAGE / 100) *
                   freeProduct["STOCK_PRICE_X_QUANTITY"]);
                 freeProduct["TOTAL_PRICE_AFTER_DISCOUNT"] -=
@@ -1190,7 +1190,7 @@ export default {
                 }
 
                 freeProduct["STOCK_VAT_AMOUNT"] =
-                  this.formatToFourDecimals((freeProduct.STOCK_VAT_PERCENTAGE
+                  this.formatProductPrice((freeProduct.STOCK_VAT_PERCENTAGE
                     ? freeProduct.STOCK_VAT_PERCENTAGE / 100
                     : 0) * freeProduct["TOTAL_PRICE_AFTER_DISCOUNT"]);
                 freeProduct["TOTAL_PRICE_AFTER_DISCOUNT"] += freeProduct.STOCK_VAT_AMOUNT;
@@ -1242,7 +1242,7 @@ export default {
       let couponDiscount = 0;
       this.cartProducts.forEach((product) => {
         let { TOTAL_PRICE_AFTER_DISCOUNT = 0, STOCK_VAT_AMOUNT = 0 } = product;
-        totalAmountExcelVat = this.formatToFourDecimals(totalAmountExcelVat + TOTAL_PRICE_AFTER_DISCOUNT - +STOCK_VAT_AMOUNT);
+        totalAmountExcelVat = totalAmountExcelVat + TOTAL_PRICE_AFTER_DISCOUNT - +STOCK_VAT_AMOUNT;
         totalVatAmount += STOCK_VAT_AMOUNT;
       });
       this.paymentSummary.subTotalExcelVat.amount = totalAmountExcelVat;

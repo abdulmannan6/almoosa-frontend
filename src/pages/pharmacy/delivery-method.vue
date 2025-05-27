@@ -187,7 +187,7 @@
                 <span>{{ $t(summary.title, { percentage: vatTax }) }}</span>
               </div>
               <div class="item-amount">
-                <span>{{ summary.amount }}</span>
+                <span>{{ formatProductPrice(summary.amount) }}</span>
               </div>
             </div>
             <div class="total-amount w500">
@@ -196,7 +196,7 @@
               </div>
               <div class="amount">
                 <span>{{ $t("SAR") }}
-                  {{ this.paymentSummary.totalAmount.amount }}</span>
+                  {{ formatProductPrice(this.paymentSummary.totalAmount.amount) }}</span>
               </div>
             </div>
           </div>
