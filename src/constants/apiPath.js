@@ -287,5 +287,7 @@ export const apiPath = {
         getUserWalletAmount: () => getApiObject('get', 'payment/wallet', 'v2'),
         getAnnouncements: () => getApiObject('get', 'announcements?status=1'),
         getMyDistanceFromPharmacy: () => getApiObject('post', 'location/calculate-distance'),
+        showNotification: () => getApiObject('get', 'tickets/unread-messages'),
+
     }
 }

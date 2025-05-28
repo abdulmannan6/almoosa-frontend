@@ -53,7 +53,8 @@ export const userService = {
     getDeliveryAddress,
     removeGuestId,
     setGuestId,
-    getGuestId
+    getGuestId,
+    showNotification
 };
 
 import axios from "axios";
@@ -369,4 +370,11 @@ function removeDeliveryAddress() {
 function getDeliveryAddress() {
     const address = userDataStorage.getItem(deliveryAddressKey);
     return address ? JSON.parse(address) : null;
+}
+
+function showNotification(query) {
+    return axios({
+        method: apiPath.ePharmacy.showNotification(query).method,
+        url: apiPath.ePharmacy.showNotification(query).url,
+    });
 }

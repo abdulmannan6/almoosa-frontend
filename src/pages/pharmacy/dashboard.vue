@@ -29,26 +29,19 @@
                 <div class="slider-main">
 
 
-                   <div class="slider-wrapper"
-                       :style="{ 
-    transform: isRTL 
-      ? `translateX(${currentIndex * (slideWidthWithGap)}%)`  // ← move right
-      : `translateX(-${currentIndex * (slideWidthWithGap)}%)` // → move left
-  }">
+                    <div class="slider-wrapper" :style="{
+                        transform: isRTL
+                            ? `translateX(${currentIndex * (slideWidthWithGap)}%)`  // ← move right
+                            : `translateX(-${currentIndex * (slideWidthWithGap)}%)` // → move left
+                    }">
                         <div class="slide" :class="{ 'link': slide.URL || !slide.IS_ANNOUNCEMENT }"
                             v-for="(slide, index) in offers" :key="index" @click="goToOfferDetail(slide)">
                             <img :src="getPharmacyImageUrl(slide.IS_ANNOUNCEMENT ? slide.IMAGE_URL : slide.BANNER_URL)"
                                 :alt="'Slide ' + index" />
                         </div>
                     </div>
-
-
-
-
-
-
-
-                     <!-- RELEASE 3 WORKING SLIDER BUT NOT IN ARABIC -->
+                    
+                    <!-- RELEASE 3 WORKING SLIDER BUT NOT IN ARABIC -->
                     <!-- <div class="slider-wrapper"
                         :style="{ transform: `translateX(-${currentIndex * (slideWidthWithGap)}%)` }">
                         <div class="slide" :class="{ 'link': slide.URL || !slide.IS_ANNOUNCEMENT }"
@@ -396,7 +389,7 @@ export default {
         },
 
     },
-     mounted() {
+    mounted() {
         this.getHomePageListing();
         this.getSymptoms();
         this.getCategories();
@@ -413,15 +406,15 @@ export default {
                 this.startSlider();
             }
         });
-     },
+    },
 
-     computed: {
-  isRTL() {
-    return this.$i18n.locale === 'ar'; // or whatever your Arabic locale is
-  }
-},
+    computed: {
+        isRTL() {
+            return this.$i18n.locale === 'ar'; // or whatever your Arabic locale is
+        }
+    },
 
-     beforeDestroy() {
+    beforeDestroy() {
         clearInterval(this.intervalId);
     },
 }
