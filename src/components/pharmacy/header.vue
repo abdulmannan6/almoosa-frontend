@@ -351,7 +351,7 @@ export default {
   name: "Search",
   data() {
     return {
-       supportUnreadCount: 0,
+      //  supportUnreadCount,
       terms: "",
       searchOpen: false,
       searchResult: false,
@@ -381,6 +381,7 @@ export default {
     ChangePasswordModal,
   },
   computed: {
+      ...mapGetters("pharmacy", ["supportUnreadCount"]),
     ...mapGetters("pharmacy", ['cartCount']),
     isAuthenticatedUser() {
       return userService.isAuthenticatedUser();
@@ -388,15 +389,18 @@ export default {
   },
   methods: {
   //  for support notification
+    ...mapActions("pharmacy", ["setSupportUnreadCount"]),
   fetchSupportUnreadCount() {
     userService.showNotification('')
       .then((response) => {
         // Adjust this according to your API response structure
-          console.log(response, 'response')
-                  this.supportUnreadCount = response.data.data.unreadCount || 0;
+                  // this.supportUnreadCount = response.data.data.unreadCount || 0;
+                        const count = response.data.data.unreadCount || 0;
+                                   this.setSupportUnreadCount(count);
+
       })
       .catch(() => {
-        this.supportUnreadCount = 0;
+      this.setSupportUnreadCount(0); // ✅ Only use the Vuex action
       });
   },
 

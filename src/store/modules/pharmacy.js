@@ -3,6 +3,7 @@ import { userService } from "../../services";
 export default {
     namespaced: true,
     state: {
+        supportUnreadCount: 0,
         cartCount: 0,
         cartProducts: [],
         order: {
@@ -14,6 +15,9 @@ export default {
         openAuthDialog: false,
     },
     actions: {
+        setSupportUnreadCount({ commit }, count) {
+    commit('SET_SUPPORT_UNREAD_COUNT', count);
+},
         setCart({ commit }, data) {
             commit('SET_CART', data)
         },
@@ -40,6 +44,9 @@ export default {
         }
     },
     mutations: {
+        SET_SUPPORT_UNREAD_COUNT(state, count) {
+    state.supportUnreadCount = count;
+},
         SET_CART(state, count) {
             state.cartCount = count;
         },
@@ -80,6 +87,7 @@ export default {
         }
     },
     getters: {
+        supportUnreadCount: state => state.supportUnreadCount,
         cartCount: (state) => state.cartCount,
         orderData: (state) => state.order,
         openAuthDialog: (state) => state.openAuthDialog,
