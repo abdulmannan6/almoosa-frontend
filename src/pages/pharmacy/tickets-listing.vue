@@ -30,7 +30,7 @@
             <td>{{ ticket.firstMessage.MESSAGE }}</td>
             <td class="btn-style">
                      
-              <span  v-if="ticket.firstMessage.IS_READ==0"  class="notify"> </span>
+              <span  v-if="ticket.firstMessage.IS_READ==1"  class="notify"> </span>
               <button @click="toggleRow(ticket, index)">
                 <img src="../../assets/images/pharmacy/arrow-down.svg" alt="">
               </button>
@@ -299,7 +299,7 @@ export default {
           // Handle the response as needed
           // If API call is successful, update the ticket's IS_READ property
           if (resp.data && resp.data.status) {
-            ticket.firstMessage.IS_READ = 1;
+            ticket.firstMessage.IS_READ = 0;
             // Optionally, update unread count in Vuex
             // const unreadCount = this.tickets.filter(t => t.firstMessage && t.firstMessage.IS_READ == 0).length;
             // this.setSupportUnreadCount(unreadCount);
