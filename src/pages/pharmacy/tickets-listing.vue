@@ -27,10 +27,12 @@
               <span>{{ getTranslatedStatus(ticket.STATUS) }}</span>
             </td>
             <td>{{ formatToDateOnly(ticket.UPDATED_AT) }}</td>
-            <td>{{ ticket.firstMessage.MESSAGE }}</td>
+            <!-- <td>{{ ticket.firstMessage.MESSAGE }}</td> -->
+            <td>{{ ticket.lastMessage.MESSAGE }}</td>
+
             <td class="btn-style">
                      
-              <span  v-if="ticket.firstMessage.IS_READ==0"  class="notify"> </span>
+              <span  v-if="ticket.lastMessage.IS_READ==0"  class="notify"> </span>
               <button @click="toggleRow(ticket, index)">
                 <img src="../../assets/images/pharmacy/arrow-down.svg" alt="">
               </button>
@@ -295,7 +297,7 @@ export default {
         userService.markAsRead(index).then((resp) => {
           console.log(resp.data, 'mark as read response');
           if (resp.data && resp.data.status) {
-            ticket.firstMessage.IS_READ = 1;
+            ticket.lastMessage.IS_READ = 1;
           }
         });
       // }
