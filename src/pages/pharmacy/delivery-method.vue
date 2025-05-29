@@ -108,15 +108,15 @@
               </div>
             </div> -->
 
-              <div class="input-field">
-                <label for="">{{ $t('time') }}</label>
-                <div class="available-slots">
-                  <div class="slot" v-for="slot of slotsToRender || []" @click="onSelectSlot(slot)"
-                    :class="{ selected: slot.end === order.time }">
-                    {{ to12HourFormat(slot.end) }}
-                  </div>
+            <div class="input-field">
+              <label for="">{{ $t('time') }}</label>
+              <div class="available-slots">
+                <div class="slot" v-for="slot of slotsToRender || []" @click="onSelectSlot(slot)"
+                  :class="{ selected: slot.end === order.time }">
+                  {{ to12HourFormat(slot.end) }}
                 </div>
               </div>
+            </div>
 
             <div class="side-info">
               <div class="info-icon">
@@ -509,6 +509,8 @@ export default {
             };
           }
         }
+
+        console.log(this.availableSlots, 'this.availableSlots')
       });
     },
     showModal() {
@@ -719,9 +721,9 @@ export default {
         if (status) {
           this.pharmacySchedule = data.items;
           const weekOrder = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-          this.pharmacySchedule.sort((a, b) => {
+          this.pharmacySchedule = [...this.pharmacySchedule.sort((a, b) => {
             return weekOrder.indexOf(a.DAY) - weekOrder.indexOf(b.DAY);
-          });
+          })];
         }
       })
     },
@@ -1282,31 +1284,33 @@ export default {
     },
     availableSlots() {
       let minTime = 0
-      let minTimeUnit = 'minutes'
+      let minTimeUnit = 'minutes';
       let maxTime = 0;
       let maxTimeUnit = 'minutes';
       let gapBetweenSlots = 30;
-      let pharmacySchedule = this.pharmacySchedule;
 
-      if (!pharmacySchedule.length) return []
+      // if (!this.pharmacySchedule.length) return []
 
       if (this.subDeliveryType === 'normal_delivery') {
-        minTime = this.orderTimeSettings.normalDeliveryMinTime.value;
-        minTimeUnit = this.orderTimeSettings.normalDeliveryMinTime.unit;
-        maxTime = this.orderTimeSettings.normalDeliveryMaxTime.value;
-        maxTimeUnit = this.orderTimeSettings.normalDeliveryMaxTime.unit;
-        gapBetweenSlots = this.orderTimeSettings.normalDeliveryGapBetweenSlots.value;
+        if (this.orderTimeSettings.normalDeliveryMinTime) {
+          minTime = this.orderTimeSettings.normalDeliveryMinTime.value;
+          minTimeUnit = this.orderTimeSettings.normalDeliveryMinTime.unit;
+          maxTime = this.orderTimeSettings.normalDeliveryMaxTime.value;
+          maxTimeUnit = this.orderTimeSettings.normalDeliveryMaxTime.unit;
+          gapBetweenSlots = this.orderTimeSettings.normalDeliveryGapBetweenSlots.value;
+        }
       } else if (this.subDeliveryType === 'regular_pickup') {
-        minTime = this.orderTimeSettings.regularPickupMinTime.value;
-        minTimeUnit = this.orderTimeSettings.regularPickupMinTime.unit;
-        maxTime = this.orderTimeSettings.regularPickupMaxTime.value;
-        maxTimeUnit = this.orderTimeSettings.regularPickupMaxTime.unit;
-        gapBetweenSlots = this.orderTimeSettings.regularPickupGapBetweenSlots.value;
+        if (this.orderTimeSettings.regularPickupMinTime) {
+          minTime = this.orderTimeSettings.regularPickupMinTime.value;
+          minTimeUnit = this.orderTimeSettings.regularPickupMinTime.unit;
+          maxTime = this.orderTimeSettings.regularPickupMaxTime.value;
+          maxTimeUnit = this.orderTimeSettings.regularPickupMaxTime.unit;
+          gapBetweenSlots = this.orderTimeSettings.regularPickupGapBetweenSlots.value;
+        }
       } else {
         return [];
       }
 
-      console.log('post assignment')
       const now = new Date();
 
       let startTime = new Date(now);
@@ -1318,18 +1322,16 @@ export default {
 
       if (maxTimeUnit === 'minutes') {
         const endTime = this.addMinutes(now, maxTime);
-        results = this.generateSlotsWithinRange(startTime, endTime, gapBetweenSlots, pharmacySchedule);
+        results = this.generateSlotsWithinRange(startTime, endTime, gapBetweenSlots, this.pharmacySchedule);
       }
 
       if (maxTimeUnit === 'hours') {
-        results = this.generateSlotsByAccumulatedHours(startTime, maxTime, gapBetweenSlots, pharmacySchedule);
+        results = this.generateSlotsByAccumulatedHours(startTime, maxTime, gapBetweenSlots, this.pharmacySchedule);
       }
 
       if (maxTimeUnit === 'days') {
-        results = this.generateSlotsByValidDays(startTime, maxTime, gapBetweenSlots, pharmacySchedule);
+        results = this.generateSlotsByValidDays(startTime, maxTime, gapBetweenSlots, this.pharmacySchedule);
       }
-
-      console.log(this.groupSlotsByDate(results), 'this.groupSlotsByDate(results)')
 
       return this.groupSlotsByDate(results);
     },
@@ -1337,21 +1339,14 @@ export default {
       if (this.order.date) {
         const date = new Date(this.order.date);
         const key = date.toDateString();
-        return Object.keys(this.availableSlots) ? this.availableSlots[key].slots : [];
+        const slots = this.availableSlots[key] ? this.availableSlots[key].slots : [];
+        if(slots.length){
+          const doesLatestTimeExist = slots.some(slot => slot.end === this.order.time);
+          if(!doesLatestTimeExist) this.order.time = '';
+        }
+        return slots
       }
     },
-
-  },
-  watch: {
-    selectedDate(date) {
-      if (this.selectedDate) {
-        const yyyy = date.getFullYear();
-        const mm = String(date.getMonth() + 1).padStart(2, '0');
-        const dd = String(date.getDate()).padStart(2, '0');
-        this.order.date = `${yyyy}-${mm}-${dd}`;
-        this.order.time = '';
-      }
-    }
   }
 };
 </script>
