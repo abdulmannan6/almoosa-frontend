@@ -29,10 +29,8 @@
             <td>{{ formatToDateOnly(ticket.UPDATED_AT) }}</td>
             <td>{{ ticket.firstMessage.MESSAGE }}</td>
             <td class="btn-style">
-
-              <button @click="handleDelete(ticket.ID)">
-                <!-- <img src="../../assets/images/pharmacy/delete-icon.svg" alt=""> -->
-              </button>
+                     
+              <button  class="notify"></button>
               <button @click="toggleRow(ticket, index)">
                 <img src="../../assets/images/pharmacy/arrow-down.svg" alt="">
               </button>
@@ -486,6 +484,14 @@ export default {
       // status tile for the table
     .btn-style{
       display: flex;
+      align-items: center;
+      .notify{
+          width: 10px;
+          height: 10px;
+          border-radius: 50%;
+          background-color: red;
+
+      }     
     }
 
       .status-tile {

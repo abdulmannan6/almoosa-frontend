@@ -27,6 +27,7 @@
         <template>
           <div class="particular-menu" @click="goToTicketLiting()">
             <div class="menu-icon">
+           <span v-if="supportUnreadCount > 0">{{ supportUnreadCount }}</span>
               <img src="../../assets/images/header/support.svg" alt="">
             </div>
             <div class="menu-text">
@@ -350,6 +351,7 @@ export default {
   name: "Search",
   data() {
     return {
+       supportUnreadCount: 0,
       terms: "",
       searchOpen: false,
       searchResult: false,
@@ -385,6 +387,20 @@ export default {
     }
   },
   methods: {
+  //  for support notification
+  fetchSupportUnreadCount() {
+    userService.showNotification('')
+      .then((response) => {
+        // Adjust this according to your API response structure
+          console.log(response, 'response')
+                  this.supportUnreadCount = response.data.data.unreadCount || 0;
+      })
+      .catch(() => {
+        this.supportUnreadCount = 0;
+      });
+  },
+
+
     ...mapActions("pharmacy", ['setCart', 'clearCart', 'addCartProduct', 'clearCartProducts']),
     ...mapActions("user", ["removeUserInfo", "setUserInfo", "updateUserInfo"]),
     async checkUserLanguage() {
@@ -642,6 +658,9 @@ export default {
     },
   },
   mounted() {
+  this.fetchSupportUnreadCount();
+
+
     let layout = "ltr";
     if (userService.getSelectedLayout()) {
       layout = userService.getSelectedLayout();
