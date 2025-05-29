@@ -9,7 +9,7 @@
                     {{ $t('youHaveGotFreeDelivery') }}
                 </div>
                 <div class="description w200" v-else>
-                    {{ $t('youAre') }} <span class="w500">{{ $t('sar') }} {{ +amount - +currentAmount }}</span>
+                    {{ $t('youAre') }} <span class="w500">{{ $t('sar') }} {{ formatProductPrice(+amount - +currentAmount) }}</span>
                     {{ $t('behindForFreeDelivery') }}
                 </div>
 

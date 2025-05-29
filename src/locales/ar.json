@@ -1183,5 +1183,7 @@
   "reduceXQuantityOfProduct": "الكمية المتبقية من {productName} هي {stock}. يرجى تقليل {exceededQuantity} كمية على الأقل للمتابعة",
   "pleaseSelectLocationOnMap": "الرجاء تحديد موقعك على الخريطة",
   "payingByWallet": "الدفع بالمحفظة",
-  "remainingAmount": "المبلغ المستحق بدون محفظة"
+  "remainingAmount": "المبلغ المستحق بدون محفظة",
+  "fastDeliveryTimeIsNotAvailable": "وقت التوصيل السريع غير متاح",
+  "pickupNowTimeIsNotAvailable": "وقت الاستلام الفوري غير متاح"
 }

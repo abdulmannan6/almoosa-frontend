@@ -51,7 +51,8 @@
             </div>
             <div class="options-wrapper w200">
               <div class="particular-option" v-for="option of subDeliveryTypes"
-                :class="{ active: subDeliveryType === option.value }" @click="onSubDeliveryTypeChange(option)">
+                :class="{ active: subDeliveryType === option.value, disabled: fastModes.includes(option.title) && ((option.title === 'pickup-now' && !isPickupNowAllowed()) || option.title === 'fast-delivery' && !isFastDeliveryAllowed()) }"
+                @click="onSubDeliveryTypeChange(option)">
                 <div class="radio-field">
                   <input type="radio" :checked="subDeliveryType === option.value" />
                 </div>
@@ -122,16 +123,26 @@
               <div class="info-icon">
                 <img src="../../assets/images/pharmacy/info-green-icon.svg" alt="" />
               </div>
-              <div class="description w200" v-if="
-                subDeliveryType !== 'fast-delivery' &&
-                subDeliveryType !== 'pickup-now'
+              <div class="description w200" v-if="subDeliveryType === 'normal_delivery'
               " v-html="getLangSpecifiedString(
                 homeDeliveryDetail.VALUE_EN,
                 homeDeliveryDetail.VALUE_AR
               )">
               </div>
+              <div class="description w200" v-else-if="subDeliveryType === 'regular_pickup'
+              " v-html="getLangSpecifiedString(
+                regularPickupDetail.VALUE_EN,
+                regularPickupDetail.VALUE_AR
+              )">
+              </div>
             </div>
           </div>
+          <!-- <div class="description w200" v-if="subDeliveryType === 'pickup_now'
+          " v-html="getLangSpecifiedString(
+                pickupNowDetail.VALUE_EN,
+                pickupNowDetail.VALUE_AR
+              )">
+          </div> -->
         </div>
       </div>
 
@@ -251,6 +262,14 @@ export default {
         VALUE_AR: "",
         VALUE_EN: "",
       },
+      regularPickupDetail: {
+        VALUE_AR: "",
+        VALUE_EN: "",
+      },
+      pickupNowDetail: {
+        VALUE_AR: "",
+        VALUE_EN: "",
+      },
       selectedDate: '',
       pickupAddress: {
         VALUE_AR: "",
@@ -336,6 +355,10 @@ export default {
       ],
       deliveryType: "pickup",
       subDeliveryType: "regular_pickup",
+      fastModes: [
+        'pickup-now',
+        'fast-delivery'
+      ],
       pickupSubOptions: [
         { title: "regular-pickup", value: "regular_pickup" },
         { title: "pickup-now", value: "pickup_now" },
@@ -372,12 +395,65 @@ export default {
     onChangePaymentMethod(paymentMethod) {
       this.order.payment_method = paymentMethod;
     },
+    isPickupNowAllowed() {
+      if (!this.pharmacySchedule.length || !Object.keys(this.orderTimeSettings).length) return false;
+      const now = new Date();
+      const dayIndex = now.getDay();
+      const day = this.pharmacySchedule[dayIndex];
+      const openingTimeStr = day.OPENING_TIME;
+      const closingTimeStr = day.CLOSING_TIME;
+      if (day.IS_CLOSE) {
+        return false;
+      } else {
+        const minTime = this.orderTimeSettings.pickupNowMinTime.value;
+        console.log(minTime, 'minTime')
+        const minTimeUnit = this.orderTimeSettings.pickupNowMinTime.unit;
+        const timeToAddMs = minTime * (minTimeUnit === 'hours' ? 60 : 1) * 60 * 1000;
+        const futureTime = new Date(now.getTime() + timeToAddMs);
+        const [openHour, openMin] = openingTimeStr.split(':').map(Number);
+        const [closeHour, closeMin] = closingTimeStr.split(':').map(Number);
+        const opening = new Date();
+        opening.setHours(openHour, openMin, 0, 0);
+        const closing = new Date();
+        closing.setHours(closeHour, closeMin, 0, 0);
+        const isAllowed = futureTime >= opening && futureTime < closing;
+        return isAllowed;
+      }
+    },
+    isFastDeliveryAllowed() {
+      const now = new Date();
+      const dayIndex = now.getDay();
+      const day = this.pharmacySchedule[dayIndex];
+      const openingTimeStr = day.OPENING_TIME;
+      const closingTimeStr = day.CLOSING_TIME;
+      let isTodayClose = this.pharmacySchedule.length ? day.IS_CLOSE : false;
+      if (isTodayClose) {
+        return false;
+      } else {
+        const minTime = this.orderTimeSettings.fastDeliveryMinTime.value;
+        const minTimeUnit = this.orderTimeSettings.fastDeliveryMinTime.unit;
+        const timeToAddMs = minTime * (minTimeUnit === 'hours' ? 60 : 1) * 60 * 1000;
+        const futureTime = new Date(now.getTime() + timeToAddMs);
+        const [openHour, openMin] = openingTimeStr.split(':').map(Number);
+        const [closeHour, closeMin] = closingTimeStr.split(':').map(Number);
+        const opening = new Date();
+        opening.setHours(openHour, openMin, 0, 0);
+        const closing = new Date();
+        closing.setHours(closeHour, closeMin, 0, 0);
+        const isAllowed = futureTime >= opening && futureTime < closing;
+        return isAllowed;
+      }
+    },
     onDeliveryTypeChange(deliveryType) {
       this.deliveryType = deliveryType;
       this.subDeliveryType =
         deliveryType === "pickup" ? "regular_pickup" : "normal_delivery";
     },
     onSubDeliveryTypeChange(subDeliveryType) {
+      const { title } = subDeliveryType;
+      if (this.fastModes.includes(title) && ((title === 'pickup-now' && !this.isPickupNowAllowed()) || title === 'fast-delivery' && !this.isFastDeliveryAllowed())) {
+        return;
+      }
       this.subDeliveryType = subDeliveryType.value;
       this.order.time = "";
       this.order.date = "";
@@ -431,6 +507,8 @@ export default {
           let fastDeliveryAmount;
           let pharmacyLatitude;
           let pharmacyLongitude;
+          let regularPickup;
+          let pickupNow;
 
           const orderTimingSettingKeys = [
             "normalDeliveryMinTime",
@@ -457,8 +535,14 @@ export default {
               case "Minimum Range for free Delivery":
                 freeDelivery = setting;
                 break;
-              case "Home Delivery Schedule":
+              case "Normal Delivery":
                 homeDelivery = setting;
+                break;
+              case "Regular Pickup":
+                regularPickup = setting;
+                break;
+              case "Pickup now":
+                pickupNow = setting;
                 break;
               case "Pick Up Address":
                 pickupAddress = setting;
@@ -502,16 +586,16 @@ export default {
             this.pharmacyAddress.lng = pharmacyLongitude.VALUE_NUMERIC || 0;
             if (this.currentDeliveryAddress) this.getMyDistanceFromPharmacy();
           }
-          if (vat) {
-            this.vatTax = vat.VALUE_NUMERIC ? vat.VALUE_NUMERIC : 0;
-            this.freeDeliveryAmount = freeDelivery.VALUE_NUMERIC;
-            this.homeDeliveryDetail = homeDelivery;
-            this.pickupAddress = pickupAddress;
-            this.fastDeliveryCharges = {
-              ...fastDeliveryCharges,
-              VALUE_NUMERIC: fastDeliveryAmount.VALUE_NUMERIC,
-            };
-          }
+          this.vatTax = vat.VALUE_NUMERIC ? vat.VALUE_NUMERIC : 0;
+          this.freeDeliveryAmount = freeDelivery.VALUE_NUMERIC;
+          this.homeDeliveryDetail = homeDelivery;
+          this.regularPickupDetail = regularPickup;
+          this.pickupNowDetail = pickupNow;
+          this.pickupAddress = pickupAddress;
+          this.fastDeliveryCharges = {
+            ...fastDeliveryCharges,
+            VALUE_NUMERIC: fastDeliveryAmount.VALUE_NUMERIC,
+          };
         }
 
         this.getAvailableSlots();
@@ -531,7 +615,11 @@ export default {
         const status = resp.data.status;
         if (status) {
           let products = resp.data.data.items;
-          if (!products.length) this.showModal();
+          if (!products.length) {
+            this.showModal()
+            this.clearCart();
+            this.clearCartProducts();
+          };
           products = products.map((product) => {
             if (product.OFFER_ID) {
               product.PRODUCT_QUANTITY = product.CART_QUANTITY * product.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY;
@@ -688,9 +776,13 @@ export default {
                 } else if (this.deliveryType === "home_delivery") {
                   if (!this.currentDeliveryAddress) {
                     this.warningToast(this.$t("deliveryAddressRequired"));
+                  } else if (this.subDeliveryType === 'fast_delivery') {
+                    this.warningToast(this.$t('fastDeliveryTimeIsNotAvailable'));
                   } else {
                     this.createOrder();
                   }
+                } else if (this.subDeliveryType === 'pickup_now' && !this.isPickupNowAllowed()) {
+                  this.warningToast(this.$t('pickupNowTimeIsNotAvailable'));
                 } else {
                   this.createOrder();
                 }
@@ -1466,6 +1558,11 @@ export default {
               align-items: center;
               background: #f9f9f9;
               cursor: pointer;
+
+              &.disabled {
+                opacity: .5;
+                cursor: not-allowed;
+              }
 
               @media screen and (max-width: 900px) {
                 width: 100%;
