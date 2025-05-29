@@ -290,5 +290,7 @@ export const apiPath = {
         showNotification: () => getApiObject('get', 'tickets/unread-messages'),
         markAsRead: (id) => getApiObject('patch', 'tickets/' + id + '/read'),
 
+        getPharmacySchedule: () => getApiObject('get', 'pharmacy-schedule'),
+        updatePharmacySchedule: () => getApiObject('post', 'pharmacy-schedule'),
     }
 }

@@ -90,26 +90,36 @@
               ">{{ $t("select-delivery-time") }}</span>
               <span v-else>{{ $t("select-pickup-time") }}</span>
             </div>
-            <div class="input-field">
+            <!-- <div class="input-field">
               <label for="">{{ $t("date") }}</label>
               <div class="field-part">
-                <!-- <div class="input">Thursday, 1-Aug-2024</div>
-                                <div class="icon">
-                                    <img src="../../assets/images/pharmacy/green-calendar.svg" alt="">
-                                </div> -->
                 <input type="date" @change="handleDateChange($event)" />
               </div>
+            </div> -->
+            <div class="input-field" v-if="pharmacySchedule.length">
+              <label for="">{{ $t("date") }}</label>
+              <DatePicker :placeholder="$t('date')" v-model="selectedDate" :lang="currentAppLang"
+                :disabled-date="disableClosedDays" />
             </div>
-            <div class="input-field">
+            <!-- <div class="input-field">
               <label for="">{{ $t("time") }}</label>
               <div class="field-part">
-                <!-- <div class="input">09:00 PM</div>
-                                <div class="icon">
-                                    <img src="../../assets/images/pharmacy/green-clock.svg" alt="">
-                                </div> -->
                 <input type="time" v-model="order.time" />
               </div>
-            </div>
+            </div> -->
+
+            <template v-if="availableSlots && availableSlots.length">
+              <div class="input-field">
+                <label for="">{{ $t('time') }}</label>
+                <div class="available-slots">
+                  <div class="slot" v-for="slot of slotsToRender" @click="onSelectSlot(slot)"
+                    :class="{ selected: slot.end === order.time }">
+                    {{ to12HourFormat(slot.end) }}
+                  </div>
+                </div>
+              </div>
+            </template>
+
             <div class="side-info">
               <div class="info-icon">
                 <img src="../../assets/images/pharmacy/info-green-icon.svg" alt="" />
@@ -228,15 +238,22 @@
 <script>
 import { EPharmacyService, userService } from "../../services";
 import { mapGetters, mapActions } from "vuex";
-
+import DatePicker from 'vue2-datepicker';
+import 'vue2-datepicker/index.css';
+import 'vue2-datepicker/locale/ar';
+import 'vue2-datepicker/locale/en';
 export default {
   name: "delivery-method",
+  components: {
+    DatePicker
+  },
   data() {
     return {
       homeDeliveryDetail: {
         VALUE_AR: "",
         VALUE_EN: "",
       },
+      selectedDate: '',
       pickupAddress: {
         VALUE_AR: "",
         VALUE_EN: "",
@@ -245,6 +262,8 @@ export default {
         VALUE_AR: "",
         VALUE_EN: "",
       },
+      orderTimeSettings: {},
+      pharmacySchedule: [],
       deliverySettings: {
         baseCost: 0,
         radius: 0,
@@ -332,8 +351,21 @@ export default {
     placeOrder() {
       this.navigateTo("Order Placed");
     },
-    handleDateChange(event) {
-      this.order.date = event.target.value;
+    onSelectSlot(slot) {
+      this.order.time = slot.end;
+    },
+    formatToYMD(dateStr) {
+      const date = new Date(dateStr);
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, '0'); // getMonth is 0-based
+      const day = String(date.getDate()).padStart(2, '0');
+      return `${year}-${month}-${day}`;
+    },
+    handleDateChange(date) {
+      const yyyy = date.getFullYear();
+      const mm = String(date.getMonth() + 1).padStart(2, '0'); // Month is 0-based
+      const dd = String(date.getDate()).padStart(2, '0');
+      this.order.date = `${yyyy}-${mm}-${dd}`;
     },
     onChangePaymentMethod(paymentMethod) {
       this.order.payment_method = paymentMethod;
@@ -347,6 +379,11 @@ export default {
       this.subDeliveryType = subDeliveryType.value;
       this.order.time = "";
       this.order.date = "";
+    },
+    disableClosedDays(date) {
+      const allowedDates = Object.keys(this.availableSlots);
+      const formatted = date.toDateString();
+      return !allowedDates.includes(formatted);
     },
     goToChangeAddress() {
       const query = {
@@ -393,7 +430,24 @@ export default {
           let pharmacyLatitude;
           let pharmacyLongitude;
 
+          const orderTimingSettingKeys = [
+            "normalDeliveryMinTime",
+            "regularPickupMaxTime",
+            "pickupNowMinTime",
+            "regularPickupGapBetweenSlots",
+            "normalDeliveryMaxTime",
+            "normalDeliveryGapBetweenSlots",
+            "fastDeliveryMinTime",
+            "regularPickupMinTime"
+          ];
+
           items.forEach((setting) => {
+            if (orderTimingSettingKeys.includes(setting.SETTING_KEY)) {
+              this.orderTimeSettings[setting.SETTING_KEY] = {
+                value: setting.VALUE_NUMERIC,
+                unit: setting.VALUE_EN,
+              }
+            }
             switch (setting.SETTING_KEY) {
               case "Value Added Tax.(VAT)":
                 vat = setting;
@@ -441,28 +495,6 @@ export default {
             }
           })
 
-          console.log(this.deliverySettings, 'delivery stesd')
-          // const vat = items.find(
-          //   (i) => i.SETTING_KEY === "Value Added Tax.(VAT)"
-          // );
-          // const freeDelivery = items.find(
-          //   (i) => i.SETTING_KEY === "Minimum Range for free Delivery"
-          // );
-          // const homeDelivery = items.find(
-          //   (i) => i.SETTING_KEY === "Home Delivery Schedule"
-          // );
-          // const pickupAddress = items.find(
-          //   (i) => i.SETTING_KEY === "Pick Up Address"
-          // );
-          // const fastDeliveryCharges = items.find(
-          //   (i) => i.SETTING_KEY === "Fast Delivery Charges"
-          // );
-          // const fastDeliveryAmount = items.find(
-          //   (i) => i.SETTING_KEY === "Fast Shipping Charges"
-          // );
-
-          // const pharmacyLatitude = items.find(i => i.SETTING_KEY === 'Pharmacy Latitude');
-          // const pharmacyLongitude = items.find(i => i.SETTING_KEY === 'Pharmacy Longitude');
           if (pharmacyLatitude && pharmacyLongitude) {
             this.pharmacyAddress.lat = pharmacyLatitude.VALUE_NUMERIC || 0;
             this.pharmacyAddress.lng = pharmacyLongitude.VALUE_NUMERIC || 0;
@@ -520,7 +552,7 @@ export default {
         }
       });
     },
-    isUserPayingByWallet(){
+    isUserPayingByWallet() {
       return this.order.wallet_amount;
     },
     createOrder() {
@@ -528,6 +560,7 @@ export default {
         ...this.order,
         delivery_method: this.deliveryType,
         order_mode: this.subDeliveryType,
+        total_distance: this.myDistanceFromPharmacy
       };
       if (this.order.customWalletAmount && this.order.payment_method === 'wallet') {
         body.wallet_amount = this.order.wallet_amount;
@@ -651,7 +684,7 @@ export default {
                 } else if (this.deliveryType === "home_delivery") {
                   if (!this.currentDeliveryAddress) {
                     this.warningToast(this.$t("deliveryAddressRequired"));
-                  }else{
+                  } else {
                     this.createOrder();
                   }
                 } else {
@@ -682,6 +715,18 @@ export default {
         return true;
       }
     },
+    getPharmacySchedule() {
+      EPharmacyService.getPharmacySchedule().then((resp) => {
+        const { status = false, data = {} } = resp.data || {};
+        if (status) {
+          this.pharmacySchedule = data.items;
+          const weekOrder = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+          this.pharmacySchedule.sort((a, b) => {
+            return weekOrder.indexOf(a.DAY) - weekOrder.indexOf(b.DAY);
+          });
+        }
+      })
+    },
     isDateTimeWithinFiveDays(dateInput, timeInput) {
       if (!dateInput || !timeInput) return false;
 
@@ -694,9 +739,174 @@ export default {
       fiveDaysLater.setDate(now.getDate() + 5);
 
       return selectedDateTime >= now && selectedDateTime <= fiveDaysLater;
+    },
+    formatTime(date) {
+      const hours = String(date.getHours()).padStart(2, '0');
+      const mins = String(date.getMinutes()).padStart(2, '0');
+      return `${hours}:${mins}`;
+    },
+    addMinutes(date, minutes) {
+      return new Date(date.getTime() + minutes * 60000);
+    },
+
+    parseTimeStringToDate(baseDate, timeStr) {
+      const [hour, minute] = timeStr.split(':').map(Number);
+      const date = new Date(baseDate);
+      date.setHours(hour, minute, 0, 0);
+      return date;
+    },
+
+    generateSlotsWithinRange(start, end, gapInMinutes, schedule) {
+      const result = [];
+      let current = new Date(start);
+
+      while (current < end) {
+        const dayIndex = current.getDay();
+        const config = schedule[dayIndex];
+        if (!config || config.IS_CLOSE) {
+          current.setDate(current.getDate() + 1);
+          current.setHours(0, 0, 0, 0);
+          continue;
+        }
+
+        const opening = this.parseTimeStringToDate(current, config.OPENING_TIME);
+        const closing = this.parseTimeStringToDate(current, config.CLOSING_TIME);
+
+        let slotStart = new Date(Math.max(current.getTime(), opening.getTime()));
+        slotStart.setSeconds(0);
+        slotStart.setMilliseconds(0);
+        const minutesSinceMidnight = slotStart.getHours() * 60 + slotStart.getMinutes();
+        const remainder = minutesSinceMidnight % gapInMinutes;
+        if (remainder > 0) {
+          slotStart = this.addMinutes(slotStart, gapInMinutes - remainder);
+        }
+
+        while (slotStart < closing && slotStart < end) {
+          const slotEnd = this.addMinutes(slotStart, gapInMinutes);
+          if (slotEnd <= closing && slotEnd <= end) {
+            result.push({
+              date: slotStart.toDateString(),
+              start: slotStart.toTimeString().slice(0, 5),
+              end: slotEnd.toTimeString().slice(0, 5)
+            });
+          }
+          slotStart = slotEnd;
+        }
+
+        current.setDate(current.getDate() + 1);
+        current.setHours(0, 0, 0, 0);
+      }
+
+      return result;
+    },
+
+    generateSlotsByAccumulatedHours(start, totalHours, gapInMinutes, schedule) {
+      const result = [];
+      let current = new Date(start);
+      let remainingMinutes = totalHours * 60;
+
+      while (remainingMinutes > 0) {
+        const dayIndex = current.getDay();
+        const config = schedule[dayIndex];
+        if (!config || config.IS_CLOSE) {
+          current.setDate(current.getDate() + 1);
+          current.setHours(0, 0, 0, 0);
+          continue;
+        }
+
+        const opening = this.parseTimeStringToDate(current, config.OPENING_TIME);
+        const closing = this.parseTimeStringToDate(current, config.CLOSING_TIME);
+
+        let slotStart = new Date(Math.max(current.getTime(), opening.getTime()));
+        slotStart.setSeconds(0);
+        slotStart.setMilliseconds(0);
+        const minutesSinceMidnight = slotStart.getHours() * 60 + slotStart.getMinutes();
+        const remainder = minutesSinceMidnight % gapInMinutes;
+        if (remainder > 0) {
+          slotStart = this.addMinutes(slotStart, gapInMinutes - remainder);
+        }
+
+        while (slotStart < closing && remainingMinutes > 0) {
+          const slotEnd = this.addMinutes(slotStart, gapInMinutes);
+          if (slotEnd <= closing) {
+            result.push({
+              date: slotStart.toDateString(),
+              start: slotStart.toTimeString().slice(0, 5),
+              end: slotEnd.toTimeString().slice(0, 5)
+            });
+            remainingMinutes -= gapInMinutes;
+          }
+          slotStart = slotEnd;
+        }
+
+        current.setDate(current.getDate() + 1);
+        current.setHours(0, 0, 0, 0);
+      }
+
+      return result;
+    },
+
+    generateSlotsByValidDays(start, validDaysCount, gapInMinutes, schedule) {
+      const result = [];
+      let current = new Date(start);
+      let daysCovered = 0;
+
+      while (daysCovered < validDaysCount) {
+        const dayIndex = current.getDay();
+        const config = schedule[dayIndex];
+        if (!config || config.IS_CLOSE) {
+          current.setDate(current.getDate() + 1);
+          current.setHours(0, 0, 0, 0);
+          continue;
+        }
+
+        const opening = this.parseTimeStringToDate(current, config.OPENING_TIME);
+        const closing = this.parseTimeStringToDate(current, config.CLOSING_TIME);
+
+        let slotStart = new Date(Math.max(current.getTime(), opening.getTime()));
+        slotStart.setSeconds(0);
+        slotStart.setMilliseconds(0);
+        const minutesSinceMidnight = slotStart.getHours() * 60 + slotStart.getMinutes();
+        const remainder = minutesSinceMidnight % gapInMinutes;
+        if (remainder > 0) {
+          slotStart = this.addMinutes(slotStart, gapInMinutes - remainder);
+        }
+
+        while (slotStart <= closing) {
+          const slotEnd = this.addMinutes(slotStart, gapInMinutes);
+          if (slotEnd <= closing) {
+            result.push({
+              date: slotStart.toDateString(),
+              start: slotStart.toTimeString().slice(0, 5),
+              end: slotEnd.toTimeString().slice(0, 5)
+            });
+          }
+          slotStart = slotEnd;
+        }
+
+        daysCovered++;
+        current.setDate(current.getDate() + 1);
+        current.setHours(0, 0, 0, 0);
+      }
+
+      return result;
+    },
+    groupSlotsByDate(slots) {
+      const grouped = {};
+
+      for (const { date, start, end } of slots) {
+        if (!grouped[date]) {
+          grouped[date] = { date, slots: [] };
+        }
+        grouped[date].slots.push({ start, end });
+      }
+
+      return grouped;
     }
+
   },
   mounted() {
+    this.getPharmacySchedule();
     const orderDataToSaveFromQuery = {};
     const query = this.$route.query;
     this.productStatus = query.productStatus;
@@ -1048,7 +1258,7 @@ export default {
         delete paymentSummary.fastDeliveryCharges;
       }
 
-      if(this.isUserPayingByWallet()){
+      if (this.isUserPayingByWallet()) {
         paymentSummary.payingByWallet.amount = this.order.wallet_amount;
         paymentSummary.remainingAmount.amount = this.formatToFourDecimals(paymentSummary.totalAmount.amount - paymentSummary.payingByWallet.amount);
       } else {
@@ -1070,8 +1280,79 @@ export default {
     },
     showPaymentMethodSection() {
       return this.order.paymentSubType ? this.order.paymentSubType !== 'full' && this.order.wallet_amount !== this.paymentSummary.totalAmount.amount : true
-    }
+    },
+    availableSlots() {
+      let minTime = 0
+      let minTimeUnit = 'minutes'
+      let maxTime = 0;
+      let maxTimeUnit = 'minutes';
+      let gapBetweenSlots = 30;
+      let pharmacySchedule = this.pharmacySchedule;
+
+      if (!pharmacySchedule.length || !Object.keys(this.orderTimeSettings).length) return []
+
+
+      if (this.subDeliveryType === 'normal_delivery') {
+        minTime = this.orderTimeSettings.normalDeliveryMinTime.value;
+        minTimeUnit = this.orderTimeSettings.normalDeliveryMinTime.unit;
+        maxTime = this.orderTimeSettings.normalDeliveryMaxTime.value;
+        maxTimeUnit = this.orderTimeSettings.normalDeliveryMaxTime.unit;
+        gapBetweenSlots = this.orderTimeSettings.normalDeliveryGapBetweenSlots.value;
+      } else if (this.subDeliveryType === 'regular_pickup') {
+        minTime = this.orderTimeSettings.regularPickupMinTime.value;
+        minTimeUnit = this.orderTimeSettings.regularPickupMinTime.unit;
+        maxTime = this.orderTimeSettings.regularPickupMaxTime.value;
+        maxTimeUnit = this.orderTimeSettings.regularPickupMaxTime.unit;
+        gapBetweenSlots = this.orderTimeSettings.regularPickupGapBetweenSlots.value;
+      } else {
+        return [];
+      }
+      const now = new Date();
+
+      let startTime = new Date(now);
+      if (minTimeUnit === 'minutes') startTime = this.addMinutes(now, minTime);
+      else if (minTimeUnit === 'hours') startTime = this.addMinutes(now, minTime * 60);
+      else if (minTimeUnit === 'days') startTime.setDate(startTime.getDate() + minTime);
+
+      let results = [];
+
+      if (maxTimeUnit === 'minutes') {
+        const endTime = this.addMinutes(now, maxTime);
+        results = this.generateSlotsWithinRange(startTime, endTime, gapBetweenSlots, pharmacySchedule);
+      }
+
+      if (maxTimeUnit === 'hours') {
+        results = this.generateSlotsByAccumulatedHours(startTime, maxTime, gapBetweenSlots, pharmacySchedule);
+      }
+
+      if (maxTimeUnit === 'days') {
+        results = this.generateSlotsByValidDays(startTime, maxTime, gapBetweenSlots, pharmacySchedule);
+      }
+
+      console.log(this.groupSlotsByDate(results), 'this.groupSlotsByDate(results)')
+
+      return this.groupSlotsByDate(results);
+    },
+    slotsToRender() {
+      if (this.order.date) {
+        const date = new Date(this.order.date);
+        const key = date.toDateString();
+        return this.availableSlots[key].slots || [];
+      }
+    },
+
   },
+  watch: {
+    selectedDate(date) {
+      if (this.selectedDate) {
+        const yyyy = date.getFullYear();
+        const mm = String(date.getMonth() + 1).padStart(2, '0');
+        const dd = String(date.getDate()).padStart(2, '0');
+        this.order.date = `${yyyy}-${mm}-${dd}`;
+        this.order.time = '';
+      }
+    }
+  }
 };
 </script>
 
@@ -1083,6 +1364,33 @@ export default {
   flex-direction: column;
   gap: 2em;
   padding-top: 2em;
+
+  .available-slots {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+    gap: 1em;
+    color: white;
+    font-size: 15px;
+    font-weight: 400;
+
+    .slot {
+      height: 45px;
+      color: black;
+      border-radius: 2px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid lightgray;
+      color: #6ab654;
+
+      &.selected {
+        background: #6ab654;
+        color: white;
+      }
+    }
+  }
 
   .cart-section {
     width: 100%;
@@ -1221,6 +1529,14 @@ export default {
             display: flex;
             flex-direction: column;
             gap: 0.5em;
+
+            .mx-datepicker {
+              width: 100%;
+
+              & /deep/ input {
+                height: 45px !important;
+              }
+            }
 
             label {
               color: #1e445c;

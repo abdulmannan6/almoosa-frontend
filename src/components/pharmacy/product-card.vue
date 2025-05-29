@@ -130,9 +130,7 @@ export default {
       this.navigateTo("Add To Cart");
     },
     canIncreaseProductQuantity() {
-      const { OFFER_PRODUCT_BUY_PRODUCT_QUANTITY, STOCK_QUANTITY } =
-        this.product;
-        console.log(STOCK_QUANTITY, 'STOCK_QUANTITY');
+      const { OFFER_PRODUCT_BUY_PRODUCT_QUANTITY, STOCK_QUANTITY } = this.product;
       const wantAmountToIncrease = OFFER_PRODUCT_BUY_PRODUCT_QUANTITY || 1;
       return wantAmountToIncrease <= STOCK_QUANTITY;
     },
