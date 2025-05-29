@@ -81,9 +81,9 @@ export default {
             }
         },
         formatProductPrice(num) {
-            try{
+            try {
                 return (+num).toFixed(2);
-            }catch(error){
+            } catch (error) {
                 return 0;
             }
         },
@@ -492,6 +492,30 @@ export default {
         },
         getTimeFromDate(date, includeAmPm = false) {
             return this.moment(date).utc().format("hh:mm" + (includeAmPm ? " A" : ""));
+        },
+        to12HourFormat(time24) {
+            const [hourStr, minuteStr] = time24.split(':');
+            let hour = parseInt(hourStr, 10);
+            const minutes = minuteStr;
+            const ampm = hour >= 12 ? 'PM' : 'AM';
+
+            hour = hour % 12;
+            hour = hour ? hour : 12; // 0 => 12
+
+            return `${hour}:${minutes} ${ampm}`;
+        },
+        to24HourFormat(timeStr) {
+            const [time, modifier] = timeStr.split(' ');
+            let [hours, minutes] = time.split(':').map(Number);
+
+            if (modifier === 'PM' && hours < 12) {
+                hours += 12;
+            }
+            if (modifier === 'AM' && hours === 12) {
+                hours = 0;
+            }
+
+            return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
         },
         removeSecondsFromTimeString(timeString, onlySplice = false, translate = true) {
             if (timeString == '--:--') {

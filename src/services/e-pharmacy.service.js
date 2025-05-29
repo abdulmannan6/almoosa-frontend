@@ -39,7 +39,9 @@ export const EPharmacyService = {
   getOfferProducts,
   getUserWalletAmount,
   getAnnouncements,
-  getMyDistanceFromPharmacy
+  getMyDistanceFromPharmacy,
+  getPharmacySchedule,
+  updatePharmacySchedule
 }
 
 
@@ -80,6 +82,21 @@ function getBrands(query = '') {
   return axios({
     method: apiPath.ePharmacy.getBrands(query).method,
     url: apiPath.ePharmacy.getBrands(query).url
+  })
+}
+
+function getPharmacySchedule() {
+  return axios({
+    method: apiPath.ePharmacy.getPharmacySchedule().method,
+    url: apiPath.ePharmacy.getPharmacySchedule().url,
+  })
+}
+
+function updatePharmacySchedule(data) {
+  return axios({
+    method: apiPath.ePharmacy.updatePharmacySchedule().method,
+    url: apiPath.ePharmacy.updatePharmacySchedule().url,
+    data
   })
 }
 
@@ -189,15 +206,15 @@ function createSupportTicket(data) {
 
 function getOffers(query) {
   return axios({
-      method: apiPath.ePharmacy.getOffers(query).method,
-      url: apiPath.ePharmacy.getOffers(query).url,
+    method: apiPath.ePharmacy.getOffers(query).method,
+    url: apiPath.ePharmacy.getOffers(query).url,
   })
 }
 
 function getAnnouncements() {
   return axios({
-      method: apiPath.ePharmacy.getAnnouncements().method,
-      url: apiPath.ePharmacy.getAnnouncements().url,
+    method: apiPath.ePharmacy.getAnnouncements().method,
+    url: apiPath.ePharmacy.getAnnouncements().url,
   })
 }
 
@@ -309,7 +326,7 @@ function sendTicketMessage(id, data) {
   })
 }
 
-function getUserWalletAmount(){
+function getUserWalletAmount() {
   return axios({
     method: apiPath.ePharmacy.getUserWalletAmount().method,
     url: apiPath.ePharmacy.getUserWalletAmount().url,
