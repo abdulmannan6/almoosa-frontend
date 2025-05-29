@@ -560,6 +560,7 @@ export default {
         ...this.order,
         delivery_method: this.deliveryType,
         order_mode: this.subDeliveryType,
+        total_distance: this.myDistanceFromPharmacy
       };
       if (this.order.customWalletAmount && this.order.payment_method === 'wallet') {
         body.wallet_amount = this.order.wallet_amount;
