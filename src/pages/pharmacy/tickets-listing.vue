@@ -32,7 +32,7 @@
 
             <td class="btn-style">
                      
-              <span  v-if="ticket.lastMessage.IS_READ==0"  class="notify"> </span>
+              <span  v-if="ticket.lastMessage.IS_READ==0 && ticket.USER_ID !=ticket.lastMessage.SENDER_ID" class="notify"> </span>
               <button @click="toggleRow(ticket, index)">
                 <img src="../../assets/images/pharmacy/arrow-down.svg" alt="">
               </button>
