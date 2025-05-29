@@ -290,6 +290,25 @@ export default {
         this.expandedRows.push(index);
         this.currentMsgsPage = 1;
         this.getTicketMessages(this.currentMsgsPage);
+
+
+  // Mark as read if not already read
+      // if (ticket.firstMessage && ticket.firstMessage.IS_READ === 0) {
+        userService.markAsRead(index).then((resp) => {
+          console.log(resp.data, 'mark as read response');
+          // Handle the response as needed
+          // If API call is successful, update the ticket's IS_READ property
+          if (resp.data && resp.data.status) {
+            ticket.firstMessage.IS_READ = 1;
+            // Optionally, update unread count in Vuex
+            // const unreadCount = this.tickets.filter(t => t.firstMessage && t.firstMessage.IS_READ == 0).length;
+            // this.setSupportUnreadCount(unreadCount);
+          }
+        });
+      // }
+
+
+
       }
       clearInterval(this.messageTimeInterval);
     },

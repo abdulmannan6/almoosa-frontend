@@ -54,7 +54,8 @@ export const userService = {
     removeGuestId,
     setGuestId,
     getGuestId,
-    showNotification
+    showNotification,
+    markAsRead
 };
 
 import axios from "axios";
@@ -376,5 +377,11 @@ function showNotification(query) {
     return axios({
         method: apiPath.ePharmacy.showNotification(query).method,
         url: apiPath.ePharmacy.showNotification(query).url,
+    });
+}
+function markAsRead(query) {
+    return axios({
+        method: apiPath.ePharmacy.markAsRead(query).method,
+        url: apiPath.ePharmacy.markAsRead(query).url,
     });
 }

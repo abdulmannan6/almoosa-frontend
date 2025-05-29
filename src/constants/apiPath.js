@@ -288,6 +288,7 @@ export const apiPath = {
         getAnnouncements: () => getApiObject('get', 'announcements?status=1'),
         getMyDistanceFromPharmacy: () => getApiObject('post', 'location/calculate-distance'),
         showNotification: () => getApiObject('get', 'tickets/unread-messages'),
+        markAsRead: (id) => getApiObject('patch', 'tickets/' + id + '/read'),
 
     }
 }
