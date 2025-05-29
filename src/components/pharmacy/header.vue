@@ -1,5 +1,5 @@
 <template>
-  <div class="header-wrapper row">
+  <div class="header-wrapper row" ref="header">
     <div class="left-section">
       <div class="header-logo-wrapper">
         <div class="logo">
@@ -27,7 +27,7 @@
         <template>
           <div class="particular-menu" @click="goToTicketLiting()">
             <div class="menu-icon">
-              <span v-if="supportUnreadCount > 0 && hasToken">{{ supportUnreadCount }}</span>
+              <span v-if="supportUnreadCount > 0 && hasToken" class="notify"></span>
               <img src="../../assets/images/header/support.svg" alt="">
             </div>
             <div class="menu-text">
@@ -195,6 +195,22 @@
 
       .menu-icon {
         position: relative;
+          .notify{
+          position: absolute;
+          top: 0px;
+          left: 0px;
+          width: 16px;
+          height: 16px;
+          border-radius: 50%;
+          display: flex;
+          justify-content: center;
+          align-items: start;
+          color: white;
+          font-size: 8px;
+          font-weight: 400;
+          background-color: red;
+
+      }    
 
         span {
           position: absolute;
@@ -351,6 +367,7 @@ export default {
   name: "Search",
   data() {
     return {
+      unreadInterval: null, 
       //  supportUnreadCount,
       terms: "",
       searchOpen: false,
@@ -672,7 +689,9 @@ export default {
   },
   mounted() {
     this.fetchSupportUnreadCount();
-
+     this.unreadInterval = setInterval(() => {
+      this.fetchSupportUnreadCount();
+    }, 10000);
 
     let layout = "ltr";
     if (userService.getSelectedLayout()) {
@@ -689,6 +708,12 @@ export default {
     const search = this.$route.query.search;
     if (search) {
       this.search = search;
+    }
+  },
+   beforeDestroy() {
+    // Clear the interval when component is destroyed
+    if (this.unreadInterval) {
+      clearInterval(this.unreadInterval);
     }
   },
   watch: {

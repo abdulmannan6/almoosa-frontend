@@ -294,10 +294,12 @@ export default {
         this.getTicketMessages(this.currentMsgsPage);
 
         // ISREAD api is hit
-        userService.markAsRead(index).then((resp) => {
+        userService.markAsRead(ticket.ID).then((resp) => {
           console.log(resp.data, 'mark as read response');
           if (resp.data && resp.data.status) {
             ticket.lastMessage.IS_READ = 1;
+                        this.$root.$refs.header && this.$root.$refs.header.fetchSupportUnreadCount();
+
           }
         });
       // }
