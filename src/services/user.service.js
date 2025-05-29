@@ -54,7 +54,8 @@ export const userService = {
     removeGuestId,
     setGuestId,
     getGuestId,
-    showNotification
+    getUnreadMessage,
+    markAsRead
 };
 
 import axios from "axios";
@@ -372,9 +373,15 @@ function getDeliveryAddress() {
     return address ? JSON.parse(address) : null;
 }
 
-function showNotification(query) {
+function getUnreadMessage(query) {
     return axios({
-        method: apiPath.ePharmacy.showNotification(query).method,
-        url: apiPath.ePharmacy.showNotification(query).url,
+        method: apiPath.ePharmacy.getUnreadMessage(query).method,
+        url: apiPath.ePharmacy.getUnreadMessage(query).url,
+    });
+}
+function markAsRead(query) {
+    return axios({
+        method: apiPath.ePharmacy.markAsRead(query).method,
+        url: apiPath.ePharmacy.markAsRead(query).url,
     });
 }

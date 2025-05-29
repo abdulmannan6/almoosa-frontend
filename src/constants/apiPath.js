@@ -287,7 +287,8 @@ export const apiPath = {
         getUserWalletAmount: () => getApiObject('get', 'payment/wallet', 'v2'),
         getAnnouncements: () => getApiObject('get', 'announcements?status=1'),
         getMyDistanceFromPharmacy: () => getApiObject('post', 'location/calculate-distance'),
-        showNotification: () => getApiObject('get', 'tickets/unread-messages'),
+        getUnreadMessage: () => getApiObject('get', 'tickets/unread-messages'),
+        markAsRead: (id) => getApiObject('patch', 'tickets/' + id + '/read'),
 
         getPharmacySchedule: () => getApiObject('get', 'pharmacy-schedule'),
         updatePharmacySchedule: () => getApiObject('post', 'pharmacy-schedule'),

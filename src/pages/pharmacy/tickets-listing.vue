@@ -27,10 +27,12 @@
               <span>{{ getTranslatedStatus(ticket.STATUS) }}</span>
             </td>
             <td>{{ formatToDateOnly(ticket.UPDATED_AT) }}</td>
-            <td>{{ ticket.firstMessage.MESSAGE }}</td>
+            <!-- <td>{{ ticket.firstMessage.MESSAGE }}</td> -->
+            <td>{{ ticket.lastMessage.MESSAGE }}</td>
+
             <td class="btn-style">
                      
-              <button  class="notify"></button>
+              <span  v-if="ticket.lastMessage.IS_READ==0 && ticket.USER_ID !=ticket.lastMessage.SENDER_ID" class="notify"> </span>
               <button @click="toggleRow(ticket, index)">
                 <img src="../../assets/images/pharmacy/arrow-down.svg" alt="">
               </button>
@@ -120,6 +122,7 @@
 import { EPharmacyService } from '../../services/e-pharmacy.service';
 import CreateTicket from './create-ticket.vue';
 import { userService } from '../../services';
+import { mapActions, mapGetters } from 'vuex';
 
 export default {
   components: { CreateTicket },
@@ -255,6 +258,8 @@ export default {
       }
       this.showCreateDialog = false;
     },
+
+        ...mapActions("pharmacy", ["setSupportUnreadCount"]),
     getSupportTickets(currentPage = 1) {
       this.currentPage = currentPage;
       let query = `?page=${this.currentPage}&perPage=${this.getPerPageSelection}`;
@@ -270,6 +275,9 @@ export default {
           const { items, total_records } = resp.data.data;
           this.tickets = items;
           this.totalRows = total_records;
+
+              const unreadCount = this.tickets.filter(t => t.firstMessage && t.firstMessage.IS_READ == 0).length;
+    this.setSupportUnreadCount(unreadCount);
         }
       });
     },
@@ -284,6 +292,18 @@ export default {
         this.expandedRows.push(index);
         this.currentMsgsPage = 1;
         this.getTicketMessages(this.currentMsgsPage);
+
+        // ISREAD api is hit
+        userService.markAsRead(index).then((resp) => {
+          console.log(resp.data, 'mark as read response');
+          if (resp.data && resp.data.status) {
+            ticket.lastMessage.IS_READ = 1;
+          }
+        });
+      // }
+
+
+
       }
       clearInterval(this.messageTimeInterval);
     },
@@ -412,6 +432,7 @@ export default {
     this.myUser = userService.currentUser();
   },
   computed: {
+
     capitalizedText() {
       return this.formatString(this.inputText)
     }

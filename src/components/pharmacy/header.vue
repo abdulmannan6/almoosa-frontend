@@ -27,7 +27,7 @@
         <template>
           <div class="particular-menu" @click="goToTicketLiting()">
             <div class="menu-icon">
-           <span v-if="supportUnreadCount > 0">{{ supportUnreadCount }}</span>
+              <span v-if="supportUnreadCount > 0 && hasToken">{{ supportUnreadCount }}</span>
               <img src="../../assets/images/header/support.svg" alt="">
             </div>
             <div class="menu-text">
@@ -351,7 +351,7 @@ export default {
   name: "Search",
   data() {
     return {
-       supportUnreadCount: 0,
+      //  supportUnreadCount,
       terms: "",
       searchOpen: false,
       searchResult: false,
@@ -381,24 +381,37 @@ export default {
     ChangePasswordModal,
   },
   computed: {
+    ...mapGetters("pharmacy", ["supportUnreadCount"]),
     ...mapGetters("pharmacy", ['cartCount']),
     isAuthenticatedUser() {
       return userService.isAuthenticatedUser();
+    },
+    hasToken() {
+      return !!userService.getToken();
     }
   },
   methods: {
-  //  for support notification
-  fetchSupportUnreadCount() {
-    userService.showNotification('')
-      .then((response) => {
-        // Adjust this according to your API response structure
-          console.log(response, 'response')
-                  this.supportUnreadCount = response.data.data.unreadCount || 0;
-      })
-      .catch(() => {
-        this.supportUnreadCount = 0;
-      });
-  },
+    //  for support notification
+    ...mapActions("pharmacy", ["setSupportUnreadCount"]),
+
+
+    fetchSupportUnreadCount() {
+
+      const token = userService.getToken();
+      // console.log("this is token", token)
+      if (token) {
+        userService.getUnreadMessage('')
+          .then((response) => {
+            const count = response.data.data.unreadCount || 0;
+            this.setSupportUnreadCount(count);
+
+          })
+          .catch(() => {
+            this.setSupportUnreadCount(0); // Only use the Vuex action
+          });
+      }
+
+    },
 
 
     ...mapActions("pharmacy", ['setCart', 'clearCart', 'addCartProduct', 'clearCartProducts']),
@@ -455,7 +468,7 @@ export default {
         const status = resp.data.status;
         if (status) {
           let products = [];
-          if(resp.data.data){
+          if (resp.data.data) {
             products = resp.data.data.items;
           }
           // const products = resp.data.data.items;
@@ -658,7 +671,7 @@ export default {
     },
   },
   mounted() {
-  this.fetchSupportUnreadCount();
+    this.fetchSupportUnreadCount();
 
 
     let layout = "ltr";
