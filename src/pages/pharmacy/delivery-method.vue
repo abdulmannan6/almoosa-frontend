@@ -108,17 +108,15 @@
               </div>
             </div> -->
 
-            <template v-if="availableSlots && availableSlots.length">
               <div class="input-field">
                 <label for="">{{ $t('time') }}</label>
                 <div class="available-slots">
-                  <div class="slot" v-for="slot of slotsToRender" @click="onSelectSlot(slot)"
+                  <div class="slot" v-for="slot of slotsToRender || []" @click="onSelectSlot(slot)"
                     :class="{ selected: slot.end === order.time }">
                     {{ to12HourFormat(slot.end) }}
                   </div>
                 </div>
               </div>
-            </template>
 
             <div class="side-info">
               <div class="info-icon">
@@ -923,6 +921,7 @@ export default {
     }
     if (query.date) {
       this.order.date = query.date;
+      this.selectedDate = new Date(this.order.date);
     }
     if (query.payment_method) {
       this.payment_method = query.payment_method
@@ -1289,8 +1288,7 @@ export default {
       let gapBetweenSlots = 30;
       let pharmacySchedule = this.pharmacySchedule;
 
-      if (!pharmacySchedule.length || !Object.keys(this.orderTimeSettings).length) return []
-
+      if (!pharmacySchedule.length) return []
 
       if (this.subDeliveryType === 'normal_delivery') {
         minTime = this.orderTimeSettings.normalDeliveryMinTime.value;
@@ -1307,6 +1305,8 @@ export default {
       } else {
         return [];
       }
+
+      console.log('post assignment')
       const now = new Date();
 
       let startTime = new Date(now);
@@ -1337,7 +1337,7 @@ export default {
       if (this.order.date) {
         const date = new Date(this.order.date);
         const key = date.toDateString();
-        return this.availableSlots[key].slots || [];
+        return Object.keys(this.availableSlots) ? this.availableSlots[key].slots : [];
       }
     },
 
