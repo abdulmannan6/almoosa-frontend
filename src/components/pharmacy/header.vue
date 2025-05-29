@@ -27,7 +27,7 @@
         <template>
           <div class="particular-menu" @click="goToTicketLiting()">
             <div class="menu-icon">
-              <span v-if="supportUnreadCount > 0">{{ supportUnreadCount }}</span>
+              <span v-if="supportUnreadCount > 0 && hasToken">{{ supportUnreadCount }}</span>
               <img src="../../assets/images/header/support.svg" alt="">
             </div>
             <div class="menu-text">
@@ -385,21 +385,32 @@ export default {
     ...mapGetters("pharmacy", ['cartCount']),
     isAuthenticatedUser() {
       return userService.isAuthenticatedUser();
+    },
+    hasToken() {
+      return !!userService.getToken();
     }
   },
   methods: {
     //  for support notification
     ...mapActions("pharmacy", ["setSupportUnreadCount"]),
-    fetchSupportUnreadCount() {
-      userService.getUnreadMessage('')
-        .then((response) => {
-          const count = response.data.data.unreadCount || 0;
-          this.setSupportUnreadCount(count);
 
-        })
-        .catch(() => {
-          this.setSupportUnreadCount(0); // Only use the Vuex action
-        });
+
+    fetchSupportUnreadCount() {
+
+      const token = userService.getToken();
+      // console.log("this is token", token)
+      if (token) {
+        userService.getUnreadMessage('')
+          .then((response) => {
+            const count = response.data.data.unreadCount || 0;
+            this.setSupportUnreadCount(count);
+
+          })
+          .catch(() => {
+            this.setSupportUnreadCount(0); // Only use the Vuex action
+          });
+      }
+
     },
 
 
