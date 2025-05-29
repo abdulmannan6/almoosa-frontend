@@ -111,11 +111,14 @@
 
             <div class="input-field">
               <label for="">{{ $t('time') }}</label>
-              <div class="available-slots">
+              <div class="available-slots" v-if="(slotsToRender || []).length">
                 <div class="slot" v-for="slot of slotsToRender || []" @click="onSelectSlot(slot)"
                   :class="{ selected: slot.end === order.time }">
                   {{ to12HourFormat(slot.end) }}
                 </div>
+              </div>
+              <div class="no-slots-found" v-if="this.order.date && !(slotsToRender || []).length">
+                {{ $t('noSlotsFound') }}
               </div>
             </div>
 
@@ -448,6 +451,8 @@ export default {
       this.deliveryType = deliveryType;
       this.subDeliveryType =
         deliveryType === "pickup" ? "regular_pickup" : "normal_delivery";
+      this.order.time = '';
+      this.order.date = ''
     },
     onSubDeliveryTypeChange(subDeliveryType) {
       const { title } = subDeliveryType;
@@ -878,10 +883,10 @@ export default {
           slotStart = this.addMinutes(slotStart, gapInMinutes - remainder);
         }
 
-        result.push({
-          date: slotStart.toDateString(),
-          end: slotStart.toTimeString().slice(0, 5),
-        })
+        // result.push({
+        //   date: slotStart.toDateString(),
+        //   end: slotStart.toTimeString().slice(0, 5),
+        // })
 
         while (slotStart < closing && slotStart < end) {
           const slotEnd = this.addMinutes(slotStart, gapInMinutes);
@@ -928,10 +933,10 @@ export default {
           slotStart = this.addMinutes(slotStart, gapInMinutes - remainder);
         }
 
-        result.push({
-          date: slotStart.toDateString(),
-          end: slotStart.toTimeString().slice(0, 5),
-        })
+        // result.push({
+        //   date: slotStart.toDateString(),
+        //   end: slotStart.toTimeString().slice(0, 5),
+        // })
 
         while (slotStart < closing && remainingMinutes > 0) {
           const slotEnd = this.addMinutes(slotStart, gapInMinutes);
@@ -979,17 +984,17 @@ export default {
           slotStart = this.addMinutes(slotStart, gapInMinutes - remainder);
         }
 
-        result.push({
-          date: slotStart.toDateString(),
-          end: slotStart.toTimeString().slice(0, 5),
-        })
+        // result.push({
+        //   date: slotStart.toDateString(),
+        //   end: slotStart.toTimeString().slice(0, 5),
+        // })
 
         while (slotStart <= closing) {
           const slotEnd = this.addMinutes(slotStart, gapInMinutes);
           if (slotEnd <= closing) {
             result.push({
               date: slotStart.toDateString(),
-              // start: slotStart.toTimeString().slice(0, 5),
+              start: slotStart.toTimeString().slice(0, 5),
               end: slotEnd.toTimeString().slice(0, 5)
             });
           }
@@ -1072,12 +1077,22 @@ export default {
         const date = new Date(this.order.date);
         const key = date.toDateString();
         const slots = this.availableSlots[key] ? this.availableSlots[key].slots : [];
-        console.log(this.availableSlots[key], 'this.availableSlots[key]')
         if (slots.length) {
           const doesLatestTimeExist = slots.some(slot => slot.end === this.order.time);
           if (!doesLatestTimeExist) this.order.time = '';
         }
-        this.slotsToRender = slots;
+        let firstSlot;
+        if(slots.length){
+          firstSlot = {
+            end: slots[0].start,
+            date: slots[0].date
+          }
+          this.slotsToRender = [firstSlot];
+        }else{
+          this.slotsToRender = [];
+        }
+        this.slotsToRender = [...this.slotsToRender, ...slots];
+          // this.slotsToRender = [];
       }
     },
 
@@ -1635,6 +1650,14 @@ export default {
             font-size: 20px;
             font-weight: 400;
             color: #1e445c;
+          }
+
+          .no-slots-found{
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            font-size: 16px;
+            color: black;
           }
 
           .input-field {

@@ -1190,5 +1190,6 @@
 "payingByWallet": "Paying by Wallet",
 "remainingAmount": "Payable amount without wallet",
 "fastDeliveryTimeIsNotAvailable": "Fast delivery time is not available",
-"pickupNowTimeIsNotAvailable": "Pickup now time is not available"
+"pickupNowTimeIsNotAvailable": "Pickup now time is not available",
+"noSlotsFound": "No slots found"
 }

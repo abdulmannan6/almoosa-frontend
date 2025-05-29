@@ -1185,5 +1185,6 @@
   "payingByWallet": "الدفع بالمحفظة",
   "remainingAmount": "المبلغ المستحق بدون محفظة",
   "fastDeliveryTimeIsNotAvailable": "وقت التوصيل السريع غير متاح",
-  "pickupNowTimeIsNotAvailable": "وقت الاستلام الفوري غير متاح"
+  "pickupNowTimeIsNotAvailable": "وقت الاستلام الفوري غير متاح",
+  "noSlotsFound": "لا توجد خانات متاحة"
 }
