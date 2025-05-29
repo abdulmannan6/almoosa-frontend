@@ -108,7 +108,7 @@
               </div>
             </div> -->
 
-            <template>
+            <template v-if="availableSlots && availableSlots.length">
               <div class="input-field">
                 <label for="">{{ $t('time') }}</label>
                 <div class="available-slots">
@@ -1295,7 +1295,7 @@ export default {
         minTime = this.orderTimeSettings.normalDeliveryMinTime.value;
         minTimeUnit = this.orderTimeSettings.normalDeliveryMinTime.unit;
         maxTime = this.orderTimeSettings.normalDeliveryMaxTime.value;
-        maxTimeUnit = this.orderTimeSettings.normalDeliveryMaxTimeUnit.unit;
+        maxTimeUnit = this.orderTimeSettings.normalDeliveryMaxTime.unit;
         gapBetweenSlots = this.orderTimeSettings.normalDeliveryGapBetweenSlots.value;
       } else if (this.subDeliveryType === 'regular_pickup') {
         minTime = this.orderTimeSettings.regularPickupMinTime.value;
