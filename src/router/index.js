@@ -1313,6 +1313,15 @@ const routes = [
         meta: { public: false }
       },
       {
+        path: "see-all-notifications",
+        name: "Pharmacy Notifications",
+        component: seeAllNotifications,
+        meta: {
+          title: "All Notifications | Almoosa Health Group",
+          public: false,
+        },
+      },
+      {
         path: 'order-placed',
         component: OrderPlaced,
         name: 'Order Placed',

@@ -113,7 +113,7 @@
               <label for="">{{ $t('time') }}</label>
               <div class="available-slots" v-if="(slotsToRender || []).length">
                 <div class="slot" v-for="slot of slotsToRender || []" @click="onSelectSlot(slot)"
-                  :class="{ selected: slot.end === order.time }">
+                  :class="{ selected: isSlotSelected(slot) }">
                   {{ to12HourFormat(slot.end) }}
                 </div>
               </div>
@@ -140,11 +140,27 @@
               </div>
             </div>
           </div>
-          <!-- <div class="description w200" v-if="subDeliveryType === 'pickup_now'
-          " v-html="getLangSpecifiedString(
-                pickupNowDetail.VALUE_EN,
-                pickupNowDetail.VALUE_AR
-              )">
+          <div class="side-info" v-if="subDeliveryType === 'pickup_now'
+          ">
+            <div class="info-icon">
+              <img src="../../assets/images/pharmacy/info-green-icon.svg" alt="" />
+            </div>
+            <div class="description w200" v-html="getLangSpecifiedString(
+              pickupNowDetail.VALUE_EN,
+              pickupNowDetail.VALUE_AR
+            )">
+            </div>
+          </div>
+          <!-- <div class="side-info" v-else-if="subDeliveryType === 'fast_delivery'
+          ">
+            <div class="info-icon">
+              <img src="../../assets/images/pharmacy/info-green-icon.svg" alt="" />
+            </div>
+            <div class="description w200" v-html="getLangSpecifiedString(
+              fastDeliveryDetail.VALUE_EN,
+              fastDeliveryDetail.VALUE_AR
+            )">
+            </div>
           </div> -->
         </div>
       </div>
@@ -273,6 +289,10 @@ export default {
         VALUE_AR: "",
         VALUE_EN: "",
       },
+      fastDeliveryDetail: {
+        VALUE_AR: "",
+        VALUE_EN: "",
+      },
       selectedDate: '',
       pickupAddress: {
         VALUE_AR: "",
@@ -380,6 +400,9 @@ export default {
     onSelectSlot(slot) {
       this.order.time = slot.end;
     },
+    isSlotSelected(slot){
+      return slot.end === this.order.time
+    },
     formatToYMD(dateStr) {
       const date = new Date(dateStr);
       const year = date.getFullYear();
@@ -409,7 +432,6 @@ export default {
         return false;
       } else {
         const minTime = this.orderTimeSettings.pickupNowMinTime.value;
-        console.log(minTime, 'minTime')
         const minTimeUnit = this.orderTimeSettings.pickupNowMinTime.unit;
         const timeToAddMs = minTime * (minTimeUnit === 'hours' ? 60 : 1) * 60 * 1000;
         const futureTime = new Date(now.getTime() + timeToAddMs);
@@ -514,6 +536,7 @@ export default {
           let pharmacyLongitude;
           let regularPickup;
           let pickupNow;
+          let fastDelivery;
 
           const orderTimingSettingKeys = [
             "normalDeliveryMinTime",
@@ -548,6 +571,9 @@ export default {
                 break;
               case "Pickup now":
                 pickupNow = setting;
+                break;
+              case "Fast Delivery":
+                fastDelivery = setting;
                 break;
               case "Pick Up Address":
                 pickupAddress = setting;
@@ -586,6 +612,8 @@ export default {
             }
           })
 
+          console.log(pickupNow, 'pickupNow')
+
           if (pharmacyLatitude && pharmacyLongitude) {
             this.pharmacyAddress.lat = pharmacyLatitude.VALUE_NUMERIC || 0;
             this.pharmacyAddress.lng = pharmacyLongitude.VALUE_NUMERIC || 0;
@@ -596,6 +624,7 @@ export default {
           this.homeDeliveryDetail = homeDelivery;
           this.regularPickupDetail = regularPickup;
           this.pickupNowDetail = pickupNow;
+          this.fastDeliveryDetail = fastDelivery;
           this.pickupAddress = pickupAddress;
           this.fastDeliveryCharges = {
             ...fastDeliveryCharges,
@@ -1072,7 +1101,6 @@ export default {
       }
 
       this.availableSlots = this.groupSlotsByDate(results);
-      console.log(this.availableSlots, 'availableslots')
       if (this.order.date) {
         const date = new Date(this.order.date);
         const key = date.toDateString();
@@ -1082,17 +1110,43 @@ export default {
           if (!doesLatestTimeExist) this.order.time = '';
         }
         let firstSlot;
-        if(slots.length){
+        if (slots.length) {
           firstSlot = {
             end: slots[0].start,
             date: slots[0].date
           }
           this.slotsToRender = [firstSlot];
-        }else{
+        } else {
           this.slotsToRender = [];
         }
         this.slotsToRender = [...this.slotsToRender, ...slots];
-          // this.slotsToRender = [];
+        // this.slotsToRender = [];
+      }
+    },
+    getUnofferedProductsAmount() {
+      let myPurchaseExcOffers = 0;
+      this.cartProducts.forEach((product) => {
+        if (!product.OFFER_TYPE) {
+          myPurchaseExcOffers += product.STOCK_PRICE_X_QUANTITY;
+        }
+      })
+
+      return myPurchaseExcOffers;
+    },
+    isCouponApplied() {
+      if (this.order.couponDetail) {
+        const { MIN_PURCHASE_AMOUNT } = this.order.couponDetail;
+        let myPurchaseExcOffers = 0;
+        this.cartProducts.forEach((product) => {
+          if (!product.OFFER_TYPE) {
+            myPurchaseExcOffers += product.STOCK_PRICE_X_QUANTITY;
+          }
+        })
+        return (
+          MIN_PURCHASE_AMOUNT <= myPurchaseExcOffers
+        );
+      } else {
+        return false;
       }
     },
 
@@ -1409,9 +1463,19 @@ export default {
       this.paymentSummary.subTotalExcelVat.amount = totalAmountExcelVat;
       this.paymentSummary.subTotalInclVat.amount = (totalVatAmount + totalAmountExcelVat);
       this.paymentSummary.totalVat.amount = totalVatAmount;
-      if (this.order.couponDetail) {
-        if (this.order.couponDetail.TYPE === 'percentage') {
-          couponDiscount = this.paymentSummary.subTotalInclVat.amount * this.voucherCashback / 100
+      // if (this.order.couponDetail) {
+      //   if (this.order.couponDetail.TYPE === 'percentage') {
+      //     couponDiscount = this.paymentSummary.subTotalInclVat.amount * this.voucherCashback / 100
+      //   } else {
+      //     couponDiscount = this.voucherCashback;
+      //   }
+      // } else {
+      //   couponDiscount = 0;
+      // }
+      if (this.isCouponApplied()) {
+        if (this.order.couponDetail.TYPE === "percentage") {
+          const unofferedProdsPrice = this.getUnofferedProductsAmount();
+          couponDiscount = (unofferedProdsPrice * this.voucherCashback) / 100;
         } else {
           couponDiscount = this.voucherCashback;
         }
@@ -1652,7 +1716,7 @@ export default {
             color: #1e445c;
           }
 
-          .no-slots-found{
+          .no-slots-found {
             width: 100%;
             display: flex;
             justify-content: center;

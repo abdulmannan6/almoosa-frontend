@@ -164,7 +164,7 @@
           </div>
         </div>
         <div class="coupon-section">
-          <template v-if="!productId">
+          <template v-if="!productId && canApplyCoupon()">
             <div class="coupon-code-field" v-if="!isCouponApplied()">
               <label for="">{{ $t("coupon-code") }}</label>
               <div class="field-container">
@@ -990,12 +990,31 @@ export default {
     isCouponApplied() {
       if (this.order.couponDetail) {
         const { MIN_PURCHASE_AMOUNT } = this.order.couponDetail;
+        let myPurchaseExcOffers = 0;
+        this.cartProducts.forEach((product) => {
+          if(!product.OFFER_TYPE){
+            myPurchaseExcOffers += product.STOCK_PRICE_X_QUANTITY;
+          }
+        }) 
         return (
-          MIN_PURCHASE_AMOUNT <= this.paymentSummary.subTotalInclVat.amount
+          MIN_PURCHASE_AMOUNT <= myPurchaseExcOffers
         );
       } else {
         return false;
       }
+    },
+    canApplyCoupon(){
+      return this.cartProducts.some(p => !p.OFFER_TYPE);
+    },
+    getUnofferedProductsAmount(){
+        let myPurchaseExcOffers = 0;
+        this.cartProducts.forEach((product) => {
+          if(!product.OFFER_TYPE){
+            myPurchaseExcOffers += product.STOCK_PRICE_X_QUANTITY;
+          }
+        }) 
+
+        return myPurchaseExcOffers;
     },
     handleCloseFreeShippingDialog(openFreeShippingDialog) {
       this.openFreeShippingDialog = openFreeShippingDialog;
@@ -1251,10 +1270,10 @@ export default {
       this.paymentSummary.totalVat.amount = totalVatAmount;
       if (this.isCouponApplied()) {
         if (this.order.couponDetail.TYPE === "percentage") {
-          couponDiscount =
-            (this.paymentSummary.subTotalInclVat.amount *
-              this.voucherCashback) /
-            100;
+          const unofferedProdsPrice = this.getUnofferedProductsAmount();
+          console.log(unofferedProdsPrice, 'unofferedProdsPrice')
+          couponDiscount = (unofferedProdsPrice * this.voucherCashback) / 100;
+          console.log(couponDiscount, 'coupon discount')
         } else {
           couponDiscount = this.voucherCashback;
         }

@@ -525,9 +525,9 @@ export default {
     },
     goToNotifications() {
       if (userService.isAuthenticatedUser()) {
-        this.navigateTo('All Notifications');
+        this.navigateTo('Pharmacy Notifications');
       } else {
-        this.toggleAuthDialog('All Notifications');
+        this.toggleAuthDialog('Pharmacy Notifications');
       }
     },
     toggleNotificationsDialog() {
