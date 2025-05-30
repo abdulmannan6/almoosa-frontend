@@ -74,8 +74,9 @@ function isPreventLoadingAPI(url) {
         /\/api\/v[1-3]\/tickets\/(\d+)\/messages$/,
         /\/api\/v[1-9]\/favorites\/\d+$/,
         /\/api\/v[0-9]+\/products\/home-listing$/,
-        /\/api\/v\d+\/products\/listing$/
-    ];
+        /\/api\/v\d+\/products\/listing$/,
+        /\/api\/v[0-9]+\/tickets\/unread-messages$/
+];
     return apis.some(api => path.match(api));
 }
 
