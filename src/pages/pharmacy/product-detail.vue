@@ -209,7 +209,7 @@
 
         <div
           class="products-wrapper"
-          :class="{ short: relatedProducts.length < 4 }"
+          :class="{ short: relatedProducts.length < 5 }"
         >
           <div class="particular-product" v-for="product of relatedProducts">
             <ProductCard :product="product" />
@@ -948,21 +948,59 @@ export default {
       }
     }
 
+
     .products-wrapper {
-      width: 100%;
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 1em;
+            width: 100%;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1em;
 
-      &.short {
-        display: flex;
-        gap: 1em;
+            @media screen and(max-width:447px) {
+                display: flex;
+                justify-content: center;
+                flex-wrap: wrap;
+            }
 
-        .particular-product {
-          width: 180px;
+            //                 display: flex;
+            //                 justify-content:start;
+            //                 gap: 10px;
+            //                 flex-wrap: wrap;
+            //                 // display: grid;
+            //                 // grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            //                 // gap: 1em;
+            //                 @media screen and(max-width:444px){
+            //             display: flex;
+            //         justify-content: center;
+            //         flex-wrap: wrap;
+            // }
+
+            &.short {
+                display: flex;
+                gap: 1em;
+                flex-wrap: wrap;
+
+                /* .particular-product {
+                    width: 180px;
+                } */
+            }
         }
-      }
-    }
+
+    //  this is previous code 
+    // .products-wrapper {
+    //   width: 100%;
+    //   display: grid;
+    //   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    //   gap: 1em;
+
+    //   &.short {
+    //     display: flex;
+    //     gap: 1em;
+
+    //     .particular-product {
+    //       width: 180px;
+    //     }
+    //   }
+    // }
   }
 }
 </style>
