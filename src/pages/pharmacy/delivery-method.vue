@@ -400,7 +400,7 @@ export default {
     onSelectSlot(slot) {
       this.order.time = slot.end;
     },
-    isSlotSelected(slot){
+    isSlotSelected(slot) {
       return slot.end === this.order.time
     },
     formatToYMD(dateStr) {
@@ -572,13 +572,13 @@ export default {
               case "Pickup now":
                 pickupNow = setting;
                 break;
-              case "Fast Delivery":
-                fastDelivery = setting;
-                break;
+              // case "Fast Delivery":
+              //   fastDelivery = setting;
+              //   break;
               case "Pick Up Address":
                 pickupAddress = setting;
                 break;
-              case "Fast Delivery Charges":
+              case "Fast Delivery":
                 fastDeliveryCharges = setting;
                 break;
               case "Fast Shipping Charges":
@@ -918,14 +918,13 @@ export default {
         // })
 
         while (slotStart < closing && slotStart < end) {
-          const slotEnd = this.addMinutes(slotStart, gapInMinutes);
-          if (slotEnd <= closing && slotEnd <= end) {
-            result.push({
-              date: slotStart.toDateString(),
-              start: slotStart.toTimeString().slice(0, 5),
-              end: slotEnd.toTimeString().slice(0, 5)
-            });
-          }
+          let slotEnd = slotStart;
+          result.push({
+            date: slotStart.toDateString(),
+            start: slotStart.toTimeString().slice(0, 5),
+            end: slotEnd.toTimeString().slice(0, 5)
+          });
+          slotEnd = this.addMinutes(slotStart, gapInMinutes);
           slotStart = slotEnd;
         }
 
@@ -939,7 +938,7 @@ export default {
     generateSlotsByAccumulatedHours(start, totalHours, gapInMinutes, schedule) {
       const result = [];
       let current = new Date(start);
-      let remainingMinutes = totalHours * 60;
+      let remainingMinutes = totalHours * 60 + gapInMinutes;
 
       while (remainingMinutes > 0) {
         const dayIndex = current.getDay();
@@ -954,6 +953,7 @@ export default {
         const closing = this.parseTimeStringToDate(current, config.CLOSING_TIME);
 
         let slotStart = new Date(Math.max(current.getTime(), opening.getTime()));
+        // slotStart.setHours(0);
         slotStart.setSeconds(0);
         slotStart.setMilliseconds(0);
         const minutesSinceMidnight = slotStart.getHours() * 60 + slotStart.getMinutes();
@@ -962,21 +962,15 @@ export default {
           slotStart = this.addMinutes(slotStart, gapInMinutes - remainder);
         }
 
-        // result.push({
-        //   date: slotStart.toDateString(),
-        //   end: slotStart.toTimeString().slice(0, 5),
-        // })
-
-        while (slotStart < closing && remainingMinutes > 0) {
-          const slotEnd = this.addMinutes(slotStart, gapInMinutes);
-          if (slotEnd <= closing) {
-            result.push({
-              date: slotStart.toDateString(),
-              // start: slotStart.toTimeString().slice(0, 5),
-              end: slotEnd.toTimeString().slice(0, 5)
-            });
-            remainingMinutes -= gapInMinutes;
-          }
+        while (slotStart <= closing && remainingMinutes > 0) {
+          let slotEnd = slotStart;
+          result.push({
+            date: slotStart.toDateString(),
+            start: slotStart.toTimeString().slice(0, 5),
+            end: slotEnd.toTimeString().slice(0, 5)
+          });
+          remainingMinutes -= gapInMinutes;
+          slotEnd = this.addMinutes(slotStart, gapInMinutes);
           slotStart = slotEnd;
         }
 
@@ -1009,24 +1003,18 @@ export default {
         slotStart.setMilliseconds(0);
         const minutesSinceMidnight = slotStart.getHours() * 60 + slotStart.getMinutes();
         const remainder = minutesSinceMidnight % gapInMinutes;
-        if (remainder > 0) {
+        if (remainder > 0 && remainder !== 30) {
           slotStart = this.addMinutes(slotStart, gapInMinutes - remainder);
         }
 
-        // result.push({
-        //   date: slotStart.toDateString(),
-        //   end: slotStart.toTimeString().slice(0, 5),
-        // })
-
         while (slotStart <= closing) {
-          const slotEnd = this.addMinutes(slotStart, gapInMinutes);
-          if (slotEnd <= closing) {
-            result.push({
-              date: slotStart.toDateString(),
-              start: slotStart.toTimeString().slice(0, 5),
-              end: slotEnd.toTimeString().slice(0, 5)
-            });
-          }
+          let slotEnd = slotStart;
+          result.push({
+            date: slotStart.toDateString(),
+            start: slotStart.toTimeString().slice(0, 5),
+            end: slotEnd.toTimeString().slice(0, 5)
+          });
+          slotEnd = this.addMinutes(slotStart, gapInMinutes);
           slotStart = slotEnd;
         }
 
@@ -1055,6 +1043,7 @@ export default {
       let maxTime = 0;
       let maxTimeUnit = 'minutes';
       let gapBetweenSlots = 30;
+      let gapBetweenSlotsUnit = 'minutes'
 
       // if (!this.pharmacySchedule.length) return []
 
@@ -1065,6 +1054,7 @@ export default {
           maxTime = this.orderTimeSettings.normalDeliveryMaxTime.value;
           maxTimeUnit = this.orderTimeSettings.normalDeliveryMaxTime.unit;
           gapBetweenSlots = this.orderTimeSettings.normalDeliveryGapBetweenSlots.value;
+          gapBetweenSlotsUnit = this.orderTimeSettings.normalDeliveryGapBetweenSlots.unit;
         }
       } else if (this.subDeliveryType === 'regular_pickup') {
         if (this.orderTimeSettings.regularPickupMinTime) {
@@ -1073,10 +1063,15 @@ export default {
           maxTime = this.orderTimeSettings.regularPickupMaxTime.value;
           maxTimeUnit = this.orderTimeSettings.regularPickupMaxTime.unit;
           gapBetweenSlots = this.orderTimeSettings.regularPickupGapBetweenSlots.value;
+          gapBetweenSlotsUnit = this.orderTimeSettings.regularPickupGapBetweenSlots.unit;
         }
       } else {
         return [];
       }
+
+      console.log(gapBetweenSlotsUnit, 'unit');
+
+      gapBetweenSlots *= (gapBetweenSlotsUnit === 'hours' ? 60 : 1);
 
       const now = new Date();
 
@@ -1109,18 +1104,7 @@ export default {
           const doesLatestTimeExist = slots.some(slot => slot.end === this.order.time);
           if (!doesLatestTimeExist) this.order.time = '';
         }
-        let firstSlot;
-        if (slots.length) {
-          firstSlot = {
-            end: slots[0].start,
-            date: slots[0].date
-          }
-          this.slotsToRender = [firstSlot];
-        } else {
-          this.slotsToRender = [];
-        }
-        this.slotsToRender = [...this.slotsToRender, ...slots];
-        // this.slotsToRender = [];
+        this.slotsToRender = slots;
       }
     },
     getUnofferedProductsAmount() {
