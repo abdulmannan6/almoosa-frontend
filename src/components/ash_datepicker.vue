@@ -244,6 +244,11 @@ span.btn.disabled.focus {
 }
 
 .ash-datetime-container {
+  .b-form-datepicker {
+    .dropdown-menu {
+      width: auto !important;
+    }
+  }
   max-width: 22rem;
   &:has(.show){
     z-index: 1;
@@ -331,6 +336,4 @@ body {
     max-width: 100%;
   }
 }
-
-
 </style>

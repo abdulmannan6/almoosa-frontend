@@ -595,6 +595,7 @@
     "noData": "لا توجد بيانات تم تحميلها حتى الآن"
   },
   "insurance": {
+    "selectHospital": "اختر المستشفى",
     "medicalInsurance": "التأمين الطبي",
     "myInsurance": "التأمين الخاص بي",
     "approvals": "الموافقات",

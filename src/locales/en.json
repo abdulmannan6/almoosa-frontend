@@ -598,6 +598,7 @@
     "noData": "There is no data uploaded yet"
   },
   "insurance": {
+    "selectHospital": "Select Hospital",
     "medicalInsurance": "Medical Insurance",
     "myInsurance": "My Insurance",
     "approvals": "Approvals",
