@@ -27,8 +27,8 @@
               <span>{{ getTranslatedStatus(ticket.STATUS) }}</span>
             </td>
             <td>{{ formatToDateOnly(ticket.UPDATED_AT) }}</td>
-            <!-- <td>{{ ticket.firstMessage.MESSAGE }}</td> -->
-            <td>{{ ticket.lastMessage.MESSAGE }}</td>
+            <td>{{ ticket.firstMessage.MESSAGE }}</td>
+            <!-- <td>{{ ticket.lastMessage.MESSAGE }}</td> -->
 
             <td class="btn-style">
                      

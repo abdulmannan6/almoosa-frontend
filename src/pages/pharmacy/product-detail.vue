@@ -467,6 +467,8 @@ export default {
         : this.products;
     },
     getProductPrice() {
+      console.log(this.product.STOCK_SELLING_PRICE, 'STOCK_SELLING_PRICE');
+        console.log(this.product.CART_COUNT, 'cart count');
       let price = 0;
       if (this.product.STOCK_SELLING_PRICE) {
         if (this.product.CART_COUNT) {
@@ -475,6 +477,9 @@ export default {
           price = this.product.STOCK_SELLING_PRICE;
         }
       }
+
+      console.log(this.product.CART_COUNT, 'cart count');
+      console.log(price, 'price');
 
       return `${this.formatProductPrice(price)}${
         this.product.CART_COUNT ? ` (${this.product.CART_COUNT}x)` : ""
