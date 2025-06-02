@@ -271,6 +271,7 @@ export default {
   },
   mounted() {
     this.handleStockChange();
+    this.product = {...this.product, PRODUCT_IS_NO_STOCK: this.product.PRODUCT_IS_NO_STOCK || this.product.FREE_PRODUCT_IS_NO_STOCK};
   },
 };
 </script>
