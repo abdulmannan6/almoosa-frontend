@@ -266,8 +266,10 @@ export default {
   },
   watch: {
     "$route.query"(query) {
+      this.product = {};
       this.productId = query.id;
       this.getProductDetail();
+      this.getRelatedProducts();
     },
   },
   methods: {
@@ -466,7 +468,6 @@ export default {
     },
     getProductPrice() {
       let price = 0;
-      this.product.STOCK_SELLING_PRICE = this.product.STOCK_SELLING_PRICE;
       if (this.product.STOCK_SELLING_PRICE) {
         if (this.product.CART_COUNT) {
           price = this.product.CART_COUNT * this.product.STOCK_SELLING_PRICE;
