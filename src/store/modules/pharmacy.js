@@ -15,9 +15,13 @@ export default {
         openAuthDialog: false,
     },
     actions: {
+//         setSupportUnreadCount({ commit }, count) {
+//     commit('SET_SUPPORT_UNREAD_COUNT', count);
+// }, 
         setSupportUnreadCount({ commit }, count) {
     commit('SET_SUPPORT_UNREAD_COUNT', count);
-},
+  },
+      
         setCart({ commit }, data) {
             commit('SET_CART', data)
         },
@@ -44,9 +48,13 @@ export default {
         }
     },
     mutations: {
+//         SET_SUPPORT_UNREAD_COUNT(state, count) {
+//     state.supportUnreadCount = count;
+// },
+
         SET_SUPPORT_UNREAD_COUNT(state, count) {
-    state.supportUnreadCount = count;
-},
+    state.supportUnreadCount = parseInt(count, 10) || 0;
+  },
         SET_CART(state, count) {
             state.cartCount = count;
         },

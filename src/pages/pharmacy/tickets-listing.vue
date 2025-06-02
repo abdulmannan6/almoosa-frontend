@@ -1,5 +1,10 @@
 <template>
   <div class="ticket-listing">
+      <div class="loader-section1" v-if="initialLoading">
+  <span class="loader"></span>
+</div>
+
+
     <div class="button-section">
       <button @click="handleOpenCreateDialog()">{{ $t('createNewTicket') }}</button>
     </div>
@@ -27,7 +32,7 @@
               <span>{{ getTranslatedStatus(ticket.STATUS) }}</span>
             </td>
             <td>{{ formatToDateOnly(ticket.UPDATED_AT) }}</td>
-            <td>{{ ticket.firstMessage.MESSAGE }}</td>
+            <td>{{ ticket.firstMessage.MESSAGE.slice(0,52) + '...' }}</td>
             <!-- <td>{{ ticket.lastMessage.MESSAGE }}</td> -->
 
             <td class="btn-style">
@@ -128,6 +133,10 @@ export default {
   components: { CreateTicket },
   data() {
     return {
+        initialLoading: true,
+
+
+
       expandedRows: [],
       searchQuery: "",
       totalRows: 1,
@@ -260,27 +269,56 @@ export default {
     },
 
         ...mapActions("pharmacy", ["setSupportUnreadCount"]),
-    getSupportTickets(currentPage = 1) {
-      this.currentPage = currentPage;
-      let query = `?page=${this.currentPage}&perPage=${this.getPerPageSelection}`;
-      if (this.searchQuery) {
-        query += `&search=${this.searchQuery}`;
-      }
-      if (this.status) {
-        query += `&status=${this.status}`
-      }
-      EPharmacyService.getSupportTickets(query).then((resp) => {
-        const { status = false } = resp.data;
-        if (status) {
-          const { items, total_records } = resp.data.data;
-          this.tickets = items;
-          this.totalRows = total_records;
 
-              const unreadCount = this.tickets.filter(t => t.firstMessage && t.firstMessage.IS_READ == 0).length;
-    this.setSupportUnreadCount(unreadCount);
-        }
-      });
-    },
+       getSupportTickets(currentPage = 1, isInitial = false) {
+  if (isInitial) this.initialLoading = true;
+  this.currentPage = typeof currentPage === 'number' ? currentPage : 1;
+  let query = `?page=${this.currentPage}&perPage=${this.getPerPageSelection}`;
+  if (this.searchQuery) {
+    query += `&search=${this.searchQuery}`;
+  }
+  if (this.status) {
+    query += `&status=${this.status}`;
+  }
+  EPharmacyService.getSupportTickets(query).then((resp) => {
+    const { status = false } = resp.data;
+    if (status) {
+      const { items, total_records } = resp.data.data;
+      this.tickets = items;
+      this.totalRows = total_records;
+      // const unreadCount = this.tickets.filter(t => t.firstMessage && t.firstMessage.IS_READ == 0).length;
+      // this.setSupportUnreadCount(unreadCount);
+    }
+    if (isInitial) this.initialLoading = false;
+  }).catch(() => {
+    if (isInitial) this.initialLoading = false;
+  });
+},
+
+
+
+
+    // getSupportTickets(currentPage = 1) {
+    //   this.currentPage = currentPage;
+    //   let query = `?page=${this.currentPage}&perPage=${this.getPerPageSelection}`;
+    //   if (this.searchQuery) {
+    //     query += `&search=${this.searchQuery}`;
+    //   }
+    //   if (this.status) {
+    //     query += `&status=${this.status}`
+    //   }
+    //   EPharmacyService.getSupportTickets(query).then((resp) => {
+    //     const { status = false } = resp.data;
+    //     if (status) {
+    //       const { items, total_records } = resp.data.data;
+    //       this.tickets = items;
+    //       this.totalRows = total_records;
+
+    //           const unreadCount = this.tickets.filter(t => t.firstMessage && t.firstMessage.IS_READ == 0).length;
+    // this.setSupportUnreadCount(unreadCount);
+    //     }
+    //   });
+    // },
 
     toggleRow(ticket, index) {
       if (this.isRowOpen(index)) {
@@ -298,7 +336,11 @@ export default {
           console.log(resp.data, 'mark as read response');
           if (resp.data && resp.data.status) {
             ticket.lastMessage.IS_READ = 1;
-                        this.$root.$refs.header && this.$root.$refs.header.fetchSupportUnreadCount();
+                        // this.$root.$refs.header && this.$root.$refs.header.fetchSupportUnreadCount();
+                            // Wait 1.5 seconds before fetching unread count to avoid flicker
+    setTimeout(() => {
+      this.$root.$refs.header && this.$root.$refs.header.fetchSupportUnreadCount();
+    }, 1500);
 
           }
         });
@@ -429,10 +471,22 @@ export default {
       }
     }
   },
+  // mounted() {
+  //   this.getSupportTickets();
+  //   this.myUser = userService.currentUser();
+  // },
+
   mounted() {
-    this.getSupportTickets();
-    this.myUser = userService.currentUser();
-  },
+  this.getSupportTickets(1, true); // initial load
+  this.myUser = userService.currentUser();
+  // Polling example:
+  this.pollingInterval = setInterval(() => {
+    this.getSupportTickets(this.currentPage, false);
+  }, 5000);
+},
+beforeDestroy() {
+  if (this.pollingInterval) clearInterval(this.pollingInterval);
+},
   computed: {
 
     capitalizedText() {
@@ -447,7 +501,43 @@ export default {
 .ticket-listing {
   padding: 2rem;
 
-  .loader-section {
+  .loader-section1 {
+    position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    padding-top: 1em;
+
+    .loader {
+      width: 40px;
+      height: 40px;
+      border: 5px solid #6AB654;
+      border-bottom-color: transparent;
+      border-radius: 50%;
+      display: inline-block;
+      box-sizing: border-box;
+      animation: rotation 1s linear infinite;
+    }
+
+    @keyframes rotation {
+      0% {
+        transform: rotate(0deg);
+      }
+
+      100% {
+        transform: rotate(360deg);
+      }
+    }
+  }
+    .loader-section {
     width: 100%;
     display: flex;
     justify-content: center;
