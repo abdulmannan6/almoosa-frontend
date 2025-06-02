@@ -196,8 +196,8 @@
                             <label for="">{{ $t('address') }}</label>
                             <div class="field-wrap">
                                 <div class="field">
-                                    <input type="text" :placeholder="$t('enterAddress')"
-                                        v-model="addressForm.ADDRESS" required>
+                                    <input type="text" :placeholder="$t('enterAddress')" v-model="addressForm.ADDRESS"
+                                        required>
                                 </div>
                             </div>
                         </div>
@@ -232,7 +232,8 @@
                             <label for="">{{ $t('state') }}</label>
                             <div class="field-wrap">
                                 <div class="field">
-                                    <input type="text" :placeholder="$t('enterState')" v-model="addressForm.STATE" required>
+                                    <input type="text" :placeholder="$t('enterState')" v-model="addressForm.STATE"
+                                        required>
                                 </div>
                             </div>
                         </div>
@@ -350,7 +351,7 @@ export default {
             }
         },
         onSubmit() {
-            if(!this.addressForm.LATITUDE || !this.addressForm.LONGITUDE) {
+            if (!this.addressForm.LATITUDE || !this.addressForm.LONGITUDE) {
                 this.warningToast(this.$t('pleaseSelectLocationOnMap'));
                 return;
             }
@@ -418,11 +419,11 @@ export default {
         handleOpenAddressForm(address = null) {
             this.addAddressMode = true;
             if (address) {
-                this.addressForm = {...address};
+                this.addressForm = { ...address };
                 this.center.lat = address.LATITUDE;
                 this.center.lng = address.LONGITUDE;
-                this.marker.position = {lat: address.LATITUDE, lng: address.LONGITUDE}
-            }else{
+                this.marker.position = { lat: address.LATITUDE, lng: address.LONGITUDE }
+            } else {
                 this.getUserLocation();
             }
         },
@@ -478,10 +479,10 @@ export default {
 
         } else {
             this.getMyOrders();
-            this.$gmapApiPromiseLazy().then(() => {
-                this.geocoder = new google.maps.Geocoder();
-            });
         }
+        this.$gmapApiPromiseLazy().then(() => {
+            this.geocoder = new google.maps.Geocoder();
+        });
         this.getUserAddresses();
         this.selectedDeliveryAddress = userService.getDeliveryAddress();
     }
