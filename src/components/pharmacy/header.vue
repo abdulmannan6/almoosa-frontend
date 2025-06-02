@@ -27,7 +27,8 @@
         <template>
           <div class="particular-menu" @click="goToTicketLiting()">
             <div class="menu-icon">
-              <span v-if="supportUnreadCount > 0 && hasToken" class="notify"></span>
+              <!-- <span  v-if=" !unreadCountLoading && supportUnreadCount > 0 && hasToken" class="notify"></span> -->
+              <span v-if="supportUnreadCount > 0 && hasToken && (firstUnreadCountLoaded || !unreadCountLoading)" class="notify"></span>
               <img src="../../assets/images/header/support.svg" alt="">
             </div>
             <div class="menu-text">
@@ -197,10 +198,10 @@
         position: relative;
           .notify{
           position: absolute;
-          top: 0px;
+          top: 4px;
           left: 0px;
-          width: 16px;
-          height: 16px;
+          width: 8px;
+          height: 8px;
           border-radius: 50%;
           display: flex;
           justify-content: center;
@@ -367,6 +368,11 @@ export default {
   name: "Search",
   data() {
     return {
+
+           unreadCountLoading: true, // true for first load
+    unreadCountRequestInProgress: false,
+    firstUnreadCountLoaded: false, // NEW FLAG
+          // unreadCountLoading: true,
       unreadInterval: null, 
       //  supportUnreadCount,
       terms: "",
@@ -411,24 +417,59 @@ export default {
     //  for support notification
     ...mapActions("pharmacy", ["setSupportUnreadCount"]),
 
+    
 
     fetchSupportUnreadCount() {
+  if (this.unreadCountRequestInProgress) return;
+  this.unreadCountLoading = !this.firstUnreadCountLoaded; // Only true for first load
+  this.unreadCountRequestInProgress = true;
+  const token = userService.getToken();
+  if (token) {
+    userService.getUnreadMessage('')
+      .then((response) => {
+        let count = response.data.data.unreadCount;
+        count = parseInt(count, 10) || 0;
+        this.setSupportUnreadCount(count);
+        this.firstUnreadCountLoaded = true; // Mark as loaded after first response
+      })
+      .catch(() => {
+        this.setSupportUnreadCount(0);
+        this.firstUnreadCountLoaded = true;
+      })
+      .finally(() => {
+        this.unreadCountLoading = false;
+        this.unreadCountRequestInProgress = false;
+      });
+  } else {
+    this.setSupportUnreadCount(0);
+    this.unreadCountLoading = false;
+    this.unreadCountRequestInProgress = false;
+    this.firstUnreadCountLoaded = true;
+  }
+},
 
-      const token = userService.getToken();
-      // console.log("this is token", token)
-      if (token) {
-        userService.getUnreadMessage('')
-          .then((response) => {
-            const count = response.data.data.unreadCount || 0;
-            this.setSupportUnreadCount(count);
 
-          })
-          .catch(() => {
-            this.setSupportUnreadCount(0); // Only use the Vuex action
-          });
-      }
+    // fetchSupportUnreadCount() {
 
-    },
+    //   const token = userService.getToken();
+    //   // console.log("this is token", token)
+    //   if (token) {
+    //     userService.getUnreadMessage('')
+    //       .then((response) => {
+    //         const count = response.data.data.unreadCount || 0;
+    //         this.setSupportUnreadCount(count);
+
+    //                   this.unreadCountLoading = false; // Done loading
+
+    //       })
+    //       .catch(() => {
+    //         this.setSupportUnreadCount(0); // Only use the Vuex action
+
+    //                   this.unreadCountLoading = false; // Done loading
+    //       });
+    //   }
+
+    // },
 
 
     ...mapActions("pharmacy", ['setCart', 'clearCart', 'addCartProduct', 'clearCartProducts']),
