@@ -182,6 +182,7 @@ export default {
         query["offerId"] = this.product.OFFER_ID;
         query["OFFER_PRODUCT_BUY_PRODUCT_QUANTITY"] =
           this.product.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY;
+        query['FREE_PRODUCT_IS_NO_STOCK'] = this.product.FREE_PRODUCT_IS_NO_STOCK;
       }
       this.$router.push({ name: "Product Detail", query });
     },

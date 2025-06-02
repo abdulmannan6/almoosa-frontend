@@ -432,7 +432,10 @@ export default {
       EPharmacyService.getProductById(this.productId, query).then((resp) => {
         const status = resp.data.status;
         if (status) {
-          this.product = { ...resp.data.data, ...this.product, PRODUCT_IS_NO_STOCK: this.product.PRODUCT_IS_NO_STOCK || this.product.FREE_PRODUCT_IS_NO_STOCK };
+          this.product = { ...resp.data.data, ...this.product };
+          if(this.offerId){
+            this.product.PRODUCT_IS_NO_STOCK = this.product.PRODUCT_IS_NO_STOCK || this.product.FREE_PRODUCT_IS_NO_STOCK
+          }
           if (this.product.CART_COUNT) {
             if (this.offerId) {
                 this.product.CART_COUNT *= this.product.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY;
@@ -484,9 +487,9 @@ export default {
   mounted() {
     this.productId = this.$route.query.id;
     this.offerId = this.$route.query.offerId;
-    const { OFFER_PRODUCT_BUY_PRODUCT_QUANTITY } = this.$route.query;
+    const { OFFER_PRODUCT_BUY_PRODUCT_QUANTITY, FREE_PRODUCT_IS_NO_STOCK } = this.$route.query;
     if (OFFER_PRODUCT_BUY_PRODUCT_QUANTITY) {
-      this.product = { OFFER_PRODUCT_BUY_PRODUCT_QUANTITY };
+      this.product = { OFFER_PRODUCT_BUY_PRODUCT_QUANTITY, FREE_PRODUCT_IS_NO_STOCK };
     }
     this.getProductDetail();
     this.getRelatedProducts();
