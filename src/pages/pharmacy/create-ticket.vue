@@ -29,7 +29,7 @@
                         <div class="field-wrap"> 
                             <div class="field-2">
                                 <textarea class="custom-textarea" v-model="formData.MESSAGE"
-                                    :placeholder="$t('yourMessageHere')" required></textarea>
+                                    :placeholder="$t('enterYourMessage')" required></textarea>
                             </div>
                         </div>
                     </div>
