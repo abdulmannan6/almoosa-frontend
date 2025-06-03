@@ -482,7 +482,7 @@ export default {
   // Polling example:
   this.pollingInterval = setInterval(() => {
     this.getSupportTickets(this.currentPage, false);
-  }, 5000);
+  }, 15000);
 },
 beforeDestroy() {
   if (this.pollingInterval) clearInterval(this.pollingInterval);
