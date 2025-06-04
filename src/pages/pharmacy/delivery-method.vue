@@ -1482,7 +1482,8 @@ export default {
               deliveryAmount += div * this.deliverySettings.costIncrementByRadius;
             }
 
-            paymentSummary.deliveryCharges.amount = deliveryAmount + this.deliverySettings.shippingCharges;
+            paymentSummary.deliveryCharges.amount = deliveryAmount;
+            // paymentSummary.deliveryCharges.amount = deliveryAmount + this.deliverySettings.shippingCharges;
           }
           if (this.subDeliveryType == 'fast_delivery') {
             paymentSummary.fastDeliveryCharges.amount = this.deliverySettings.fastShippingCharges;
