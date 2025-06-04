@@ -621,11 +621,11 @@ export default {
           }
           this.vatTax = vat.VALUE_NUMERIC ? vat.VALUE_NUMERIC : 0;
           this.freeDeliveryAmount = freeDelivery.VALUE_NUMERIC;
-          this.homeDeliveryDetail = homeDelivery;
-          this.regularPickupDetail = regularPickup;
-          this.pickupNowDetail = pickupNow;
-          this.fastDeliveryDetail = fastDelivery;
-          this.pickupAddress = pickupAddress;
+          this.homeDeliveryDetail = homeDelivery || this.homeDeliveryDetail;
+          this.regularPickupDetail = regularPickup || this.regularPickupDetail;
+          this.pickupNowDetail = pickupNow || this.pickupNowDetail;
+          this.fastDeliveryDetail = fastDelivery || this.fastDeliveryDetail;
+          this.pickupAddress = pickupAddress || this.pickupAddress;
           this.fastDeliveryCharges = {
             ...fastDeliveryCharges,
             VALUE_NUMERIC: fastDeliveryAmount.VALUE_NUMERIC,
