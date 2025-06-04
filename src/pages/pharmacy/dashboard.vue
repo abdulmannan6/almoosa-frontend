@@ -577,6 +577,7 @@ export default {
                 object-fit: cover;
                 border-radius: 14px;
                 display: block;
+                cursor: pointer;
             }
         }
     }
