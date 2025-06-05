@@ -406,9 +406,9 @@ export default {
           value: "tamara",
         },
         {
-          icon: require("../../assets/images/pharmacy/hyper-pay.png"),
-          name: "hyperpay",
-          value: "hyperpay",
+          icon: require("../../assets/images/pharmacy/credit-debit.svg"),
+          name: "credit/debitCard",
+          value: "credit/debitCard",
         },
       ],
       vatTax: 0,
