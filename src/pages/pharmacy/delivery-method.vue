@@ -363,7 +363,7 @@ export default {
       freeDeliveryAmount: 0,
       productStatus: "",
       availableSlots: [],
-      slotsToRender: [], 
+      slotsToRender: [],
       paymentMethods: [
         {
           icon: require("../../assets/images/pharmacy/tamara-logo.png"),
@@ -372,8 +372,8 @@ export default {
         },
         {
           icon: require("../../assets/images/pharmacy/credit-debit.svg"),
-            name: "credit/debitCard",
-          value: "credit/debitCard",
+          name: "credit/debitCard",
+          value: "hyperpay",
         },
       ],
       deliveryType: "pickup",

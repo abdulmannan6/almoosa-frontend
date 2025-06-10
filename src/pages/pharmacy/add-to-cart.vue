@@ -49,7 +49,8 @@
                 <span class="presc-req no-stock" v-else-if="isProductOfferExpired(product)">
                   {{ $t("offerExpired") }}
                 </span>
-                <template v-if="!isProductOutOfStock(product) && !product.FREE_PRODUCT_IS_NO_STOCK && !isProductOfferExpired(product)">
+                <template
+                  v-if="!isProductOutOfStock(product) && !product.FREE_PRODUCT_IS_NO_STOCK && !isProductOfferExpired(product)">
                   <div class="product-price" v-if="isFreeProduct(product)">
                     <span>{{ $t("SAR") }} 0</span>
                   </div>
@@ -408,7 +409,7 @@ export default {
         {
           icon: require("../../assets/images/pharmacy/credit-debit.svg"),
           name: "credit/debitCard",
-          value: "credit/debitCard",
+          value: "hyperpay",
         },
       ],
       vatTax: 0,
@@ -992,10 +993,10 @@ export default {
         const { MIN_PURCHASE_AMOUNT } = this.order.couponDetail;
         let myPurchaseExcOffers = 0;
         this.cartProducts.forEach((product) => {
-          if(!product.OFFER_TYPE){
+          if (!product.OFFER_TYPE) {
             myPurchaseExcOffers += product.STOCK_PRICE_X_QUANTITY;
           }
-        }) 
+        })
         return (
           MIN_PURCHASE_AMOUNT <= myPurchaseExcOffers
         );
@@ -1003,18 +1004,18 @@ export default {
         return false;
       }
     },
-    canApplyCoupon(){
+    canApplyCoupon() {
       return this.cartProducts.some(p => !p.OFFER_TYPE);
     },
-    getUnofferedProductsAmount(){
-        let myPurchaseExcOffers = 0;
-        this.cartProducts.forEach((product) => {
-          if(!product.OFFER_TYPE){
-            myPurchaseExcOffers += product.STOCK_PRICE_X_QUANTITY;
-          }
-        }) 
+    getUnofferedProductsAmount() {
+      let myPurchaseExcOffers = 0;
+      this.cartProducts.forEach((product) => {
+        if (!product.OFFER_TYPE) {
+          myPurchaseExcOffers += product.STOCK_PRICE_X_QUANTITY;
+        }
+      })
 
-        return myPurchaseExcOffers;
+      return myPurchaseExcOffers;
     },
     handleCloseFreeShippingDialog(openFreeShippingDialog) {
       this.openFreeShippingDialog = openFreeShippingDialog;
@@ -1200,8 +1201,8 @@ export default {
                   freeProduct.STOCK_PRICE_X_QUANTITY;
                 freeProduct["TOTAL_PRICE_WITHOUT_DISCOUNT"] =
                   this.formatProductPrice(freeProduct["STOCK_PRICE_X_QUANTITY"] +
-                  (freeProduct.STOCK_VAT_PERCENTAGE / 100) *
-                  freeProduct["STOCK_PRICE_X_QUANTITY"]);
+                    (freeProduct.STOCK_VAT_PERCENTAGE / 100) *
+                    freeProduct["STOCK_PRICE_X_QUANTITY"]);
                 freeProduct["TOTAL_PRICE_AFTER_DISCOUNT"] -=
                   +OFFER_DISCOUNT_VALUE;
                 if (freeProduct["TOTAL_PRICE_AFTER_DISCOUNT"] < 0) {
