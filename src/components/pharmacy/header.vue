@@ -29,7 +29,8 @@
             <div class="menu-icon">
               <!-- <span  v-if=" !unreadCountLoading && supportUnreadCount > 0 && hasToken" class="notify"></span> -->
               <span v-if="supportUnreadCount > 0 && hasToken && (firstUnreadCountLoaded || !unreadCountLoading)"
-                class="notify"></span>
+                class="notify">  {{ supportUnreadCount > 99 ? '99+' : supportUnreadCount }}</span>
+                
               <img src="../../assets/images/header/support.svg" alt="">
             </div>
             <div class="menu-text">
@@ -200,16 +201,16 @@
 
         .notify {
           position: absolute;
-          top: 4px;
+          top: -5px;
           left: 0px;
-          width: 8px;
-          height: 8px;
+          width: 18px;
+          height: 18px;
           border-radius: 50%;
           display: flex;
           justify-content: center;
           align-items: start;
           color: white;
-          font-size: 8px;
+          font-size: 9px;
           font-weight: 400;
           background-color: red;
 
