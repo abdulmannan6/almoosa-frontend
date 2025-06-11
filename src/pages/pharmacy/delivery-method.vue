@@ -688,6 +688,11 @@ export default {
         order_mode: this.subDeliveryType,
         total_distance: this.myDistanceFromPharmacy
       };
+
+      console.log(this.order, 'this.order');
+      console.log(body, 'body')
+
+      return;
       if (this.order.customWalletAmount && this.order.payment_method === 'wallet') {
         body.wallet_amount = this.order.wallet_amount;
       }
@@ -1510,6 +1515,11 @@ export default {
       }
 
       this.paymentSummary.totalAmount.amount = paymentSummary.totalAmount.amount;
+      if (this.order.wallet_amount) {
+        if (this.paymentSummary.totalAmount.amount <= this.order.wallet_amount) {
+          this.order.payment_method = 'wallet';
+        }
+      }
 
       array = Object.entries(paymentSummary).map(([key, value]) => ({
         title: key,
