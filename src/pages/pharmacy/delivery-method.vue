@@ -1522,7 +1522,7 @@ export default {
       return this.products.some((i) => i.PRODUCT_PRESCRIPTION_REQUIRED || i.PRESCRIPTION_REQUIRED);
     },
     showPaymentMethodSection() {
-      return this.order.paymentSubType ? this.order.paymentSubType !== 'full' && this.order.wallet_amount !== this.paymentSummary.totalAmount.amount : true
+      return this.paymentSummary.totalAmount.amount > this.order.wallet_amount
     }
   }
 };

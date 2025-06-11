@@ -775,6 +775,7 @@ export default {
     },
     onChangePaymentSubType(paymentSubType) {
       this.order = { ...this.order, paymentSubType };
+      this.order.customWalletAmount = 0;
       this.setOrderData(this.order);
     },
     isAnyProductOutOfStock() {
@@ -1284,7 +1285,12 @@ export default {
       this.paymentSummary.totalAmount.amount =
         totalVatAmount + totalAmountExcelVat - couponDiscount;
       if (this.order.paymentType === 'wallet' && this.order.paymentSubType !== 'partial') {
-        this.order.customWalletAmount = this.paymentSummary.totalAmount.amount;
+        // this.order.customWalletAmount = this.paymentSummary.totalAmount.amount <= this.userWalletAmount;
+        if (this.paymentSummary.totalAmount.amount <= this.userWalletAmount) {
+          this.order.customWalletAmount = this.paymentSummary.totalAmount.amount;
+        } else {
+          this.order.customWalletAmount = this.userWalletAmount;
+        }
         this.setOrderData({ ...this.order });
       }
       this.paymentSummary.couponDiscount.amount = couponDiscount;
