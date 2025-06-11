@@ -20,6 +20,15 @@ console.log('serviceworkerinitialized');
 messaging.onBackgroundMessage((payload) => {
     console.log('Background Notification ', payload.notification);
 
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
+        clients.forEach((client) => {
+            client.postMessage({
+                type: 'NOTIFICATION_RECEIVED',
+                payload: payload.notification
+            });
+        });
+    });
+
     // Customize notification here
     // const notificationTitle = 'Background Message Title';
     // const notificationOptions = {

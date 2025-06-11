@@ -9,7 +9,7 @@ var firebaseConfig = {
     messagingSenderId: "729394449872",
     appId: "1:729394449872:web:2041a87a7a3243676b7dd5",
     measurementId: "G-Y7NMJKBRKE"
- }; 
+};
 
 const app = firebase.initializeApp(firebaseConfig)
 const messaging = firebase.messaging();
@@ -18,6 +18,15 @@ console.log('serviceworkerinitialized');
 
 messaging.onBackgroundMessage((payload) => {
     console.log('Background Notification ', payload.notification);
+
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
+        clients.forEach((client) => {
+            client.postMessage({
+                type: 'NOTIFICATION_RECEIVED',
+                payload: payload.notification
+            });
+        });
+    });
 
     // Customize notification here
     // const notificationTitle = 'Background Message Title';
