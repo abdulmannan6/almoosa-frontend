@@ -66,6 +66,18 @@ export default {
           guardianComponents: true,
         },
         {
+          text: "Echocardiogram Reports",
+          icon: "user-report-svg",
+          link: "Echocardiogram Report",
+          guardianComponents: true,
+        },
+                {
+          text: "Cathlab Reports",
+          icon: "user-report-svg",
+          link: "Cathlab Report",
+          guardianComponents: true,
+        },
+        {
           text: "Upcoming Appointment",
           icon: "calendar-svg",
           link: "Upcoming Appointment",

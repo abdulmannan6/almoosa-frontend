@@ -59,6 +59,16 @@ import radiologyReportDoctors from "../pages/radiology-reports/doctor-list";
 import radiologyReportReports from "../pages/radiology-reports/report-list";
 import radiologyReportDetails from "../pages/radiology-reports/report-detail";
 
+import echocardiogramReportModule from "../pages/echocardiogram-reports";
+import echocardiogramReportDoctors from "../pages/echocardiogram-reports/doctor-list";
+import echocardiogramReportReports from "../pages/echocardiogram-reports/report-list";
+import echocardiogramReportDetails from "../pages/echocardiogram-reports/report-detail";
+
+import cathlabReportModule from "../pages/cathlab-reports";
+import cathlabReportDoctors from "../pages/cathlab-reports/doctor-list";
+import cathlabReportReports from "../pages/cathlab-reports/report-list";
+import cathlabReportDetails from "../pages/cathlab-reports/report-detail";
+
 import patientWalkin from "../pages/queue-system/patient-walkin";
 import checkinDepartments from "../pages/queue-system/checkin-departments";
 import queueDoctors from "../pages/queue-system/queue-doctors";
@@ -558,6 +568,76 @@ const routes = [
             component: radiologyReportDetails,
             meta: {
               title: "Radiology Report - Details | Almoosa Health Group",
+            },
+          },
+        ],
+      },
+      {
+        path: "echocardiogram-report",
+        component: echocardiogramReportModule,
+        children: [
+          {
+            path: "",
+            name: "Echocardiogram Report",
+            redirect: { name: "Echocardiogram Report Doctors" },
+          },
+          {
+            path: "doctors",
+            name: "Echocardiogram Report Doctors",
+            component: echocardiogramReportDoctors,
+            meta: {
+              title: "Echocardiogram Report - Select Doctor | Almoosa Health Group",
+            },
+          },
+          {
+            path: "reports",
+            name: "Echocardiogram Reports",
+            component: echocardiogramReportReports,
+            meta: {
+              title: "Echocardiogram Report - Reports | Almoosa Health Group",
+            },
+          },
+          {
+            path: "reports/details",
+            name: "Echocardiogram Report Details",
+            component: echocardiogramReportDetails,
+            meta: {
+              title: "Echocardiogram Report - Details | Almoosa Health Group",
+            },
+          },
+        ],
+      },
+            {
+        path: "cathlab-report",
+        component: cathlabReportModule,
+        children: [
+          {
+            path: "",
+            name: "Cathlab Report",
+            redirect: { name: "Cathlab Report Doctors" },
+          },
+          {
+            path: "doctors",
+            name: "Cathlab Report Doctors",
+            component: cathlabReportDoctors,
+            meta: {
+              title: "Cathlab Report - Select Doctor | Almoosa Health Group",
+            },
+          },
+          {
+            path: "reports",
+            name: "Cathlab Reports",
+            component: cathlabReportReports,
+            meta: {
+              title: "Cathlab Report - Reports | Almoosa Health Group",
+            },
+          },
+          {
+            path: "reports/details",
+            name: "Cathlab Report Details",
+            component: cathlabReportDetails,
+            meta: {
+              title: "Cathlab Report - Details | Almoosa Health Group",
             },
           },
         ],

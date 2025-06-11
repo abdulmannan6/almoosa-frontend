@@ -267,6 +267,8 @@
     "Upcoming Appointment": "Upcoming Appointment",
     "Lab Works": "Lab Works",
     "Radiology Reports": "Radiology Reports",
+    "Echocardiogram Reports": "Echocardiogram Reports",
+    "Cathlab Reports": "Cathlab Reports",
     "My Medications": "My Medications",
     "Medical Insurance": "Medical Insurance",
     "My Timelines": "My Timelines",
@@ -509,6 +511,20 @@
   },
   "radiologyReport": {
     "title": "Radiology Reports",
+    "viewDetails": "View Details",
+    "reports": "Lab Reports",
+    "appointmentSession": "Appointment Session",
+    "search": "Search Reports"
+  },
+  "echocardiogramReport": {
+    "title": "Echocardiogram Reports",
+    "viewDetails": "View Details",
+    "reports": "Lab Reports",
+    "appointmentSession": "Appointment Session",
+    "search": "Search Reports"
+  },
+    "cathlabReport": {
+    "title": "CathLab Reports",
     "viewDetails": "View Details",
     "reports": "Lab Reports",
     "appointmentSession": "Appointment Session",

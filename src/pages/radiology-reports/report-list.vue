@@ -43,25 +43,24 @@
               </div>
               <div class="appointment-details">
                 <div class="doctor-name">
-                  {{ report.test_name }}
+                  {{ report.report_title }}
                 </div>
                 <div class="doctor-speciality">
-                  {{ getLongDateAndTimeFromDate(report.dated, true) }}
+                  {{ getLongDateAndTimeFromDate(report.bill_date, false) }}
                 </div>
                 <div class="appointment-status">
-                  {{ report[getLocaleKey("result")] }}
+                  <!-- {{ report[getLocaleKey("result")] }} -->
+                  {{ report.bill_number }}
                 </div>
               </div>
               <div
                 class="report-action-buttons"
                 v-if="
-                  showActionButtons &&
-                  report.report_file &&
-                  report.report_file.path
+                  showActionButtons && report.bill_number && report.report_title
                 "
               >
                 <button
-                  v-if="report.report_url"
+                  v-if="report.bill_number"
                   class="btn btn-conditional start-call-button"
                   @click.stop="viewReport(report)"
                 >
@@ -124,13 +123,18 @@ export default {
         return;
       }
       reportService
-        .getReportsWithAppointments(this.getSelectedRadiologyReportSession.id)
+        .getReportsWithAppointments(
+          this.getSelectedRadiologyReportSession.id,
+          "rad"
+        )
         .then(
           (response) => {
             if (response.data.status) {
-              let data = response.data.data.items.filter(
-                (x) => x.type.toLowerCase() === "radiology"
-              );
+              // let data = response.data.data.items.filter(
+              //   (x) => x.type.toLowerCase() === "radiology"
+              // );
+              let data = response.data.data.items;
+
               this.reports = [...data];
               this.filteredList = [...data];
             } else {
@@ -155,8 +159,20 @@ export default {
       this.setSelectedRadiologyReport(report);
       this.navigateTo("Radiology Report Details");
     },
+    // viewReport(report) {
+    //   window.open(report.report_url, "_blank");
+    // },
     viewReport(report) {
-      window.open(report.report_url, "_blank");
+      console.log("Viewing report: ", report);
+
+      const lang = this.$i18n.locale;
+      const billNumber = report.bill_number;
+
+      // Construct full URL
+      const url = `${process.env.VUE_APP_SERVER}api/v1/medical-reports/pdf/fetch/rad?report_id=${billNumber}`;
+      console.log("Opening PDF report:", url);
+      window.open(url, "_blank");
+      console.log("Final Report URL:", url);
     },
     downloadReport(report) {
       let file = {

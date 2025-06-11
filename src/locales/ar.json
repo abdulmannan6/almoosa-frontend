@@ -266,6 +266,8 @@
     "Upcoming Appointment": "موعدك القادم",
     "Lab Works": "المختبر",
     "Radiology Reports": "تقارير الأشعة",
+    "Echocardiogram Reports": "تقارير تخطيط صدى القلب",
+    "Cathlab Reports": "تقارير مختبر القسطرة",
     "My Medications": "الأدوية",
     "Medical Insurance": "التأمين الطبي",
     "Queue System": "نظام الانتظار",
@@ -506,6 +508,20 @@
   },
   "radiologyReport": {
     "title": "تقارير الأشعة",
+    "viewDetails": "عرض التفاصيل",
+    "reports": "تقارير المعمل",
+    "appointmentSession": "جلسة التعيين",
+    "search": "ابحث عن التقارير"
+  },
+    "echocardiogramReport": {
+    "title": "تقارير تخطيط صدى القلب",
+    "viewDetails": "عرض التفاصيل",
+    "reports": "تقارير المعمل",
+    "appointmentSession": "جلسة التعيين",
+    "search": "ابحث عن التقارير"
+  },
+    "cathlabReport": {
+    "title": "تقارير مختبر القسطرة",
     "viewDetails": "عرض التفاصيل",
     "reports": "تقارير المعمل",
     "appointmentSession": "جلسة التعيين",

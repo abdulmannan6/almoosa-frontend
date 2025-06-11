@@ -47,9 +47,9 @@
                     {{ parseAppointmentSpeciality(appointment) }}
                   </div>
                   <div class="doctor-speciality">
-                    {{ getFullName(appointment.doctor, $t("dr")) }}
+                    {{ getFullName(appointment.doctor) }}
                   </div>
-                  <div class="appointment-status">
+                  <!-- <div class="appointment-status">
                     <div class="appointment-time-span">
                       {{
                         appointment.start_time
@@ -63,7 +63,7 @@
                           : ""
                       }}
                     </div>
-                  </div>
+                  </div> -->
                   <button
                     class="btn btn-conditional start-call-button"
                     @click="viewDetails(appointment)"
@@ -104,6 +104,7 @@ export default {
   methods: {
     ...mapActions("labwork", ["setSelectedLabWork"]),
     fetchAppointments() {
+      console.log("Fetching lab work appointments...");
       reportService
         .getAppointmentsWithReports(this.getUserInfo.mrn_number, "lab")
         .then(

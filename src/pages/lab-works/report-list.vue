@@ -40,14 +40,16 @@
               </div>
               <div class="appointment-details">
                 <div class="doctor-name">
-                  {{ report.test_name }}
+                  <!-- {{ report.test_name }} -->
+                  {{ report.bill_number }}
                 </div>
                 <div class="doctor-speciality text-muted">
-                  {{ getLongDateAndTimeFromDate(report.dated, true) }}
+                  <!-- {{ getLongDateAndTimeFromDate(report.dated, true) }} -->
+                  {{ getLongDateAndTimeFromDate(report.bill_date, true) }}
                 </div>
-                <div class="doctor-speciality text-muted">
+                <!-- <div class="doctor-speciality text-muted">
                   {{ $t("range") + ": " + (report.normal_range || "N/A") }}
-                </div>
+                </div> -->
                 <div class="appointment-status">
                   {{
                     (report[getLocaleKey("result")] || "") +
@@ -61,13 +63,11 @@
               <div
                 class="report-action-buttons"
                 v-if="
-                  showActionButtons &&
-                  report.report_file &&
-                  report.report_file.path
+                  showActionButtons && report.bill_date && report.bill_number
                 "
               >
                 <button
-                  v-if="report.report_url"
+                  v-if="report.bill_number"
                   class="btn btn-conditional start-call-button"
                   @click.stop="viewReport(report)"
                 >
@@ -137,31 +137,36 @@ export default {
         this.navigateTo("Lab Work Doctors");
         return;
       }
-      reportService.getReportsWithAppointments(this.getSelectedLabWork.id).then(
-        (response) => {
-          if (response.data.status) {
-            let data = response.data.data.items.filter(
-              (x) => x.type.toLowerCase() === "lab"
-            );
-            this.reports = [...data];
-            this.filteredList = [...data];
-          } else {
+      console.log("Selected Lab Work: ", this.getSelectedLabWork);
+      reportService
+        .getReportsWithAppointments(this.getSelectedLabWork.id, "lab")
+        .then(
+          (response) => {
+            if (response.data.status) {
+              // let data = response.data.data.items.filter(
+              //   (x) => x.type.toLowerCase() === "lab"
+              // );
+              let data = response.data.data.items;
+              console.log("Lab Work Reports: ", data);
+              this.reports = [...data];
+              this.filteredList = [...data];
+            } else {
+              this.reports = [];
+              this.filteredList = [];
+              this.failureToast(response.data.messsage);
+            }
+          },
+          (error) => {
             this.reports = [];
             this.filteredList = [];
-            this.failureToast(response.data.messsage);
+            if (!this.isAPIAborted(error))
+              this.failureToast(
+                error.response &&
+                  error.response.data &&
+                  error.response.data.message
+              );
           }
-        },
-        (error) => {
-          this.reports = [];
-          this.filteredList = [];
-          if (!this.isAPIAborted(error))
-            this.failureToast(
-              error.response &&
-                error.response.data &&
-                error.response.data.message
-            );
-        }
-      );
+        );
     },
     getStatusClass(status) {
       const statusCode = status || "";
@@ -174,7 +179,32 @@ export default {
       }
     },
     viewReport(report) {
-      window.open(report.report_url, "_blank");
+      console.log("Viewing report: ", report);
+
+      const lang = this.$i18n.locale;
+      const billNumber = report.bill_number;
+
+      // Construct full URL
+      const url = `${process.env.VUE_APP_SERVER}api/v1/medical-reports/pdf/${lang}/lab-report?bill_number=${billNumber}`;
+      console.log("Opening PDF report:", url);
+      window.open(url, "_blank");
+      console.log("Final Report URL:", url);
+      return;
+      reportService
+        .getReportUrl(url) // assuming it takes the full URL
+        .then((response) => {
+          if (response.data.status) {
+            let data = response.data.data.items;
+            console.log("Lab Work Reports: ", data);
+          } else {
+            this.failureToast(response.data.message);
+          }
+        })
+        .catch((error) => {
+          if (!this.isAPIAborted(error)) {
+            this.failureToast(error.response.data.message);
+          }
+        });
     },
     downloadReport(report) {
       let file = {

@@ -7,6 +7,8 @@ import appointment from './modules/appointment'
 import promotion from './modules/promotion'
 import labwork from './modules/labwork'
 import radiologyReport from './modules/radiology-report'
+import echocardiogramReport from "./modules/echocardiogram-report";
+import cathlabReport from "./modules/cathlab-report";
 import healthEducation from './modules/health-education'
 import myTimeline from './modules/my-timeline'
 import myMedication from './modules/my-medication'
@@ -38,7 +40,9 @@ export const store = new Vuex.Store({
     servicesPackages,
     systemConfig,
     symptoms,
-    medicalReports
+    medicalReports,
+    echocardiogramReport,
+    cathlabReport
   }
 });
 
