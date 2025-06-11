@@ -371,8 +371,8 @@ export default {
           value: "tamara",
         },
         {
-          icon: require("../../assets/images/pharmacy/hyper-pay.png"),
-          name: "hyperpay",
+          icon: require("../../assets/images/pharmacy/credit-debit.svg"),
+          name: "credit/debitCard",
           value: "hyperpay",
         },
       ],
@@ -621,11 +621,11 @@ export default {
           }
           this.vatTax = vat.VALUE_NUMERIC ? vat.VALUE_NUMERIC : 0;
           this.freeDeliveryAmount = freeDelivery.VALUE_NUMERIC;
-          this.homeDeliveryDetail = homeDelivery;
-          this.regularPickupDetail = regularPickup;
-          this.pickupNowDetail = pickupNow;
-          this.fastDeliveryDetail = fastDelivery;
-          this.pickupAddress = pickupAddress;
+          this.homeDeliveryDetail = homeDelivery || this.homeDeliveryDetail;
+          this.regularPickupDetail = regularPickup || this.regularPickupDetail;
+          this.pickupNowDetail = pickupNow || this.pickupNowDetail;
+          this.fastDeliveryDetail = fastDelivery || this.fastDeliveryDetail;
+          this.pickupAddress = pickupAddress || this.pickupAddress;
           this.fastDeliveryCharges = {
             ...fastDeliveryCharges,
             VALUE_NUMERIC: fastDeliveryAmount.VALUE_NUMERIC,
@@ -1482,7 +1482,8 @@ export default {
               deliveryAmount += div * this.deliverySettings.costIncrementByRadius;
             }
 
-            paymentSummary.deliveryCharges.amount = deliveryAmount + this.deliverySettings.shippingCharges;
+            paymentSummary.deliveryCharges.amount = deliveryAmount;
+            // paymentSummary.deliveryCharges.amount = deliveryAmount + this.deliverySettings.shippingCharges;
           }
           if (this.subDeliveryType == 'fast_delivery') {
             paymentSummary.fastDeliveryCharges.amount = this.deliverySettings.fastShippingCharges;
@@ -1521,7 +1522,7 @@ export default {
       return this.products.some((i) => i.PRODUCT_PRESCRIPTION_REQUIRED || i.PRESCRIPTION_REQUIRED);
     },
     showPaymentMethodSection() {
-      return this.order.paymentSubType ? this.order.paymentSubType !== 'full' && this.order.wallet_amount !== this.paymentSummary.totalAmount.amount : true
+      return this.paymentSummary.totalAmount.amount > this.order.wallet_amount
     }
   }
 };

@@ -385,7 +385,7 @@ export default {
         startSlider() {
             this.intervalId = setInterval(() => {
                 this.currentIndex = (this.currentIndex + 1) % this.offers.length;
-            }, 1500);
+            }, 2500);
         },
 
     },
@@ -577,6 +577,7 @@ export default {
                 object-fit: cover;
                 border-radius: 14px;
                 display: block;
+                cursor: pointer;
             }
         }
     }

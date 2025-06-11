@@ -28,7 +28,9 @@
           <div class="particular-menu" @click="goToTicketLiting()">
             <div class="menu-icon">
               <!-- <span  v-if=" !unreadCountLoading && supportUnreadCount > 0 && hasToken" class="notify"></span> -->
-              <span v-if="supportUnreadCount > 0 && hasToken && (firstUnreadCountLoaded || !unreadCountLoading)" class="notify"></span>
+              <span v-if="supportUnreadCount > 0 && hasToken && (firstUnreadCountLoaded || !unreadCountLoading)"
+                class="notify">  {{ supportUnreadCount > 99 ? '99+' : supportUnreadCount }}</span>
+                
               <img src="../../assets/images/header/support.svg" alt="">
             </div>
             <div class="menu-text">
@@ -196,22 +198,23 @@
 
       .menu-icon {
         position: relative;
-          .notify{
+
+        .notify {
           position: absolute;
-          top: 4px;
+          top: -5px;
           left: 0px;
-          width: 8px;
-          height: 8px;
+          width: 18px;
+          height: 18px;
           border-radius: 50%;
           display: flex;
           justify-content: center;
           align-items: start;
           color: white;
-          font-size: 8px;
+          font-size: 9px;
           font-weight: 400;
           background-color: red;
 
-      }    
+        }
 
         span {
           position: absolute;
@@ -369,11 +372,11 @@ export default {
   data() {
     return {
 
-           unreadCountLoading: true, // true for first load
-    unreadCountRequestInProgress: false,
-    firstUnreadCountLoaded: false, // NEW FLAG
-          // unreadCountLoading: true,
-      unreadInterval: null, 
+      unreadCountLoading: true, // true for first load
+      unreadCountRequestInProgress: false,
+      firstUnreadCountLoaded: false, // NEW FLAG
+      // unreadCountLoading: true,
+      unreadInterval: null,
       //  supportUnreadCount,
       terms: "",
       searchOpen: false,
@@ -417,36 +420,36 @@ export default {
     //  for support notification
     ...mapActions("pharmacy", ["setSupportUnreadCount"]),
 
-    
+
 
     fetchSupportUnreadCount() {
-  if (this.unreadCountRequestInProgress) return;
-  this.unreadCountLoading = !this.firstUnreadCountLoaded; // Only true for first load
-  this.unreadCountRequestInProgress = true;
-  const token = userService.getToken();
-  if (token) {
-    userService.getUnreadMessage('')
-      .then((response) => {
-        let count = response.data.data.unreadCount;
-        count = parseInt(count, 10) || 0;
-        this.setSupportUnreadCount(count);
-        this.firstUnreadCountLoaded = true; // Mark as loaded after first response
-      })
-      .catch(() => {
+      if (this.unreadCountRequestInProgress) return;
+      this.unreadCountLoading = !this.firstUnreadCountLoaded; // Only true for first load
+      this.unreadCountRequestInProgress = true;
+      const token = userService.getToken();
+      if (token) {
+        userService.getUnreadMessage('')
+          .then((response) => {
+            let count = response.data.data.unreadCount;
+            count = parseInt(count, 10) || 0;
+            this.setSupportUnreadCount(count);
+            this.firstUnreadCountLoaded = true; // Mark as loaded after first response
+          })
+          .catch(() => {
+            this.setSupportUnreadCount(0);
+            this.firstUnreadCountLoaded = true;
+          })
+          .finally(() => {
+            this.unreadCountLoading = false;
+            this.unreadCountRequestInProgress = false;
+          });
+      } else {
         this.setSupportUnreadCount(0);
-        this.firstUnreadCountLoaded = true;
-      })
-      .finally(() => {
         this.unreadCountLoading = false;
         this.unreadCountRequestInProgress = false;
-      });
-  } else {
-    this.setSupportUnreadCount(0);
-    this.unreadCountLoading = false;
-    this.unreadCountRequestInProgress = false;
-    this.firstUnreadCountLoaded = true;
-  }
-},
+        this.firstUnreadCountLoaded = true;
+      }
+    },
 
 
     // fetchSupportUnreadCount() {
@@ -542,7 +545,6 @@ export default {
       this.showNotificationsDialog = false;
     },
     handleClickOutside() {
-      console.log(this.$refs.myAccount, 'my-account')
       if (this.showMyAccountDialog && !this.$refs.myAccount.contains(event.target)) {
         this.showMyAccountDialog = false;
       }
@@ -709,7 +711,6 @@ export default {
       if (this.$route.name != "Profile") this.navigateTo("Profile");
     },
     myReviews() {
-      console.log(this.$route.name);
       if (this.$route.name != "My Reviews") this.navigateTo("My Reviews");
     },
     switchToMyProfile() {
@@ -730,9 +731,16 @@ export default {
   },
   mounted() {
     this.fetchSupportUnreadCount();
-     this.unreadInterval = setInterval(() => {
+    this.unreadInterval = setInterval(() => {
       this.fetchSupportUnreadCount();
     }, 10000);
+
+    navigator.serviceWorker.addEventListener('message', (event) => {
+      console.log(event.data, 'event.data')
+      if (event.data && event.data.type === 'NOTIFICATION_RECEIVED') {
+        this.setSupportUnreadCount(this.supportUnreadCount ? supportUnreadCount++ : 1);
+      }
+    });
 
     let layout = "ltr";
     if (userService.getSelectedLayout()) {
@@ -751,7 +759,7 @@ export default {
       this.search = search;
     }
   },
-   beforeDestroy() {
+  beforeDestroy() {
     // Clear the interval when component is destroyed
     if (this.unreadInterval) {
       clearInterval(this.unreadInterval);

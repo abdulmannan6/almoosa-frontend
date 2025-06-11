@@ -49,7 +49,8 @@
                 <span class="presc-req no-stock" v-else-if="isProductOfferExpired(product)">
                   {{ $t("offerExpired") }}
                 </span>
-                <template v-if="!isProductOutOfStock(product) && !product.FREE_PRODUCT_IS_NO_STOCK && !isProductOfferExpired(product)">
+                <template
+                  v-if="!isProductOutOfStock(product) && !product.FREE_PRODUCT_IS_NO_STOCK && !isProductOfferExpired(product)">
                   <div class="product-price" v-if="isFreeProduct(product)">
                     <span>{{ $t("SAR") }} 0</span>
                   </div>
@@ -406,8 +407,8 @@ export default {
           value: "tamara",
         },
         {
-          icon: require("../../assets/images/pharmacy/hyper-pay.png"),
-          name: "hyperpay",
+          icon: require("../../assets/images/pharmacy/credit-debit.svg"),
+          name: "credit/debitCard",
           value: "hyperpay",
         },
       ],
@@ -774,6 +775,7 @@ export default {
     },
     onChangePaymentSubType(paymentSubType) {
       this.order = { ...this.order, paymentSubType };
+      this.order.customWalletAmount = 0;
       this.setOrderData(this.order);
     },
     isAnyProductOutOfStock() {
@@ -992,10 +994,10 @@ export default {
         const { MIN_PURCHASE_AMOUNT } = this.order.couponDetail;
         let myPurchaseExcOffers = 0;
         this.cartProducts.forEach((product) => {
-          if(!product.OFFER_TYPE){
+          if (!product.OFFER_TYPE) {
             myPurchaseExcOffers += product.STOCK_PRICE_X_QUANTITY;
           }
-        }) 
+        })
         return (
           MIN_PURCHASE_AMOUNT <= myPurchaseExcOffers
         );
@@ -1003,18 +1005,18 @@ export default {
         return false;
       }
     },
-    canApplyCoupon(){
+    canApplyCoupon() {
       return this.cartProducts.some(p => !p.OFFER_TYPE);
     },
-    getUnofferedProductsAmount(){
-        let myPurchaseExcOffers = 0;
-        this.cartProducts.forEach((product) => {
-          if(!product.OFFER_TYPE){
-            myPurchaseExcOffers += product.STOCK_PRICE_X_QUANTITY;
-          }
-        }) 
+    getUnofferedProductsAmount() {
+      let myPurchaseExcOffers = 0;
+      this.cartProducts.forEach((product) => {
+        if (!product.OFFER_TYPE) {
+          myPurchaseExcOffers += product.STOCK_PRICE_X_QUANTITY;
+        }
+      })
 
-        return myPurchaseExcOffers;
+      return myPurchaseExcOffers;
     },
     handleCloseFreeShippingDialog(openFreeShippingDialog) {
       this.openFreeShippingDialog = openFreeShippingDialog;
@@ -1200,8 +1202,8 @@ export default {
                   freeProduct.STOCK_PRICE_X_QUANTITY;
                 freeProduct["TOTAL_PRICE_WITHOUT_DISCOUNT"] =
                   this.formatProductPrice(freeProduct["STOCK_PRICE_X_QUANTITY"] +
-                  (freeProduct.STOCK_VAT_PERCENTAGE / 100) *
-                  freeProduct["STOCK_PRICE_X_QUANTITY"]);
+                    (freeProduct.STOCK_VAT_PERCENTAGE / 100) *
+                    freeProduct["STOCK_PRICE_X_QUANTITY"]);
                 freeProduct["TOTAL_PRICE_AFTER_DISCOUNT"] -=
                   +OFFER_DISCOUNT_VALUE;
                 if (freeProduct["TOTAL_PRICE_AFTER_DISCOUNT"] < 0) {
@@ -1283,7 +1285,12 @@ export default {
       this.paymentSummary.totalAmount.amount =
         totalVatAmount + totalAmountExcelVat - couponDiscount;
       if (this.order.paymentType === 'wallet' && this.order.paymentSubType !== 'partial') {
-        this.order.customWalletAmount = this.paymentSummary.totalAmount.amount;
+        // this.order.customWalletAmount = this.paymentSummary.totalAmount.amount <= this.userWalletAmount;
+        if (this.paymentSummary.totalAmount.amount <= this.userWalletAmount) {
+          this.order.customWalletAmount = this.paymentSummary.totalAmount.amount;
+        } else {
+          this.order.customWalletAmount = this.userWalletAmount;
+        }
         this.setOrderData({ ...this.order });
       }
       this.paymentSummary.couponDiscount.amount = couponDiscount;
