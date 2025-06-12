@@ -4,6 +4,21 @@
       <span class="loader"></span>
     </div>
 
+    <!-- THIS IS SEARCH BAR WTTH SEARCH ICON  -->
+    <div class="filters-container-upper">
+      <div class="search-box1 full-width w500">
+        <div class="search-icon" @click="getSupportTickets(1, false)">
+          <i class="fa fa-search" aria-hidden="true"></i>
+        </div>
+        <div class="search-input">
+          <b-form-input :placeholder="$t('searchusersbyTicketID')" id="type-search" type="search"
+            v-model="searchQuery" debounce="1000"></b-form-input>
+        </div>
+      </div>
+
+
+    </div>
+
 
     <div class="button-section">
       <button @click="handleOpenCreateDialog()">{{ $t('createNewTicket') }}</button>
@@ -203,7 +218,7 @@ export default {
       this.status = status;
       this.getSupportTickets();
     },
-    onPageChange(currentPage){
+    onPageChange(currentPage) {
       this.resetPagination(false);
       console.log(this.tickets, 'thsi.tickets')
       this.getSupportTickets(currentPage, true);
@@ -259,7 +274,7 @@ export default {
       return `${formattedDate} at ${formattedTime}`;
     },
     resetPagination(resetCurrentPage = true) {
-      if(resetCurrentPage) this.currentPage = 1;
+      if (resetCurrentPage) this.currentPage = 1;
       this.tickets = [];
       this.currentTicket = {};
       this.currentMsgsPage = 1;
@@ -465,6 +480,65 @@ export default {
 <style scoped lang="scss">
 .ticket-listing {
   padding: 2rem;
+
+  // THIS  IS SEARCH BAR SECOTION 
+  .filters-container {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 2em;
+
+    &-upper {
+      width: 100%;
+      display: flex;
+      gap: 1em;
+      align-items: center;
+
+      .search-box1 {
+        width: 100%;
+        display: flex;
+        gap: 10px;
+        padding-bottom: 1rem;
+
+        .search-input {
+          width: 100%;
+          height: 55px;
+
+          input {
+            color: #6C757D;
+            font-weight: 600;
+            padding-left: 2em;
+            font-size: 12px;
+          }
+        }
+
+        .search-icon {
+          width: 55px;
+          height: 55px;
+        }
+      }
+
+      .download-button {
+        button {
+          width: 168px;
+          height: 55px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: .5em;
+          font-size: 12px;
+          font-weight: 500;
+          color: white;
+          border-radius: 200px;
+          background: #6AB654;
+          border: none;
+          outline: none;
+        }
+      }
+
+    }
+  }
+
 
   .loader-section1 {
     position: fixed;
