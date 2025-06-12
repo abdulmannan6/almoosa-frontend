@@ -17,7 +17,7 @@ const messaging = firebase.messaging();
 console.log('serviceworkerinitialized');
 
 messaging.onBackgroundMessage((payload) => {
-    console.log('Background Notification ', payload.notification);
+    console.log('Background Notification ', payload);
 
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
         clients.forEach((client) => {

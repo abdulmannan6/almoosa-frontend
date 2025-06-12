@@ -1,8 +1,8 @@
 <template>
   <div class="ticket-listing">
-      <div class="loader-section1" v-if="initialLoading">
-  <span class="loader"></span>
-</div>
+    <div class="loader-section1" v-if="initialLoading">
+      <span class="loader"></span>
+    </div>
 
 
     <div class="button-section">
@@ -32,12 +32,13 @@
               <span>{{ getTranslatedStatus(ticket.STATUS) }}</span>
             </td>
             <td>{{ formatToDateOnly(ticket.UPDATED_AT) }}</td>
-            <td>{{ ticket.firstMessage.MESSAGE.slice(0,52) + '...' }}</td>
+            <td>{{ ticket.firstMessage.MESSAGE.slice(0, 52) + '...' }}</td>
             <!-- <td>{{ ticket.lastMessage.MESSAGE }}</td> -->
 
             <td class="btn-style">
-                     
-              <span  v-if="ticket.lastMessage.IS_READ==0 && ticket.USER_ID !=ticket.lastMessage.SENDER_ID" class="notify"> </span>
+
+              <span v-if="ticket.lastMessage.IS_READ == 0 && ticket.USER_ID != ticket.lastMessage.SENDER_ID"
+                class="notify"> </span>
               <button @click="toggleRow(ticket, index)">
                 <img src="../../assets/images/pharmacy/arrow-down.svg" alt="">
               </button>
@@ -50,7 +51,7 @@
                   <div class="chat-header">
                     <img
                       :src="myUser.photo ? getPharmacyImageUrl(myUser.photo.path) : require('../../assets/images/other-images/blank-profile.webp')"
-                      alt="">   
+                      alt="">
                     <div class="message-with-attachment">
                       <div class="top-section">
                         <div class="left-section">
@@ -115,7 +116,8 @@
           </tr>
         </template>
       </table>
-
+      <b-pagination v-model="currentPage" :total-rows="totalRows" :per-page="getPerPageSelection"
+        class="my-0 justify-content-end" v-if="getPerPageSelection" @change="onPageChange"></b-pagination>
     </div>
     <template v-if="showCreateDialog">
       <CreateTicket @onClose="handleCloseTicketDialog($event)" />
@@ -133,13 +135,11 @@ export default {
   components: { CreateTicket },
   data() {
     return {
-        initialLoading: true,
-
-
-
+      initialLoading: true,
       expandedRows: [],
       searchQuery: "",
       totalRows: 1,
+      getPerPageSelection: 10,
       myUser: {},
       currentPage: 1,
       isLoading: false,
@@ -203,6 +203,11 @@ export default {
       this.status = status;
       this.getSupportTickets();
     },
+    onPageChange(currentPage){
+      this.resetPagination(false);
+      console.log(this.tickets, 'thsi.tickets')
+      this.getSupportTickets(currentPage, true);
+    },
     handleDelete(id) {
       const title = this.$t('deleteTicketConfirmation')
       this.confirmModal(title, this.$t('yes'), this.$t('no')).then((confirm) => {
@@ -253,72 +258,39 @@ export default {
       const formattedTime = date.toLocaleTimeString(undefined, timeOptions);
       return `${formattedDate} at ${formattedTime}`;
     },
-    resetPagination() {
-      this.currentPage = 1;
+    resetPagination(resetCurrentPage = true) {
+      if(resetCurrentPage) this.currentPage = 1;
       this.tickets = [];
       this.currentTicket = {};
       this.currentMsgsPage = 1;
       this.totalMsgsPages = 1;
     },
     handleCloseTicketDialog(success) {
-      if(success){
+      if (success) {
         this.resetPagination();
         this.getSupportTickets();
       }
       this.showCreateDialog = false;
     },
 
-        ...mapActions("pharmacy", ["setSupportUnreadCount"]),
+    ...mapActions("pharmacy", ["setSupportUnreadCount"]),
 
-       getSupportTickets(currentPage = 1, isInitial = false) {
-  if (isInitial) this.initialLoading = true;
-  this.currentPage = typeof currentPage === 'number' ? currentPage : 1;
-  let query = `?page=${this.currentPage}&perPage=${this.getPerPageSelection}`;
-  if (this.searchQuery) {
-    query += `&search=${this.searchQuery}`;
-  }
-  if (this.status) {
-    query += `&status=${this.status}`;
-  }
-  EPharmacyService.getSupportTickets(query).then((resp) => {
-    const { status = false } = resp.data;
-    if (status) {
-      const { items, total_records } = resp.data.data;
-      this.tickets = items;
-      this.totalRows = total_records;
-      // const unreadCount = this.tickets.filter(t => t.firstMessage && t.firstMessage.IS_READ == 0).length;
-      // this.setSupportUnreadCount(unreadCount);
-    }
-    if (isInitial) this.initialLoading = false;
-  }).catch(() => {
-    if (isInitial) this.initialLoading = false;
-  });
-},
-
-
-
-
-    // getSupportTickets(currentPage = 1) {
-    //   this.currentPage = currentPage;
-    //   let query = `?page=${this.currentPage}&perPage=${this.getPerPageSelection}`;
-    //   if (this.searchQuery) {
-    //     query += `&search=${this.searchQuery}`;
-    //   }
-    //   if (this.status) {
-    //     query += `&status=${this.status}`
-    //   }
-    //   EPharmacyService.getSupportTickets(query).then((resp) => {
-    //     const { status = false } = resp.data;
-    //     if (status) {
-    //       const { items, total_records } = resp.data.data;
-    //       this.tickets = items;
-    //       this.totalRows = total_records;
-
-    //           const unreadCount = this.tickets.filter(t => t.firstMessage && t.firstMessage.IS_READ == 0).length;
-    // this.setSupportUnreadCount(unreadCount);
-    //     }
-    //   });
-    // },
+    getSupportTickets(currentPage = 1, isInitial = false) {
+      if (isInitial) this.initialLoading = true;
+      this.currentPage = currentPage;
+      let query = `?page=${this.currentPage}&perPage=${this.getPerPageSelection}`;
+      EPharmacyService.getSupportTickets(query).then((resp) => {
+        const { status = false } = resp.data;
+        if (status) {
+          const { items, total_records } = resp.data.data;
+          this.tickets = items;
+          this.totalRows = total_records;
+        }
+        if (isInitial) this.initialLoading = false;
+      }).catch(() => {
+        if (isInitial) this.initialLoading = false;
+      });
+    },
 
     toggleRow(ticket, index) {
       if (this.isRowOpen(index)) {
@@ -336,18 +308,11 @@ export default {
           console.log(resp.data, 'mark as read response');
           if (resp.data && resp.data.status) {
             ticket.lastMessage.IS_READ = 1;
-                        // this.$root.$refs.header && this.$root.$refs.header.fetchSupportUnreadCount();
-                            // Wait 1.5 seconds before fetching unread count to avoid flicker
-    setTimeout(() => {
-      this.$root.$refs.header && this.$root.$refs.header.fetchSupportUnreadCount();
-    }, 1500);
-
+            setTimeout(() => {
+              this.$root.$refs.header && this.$root.$refs.header.fetchSupportUnreadCount();
+            }, 1500);
           }
         });
-      // }
-
-
-
       }
       clearInterval(this.messageTimeInterval);
     },
@@ -477,16 +442,16 @@ export default {
   // },
 
   mounted() {
-  this.getSupportTickets(1, true); // initial load
-  this.myUser = userService.currentUser();
-  // Polling example:
-  this.pollingInterval = setInterval(() => {
-    this.getSupportTickets(this.currentPage, false);
-  }, 15000);
-},
-beforeDestroy() {
-  if (this.pollingInterval) clearInterval(this.pollingInterval);
-},
+    this.getSupportTickets(1, true); // initial load
+    this.myUser = userService.currentUser();
+    // Polling example:
+    this.pollingInterval = setInterval(() => {
+      this.getSupportTickets(this.currentPage, false);
+    }, 15000);
+  },
+  beforeDestroy() {
+    if (this.pollingInterval) clearInterval(this.pollingInterval);
+  },
   computed: {
 
     capitalizedText() {
@@ -503,14 +468,14 @@ beforeDestroy() {
 
   .loader-section1 {
     position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 9999;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
     width: 100%;
     display: flex;
     justify-content: center;
@@ -537,7 +502,8 @@ beforeDestroy() {
       }
     }
   }
-    .loader-section {
+
+  .loader-section {
     width: 100%;
     display: flex;
     justify-content: center;
@@ -594,18 +560,20 @@ beforeDestroy() {
       width: 100%;
       // border: 1px solid #ddd;
       background-color: white;
+
       // status tile for the table
-    .btn-style{
-      display: flex;
-      align-items: center;
-      .notify{
+      .btn-style {
+        display: flex;
+        align-items: center;
+
+        .notify {
           width: 10px;
           height: 10px;
           border-radius: 50%;
           background-color: red;
 
-      }     
-    }
+        }
+      }
 
       .status-tile {
         display: flex;
@@ -636,7 +604,8 @@ beforeDestroy() {
           border-radius: 50%;
           background-color: yellow;
         }
-         .red {
+
+        .red {
           width: 10px;
           height: 10px;
           border-radius: 50%;
