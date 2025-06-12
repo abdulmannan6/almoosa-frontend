@@ -11,8 +11,8 @@
           <i class="fa fa-search" aria-hidden="true"></i>
         </div>
         <div class="search-input">
-          <b-form-input :placeholder="$t('searchusersbyTicketID')" id="type-search" type="search"
-            v-model="searchQuery" debounce="1000"></b-form-input>
+          <b-form-input :placeholder="$t('searchusersbyTicketID')" id="type-search" type="search" v-model="searchQuery"
+            debounce="1000"></b-form-input>
         </div>
       </div>
 
@@ -515,6 +515,12 @@ export default {
         .search-icon {
           width: 55px;
           height: 55px;
+          background: #1E445C;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          color: #fff;
+          cursor: pointer;
         }
       }
 
