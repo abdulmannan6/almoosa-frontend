@@ -1192,6 +1192,23 @@
 "fastDeliveryTimeIsNotAvailable": "Fast delivery time is not available",
 "pickupNowTimeIsNotAvailable": "Pickup now time is not available",
 "noSlotsFound": "No slots found",
-    "credit/debitCard": "Credit/Debit Card"
+    "credit/debitCard": "Credit/Debit Card",
+
+   "normalPickup": "Normal Pickup",
+"expressDelivery": "Express Delivery",
+"homeDelivery": "Home Delivery",
+"normalDelivery": "Normal Delivery",
+"pickupNow": "Pickup Now",
+"readyToPickup": "Ready To Pickup",
+"riderAssigned": "Rider Assigned",
+"open": "Open",
+"readyForPickup": "Ready For Pickup",
+"underProcess": "Under Process",
+"regularPickup": "Regular Pickup",
+"delivered": "Delivered",
+"preparing": "Preparing",
+"orderCreatedDateTime": "Order Created Date & Time:",
+"orderScheduleDateTime": "Order Schedule Date and Time:",
+"cancelOrder":"Cancel Order"
 
 }

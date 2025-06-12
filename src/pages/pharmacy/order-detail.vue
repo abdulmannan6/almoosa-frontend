@@ -12,7 +12,7 @@
             <div class="heading">
                 <span v-if="showCancelForm">{{ $t('cancel-your-order') }}</span>
                 <span v-else-if="(orderStatus == 'active' || orderStatus == 'completed')">{{ $t(`${orderStatus}-order`)
-                }}</span>
+                    }}</span>
                 <span v-else class="danger">{{ $t(`${orderStatus}-order`) }}</span>
             </div>
             <div></div>
@@ -117,13 +117,16 @@
                     </div>
                     <div class="particular-product" v-for="product of order.ITEMS">
                         <div class="product-detail">
-                            <div class="product-image">
+                            <div class="product-image" v-if="product && product.IMAGE">
                                 <img :src="getPharmacyImageUrl(product.IMAGE)" alt="">
+                            </div>
+                            <div class="product-image" v-else>
+                                <img src="../../assets/images/pharmacy/product-placeholder.png" alt="">
                             </div>
                             <div class="product-desc">
                                 <div class="product-title w300">
                                     <span>{{ getLangSpecifiedString(product.PRODUCT_NAME_EN, product.PRODUCT_NAME_AR)
-                                        }}</span>
+                                    }}</span>
                                 </div>
                                 <div class="product-price">
                                     <span>{{ $t('SAR') }} {{ product.TOTAL_PRICE }}</span>
@@ -159,13 +162,13 @@
                             <span>{{ $t('order-schedule') }}</span>
                         </div>
                         <div class="input-field">
-                            <label for="">{{ $t('Order Created Date & Time:') }}</label>
+                            <label for="">{{ $t('orderCreatedDateTime') }}</label>
                             <div class="field-part">
-                                <div class="input">{{ formatDateTime(order.ORDER_DATE) }}</div> 
+                                <div class="input">{{ formatDateTime(order.ORDER_DATE) }}</div>
                             </div>
                         </div>
                         <div class="input-field">
-                            <label for="">{{ $t('Order Schedule Date and Time:') }}</label>
+                            <label for="">{{ $t('orderScheduleDateTime')}}</label>
                             <div class="field-part">
                                 <div class="input">{{ order.SCHEDULE_DATE ? formatDateTime(order.SCHEDULE_DATE) : '-' }}
                                 </div>
@@ -219,13 +222,13 @@
                             <span>{{ $t('order-schedule') }}</span>
                         </div>
                         <div class="input-field">
-                            <label for="">{{ $t('Order Created Date & Time:') }}</label>
+                            <label for="">{{ $t('orderCreatedDateTime') }}</label>
                             <div class="field-part">
                                 <div class="input">{{ formatDateTime(order.ORDER_DATE) }}</div>
                             </div>
                         </div>
                         <div class="input-field">
-                            <label for="">{{ $t('Order Schedule Date and Time:') }}</label>
+                            <label for="">{{ $t('orderScheduleDateTime') }}</label>
                             <div class="field-part">
                                 <div class="input">{{ order.SCHEDULE_DATE ? formatDateTime(order.SCHEDULE_DATE) : '-' }}
                                 </div>
@@ -237,7 +240,7 @@
                             <span>{{ $t('Order Summary') }}</span>
                         </div>
 
-                        <div class="summary-items w300" >
+                        <div class="summary-items w300">
                             <div class="particular-summary-item" v-for="(summary, index) of summaryItems"
                                 :class="{ divider: index == 3 }">
                                 <div class="item-name">
@@ -340,13 +343,13 @@
                                 <span>{{ $t('order-schedule') }}</span>
                             </div>
                             <div class="input-field">
-                                <label for="">{{ $t('Order Created Date & Time:') }}</label>
+                                <label for="">{{ $t('orderCreatedDateTime') }}</label>
                                 <div class="field-part">
                                     <div class="input">{{ formatDateTime(order.ORDER_DATE) }}</div>
                                 </div>
                             </div>
                             <div class="input-field">
-                                <label for="">{{ $t('Order Schedule Date and Time:') }}</label>
+                                <label for="">{{ $t('orderScheduleDateTime') }}</label>
                                 <div class="field-part">
                                     <div class="input">{{ order.SCHEDULE_DATE ? formatDateTime(order.SCHEDULE_DATE) :
                                         '-' }}</div>
@@ -404,7 +407,7 @@
                             </div>
                         </div>
 
-                       
+
 
                     </template>
 
@@ -430,7 +433,7 @@
                     </div>
 
                     <div class="cancel-btn">
-                        <button @click="cancelOrder()" v-if="orderStatus == 'active'">{{ $t('cancel-order') }}</button>
+                        <button @click="cancelOrder()" v-if="orderStatus == 'active'">{{ $t('cancelOrder') }}</button>
                     </div>
                 </template>
 
@@ -692,11 +695,19 @@ export default {
         display: flex;
         gap: 2em;
 
+        @media(max-width: 800px) {
+            flex-direction: column;
+        }
+
         &-left-part {
             width: 50%;
             display: flex;
             flex-direction: column;
             gap: 1.5em;
+
+            @media(max-width: 800px) {
+                width: 100%;
+            }
 
             .section-heading {
                 color: #1E445C;
@@ -1095,6 +1106,11 @@ export default {
             display: flex;
             flex-direction: column;
             gap: 1em;
+
+            @media(max-width: 800px) {
+                width: 100%;
+            }
+
 
             .delivery-address-section {
                 width: 100%;

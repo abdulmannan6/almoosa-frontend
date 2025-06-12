@@ -1187,5 +1187,23 @@
   "fastDeliveryTimeIsNotAvailable": "وقت التوصيل السريع غير متاح",
   "pickupNowTimeIsNotAvailable": "وقت الاستلام الفوري غير متاح",
   "noSlotsFound": "لا توجد خانات متاحة",
-    "credit/debitCard": "بطاقة الائتمان / الخصم"
+    "credit/debitCard": "بطاقة الائتمان / الخصم",
+
+    "normalPickup": "استلام عادي",
+"regularPickup": "استلام منتظم",
+"expressDelivery": "توصيل سريع",
+"homeDelivery": "توصيل للمنزل",
+"normalDelivery": "توصيل عادي",
+"pickupNow": "استلام الآن",
+"readyToPickup": "جاهز للاستلام",
+"riderAssigned": "تم تعيين السائق",
+"open": "مفتوح",
+"readyForPickup": "جاهز للاستلام",
+"underProcess": "قيد المعالجة",
+"delivered": "تم التوصيل",
+"preparing": "قيد التحضير",
+"orderCreatedDateTime": "تاريخ ووقت إنشاء الطلب:",
+"orderScheduleDateTime": "تاريخ ووقت جدولة الطلب:",
+"cancelOrder":"إلغاء الطلب"
+  
 }
