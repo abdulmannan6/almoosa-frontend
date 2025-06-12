@@ -54,6 +54,9 @@
                   <div class="doctor-name">
                     {{ parseAppointmentSpeciality(appointment) }}
                   </div>
+                  <div class="appointment-status">
+                    {{ appointment[getLocaleKey("visit_type")] }}
+                  </div>
                   <div class="doctor-speciality">
                     {{ getFullName(appointment.doctor) }}
                   </div>
@@ -110,7 +113,9 @@ export default {
     },
   },
   methods: {
-    ...mapActions("echocardiogramReport", ["setSelectedEchocardiogramReportSession"]),
+    ...mapActions("echocardiogramReport", [
+      "setSelectedEchocardiogramReportSession",
+    ]),
     fetchAppointments() {
       reportService
         .getAppointmentsWithReports(this.getUserInfo.mrn_number, "echo")

@@ -46,15 +46,15 @@
                   {{ report.service_name }}
                 </div>
                 
-                <div class="doctor-name">
+                <div class="appointment-status">
                   {{ report.client_accession_no }}
                 </div>
                 <div class="doctor-speciality">
-                  {{ getLongDateAndTimeFromDate(report.bill_date, false) }}
+                  {{ getLongDateAndTimeFromDate(report.image_date, true) }}
                 </div>
                 <div class="appointment-status">
                   <!-- {{ report[getLocaleKey("result")] }} -->
-                  {{ report.cpt_code }}
+                  <!-- {{ report.cpt_code }} -->
 
                 </div>
               </div>

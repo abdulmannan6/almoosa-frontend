@@ -54,6 +54,9 @@
                   <div class="doctor-name">
                     {{ parseAppointmentSpeciality(appointment) }}
                   </div>
+                      <div class="appointment-status">
+                      {{ appointment[getLocaleKey('visit_type')] }}
+                  </div>
                   <div class="doctor-speciality">
                     {{ getFullName(appointment.doctor) }}
                   </div>

@@ -2,10 +2,7 @@
   <div
     class="radiology-report-doctors-container page-body-container standard-width"
   >
-    <back-navigation
-      :title="$t('cathlabReport.title')"
-      :backLink="backLink"
-    />
+    <back-navigation :title="$t('cathlabReport.title')" :backLink="backLink" />
     <b-card
       header-tag="div"
       no-body
@@ -53,6 +50,9 @@
                 <div class="appointment-details">
                   <div class="doctor-name">
                     {{ parseAppointmentSpeciality(appointment) }}
+                  </div>
+                  <div class="appointment-status">
+                    {{ appointment[getLocaleKey("visit_type")] }}
                   </div>
                   <div class="doctor-speciality">
                     {{ getFullName(appointment.doctor) }}

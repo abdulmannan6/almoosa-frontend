@@ -46,7 +46,7 @@
                   {{ report.report_title }}
                 </div>
                 <div class="doctor-speciality">
-                  {{ getLongDateAndTimeFromDate(report.bill_date, false) }}
+                  {{ getLongDateAndTimeFromDate(report.bill_date, true) }}
                 </div>
                 <div class="appointment-status">
                   <!-- {{ report[getLocaleKey("result")] }} -->
