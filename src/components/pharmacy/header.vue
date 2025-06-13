@@ -29,8 +29,8 @@
             <div class="menu-icon">
               <!-- <span  v-if=" !unreadCountLoading && supportUnreadCount > 0 && hasToken" class="notify"></span> -->
               <span v-if="supportUnreadCount > 0 && hasToken && (firstUnreadCountLoaded || !unreadCountLoading)"
-                class="notify">  {{ supportUnreadCount > 99 ? '99+' : supportUnreadCount }}</span>
-                
+                class="notify"> {{ supportUnreadCount > 99 ? '99+' : supportUnreadCount }}</span>
+
               <img src="../../assets/images/header/support.svg" alt="">
             </div>
             <div class="menu-text">
@@ -407,8 +407,7 @@ export default {
     ChangePasswordModal,
   },
   computed: {
-    ...mapGetters("pharmacy", ["supportUnreadCount"]),
-    ...mapGetters("pharmacy", ['cartCount']),
+    ...mapGetters("pharmacy", ['cartCount', 'supportUnreadCount']),
     isAuthenticatedUser() {
       return userService.isAuthenticatedUser();
     },
@@ -736,9 +735,19 @@ export default {
     }, 10000);
 
     navigator.serviceWorker.addEventListener('message', (event) => {
-      console.log(event.data, 'event.data')
       if (event.data && event.data.type === 'NOTIFICATION_RECEIVED') {
-        this.setSupportUnreadCount(this.supportUnreadCount ? supportUnreadCount++ : 1);
+        this.setSupportUnreadCount(this.supportUnreadCount ? this.supportUnreadCount + 1 : 1);
+      } else if (event.data && event.data.type === 'NAVIGATE') {
+        console.log(event.data, 'event of the navigation called');
+        const targetUrl = event.data.url;
+        if(targetUrl){
+          window.location.href = targetUrl
+        }
+        // if (window.app && window.app.$router) {
+        //   window.app.$router.push(targetUrl);
+        // } else {
+        //   window.location.href = targetUrl;
+        // }
       }
     });
 

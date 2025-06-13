@@ -1,24 +1,20 @@
 <template>
   <div class="ticket-listing">
-    <div class="loader-section1" v-if="initialLoading">
+    <div class="loader-section1" v-if="initialLoading" style="margin-top: 2em">
       <span class="loader"></span>
     </div>
 
     <!-- THIS IS SEARCH BAR WTTH SEARCH ICON  -->
     <div class="filters-container-upper">
       <div class="search-box1 full-width w500">
-        <div class="search-icon" @click="getSupportTickets(1, false)">
+        <div class="search-icon" @click="getSupportTickets(1, true)">
           <i class="fa fa-search" aria-hidden="true"></i>
         </div>
         <div class="search-input">
-          <b-form-input :placeholder="$t('searchusersbyTicketID')" id="type-search" type="search" v-model="searchQuery"
-            debounce="1000"></b-form-input>
+          <b-form-input :placeholder="$t('searchusersbyTicketID')" id="type-search" type="search" v-model="searchQuery" @input="handleSearchChange($event)"/>
         </div>
       </div>
-
-
     </div>
-
 
     <div class="button-section">
       <button @click="handleOpenCreateDialog()">{{ $t('createNewTicket') }}</button>
@@ -177,7 +173,9 @@ export default {
       ],
       status: '',
       files: [],
+      ticketId: null,
       message: '',
+      searchTimeout: null,
       statusOptions: [
         { title: 'all', value: '' },
         { title: 'onHold', value: 'on_hold' },
@@ -294,12 +292,19 @@ export default {
       if (isInitial) this.initialLoading = true;
       this.currentPage = currentPage;
       let query = `?page=${this.currentPage}&perPage=${this.getPerPageSelection}`;
+      if(this.searchQuery){
+        query += `&search=${this.searchQuery}`;
+      }
       EPharmacyService.getSupportTickets(query).then((resp) => {
         const { status = false } = resp.data;
         if (status) {
           const { items, total_records } = resp.data.data;
           this.tickets = items;
           this.totalRows = total_records;
+          if(this.ticketId){
+            this.toggleRow(this.tickets[0], 0);
+            this.ticketId = null;
+          }
         }
         if (isInitial) this.initialLoading = false;
       }).catch(() => {
@@ -317,10 +322,7 @@ export default {
         this.expandedRows.push(index);
         this.currentMsgsPage = 1;
         this.getTicketMessages(this.currentMsgsPage);
-
-        // ISREAD api is hit
         userService.markAsRead(ticket.ID).then((resp) => {
-          console.log(resp.data, 'mark as read response');
           if (resp.data && resp.data.status) {
             ticket.lastMessage.IS_READ = 1;
             setTimeout(() => {
@@ -333,6 +335,18 @@ export default {
     },
     handleOpenCreateDialog() {
       this.showCreateDialog = true;
+    },
+    handleSearchChange(value){
+      this.searchQuery = value;
+      
+      if(this.searchTimeout){
+        clearTimeout(this.searchTimeout);
+      }
+
+      this.searchTimeout = setTimeout(() => {
+        this.resetPagination();
+        this.getSupportTickets(1, true);
+      }, 1000);
     },
     handleSendMessage() {
       if (this.message) {
@@ -451,15 +465,15 @@ export default {
       }
     }
   },
-  // mounted() {
-  //   this.getSupportTickets();
-  //   this.myUser = userService.currentUser();
-  // },
 
   mounted() {
-    this.getSupportTickets(1, true); // initial load
+    const query = this.$route.query;
+    this.ticketId = query.ticket_id;
+    if(this.ticketId){
+      this.searchQuery = this.ticketId;
+    }
+    this.getSupportTickets(1, true);
     this.myUser = userService.currentUser();
-    // Polling example:
     this.pollingInterval = setInterval(() => {
       this.getSupportTickets(this.currentPage, false);
     }, 15000);
