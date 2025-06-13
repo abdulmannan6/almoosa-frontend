@@ -140,7 +140,24 @@
                     </div>
                 </div>
                 <template v-if="showCancelForm">
-                    <div class="delivery-address-section">
+                      <div class="delivery-address-section" v-if="order.ADDRESS">
+                            <div class="delivery-address-header">
+                                <div class="heading">
+                                    <span>{{ $t('delivery-address') }}</span>
+                                </div>
+                            </div>
+
+                            <div class="address-detail">
+                                <div class="region-name">
+                                    <span>{{ order.ADDRESS.ADDRESS }}</span>
+                                </div>
+                                <div class="street-address w300">
+                                     {{ [order.ADDRESS.STREET, order.ADDRESS.CITY, order.ADDRESS.STATE, order.ADDRESS.COUNTRY].filter(Boolean).join(' ') }}
+                                </div>
+                            </div>
+                        </div>
+
+                    <!-- <div class="delivery-address-section" >
                         <div class="delivery-address-header">
                             <div class="heading">
                                 <span>{{ $t('delivery-address') }}</span>
@@ -155,7 +172,7 @@
                                 Flat no. 25, Building no. 12, Street no. 17, Dammam, Saudi Arabia
                             </div>
                         </div>
-                    </div>
+                    </div> -->
 
                     <div class="pickup-time-section">
                         <div class="heading">
@@ -201,7 +218,25 @@
                     </div>
                 </template>
                 <template v-if="isChatOpen">
-                    <div class="delivery-address-section">
+
+                    <div class="delivery-address-section" v-if="order.ADDRESS">
+                            <div class="delivery-address-header">
+                                <div class="heading">
+                                    <span>{{ $t('delivery-address') }}</span>
+                                </div>
+                            </div>
+
+                            <div class="address-detail">
+                                <div class="region-name">
+                                    <span>{{ order.ADDRESS.ADDRESS }}</span>
+                                </div>
+                                <div class="street-address w300">
+                                     {{ [order.ADDRESS.STREET, order.ADDRESS.CITY, order.ADDRESS.STATE, order.ADDRESS.COUNTRY].filter(Boolean).join(' ') }}
+                                </div>
+                            </div>
+                        </div>
+
+                    <!-- <div class="delivery-address-section">
                         <div class="delivery-address-header">
                             <div class="heading">
                                 <span>{{ $t('delivery-address') }}</span>
@@ -216,7 +251,7 @@
                                 Flat no. 25, Building no. 12, Street no. 17, Dammam, Saudi Arabia
                             </div>
                         </div>
-                    </div>
+                    </div> -->
                     <div class="pickup-time-section">
                         <div class="heading">
                             <span>{{ $t('order-schedule') }}</span>
@@ -321,7 +356,7 @@
                 </div>
                 <template v-else>
                     <template v-if="!showCancelForm">
-                        <div class="delivery-address-section">
+                        <div class="delivery-address-section" v-if="order.ADDRESS">
                             <div class="delivery-address-header">
                                 <div class="heading">
                                     <span>{{ $t('delivery-address') }}</span>
@@ -330,10 +365,10 @@
 
                             <div class="address-detail">
                                 <div class="region-name">
-                                    <span>AL-KHOBAR Asharqia</span>
+                                    <span>{{ order.ADDRESS.ADDRESS }}</span>
                                 </div>
                                 <div class="street-address w300">
-                                    Flat no. 25, Building no. 12, Street no. 17, Dammam, Saudi Arabia
+                                     {{ [order.ADDRESS.STREET, order.ADDRESS.CITY, order.ADDRESS.STATE, order.ADDRESS.COUNTRY].filter(Boolean).join(' ') }}
                                 </div>
                             </div>
                         </div>

@@ -108,7 +108,7 @@
                                         </div>
                                         <div class="schedule">
                                             <div class="heading">
-                                                <span>{{ $t('Order Create Date & Time: ') }}</span>
+                                                <span>{{ $t('orderCreatedDateTime') }}</span>
                                             </div>
                                             <div class="schedule-text w200">{{ formatDateTime(order.CREATED_AT) }}</div>
                                         </div>
