@@ -737,17 +737,6 @@ export default {
     navigator.serviceWorker.addEventListener('message', (event) => {
       if (event.data && event.data.type === 'NOTIFICATION_RECEIVED') {
         this.setSupportUnreadCount(this.supportUnreadCount ? this.supportUnreadCount + 1 : 1);
-      } else if (event.data && event.data.type === 'NAVIGATE') {
-        console.log(event.data, 'event of the navigation called');
-        const targetUrl = event.data.url;
-        if(targetUrl){
-          window.location.href = targetUrl
-        }
-        // if (window.app && window.app.$router) {
-        //   window.app.$router.push(targetUrl);
-        // } else {
-        //   window.location.href = targetUrl;
-        // }
       }
     });
 
