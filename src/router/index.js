@@ -897,7 +897,7 @@ const routes = [
               title: "Queue Appointment| Almoosa Health Group",
             },
           },
-          
+
           {
             path: "ticket-list",
             name: "Ticket List",
@@ -1382,6 +1382,7 @@ router.beforeEach((to, from, next) => {
   previousRoute = from;
   resetCancellation();
   if (to.meta.title) document.title = to.meta.title;
+  console.log(userService.isAuthenticatedUser(), 'userService.isAuthenticatedUser()')
   if (
     to.meta.public ||
     to.path === "/callback" ||

@@ -28,16 +28,18 @@ messaging.onBackgroundMessage((payload) => {
     });
   });
 
-  const notificationTitle = payload.notification?.title || 'Notification';
-  const notificationOptions = {
-    body: payload.notification?.body || '',
-    icon: payload.notification?.image,
-    data: {
-      metadata: payload.data?.metadata || '{}',
-    }
-  };
+  if (!payload.notification) {
+    const notificationTitle = payload?.data?.title || 'Notification';
+    const notificationOptions = {
+      body: payload.data?.body || '',
+      icon: payload.data?.image,
+      data: {
+        metadata: payload.data?.metadata || '{}',
+      }
+    };
+    self.registration.showNotification(notificationTitle, notificationOptions);
+  }
 
-  self.registration.showNotification(notificationTitle, notificationOptions);
 
   // Customize notification here
   // const notificationTitle = 'Background Message Title';
@@ -52,7 +54,7 @@ messaging.onBackgroundMessage((payload) => {
 self.addEventListener('notificationclick', function (event) {
   event.notification.close();
 
-  if (event.notification.data) {
+  if (event.notification.data && event.notification.data.metadata) {
     let metadata = {};
     try {
       metadata = JSON.parse(event.notification.data.metadata || '{}');
