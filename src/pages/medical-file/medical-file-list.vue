@@ -71,10 +71,28 @@ export default {
           link: "Echocardiogram Report",
           guardianComponents: true,
         },
-                {
+        {
           text: "Cathlab Reports",
           icon: "user-report-svg",
           link: "Cathlab Report",
+          guardianComponents: true,
+        },
+        {
+          text: "Ecg Reports",
+          icon: "user-report-svg",
+          link: "Ecg Report",
+          guardianComponents: true,
+        },
+        {
+          text: "Eeg Reports",
+          icon: "user-report-svg",
+          link: "Eeg Report",
+          guardianComponents: true,
+        },
+        {
+          text: "Sleep Disorder Reports",
+          icon: "user-report-svg",
+          link: "Sleep Disorder Report",
           guardianComponents: true,
         },
         {

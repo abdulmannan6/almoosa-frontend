@@ -268,6 +268,9 @@
     "Radiology Reports": "تقارير الأشعة",
     "Echocardiogram Reports": "تقارير تخطيط صدى القلب",
     "Cathlab Reports": "تقارير مختبر القسطرة",
+    "Ecg Reports": "تقارير تخطيط القلب",
+    "Eeg Reports": "تقارير تخطيط الدماغ الكهربائي",
+    "Sleep Disorder Reports": "تقارير اضطرابات النوم",
     "My Medications": "الأدوية",
     "Medical Insurance": "التأمين الطبي",
     "Queue System": "نظام الانتظار",
@@ -527,6 +530,27 @@
     "appointmentSession": "جلسة التعيين",
     "search": "ابحث عن التقارير"
   },
+    "ecgReport": {
+    "title": "تقارير تخطيط القلب",
+    "viewDetails": "عرض التفاصيل",
+    "reports": "تقارير المعمل",
+    "appointmentSession": "جلسة التعيين",
+    "search": "ابحث عن التقارير"
+  },
+  "eegReport": {
+    "title": "تقارير تخطيط الدماغ الكهربائي",
+    "viewDetails": "عرض التفاصيل",
+    "reports": "تقارير المعمل",
+    "appointmentSession": "جلسة التعيين",
+    "search": "ابحث عن التقارير"
+  },
+  "sleepDisorderReport": {
+    "title": "تقارير اضطرابات النوم",
+    "viewDetails": "عرض التفاصيل",
+    "reports": "تقارير المعمل",
+    "appointmentSession": "جلسة التعيين",
+    "search": "ابحث عن التقارير"
+  },
   "footer": {
     "allRights": "جميع الحقوق محفوظة مجموعة الموسى الصحية"
   },
@@ -781,6 +805,11 @@
   "noData": "لا يوجد بيانات",
   "noRadiologyReport": "لا توجد تقارير أشعة لعرضها!",
   "noLabReports": "لا توجد تقارير مختبر لعرضها!",
+  "noEchocardiogramReports": "لا توجد تقارير تخطيط صدى القلب لعرضها!",
+  "noCathlabReports": "لا توجد تقارير مختبر القسطرة لعرضها!",
+  "noEcgReports": "لا توجد تقارير تخطيط القلب لعرضها!",
+  "noEegReports": "لا توجد تقارير تخطيط الدماغ الكهربائي لعرضها!",
+  "noSleepDisorderReports": "لا توجد تقارير اضطرابات النوم لعرضها!",
   "noRecord": "لا يوجد سجلات",
   "cantJoinCall": "غير مسموح له بالانضمام إلى المكالمة",
   "cantJoinCallPaymetPending": "الدفع معلق لهذا الموعد. لا يمكن الانضمام إلى المكالمة",

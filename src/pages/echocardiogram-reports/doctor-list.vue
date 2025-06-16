@@ -23,7 +23,7 @@
             {{ $t("loading") }}
           </div>
           <div class="no-data" v-else-if="!reportAppointments.length">
-            {{ $t("noRadiologyReport") }}
+            {{ $t("noEchocardiogramReports") }}
           </div>
           <template v-else>
             <div

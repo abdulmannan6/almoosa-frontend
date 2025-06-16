@@ -69,6 +69,21 @@ import cathlabReportDoctors from "../pages/cathlab-reports/doctor-list";
 import cathlabReportReports from "../pages/cathlab-reports/report-list";
 import cathlabReportDetails from "../pages/cathlab-reports/report-detail";
 
+import ecgReportModule from "../pages/ecg-reports";
+import ecgReportDoctors from "../pages/ecg-reports/doctor-list";
+import ecgReportReports from "../pages/ecg-reports/report-list";
+import ecgReportDetails from "../pages/ecg-reports/report-detail";
+
+import eegReportModule from "../pages/eeg-reports";
+import eegReportDoctors from "../pages/eeg-reports/doctor-list";
+import eegReportReports from "../pages/eeg-reports/report-list";
+import eegReportDetails from "../pages/eeg-reports/report-detail";
+
+import sleepDisorderReportModule from "../pages/sleep-disorder-reports";
+import sleepDisorderReportDoctors from "../pages/sleep-disorder-reports/doctor-list";
+import sleepDisorderReportReports from "../pages/sleep-disorder-reports/report-list";
+import sleepDisorderReportDetails from "../pages/sleep-disorder-reports/report-detail";
+
 import patientWalkin from "../pages/queue-system/patient-walkin";
 import checkinDepartments from "../pages/queue-system/checkin-departments";
 import queueDoctors from "../pages/queue-system/queue-doctors";
@@ -638,6 +653,111 @@ const routes = [
             component: cathlabReportDetails,
             meta: {
               title: "Cathlab Report - Details | Almoosa Health Group",
+            },
+          },
+        ],
+      },
+                  {
+        path: "ecg-report",
+        component: ecgReportModule,
+        children: [
+          {
+            path: "",
+            name: "Ecg Report",
+            redirect: { name: "Ecg Report Doctors" },
+          },
+          {
+            path: "doctors",
+            name: "Ecg Report Doctors",
+            component: ecgReportDoctors,
+            meta: {
+              title: "Ecg Report - Select Doctor | Almoosa Health Group",
+            },
+          },
+          {
+            path: "reports",
+            name: "Ecg Reports",
+            component: ecgReportReports,
+            meta: {
+              title: "Ecg Report - Reports | Almoosa Health Group",
+            },
+          },
+          {
+            path: "reports/details",
+            name: "Ecg Report Details",
+            component: ecgReportDetails,
+            meta: {
+              title: "Ecg Report - Details | Almoosa Health Group",
+            },
+          },
+        ],
+      },
+      {
+        path: "eeg-report",
+        component: eegReportModule,
+        children: [
+          {
+            path: "",
+            name: "Eeg Report",
+            redirect: { name: "Eeg Report Doctors" },
+          },
+          {
+            path: "doctors",
+            name: "Eeg Report Doctors",
+            component: eegReportDoctors,
+            meta: {
+              title: "Eeg Report - Select Doctor | Almoosa Health Group",
+            },
+          },
+          {
+            path: "reports",
+            name: "Eeg Reports",
+            component: eegReportReports,
+            meta: {
+              title: "Eeg Report - Reports | Almoosa Health Group",
+            },
+          },
+          {
+            path: "reports/details",
+            name: "Eeg Report Details",
+            component: eegReportDetails,
+            meta: {
+              title: "Eeg Report - Details | Almoosa Health Group",
+            },
+          },
+        ],
+      },
+            {
+        path: "sleep-disorder--report",
+        component: sleepDisorderReportModule,
+        children: [
+          {
+            path: "",
+            name: "Sleep Disorder Report",
+            redirect: { name: "Sleep Disorder Report Doctors" },
+          },
+          {
+            path: "doctors",
+            name: "Sleep Disorder Report Doctors",
+            component: sleepDisorderReportDoctors,
+            meta: {
+              title: "Sleep Disorder Report - Select Doctor | Almoosa Health Group",
+            },
+          },
+          {
+            path: "reports",
+            name: "Sleep Disorder Reports",
+            component: sleepDisorderReportReports,
+            meta: {
+              title: "Sleep Disorder Report - Reports | Almoosa Health Group",
+            },
+          },
+          {
+            path: "reports/details",
+            name: "Sleep Disorder Report Details",
+            component: sleepDisorderReportDetails,
+            meta: {
+              title: "Sleep Disorder Report - Details | Almoosa Health Group",
             },
           },
         ],
