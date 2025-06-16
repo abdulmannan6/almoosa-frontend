@@ -200,7 +200,7 @@
                             <div class="particular-summary-item" v-for="(summary, index) of summaryItems"
                                 :class="{ divider: index == 3 }">
                                 <div class="item-name">
-                                    <span>{{ summary.title }}</span>
+                                <span>{{ $t(summary.title) }}</span>
                                 </div>
                                 <div class="item-amount">
                                     <span>{{ summary.amount }}</span>
@@ -279,7 +279,7 @@
                             <div class="particular-summary-item" v-for="(summary, index) of summaryItems"
                                 :class="{ divider: index == 3 }">
                                 <div class="item-name">
-                                    <span>{{ summary.title }}</span>
+                                <span>{{ $t(summary.title) }}</span>
                                 </div>
                                 <div class="item-amount">
                                     <span>{{ summary.amount }}</span>
