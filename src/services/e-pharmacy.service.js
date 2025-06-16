@@ -41,7 +41,9 @@ export const EPharmacyService = {
   getAnnouncements,
   getMyDistanceFromPharmacy,
   getPharmacySchedule,
-  updatePharmacySchedule
+  updatePharmacySchedule,
+  getOrderChat,
+  sendOrderMessage
 }
 
 
@@ -330,5 +332,18 @@ function getUserWalletAmount() {
   return axios({
     method: apiPath.ePharmacy.getUserWalletAmount().method,
     url: apiPath.ePharmacy.getUserWalletAmount().url,
+  })
+}
+function getOrderChat(id) {
+  return axios({
+    method: apiPath.ePharmacy.getOrderChat(id).method,
+    url: apiPath.ePharmacy.getOrderChat(id).url,
+  })
+}
+function sendOrderMessage(id, data) {
+  return axios({
+    method: apiPath.ePharmacy.sendOrderMessage(id).method,
+    url: apiPath.ePharmacy.sendOrderMessage(id).url,
+    data
   })
 }
