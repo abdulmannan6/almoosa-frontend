@@ -1187,5 +1187,7 @@
   "fastDeliveryTimeIsNotAvailable": "وقت التوصيل السريع غير متاح",
   "pickupNowTimeIsNotAvailable": "وقت الاستلام الفوري غير متاح",
   "noSlotsFound": "لا توجد خانات متاحة",
-    "credit/debitCard": "بطاقة الائتمان / الخصم"
+  "credit/debitCard": "بطاقة الائتمان / الخصم",
+  "searchusersbyTicketID":"البحث عن المستخدمين عن طريق معرف التذكرة"
+
 }
