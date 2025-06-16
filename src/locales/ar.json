@@ -1140,6 +1140,7 @@
   "youHaveGotFreeDelivery": "لقد حصلت على توصيل مجاني",
   "prescriptionReq": "*وصفة طبية مطلوبة",
   "preOrder-order": "النظام السابق",
+  "preOrder": "النظام السابق",
   "orderScheduleMustBeInside5Days": "يجب أن يكون جدول الطلب في حدود 5 أيام من الآن",
   "dateAndTimeAreInThePast": "التاريخ والوقت في الماضي",
   "tamara": "دفعة تمارا",
@@ -1204,6 +1205,9 @@
 "preparing": "قيد التحضير",
 "orderCreatedDateTime": "تاريخ ووقت إنشاء الطلب:",
 "orderScheduleDateTime": "تاريخ ووقت جدولة الطلب:",
-"cancelOrder":"إلغاء الطلب"
+"cancelOrder":"إلغاء الطلب",
+"shippingCharges": "رسوم الشحن"
+
+
   
 }

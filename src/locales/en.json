@@ -1144,6 +1144,7 @@
 "youHaveGotFreeDelivery": "You have got free delivery",
 "prescriptionReq": "*Prescription required",
 "preOrder-order":"Pre Order",
+"preOrder":"Pre Order",
 "orderScheduleMustBeInside5Days": "Order Schedule must be in the limit of 5 days from now",
 "dateAndTimeAreInThePast": "Date and time are in the past",
 "tamara": "Tamara",
@@ -1209,6 +1210,8 @@
 "preparing": "Preparing",
 "orderCreatedDateTime": "Order Created Date & Time:",
 "orderScheduleDateTime": "Order Schedule Date and Time:",
-"cancelOrder":"Cancel Order"
+"cancelOrder":"Cancel Order",
+"shippingCharges": "Shipping Charges"
+
 
 }

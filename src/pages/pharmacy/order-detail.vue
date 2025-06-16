@@ -425,7 +425,7 @@
                                 <div class="particular-summary-item" v-for="(summary, index) of summaryItems"
                                     :class="{ divider: index == 3 }">
                                     <div class="item-name">
-                                        <span>{{ summary.title }}</span>
+                                        <span>{{ $t(summary.title) }}</span>
                                     </div>
                                     <div class="item-amount">
                                         <span>{{ summary.amount }}</span>
@@ -498,7 +498,7 @@ export default {
                 { title: 'Subtotal (Incl. VAT)', amount: 0 },
                 { title: 'Total VAT', amount: 0 },
                 { title: 'Coupon Discount', amount: 0 },
-                { title: 'Shipping Charges', amount: 0 },
+                { title: 'shippingCharges', amount: 0 },
             ],
             cancelReason: '',
             cancelDescription: '',
