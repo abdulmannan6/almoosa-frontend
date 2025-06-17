@@ -12,7 +12,7 @@
             <div class="heading">
                 <span v-if="showCancelForm">{{ $t('cancel-your-order') }}</span>
                 <span v-else-if="(orderStatus == 'active' || orderStatus == 'completed')">{{ $t(`${orderStatus}-order`)
-                }}</span>
+                    }}</span>
                 <span v-else class="danger">{{ $t(`${orderStatus}-order`) }}</span>
             </div>
             <div></div>
@@ -126,7 +126,7 @@
                             <div class="product-desc">
                                 <div class="product-title w300">
                                     <span>{{ getLangSpecifiedString(product.PRODUCT_NAME_EN, product.PRODUCT_NAME_AR)
-                                        }}</span>
+                                    }}</span>
                                 </div>
                                 <div class="product-price">
                                     <span>{{ $t('SAR') }} {{ product.TOTAL_PRICE }}</span>
@@ -338,7 +338,7 @@
                                 </div>
                             </div>
                         </div>
-                        
+
 
 
                         <div class="particular-chat">
@@ -609,7 +609,7 @@ export default {
                 }
             })
         },
-        
+
         // sendOrderMessage() {
         //     if (!this.message.trim()) return;
         //     EPharmacyService.sendOrderMessage(this.orderId, this.message).then((resp) => {
@@ -1350,13 +1350,18 @@ export default {
 
                                 .attach-btn {
                                     display: flex;
+                                    -webkit-box-align: center;
+                                    -ms-flex-align: center;
                                     align-items: center;
+                                    justify-content: center;
                                     background: none;
-                                    border: none;
                                     color: #1E445C;
                                     font-size: 15px;
                                     cursor: pointer;
                                     margin-right: 10px;
+                                    border: 1px solid darkgrey;
+                                    border-radius: 12px;
+                                    padding: .4rem;
 
                                     i {
                                         font-size: 18px;
