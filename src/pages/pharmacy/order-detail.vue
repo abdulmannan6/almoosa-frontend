@@ -12,7 +12,7 @@
             <div class="heading">
                 <span v-if="showCancelForm">{{ $t('cancel-your-order') }}</span>
                 <span v-else-if="(orderStatus == 'active' || orderStatus == 'completed')">{{ $t(`${orderStatus}-order`)
-                }}</span>
+                    }}</span>
                 <span v-else class="danger">{{ $t(`${orderStatus}-order`) }}</span>
             </div>
             <div></div>
@@ -126,7 +126,7 @@
                             <div class="product-desc">
                                 <div class="product-title w300">
                                     <span>{{ getLangSpecifiedString(product.PRODUCT_NAME_EN, product.PRODUCT_NAME_AR)
-                                        }}</span>
+                                    }}</span>
                                 </div>
                                 <div class="product-price">
                                     <span>{{ $t('SAR') }} {{ product.TOTAL_PRICE }}</span>
@@ -307,28 +307,38 @@
                     <div class="heading">
                         <span>{{ $t('chats') }}</span>
                     </div>
-                    <div class="chat-wrapper" v-for="order of orderChat.items" :key="order.ID">
+
+                    <div class="chat-wrapper">
                         <div class="particular-chat">
                             <div class="chat-header">
                                 <div class="profile-image">
-                                    <!-- <img src="../../assets/images/other-images/blank-profile.webp" alt=""> 613 -->
-                                    <img :src="order.SENDER ? getPharmacyImageUrl(order.SENDER.photo) : require('../../assets/images/other-images/blank-profile.webp')"
-                                        alt="">
+                                    <img src="../../assets/images/other-images/blank-profile.webp" alt="">
                                 </div>
                                 <div class="personal-detail w300">
-                                    <div class="account-name">{{ order.SENDER.first_name + ' ' +
-                                        order.SENDER.family_name }}</div>
-                                    <div class="online-status">{{ formatDateTime(order.CREATED) }}</div>
-
+                                    <div class="account-name">{{ $t('Admin') }}</div>
+                                    <div class="online-status">{{ $t('mins-ago', { minutes: 10 }) }}</div>
                                 </div>
                             </div>
 
                             <div class="message-section w300">
                                 <div class="message">
-                                    {{ order.MESSAGE_TEXT }}
+                                    {{ $t('invalid-prescription-description') }}
+                                </div>
+                                <div class="images">
+                                    <div class="images-wrapper">
+                                        <div class="particular-prescription" v-for="image of [1, 1, 1, 1]">
+                                            <div class="presc-image">
+                                                <img src="../../assets/images/pharmacy/dummy-prescription.png" alt="">
+                                            </div>
+                                            <div class="delete-icon">
+                                                <img src="../../assets/images/pharmacy/delete-icon.svg" alt="">
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         </div>
+
 
 
                         <div class="particular-chat">
@@ -352,8 +362,8 @@
                                         <span>Attach Layout</span>
                                     </button>
                                     <input class="message-input" type="text" v-model="message"
-                                        :placeholder="$t('writeYourMsgHere')" @keyup.enter="sendOrderMessage" />
-                                    <button class="send-btn" @click="sendMessage">
+                                        :placeholder="$t('writeYourMsgHere')" />
+                                    <button class="send-btn">
                                         <i class="fa fa-play"></i>
                                     </button>
                                 </div>
@@ -599,17 +609,18 @@ export default {
                 }
             })
         },
-        sendOrderMessage() {
-            if (!this.message.trim()) return;
-            EPharmacyService.sendOrderMessage(this.orderId, this.message).then((resp) => {
-                const { status } = resp.data;
-                if (status) {
-                    this.successToast(this.$t('messageSentSuccessfully'));
-                    this.getOrderChat();
-                    this.message = '';
-                }
-            });
-        },
+
+        // sendOrderMessage() {
+        //     if (!this.message.trim()) return;
+        //     EPharmacyService.sendOrderMessage(this.orderId, this.message).then((resp) => {
+        //         const { status } = resp.data;
+        //         if (status) {
+        //             this.successToast(this.$t('messageSentSuccessfully'));
+        //             this.getOrderChat();
+        //             this.message = '';
+        //         }
+        //     });
+        // },
         getOrderChat() {
             EPharmacyService.getOrderChat(this.orderId).then((resp) => {
                 console.log(resp.data, 'order chat')
@@ -1339,13 +1350,18 @@ export default {
 
                                 .attach-btn {
                                     display: flex;
+                                    -webkit-box-align: center;
+                                    -ms-flex-align: center;
                                     align-items: center;
+                                    justify-content: center;
                                     background: none;
-                                    border: none;
                                     color: #1E445C;
                                     font-size: 15px;
                                     cursor: pointer;
                                     margin-right: 10px;
+                                    border: 1px solid darkgrey;
+                                    border-radius: 12px;
+                                    padding: .4rem;
 
                                     i {
                                         font-size: 18px;
