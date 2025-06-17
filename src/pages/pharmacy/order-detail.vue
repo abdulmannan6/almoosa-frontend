@@ -117,8 +117,11 @@
                     </div>
                     <div class="particular-product" v-for="product of order.ITEMS">
                         <div class="product-detail">
-                            <div class="product-image">
+                            <div class="product-image" v-if="product && product.IMAGE">
                                 <img :src="getPharmacyImageUrl(product.IMAGE)" alt="">
+                            </div>
+                            <div class="product-image" v-else>
+                                <img src="../../assets/images/pharmacy/product-placeholder.png" alt="">
                             </div>
                             <div class="product-desc">
                                 <div class="product-title w300">
@@ -137,7 +140,25 @@
                     </div>
                 </div>
                 <template v-if="showCancelForm">
-                    <div class="delivery-address-section">
+                    <div class="delivery-address-section" v-if="order.ADDRESS">
+                        <div class="delivery-address-header">
+                            <div class="heading">
+                                <span>{{ $t('delivery-address') }}</span>
+                            </div>
+                        </div>
+
+                        <div class="address-detail">
+                            <div class="region-name">
+                                <span>{{ order.ADDRESS.ADDRESS }}</span>
+                            </div>
+                            <div class="street-address w300">
+                                {{ [order.ADDRESS.STREET, order.ADDRESS.CITY, order.ADDRESS.STATE,
+                                order.ADDRESS.COUNTRY].filter(Boolean).join(' ') }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- <div class="delivery-address-section" >
                         <div class="delivery-address-header">
                             <div class="heading">
                                 <span>{{ $t('delivery-address') }}</span>
@@ -152,20 +173,20 @@
                                 Flat no. 25, Building no. 12, Street no. 17, Dammam, Saudi Arabia
                             </div>
                         </div>
-                    </div>
+                    </div> -->
 
                     <div class="pickup-time-section">
                         <div class="heading">
                             <span>{{ $t('order-schedule') }}</span>
                         </div>
                         <div class="input-field">
-                            <label for="">{{ $t('Order Created Date & Time:') }}</label>
+                            <label for="">{{ $t('orderCreatedDateTime') }}</label>
                             <div class="field-part">
-                                <div class="input">{{ formatDateTime(order.ORDER_DATE) }}</div> 
+                                <div class="input">{{ formatDateTime(order.ORDER_DATE) }}</div>
                             </div>
                         </div>
                         <div class="input-field">
-                            <label for="">{{ $t('Order Schedule Date and Time:') }}</label>
+                            <label for="">{{ $t('orderScheduleDateTime') }}</label>
                             <div class="field-part">
                                 <div class="input">{{ order.SCHEDULE_DATE ? formatDateTime(order.SCHEDULE_DATE) : '-' }}
                                 </div>
@@ -180,7 +201,7 @@
                             <div class="particular-summary-item" v-for="(summary, index) of summaryItems"
                                 :class="{ divider: index == 3 }">
                                 <div class="item-name">
-                                    <span>{{ summary.title }}</span>
+                                    <span>{{ $t(summary.title) }}</span>
                                 </div>
                                 <div class="item-amount">
                                     <span>{{ summary.amount }}</span>
@@ -198,7 +219,26 @@
                     </div>
                 </template>
                 <template v-if="isChatOpen">
-                    <div class="delivery-address-section">
+
+                    <div class="delivery-address-section" v-if="order.ADDRESS">
+                        <div class="delivery-address-header">
+                            <div class="heading">
+                                <span>{{ $t('delivery-address') }}</span>
+                            </div>
+                        </div>
+
+                        <div class="address-detail">
+                            <div class="region-name">
+                                <span>{{ order.ADDRESS.ADDRESS }}</span>
+                            </div>
+                            <div class="street-address w300">
+                                {{ [order.ADDRESS.STREET, order.ADDRESS.CITY, order.ADDRESS.STATE,
+                                order.ADDRESS.COUNTRY].filter(Boolean).join(' ') }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- <div class="delivery-address-section">
                         <div class="delivery-address-header">
                             <div class="heading">
                                 <span>{{ $t('delivery-address') }}</span>
@@ -213,19 +253,19 @@
                                 Flat no. 25, Building no. 12, Street no. 17, Dammam, Saudi Arabia
                             </div>
                         </div>
-                    </div>
+                    </div> -->
                     <div class="pickup-time-section">
                         <div class="heading">
                             <span>{{ $t('order-schedule') }}</span>
                         </div>
                         <div class="input-field">
-                            <label for="">{{ $t('Order Created Date & Time:') }}</label>
+                            <label for="">{{ $t('orderCreatedDateTime') }}</label>
                             <div class="field-part">
                                 <div class="input">{{ formatDateTime(order.ORDER_DATE) }}</div>
                             </div>
                         </div>
                         <div class="input-field">
-                            <label for="">{{ $t('Order Schedule Date and Time:') }}</label>
+                            <label for="">{{ $t('orderScheduleDateTime') }}</label>
                             <div class="field-part">
                                 <div class="input">{{ order.SCHEDULE_DATE ? formatDateTime(order.SCHEDULE_DATE) : '-' }}
                                 </div>
@@ -237,11 +277,11 @@
                             <span>{{ $t('Order Summary') }}</span>
                         </div>
 
-                        <div class="summary-items w300" >
+                        <div class="summary-items w300">
                             <div class="particular-summary-item" v-for="(summary, index) of summaryItems"
                                 :class="{ divider: index == 3 }">
                                 <div class="item-name">
-                                    <span>{{ summary.title }}</span>
+                                    <span>{{ $t(summary.title) }}</span>
                                 </div>
                                 <div class="item-amount">
                                     <span>{{ summary.amount }}</span>
@@ -267,14 +307,37 @@
                     <div class="heading">
                         <span>{{ $t('chats') }}</span>
                     </div>
-                    <div class="chat-wrapper">
+                    <div class="chat-wrapper" v-for="order of orderChat.items" :key="order.ID">
                         <div class="particular-chat">
                             <div class="chat-header">
                                 <div class="profile-image">
-                                    <img src="../../assets/images/pharmacy/admin-support.svg" alt="">
+                                    <!-- <img src="../../assets/images/other-images/blank-profile.webp" alt=""> 613 -->
+                                    <img :src="order.SENDER ? getPharmacyImageUrl(order.SENDER.photo) : require('../../assets/images/other-images/blank-profile.webp')"
+                                        alt="">
                                 </div>
                                 <div class="personal-detail w300">
-                                    <div class="account-name">{{ $t('admin-support') }}</div>
+                                    <div class="account-name">{{ order.SENDER.first_name + ' ' +
+                                        order.SENDER.family_name }}</div>
+                                    <div class="online-status">{{ formatDateTime(order.CREATED) }}</div>
+
+                                </div>
+                            </div>
+
+                            <div class="message-section w300">
+                                <div class="message">
+                                    {{ order.MESSAGE_TEXT }}
+                                </div>
+                            </div>
+                        </div>
+
+
+                        <div class="particular-chat">
+                            <div class="chat-header">
+                                <div class="profile-image">
+                                    <img src="../../assets/images/pharmacy/arab-man-image.png" alt="">
+                                </div>
+                                <div class="personal-detail w300">
+                                    <div class="account-name">{{ $t('me') }}</div>
                                     <div class="online-status">{{ $t('mins-ago', { minutes: 10 }) }}</div>
                                 </div>
                             </div>
@@ -283,9 +346,26 @@
                                 <div class="message">
                                     {{ $t('invalid-prescription-description') }}
                                 </div>
+                                <div class="chat-input-bar">
+                                    <button class="attach-btn">
+                                        <i class="fa fa-paperclip"></i>
+                                        <span>Attach Layout</span>
+                                    </button>
+                                    <input class="message-input" type="text" v-model="message"
+                                        :placeholder="$t('writeYourMsgHere')" @keyup.enter="sendOrderMessage" />
+                                    <button class="send-btn" @click="sendMessage">
+                                        <i class="fa fa-play"></i>
+                                    </button>
+                                </div>
                             </div>
                         </div>
-                        <div class="particular-chat">
+
+
+
+
+
+
+                        <!-- <div class="particular-chat">
                             <div class="chat-header">
                                 <div class="profile-image">
                                     <img src="../../assets/images/pharmacy/arab-man-image.png" alt="">
@@ -313,12 +393,12 @@
                                     </div>
                                 </div>
                             </div>
-                        </div>
+                        </div> -->
                     </div>
                 </div>
                 <template v-else>
                     <template v-if="!showCancelForm">
-                        <div class="delivery-address-section">
+                        <div class="delivery-address-section" v-if="order.ADDRESS">
                             <div class="delivery-address-header">
                                 <div class="heading">
                                     <span>{{ $t('delivery-address') }}</span>
@@ -327,10 +407,11 @@
 
                             <div class="address-detail">
                                 <div class="region-name">
-                                    <span>AL-KHOBAR Asharqia</span>
+                                    <span>{{ order.ADDRESS.ADDRESS }}</span>
                                 </div>
                                 <div class="street-address w300">
-                                    Flat no. 25, Building no. 12, Street no. 17, Dammam, Saudi Arabia
+                                    {{ [order.ADDRESS.STREET, order.ADDRESS.CITY, order.ADDRESS.STATE,
+                                    order.ADDRESS.COUNTRY].filter(Boolean).join(' ') }}
                                 </div>
                             </div>
                         </div>
@@ -340,13 +421,13 @@
                                 <span>{{ $t('order-schedule') }}</span>
                             </div>
                             <div class="input-field">
-                                <label for="">{{ $t('Order Created Date & Time:') }}</label>
+                                <label for="">{{ $t('orderCreatedDateTime') }}</label>
                                 <div class="field-part">
                                     <div class="input">{{ formatDateTime(order.ORDER_DATE) }}</div>
                                 </div>
                             </div>
                             <div class="input-field">
-                                <label for="">{{ $t('Order Schedule Date and Time:') }}</label>
+                                <label for="">{{ $t('orderScheduleDateTime') }}</label>
                                 <div class="field-part">
                                     <div class="input">{{ order.SCHEDULE_DATE ? formatDateTime(order.SCHEDULE_DATE) :
                                         '-' }}</div>
@@ -387,7 +468,7 @@
                                 <div class="particular-summary-item" v-for="(summary, index) of summaryItems"
                                     :class="{ divider: index == 3 }">
                                     <div class="item-name">
-                                        <span>{{ summary.title }}</span>
+                                        <span>{{ $t(summary.title) }}</span>
                                     </div>
                                     <div class="item-amount">
                                         <span>{{ summary.amount }}</span>
@@ -404,7 +485,7 @@
                             </div>
                         </div>
 
-                       
+
 
                     </template>
 
@@ -430,7 +511,7 @@
                     </div>
 
                     <div class="cancel-btn">
-                        <button @click="cancelOrder()" v-if="orderStatus == 'active'">{{ $t('cancel-order') }}</button>
+                        <button @click="cancelOrder()" v-if="orderStatus == 'active'">{{ $t('cancelOrder') }}</button>
                     </div>
                 </template>
 
@@ -448,6 +529,7 @@ export default {
     name: 'order-detail',
     data() {
         return {
+            message: '',
             progresses: [
                 { title: 'order-placed', description: 'We have received your order on', status: 'pending', date: '', time: '' },
                 { title: 'order-confirmed', description: 'We have been confirmed on', status: 'pending', date: '', time: '' },
@@ -460,11 +542,12 @@ export default {
                 { title: 'Subtotal (Incl. VAT)', amount: 0 },
                 { title: 'Total VAT', amount: 0 },
                 { title: 'Coupon Discount', amount: 0 },
-                { title: 'Shipping Charges', amount: 0 },
+                { title: 'shippingCharges', amount: 0 },
             ],
             cancelReason: '',
             cancelDescription: '',
             order: {},
+            orderChat: [],
             isChatOpen: false,
             orderId: null,
             cancellationReasons: [
@@ -516,6 +599,30 @@ export default {
                 }
             })
         },
+        sendOrderMessage() {
+            if (!this.message.trim()) return;
+            EPharmacyService.sendOrderMessage(this.orderId, this.message).then((resp) => {
+                const { status } = resp.data;
+                if (status) {
+                    this.successToast(this.$t('messageSentSuccessfully'));
+                    this.getOrderChat();
+                    this.message = '';
+                }
+            });
+        },
+        getOrderChat() {
+            EPharmacyService.getOrderChat(this.orderId).then((resp) => {
+                console.log(resp.data, 'order chat')
+                this.orderChat = resp.data.data;
+
+                const { status } = resp.data;
+                if (status) {
+
+                    //   this.orderChat = resp.data.data;
+                    console.log("this is order chat ", this.orderChat)
+                }
+            })
+        },
         toggleChat() {
             this.isChatOpen = !this.isChatOpen
             if (!this.isChatOpen) {
@@ -557,7 +664,7 @@ export default {
     mounted() {
         this.orderId = this.$route.query.id;
         if (this.orderId) this.getOrderById();
-
+        this.getOrderChat();
         const { status: orderStatus } = this.$route.query;
         this.orderStatus = orderStatus;
         // if (this.orderStatus === 'completed') {
@@ -692,11 +799,19 @@ export default {
         display: flex;
         gap: 2em;
 
+        @media(max-width: 800px) {
+            flex-direction: column;
+        }
+
         &-left-part {
             width: 50%;
             display: flex;
             flex-direction: column;
             gap: 1.5em;
+
+            @media(max-width: 800px) {
+                width: 100%;
+            }
 
             .section-heading {
                 color: #1E445C;
@@ -1096,6 +1211,11 @@ export default {
             flex-direction: column;
             gap: 1em;
 
+            @media(max-width: 800px) {
+                width: 100%;
+            }
+
+
             .delivery-address-section {
                 width: 100%;
                 display: flex;
@@ -1208,6 +1328,69 @@ export default {
                             display: flex;
                             flex-direction: column;
                             gap: .5em;
+
+                            .chat-input-bar {
+                                display: flex;
+                                align-items: center;
+                                background: #fff;
+                                padding: 8px 12px;
+                                border-radius: 24px;
+                                box-shadow: 0 1px 4px rgba(30, 68, 92, 0.08);
+
+                                .attach-btn {
+                                    display: flex;
+                                    align-items: center;
+                                    background: none;
+                                    border: none;
+                                    color: #1E445C;
+                                    font-size: 15px;
+                                    cursor: pointer;
+                                    margin-right: 10px;
+
+                                    i {
+                                        font-size: 18px;
+                                        margin-right: 4px;
+                                    }
+                                }
+
+                                .message-input {
+                                    flex: 1;
+                                    border: none;
+                                    outline: none;
+                                    font-size: 15px;
+                                    padding: 8px 12px;
+                                    background: transparent;
+                                    color: #1E445C;
+                                }
+
+                                .send-btn {
+                                    background: #4CB050;
+                                    border: none;
+                                    border-radius: 50%;
+                                    width: 38px;
+                                    height: 38px;
+                                    display: flex;
+                                    align-items: center;
+                                    justify-content: center;
+                                    margin-left: 10px;
+                                    cursor: pointer;
+                                    transition: background 0.2s;
+
+                                    i {
+                                        color: #fff;
+                                        font-size: 18px;
+                                        margin-left: 2px;
+                                    }
+
+                                    &:hover {
+                                        background: #388e3c;
+                                    }
+                                }
+                            }
+
+
+
+
 
                             .text-message {
                                 font-size: 16px;

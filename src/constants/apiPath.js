@@ -291,5 +291,7 @@ export const apiPath = {
         markAsRead: (id) => getApiObject('patch', 'tickets/' + id + '/read'),
         getPharmacySchedule: () => getApiObject('get', 'pharmacy-schedule'),
         updatePharmacySchedule: () => getApiObject('post', 'pharmacy-schedule'),
+        getOrderChat: (id) => getApiObject('get', `orders/${id}/chats`),
+        sendOrderMessage: (id) => getApiObject('post', `orders/${id}/chats`),
     }
 }

@@ -63,7 +63,7 @@
                                     <span>{{ $t('delivery-mode') }}</span>
                                 </div>
                                 <div class="info">
-                                    <span>{{ order.ORDER_MODE }}</span>
+                                    <span>{{ $t(normalizeOrderMode(order.ORDER_MODE)) || normalizeOrderMode(order.ORDER_MODE) }}</span>
                                 </div>
                             </div>
                             <div class="info-part">
@@ -71,7 +71,7 @@
                                     <span>{{ $t('order-status') }}</span>
                                 </div>
                                 <div class="info">
-                                    <span>{{ order.STATUS }}</span>
+                                    <span>{{ $t(normalizeOrderStatus(order.STATUS)) }}</span>
                                 </div>
                             </div>
                             <div class="capsule-btn" @click="goToReorder()">
@@ -108,7 +108,7 @@
                                         </div>
                                         <div class="schedule">
                                             <div class="heading">
-                                                <span>{{ $t('Order Create Date & Time: ') }}</span>
+                                                <span>{{ $t('orderCreatedDateTime') }}</span>
                                             </div>
                                             <div class="schedule-text w200">{{ formatDateTime(order.CREATED_AT) }}</div>
                                         </div>
@@ -253,6 +253,7 @@
     </div>
 </template>
 <script>
+import { del } from "vue";
 import { EPharmacyService, userService } from "../../services";
 import { GmapMap, GmapMarker } from "vue2-google-maps";
 
@@ -314,6 +315,53 @@ export default {
         }
     },
     methods: {
+
+    // this is for converting  snak_case into camel case wording 
+     normalizeOrderMode(mode) {
+    if (!mode) return '';
+    // Add more mappings as needed
+    const map = {
+       normal_pickup: 'normalPickup',
+       regular_pickup: 'regularPickup',
+      express_delivery: 'expressDelivery',
+      home_delivery: 'homeDelivery',
+      normal_delivery: 'normalDelivery',
+      pickup_now: 'pickupNow',
+      ready_for_pickup: 'readyForPickup',
+      under_process:"underProcess",
+      delivered: 'delivered',
+        rider_assigned: 'riderAssigned',
+
+      // Add other modes here
+    };
+    // Fallback: capitalize words
+    return map[mode] || mode.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+  },
+
+  normalizeOrderStatus(status) {
+    if (!status) return '';
+    const map = {
+     active: 'active',
+      completed: 'completed',
+      cancelled: 'cancelled',
+      rejected: 'rejected',
+      preOrder: 'preOrder',
+      open: 'open',
+      ready_for_pickup: 'readyForPickup',
+      pickup_now: 'pickupNow',
+      rider_assigned: 'riderAssigned',
+            under_process:"underProcess",
+      delivered: 'delivered',
+      // Add other statuses here
+    };
+    return map[status] || status.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+  },
+
+
+
+
+
+
         handleChangeTab(tab) {
             // this.activeTab = tab;
             this.$router.push({ name: 'My Account', query: { tab, orderTab: this.activeOrderTab } });
