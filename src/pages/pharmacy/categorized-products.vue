@@ -50,7 +50,7 @@ export default {
     },
     data() {
         return {
-            datalength:null,
+            datalength: null,
             isLoading: false,
             isInitialLoad: true,
             products: [],
@@ -90,7 +90,7 @@ export default {
                 }).catch(() => this.isLoading = false)
         },
         getQuery() {
-            return `?${this.type === 'symptom' ? `reliefIds=${this.id}` : this.type === 'category' ? `categoryIds=${this.id}` : this.type === 'brand' ? `brandId=${this.id}` : `type=${this.title.title_en}`}&perPage=${this.filters.limit}&page=${this.filters.page}`;
+            return `?${this.type === 'symptom' ? `reliefIds=${this.id}` : this.type === 'category' ? `categoryIds=${this.id}` : this.type === 'brand' ? `brandId=${this.id}` : `homeTitleId=${this.id}`}&perPage=${this.filters.limit}&page=${this.filters.page}`;
         }
     }
 }

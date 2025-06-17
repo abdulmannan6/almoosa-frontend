@@ -40,7 +40,7 @@
                                 :alt="'Slide ' + index" />
                         </div>
                     </div>
-                    
+
                     <!-- RELEASE 3 WORKING SLIDER BUT NOT IN ARABIC -->
                     <!-- <div class="slider-wrapper"
                         :style="{ transform: `translateX(-${currentIndex * (slideWidthWithGap)}%)` }">
