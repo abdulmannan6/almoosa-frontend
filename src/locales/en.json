@@ -1211,5 +1211,6 @@
 "orderScheduleDateTime": "Order Schedule Date and Time:",
 "cancelOrder":"Cancel Order",
 "shippingCharges": "Shipping Charges",
-  "searchusersbyTicketID":"Search Users By Ticket ID"
+"searchusersbyTicketID":"Search Users By Ticket ID",
+"attachLayout": "Attach Layout"
 }

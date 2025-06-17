@@ -1,0 +1,43 @@
+
+export const ROLES = {
+    EPHARMACY_SUPER_ADMIN: 13,
+    RIDER: 14,
+    PHARMACY: 15,
+    PHARMACY_STAFF: 16
+}
+
+export const ORDER_STATUSES = {
+    // pending payment
+    PENDING_PAYMENT: 'pending_payment',
+    // open orders
+    OPEN_ORDER: 'open',
+    // pickup order enum
+    READY_FOR_PICKUP: 'ready_for_pickup',
+    UNDER_PROCESS: 'under_process',
+    PREPARING: 'preparing',
+    // delivery orders enum
+    ON_THE_WAY: 'on_the_way',
+    ARRIVED: 'arrived',
+    DELIVERED: 'delivered',
+    RIDER_ASSIGNED: 'rider_assigned',
+    ORDER_PICKED: 'order_picked',
+    RETURNED: 'returned',
+    CANCELLED: 'cancelled',
+    REJECTED: 'rejected',
+}
+
+export const ORDER_MODES = {
+    REGULAR_PICKUP: 'regular_pickup',
+    NORMAL_DELIVERY: 'normal_delivery',
+    PICKUP_NOW: 'pickup_now',
+    FAST_DELIVERY: 'fast_delivery'
+}
+
+export const ORDER_TYPES = {
+    PRE_ORDER: 'pre_order'
+}
+
+export const HOME_TITLE_TYPES = {
+    MANUAL: 'manual',
+    SYSTEM_GENERATED: 'system_generated'
+}

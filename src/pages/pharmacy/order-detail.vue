@@ -309,30 +309,30 @@
                     </div>
 
                     <div class="chat-wrapper">
-                        <div class="particular-chat">
+                        <div class="particular-chat" v-for="message of messages">
                             <div class="chat-header">
                                 <div class="profile-image">
-                                    <img src="../../assets/images/other-images/blank-profile.webp" alt="">
+                                    <img :src="getSenderProfilePic(message.SENDER)" @error="setPlaceholderProfilePic">
                                 </div>
                                 <div class="personal-detail w300">
-                                    <div class="account-name">{{ $t('Admin') }}</div>
-                                    <div class="online-status">{{ $t('mins-ago', { minutes: 10 }) }}</div>
+                                    <div class="account-name">{{ message.SENDER.name }}</div>
+                                    <div class="online-status">{{ formatDateTime(message.CREATED_AT) }}</div>
                                 </div>
                             </div>
 
                             <div class="message-section w300">
                                 <div class="message">
-                                    {{ $t('invalid-prescription-description') }}
+                                    {{ message.MESSAGE_TEXT }}
                                 </div>
-                                <div class="images">
+                                <div class="images" v-if="message.IMAGES.length">
                                     <div class="images-wrapper">
-                                        <div class="particular-prescription" v-for="image of [1, 1, 1, 1]">
-                                            <div class="presc-image">
-                                                <img src="../../assets/images/pharmacy/dummy-prescription.png" alt="">
+                                        <div class="particular-prescription" v-for="image of message.IMAGES">
+                                            <div class="presc-image" @click="goToPrescription(image)">
+                                                <img :src="image" @error="setPlaceholderPrescriptionPic">
                                             </div>
-                                            <div class="delete-icon">
+                                            <!-- <div class="delete-icon">
                                                 <img src="../../assets/images/pharmacy/delete-icon.svg" alt="">
-                                            </div>
+                                            </div> -->
                                         </div>
                                     </div>
                                 </div>
@@ -341,29 +341,41 @@
 
 
 
-                        <div class="particular-chat">
+                        <div class="particular-chat" v-if="canSendMessage()">
                             <div class="chat-header">
                                 <div class="profile-image">
-                                    <img src="../../assets/images/pharmacy/arab-man-image.png" alt="">
+                                    <img :src="getSenderProfilePic(myUser)" @error="setPlaceholderProfilePic">
                                 </div>
                                 <div class="personal-detail w300">
-                                    <div class="account-name">{{ $t('me') }}</div>
-                                    <div class="online-status">{{ $t('mins-ago', { minutes: 10 }) }}</div>
+                                    <div class="account-name">{{ myUser.name }}</div>
                                 </div>
                             </div>
 
                             <div class="message-section w300">
-                                <div class="message">
-                                    {{ $t('invalid-prescription-description') }}
+                                <div class="images" v-if="formData.prescriptions.length">
+                                    <div class="images-wrapper">
+                                        <div class="particular-prescription"
+                                            v-for="(image, index) of formData.prescriptions">
+                                            <div class="presc-image" @click="goToPrescription(image)">
+                                                <img :src="image.url" @error="setPlaceholderPrescriptionPic">
+                                            </div>
+                                            <div class="delete-icon">
+                                                <img src="../../assets/images/pharmacy/delete-icon.svg"
+                                                    @click="onDeletePrescription(index)">
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
                                 <div class="chat-input-bar">
-                                    <button class="attach-btn">
+                                    <label class="attach-btn" for="prescription">
                                         <i class="fa fa-paperclip"></i>
-                                        <span>Attach Layout</span>
-                                    </button>
-                                    <input class="message-input" type="text" v-model="message"
+                                        <span>{{ $t('attachLayout') }}</span>
+                                        <input type="file" style="display: none;" id="prescription"
+                                            @change="handleUploadPrescription($event)">
+                                    </label>
+                                    <input class="message-input" type="text" v-model="formData.message_text"
                                         :placeholder="$t('writeYourMsgHere')" />
-                                    <button class="send-btn">
+                                    <button class="send-btn" @click="sendMessage()">
                                         <i class="fa fa-play"></i>
                                     </button>
                                 </div>
@@ -534,12 +546,20 @@
 </template>
 
 <script>
-import { EPharmacyService } from "../../services";
+import { ORDER_STATUSES } from "../../constants/epharmacy";
+import { EPharmacyService, userService } from "../../services";
 export default {
     name: 'order-detail',
     data() {
         return {
             message: '',
+            formData: {
+                message_text: '',
+                prescriptions: []
+            },
+            isMessageSent: true,
+            isLoading: false,
+            messages: [],
             progresses: [
                 { title: 'order-placed', description: 'We have received your order on', status: 'pending', date: '', time: '' },
                 { title: 'order-confirmed', description: 'We have been confirmed on', status: 'pending', date: '', time: '' },
@@ -560,6 +580,7 @@ export default {
             orderChat: [],
             isChatOpen: false,
             orderId: null,
+            messageInterval: null,
             cancellationReasons: [
                 // { title: 'select-any-reason' },
                 { title: 'wrong-item-order' },
@@ -585,19 +606,25 @@ export default {
         goBack() {
             this.$router.go(-1);
         },
+        canSendMessage() {
+            const lastMessage = this.messages[this.messages.length - 1];
+            if (lastMessage){
+                return lastMessage && !this.isMyMessage(lastMessage.SENDER.id);
+            }else{
+                return false;
+            }
+        },
         getOrderById() {
             EPharmacyService.getOrderById(this.orderId).then((resp) => {
-                const { status } = resp.data;
+                const { status = false, data: order = {} } = resp.data || {};
                 if (status) {
-                    this.order = resp.data.data;
+                    this.order = order;
+                    if (this.order.STATUS === ORDER_STATUSES.REJECTED) this.setupGetOrderChat();
                     this.order.LOGS.map((log, index) => {
                         this.progresses[index].status = 'done';
                         this.progresses[index].date = this.getDate(log.UPDATED_AT);
                         this.progresses[index].time = this.getTimeFromDate(log.UPDATED_AT);
                         this.progresses[index + 1].status = 'active';
-
-                        console.log(this.progresses[index].date, 'date')
-                        console.log(this.progresses[index].time, 'time')
                     })
                     this.summaryItems[0].amount = this.order.SUB_TOTAL.toFixed(2);
                     this.summaryItems[1].amount = (this.order.VAT_AMOUNT + this.order.SUB_TOTAL).toFixed(2);
@@ -609,30 +636,75 @@ export default {
                 }
             })
         },
-
-        // sendOrderMessage() {
-        //     if (!this.message.trim()) return;
-        //     EPharmacyService.sendOrderMessage(this.orderId, this.message).then((resp) => {
-        //         const { status } = resp.data;
-        //         if (status) {
-        //             this.successToast(this.$t('messageSentSuccessfully'));
-        //             this.getOrderChat();
-        //             this.message = '';
-        //         }
-        //     });
-        // },
-        getOrderChat() {
+        goToPrescription(path) {
+            window.open(path, '_blank');
+        },
+        setupGetOrderChat() {
+            this.getOrderChat(true);
+            this.messageInterval = setInterval(() => {
+                if (this.isMessageSent) this.getOrderChat();
+            }, 10000);
+        },
+        getOrderChat(isInitial = false) {
+            if (isInitial) this.isLoading = true;
             EPharmacyService.getOrderChat(this.orderId).then((resp) => {
-                console.log(resp.data, 'order chat')
-                this.orderChat = resp.data.data;
-
-                const { status } = resp.data;
+                this.isLoading = false;
+                const { status = false, data = {} } = resp.data || {};
                 if (status) {
-
-                    //   this.orderChat = resp.data.data;
-                    console.log("this is order chat ", this.orderChat)
+                    this.messages = data.items.map((message) => {
+                        const { first_name = '', family_name = '' } = message.SENDER || {};
+                        message.SENDER.name = `${first_name} ${family_name}`;
+                        if (message.IMAGES) {
+                            const images = JSON.parse(message.IMAGES);
+                            message.IMAGES = images.map(i => this.getPharmacyImageUrl(i));
+                        } else {
+                            message.IMAGES = [];
+                        }
+                        return message;
+                    });
                 }
-            })
+            }).catch(() => this.isLoading = false)
+        },
+        sendMessage() {
+            if (this.formData.message_text) {
+                this.isMessageSent = false;
+                const body = new FormData();
+                for (let key in this.formData) {
+                    if (key === 'prescriptions') {
+                        this.formData[key].map(i => body.append(key, i.file));
+                    } else {
+                        body.append(key, this.formData[key]);
+                    }
+                }
+                this.messages.push({
+                    MESSAGE_TEXT: this.formData.message_text,
+                    IMAGES: this.formData.prescriptions.map(p => p.url),
+                    SENDER: this.myUser,
+                    CREATED_AT: new Date(),
+                    SENDER_ID: this.myUser.id
+                });
+                const prevFormData = { ...this.formData };
+                this.resetMessageForm();
+                EPharmacyService.sendOrderMessage(this.orderId, body).then((resp) => {
+                    this.isMessageSent = true;
+                    const { status = false } = resp.data || {};
+                    if (!status) {
+                        this.messages.pop()
+                        this.formData = prevFormData
+                    }
+                }).catch(() => {
+                    this.isMessageSent = true;
+                    this.messages.pop();
+                    this.formData = prevFormData;
+                });
+            }
+        },
+        resetMessageForm() {
+            this.formData.message_text = '';
+            this.formData.prescriptions = [];
+        },
+        onDeletePrescription(index) {
+            this.formData.prescriptions.splice(index, 1);
         },
         toggleChat() {
             this.isChatOpen = !this.isChatOpen
@@ -644,6 +716,31 @@ export default {
                     { title: 'Coupon Discount', amount: 0 },
                     { title: 'Shipping Charges', amount: 0 },
                 ]
+            }
+        },
+        handleUploadPrescription(event) {
+            const file = event.target.files[0];
+            if (file.type.includes('image')) {
+                this.formData.prescriptions.push({ file, url: URL.createObjectURL(file) });
+            } else {
+                this.warningToast(this.$t('fileMustBeImage'));
+            }
+        },
+        setPlaceholderProfilePic(event) {
+            event.target.src = require('../../assets/images/other-images/blank-profile.webp')
+        },
+        setPlaceholderPrescriptionPic(event) {
+            event.target.src = require('../../assets/images/pharmacy/dummy-prescription.png')
+        },
+        isMyMessage(userId) {
+            return userId === this.myUser.id;
+        },
+        getSenderProfilePic(sender) {
+            console.log(sender, 'sender')
+            if (this.isMyMessage(sender.id)) {
+                return this.myUser.photo ? this.getPharmacyImageUrl(this.myUser.photo.path) : require('../../assets/images/other-images/blank-profile.webp')
+            } else {
+                return sender.photo ? this.getPharmacyImageUrl(sender.photo.path) : require('../../assets/images/other-images/blank-profile.webp')
             }
         },
         handleChangeCancelReason(reason) {
@@ -672,15 +769,16 @@ export default {
             })
         }
     },
+    beforeDestroy(){
+        if(this.messageInterval) clearInterval(this.messageInterval);
+    },
     mounted() {
         this.orderId = this.$route.query.id;
         if (this.orderId) this.getOrderById();
-        this.getOrderChat();
         const { status: orderStatus } = this.$route.query;
         this.orderStatus = orderStatus;
-        // if (this.orderStatus === 'completed') {
-        //     this.progresses = [...this.progresses].map((progress) => ({ ...progress, status: 'done' }));
-        // }
+        this.myUser = userService.currentUser();
+        this.myUser.name = `${this.myUser.first_name} ${this.myUser.family_name}`;
     }
 }
 </script>
@@ -1423,6 +1521,7 @@ export default {
                                     width: 100%;
                                     display: flex;
                                     gap: 1em;
+                                    flex-wrap: wrap;
 
                                     .particular-prescription {
                                         width: 65px;
@@ -1432,6 +1531,7 @@ export default {
                                         .presc-image {
                                             width: 100%;
                                             height: 100%;
+                                            cursor: pointer;
 
                                             img {
                                                 width: 100%;

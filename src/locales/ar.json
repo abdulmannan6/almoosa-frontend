@@ -1207,6 +1207,6 @@
 "orderScheduleDateTime": "تاريخ ووقت جدولة الطلب:",
 "cancelOrder":"إلغاء الطلب",
 "shippingCharges": "رسوم الشحن",
-  "searchusersbyTicketID":"البحث عن المستخدمين عن طريق معرف التذكرة"
-
+"searchusersbyTicketID":"البحث عن المستخدمين عن طريق معرف التذكرة",
+"attachLayout": "إرفاق التخطيط"
 }
