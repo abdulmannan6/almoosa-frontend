@@ -92,7 +92,7 @@ export default {
         {
           text: "Sleep Disorder Reports",
           icon: "user-report-svg",
-          link: "Sleep Disorder Report",
+          link: "Sleep Report",
           guardianComponents: true,
         },
         {

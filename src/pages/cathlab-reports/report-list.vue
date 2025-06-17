@@ -43,14 +43,14 @@
               </div>
               <div class="appointment-details">
                 <div class="doctor-name">
-                  {{ report.service_name }}
+                  {{ report.test_name }}
                 </div>
-                
-                <div class="appointment-status">
-                  {{ report.client_accession_no }}
+
+                <div class="appointment-status text-muted">
+                  {{ report.report_id }}
                 </div>
                 <div class="doctor-speciality">
-                  {{ getLongDateAndTimeFromDate(report.image_date, true) }}
+                  {{ getLongDateAndTimeFromDate(report.booked_date, true) }}
                 </div>
                 <div class="appointment-status">
                   <!-- {{ report[getLocaleKey("result")] }} -->
@@ -59,30 +59,28 @@
               </div>
               <div
                 class="report-action-buttons"
-                v-if="
-                  showActionButtons && report.report_id && report.cpt_code
-                "
+                v-if="showActionButtons && report.report_id"
               >
-                <button
+                <!-- <button
                   v-if="report.report_id"
                   class="btn btn-conditional start-call-button"
                   @click.stop="viewReport(report)"
                 >
                   {{ $t("viewReport") }}
-                </button>
-                <!-- <div class="view-report" @click.stop="viewReport(report)">
-                  <img src="../../assets/images/stats.svg" alt="stats-img" />
-                </div> -->
-                <div
+                </button> -->
+                <div class="view-report" @click.stop="viewReport(report)">
+                  <img src="../../assets/images/external_circle.svg" alt="stats-img" />
+                </div>
+                <!-- <div
                   class="download-report"
                   @click.stop="downloadReport(report)"
-                  v-if="false"
+                  v-if="report.report_id"
                 >
                   <img
                     src="../../assets/images/download.svg"
                     alt="download-img"
                   />
-                </div>
+                </div> -->
               </div>
             </div>
           </div>
@@ -167,24 +165,62 @@ export default {
     //   window.open(report.report_url, "_blank");
     // },
     viewReport(report) {
-      console.log("Viewing report: ", report);
-
       const lang = this.$i18n.locale;
       const reportNumber = report.report_id;
+      const reportType = "cath";
 
-      // Construct full URL
-      const url = `${process.env.VUE_APP_SERVER}api/v1/medical-reports/pdf/fetch/cath?report_id=${reportNumber}`;
-      console.log("Opening PDF report:", url);
-      window.open(url, "_blank");
-      console.log("Final Report URL:", url);
+      reportService
+        .getrenderNewReport(reportNumber, reportType)
+        .then((response) => {
+          if (response.data.status) {
+            let data = response.data.data;
+            let reportUrl = data.report_url;
+            window.open(reportUrl, "_blank");
+          } else {
+            this.failureToast(response.data.message);
+          }
+        })
+        .catch((error) => {
+          if (!this.isAPIAborted(error)) {
+            this.failureToast(error.response.data.message);
+          }
+        });
     },
+
     downloadReport(report) {
-      let file = {
-        name: report.report_file.filename,
-        url: report.report_url,
-      };
-      userService.downloadFile(file);
+      console.log("downloading");
+      const reportNumber = report.report_id;
+      const reportType = "cath";
+
+      reportService
+        .getrenderNewReport(reportNumber, reportType)
+        .then((response) => {
+          if (response.data.status) {
+            let data = response.data.data;
+            let reportUrl = data.report_url;
+            let file = {
+              name: "Cathlab Report - " + report.report_id + ".pdf",
+              url: reportUrl,
+            };
+            console.log(file);
+            userService.downloadFile(file);
+          } else {
+            this.failureToast(response.data.message);
+          }
+        })
+        .catch((error) => {
+          if (!this.isAPIAborted(error)) {
+            this.failureToast(error.response.data.message);
+          }
+        });
     },
+    // downloadReport(report) {
+    //   let file = {
+    //     name: report.report_file.filename,
+    //     url: report.report_url,
+    //   };
+    //   userService.downloadFile(file);
+    // },
     getStatusClass(status) {
       const statusCode = status || "";
       if (statusCode.toLowerCase() === "abnormal") {

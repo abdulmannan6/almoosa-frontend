@@ -23,7 +23,7 @@
             {{ $t("loading") }}
           </div>
           <div class="no-data" v-else-if="!reportAppointments.length">
-            {{ $t("noSleepDisorderReports") }}
+            {{ $t("noSleepDisorderReport") }}
           </div>
           <template v-else>
             <div
@@ -54,8 +54,8 @@
                   <div class="doctor-name">
                     {{ parseAppointmentSpeciality(appointment) }}
                   </div>
-                  <div class="appointment-status">
-                    {{ appointment[getLocaleKey("visit_type")] }}
+                      <div class="appointment-status">
+                      {{ appointment[getLocaleKey('visit_type')] }}
                   </div>
                   <div class="doctor-speciality">
                     {{ getFullName(appointment.doctor) }}
@@ -75,18 +75,11 @@
                       }}
                     </div>
                   </div> -->
-                  <!-- <button
+                  <button
                     class="btn btn-primary start-call-button"
                     @click="viewDetails(appointment)"
                   >
                     {{ $t("radiologyReport.viewDetails") }}
-                  </button> -->
-                  <button
-                    v-if="appointment"
-                    class="btn btn-conditional start-call-button"
-                    @click.stop="viewReport(appointment)"
-                  >
-                    {{ $t("viewReport") }}
                   </button>
                 </div>
               </div>
@@ -120,7 +113,7 @@ export default {
     },
   },
   methods: {
-    ...mapActions("sleepDisorderReport", ["setSelectedSleepDisorderReportSession"]),
+    ...mapActions("sleepReport", ["setSelectedSleepReportSession"]),
     fetchAppointments() {
       reportService
         .getAppointmentsWithReports(this.getUserInfo.mrn_number, "sleepdisorder")
@@ -149,20 +142,8 @@ export default {
         );
     },
     viewDetails(appointment) {
-      this.setSelectedSleepDisorderReportSession(appointment);
-      this.navigateTo("Sleep Disorder Reports");
-    },
-    viewReport(appointment) {
-      console.log("Viewing report: ", appointment);
-
-      const lang = this.$i18n.locale;
-      const reportId = appointment.report_id;
-
-      // Construct full URL
-      const url = `${process.env.VUE_APP_SERVER}api/v1/medical-reports/pdf/fetch/sleepdisorder?report_id=${reportId}`;
-      console.log("Opening PDF report:", url);
-      window.open(url, "_blank");
-      console.log("Final Report URL:", url);
+      this.setSelectedSleepReportSession(appointment);
+      this.navigateTo("Sleep Reports");
     },
   },
 };

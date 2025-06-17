@@ -150,6 +150,9 @@ export const apiPath = {
         // reportsWithAppointments: (id) => getApiObject("get", "reports?appointment_id=" + id, "v2"),
         reportsWithAppointments: (id, type) => getApiObject("get", "appointments/" + type + "/bills?visit_no=" + id, "v2"),
         // renderReport: (lang, type, query) => getApiObject("get", `medical-reports/render/${lang}/${type}` + query),
+        reportsWithLabAppointments: (id, type) => getApiObject("get", "medical-reports/" + type + "?report_id=" + id),
+        renderNewReport: (id, type) => getApiObject("get", "medical-reports/fetch/" + type + "?report_id=" + id),
+
     },
 
     user: {

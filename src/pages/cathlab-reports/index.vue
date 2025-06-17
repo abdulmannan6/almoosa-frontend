@@ -5,7 +5,7 @@
 import { mapActions } from "vuex";
 export default {
   methods: {
-    ...mapActions("cathlabReport", ["setSelectedCathlabReportSession"]),
+    ...mapActions("cathlabReport", ["setSelectedCathlabReport"]),
 
   },
   beforeDestroy() {

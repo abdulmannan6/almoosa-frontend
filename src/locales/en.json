@@ -527,7 +527,7 @@
     "search": "Search Reports"
   },
   "cathlabReport": {
-    "title": "CathLab Reports",
+    "title": "Cath Lab Reports",
     "viewDetails": "View Details",
     "reports": "Lab Reports",
     "appointmentSession": "Appointment Session",
@@ -812,7 +812,7 @@
   "noCathlabReports": "No CathLab Report(s) to preview!",
   "noEcgReports": "No ECG Report(s) to preview!",
   "noEegReports": "No EEG Report(s) to preview!",
-  "noSleepDisorderReports": "No Sleep Disorder Report(s) to preview!",
+  "noSleepDisorderReport": "No Sleep Disorder Report(s) to preview!",
   "noRecord": "No Record Found",
   "cantJoinCall": "Not allowed to join call",
   "cantJoinCallPaymetPending": "Payment is pending for this appointment. Cannot Join Call",

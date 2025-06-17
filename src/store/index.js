@@ -11,7 +11,7 @@ import echocardiogramReport from "./modules/echocardiogram-report";
 import cathlabReport from "./modules/cathlab-report";
 import ecgReport from "./modules/ecg-report";
 import eegReport from "./modules/eeg-report";
-import sleepDisorderReport from "./modules/sleep-disorder-report";
+import sleepReport from "./modules/sleep-disorder-report";
 import healthEducation from './modules/health-education'
 import myTimeline from './modules/my-timeline'
 import myMedication from './modules/my-medication'
@@ -48,7 +48,7 @@ export const store = new Vuex.Store({
     cathlabReport,
     ecgReport,
     eegReport,
-    sleepDisorderReport
+    sleepReport
   }
 });
 

@@ -59,6 +59,11 @@ import radiologyReportDoctors from "../pages/radiology-reports/doctor-list";
 import radiologyReportReports from "../pages/radiology-reports/report-list";
 import radiologyReportDetails from "../pages/radiology-reports/report-detail";
 
+import sleepReportModule from "../pages/sleep-reports";
+import sleepReportDoctors from "../pages/sleep-reports/doctor-list";
+import sleepReportReports from "../pages/sleep-reports/report-list";
+import sleepReportDetails from "../pages/sleep-reports/report-detail";
+
 import echocardiogramReportModule from "../pages/echocardiogram-reports";
 import echocardiogramReportDoctors from "../pages/echocardiogram-reports/doctor-list";
 import echocardiogramReportReports from "../pages/echocardiogram-reports/report-list";
@@ -79,19 +84,12 @@ import eegReportDoctors from "../pages/eeg-reports/doctor-list";
 import eegReportReports from "../pages/eeg-reports/report-list";
 import eegReportDetails from "../pages/eeg-reports/report-detail";
 
-import sleepDisorderReportModule from "../pages/sleep-disorder-reports";
-import sleepDisorderReportDoctors from "../pages/sleep-disorder-reports/doctor-list";
-import sleepDisorderReportReports from "../pages/sleep-disorder-reports/report-list";
-import sleepDisorderReportDetails from "../pages/sleep-disorder-reports/report-detail";
 
 import patientWalkin from "../pages/queue-system/patient-walkin";
 import checkinDepartments from "../pages/queue-system/checkin-departments";
 import queueDoctors from "../pages/queue-system/queue-doctors";
 import queueAppointment from "../pages/queue-system/queue-appointment";
 import ticketList from "../pages/queue-system/ticket-list";
-
-
-
 
 import healthEducationModule from "../pages/health-education";
 import healthEducationList from "../pages/health-education/health-education-list";
@@ -728,40 +726,41 @@ const routes = [
         ],
       },
             {
-        path: "sleep-disorder--report",
-        component: sleepDisorderReportModule,
+        path: "sleep-report",
+        component: sleepReportModule,
         children: [
           {
             path: "",
-            name: "Sleep Disorder Report",
-            redirect: { name: "Sleep Disorder Report Doctors" },
+            name: "Sleep Report",
+            redirect: { name: "Sleep Report Doctors" },
           },
           {
             path: "doctors",
-            name: "Sleep Disorder Report Doctors",
-            component: sleepDisorderReportDoctors,
+            name: "Sleep Report Doctors",
+            component: sleepReportDoctors,
             meta: {
-              title: "Sleep Disorder Report - Select Doctor | Almoosa Health Group",
+              title: "Sleep Report - Select Doctor | Almoosa Health Group",
             },
           },
           {
             path: "reports",
-            name: "Sleep Disorder Reports",
-            component: sleepDisorderReportReports,
+            name: "Sleep Reports",
+            component: sleepReportReports,
             meta: {
-              title: "Sleep Disorder Report - Reports | Almoosa Health Group",
+              title: "Sleep Report - Reports | Almoosa Health Group",
             },
           },
           {
             path: "reports/details",
-            name: "Sleep Disorder Report Details",
-            component: sleepDisorderReportDetails,
+            name: "Sleep Report Details",
+            component: sleepReportDetails,
             meta: {
-              title: "Sleep Disorder Report - Details | Almoosa Health Group",
+              title: "Sleep Report - Details | Almoosa Health Group",
             },
           },
         ],
       },
+
       {
         path: "critical-care",
         name: "Critical Results",

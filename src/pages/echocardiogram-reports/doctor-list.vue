@@ -38,13 +38,13 @@
                 <div class="appointment-time-day">
                   {{ getYear(appointment.booked_date) }}
                 </div>
-                <div class="appointment-time-time">
+                <!-- <div class="appointment-time-time">
                   {{
                     appointment.start_time
                       ? getTimeFromDate(appointment.start_time, true)
                       : ""
                   }}
-                </div>
+                </div> -->
               </div>
               <div class="appointment-card default">
                 <div class="doctor-avatar">
@@ -52,7 +52,7 @@
                 </div>
                 <div class="appointment-details">
                   <div class="doctor-name">
-                    {{ parseAppointmentSpeciality(appointment) }}
+                    {{ appointment[getLocaleKey("department")] }}
                   </div>
                   <div class="appointment-status">
                     {{ appointment[getLocaleKey("visit_type")] }}

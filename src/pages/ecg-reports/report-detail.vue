@@ -59,13 +59,13 @@ export default {
     };
   },
   mounted() {
-    this.details = this.getSelectedRadiologyReport;
+    this.details = this.getSelectedEcgReport;
     if (!this.details) {
-      this.navigateTo("Radiology Reports");
+      this.navigateTo("Ecg Reports");
     }
   },
   computed: {
-    ...mapGetters("radiologyReport", ["getSelectedRadiologyReport"]),
+    ...mapGetters("ecgReport", ["getSelectedEcgReport"]),
   },
   methods: {
     viewReport(report) {

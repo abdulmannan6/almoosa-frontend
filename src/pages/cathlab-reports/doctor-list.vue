@@ -49,7 +49,7 @@
                 </div>
                 <div class="appointment-details">
                   <div class="doctor-name">
-                    {{ parseAppointmentSpeciality(appointment) }}
+                    {{ appointment[getLocaleKey("department")] }}
                   </div>
                   <div class="appointment-status">
                     {{ appointment[getLocaleKey("visit_type")] }}

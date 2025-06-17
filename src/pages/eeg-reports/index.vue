@@ -5,10 +5,10 @@
 import { mapActions } from "vuex";
 export default {
   methods: {
-    ...mapActions("radiologyReport", ["setSelectedRadiologyReport"]),
+    ...mapActions("eegReport", ["setSelectedEegReport"]),
   },
   beforeDestroy() {
-    this.setSelectedRadiologyReport(null);
+    this.setSelectedEegReport(null);
   },
 };
 </script>

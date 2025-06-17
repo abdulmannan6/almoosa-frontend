@@ -1,7 +1,7 @@
 <template>
   <div class="appointment-detail-container page-body-container standard-width">
     <back-navigation
-      backLink="Radiology Reports"
+      backLink="Sleep Reports"
       :title="$t('reportDetails')"
     />
     <div class="row">
@@ -59,13 +59,13 @@ export default {
     };
   },
   mounted() {
-    this.details = this.getSelectedRadiologyReport;
+    this.details = this.getSelectedSleepReport;
     if (!this.details) {
-      this.navigateTo("Radiology Reports");
+      this.navigateTo("Sleep Reports");
     }
   },
   computed: {
-    ...mapGetters("radiologyReport", ["getSelectedRadiologyReport"]),
+    ...mapGetters("sleepReport", ["getSelectedSleepReport"]),
   },
   methods: {
     viewReport(report) {

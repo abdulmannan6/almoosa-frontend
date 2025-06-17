@@ -2,10 +2,7 @@
   <div
     class="radiology-report-doctors-container page-body-container standard-width"
   >
-    <back-navigation
-      :title="$t('ecgReport.title')"
-      :backLink="backLink"
-    />
+    <back-navigation :title="$t('ecgReport.title')" :backLink="backLink" />
     <b-card
       header-tag="div"
       no-body
@@ -33,10 +30,10 @@
             >
               <div class="appointment-time">
                 <div class="appointment-time-day">
-                  {{ getDate(appointment.booked_date) }}
+                  {{ getDate(appointment.document_date) }}
                 </div>
                 <div class="appointment-time-day">
-                  {{ getYear(appointment.booked_date) }}
+                  {{ getYear(appointment.document_date) }}
                 </div>
                 <div class="appointment-time-time">
                   {{
@@ -52,10 +49,11 @@
                 </div>
                 <div class="appointment-details">
                   <div class="doctor-name">
-                    {{ parseAppointmentSpeciality(appointment) }}
+                    <!-- {{ parseAppointmentSpeciality(appointment) }} -->
+                    {{ appointment[getLocaleKey("department")] || "N/A" }}
                   </div>
-                  <div class="appointment-status">
-                    {{ appointment[getLocaleKey("visit_type")] }}
+                  <div class="appointment-status text-muted">
+                    {{ appointment.report_id }}
                   </div>
                   <div class="doctor-speciality">
                     {{ getFullName(appointment.doctor) }}
@@ -81,13 +79,33 @@
                   >
                     {{ $t("radiologyReport.viewDetails") }}
                   </button> -->
-                  <button
+                  <!-- <button
                     v-if="appointment"
                     class="btn btn-conditional start-call-button"
                     @click.stop="viewReport(appointment)"
                   >
                     {{ $t("viewReport") }}
-                  </button>
+                  </button> -->
+                  <div class="report-action-buttons" v-if="appointment">
+                    <div
+                      class="view-report"
+                      @click.stop="viewReport(appointment)"
+                    >
+                      <img
+                        src="../../assets/images/stats.svg"
+                        alt="stats-img"
+                      />
+                    </div>
+                    <div
+                      class="download-report"
+                      @click.stop="downloadReport(appointment)"
+                    >
+                      <img
+                        src="../../assets/images/download.svg"
+                        alt="download-img"
+                      />
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -100,7 +118,7 @@
 
 <script>
 import { mapActions, mapGetters } from "vuex";
-import { reportService } from "../../services";
+import { reportService, userService } from "../../services";
 export default {
   data() {
     return {
@@ -152,17 +170,38 @@ export default {
       this.setSelectedEcgReportSession(appointment);
       this.navigateTo("Ecg Reports");
     },
+    reportParams(reportId, lang, reportType) {
+      return {
+        report_id: reportId,
+        type: reportType,
+        lang: lang,
+      };
+    },
+
+    reportUrl(params) {
+      const baseUrl = process.env.VUE_APP_SERVER;
+      return `${baseUrl}api/v1/medical-reports/pdf/${params.lang}/${params.type}?report_id=${params.report_id}`;
+    },
     viewReport(appointment) {
-      console.log("Viewing report: ", appointment);
 
       const lang = this.$i18n.locale;
       const reportId = appointment.report_id;
+      const reportType = "ecg"; // since this is ecg report
 
-      // Construct full URL
-      const url = `${process.env.VUE_APP_SERVER}api/v1/medical-reports/pdf/fetch/ecg?report_id=${reportId}`;
-      console.log("Opening PDF report:", url);
+      const url = this.reportUrl(this.reportParams(reportId, lang, reportType));
       window.open(url, "_blank");
-      console.log("Final Report URL:", url);
+    },
+    downloadReport(appointment) {
+      const lang = this.$i18n.locale;
+      const reportType = "ecg";
+      const reportId = appointment.report_id;
+
+      let file = {
+        name: "ECG Report - " + reportId + ".pdf",
+        url: this.reportUrl(this.reportParams(reportId, lang, reportType)),
+      };
+
+      userService.downloadFile(file);
     },
   },
 };

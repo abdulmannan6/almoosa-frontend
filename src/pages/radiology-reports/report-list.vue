@@ -36,7 +36,7 @@
           >
             <div
               class="appointment-card"
-              :class="getStatusClass(report.result)"
+              :class="getStatusClass(report.bill_number)"
             >
               <div class="doctor-avatar transparent">
                 <lab-bg-svg />
@@ -45,34 +45,37 @@
                 <div class="doctor-name">
                   {{ report.report_title }}
                 </div>
-                <div class="doctor-speciality">
-                  {{ getLongDateAndTimeFromDate(report.bill_date, true) }}
-                </div>
+
                 <div class="appointment-status">
                   <!-- {{ report[getLocaleKey("result")] }} -->
                   {{ report.bill_number }}
                 </div>
+                <div class="doctor-speciality text-muted">
+                  {{ getLongDateAndTimeFromDate(report.bill_date, true) }}
+                </div>
               </div>
               <div
                 class="report-action-buttons"
-                v-if="
-                  showActionButtons && report.bill_number && report.report_title
-                "
+                v-if="showActionButtons && report.bill_number"
               >
-                <button
+                <!-- <button
                   v-if="report.bill_number"
                   class="btn btn-conditional start-call-button"
                   @click.stop="viewReport(report)"
                 >
                   {{ $t("viewReport") }}
-                </button>
-                <!-- <div class="view-report" @click.stop="viewReport(report)">
+                </button> -->
+                <div
+                  class="view-report"
+                  @click.stop="viewReport(report)"
+                  v-if="report.bill_number"
+                >
                   <img src="../../assets/images/stats.svg" alt="stats-img" />
-                </div> -->
+                </div>
                 <div
                   class="download-report"
                   @click.stop="downloadReport(report)"
-                  v-if="false"
+                  v-if="report.bill_number"
                 >
                   <img
                     src="../../assets/images/download.svg"
@@ -162,22 +165,38 @@ export default {
     // viewReport(report) {
     //   window.open(report.report_url, "_blank");
     // },
-    viewReport(report) {
-      console.log("Viewing report: ", report);
+    reportParams(billNumber, lang, reportType) {
+      return {
+        bill_number: billNumber,
+        type: reportType,
+        lang: lang,
+      };
+    },
 
+    reportUrl(params) {
+      const baseUrl = process.env.VUE_APP_SERVER;
+      return `${baseUrl}api/v1/medical-reports/pdf/${params.lang}/${params.type}?bill_number=${params.bill_number}`;
+    },
+
+    viewReport(report) {
       const lang = this.$i18n.locale;
       const billNumber = report.bill_number;
+      const reportType = "rad-report"; // Since you are using rad-report here
 
-      // Construct full URL
-      const url = `${process.env.VUE_APP_SERVER}api/v1/medical-reports/pdf/fetch/rad?report_id=${billNumber}`;
-      console.log("Opening PDF report:", url);
+      const url = this.reportUrl(
+        this.reportParams(billNumber, lang, reportType)
+      );
       window.open(url, "_blank");
-      console.log("Final Report URL:", url);
     },
+
     downloadReport(report) {
+      const lang = this.$i18n.locale;
+      const billNumber = report.bill_number;
+      const reportType = "rad-report";
+
       let file = {
-        name: report.report_file.filename,
-        url: report.report_url,
+        name: "Radiology Report - " + billNumber + ".pdf",
+        url: this.reportUrl(this.reportParams(billNumber, lang, reportType)),
       };
       userService.downloadFile(file);
     },

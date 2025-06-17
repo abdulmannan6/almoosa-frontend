@@ -104,7 +104,7 @@ export default {
     this.initializeData();
   },
   computed: {
-    ...mapGetters("radiologyReport", ["getSelectedRadiologyReportSession"]),
+    ...mapGetters("eegReport", ["getSelectedEegReportSession"]),
   },
   watch: {
     searchReportQuery(val) {
@@ -116,16 +116,16 @@ export default {
     },
   },
   methods: {
-    ...mapActions("radiologyReport", ["setSelectedRadiologyReport"]),
+    ...mapActions("eegReport", ["setSelectedEegReport"]),
     initializeData() {
-      if (!this.getSelectedRadiologyReportSession) {
-        this.navigateTo("Radiology Report Doctors");
+      if (!this.getSelectedEegReportSession) {
+        this.navigateTo("Eeg Report Doctors");
         return;
       }
       reportService
         .getReportsWithAppointments(
-          this.getSelectedRadiologyReportSession.id,
-          "rad"
+          this.getSelectedEegReportSession.id,
+          "eeg"
         )
         .then(
           (response) => {
@@ -156,23 +156,19 @@ export default {
         );
     },
     viewDetails(report) {
-      this.setSelectedRadiologyReport(report);
-      this.navigateTo("Radiology Report Details");
+      this.setSelectedEegReport(report);
+      this.navigateTo("Eeg Report Details");
     },
     // viewReport(report) {
     //   window.open(report.report_url, "_blank");
     // },
     viewReport(report) {
-      console.log("Viewing report: ", report);
 
       const lang = this.$i18n.locale;
       const billNumber = report.bill_number;
 
-      // Construct full URL
       const url = `${process.env.VUE_APP_SERVER}api/v1/medical-reports/pdf/fetch/rad?report_id=${billNumber}`;
-      console.log("Opening PDF report:", url);
       window.open(url, "_blank");
-      console.log("Final Report URL:", url);
     },
     downloadReport(report) {
       let file = {
