@@ -47,6 +47,7 @@
                 </div>
 
                 <div class="appointment-status text-muted">
+                  {{ $t("reportId") }}
                   {{ report.report_id }}
                 </div>
                 <div class="doctor-speciality">
@@ -69,7 +70,10 @@
                   {{ $t("viewReport") }}
                 </button> -->
                 <div class="view-report" @click.stop="viewReport(report)">
-                  <img src="../../assets/images/external_circle.svg" alt="stats-img" />
+                  <img
+                    src="../../assets/images/external_circle.svg"
+                    alt="stats-img"
+                  />
                 </div>
                 <!-- <div
                   class="download-report"

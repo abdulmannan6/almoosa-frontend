@@ -53,6 +53,7 @@
                     {{ appointment[getLocaleKey("department")] || "N/A" }}
                   </div>
                   <div class="appointment-status text-muted">
+                    {{ $t("reportId") }}
                     {{ appointment.report_id }}
                   </div>
                   <div class="doctor-speciality">
@@ -183,7 +184,6 @@ export default {
       return `${baseUrl}api/v1/medical-reports/pdf/${params.lang}/${params.type}?report_id=${params.report_id}`;
     },
     viewReport(appointment) {
-
       const lang = this.$i18n.locale;
       const reportId = appointment.report_id;
       const reportType = "ecg"; // since this is ecg report
