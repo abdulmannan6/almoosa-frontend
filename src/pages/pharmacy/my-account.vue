@@ -63,7 +63,8 @@
                                     <span>{{ $t('delivery-mode') }}</span>
                                 </div>
                                 <div class="info">
-                                    <span>{{ $t(normalizeOrderMode(order.ORDER_MODE)) || normalizeOrderMode(order.ORDER_MODE) }}</span>
+                                    <span>{{ $t(normalizeOrderMode(order.ORDER_MODE)) ||
+                                        normalizeOrderMode(order.ORDER_MODE) }}</span>
                                 </div>
                             </div>
                             <div class="info-part">
@@ -74,11 +75,12 @@
                                     <span>{{ $t(normalizeOrderStatus(order.STATUS)) }}</span>
                                 </div>
                             </div>
-                            <div class="capsule-btn" @click="goToReorder()">
+                            <div class="capsule-btn" @click="goToReorder()" v-if="activeOrderTab !== 'preOrder'">
                                 <span class="text w200">{{ $t('reorder') }}</span>
-                                <!-- <div class="reset-icon"> -->
                                 <img src="../../assets/images/pharmacy/reset-green-icon.svg" alt="">
-                                <!-- </div> -->
+                            </div>
+                            <div class="capsule-btn" @click="goToChat(order.ID)" v-else>
+                                <span class="text w200">{{ $t('chat') }}</span>
                             </div>
                             <div class="capsule-btn view" @click="goToOrderDetail(order.ID)">
                                 <span class="text w200">{{ $t('view') }}</span>
@@ -315,55 +317,49 @@ export default {
         }
     },
     methods: {
+        normalizeOrderMode(mode) {
+            if (!mode) return '';
+            // Add more mappings as needed
+            const map = {
+                normal_pickup: 'normalPickup',
+                regular_pickup: 'regularPickup',
+                express_delivery: 'expressDelivery',
+                home_delivery: 'homeDelivery',
+                normal_delivery: 'normalDelivery',
+                pickup_now: 'pickupNow',
+                ready_for_pickup: 'readyForPickup',
+                under_process: "underProcess",
+                delivered: 'delivered',
+                rider_assigned: 'riderAssigned',
 
-    // this is for converting  snak_case into camel case wording 
-     normalizeOrderMode(mode) {
-    if (!mode) return '';
-    // Add more mappings as needed
-    const map = {
-       normal_pickup: 'normalPickup',
-       regular_pickup: 'regularPickup',
-      express_delivery: 'expressDelivery',
-      home_delivery: 'homeDelivery',
-      normal_delivery: 'normalDelivery',
-      pickup_now: 'pickupNow',
-      ready_for_pickup: 'readyForPickup',
-      under_process:"underProcess",
-      delivered: 'delivered',
-        rider_assigned: 'riderAssigned',
+                // Add other modes here
+            };
+            // Fallback: capitalize words
+            return map[mode] || mode.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+        },
 
-      // Add other modes here
-    };
-    // Fallback: capitalize words
-    return map[mode] || mode.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
-  },
-
-  normalizeOrderStatus(status) {
-    if (!status) return '';
-    const map = {
-     active: 'active',
-      completed: 'completed',
-      cancelled: 'cancelled',
-      rejected: 'rejected',
-      preOrder: 'preOrder',
-      open: 'open',
-      ready_for_pickup: 'readyForPickup',
-      pickup_now: 'pickupNow',
-      rider_assigned: 'riderAssigned',
-            under_process:"underProcess",
-      delivered: 'delivered',
-      // Add other statuses here
-    };
-    return map[status] || status.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
-  },
-
-
-
-
-
-
+        normalizeOrderStatus(status) {
+            if (!status) return '';
+            const map = {
+                active: 'active',
+                completed: 'completed',
+                cancelled: 'cancelled',
+                rejected: 'rejected',
+                preOrder: 'preOrder',
+                open: 'open',
+                ready_for_pickup: 'readyForPickup',
+                pickup_now: 'pickupNow',
+                rider_assigned: 'riderAssigned',
+                under_process: "underProcess",
+                delivered: 'delivered',
+                // Add other statuses here
+            };
+            return map[status] || status.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+        },
+        goToChat(orderId){
+            this.$router.push({ name: 'Order Chat', params: { id: orderId } })
+        },
         handleChangeTab(tab) {
-            // this.activeTab = tab;
             this.$router.push({ name: 'My Account', query: { tab, orderTab: this.activeOrderTab } });
         },
         handlePickAddress(address) {
@@ -488,7 +484,7 @@ export default {
 
         getMyOrders() {
             let query = `?status=${this.activeOrderTab}`;
-            if(this.activeOrderTab === 'preOrder'){
+            if (this.activeOrderTab === 'preOrder') {
                 query = '?is_pre_order=1';
             }
             EPharmacyService.getMyOrders(query).then((resp) => {
