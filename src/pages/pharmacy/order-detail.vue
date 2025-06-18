@@ -11,6 +11,7 @@
             </div>
             <div class="heading">
                 <span v-if="showCancelForm">{{ $t('cancel-your-order') }}</span>
+                <!-- <span v-else>{{ $t(order.STATUS + '') }}</span> -->
                 <span v-else-if="(orderStatus == 'active' || orderStatus == 'completed')">{{ $t(`${orderStatus}-order`)
                     }}</span>
                 <span v-else class="danger">{{ $t(`${orderStatus}-order`) }}</span>
@@ -22,7 +23,7 @@
                 <div class="section-heading">
                     <span>{{ $t('order-status') }}</span>
                 </div>
-                <div class="rejection-section" v-if="orderStatus === 'rejected'">
+                <div class="rejection-section" v-if="isOrderRejected()">
                     <div class="heading-section">
                         <span>{{ $t('order-rejected') }}</span>
                     </div>
@@ -31,10 +32,7 @@
                             <span>{{ $t('rejection-reasons') }}</span>
                         </div>
                         <div class="reason">
-                            <span>{{ $t('prescription-invalid') }}</span>
-                        </div>
-                        <div class="description w300">
-                            {{ $t('invalid-prescription-description') }}
+                            <span>{{ order.REJECTION_REASON }}</span>
                         </div>
                     </div>
                     <div class="admin-support-section" @click="toggleChat()">
@@ -46,9 +44,9 @@
                                 <div class="admin-support">
                                     {{ $t('admin-support') }}
                                 </div>
-                                <div class="last-msg-time">
+                                <!-- <div class="last-msg-time">
                                     {{ $t('mins-ago', { minutes: 10 }) }}
-                                </div>
+                                </div> -->
                                 <div class="see-msgs">
                                     {{ $t('see-msg-and-reply') }}
                                 </div>
@@ -87,7 +85,7 @@
                 </div>
                 <div class="order-progress-section" v-if="orderStatus !== 'rejected'">
                     <div class="progress-wrapper">
-                        <div class="particular-progress" v-for="(progress, index) of progresses">
+                        <div class="particular-progress" v-for="(progress, index) of orderProgress">
                             <div class="particular-progress-left-part">
                                 <div class="progress-date w300">
                                     <span v-if="progress.status !== 'pending'">{{ progress.date }}</span>
@@ -96,15 +94,15 @@
                                     <div class="circle-wrapper">
                                         <div class="circle"></div>
                                     </div>
-                                    <div class="line" :class="{ pending: progresses[index + 1].status == 'pending' }"
-                                        v-if="index !== progresses.length - 1"></div>
+                                    <div class="line" :class="{ pending: orderProgress[index + 1].status == 'pending' }"
+                                        v-if="index !== orderProgress.length - 1"></div>
                                 </div>
                             </div>
                             <div class="particular-progress-right-part" :class="progress.status">
                                 <div class="progress-name">
                                     <span>{{ $t(progress.title) }}</span>
                                 </div>
-                                <div class="description w300">
+                                <div class="description w300" v-if="progress.status === 'done'">
                                     {{ $t(progress.description) + ' ' + progress.time }}
                                 </div>
                             </div>
@@ -546,7 +544,7 @@
 </template>
 
 <script>
-import { ORDER_STATUSES } from "../../constants/epharmacy";
+import { ORDER_MODES, ORDER_STATUSES } from "../../constants/epharmacy";
 import { EPharmacyService, userService } from "../../services";
 export default {
     name: 'order-detail',
@@ -561,11 +559,17 @@ export default {
             isLoading: false,
             messages: [],
             progresses: [
-                { title: 'order-placed', description: 'We have received your order on', status: 'pending', date: '', time: '' },
-                { title: 'order-confirmed', description: 'We have been confirmed on', status: 'pending', date: '', time: '' },
-                { title: 'order-processed', description: 'We are preparing your order', status: 'pending', date: '', time: '' },
-                { title: 'ready-to-ship', description: 'Your order is ready for shipping', status: 'pending', date: '', time: '' },
-                { title: 'out-to-delivery', description: 'Your order is out for delivery', status: 'pending', date: '', time: '' },
+                { title: 'order-placed', description: 'We have received your order at', status: 'pending', date: '', time: '' },
+                { title: 'order-confirmed', description: 'We have been confirmed at', status: 'pending', date: '', time: '' },
+                { title: 'order-processed', description: 'We are preparing your order at', status: 'pending', date: '', time: '' },
+                { title: 'ready-to-ship', description: 'Your order is ready for shipping at', status: 'pending', date: '', time: '' },
+                { title: 'out-to-delivery', description: 'Your order is out for delivery at', status: 'pending', date: '', time: '' },
+            ],
+            pickupProgresses: [
+                { title: 'order-placed', description: 'We have received your order at', status: 'pending', date: '', time: '' },
+                { title: 'order-confirmed', description: 'We have been confirmed at', status: 'pending', date: '', time: '' },
+                { title: 'order-processed', description: 'We are preparing your order at', status: 'pending', date: '', time: '' },
+                { title: 'delivered', description: 'Your order has been delivered at', status: 'pending', date: '', time: '' },
             ],
             summaryItems: [
                 { title: 'Subtotal (Excel. VAT)', amount: 0 },
@@ -608,9 +612,11 @@ export default {
         },
         canSendMessage() {
             const lastMessage = this.messages[this.messages.length - 1];
-            if (lastMessage){
+            if (lastMessage) {
                 return lastMessage && !this.isMyMessage(lastMessage.SENDER.id);
-            }else{
+            } else if (!this.messages.length) {
+                return true;
+            } else {
                 return false;
             }
         },
@@ -620,11 +626,19 @@ export default {
                 if (status) {
                     this.order = order;
                     if (this.order.STATUS === ORDER_STATUSES.REJECTED) this.setupGetOrderChat();
+                    this.order.LOGS.sort((a, b) => a.ID - b.ID);
                     this.order.LOGS.map((log, index) => {
-                        this.progresses[index].status = 'done';
-                        this.progresses[index].date = this.getDate(log.UPDATED_AT);
-                        this.progresses[index].time = this.getTimeFromDate(log.UPDATED_AT);
-                        this.progresses[index + 1].status = 'active';
+                        if (!this.isPickupOrder()) {
+                            this.progresses[index].status = 'done';
+                            this.progresses[index].date = this.getDate(log.UPDATED_AT);
+                            this.progresses[index].time = this.getTimeFromDate(log.UPDATED_AT);
+                            this.progresses[index + 1].status = 'active';
+                        } else {
+                            this.pickupProgresses[index].status = 'done';
+                            this.pickupProgresses[index].date = this.getDate(log.UPDATED_AT);
+                            this.pickupProgresses[index].time = this.getTimeFromDate(log.UPDATED_AT);
+                            this.pickupProgresses[index + 1].status = 'active';
+                        }
                     })
                     this.summaryItems[0].amount = this.order.SUB_TOTAL.toFixed(2);
                     this.summaryItems[1].amount = (this.order.VAT_AMOUNT + this.order.SUB_TOTAL).toFixed(2);
@@ -635,6 +649,9 @@ export default {
                     this.vatTax = this.order.VAT_PERCENTAGE.toFixed(2);
                 }
             })
+        },
+        isPickupOrder() {
+            return this.order.ORDER_MODE === ORDER_MODES.REGULAR_PICKUP || this.order.ORDER_MODE === ORDER_MODES.PICKUP_NOW
         },
         goToPrescription(path) {
             window.open(path, '_blank');
@@ -767,10 +784,19 @@ export default {
                     this.$router.back();
                 }
             })
+        },
+        isOrderRejected() {
+            return this.order.STATUS === ORDER_STATUSES.REJECTED;
         }
     },
-    beforeDestroy(){
-        if(this.messageInterval) clearInterval(this.messageInterval);
+    computed: {
+        orderProgress(){
+            console.log(this.isPickupOrder(), 'ispickuporder')
+            return this.isPickupOrder() ? this.pickupProgresses : this.progresses;
+        }
+    },
+    beforeDestroy() {
+        if (this.messageInterval) clearInterval(this.messageInterval);
     },
     mounted() {
         this.orderId = this.$route.query.id;
