@@ -9,7 +9,9 @@
       <b-card-body class="py-0 px-3 mt-4">
         <div
           class="appointment-list"
-          :class="{ noLabReports: !reportAppointments || !reportAppointments.length }"
+          :class="{
+            noLabReports: !reportAppointments || !reportAppointments.length,
+          }"
         >
           <div class="loading no-data" v-if="reportAppointments == null">
             {{ $t("loading") }}
@@ -25,10 +27,10 @@
             >
               <div class="appointment-time">
                 <div class="appointment-time-day">
-                  {{ getDate(appointment.booked_date) }}
+                  {{ getDate(appointment.bill_date) }}
                 </div>
                 <div class="appointment-time-day">
-                  {{ getYear(appointment.booked_date) }}
+                  {{ getYear(appointment.bill_date) }}
                 </div>
                 <div class="appointment-time-time">
                   {{
@@ -46,10 +48,13 @@
                   <div class="doctor-name">
                     {{ parseAppointmentSpeciality(appointment) }}
                   </div>
-                  <div class="doctor-speciality">
-                    {{ getFullName(appointment.doctor, $t("dr")) }}
-                  </div>
                   <div class="appointment-status">
+                    {{ appointment[getLocaleKey("visit_type")] }}
+                  </div>
+                  <div class="doctor-speciality">
+                    {{ getFullName(appointment.doctor) }}
+                  </div>
+                  <!-- <div class="appointment-status">
                     <div class="appointment-time-span">
                       {{
                         appointment.start_time
@@ -63,7 +68,7 @@
                           : ""
                       }}
                     </div>
-                  </div>
+                  </div> -->
                   <button
                     class="btn btn-conditional start-call-button"
                     @click="viewDetails(appointment)"

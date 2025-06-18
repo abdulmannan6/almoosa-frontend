@@ -266,6 +266,11 @@
     "Upcoming Appointment": "موعدك القادم",
     "Lab Works": "المختبر",
     "Radiology Reports": "تقارير الأشعة",
+    "Echocardiogram Reports": "تقارير تخطيط صدى القلب",
+    "Cathlab Reports": "تقارير مختبر القسطرة",
+    "Ecg Reports": "تقارير تخطيط القلب",
+    "Eeg Reports": "تقارير تخطيط الدماغ الكهربائي",
+    "Sleep Disorder Reports": "تقارير اضطرابات النوم",
     "My Medications": "الأدوية",
     "Medical Insurance": "التأمين الطبي",
     "Queue System": "نظام الانتظار",
@@ -506,6 +511,41 @@
   },
   "radiologyReport": {
     "title": "تقارير الأشعة",
+    "viewDetails": "عرض التفاصيل",
+    "reports": "تقارير المعمل",
+    "appointmentSession": "جلسة التعيين",
+    "search": "ابحث عن التقارير"
+  },
+    "echocardiogramReport": {
+    "title": "تقارير تخطيط صدى القلب",
+    "viewDetails": "عرض التفاصيل",
+    "reports": "تقارير المعمل",
+    "appointmentSession": "جلسة التعيين",
+    "search": "ابحث عن التقارير"
+  },
+    "cathlabReport": {
+    "title": "تقارير مختبر القسطرة",
+    "viewDetails": "عرض التفاصيل",
+    "reports": "تقارير المعمل",
+    "appointmentSession": "جلسة التعيين",
+    "search": "ابحث عن التقارير"
+  },
+    "ecgReport": {
+    "title": "تقارير تخطيط القلب",
+    "viewDetails": "عرض التفاصيل",
+    "reports": "تقارير المعمل",
+    "appointmentSession": "جلسة التعيين",
+    "search": "ابحث عن التقارير"
+  },
+  "eegReport": {
+    "title": "تقارير تخطيط الدماغ الكهربائي",
+    "viewDetails": "عرض التفاصيل",
+    "reports": "تقارير المعمل",
+    "appointmentSession": "جلسة التعيين",
+    "search": "ابحث عن التقارير"
+  },
+  "sleepDisorderReport": {
+    "title": "تقارير اضطرابات النوم",
     "viewDetails": "عرض التفاصيل",
     "reports": "تقارير المعمل",
     "appointmentSession": "جلسة التعيين",
@@ -765,6 +805,11 @@
   "noData": "لا يوجد بيانات",
   "noRadiologyReport": "لا توجد تقارير أشعة لعرضها!",
   "noLabReports": "لا توجد تقارير مختبر لعرضها!",
+  "noEchocardiogramReports": "لا توجد تقارير تخطيط صدى القلب لعرضها!",
+  "noCathlabReports": "لا توجد تقارير مختبر القسطرة لعرضها!",
+  "noEcgReports": "لا توجد تقارير تخطيط القلب لعرضها!",
+  "noEegReports": "لا توجد تقارير تخطيط الدماغ الكهربائي لعرضها!",
+  "noSleepDisorderReport": "لا توجد تقارير اضطرابات النوم لعرضها!",
   "noRecord": "لا يوجد سجلات",
   "cantJoinCall": "غير مسموح له بالانضمام إلى المكالمة",
   "cantJoinCallPaymetPending": "الدفع معلق لهذا الموعد. لا يمكن الانضمام إلى المكالمة",

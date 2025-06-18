@@ -267,6 +267,11 @@
     "Upcoming Appointment": "Upcoming Appointment",
     "Lab Works": "Lab Works",
     "Radiology Reports": "Radiology Reports",
+    "Echocardiogram Reports": "Echocardiogram Reports",
+    "Cathlab Reports": "Cathlab Reports",
+    "Ecg Reports": "ECG Reports",
+    "Eeg Reports": "EEG Reports",
+    "Sleep Disorder Reports": "Sleep Disorder Reports",
     "My Medications": "My Medications",
     "Medical Insurance": "Medical Insurance",
     "My Timelines": "My Timelines",
@@ -509,6 +514,41 @@
   },
   "radiologyReport": {
     "title": "Radiology Reports",
+    "viewDetails": "View Details",
+    "reports": "Lab Reports",
+    "appointmentSession": "Appointment Session",
+    "search": "Search Reports"
+  },
+  "echocardiogramReport": {
+    "title": "Echocardiogram Reports",
+    "viewDetails": "View Details",
+    "reports": "Lab Reports",
+    "appointmentSession": "Appointment Session",
+    "search": "Search Reports"
+  },
+  "cathlabReport": {
+    "title": "Cath Lab Reports",
+    "viewDetails": "View Details",
+    "reports": "Lab Reports",
+    "appointmentSession": "Appointment Session",
+    "search": "Search Reports"
+  },
+  "ecgReport": {
+    "title": "ECG Reports",
+    "viewDetails": "View Details",
+    "reports": "Lab Reports",
+    "appointmentSession": "Appointment Session",
+    "search": "Search Reports"
+  },
+    "eegReport": {
+    "title": "EEG Reports",
+    "viewDetails": "View Details",
+    "reports": "Lab Reports",
+    "appointmentSession": "Appointment Session",
+    "search": "Search Reports"
+  },
+  "sleepDisorderReport": {
+    "title": "Sleep Disorder Reports",
     "viewDetails": "View Details",
     "reports": "Lab Reports",
     "appointmentSession": "Appointment Session",
@@ -768,6 +808,11 @@
   "noData": "No Data To Show",
   "noRadiologyReport": "No Radiology Report(s) to preview!",
   "noLabReports": "No Lab Report(s) to preview!",
+  "noEchocardiogramReports": "No Echocardiogram Report(s) to preview!",
+  "noCathlabReports": "No CathLab Report(s) to preview!",
+  "noEcgReports": "No ECG Report(s) to preview!",
+  "noEegReports": "No EEG Report(s) to preview!",
+  "noSleepDisorderReport": "No Sleep Disorder Report(s) to preview!",
   "noRecord": "No Record Found",
   "cantJoinCall": "Not allowed to join call",
   "cantJoinCallPaymetPending": "Payment is pending for this appointment. Cannot Join Call",
