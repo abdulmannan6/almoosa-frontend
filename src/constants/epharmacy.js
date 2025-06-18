@@ -6,6 +6,11 @@ export const ROLES = {
     PHARMACY_STAFF: 16
 }
 
+export const CHAT_TYPES = {
+  REJECTED: 'rejected',
+  PRE_ORDER: 'pre_order',
+}
+
 export const ORDER_STATUSES = {
     // pending payment
     PENDING_PAYMENT: 'pending_payment',

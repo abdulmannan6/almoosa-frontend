@@ -1145,6 +1145,7 @@
 "prescriptionReq": "*Prescription required",
 "preOrder-order":"Pre Order",
 "preOrder":"Pre Order",
+"pre_order":"Pre Order",
 "orderScheduleMustBeInside5Days": "Order Schedule must be in the limit of 5 days from now",
 "dateAndTimeAreInThePast": "Date and time are in the past",
 "tamara": "Tamara",
@@ -1212,5 +1213,7 @@
 "cancelOrder":"Cancel Order",
 "shippingCharges": "Shipping Charges",
 "searchusersbyTicketID":"Search Users By Ticket ID",
-"attachLayout": "Attach Layout"
+"attachLayout": "Attach Layout",
+"writeMessage": "Write Message",
+"preorderChat": "Pre-order Chat"
 }

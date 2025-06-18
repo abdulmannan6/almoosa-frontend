@@ -334,10 +334,10 @@ function getUserWalletAmount() {
     url: apiPath.ePharmacy.getUserWalletAmount().url,
   })
 }
-function getOrderChat(id) {
+function getOrderChat(id, type = 'rejected') {
   return axios({
-    method: apiPath.ePharmacy.getOrderChat(id).method,
-    url: apiPath.ePharmacy.getOrderChat(id).url,
+    method: apiPath.ePharmacy.getOrderChat(id, type).method,
+    url: apiPath.ePharmacy.getOrderChat(id, type).url,
   })
 }
 function sendOrderMessage(id, data) {

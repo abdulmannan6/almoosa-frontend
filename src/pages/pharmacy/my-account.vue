@@ -487,7 +487,10 @@ export default {
         },
 
         getMyOrders() {
-            const query = `?status=${this.activeOrderTab}`
+            let query = `?status=${this.activeOrderTab}`;
+            if(this.activeOrderTab === 'preOrder'){
+                query = '?is_pre_order=1';
+            }
             EPharmacyService.getMyOrders(query).then((resp) => {
                 const { status } = resp.data;
                 if (status) {

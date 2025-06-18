@@ -138,6 +138,7 @@ import RiderOtp from "../pages/authentication/rider-otp.vue";
 import RiderNewPassword from "../pages/authentication/rider-new-password.vue";
 import ProductsSearch from "../pages/pharmacy/products-search.vue";
 import OfferDetail from '../pages/pharmacy/offer-detail.vue';
+import OrderChat from '../pages/pharmacy/order-chat.vue';
 
 
 Vue.use(Router);
@@ -1325,27 +1326,28 @@ const routes = [
         path: 'order-placed',
         component: OrderPlaced,
         name: 'Order Placed',
-        meta: { public: true }
+        meta: { public: false }
       },
       {
         path: 'my-account',
         component: MyAccount,
         name: 'My Account',
-        meta: { public: true }
+        meta: { public: false }
       },
       {
         path: 'order-detail',
         component: OrderDetail,
         name: 'Order Detail',
-        meta: { public: true }
+        meta: { public: false }
+      },
+      {
+        path: 'order-chat/:id',
+        component: OrderChat,
+        name: 'Order Chat',
+        meta: { public: false }
       },
     ]
   },
-
-
-
-
-
   {
     path: "*",
     redirect: "/coming-soon",
