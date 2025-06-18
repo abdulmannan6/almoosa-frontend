@@ -47,6 +47,7 @@
                 </div>
 
                 <div class="appointment-status">
+                  {{ $t("reportId") }}
                   {{ report.report_id }}
                 </div>
                 <div class="doctor-speciality">

@@ -51,8 +51,7 @@
                   <div class="doctor-name">
                     <!-- {{ parseAppointmentSpeciality(appointment) }} -->
                     <!-- {{ appointment.report_id }} -->
-                    {{ getTimeFromDate(appointment.report_date, true) }} -
-                    {{ getDate(appointment.report_date) }}
+                    {{ getTimeWithSecondsFromDate(appointment.report_date, true) }} 
                   </div>
                   <div class="appointment-status">
                     {{ appointment[getLocaleKey("visit_type")] }}

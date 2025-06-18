@@ -451,6 +451,13 @@ export default {
         getTimeFromDate(date, includeAmPm = false) {
             return this.moment(date).utc().format("hh:mm" + (includeAmPm ? " A" : ""));
         },
+        getTimeWithSecondsFromDate(date, includeAmPm = false) {
+            let format = "hh:mm:ss";
+            if (includeAmPm) {
+                format += " A";
+            }
+            return this.moment(date).utc().format(format);
+        },
         removeSecondsFromTimeString(timeString, onlySplice = false, translate = true) {
             if (timeString == '--:--') {
                 return '--:--';

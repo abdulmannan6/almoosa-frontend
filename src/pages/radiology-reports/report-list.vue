@@ -65,6 +65,12 @@
                 >
                   {{ $t("viewReport") }}
                 </button> -->
+                <div class="view-report" @click.stop="viewExternalReport(report)">
+                  <img
+                    src="../../assets/images/external_circle.svg"
+                    alt="stats-img"
+                  />
+                </div>
                 <div
                   class="view-report"
                   @click.stop="viewReport(report)"
@@ -187,6 +193,29 @@ export default {
         this.reportParams(billNumber, lang, reportType)
       );
       window.open(url, "_blank");
+    },
+
+    viewExternalReport(report) {
+      const lang = this.$i18n.locale;
+      const reportNumber = report.bill_number;
+      const reportType = "rad";
+
+      reportService
+        .getrenderNewReport(reportNumber, reportType)
+        .then((response) => {
+          if (response.data.status) {
+            let data = response.data.data;
+            let reportUrl = data.report_url;
+            window.open(reportUrl, "_blank");
+          } else {
+            this.failureToast(response.data.message);
+          }
+        })
+        .catch((error) => {
+          if (!this.isAPIAborted(error)) {
+            this.failureToast(error.response.data.message);
+          }
+        });
     },
 
     downloadReport(report) {

@@ -266,11 +266,11 @@
     "Upcoming Appointment": "موعدك القادم",
     "Lab Works": "المختبر",
     "Radiology Reports": "تقارير الأشعة",
-    "Echocardiogram Reports": "تقارير تخطيط صدى القلب",
-    "Cathlab Reports": "تقارير مختبر القسطرة",
-    "Ecg Reports": "تقارير تخطيط القلب",
-    "Eeg Reports": "تقارير تخطيط الدماغ الكهربائي",
-    "Sleep Disorder Reports": "تقارير اضطرابات النوم",
+    "Echocardiogram Reports": "تخطيط صدى القلب",
+    "Cathlab Reports": "تقارير القسطرة القلبية",
+    "Ecg Reports": "تخطيط كهربائية القلب",
+    "Eeg Reports": "تخطيط الدماغ",
+    "Sleep Disorder Reports": "تقرير دراسة اضطرابات النوم",
     "My Medications": "الأدوية",
     "Medical Insurance": "التأمين الطبي",
     "Queue System": "نظام الانتظار",
@@ -517,35 +517,35 @@
     "search": "ابحث عن التقارير"
   },
     "echocardiogramReport": {
-    "title": "تقارير تخطيط صدى القلب",
+    "title": "تخطيط صدى القلب",
     "viewDetails": "عرض التفاصيل",
     "reports": "تقارير المعمل",
     "appointmentSession": "جلسة التعيين",
     "search": "ابحث عن التقارير"
   },
     "cathlabReport": {
-    "title": "تقارير مختبر القسطرة",
+    "title": "تقارير القسطرة القلبية",
     "viewDetails": "عرض التفاصيل",
     "reports": "تقارير المعمل",
     "appointmentSession": "جلسة التعيين",
     "search": "ابحث عن التقارير"
   },
     "ecgReport": {
-    "title": "تقارير تخطيط القلب",
+    "title": "تخطيط الدماغ",
     "viewDetails": "عرض التفاصيل",
     "reports": "تقارير المعمل",
     "appointmentSession": "جلسة التعيين",
     "search": "ابحث عن التقارير"
   },
   "eegReport": {
-    "title": "تقارير تخطيط الدماغ الكهربائي",
+    "title": "تخطيط الدماغ",
     "viewDetails": "عرض التفاصيل",
     "reports": "تقارير المعمل",
     "appointmentSession": "جلسة التعيين",
     "search": "ابحث عن التقارير"
   },
   "sleepDisorderReport": {
-    "title": "تقارير اضطرابات النوم",
+    "title": "تقرير دراسة اضطرابات النوم",
     "viewDetails": "عرض التفاصيل",
     "reports": "تقارير المعمل",
     "appointmentSession": "جلسة التعيين",
@@ -914,5 +914,6 @@
   "noOneJoined": "لم ينضم أحد",
   "virtualConsultationNote": "الموعد الافتراضي عن بعد لايتطلب حضور للعيادة ،موافق ؟",
   "medicalFile": "الملف الطبي",
-  "hospitalName": "اسم المستشفى"
+  "hospitalName": "اسم المستشفى",
+  "reportId": "رقم التقرير:"
 }
