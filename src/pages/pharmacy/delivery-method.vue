@@ -248,7 +248,7 @@
             <span>{{
               $t("I acknowledge that I have reviewed and accept the")
             }}</span>
-            <span class="return-policy">
+            <span class="return-policy" @click="goToReturnPolicy()">
               {{ $t("return-policy") }}
             </span>
           </div>
@@ -393,6 +393,10 @@ export default {
     };
   },
   methods: {
+
+    goToReturnPolicy() {
+      this.navigateTo("Return Policy");
+    },
     ...mapActions("pharmacy", ["setCart", "clearCart", 'setOrderData', 'clearCartProducts', 'removeOrderData']),
     placeOrder() {
       this.navigateTo("Order Placed");
@@ -2020,6 +2024,7 @@ export default {
           }
 
           .return-policy {
+            cursor: pointer;
             color: var(--theme-default);
             font-size: 16px;
             font-weight: 400;
