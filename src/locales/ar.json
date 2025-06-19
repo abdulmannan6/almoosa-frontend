@@ -531,7 +531,7 @@
     "search": "ابحث عن التقارير"
   },
     "ecgReport": {
-    "title": "تخطيط الدماغ",
+    "title": "تخطيط كهربائية القلب",
     "viewDetails": "عرض التفاصيل",
     "reports": "تقارير المعمل",
     "appointmentSession": "جلسة التعيين",
@@ -663,7 +663,8 @@
     "dischargeInstruction": "تقرير تعليمات الخروج",
     "patientEducation": "التثقيف الطبي",
     "dischargeSummaryNATitle": "ملخص الخروج",
-    "dischargeSummaryNAText": "لم يتم تحميل ملخص الخروج الآن. يرجى المحاولة مرة أخرى لاحقًا"
+    "dischargeSummaryNAText": "لم يتم تحميل ملخص الخروج الآن. يرجى المحاولة مرة أخرى لاحقًا",
+    "attendanceCorrectionAvailable": "إتاحة تصحيح الحضور"
   },
   "myMedication": {
     "title": "الأدوية",

@@ -3,6 +3,19 @@
     class="radiology-report-doctors-container page-body-container standard-width"
   >
     <back-navigation :title="$t('eegReport.title')" :backLink="backLink" />
+    <div class="search-box top-padding">
+      <div class="search-icon">
+        <i class="fa fa-search" aria-hidden="true"></i>
+      </div>
+      <div class="search-input">
+        <b-form-input
+          :placeholder="$t('radiologyReport.search')"
+          id="type-search"
+          type="search"
+          v-model="searchReportQuery"
+        ></b-form-input>
+      </div>
+    </div>
     <b-card
       header-tag="div"
       no-body
@@ -13,19 +26,19 @@
           class="appointment-list"
           :class="{
             noRadiologyReport:
-              !reportAppointments || !reportAppointments.length,
+              !filteredList || !filteredList.length,
           }"
         >
-          <div class="loading no-data" v-if="reportAppointments == null">
+          <div class="loading no-data" v-if="filteredList == null">
             {{ $t("loading") }}
           </div>
-          <div class="no-data" v-else-if="!reportAppointments.length">
+          <div class="no-data" v-else-if="!filteredList.length">
             {{ $t("noEegReports") }}
           </div>
           <template v-else>
             <div
               class="appointment-list-item"
-              v-for="(appointment, index) in reportAppointments"
+              v-for="(appointment, index) in filteredList"
               :key="'upcoming-appointment-id' + index + appointment.id"
             >
               <div class="appointment-time">
@@ -50,11 +63,14 @@
                 <div class="appointment-details">
                   <div class="doctor-name">
                     <!-- {{ parseAppointmentSpeciality(appointment) }} -->
-                    <!-- {{ appointment.report_id }} -->
-                    {{ getTimeWithSecondsFromDate(appointment.report_date, true) }} 
+                    {{
+                      getTimeWithSecondsFromDate(appointment.report_date, true)
+                    }}
                   </div>
                   <div class="appointment-status">
-                    {{ appointment[getLocaleKey("visit_type")] }}
+                    {{ $t("reportId") }}
+                    {{ appointment.report_id }}
+                    <!-- {{ appointment[getLocaleKey("visit_type")] }} -->
                   </div>
                   <div class="doctor-speciality">
                     <!-- {{ getTimeFromDate(appointment.report_date, true) }}
@@ -126,6 +142,8 @@ export default {
   data() {
     return {
       reportAppointments: null,
+      searchReportQuery: "",
+      filteredList: null,
     };
   },
   mounted() {
@@ -140,6 +158,15 @@ export default {
       return "Medical File";
     },
   },
+    watch: {
+    searchReportQuery(val) {
+      this.filteredList = [
+        ...this.reportAppointments.filter((x) =>
+          x.report_id.toString().toLowerCase().includes(val.toLowerCase())
+        ),
+      ];
+    },
+  },
   methods: {
     ...mapActions("eegReport", ["setSelectedEegReportSession"]),
     fetchAppointments() {
@@ -151,15 +178,18 @@ export default {
               let data = response.data.data.items;
               this.reportAppointments = [...data];
               this.filteredDoctors = [...data];
+              this.filteredList = [...data];
             } else {
               this.reportAppointments = [];
               this.filteredDoctors = [];
+              this.filteredList = [];
               this.failureToast(response.data.messsage);
             }
           },
           (error) => {
             this.reportAppointments = [];
             this.filteredDoctors = [];
+            this.filteredList = [];
             if (!this.isAPIAborted(error))
               this.failureToast(
                 error.response &&
@@ -186,7 +216,6 @@ export default {
       return `${baseUrl}api/v1/medical-reports/pdf/${params.lang}/${params.type}?report_id=${params.report_id}`;
     },
     viewReport(appointment) {
-
       const lang = this.$i18n.locale;
       const reportId = appointment.report_id;
       const reportType = "eeg"; // since this is ecg report

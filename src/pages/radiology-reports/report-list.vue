@@ -119,7 +119,7 @@ export default {
     searchReportQuery(val) {
       this.filteredList = [
         ...this.reports.filter((x) =>
-          x.test_name.toLowerCase().includes(val.toLowerCase())
+          x.bill_number.toLowerCase().includes(val.toLowerCase())
         ),
       ];
     },
@@ -166,7 +166,7 @@ export default {
     },
     viewDetails(report) {
       this.setSelectedRadiologyReport(report);
-      this.navigateTo("Radiology Report Details");
+      // this.navigateTo("Radiology Report Details");
     },
     // viewReport(report) {
     //   window.open(report.report_url, "_blank");

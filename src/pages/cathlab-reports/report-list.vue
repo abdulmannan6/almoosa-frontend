@@ -50,7 +50,7 @@
                   {{ $t("reportId") }}
                   {{ report.report_id }}
                 </div>
-                <div class="doctor-speciality">
+                <div class="doctor-speciality text-muted">
                   {{ getLongDateAndTimeFromDate(report.booked_date, true) }}
                 </div>
                 <div class="appointment-status">
@@ -116,7 +116,7 @@ export default {
     searchReportQuery(val) {
       this.filteredList = [
         ...this.reports.filter((x) =>
-          x.test_name.toLowerCase().includes(val.toLowerCase())
+          x.report_id.toString().toLowerCase().includes(val.toLowerCase())
         ),
       ];
     },
@@ -163,7 +163,7 @@ export default {
     },
     viewDetails(report) {
       this.setSelectedCathlabReport(report);
-      this.navigateTo("Cathlab Report Details");
+      // this.navigateTo("Cathlab Report Details");
     },
     // viewReport(report) {
     //   window.open(report.report_url, "_blank");

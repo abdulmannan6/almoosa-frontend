@@ -42,6 +42,13 @@ export default {
     return {
       items: [
         {
+          text: "Upcoming Appointment",
+          icon: "calendar-svg",
+          link: "Upcoming Appointment",
+          param: { method: "onsite" },
+          guardianComponents: true,
+        },
+        {
           text: "My Timelines",
           icon: "timeline-svg",
           link: "My Timeline",
@@ -93,13 +100,6 @@ export default {
           text: "Sleep Disorder Reports",
           icon: "user-report-svg",
           link: "Sleep Report",
-          guardianComponents: true,
-        },
-        {
-          text: "Upcoming Appointment",
-          icon: "calendar-svg",
-          link: "Upcoming Appointment",
-          param: { method: "onsite" },
           guardianComponents: true,
         },
         {
