@@ -46,3 +46,18 @@ export const HOME_TITLE_TYPES = {
     MANUAL: 'manual',
     SYSTEM_GENERATED: 'system_generated'
 }
+
+export const DELIVERY_ORDER_LOGS = {
+    ORDER_PLACED: 'order_placed',
+    ORDER_CONFIRMED: 'order_confirmed',
+    ORDER_PROCESSED: 'order_processed',
+    READY_TO_SHIP: 'ready_to_ship',
+    OUT_TO_DELIVERY: 'out_to_delivery'
+}
+
+export const PICKUP_ORDER_LOGS = {
+    ORDER_PLACED: 'order_placed',
+    ORDER_CONFIRMED: 'order_confirmed',
+    ORDER_PROCESSED: 'order_processed',
+    DELIVERED: 'delivered'
+}

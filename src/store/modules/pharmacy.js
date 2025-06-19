@@ -4,6 +4,7 @@ export default {
     namespaced: true,
     state: {
         supportUnreadCount: 0,
+        orderChatUnreadCount: {},
         cartCount: 0,
         cartProducts: [],
         order: {
@@ -15,13 +16,13 @@ export default {
         openAuthDialog: false,
     },
     actions: {
-//         setSupportUnreadCount({ commit }, count) {
-//     commit('SET_SUPPORT_UNREAD_COUNT', count);
-// }, 
         setSupportUnreadCount({ commit }, count) {
-    commit('SET_SUPPORT_UNREAD_COUNT', count);
-  },
-      
+            commit('SET_SUPPORT_UNREAD_COUNT', count);
+        },
+        setOrderChatUnreadCount({ commit }, count) {
+            commit('SET_ORDER_CHAT_UNREAD_COUNT', count);
+        },
+
         setCart({ commit }, data) {
             commit('SET_CART', data)
         },
@@ -48,13 +49,12 @@ export default {
         }
     },
     mutations: {
-//         SET_SUPPORT_UNREAD_COUNT(state, count) {
-//     state.supportUnreadCount = count;
-// },
-
         SET_SUPPORT_UNREAD_COUNT(state, count) {
-    state.supportUnreadCount = parseInt(count, 10) || 0;
-  },
+            state.supportUnreadCount = parseInt(count, 10) || 0;
+        },
+        SET_ORDER_CHAT_UNREAD_COUNT(state, unreadCount) {
+            state.orderChatUnreadCount = unreadCount
+        },
         SET_CART(state, count) {
             state.cartCount = count;
         },
@@ -66,11 +66,11 @@ export default {
         },
         REMOVE_ORDER_DATA(state) {
             state.order = {
-            prescriptions: [],
-            coupon: null,
-            wallet_amount: 0,
-            couponDetail: null,
-        };
+                prescriptions: [],
+                coupon: null,
+                wallet_amount: 0,
+                couponDetail: null,
+            };
         },
         SET_OPEN_AUTH_DIALOG(state, openAuthDialog) {
             state.openAuthDialog = openAuthDialog;
@@ -99,6 +99,7 @@ export default {
         cartCount: (state) => state.cartCount,
         orderData: (state) => state.order,
         openAuthDialog: (state) => state.openAuthDialog,
-        cartProducts: state => state.cartProducts
+        cartProducts: state => state.cartProducts,
+        orderChatUnreadCount: state => state.orderChatUnreadCount
     }
 }

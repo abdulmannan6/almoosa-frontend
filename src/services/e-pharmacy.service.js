@@ -43,7 +43,9 @@ export const EPharmacyService = {
   getPharmacySchedule,
   updatePharmacySchedule,
   getOrderChat,
-  sendOrderMessage
+  sendOrderMessage,
+  getOrderChatUnreadCount,
+  markOrderChatAsRead
 }
 
 
@@ -255,6 +257,13 @@ function getOfferById(id) {
   })
 }
 
+function getOrderChatUnreadCount() {
+  return axios({
+    method: apiPath.ePharmacy.getOrderChatUnreadCount().method,
+    url: apiPath.ePharmacy.getOrderChatUnreadCount().url,
+  })
+}
+
 function getOfferProducts(id) {
   return axios({
     method: apiPath.ePharmacy.getOfferProducts(id).method,
@@ -267,6 +276,14 @@ function cancelUserOrder(id, data) {
     method: apiPath.ePharmacy.cancelUserOrder(id).method,
     url: apiPath.ePharmacy.cancelUserOrder(id).url,
     data
+  })
+}
+
+function markOrderChatAsRead(id, type) {
+  return axios({
+    method: apiPath.ePharmacy.markOrderChatAsRead(id, type).method,
+    url: apiPath.ePharmacy.markOrderChatAsRead(id, type).url,
+    data: {}
   })
 }
 

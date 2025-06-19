@@ -1210,5 +1210,11 @@
   "searchusersbyTicketID":"البحث عن المستخدمين عن طريق معرف التذكرة",
   "attachLayout": "إرفاق التخطيط",
   "writeMessage": "كتابة رسالة",
-  "preorderChat": "الدردشة قبل الطلب"
+  "preorderChat": "الدردشة قبل الطلب",
+  "weHaveReceivedYourOrder": "لقد استلمنا طلبك",
+  "weHaveBeenConfirmed": "تم تأكيد طلبك",
+  "weArePreparingYourOrder": "نقوم بتحضير طلبك",
+  "yourOrderIsReadyForShipping": "طلبك جاهز للشحن",
+  "yourOrderIsOutForDelivery": "طلبك في طريقه للتوصيل",
+  "yourOrderHasBeenDeliveredAt": "تم تسليم طلبك في"
 }

@@ -1215,5 +1215,11 @@
 "searchusersbyTicketID":"Search Users By Ticket ID",
 "attachLayout": "Attach Layout",
 "writeMessage": "Write Message",
-"preorderChat": "Pre-order Chat"
+"preorderChat": "Pre-order Chat",
+  "weHaveReceivedYourOrder": "We have received your order",
+  "weHaveBeenConfirmed": "We have been confirmed",
+  "weArePreparingYourOrder": "We are preparing your order",
+  "yourOrderIsReadyForShipping": "Your order is ready for shipping",
+  "yourOrderIsOutForDelivery": "Your order is out for delivery",
+  "yourOrderHasBeenDeliveredAt": "Your order has been delivered at"
 }

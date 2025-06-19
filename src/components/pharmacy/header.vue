@@ -27,7 +27,6 @@
         <template>
           <div class="particular-menu" @click="goToTicketLiting()">
             <div class="menu-icon">
-              <!-- <span  v-if=" !unreadCountLoading && supportUnreadCount > 0 && hasToken" class="notify"></span> -->
               <span v-if="supportUnreadCount > 0 && hasToken && (firstUnreadCountLoaded || !unreadCountLoading)"
                 class="notify"> {{ supportUnreadCount > 99 ? '99+' : supportUnreadCount }}</span>
 
@@ -110,12 +109,26 @@
         </div>
         <div class="particular-menu" @click="goToOrders()">
           <div class="menu-icon">
+            <span v-if="orderChatUnreadCount.total > 0" class="notify"> {{ orderChatUnreadCount.total > 99 ? '99+' :
+              orderChatUnreadCount.total
+              }}</span>
             <img src="../../assets/images/orders-icon.svg" alt="">
           </div>
           <div class="menu-text">
             {{ $t('orders') }}
           </div>
         </div>
+        <!-- <div class="particular-menu" @click="goToTicketLiting()">
+            <div class="menu-icon">
+              <span v-if="supportUnreadCount > 0 && hasToken && (firstUnreadCountLoaded || !unreadCountLoading)"
+                class="notify"> {{ supportUnreadCount > 99 ? '99+' : supportUnreadCount }}</span>
+
+              <img src="../../assets/images/header/support.svg" alt="">
+            </div>
+            <div class="menu-text">
+              {{ $t('support') }}
+            </div>
+          </div> -->
         <div class="particular-menu" @click="goToMyAccount()" ref="myAccount">
           <div class="menu-icon">
             <img src="../../assets/images/header/white-user.svg" alt="">
@@ -407,7 +420,7 @@ export default {
     ChangePasswordModal,
   },
   computed: {
-    ...mapGetters("pharmacy", ['cartCount', 'supportUnreadCount']),
+    ...mapGetters("pharmacy", ['cartCount', 'supportUnreadCount', 'orderChatUnreadCount']),
     isAuthenticatedUser() {
       return userService.isAuthenticatedUser();
     },
@@ -417,7 +430,7 @@ export default {
   },
   methods: {
     //  for support notification
-    ...mapActions("pharmacy", ["setSupportUnreadCount"]),
+    ...mapActions("pharmacy", ["setSupportUnreadCount", 'setOrderChatUnreadCount']),
 
 
 
@@ -449,31 +462,19 @@ export default {
         this.firstUnreadCountLoaded = true;
       }
     },
-
-
-    // fetchSupportUnreadCount() {
-
-    //   const token = userService.getToken();
-    //   // console.log("this is token", token)
-    //   if (token) {
-    //     userService.getUnreadMessage('')
-    //       .then((response) => {
-    //         const count = response.data.data.unreadCount || 0;
-    //         this.setSupportUnreadCount(count);
-
-    //                   this.unreadCountLoading = false; // Done loading
-
-    //       })
-    //       .catch(() => {
-    //         this.setSupportUnreadCount(0); // Only use the Vuex action
-
-    //                   this.unreadCountLoading = false; // Done loading
-    //       });
-    //   }
-
-    // },
-
-
+    getOrderChatUnreadCount() {
+      EPharmacyService.getOrderChatUnreadCount().then((resp) => {
+        const { status = false, data = {} } = resp.data || {};
+        if (status) {
+          const unreadCount = {
+            ...data.unreadCounts,
+            total: data.unreadCounts.rejected + data.unreadCounts.pre_order
+          }
+          this.setOrderChatUnreadCount(unreadCount);
+          console.log(unreadCount, 'unreadCount')
+        }
+      })
+    },
     ...mapActions("pharmacy", ['setCart', 'clearCart', 'addCartProduct', 'clearCartProducts']),
     ...mapActions("user", ["removeUserInfo", "setUserInfo", "updateUserInfo"]),
     async checkUserLanguage() {
@@ -730,8 +731,11 @@ export default {
   },
   mounted() {
     this.fetchSupportUnreadCount();
+    this.getOrderChatUnreadCount();
     this.unreadInterval = setInterval(() => {
+      console.log(this.orderChatUnreadCount, 'oree chat dsofjs')
       this.fetchSupportUnreadCount();
+      this.getOrderChatUnreadCount();
     }, 10000);
 
     navigator.serviceWorker.addEventListener('message', (event) => {

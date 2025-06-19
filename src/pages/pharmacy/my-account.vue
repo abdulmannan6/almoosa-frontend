@@ -42,6 +42,10 @@
                             :class="{ active: orderTab.title == activeOrderTab }"
                             @click="changeOrderTab(orderTab.title)">
                             <div class="tab-title">
+                                <span class="dot"
+                                    v-if="showDotIcon(orderTab) && orderChatUnreadCount[orderTab.unread_key]">
+                                    {{ orderChatUnreadCount[orderTab.unread_key] }}
+                                </span>
                                 <span>{{ $t(orderTab.title) }}</span>
                             </div>
                         </div>
@@ -258,6 +262,8 @@
 import { del } from "vue";
 import { EPharmacyService, userService } from "../../services";
 import { GmapMap, GmapMarker } from "vue2-google-maps";
+import { ORDER_STATUSES } from "../../constants/epharmacy";
+import { mapGetters } from "vuex";
 
 export default {
     name: 'my-account',
@@ -290,8 +296,8 @@ export default {
                 { title: 'active' },
                 { title: 'completed' },
                 { title: 'cancelled' },
-                { title: 'rejected' },
-                { title: 'preOrder' },
+                { title: 'rejected', unread_key: 'rejected' },
+                { title: 'preOrder', unread_key: 'pre_order' },
             ],
             activeTab: 'my-orders',
             activeOrderTab: 'active',
@@ -356,7 +362,10 @@ export default {
             };
             return map[status] || status.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
         },
-        goToChat(orderId){
+        showDotIcon(orderTab) {
+            return orderTab.title === 'preOrder' || ORDER_STATUSES.REJECTED
+        },
+        goToChat(orderId) {
             this.$router.push({ name: 'Order Chat', params: { id: orderId } })
         },
         handleChangeTab(tab) {
@@ -532,6 +541,9 @@ export default {
         });
         this.getUserAddresses();
         this.selectedDeliveryAddress = userService.getDeliveryAddress();
+    },
+    computed: {
+        ...mapGetters('pharmacy', ['orderChatUnreadCount'])
     }
 }
 </script>
@@ -808,6 +820,23 @@ export default {
                             font-weight: 400;
                             color: #808D9E;
                             padding-bottom: 1em;
+                            position: relative;
+
+                            .dot {
+                                position: absolute;
+                                top: -8px;
+                                right: 0px;
+                                width: 18px;
+                                height: 18px;
+                                border-radius: 50%;
+                                display: flex;
+                                justify-content: center;
+                                align-items: start;
+                                color: white;
+                                font-size: 9px;
+                                font-weight: 400;
+                                background-color: red;
+                            }
                         }
 
                         &.active {
