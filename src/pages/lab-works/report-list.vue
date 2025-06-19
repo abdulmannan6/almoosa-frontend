@@ -126,7 +126,7 @@ export default {
     searchReportQuery(val) {
       this.filteredList = [
         ...this.reports.filter((x) =>
-          x.test_name.toLowerCase().includes(val.toLowerCase())
+          x.report_id.toLowerCase().includes(val.toLowerCase().trim())
         ),
       ];
     },

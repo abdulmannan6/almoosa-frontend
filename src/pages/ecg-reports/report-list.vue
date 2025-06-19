@@ -157,7 +157,7 @@ export default {
     },
     viewDetails(report) {
       this.setSelectedEcgReport(report);
-      this.navigateTo("Ecg Report Details");
+      // this.navigateTo("Ecg Report Details");
     },
     // viewReport(report) {
     //   window.open(report.report_url, "_blank");

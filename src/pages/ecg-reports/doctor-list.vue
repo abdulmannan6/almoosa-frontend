@@ -3,6 +3,19 @@
     class="radiology-report-doctors-container page-body-container standard-width"
   >
     <back-navigation :title="$t('ecgReport.title')" :backLink="backLink" />
+    <div class="search-box top-padding">
+      <div class="search-icon">
+        <i class="fa fa-search" aria-hidden="true"></i>
+      </div>
+      <div class="search-input">
+        <b-form-input
+          :placeholder="$t('radiologyReport.search')"
+          id="type-search"
+          type="search"
+          v-model="searchReportQuery"
+        ></b-form-input>
+      </div>
+    </div>
     <b-card
       header-tag="div"
       no-body
@@ -13,19 +26,20 @@
           class="appointment-list"
           :class="{
             noRadiologyReport:
-              !reportAppointments || !reportAppointments.length,
+              !filteredList || !filteredList.length,
           }"
         >
-          <div class="loading no-data" v-if="reportAppointments == null">
+        
+          <div class="loading no-data" v-if="filteredList == null">
             {{ $t("loading") }}
           </div>
-          <div class="no-data" v-else-if="!reportAppointments.length">
+          <div class="no-data" v-else-if="!filteredList.length">
             {{ $t("noEcgReports") }}
           </div>
           <template v-else>
             <div
               class="appointment-list-item"
-              v-for="(appointment, index) in reportAppointments"
+              v-for="(appointment, index) in filteredList"
               :key="'upcoming-appointment-id' + index + appointment.id"
             >
               <div class="appointment-time">
@@ -49,7 +63,6 @@
                 </div>
                 <div class="appointment-details">
                   <div class="doctor-name">
-                    <!-- {{ parseAppointmentSpeciality(appointment) }} -->
                     {{ appointment[getLocaleKey("department")] || "N/A" }}
                   </div>
                   <div class="appointment-status text-muted">
@@ -59,34 +72,14 @@
                   <div class="doctor-speciality">
                     {{ getFullName(appointment.doctor) }}
                   </div>
-                  <!-- <div class="appointment-status">
-                    <div class="appointment-time-span">
-                      {{
-                        appointment.start_time
-                          ? getTimeFromDate(appointment.start_time, true) +
-                            " - "
-                          : ""
-                      }}
-                      {{
-                        appointment.end_time
-                          ? getTimeFromDate(appointment.end_time, true)
-                          : ""
-                      }}
-                    </div>
-                  </div> -->
-                  <!-- <button
-                    class="btn btn-primary start-call-button"
-                    @click="viewDetails(appointment)"
-                  >
-                    {{ $t("radiologyReport.viewDetails") }}
-                  </button> -->
-                  <!-- <button
-                    v-if="appointment"
-                    class="btn btn-conditional start-call-button"
-                    @click.stop="viewReport(appointment)"
-                  >
-                    {{ $t("viewReport") }}
-                  </button> -->
+                  <div class="doctor-speciality text-muted">
+                    {{
+                      getLongDateAndTimeFromDate(
+                        appointment.document_date,
+                        true
+                      )
+                    }}
+                  </div>
                   <div class="report-action-buttons" v-if="appointment">
                     <div
                       class="view-report"
@@ -124,6 +117,8 @@ export default {
   data() {
     return {
       reportAppointments: null,
+      filteredList: null,
+      searchReportQuery: "",
     };
   },
   mounted() {
@@ -138,6 +133,15 @@ export default {
       return "Medical File";
     },
   },
+  watch: {
+    searchReportQuery(val) {
+      this.filteredList = [
+        ...this.reportAppointments.filter((x) =>
+          x.report_id.toString().toLowerCase().includes(val.toLowerCase())
+        ),
+      ];
+    },
+  },
   methods: {
     ...mapActions("ecgReport", ["setSelectedEcgReportSession"]),
     fetchAppointments() {
@@ -149,15 +153,18 @@ export default {
               let data = response.data.data.items;
               this.reportAppointments = [...data];
               this.filteredDoctors = [...data];
+              this.filteredList = [...data];
             } else {
               this.reportAppointments = [];
               this.filteredDoctors = [];
+              this.filteredList = [];
               this.failureToast(response.data.messsage);
             }
           },
           (error) => {
             this.reportAppointments = [];
             this.filteredDoctors = [];
+            this.filteredList = [];
             if (!this.isAPIAborted(error))
               this.failureToast(
                 error.response &&
@@ -178,7 +185,6 @@ export default {
         lang: lang,
       };
     },
-
     reportUrl(params) {
       const baseUrl = process.env.VUE_APP_SERVER;
       return `${baseUrl}api/v1/medical-reports/pdf/${params.lang}/${params.type}?report_id=${params.report_id}`;

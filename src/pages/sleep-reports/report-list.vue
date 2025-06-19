@@ -12,7 +12,7 @@
       </div>
       <div class="search-input">
         <b-form-input
-          :placeholder="$t('SleepReport.search')"
+          :placeholder="$t('radiologyReport.search')"
           id="type-search"
           type="search"
           v-model="searchReportQuery"
@@ -113,7 +113,7 @@ export default {
     searchReportQuery(val) {
       this.filteredList = [
         ...this.reports.filter((x) =>
-          x.test_name.toLowerCase().includes(val.toLowerCase())
+          x.report_id.toString().toLowerCase().includes(val.toLowerCase())
         ),
       ];
     },
@@ -160,7 +160,7 @@ export default {
     },
     viewDetails(report) {
       this.setSelectedSleepReport(report);
-      this.navigateTo("Sleep Report Details");
+      // this.navigateTo("Sleep Report Details");
     },
     // viewReport(report) {
     //   window.open(report.report_url, "_blank");
@@ -178,7 +178,6 @@ export default {
       return `${baseUrl}api/v1/medical-reports/pdf/${params.lang}/${params.type}?report_id=${params.report_id}`;
     },
     viewReport(report) {
-
       const lang = this.$i18n.locale;
       const reportId = report.report_id;
       const reportType = "sleepdisorder"; // fixed type

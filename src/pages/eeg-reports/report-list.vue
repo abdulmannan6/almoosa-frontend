@@ -157,7 +157,7 @@ export default {
     },
     viewDetails(report) {
       this.setSelectedEegReport(report);
-      this.navigateTo("Eeg Report Details");
+      // this.navigateTo("Eeg Report Details");
     },
     // viewReport(report) {
     //   window.open(report.report_url, "_blank");

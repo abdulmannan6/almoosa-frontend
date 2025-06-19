@@ -666,7 +666,8 @@
     "patientEducation": "Patient Education Report",
     "dischargeInstruction": "Discharge Instruction Report",
     "dischargeSummaryNATitle": "Discharge Summary",
-    "dischargeSummaryNAText": "Discharge Summary is not uploaded right now. Please try again later"
+    "dischargeSummaryNAText": "Discharge Summary is not uploaded right now. Please try again later",
+    "attendanceCorrectionAvailable": "Attendance Correction Availability"
   },
   "myMedication": {
     "title": "Medications",
