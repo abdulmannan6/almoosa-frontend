@@ -597,8 +597,16 @@ export default {
                     status: 'pending',
                     date: '',
                     time: '',
-                    log: 'out_to_delivery'
-                }
+                    log: 'out_for_delivery'
+                },
+                {
+                    title: 'delivered',
+                    description: 'yourOrderIsOutForDelivery',
+                    status: 'pending',
+                    date: '',
+                    time: '',
+                    log: 'delivered'
+                },
             ],
             pickupProgresses: [
                 {
