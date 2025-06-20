@@ -1271,6 +1271,9 @@ export default {
     canAddDeliveryAmountToWallet() {
       return this.order.wallet_amount < this.paymentSummary.totalAmount.amount && this.userWalletAmount > this.order.wallet_amount;
     },
+    isPayingByWalletFullAmount(){
+      return this.order.paymentSubType === 'full'
+    }
   },
   mounted() {
     this.getPharmacySchedule();
@@ -1658,17 +1661,14 @@ export default {
       }
 
       if (this.isUserPayingByWallet()) {
-        // if (this.order.paymentSubType === 'full') {
-        //   if (this.canAddDeliveryAmountToWallet()) {
-        //     if (this.userWalletAmount >= paymentSummary.totalAmount.amount) {
-        //       if(paymentSummary.totalAmount.amount) this.order.wallet_amount = paymentSummary.totalAmount.amount;
-        //     } else {
-        //       this.order.wallet_amount = this.userWalletAmount;
-        //     }
-        //   } else if (paymentSummary.totalAmount.amount && this.order.wallet_amount > paymentSummary.totalAmount.amount) {
-        //     this.order.wallet_amount = paymentSummary.totalAmount.amount;
-        //   }
-        // }
+        if(this.isPayingByWalletFullAmount()){
+          const orderTotalAmount = paymentSummary.totalAmount.amount;
+            if(this.userWalletAmount >= orderTotalAmount){
+              this.order.wallet_amount = orderTotalAmount || this.order.wallet_amount;
+            }else{
+              this.order.wallet_amount = this.userWalletAmount || this.order.wallet_amount;
+            }
+        }
         paymentSummary.payingByWallet.amount = this.order.wallet_amount;
         paymentSummary.remainingAmount.amount =
           paymentSummary.totalAmount.amount -
