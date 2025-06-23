@@ -768,13 +768,17 @@ export default {
     },
     onChangePaymentType(paymentType) {
       this.order.paymentType = paymentType;
-      this.order.paymentSubType = "";
-      this.order.customWalletAmount = 0;
+      if(paymentType === 'wallet'){
+        this.order.paymentSubType = 'full';
+      }else{
+        this.order.paymentSubType = "";
+        this.order.customWalletAmount = 0;
+      }
       this.order = { ...this.order };
       this.setOrderData(this.order);
     },
     onChangePaymentSubType(paymentSubType) {
-      this.order = { ...this.order, paymentSubType };
+      this.order = { ...this.order, paymentSubType, customWalletAmount: 0 };
       this.setOrderData(this.order);
     },
     isAnyProductOutOfStock() {
@@ -917,13 +921,14 @@ export default {
       this.order.customWalletAmount = this.order.customWalletAmount || 0;
       this.order = { ...this.order, customWalletAmount: this.order.customWalletAmount };
       if (this.order.paymentType === "wallet") {
-        if (this.order.paymentSubType === "full") {
-          isWalletAmountEnough =
-            +this.userWalletAmount >= +this.paymentSummary.totalAmount.amount;
-          if (!isWalletAmountEnough) {
-            this.warningToast(this.$t("walletAmountNotEnoughForOrder"));
-          }
-        } else if (this.order.paymentSubType === "partial") {
+        // if (this.order.paymentSubType === "full") {
+        //   isWalletAmountEnough =
+        //     +this.userWalletAmount >= +this.paymentSummary.totalAmount.amount;
+        //   if (!isWalletAmountEnough) {
+        //     this.warningToast(this.$t("walletAmountNotEnoughForOrder"));
+        //   }
+        // } else
+         if (this.order.paymentSubType === "partial") {
           isWalletAmountEnough = this.order.customWalletAmount > 0;
           if (!isWalletAmountEnough) {
             this.warningToast(this.$t('providedAmountMustBeGreaterThanZero'));
@@ -1283,10 +1288,10 @@ export default {
       }
       this.paymentSummary.totalAmount.amount =
         totalVatAmount + totalAmountExcelVat - couponDiscount;
-      if (this.order.paymentType === 'wallet' && this.order.paymentSubType !== 'partial') {
-        this.order.customWalletAmount = this.paymentSummary.totalAmount.amount;
-        this.setOrderData({ ...this.order });
-      }
+      // if (this.order.paymentType === 'wallet' && this.order.paymentSubType !== 'partial') {
+      //   this.order.customWalletAmount = this.paymentSummary.totalAmount.amount;
+      //   this.setOrderData({ ...this.order });
+      // }
       this.paymentSummary.couponDiscount.amount = couponDiscount;
 
       let array = [];
