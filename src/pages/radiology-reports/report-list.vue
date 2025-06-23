@@ -48,6 +48,7 @@
 
                 <div class="appointment-status">
                   <!-- {{ report[getLocaleKey("result")] }} -->
+                  {{ $t("invoiceNumber") }}
                   {{ report.bill_number }}
                 </div>
                 <div class="doctor-speciality text-muted">

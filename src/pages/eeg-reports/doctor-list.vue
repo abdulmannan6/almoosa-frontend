@@ -50,8 +50,8 @@
                 </div>
                 <div class="appointment-time-time">
                   {{
-                    appointment.start_time
-                      ? getTimeFromDate(appointment.start_time, true)
+                    appointment.report_date
+                      ? getTimeFromDate(appointment.report_date, true)
                       : ""
                   }}
                 </div>
