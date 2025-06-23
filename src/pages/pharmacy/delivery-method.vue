@@ -714,7 +714,7 @@ export default {
       });
     },
     isUserPayingByWallet() {
-      return this.order.wallet_amount;
+      return this.order.paymentSubType === 'full' || this.order.paymentSubType === 'partial';
     },
     createOrder() {
       const body = {
@@ -1695,6 +1695,7 @@ export default {
       );
     },
     showPaymentMethodSection() {
+      console.log(this.isUserPayingByWallet(), 'this.isUserPayingByWallet()')
       const canShow = !this.isUserPayingByWallet() || (this.isUserPayingByWallet() && this.paymentSummary.totalAmount.amount > this.userWalletAmount);
       if (canShow) {
         if (this.order.payment_method !== 'hyperpay' && this.order.payment_method !== 'tamara') {
