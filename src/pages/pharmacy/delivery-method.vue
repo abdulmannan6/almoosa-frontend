@@ -469,6 +469,7 @@ export default {
       }
     },
     isFastDeliveryAllowed() {
+      if(!this.pharmacySchedule.length || !Object.keys(this.orderTimeSettings).length) return false;
       const now = new Date();
       const dayIndex = now.getDay();
       const day = this.pharmacySchedule[dayIndex];
@@ -498,7 +499,9 @@ export default {
       this.subDeliveryType =
         deliveryType === "pickup" ? "regular_pickup" : "normal_delivery";
       this.order.time = "";
+      this.selectedDate = '';
       this.order.date = "";
+      this.getAvailableSlots();
     },
     onSubDeliveryTypeChange(subDeliveryType) {
       const { title } = subDeliveryType;
@@ -512,6 +515,8 @@ export default {
       this.subDeliveryType = subDeliveryType.value;
       this.order.time = "";
       this.order.date = "";
+      this.selectedDate = '';
+      this.getAvailableSlots();
     },
     disableClosedDays(date) {
       const allowedDates = Object.keys(this.availableSlots);
@@ -641,8 +646,6 @@ export default {
                 break;
             }
           });
-
-          console.log(pickupNow, "pickupNow");
 
           if (pharmacyLatitude && pharmacyLongitude) {
             this.pharmacyAddress.lat = pharmacyLatitude.VALUE_NUMERIC || 0;
@@ -1185,8 +1188,6 @@ export default {
         return [];
       }
 
-      console.log(gapBetweenSlotsUnit, "unit");
-
       gapBetweenSlots *= gapBetweenSlotsUnit === "hours" ? 60 : 1;
 
       const now = new Date();
@@ -1694,7 +1695,7 @@ export default {
       );
     },
     showPaymentMethodSection() {
-      const canShow = this.isUserPayingByWallet() && this.paymentSummary.totalAmount.amount > this.userWalletAmount;
+      const canShow = !this.isUserPayingByWallet() || (this.isUserPayingByWallet() && this.paymentSummary.totalAmount.amount > this.userWalletAmount);
       if (canShow) {
         if (this.order.payment_method !== 'hyperpay' && this.order.payment_method !== 'tamara') {
           this.order.payment_method = 'hyperpay';

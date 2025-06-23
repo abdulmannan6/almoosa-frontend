@@ -471,7 +471,6 @@ export default {
             total: data.unreadCounts.rejected + data.unreadCounts.pre_order
           }
           this.setOrderChatUnreadCount(unreadCount);
-          console.log(unreadCount, 'unreadCount')
         }
       })
     },
@@ -733,7 +732,6 @@ export default {
     this.fetchSupportUnreadCount();
     this.getOrderChatUnreadCount();
     this.unreadInterval = setInterval(() => {
-      console.log(this.orderChatUnreadCount, 'oree chat dsofjs')
       this.fetchSupportUnreadCount();
       this.getOrderChatUnreadCount();
     }, 10000);
