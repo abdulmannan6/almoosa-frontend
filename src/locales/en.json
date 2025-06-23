@@ -506,9 +506,9 @@
     "notAvailable": "Not Available"
   },
   "labWorks": {
-    "title": "Lab Works",
+    "title": "Laboratory Reports",
     "viewDetails": "View Details",
-    "reports": "Lab Reports",
+    "reports": "Laboratory Reports",
     "appointmentSession": "Appointment Session",
     "search": "Search Reports"
   },
@@ -811,8 +811,8 @@
   "noLabReports": "No Lab Report(s) to preview!",
   "noEchocardiogramReports": "No Echocardiogram Report(s) to preview!",
   "noCathlabReports": "No CathLab Report(s) to preview!",
-  "noEcgReports": "No ECG Report(s) to preview!",
-  "noEegReports": "No EEG Report(s) to preview!",
+  "noEcgReports": "There are no electrocardiogram (ECG) Report(s) to display!",
+  "noEegReports": "There are no brain scan Report(s) to display!",
   "noSleepDisorderReport": "No Sleep Disorder Report(s) to preview!",
   "noRecord": "No Record Found",
   "cantJoinCall": "Not allowed to join call",
@@ -911,6 +911,7 @@
   "host": "Host",
   "participant": "Participant",
   "ring": "Ring",
+  "invoiceNumber": "Bill Number:",
   "ringing": "Ringing",
   "chat": "Chat",
   "noChatMessages": "No Chat Messages",

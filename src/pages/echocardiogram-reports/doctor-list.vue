@@ -38,13 +38,13 @@
                 <div class="appointment-time-day">
                   {{ getYear(appointment.booked_date) }}
                 </div>
-                <!-- <div class="appointment-time-time">
+                <div class="appointment-time-time">
                   {{
-                    appointment.start_time
-                      ? getTimeFromDate(appointment.start_time, true)
+                    appointment.booked_date
+                      ? getTimeFromDate(appointment.booked_date, true)
                       : ""
                   }}
-                </div> -->
+                </div>
               </div>
               <div class="appointment-card default">
                 <div class="doctor-avatar">

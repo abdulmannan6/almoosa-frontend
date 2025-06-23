@@ -270,7 +270,7 @@
     "Cathlab Reports": "تقارير القسطرة القلبية",
     "Ecg Reports": "تخطيط كهربائية القلب",
     "Eeg Reports": "تخطيط الدماغ",
-    "Sleep Disorder Reports": "تقرير دراسة اضطرابات النوم",
+    "Sleep Disorder Reports": "تقاریر دراسة اضطرابات النوم",
     "My Medications": "الأدوية",
     "Medical Insurance": "التأمين الطبي",
     "Queue System": "نظام الانتظار",
@@ -503,9 +503,9 @@
     "notAvailable": "غير متوفر"
   },
   "labWorks": {
-    "title": "التحاليل المختبرية",
+    "title": "تقارير المختبر",
     "viewDetails": "عرض التفاصيل",
-    "reports": "تقارير المعمل",
+    "reports": "تقارير المختبر",
     "appointmentSession": "جلسة التعيين",
     "search": "ابحث عن التقارير"
   },
@@ -545,7 +545,7 @@
     "search": "ابحث عن التقارير"
   },
   "sleepDisorderReport": {
-    "title": "تقرير دراسة اضطرابات النوم",
+    "title": "تقارير دراسة اضطرابات النوم",
     "viewDetails": "عرض التفاصيل",
     "reports": "تقارير المعمل",
     "appointmentSession": "جلسة التعيين",
@@ -808,9 +808,9 @@
   "noLabReports": "لا توجد تقارير مختبر لعرضها!",
   "noEchocardiogramReports": "لا توجد تقارير تخطيط صدى القلب لعرضها!",
   "noCathlabReports": "لا توجد تقارير مختبر القسطرة لعرضها!",
-  "noEcgReports": "لا توجد تقارير تخطيط القلب لعرضها!",
-  "noEegReports": "لا توجد تقارير تخطيط الدماغ الكهربائي لعرضها!",
-  "noSleepDisorderReport": "لا توجد تقارير اضطرابات النوم لعرضها!",
+  "noEcgReports": "لا توجد تقارير خطيط كهربائية القلب لعرضها!",
+  "noEegReports": "لا توجد تقارير تخطيط الدماغ لعرضها!",
+  "noSleepDisorderReport": "لا توجد تقارير دراسة اضطرابات النوم لعرضها!",
   "noRecord": "لا يوجد سجلات",
   "cantJoinCall": "غير مسموح له بالانضمام إلى المكالمة",
   "cantJoinCallPaymetPending": "الدفع معلق لهذا الموعد. لا يمكن الانضمام إلى المكالمة",
@@ -824,6 +824,7 @@
   "failure": "باءت بالفشل",
   "areYouSure": "هل أنت واثق؟",
   "continue": "استمرار",
+  "invoiceNumber": "رقم الفاتورة:",
   "ok": "موافق",
   "yes": "نعم",
   "no": "لا",

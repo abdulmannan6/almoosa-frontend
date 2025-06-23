@@ -47,7 +47,7 @@
                   }}
                 </div>
                 <div class="appointment-status">
-                  {{ $t("reportId") }}
+                  {{ $t("invoiceNumber") }}
                   {{ report.report_id }}
                 </div>
                 <div class="doctor-speciality text-muted">
