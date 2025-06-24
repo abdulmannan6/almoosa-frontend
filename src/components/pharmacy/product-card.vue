@@ -2,63 +2,45 @@
   <div class="product-card">
     <div class="product-card-header">
       <div class="offer-label-wrapper">
-        <div
-          class="offer-label"
-          v-if="
-            product.PRODUCT_IS_NO_STOCK && !product.PRODUCT_IS_PRE_ORDER_ITEM
-          "
-        >
+        <div class="offer-label" v-if="
+          product.PRODUCT_IS_NO_STOCK && !product.PRODUCT_IS_PRE_ORDER_ITEM
+        ">
           {{ $t("sold-out") }}
         </div>
-        <div
-          class="offer-label limited-stock"
-          v-else-if="
-            product.PRODUCT_IS_LIMITED_STOCK && !product.PRODUCT_IS_NO_STOCK
-          "
-        >
+        <div class="offer-label limited-stock" v-else-if="
+          product.PRODUCT_IS_LIMITED_STOCK && !product.PRODUCT_IS_NO_STOCK
+        ">
           {{ $t("limited-stock") }}
         </div>
-        <div
-          class="offer-label"
-          v-if="product.PRODUCT_IS_PRE_ORDER_ITEM"
-          :class="{ 'pre-order': product.PRODUCT_IS_PRE_ORDER_ITEM }"
-        >
+        <div class="offer-label" v-if="product.PRODUCT_IS_PRE_ORDER_ITEM"
+          :class="{ 'pre-order': product.PRODUCT_IS_PRE_ORDER_ITEM }">
           {{ $t("pre-order") }}
         </div>
       </div>
       <div class="fav-icon" @click="toggleFavorite">
-        <img
-          src="../../assets/images/pharmacy/empty-gray-heart.svg"
-          alt=""
-          v-if="!product.IS_FAVORITE"
-        />
-        <img
-          src="../../assets/images/pharmacy/green-filled-heart.svg"
-          alt=""
-          v-else
-        />
+        <img src="../../assets/images/pharmacy/empty-gray-heart.svg" v-if="!product.IS_FAVORITE" />
+        <img src="../../assets/images/pharmacy/green-filled-heart.svg" v-else />
       </div>
     </div>
     <div class="product-image-wrapper" @click="goToProductDetail()">
       <div class="product-image">
-        <img
-          :src="
-            product.IMAGE
-              ? getPharmacyImageUrl(product.IMAGE)
-              : require('../../assets/images/pharmacy/product-placeholder.png')
-          "
-          alt=""
-        />
+        <img :src="product.IMAGE
+          ? getPharmacyImageUrl(product.IMAGE)
+          : require('../../assets/images/pharmacy/product-placeholder.png')
+          " />
       </div>
+    </div>
+    <div class="offer-section">
+      <div class="offer-icon">
+        <img src="../../assets/images/pharmacy/offer-icon.svg">
+      </div>
+      <div class="offer-detail">60% off</div>
     </div>
     <div class="product-detail">
       <div class="remaining-quantity">
-        <span
-          v-if="
-            product.PRODUCT_IS_LIMITED_STOCK && !product.PRODUCT_IS_NO_STOCK
-          "
-          >{{ $t("remaining-quantity") }} {{ product.STOCK_QUANTITY }}</span
-        >
+        <span v-if="
+          product.PRODUCT_IS_LIMITED_STOCK && !product.PRODUCT_IS_NO_STOCK
+        ">{{ $t("remaining-quantity") }} {{ product.STOCK_QUANTITY }}</span>
       </div>
       <div class="product-title w300">
         <span>{{
@@ -75,12 +57,9 @@
           $t("prescription-needed")
         }}</span>
       </div>
-      <div class="bottom-section">
+      <div class="bottom-section" :class="{ 'out-of-stock': product.PRODUCT_IS_NO_STOCK }">
         <div class="notify-availability-btn" v-if="product.PRODUCT_IS_NO_STOCK">
-          <button
-            @click="toggleNotifyAvailability()"
-            :class="{ notify: product.NOTIFY_WHEN_AVAILABLE }"
-          >
+          <button @click="toggleNotifyAvailability()" :class="{ notify: product.NOTIFY_WHEN_AVAILABLE }">
             {{ $t("notify-when-available") }}
           </button>
         </div>
@@ -88,12 +67,29 @@
           <div class="price">
             {{ $t("SAR") }} {{ formatProductPrice(product.STOCK_SELLING_PRICE) }}
           </div>
-          <div
-            class="add-button"
-            @click="handleAddToCart()"
-            v-if="!product.PRODUCT_IS_PRE_ORDER_ITEM"
-          >
-            <img src="../../assets/images/pharmacy/add_circle.svg" alt="" />
+        </div>
+        <div class="cart-section" v-if="!product.PRODUCT_IS_NO_STOCK">
+          <div class="cart-icon">
+            <img src="../../assets/images/pharmacy/cart-icon-enabled.svg" v-if="product.CART_COUNT > 0">
+            <img src="../../assets/images/pharmacy/cart-icon-disabled.svg" v-else>
+          </div>
+          <div class="add-button" @click="handleAddToCart"
+            v-if="!product.PRODUCT_IS_PRE_ORDER_ITEM && !product.CART_COUNT">
+            <img src="../../assets/images/pharmacy/add_circle.svg" />
+          </div>
+          <div class="quantity-section" v-if="product.CART_COUNT">
+            <div class="operator" v-if="product.CART_COUNT > 1" @click="decreaseProductQuantity">
+              <img src="../../assets/images/pharmacy/minus-icon-white.svg">
+            </div>
+            <div class="operator" v-else @click="removeFromCart">
+              <img src="../../assets/images/pharmacy/delete-icon-white.svg" alt="">
+            </div>
+            <div class="quantity w200">
+              {{ product.CART_COUNT || 0 }}
+            </div>
+            <div class="operator" @click="handleAddToCart">
+              <img src="../../assets/images/pharmacy/plus-icon-white.svg">
+            </div>
           </div>
         </div>
       </div>
@@ -118,10 +114,10 @@ export default {
     },
   },
   methods: {
-    ...mapActions("pharmacy", ["setCart", "addCartProduct"]),
+    ...mapActions("pharmacy", ["setCart", "addCartProduct", 'removeCartProduct']),
     getTitle(title) {
       if (typeof title === "string") {
-        return title.length > 30 ? title.slice(0, 25) + "..." : title;
+        return title.length > 40 ? title.slice(0, 35) + "..." : title;
       } else {
         return "-";
       }
@@ -134,7 +130,37 @@ export default {
       const wantAmountToIncrease = OFFER_PRODUCT_BUY_PRODUCT_QUANTITY || 1;
       return wantAmountToIncrease <= STOCK_QUANTITY;
     },
-    handleAddToCart() {
+    decreaseProductQuantity() {
+      if (this.canDecreaseProductQuantity()) {
+        const prevProduct = { ...this.product };
+        this.product.STOCK_QUANTITY += 1;
+        this.product.CART_COUNT = -1;
+        const body = {
+          PRODUCT_ID: this.product.PRODUCT_ID,
+          QUANTITY: this.product.CART_COUNT
+        }
+        EPharmacyService.updateCart(this.product.CART_ID, body).then((resp) => {
+          const { status = false, data } = resp.data || {};
+          if (status) {
+            const { CART } = data;
+            const product = {
+              CART_ID: CART.ID,
+              CART_QUANTITY: CART.QUANTITY,
+              STOCK_SELLING_PRICE: CART.ORIGINAL_PRICE,
+              OFFER_ID: CART.OFFER ? CART.OFFER.ID : null,
+              PRODUCT_ID: CART.PRODUCT.ID,
+            };
+            this.addCartProduct(product);
+          } else {
+            this.product = prevProduct;
+          }
+        }).catch(() => this.product = prevProduct)
+      }
+    },
+    canDecreaseProductQuantity() {
+      return this.product.STOCK_QUANTITY > 1;
+    },
+    handleAddToCart(shouldNavigate = false) {
       if (this.canIncreaseProductQuantity()) {
         let quantityToBeAdded = 1;
         if (this.product.OFFER_ID) {
@@ -152,6 +178,7 @@ export default {
           if (status) {
             const { count = 0, GUEST_ID = null, CART } = resp.data.data;
             this.setCart(count);
+            this.product.CART_ID = CART.ID;
             const product = {
               CART_ID: CART.ID,
               CART_QUANTITY: CART.QUANTITY,
@@ -163,13 +190,14 @@ export default {
             if (GUEST_ID) {
               userService.setGuestId(GUEST_ID);
             }
+            if (shouldNavigate) this.navigateTo('Add To Cart');
           } else {
             this.product.CART_COUNT -= quantityToBeAdded;
             this.product.STOCK_QUANTITY += quantityToBeAdded;
           }
         }).catch(() => {
-            this.product.CART_COUNT -= quantityToBeAdded;
-            this.product.STOCK_QUANTITY += quantityToBeAdded;
+          this.product.CART_COUNT -= quantityToBeAdded;
+          this.product.STOCK_QUANTITY += quantityToBeAdded;
         })
 
       } else {
@@ -185,6 +213,27 @@ export default {
         query['FREE_PRODUCT_IS_NO_STOCK'] = this.product.FREE_PRODUCT_IS_NO_STOCK;
       }
       this.$router.push({ name: "Product Detail", query });
+    },
+    removeFromCart() {
+      if (!this.product.CART_ID) {
+        this.resetProductQuantity();
+      } else {
+        const prevProduct = { ...this.product };
+        this.resetProductQuantity();
+        EPharmacyService.removeFromCart(this.product.CART_ID).then((resp) => {
+          const { status = false } = resp.data || {};
+          if (status) {
+            this.removeCartProduct(this.product.CART_ID);
+          } else {
+            this.product = prevProduct;
+          }
+        }).catch(() => this.product = prevProduct);
+      }
+    },
+    resetProductQuantity() {
+      this.product.STOCK_QUANTITY += this.product.CART_COUNT;
+      this.product.CART_COUNT = 0;
+      this.product.CART_ID = null;
     },
     toggleNotifyAvailability() {
       if (this.isUserAuthenticated) {
@@ -265,14 +314,14 @@ export default {
     },
   },
   watch: {
-    cartProducts(){
-      if(!this.hasCartBeenUpdatedBySubscriber) this.handleStockChange();
+    cartProducts() {
+      if (!this.hasCartBeenUpdatedBySubscriber) this.handleStockChange();
       this.hasCartBeenUpdatedBySubscriber = true;
     }
   },
   mounted() {
     this.handleStockChange();
-    this.product = {...this.product, PRODUCT_IS_NO_STOCK: this.product.PRODUCT_IS_NO_STOCK || this.product.FREE_PRODUCT_IS_NO_STOCK};
+    this.product = { ...this.product, PRODUCT_IS_NO_STOCK: this.product.PRODUCT_IS_NO_STOCK || this.product.FREE_PRODUCT_IS_NO_STOCK };
   },
 };
 </script>
@@ -282,7 +331,7 @@ export default {
   border-radius: 15px;
   padding-bottom: 0.8em;
   border: 1px solid #e2e8f0;
-  height: 290px;
+  height: 340px;
   width: 193px;
 
   @media screen and(max-width:407px) {
@@ -292,6 +341,29 @@ export default {
   .fav-icon {
     padding-block-start: 0.5em;
     cursor: pointer;
+  }
+
+  .offer-section {
+    display: flex;
+    gap: .5em;
+    align-items: center;
+    padding: 0 1em;
+
+    img {
+      width: 18px;
+      height: 18px;
+
+      img {
+        width: 100%;
+        height: 100%;
+      }
+    }
+
+    .offer-detail {
+      font-size: 12px;
+      font-weight: 400;
+      color: #DB2D2D;
+    }
   }
 
   .product-card-header {
@@ -369,10 +441,8 @@ export default {
     .product-title {
       height: 48px;
       font-size: 14px;
-      /* font-weight: 400; */
       text-transform: uppercase;
       color: #1e445c;
-      /* line-height: 1px; */
     }
 
     .bottom-section {
@@ -380,6 +450,13 @@ export default {
       display: flex;
       flex-direction: column;
       gap: 0.5em;
+
+      &.out-of-stock {
+        width: 100%;
+        height: 75px;
+        display: flex;
+        justify-content: flex-end;
+      }
 
       .notify-availability-btn {
         button {
@@ -402,17 +479,52 @@ export default {
       .price-section {
         width: 100%;
         display: flex;
-        justify-content: space-between;
         align-items: center;
+        gap: .5em;
 
         .price {
-          font-size: 16px;
+          font-size: 18px;
           font-weight: 400;
           color: var(--theme-default);
         }
+      }
+
+      .cart-section {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
 
         .add-button {
           img {
+            cursor: pointer;
+          }
+        }
+
+        .cart-icon img {
+          width: 29px;
+          height: 29px;
+          cursor: pointer;
+        }
+
+        .quantity-section {
+          height: 26px;
+          display: flex;
+          align-items: center;
+          gap: 1em;
+          background: #6AB654;
+          border-radius: 200px;
+          padding: 0 1em;
+
+          &>* {
+            color: white;
+          }
+
+          .quantity {
+            font-size: 18px;
+          }
+
+          .operator {
             cursor: pointer;
           }
         }
