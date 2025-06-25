@@ -1193,5 +1193,7 @@
   "pickupNowTimeIsNotAvailable": "Pickup now time is not available",
   "noSlotsFound": "No slots found",
   "credit/debitCard": "Credit/Debit Card",
-  "searchusersbyTicketID":"Search Users By Ticket ID"
+  "searchusersbyTicketID":"Search Users By Ticket ID",
+  "itemAddedToCart": "Item added to the cart successfully",
+  "itemRemovedFromCart": "Item removed from the cart successfully"
 }

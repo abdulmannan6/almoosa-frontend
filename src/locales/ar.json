@@ -1188,6 +1188,7 @@
   "pickupNowTimeIsNotAvailable": "وقت الاستلام الفوري غير متاح",
   "noSlotsFound": "لا توجد خانات متاحة",
   "credit/debitCard": "بطاقة الائتمان / الخصم",
-  "searchusersbyTicketID":"البحث عن المستخدمين عن طريق معرف التذكرة"
-
+  "searchusersbyTicketID":"البحث عن المستخدمين عن طريق معرف التذكرة",
+  "itemAddedToCart": "تمت إضافة المنتج إلى السلة بنجاح",
+  "itemRemovedFromCart": "تمت إزالة المنتج من السلة بنجاح"
 }

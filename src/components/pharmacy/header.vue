@@ -525,14 +525,13 @@ export default {
     },
     getCart() {
       EPharmacyService.getCart().then((resp) => {
-        const status = resp.data.status;
+        const { status, data = {} } = resp.data;
         if (status) {
-          let products = [];
-          if (resp.data.data) {
-            products = resp.data.data.items;
-          }
-          // const products = resp.data.data.items;
-          const count = products.length;
+          const { items: products = [] } = data;
+          let count = 0;
+          products.forEach((product) => {
+            count += product.CART_QUANTITY;
+          })
           this.setCart(count);
           products.forEach(p => this.addCartProduct(p));
 
