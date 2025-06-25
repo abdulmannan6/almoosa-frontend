@@ -62,21 +62,23 @@
                 class="report-action-buttons"
                 v-if="showActionButtons && report.report_id"
               >
-                <!-- <button
-                  v-if="report.report_id"
-                  class="btn btn-conditional start-call-button"
-                  @click.stop="viewReport(report)"
+                <div
+                  class="view-report"
+                  @click.stop="viewExternalReport(report)"
                 >
-                  {{ $t("viewReport") }}
-                </button> -->
+                  <img
+                    src="../../assets/images/external_circle.svg"
+                    alt="stats-img"
+                  />
+                </div>
                 <div
                   class="view-report"
                   @click.stop="viewReport(report)"
                   v-if="report.report_id"
                 >
-                  <img src="../../assets/images/external_circle.svg" alt="stats-img" />
+                  <img src="../../assets/images/stats.svg" alt="stats-img" />
                 </div>
-                <!-- <div
+                <div
                   class="download-report"
                   @click.stop="downloadReport(report)"
                   v-if="report.report_id"
@@ -85,7 +87,7 @@
                     src="../../assets/images/download.svg"
                     alt="download-img"
                   />
-                </div> -->
+                </div>
               </div>
             </div>
           </div>
@@ -171,7 +173,19 @@ export default {
     // viewReport(report) {
     //   window.open(report.report_url, "_blank");
     // },
-    viewReport(report) {
+    reportParams(reportId, lang, reportType) {
+      return {
+        report_id: reportId,
+        type: reportType,
+        lang: lang,
+      };
+    },
+
+    reportUrl(params) {
+      const baseUrl = process.env.VUE_APP_SERVER;
+      return `${baseUrl}api/v1/medical-reports/pdf/${params.lang}/${params.type}?report_id=${params.report_id}`;
+    },
+    viewExternalReport(report) {
       const lang = this.$i18n.locale;
       const reportNumber = report.report_id;
       const reportType = "echo";
@@ -193,35 +207,26 @@ export default {
           }
         });
     },
-
-    downloadReport(report) {
-      console.log("downloading");
-      const reportNumber = report.report_id;
+    viewReport(report) {
+      const lang = this.$i18n.locale;
+      const reportId = report.report_id;
       const reportType = "echo";
 
-      reportService
-        .getrenderNewReport(reportNumber, reportType)
-        .then((response) => {
-          if (response.data.status) {
-            let data = response.data.data;
-            let reportUrl = data.report_url;
-            let file = {
-              name: "Echocardiogram Report - " + report.report_id + ".pdf",
-              url: reportUrl,
-            };
-            console.log(file);
-            userService.downloadFile(file);
-          } else {
-            this.failureToast(response.data.message);
-          }
-        })
-        .catch((error) => {
-          if (!this.isAPIAborted(error)) {
-            this.failureToast(error.response.data.message);
-          }
-        });
+      const url = this.reportUrl(this.reportParams(reportId, lang, reportType));
+      console.log("Report URL:", url);
+      window.open(url, "_blank");
     },
+    downloadReport(report) {
+      const lang = this.$i18n.locale;
+      const reportId = report.report_id;
+      const reportType = "echo";
 
+      let file = {
+        name: "Echocardiogram Report - " + reportId + ".pdf",
+        url: this.reportUrl(this.reportParams(reportId, lang, reportType)),
+      };
+      userService.downloadFile(file);
+    },
     getStatusClass(status) {
       const statusCode = status || "";
       if (statusCode.toLowerCase() === "abnormal") {
