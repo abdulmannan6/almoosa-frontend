@@ -1,0 +1,72 @@
+export const ROLES = {
+    EPHARMACY_SUPER_ADMIN: 13,
+    RIDER: 14,
+    PHARMACY: 15,
+    PHARMACY_STAFF: 16
+}
+
+export const CHAT_TYPES = {
+    REJECTED: 'rejected',
+    PRE_ORDER: 'pre_order',
+}
+
+export const ORDER_STATUSES = {
+    // pending payment
+    PENDING_PAYMENT: 'pending_payment',
+    // open orders
+    OPEN_ORDER: 'open',
+    // pickup order enum
+    READY_FOR_PICKUP: 'ready_for_pickup',
+    UNDER_PROCESS: 'under_process',
+    PREPARING: 'preparing',
+    // delivery orders enum
+    ON_THE_WAY: 'on_the_way',
+    ARRIVED: 'arrived',
+    DELIVERED: 'delivered',
+    RIDER_ASSIGNED: 'rider_assigned',
+    ORDER_PICKED: 'order_picked',
+    RETURNED: 'returned',
+    CANCELLED: 'cancelled',
+    REJECTED: 'rejected',
+}
+
+export const ORDER_MODES = {
+    REGULAR_PICKUP: 'regular_pickup',
+    NORMAL_DELIVERY: 'normal_delivery',
+    PICKUP_NOW: 'pickup_now',
+    FAST_DELIVERY: 'fast_delivery'
+}
+
+export const ORDER_TYPES = {
+    PRE_ORDER: 'pre_order'
+}
+
+export const HOME_TITLE_TYPES = {
+    MANUAL: 'manual',
+    SYSTEM_GENERATED: 'system_generated'
+}
+
+export const DELIVERY_ORDER_LOGS = {
+    ORDER_PLACED: 'order_placed',
+    ORDER_CONFIRMED: 'order_confirmed',
+    ORDER_PROCESSED: 'order_processed',
+    READY_TO_SHIP: 'ready_to_ship',
+    OUT_TO_DELIVERY: 'out_to_delivery'
+}
+
+export const PICKUP_ORDER_LOGS = {
+    ORDER_PLACED: 'order_placed',
+    ORDER_CONFIRMED: 'order_confirmed',
+    ORDER_PROCESSED: 'order_processed',
+    DELIVERED: 'delivered'
+}
+
+export const OFFER_TYPES = {
+    BUY_1_GET_1: 'BUY_1_GET_1',
+    BUY_2_GET_1: 'BUY_2_GET_1',
+    BUY_3_GET_1: 'BUY_3_GET_1',
+    BUY_2_GET_2: 'BUY_2_GET_2',
+    FLAT_DISCOUNT: 'FLAT_DISCOUNT',
+    BUNDLE_DISCOUNT: 'BUNDLE_DISCOUNT',
+    VALUE_BASED_DISCOUNT: 'VALUE_BASED_DISCOUNT',
+}

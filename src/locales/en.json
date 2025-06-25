@@ -807,7 +807,7 @@
   "saudi_id": "Saudi ID",
   "iqama": "Iqama",
   "startCall": "Start Call",
-  "sar": "﷼",
+  "sar": "SAR",
   "or": "OR",
   "bed": "BED",
   "equal": "Equals",
@@ -1195,5 +1195,8 @@
   "credit/debitCard": "Credit/Debit Card",
   "searchusersbyTicketID":"Search Users By Ticket ID",
   "itemAddedToCart": "Item added to the cart successfully",
-  "itemRemovedFromCart": "Item removed from the cart successfully"
+  "itemRemovedFromCart": "Item removed from the cart successfully",
+  "bundleOffer": "Bundle Offer",
+  "off": "Off",
+  "free": "free"
 }

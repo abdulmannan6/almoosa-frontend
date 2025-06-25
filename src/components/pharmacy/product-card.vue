@@ -31,10 +31,14 @@
       </div>
     </div>
     <div class="offer-section">
-      <div class="offer-icon">
-        <img src="../../assets/images/pharmacy/offer-icon.svg">
-      </div>
-      <div class="offer-detail">60% off</div>
+      <template v-if="isOfferProduct()">
+        <div class="offer-icon">
+          <img src="../../assets/images/pharmacy/offer-icon.svg">
+        </div>
+        <div class="offer-detail">
+          {{ offerTitle }}
+        </div>
+      </template>
     </div>
     <div class="product-detail">
       <div class="remaining-quantity">
@@ -65,7 +69,10 @@
         </div>
         <div class="price-section" v-else>
           <div class="price">
-            {{ $t("SAR") }} {{ formatProductPrice(product.STOCK_SELLING_PRICE) }}
+            {{ $t("sar") }} {{ product.PRICE_WITH_DISCOUNT.toFixed(2) }}
+          </div>
+          <div class="price obselete" v-if="product.PRICE_WITHOUT_DISCOUNT !== product.PRICE_WITH_DISCOUNT">
+            {{ formatProductPrice(product.PRICE_WITHOUT_DISCOUNT) }}
           </div>
         </div>
         <div class="cart-section" v-if="!product.PRODUCT_IS_NO_STOCK && !product.PRODUCT_IS_PRE_ORDER_ITEM">
@@ -103,6 +110,7 @@
 <script>
 import { mapActions, mapGetters } from "vuex";
 import { EPharmacyService, userService } from "../../services";
+import { OFFER_TYPES } from "../../constants/epharmacy";
 export default {
   name: "productCard",
   data() {
@@ -126,6 +134,9 @@ export default {
       } else {
         return "-";
       }
+    },
+    isOfferProduct() {
+      return this.product.OFFER_TYPE && this.product.OFFER_ID
     },
     goToAddToCart() {
       this.navigateTo("Add To Cart");
@@ -361,15 +372,46 @@ export default {
     isOfferDetailPage() {
       return window.location.pathname === "/pharmacy/offer-detail";
     },
+    offerTitle() {
+      if (this.product.OFFER_TYPE === OFFER_TYPES.FLAT_DISCOUNT) {
+        if (this.product.OFFER_DISCOUNT_TYPE === 'percentage') {
+          return `${this.product.OFFER_DISCOUNT_VALUE}% ${this.$t('off')}`;
+        } else {
+          return `${this.$t('sar')} ${this.formatProductPrice(this.product.OFFER_DISCOUNT_VALUE)} ${this.$t('off')}`;
+        }
+      } else if (this.product.OFFER_TYPE === OFFER_TYPES.BUNDLE_DISCOUNT) {
+        return this.$t('bundleOffer')
+      } else if (this.product.OFFER_TYPE === OFFER_TYPES.VALUE_BASED_DISCOUNT) {
+        return 'offer'
+      } else {
+        const result = (this.product.OFFER_TYPE || '').replace(/BUY_(\d+)_GET_(\d+)/, (_, x, y) => `${x} + ${y} ${this.$t('free')}`);
+        return result;
+      }
+    },
   },
   // watch: {
   //   cartProducts() {
   //     this.handleStockChange();
   //   }
   // },
-  mounted() {
+  beforeMount() {
     this.product.STOCK_QUANTITY -= this.product.CART_COUNT || 0
-    this.prevSavedQuantity = this.product.CART_COUNT || 0
+    const price = this.product.STOCK_SELLING_PRICE || 0;
+    this.product['PRICE_WITHOUT_DISCOUNT'] = price;
+    this.product['PRICE_WITH_DISCOUNT'] = price;
+    if (this.isOfferProduct()) {
+      if (this.product.OFFER_TYPE === OFFER_TYPES.FLAT_DISCOUNT) {
+        if (this.product.OFFER_DISCOUNT_TYPE === 'percentage') {
+          this.product['PRICE_WITH_DISCOUNT'] -= (this.product.OFFER_DISCOUNT_VALUE / 100) * price;
+        } else {
+          this.product['PRICE_WITH_DISCOUNT'] -= this.product.OFFER_DISCOUNT_VALUE || 0;
+        }
+      }
+    }
+
+    console.log(this.product, 'this.product')
+
+    this.prevSavedQuantity = this.product.CART_COUNT || 0;
   },
 };
 </script>
@@ -462,6 +504,7 @@ export default {
   }
 
   .offer-section {
+    height: 25px;
     display: flex;
     gap: .5em;
     align-items: center;
@@ -604,6 +647,12 @@ export default {
           font-size: 18px;
           font-weight: 400;
           color: var(--theme-default);
+        }
+
+        .price.obselete {
+          text-decoration: line-through;
+          color: #6B7280;
+          font-size: 14px;
         }
       }
 

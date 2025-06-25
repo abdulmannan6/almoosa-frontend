@@ -1190,5 +1190,8 @@
   "credit/debitCard": "بطاقة الائتمان / الخصم",
   "searchusersbyTicketID":"البحث عن المستخدمين عن طريق معرف التذكرة",
   "itemAddedToCart": "تمت إضافة المنتج إلى السلة بنجاح",
-  "itemRemovedFromCart": "تمت إزالة المنتج من السلة بنجاح"
+  "itemRemovedFromCart": "تمت إزالة المنتج من السلة بنجاح",
+  "bundleOffer": "عرض حزمة",
+  "off": "خصم",
+  "free": "مجاني"
 }
