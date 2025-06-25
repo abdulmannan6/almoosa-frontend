@@ -319,7 +319,7 @@ export default {
       }
     },
     canDecreaseProductQuantity() {
-      return this.product.STOCK_QUANTITY > 1;
+      return this.product.CART_COUNT > 1;
     },
     decreaseQuantity(shouldNavigate = false) {
       if (this.canDecreaseProductQuantity(this.product)) {
