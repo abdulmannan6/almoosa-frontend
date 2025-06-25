@@ -83,10 +83,10 @@
             <!-- <img src="../../assets/images/pharmacy/cart-icon-enabled.svg" v-if="showAddToCartIcon()"
               @click="handleAddToCart">
             <img src="../../assets/images/pharmacy/cart-icon-disabled.svg" v-else> -->
-              <!-- <img src="../../assets/images/pharmacy/Riyal_red.svg" v-if="showAddToCartIcon()"
-              @click="handleAddToCart">
-            <img src="../../assets/images/pharmacy/Riyal_black.svg" v-else> -->
-            <button class="add"  @click="handleAddToCart">{{ $t('add') }}</button>
+
+            <button class="add green" v-if="showAddToCartIcon()"  @click="handleAddToCart">{{ $t('add') }}</button>
+            <button class="add" v-else >{{ $t('add') }}</button>
+ 
           </div>
           <div class="loader-section" v-else>
             <div class="loader"></div>
@@ -688,9 +688,12 @@ export default {
           border-radius: 7px;
           border: none;
           outline: none;
-          padding: 0.5em 1em;
           font-size: 14px;
           width: 52px;
+          height: 26px;
+         &.green {
+            background: #6AB654;
+          }
           
           }
         .add-button {
