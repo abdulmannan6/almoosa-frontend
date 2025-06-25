@@ -13,7 +13,7 @@
     <div class="cart-section">
       <div class="cart-left">
         <div class="products-listing">
-          <div class="particular-product" v-for="(product, index) of products">
+          <div class="particular-product" v-for="(product, index) of cartProducts">
             <div class="product-detail">
               <div class="product-image" @click="goToProductDetail(product)">
                 <template v-if="product.IMAGE || product.IMAGES">
@@ -619,15 +619,14 @@ export default {
             product.STOCK_QUANTITY--;
           } else {
             this.setCart(count);
-            product.CART_ID = CART.ID;
-            const product = {
+            const productToSave = {
               CART_ID: CART.ID,
               CART_QUANTITY: CART.QUANTITY,
               STOCK_SELLING_PRICE: CART.ORIGINAL_PRICE,
               OFFER_ID: CART.OFFER ? CART.OFFER.ID : null,
               PRODUCT_ID: CART.PRODUCT.ID
             }
-            this.addCartProduct(product);
+            this.addCartProduct(productToSave);
             if (GUEST_ID) {
               userService.setGuestId(GUEST_ID);
             }
@@ -673,7 +672,7 @@ export default {
       });
     },
     canDecreaseProductQuantity(product) {
-      return product.STOCK_QUANTITY > 1;
+      return product.CART_COUNT > 1;
     },
     handleIncreaseOfferQuantity(product) {
       product.PRODUCT_QUANTITY += product.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY;
@@ -683,7 +682,7 @@ export default {
       product.PRODUCT_QUANTITY -= product.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY;
       product.STOCK_QUANTITY += product.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY;
     },
-    canIncreaseProductQuantity() {
+    canIncreaseProductQuantity(product) {
       return (product.STOCK_QUANTITY || 0) > 0;
     },
     increaseProductQuantity(product) {
@@ -700,15 +699,14 @@ export default {
             product.STOCK_QUANTITY++;
           } else {
             this.setCart(count);
-            product.CART_ID = CART.ID;
-            const product = {
+            const productToSave = {
               CART_ID: CART.ID,
               CART_QUANTITY: CART.QUANTITY,
               STOCK_SELLING_PRICE: CART.ORIGINAL_PRICE,
               OFFER_ID: CART.OFFER ? CART.OFFER.ID : null,
               PRODUCT_ID: CART.PRODUCT.ID
             }
-            this.addCartProduct(product);
+            this.addCartProduct(productToSave);
             if (GUEST_ID) {
               userService.setGuestId(GUEST_ID);
             }
@@ -740,24 +738,8 @@ export default {
       this.setOrderData(this.order);
     },
     isAnyProductOutOfStock() {
-      return this.products.some(
+      return this.cartProducts.some(
         (p) => p.PRODUCT_IS_NO_STOCK || p.IS_NO_STOCK);
-    },
-    deleteProduct(index) {
-      if (this.productId) {
-        this.navigateTo("Add To Cart");
-      } else {
-        const product = this.products[index];
-        if (product.OFFER_ID) {
-          const findIndex = this.products.find(
-            (p) => p.CART_LINKED_ITEM_ID == product.CART_ID
-          );
-          if (findIndex >= 0) {
-            this.products.splice(index, 1);
-          }
-        }
-        this.products.splice(index, 1);
-      }
     },
     isProductOfferExpired(product) {
       return product.OFFER_TYPE && product.OFFER_IS_ACTIVE == -1;
@@ -768,50 +750,9 @@ export default {
     },
     getCart() {
       EPharmacyService.getCart().then((resp) => {
-        const status = resp.data.status;
-        if (status && resp.data.data) {
-          let products = resp.data.data.items;
-          products = products.map((product) => {
-            product.CART_COUNT = product.CART_QUANTITY;
-            product.STOCK_QUANTITY -= product.CART_COUNT;
-            const {
-              OFFER_DISCOUNT_VALUE = 0,
-              OFFER_DISCOUNT_TYPE = "flat",
-              CART_COUNT,
-              OFFER_TYPE = null,
-            } = product;
-            product["STOCK_PRICE_X_QUANTITY"] = +product.STOCK_SELLING_PRICE * +CART_COUNT;
-            product["TOTAL_PRICE_AFTER_DISCOUNT"] = product.STOCK_PRICE_X_QUANTITY;
-            product["TOTAL_PRICE_WITHOUT_DISCOUNT"] = product["STOCK_PRICE_X_QUANTITY"] +
-              (product.STOCK_VAT_PERCENTAGE
-                ? product.STOCK_VAT_PERCENTAGE / 100
-                : 0) *
-              product["STOCK_PRICE_X_QUANTITY"];
-            if (
-              OFFER_TYPE &&
-              OFFER_TYPE !== "BUNDLE_DISCOUNT" &&
-              OFFER_TYPE !== "VALUE_BASED_DISCOUNT"
-            ) {
-              if (OFFER_DISCOUNT_TYPE === "percentage") {
-                product["TOTAL_PRICE_AFTER_DISCOUNT"] -=
-                  (+OFFER_DISCOUNT_VALUE / 100) *
-                  product["TOTAL_PRICE_AFTER_DISCOUNT"];
-              } else {
-                product["TOTAL_PRICE_AFTER_DISCOUNT"] -=
-                  +OFFER_DISCOUNT_VALUE * CART_COUNT;
-              }
-              if (product["TOTAL_PRICE_AFTER_DISCOUNT"] < 0) {
-                product["TOTAL_PRICE_AFTER_DISCOUNT"] = 0;
-              }
-            }
-
-            product["STOCK_VAT_AMOUNT"] =
-              (product.STOCK_VAT_PERCENTAGE ? product.STOCK_VAT_PERCENTAGE / 100
-                : 0) * product["TOTAL_PRICE_AFTER_DISCOUNT"];
-            product["TOTAL_PRICE_AFTER_DISCOUNT"] += product.STOCK_VAT_AMOUNT;
-            return product;
-          });
-
+        const { status, data = null } = resp.data;
+        if (status && data) {
+          let products = data.items;
           this.products = products;
           if (!this.products.length) {
             this.showModal();
@@ -830,11 +771,11 @@ export default {
       );
     },
     isAnyProductOfferExpired() {
-      return this.products.some(i => this.isProductOfferExpired(i));
+      return this.cartProducts.some(i => this.isProductOfferExpired(i));
     },
     isAnyProductQuantityExceedsStock() {
       let defectedProduct = null;
-      this.products.forEach((product) => {
+      this.cartProducts.forEach((product) => {
         const { STOCK_QUANTITY } = product;
         if (STOCK_QUANTITY < 0) defectedProduct = product;
       })
@@ -849,35 +790,19 @@ export default {
 
       return defectedProduct;
     },
-    removeFromCart(id) {
-      if (this.productId) {
-        this.$router.replace({ path: this.$route.path });
-      } else {
-        const productsBeforeRemoving = [
-          ...this.products.map((p) => ({ ...p })),
-        ];
-        const index = this.products.findIndex((p) => p.CART_ID == id);
-        const product = this.products[index];
-        this.products.splice(index, 1);
-        this.setCart(this.products.length);
-        EPharmacyService.removeFromCart(id)
-          .then((resp) => {
-            const status = resp.data.status;
-            if (status) {
-              this.removeCartProduct(product.CART_ID);
-              if (!this.products.length) {
-                this.handleExitFromCart();
-              }
-            } else {
-              products = productsBeforeRemoving;
-              this.setCart(this.products.length);
-            }
-          })
-          .catch((e) => {
-            products = productsBeforeRemoving;
-            this.setCart(this.products.length);
-          });
-      }
+    removeFromCart(cartId, index) {
+      const productsBeforeRemoving = [...this.products.map(p => ({ ...p }))];
+      this.products.splice(index, 1);
+      EPharmacyService.removeFromCart(cartId).then((resp) => {
+        const { status = false, data = {} } = resp.data || {};
+        if (status) {
+          this.removeCartProduct(cartId);
+          this.successToast(this.$t("itemRemovedFromCart"));
+          this.setCart(data.count);
+        } else {
+          this.produts = productsBeforeRemoving
+        }
+      }).catch(() => this.produts = productsBeforeRemoving);
     },
     handleExitFromCart() {
       this.removeOrderData();
@@ -1005,6 +930,49 @@ export default {
       return productStatus === "pre-order"
         ? [products[0]]
         : products;
+    },
+    cartProducts() {
+      return this.products.map((product) => {
+        product.CART_COUNT = product.CART_QUANTITY;
+        product.STOCK_QUANTITY -= product.CART_COUNT;
+        const {
+          OFFER_DISCOUNT_VALUE = 0,
+          OFFER_DISCOUNT_TYPE = "flat",
+          CART_COUNT,
+          OFFER_TYPE = null,
+        } = product;
+        product["STOCK_PRICE_X_QUANTITY"] = +product.STOCK_SELLING_PRICE * +CART_COUNT;
+        product["TOTAL_PRICE_AFTER_DISCOUNT"] = product.STOCK_PRICE_X_QUANTITY;
+        product["TOTAL_PRICE_WITHOUT_DISCOUNT"] = product["STOCK_PRICE_X_QUANTITY"] +
+          (product.STOCK_VAT_PERCENTAGE
+            ? product.STOCK_VAT_PERCENTAGE / 100
+            : 0) *
+          product["STOCK_PRICE_X_QUANTITY"];
+        if (
+          OFFER_TYPE &&
+          OFFER_TYPE !== "BUNDLE_DISCOUNT" &&
+          OFFER_TYPE !== "VALUE_BASED_DISCOUNT"
+        ) {
+          if (OFFER_DISCOUNT_TYPE === "percentage") {
+            product["TOTAL_PRICE_AFTER_DISCOUNT"] -=
+              (+OFFER_DISCOUNT_VALUE / 100) *
+              product["TOTAL_PRICE_AFTER_DISCOUNT"];
+          } else {
+            product["TOTAL_PRICE_AFTER_DISCOUNT"] -=
+              +OFFER_DISCOUNT_VALUE * CART_COUNT;
+          }
+          if (product["TOTAL_PRICE_AFTER_DISCOUNT"] < 0) {
+            product["TOTAL_PRICE_AFTER_DISCOUNT"] = 0;
+          }
+        }
+
+        product["STOCK_VAT_AMOUNT"] =
+          (product.STOCK_VAT_PERCENTAGE ? product.STOCK_VAT_PERCENTAGE / 100
+            : 0) * product["TOTAL_PRICE_AFTER_DISCOUNT"];
+        product["TOTAL_PRICE_AFTER_DISCOUNT"] += product.STOCK_VAT_AMOUNT;
+
+        return product;
+      })
     },
     // cartProducts() {
     //   const freeProductKeys = [
@@ -1233,7 +1201,7 @@ export default {
       let totalAmountExcelVat = 0;
       let totalVatAmount = 0;
       let couponDiscount = 0;
-      this.products.forEach((product) => {
+      this.cartProducts.forEach((product) => {
         let { TOTAL_PRICE_AFTER_DISCOUNT = 0, STOCK_VAT_AMOUNT = 0 } = product;
         totalAmountExcelVat = totalAmountExcelVat + TOTAL_PRICE_AFTER_DISCOUNT - +STOCK_VAT_AMOUNT;
         totalVatAmount += STOCK_VAT_AMOUNT;
@@ -1272,7 +1240,7 @@ export default {
       return array;
     },
     isPrescriptionRequired() {
-      return this.products.some((i) =>
+      return this.cartProducts.some((i) =>
         this.isProductPrescriptionRequired(i)
       );
     },
