@@ -53,8 +53,17 @@
                   <template
                     v-if="!isProductOutOfStock(product) && !product.FREE_PRODUCT_IS_NO_STOCK && !isProductOfferExpired(product)">
                     <div class="product-price" :class="{ 'black': !isOfferAppliedOnProduct(product) }">
-                      <span :class="{ strike: isDiscountedProduct(product) }">
+                      <span v-if="isDiscountedProduct(product)">
+                        <!-- {{ $t("SAR") }} -->
                         <div class="img">
+                          <img src="../../assets/images/pharmacy/Riyal_red.svg" alt=""
+                            v-if="isOfferAppliedOnProduct(product)">
+                          <img src="../../assets/images/pharmacy/Riyal_black.svg" alt="" v-else>
+                        </div>
+                        {{ formatProductPrice(product.TOTAL_PRICE_AFTER_DISCOUNT) }}
+                      </span>
+                      <span :class="{ strike: isDiscountedProduct(product) }">
+                        <div class="img" v-if="!isDiscountedProduct(product)">
                           <img src="../../assets/images/pharmacy/Riyal_red.svg" alt=""
                             v-if="isOfferAppliedOnProduct(product)">
                           <img src="../../assets/images/pharmacy/Riyal_black.svg" alt="" v-else>
@@ -62,15 +71,6 @@
 
                         {{ formatProductPrice(product.TOTAL_PRICE_WITHOUT_DISCOUNT) }}
                       </span>
-
-                      <span v-if="isDiscountedProduct(product)">
-                        <!-- {{ $t("SAR") }} -->
-                           <div class="img">
-                          <img src="../../assets/images/pharmacy/Riyal_red.svg" alt=""
-                            v-if="isOfferAppliedOnProduct(product)">
-                          <img src="../../assets/images/pharmacy/Riyal_black.svg" alt="" v-else>
-                        </div>
-                        {{ formatProductPrice(product.TOTAL_PRICE_AFTER_DISCOUNT) }}</span>
                       <span v-if="product.STOCK_VAT_PERCENTAGE">({{ formatProductPrice(product.STOCK_VAT_PERCENTAGE) }}%
                         {{ $t("VAT") }})</span>
                       <span class="strike" v-if="product.OBSELETE_PRE_OFFER_PRICE">
@@ -991,6 +991,8 @@ export default {
 
         if (product.CURRENT_FREE_PRODUCTS) {
           product.OBSELETE_PRE_OFFER_PRICE = obseleteStockXPriceX + (product.STOCK_VAT_PERCENTAGE ? product.STOCK_VAT_PERCENTAGE / 100 : 0) * obseleteStockXPriceX;
+        } else if ('OBSELETE_PRE_OFFER_PRICE' in product) {
+          delete product.OBSELETE_PRE_OFFER_PRICE;
         }
 
 
@@ -2170,5 +2172,5 @@ export default {
                     </div> -->
 
 
-                    <!-- <span v-if="isDiscountedProduct(product)">{{ $t("SAR") }}
+<!-- <span v-if="isDiscountedProduct(product)">{{ $t("SAR") }}
                         {{ formatProductPrice(product.TOTAL_PRICE_AFTER_DISCOUNT) }}</span> -->
