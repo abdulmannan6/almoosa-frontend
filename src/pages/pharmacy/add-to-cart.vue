@@ -118,7 +118,10 @@
             <div class="lower-section">
               <div class="offer-message" v-if="product.REQUIRED_MORE_FOR_OFFER">
                 <span v-if="isBuyXGetXOffer(product)">
+                  <div class="img">
                   <img src="../../assets/images/pharmacy/Info.svg"/> 
+
+                  </div>
                   {{ $t('buyXGetXOfferMessage', {
                   moreRequired:
                     product.REQUIRED_MORE_FOR_OFFER,
@@ -1567,6 +1570,10 @@ export default {
               font-size: 14px;
               font-weight: 400;
               color: #DB2D2D;
+              span{
+                display: flex;
+                gap: 7px;
+              }
             }
           }
 
