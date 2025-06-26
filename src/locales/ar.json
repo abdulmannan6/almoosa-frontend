@@ -1193,5 +1193,6 @@
   "itemRemovedFromCart": "تمت إزالة المنتج من السلة بنجاح",
   "bundleOffer": "عرض حزمة",
   "off": "خصم",
-  "free": "مجاني"
+  "free": "مجاني",
+  "buyXGetXOfferMessage": "اشترِ {moreRequired} سلع إضافية لتحصل على {freeProducts} مجاناً"
 }

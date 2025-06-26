@@ -1198,5 +1198,6 @@
   "itemRemovedFromCart": "Item removed from the cart successfully",
   "bundleOffer": "Bundle Offer",
   "off": "Off",
-  "free": "free"
+  "free": "free",
+  "buyXGetXOfferMessage": "Buy {moreRequired} more items to get {freeProducts} free"
 }

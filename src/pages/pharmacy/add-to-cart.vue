@@ -14,82 +14,90 @@
       <div class="cart-left">
         <div class="products-listing">
           <div class="particular-product" v-for="(product, index) of cartProducts">
-            <div class="product-detail">
-              <div class="product-image" @click="goToProductDetail(product)">
-                <template v-if="product.IMAGE || product.IMAGES">
-                  <img :src="getPharmacyImageUrl(
-                    product.IMAGE
-                      ? product.IMAGE
-                      : product.IMAGES
-                        ? product.IMAGES[0]
-                        : ''
-                  )
-                    " alt="" />
-                </template>
-                <template v-else>
-                  <img :src="require('../../assets/images/pharmacy/product-placeholder.png')
-                    " alt="" />
-                </template>
-              </div>
-              <div class="product-desc">
-                <div class="product-title w200">
-                  <span>{{
-                    getLangSpecifiedString(
-                      product.VIEWPRODUCT_MEDICINE_NAME,
-                      product.VIEWPRODUCT_ARABIC_NAME
+            <div class="upper-section">
+              <div class="product-detail">
+                <div class="product-image" @click="goToProductDetail(product)">
+                  <template v-if="product.IMAGE || product.IMAGES">
+                    <img :src="getPharmacyImageUrl(
+                      product.IMAGE
+                        ? product.IMAGE
+                        : product.IMAGES
+                          ? product.IMAGES[0]
+                          : ''
                     )
-                  }}</span>
+                      " alt="" />
+                  </template>
+                  <template v-else>
+                    <img :src="require('../../assets/images/pharmacy/product-placeholder.png')
+                      " alt="" />
+                  </template>
                 </div>
-                <span class="presc-req no-stock" v-if="isProductOutOfStock(product)">
-                  {{ $t("outOfStock") }}
-                </span>
-                <span class="presc-req" v-else-if="isProductPrescriptionRequired(product)">
-                  {{ $t("prescriptionReq") }}
-                </span>
-                <span class="presc-req no-stock" v-else-if="isProductOfferExpired(product)">
-                  {{ $t("offerExpired") }}
-                </span>
-                <template
-                  v-if="!isProductOutOfStock(product) && !product.FREE_PRODUCT_IS_NO_STOCK && !isProductOfferExpired(product)">
-                  <div class="product-price" v-if="isFreeProduct(product)">
-                    <span>{{ $t("SAR") }} 0</span>
+                <div class="product-desc">
+                  <div class="product-title w200">
+                    <span>{{
+                      getLangSpecifiedString(
+                        product.VIEWPRODUCT_MEDICINE_NAME,
+                        product.VIEWPRODUCT_ARABIC_NAME
+                      )
+                    }}</span>
                   </div>
-                  <div class="product-price" v-else>
-                    <span :class="{ strike: isDiscountedProduct(product) }">{{ $t("SAR") }}
-                      {{ formatProductPrice(product.TOTAL_PRICE_WITHOUT_DISCOUNT) }}</span>
-                    <span v-if="isDiscountedProduct(product)">{{ $t("SAR") }}
-                      {{ formatProductPrice(product.TOTAL_PRICE_AFTER_DISCOUNT) }}</span>
-                    <span v-if="product.STOCK_VAT_PERCENTAGE">({{ formatProductPrice(product.STOCK_VAT_PERCENTAGE) }}%
-                      {{ $t("VAT") }})</span>
+                  <span class="presc-req no-stock" v-if="isProductOutOfStock(product)">
+                    {{ $t("outOfStock") }}
+                  </span>
+                  <span class="presc-req" v-else-if="isProductPrescriptionRequired(product)">
+                    {{ $t("prescriptionReq") }}
+                  </span>
+                  <span class="presc-req no-stock" v-else-if="isProductOfferExpired(product)">
+                    {{ $t("offerExpired") }}
+                  </span>
+                  <template
+                    v-if="!isProductOutOfStock(product) && !product.FREE_PRODUCT_IS_NO_STOCK && !isProductOfferExpired(product)">
+                    <div class="product-price">
+                      <span :class="{ strike: isDiscountedProduct(product) }">{{ $t("SAR") }}
+                        {{ formatProductPrice(product.TOTAL_PRICE_WITHOUT_DISCOUNT) }}</span>
+                      <span v-if="isDiscountedProduct(product)">{{ $t("SAR") }}
+                        {{ formatProductPrice(product.TOTAL_PRICE_AFTER_DISCOUNT) }}</span>
+                      <span v-if="product.STOCK_VAT_PERCENTAGE">({{ formatProductPrice(product.STOCK_VAT_PERCENTAGE) }}%
+                        {{ $t("VAT") }})</span>
+                    </div>
+                  </template>
+                </div>
+              </div>
+              <div class="action-section">
+                <div class="add-remove-section">
+                  <div class="delete-icon" @click="removeFromCart(product.CART_ID, index)">
+                    <img src="../../assets/images/pharmacy/delete-icon.svg" alt="" />
                   </div>
-                </template>
+                </div>
+                <div class="quantity-section w200" v-if="
+                  !productId &&
+                  !isProductOutOfStock(product) &&
+                  !isProductOfferExpired(product)
+                ">
+                  <div class="operator" @click="decreaseProductQuantity(product)"
+                    :class="{ disabled: !canDecreaseProductQuantity(product) }">
+                    -
+                  </div>
+                  <div class="quantity">
+                    <span>{{ product.CART_COUNT }}</span>
+                  </div>
+                  <div class="operator" @click="increaseProductQuantity(product)">
+                    +
+                  </div>
+                </div>
+                <div class="quantity-section w200"
+                  v-else-if="!isProductOutOfStock(product) && !isProductOfferExpired(product)">
+                  <span class="free-quantity">{{ $t("quantity") }}: {{ product.CART_COUNT }}</span>
+                </div>
               </div>
             </div>
-            <div class="action-section">
-              <div class="add-remove-section">
-                <div class="delete-icon" @click="removeFromCart(product.CART_ID, index)">
-                  <img src="../../assets/images/pharmacy/delete-icon.svg" alt="" />
-                </div>
-              </div>
-              <div class="quantity-section w200" v-if="
-                !productId &&
-                !isProductOutOfStock(product) &&
-                !isProductOfferExpired(product)
-              ">
-                <div class="operator" @click="decreaseProductQuantity(product)"
-                  :class="{ disabled: !canDecreaseProductQuantity(product) }">
-                  -
-                </div>
-                <div class="quantity">
-                  <span>{{ product.CART_COUNT }}</span>
-                </div>
-                <div class="operator" @click="increaseProductQuantity(product)">
-                  +
-                </div>
-              </div>
-              <div class="quantity-section w200"
-                v-else-if="!isProductOutOfStock(product) && !isProductOfferExpired(product)">
-                <span class="free-quantity">{{ $t("quantity") }}: {{ product.CART_COUNT }}</span>
+            <div class="lower-section">
+              <div class="offer-message" v-if="product.REQUIRED_MORE_FOR_OFFER">
+                <span v-if="isBuyXGetXOffer(product)">{{ $t('buyXGetXOfferMessage', {
+                  moreRequired:
+                    product.REQUIRED_MORE_FOR_OFFER,
+                  freeProducts: product.CURRENT_FREE_PRODUCTS + product.OFFER_PRODUCT_FREE_PRODUCT_QUANTITY
+                }) }}</span>
               </div>
             </div>
           </div>
@@ -351,6 +359,7 @@
 <script>
 import freeShipping from "../../components/pharmacy/dialogs/free-shopping.vue";
 import imagePreview from "../../components/pharmacy/image-preview.vue";
+import { OFFER_TYPES } from "../../constants/epharmacy";
 import { EPharmacyService, userService } from "../../services";
 import { mapActions, mapGetters } from "vuex";
 export default {
@@ -753,7 +762,11 @@ export default {
         const { status, data = null } = resp.data;
         if (status && data) {
           let products = data.items;
-          this.products = products;
+          this.products = products.map((product) => {
+            product.CART_COUNT = product.CART_QUANTITY;
+            product.STOCK_QUANTITY -= product.CART_COUNT;
+            return product;
+          });
           if (!this.products.length) {
             this.showModal();
             this.clearCart();
@@ -914,6 +927,9 @@ export default {
 
       return myPurchaseExcOffers;
     },
+    isBuyXGetXOffer(product) {
+      return product.OFFER_TYPE.match(/^BUY_(\d+)_GET_(\d+)$/)
+    },
     handleCloseFreeShippingDialog(openFreeShippingDialog) {
       this.openFreeShippingDialog = openFreeShippingDialog;
     },
@@ -926,44 +942,59 @@ export default {
   },
   computed: {
     ...mapGetters("pharmacy", ["orderData"]),
-    boughtProducts() {
-      return productStatus === "pre-order"
-        ? [products[0]]
-        : products;
-    },
     cartProducts() {
-      return this.products.map((product) => {
-        product.CART_COUNT = product.CART_QUANTITY;
-        product.STOCK_QUANTITY -= product.CART_COUNT;
+      return this.products.map((product, inddex) => {
         const {
           OFFER_DISCOUNT_VALUE = 0,
           OFFER_DISCOUNT_TYPE = "flat",
           CART_COUNT,
           OFFER_TYPE = null,
         } = product;
-        product["STOCK_PRICE_X_QUANTITY"] = +product.STOCK_SELLING_PRICE * +CART_COUNT;
+        if (product.OFFER_ID && this.isBuyXGetXOffer(product)) {
+          console.log('came inside');
+          console.log(inddex, 'inddex')
+          const match = product.OFFER_TYPE.match(/BUY_(\d+)_GET_(\d+)/);
+          product.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY = match[1] ? parseInt(match[1]) : 0;
+          product.OFFER_PRODUCT_FREE_PRODUCT_QUANTITY = match[2] ? parseInt(match[2]) : 0;
+          const offerPair = product.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY + product.OFFER_PRODUCT_FREE_PRODUCT_QUANTITY;
+          // product.REQUIRED_MORE_FOR_OFFER = product.CART_COUNT / offerPair > offerPair ? product.CART_COUNT % offerPair : offerPair - product.CART_COUNT
+          const currentBoughtOffers = Math.floor(product.CART_COUNT / offerPair);
+          const moreProductsToBuyForNextOffer = (currentBoughtOffers + 1) * offerPair - product.CART_COUNT
+          product.REQUIRED_MORE_FOR_OFFER = moreProductsToBuyForNextOffer !== offerPair ? moreProductsToBuyForNextOffer : 0;
+          product.CURRENT_FREE_PRODUCTS = currentBoughtOffers * product.OFFER_PRODUCT_FREE_PRODUCT_QUANTITY;
+        }
+        console.log(product.CURRENT_FREE_PRODUCTS, 'product.CURRENT_FREE_PRODUCTS')
+        product["STOCK_PRICE_X_QUANTITY"] = +product.STOCK_SELLING_PRICE * (+CART_COUNT - (product.CURRENT_FREE_PRODUCTS || 0));
         product["TOTAL_PRICE_AFTER_DISCOUNT"] = product.STOCK_PRICE_X_QUANTITY;
         product["TOTAL_PRICE_WITHOUT_DISCOUNT"] = product["STOCK_PRICE_X_QUANTITY"] +
-          (product.STOCK_VAT_PERCENTAGE
+          ((product.STOCK_VAT_PERCENTAGE
             ? product.STOCK_VAT_PERCENTAGE / 100
             : 0) *
-          product["STOCK_PRICE_X_QUANTITY"];
-        if (
-          OFFER_TYPE &&
-          OFFER_TYPE !== "BUNDLE_DISCOUNT" &&
-          OFFER_TYPE !== "VALUE_BASED_DISCOUNT"
-        ) {
-          if (OFFER_DISCOUNT_TYPE === "percentage") {
-            product["TOTAL_PRICE_AFTER_DISCOUNT"] -=
-              (+OFFER_DISCOUNT_VALUE / 100) *
-              product["TOTAL_PRICE_AFTER_DISCOUNT"];
-          } else {
-            product["TOTAL_PRICE_AFTER_DISCOUNT"] -=
-              +OFFER_DISCOUNT_VALUE * CART_COUNT;
+            product["STOCK_PRICE_X_QUANTITY"]);
+
+        if (product.OFFER_ID) {
+          if (OFFER_TYPE === OFFER_TYPES.FLAT_DISCOUNT) {
+            if (OFFER_DISCOUNT_TYPE === "percentage") {
+              product["TOTAL_PRICE_AFTER_DISCOUNT"] -=
+                (+OFFER_DISCOUNT_VALUE / 100) *
+                product["TOTAL_PRICE_AFTER_DISCOUNT"];
+            } else {
+              product["TOTAL_PRICE_AFTER_DISCOUNT"] -=
+                +OFFER_DISCOUNT_VALUE * CART_COUNT;
+            }
+            if (product["TOTAL_PRICE_AFTER_DISCOUNT"] < 0) {
+              product["TOTAL_PRICE_AFTER_DISCOUNT"] = 0;
+            }
           }
-          if (product["TOTAL_PRICE_AFTER_DISCOUNT"] < 0) {
-            product["TOTAL_PRICE_AFTER_DISCOUNT"] = 0;
-          }
+          //  else if (this.isBuyXGetXOffer(product)) {
+          //   const match = product.OFFER_TYPE.match(/BUY_(\d+)_GET_(\d+)/);
+          //   product.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY = match[1] ? parseInt(match[1]) : 0;
+          //   product.OFFER_PRODUCT_FREE_PRODUCT_QUANTITY = match[2] ? parseInt(match[2]) : 0;
+          //   const offerPair = product.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY + product.OFFER_PRODUCT_FREE_PRODUCT_QUANTITY;
+          //   product.REQUIRED_MORE_FOR_OFFER = product.CART_COUNT > offerPair ? product.CART_COUNT % offerPair : offerPair - product.CART_COUNT
+          //   const currentBoughtOffers = Math.floor(product.CART_COUNT / offerPair);
+          //   product.CURRENT_FREE_PRODUCTS = currentBoughtOffers * product.OFFER_PRODUCT_FREE_PRODUCT_QUANTITY;
+          // }
         }
 
         product["STOCK_VAT_AMOUNT"] =
@@ -1213,9 +1244,7 @@ export default {
       if (this.isCouponApplied()) {
         if (this.order.couponDetail.TYPE === "percentage") {
           const unofferedProdsPrice = this.getUnofferedProductsAmount();
-          console.log(unofferedProdsPrice, 'unofferedProdsPrice')
           couponDiscount = (unofferedProdsPrice * this.voucherCashback) / 100;
-          console.log(couponDiscount, 'coupon discount')
         } else {
           couponDiscount = this.voucherCashback;
         }
@@ -1224,10 +1253,6 @@ export default {
       }
       this.paymentSummary.totalAmount.amount =
         totalVatAmount + totalAmountExcelVat - couponDiscount;
-      // if (this.order.paymentType === 'wallet' && this.order.paymentSubType !== 'partial') {
-      //   this.order.customWalletAmount = this.paymentSummary.totalAmount.amount;
-      //   this.setOrderData({ ...this.order });
-      // }
       this.paymentSummary.couponDiscount.amount = couponDiscount;
 
       let array = [];
@@ -1249,11 +1274,7 @@ export default {
       const {
         couponDetail: { DISCOUNT },
       } = this.order;
-      // if (TYPE === "percentage") {
       cashback = DISCOUNT;
-      // }else{
-      //   cashback =
-      // }
       return cashback;
     },
   },
@@ -1449,13 +1470,27 @@ export default {
         .particular-product {
           width: 100%;
           border: 1px solid #e2e8f0;
-          display: flex;
-          justify-content: space-between;
           padding: 1em;
           border-radius: 12px;
 
           @media screen and (max-width: 535px) {
             gap: 10px;
+          }
+
+          .upper-section {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+          }
+
+          .lower-section {
+            width: 100%;
+
+            .offer-message {
+              font-size: 14px;
+              font-weight: 400;
+              color: #DB2D2D;
+            }
           }
 
           .product-detail {

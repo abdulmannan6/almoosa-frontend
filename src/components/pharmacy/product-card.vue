@@ -68,11 +68,11 @@
           </button>
         </div>
         <div class="price-section" v-else>
-          <div class="price" :class="{black:!isOfferProduct()}">
-                 <div class="img">
-                  <img src="../../assets/images/pharmacy/Riyal_red.svg" alt="" v-if="isOfferProduct()">
-                  <img src="../../assets/images/pharmacy/Riyal_black.svg" alt="" v-if="!isOfferProduct()">
-                 </div>  {{ product.PRICE_WITH_DISCOUNT.toFixed(2) }}
+          <div class="price" :class="{ black: !isOfferProduct() }">
+            <div class="img">
+              <img src="../../assets/images/pharmacy/Riyal_red.svg" alt="" v-if="isOfferProduct()">
+              <img src="../../assets/images/pharmacy/Riyal_black.svg" alt="" v-if="!isOfferProduct()">
+            </div> {{ product.PRICE_WITH_DISCOUNT.toFixed(2) }}
           </div>
           <div class="price obselete" v-if="product.PRICE_WITHOUT_DISCOUNT !== product.PRICE_WITH_DISCOUNT">
             {{ formatProductPrice(product.PRICE_WITHOUT_DISCOUNT) }}
@@ -84,9 +84,9 @@
               @click="handleAddToCart">
             <img src="../../assets/images/pharmacy/cart-icon-disabled.svg" v-else> -->
 
-            <button class="add green" v-if="showAddToCartIcon()"  @click="handleAddToCart">{{ $t('add') }}</button>
-            <button class="add" v-else >{{ $t('add') }}</button>
- 
+            <button class="add green" v-if="showAddToCartIcon()" @click="handleAddToCart">{{ $t('add') }}</button>
+            <button class="add" v-else>{{ $t('add') }}</button>
+
           </div>
           <div class="loader-section" v-else>
             <div class="loader"></div>
@@ -655,14 +655,17 @@ export default {
           font-weight: 400;
           color: #DB2D2D;
           display: flex;
-          gap:6px;
+          gap: 6px;
+
           &.black {
             color: black;
           }
-         .img {
+
+          .img {
             width: 15px;
             height: 16px;
-            img{
+
+            img {
               width: 100%;
               height: 100%;
             }
@@ -671,8 +674,7 @@ export default {
 
         .price.obselete {
           text-decoration: line-through;
-          // color: #6B7280;
-          color: #DB2D2D;
+          color: #6B7280;
           font-size: 14px;
         }
       }
@@ -682,7 +684,8 @@ export default {
         display: flex;
         align-items: center;
         justify-content: space-between;
-            .add{
+
+        .add {
           color: white;
           background: #C4C4C4;
           border-radius: 7px;
@@ -691,11 +694,13 @@ export default {
           font-size: 14px;
           width: 52px;
           height: 26px;
-         &.green {
+
+          &.green {
             background: #6AB654;
           }
-          
-          }
+
+        }
+
         .add-button {
           img {
             cursor: pointer;
@@ -706,7 +711,7 @@ export default {
           width: 29px;
           height: 29px;
           cursor: pointer;
-        
+
         }
 
         .quantity-section {
