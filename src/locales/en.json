@@ -1199,5 +1199,5 @@
   "bundleOffer": "Bundle Offer",
   "off": "Off",
   "free": "free",
-  "buyXGetXOfferMessage": "Buy {moreRequired} more items to get {freeProducts} free"
+  "buyXGetXOfferMessage": "Add {moreRequired} more items to get {freeProducts} free"
 }

@@ -59,6 +59,9 @@
                         {{ formatProductPrice(product.TOTAL_PRICE_AFTER_DISCOUNT) }}</span>
                       <span v-if="product.STOCK_VAT_PERCENTAGE">({{ formatProductPrice(product.STOCK_VAT_PERCENTAGE) }}%
                         {{ $t("VAT") }})</span>
+                      <span class="strike" v-if="product.OBSELETE_PRE_OFFER_PRICE">
+                        {{ formatProductPrice(product.OBSELETE_PRE_OFFER_PRICE) }}
+                      </span>
                     </div>
                   </template>
                 </div>
@@ -96,7 +99,7 @@
                 <span v-if="isBuyXGetXOffer(product)">{{ $t('buyXGetXOfferMessage', {
                   moreRequired:
                     product.REQUIRED_MORE_FOR_OFFER,
-                  freeProducts: product.CURRENT_FREE_PRODUCTS + product.OFFER_PRODUCT_FREE_PRODUCT_QUANTITY
+                  freeProducts: product.OFFER_PRODUCT_FREE_PRODUCT_QUANTITY
                 }) }}</span>
               </div>
             </div>
@@ -943,7 +946,7 @@ export default {
   computed: {
     ...mapGetters("pharmacy", ["orderData"]),
     cartProducts() {
-      return this.products.map((product, inddex) => {
+      return this.products.map((product) => {
         const {
           OFFER_DISCOUNT_VALUE = 0,
           OFFER_DISCOUNT_TYPE = "flat",
@@ -951,26 +954,28 @@ export default {
           OFFER_TYPE = null,
         } = product;
         if (product.OFFER_ID && this.isBuyXGetXOffer(product)) {
-          console.log('came inside');
-          console.log(inddex, 'inddex')
           const match = product.OFFER_TYPE.match(/BUY_(\d+)_GET_(\d+)/);
           product.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY = match[1] ? parseInt(match[1]) : 0;
           product.OFFER_PRODUCT_FREE_PRODUCT_QUANTITY = match[2] ? parseInt(match[2]) : 0;
           const offerPair = product.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY + product.OFFER_PRODUCT_FREE_PRODUCT_QUANTITY;
-          // product.REQUIRED_MORE_FOR_OFFER = product.CART_COUNT / offerPair > offerPair ? product.CART_COUNT % offerPair : offerPair - product.CART_COUNT
           const currentBoughtOffers = Math.floor(product.CART_COUNT / offerPair);
           const moreProductsToBuyForNextOffer = (currentBoughtOffers + 1) * offerPair - product.CART_COUNT
           product.REQUIRED_MORE_FOR_OFFER = moreProductsToBuyForNextOffer !== offerPair ? moreProductsToBuyForNextOffer : 0;
           product.CURRENT_FREE_PRODUCTS = currentBoughtOffers * product.OFFER_PRODUCT_FREE_PRODUCT_QUANTITY;
         }
-        console.log(product.CURRENT_FREE_PRODUCTS, 'product.CURRENT_FREE_PRODUCTS')
         product["STOCK_PRICE_X_QUANTITY"] = +product.STOCK_SELLING_PRICE * (+CART_COUNT - (product.CURRENT_FREE_PRODUCTS || 0));
+        const obseleteStockXPriceX = +product.STOCK_SELLING_PRICE * +CART_COUNT;
         product["TOTAL_PRICE_AFTER_DISCOUNT"] = product.STOCK_PRICE_X_QUANTITY;
         product["TOTAL_PRICE_WITHOUT_DISCOUNT"] = product["STOCK_PRICE_X_QUANTITY"] +
           ((product.STOCK_VAT_PERCENTAGE
             ? product.STOCK_VAT_PERCENTAGE / 100
             : 0) *
             product["STOCK_PRICE_X_QUANTITY"]);
+
+        if (product.CURRENT_FREE_PRODUCTS) {
+          product.OBSELETE_PRE_OFFER_PRICE = obseleteStockXPriceX + (product.STOCK_VAT_PERCENTAGE ? product.STOCK_VAT_PERCENTAGE / 100 : 0) * obseleteStockXPriceX;
+        }
+
 
         if (product.OFFER_ID) {
           if (OFFER_TYPE === OFFER_TYPES.FLAT_DISCOUNT) {
@@ -986,15 +991,6 @@ export default {
               product["TOTAL_PRICE_AFTER_DISCOUNT"] = 0;
             }
           }
-          //  else if (this.isBuyXGetXOffer(product)) {
-          //   const match = product.OFFER_TYPE.match(/BUY_(\d+)_GET_(\d+)/);
-          //   product.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY = match[1] ? parseInt(match[1]) : 0;
-          //   product.OFFER_PRODUCT_FREE_PRODUCT_QUANTITY = match[2] ? parseInt(match[2]) : 0;
-          //   const offerPair = product.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY + product.OFFER_PRODUCT_FREE_PRODUCT_QUANTITY;
-          //   product.REQUIRED_MORE_FOR_OFFER = product.CART_COUNT > offerPair ? product.CART_COUNT % offerPair : offerPair - product.CART_COUNT
-          //   const currentBoughtOffers = Math.floor(product.CART_COUNT / offerPair);
-          //   product.CURRENT_FREE_PRODUCTS = currentBoughtOffers * product.OFFER_PRODUCT_FREE_PRODUCT_QUANTITY;
-          // }
         }
 
         product["STOCK_VAT_AMOUNT"] =
