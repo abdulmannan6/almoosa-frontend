@@ -52,10 +52,24 @@
                   </span>
                   <template
                     v-if="!isProductOutOfStock(product) && !product.FREE_PRODUCT_IS_NO_STOCK && !isProductOfferExpired(product)">
-                    <div class="product-price">
-                      <span :class="{ strike: isDiscountedProduct(product) }">{{ $t("SAR") }}
-                        {{ formatProductPrice(product.TOTAL_PRICE_WITHOUT_DISCOUNT) }}</span>
-                      <span v-if="isDiscountedProduct(product)">{{ $t("SAR") }}
+                    <div class="product-price" :class="{ 'black': !isOfferAppliedOnProduct(product) }">
+                      <span :class="{ strike: isDiscountedProduct(product) }">
+                        <div class="img">
+                          <img src="../../assets/images/pharmacy/Riyal_red.svg" alt=""
+                            v-if="isOfferAppliedOnProduct(product)">
+                          <img src="../../assets/images/pharmacy/Riyal_black.svg" alt="" v-else>
+                        </div>
+
+                        {{ formatProductPrice(product.TOTAL_PRICE_WITHOUT_DISCOUNT) }}
+                      </span>
+
+                      <span v-if="isDiscountedProduct(product)">
+                        <!-- {{ $t("SAR") }} -->
+                           <div class="img">
+                          <img src="../../assets/images/pharmacy/Riyal_red.svg" alt=""
+                            v-if="isOfferAppliedOnProduct(product)">
+                          <img src="../../assets/images/pharmacy/Riyal_black.svg" alt="" v-else>
+                        </div>
                         {{ formatProductPrice(product.TOTAL_PRICE_AFTER_DISCOUNT) }}</span>
                       <span v-if="product.STOCK_VAT_PERCENTAGE">({{ formatProductPrice(product.STOCK_VAT_PERCENTAGE) }}%
                         {{ $t("VAT") }})</span>
@@ -465,7 +479,7 @@ export default {
       });
     },
     isOfferAppliedOnProduct(product) {
-      return product.OFFER_ID && (product.CURRENT_FREE_PRODUCTS && product.OFFER_TYPE === OFFER_TYPES.FLAT_DISCOUNT);
+      return product.OFFER_ID && (product.CURRENT_FREE_PRODUCTS || product.OFFER_TYPE === OFFER_TYPES.FLAT_DISCOUNT);
     },
     onChangeWalletAmount(event) {
       this.order.customWalletAmount = event.target.value;
@@ -1533,10 +1547,31 @@ export default {
               .product-price {
                 font-size: 16px;
                 font-weight: 400;
-                color: var(--theme-default);
+                // color: var(--theme-default);
+                color: #DB2D2D;
                 display: flex;
                 align-items: center;
                 gap: 0.5em;
+
+                &.black {
+                  color: black;
+                }
+
+                span {
+                  display: flex;
+                  gap: 5px;
+
+                  .img {
+                    width: 15px;
+                    height: 16px;
+
+                    img {
+                      width: 100%;
+                      height: 100%;
+                    }
+                  }
+                }
+
 
                 span.strike {
                   text-decoration: line-through;
@@ -2119,3 +2154,21 @@ export default {
   }
 }
 </style>
+
+
+
+<!-- <div class="product-price">
+                      <span :class="{ strike: isDiscountedProduct(product) }">{{ $t("SAR") }}
+                        {{ formatProductPrice(product.TOTAL_PRICE_WITHOUT_DISCOUNT) }}</span>
+                      <span v-if="isDiscountedProduct(product)">{{ $t("SAR") }}
+                        {{ formatProductPrice(product.TOTAL_PRICE_AFTER_DISCOUNT) }}</span>
+                      <span v-if="product.STOCK_VAT_PERCENTAGE">({{ formatProductPrice(product.STOCK_VAT_PERCENTAGE) }}%
+                        {{ $t("VAT") }})</span>
+                      <span class="strike" v-if="product.OBSELETE_PRE_OFFER_PRICE">
+                        {{ formatProductPrice(product.OBSELETE_PRE_OFFER_PRICE) }}
+                      </span>
+                    </div> -->
+
+
+                    <!-- <span v-if="isDiscountedProduct(product)">{{ $t("SAR") }}
+                        {{ formatProductPrice(product.TOTAL_PRICE_AFTER_DISCOUNT) }}</span> -->
