@@ -1194,5 +1194,6 @@
   "bundleOffer": "عرض حزمة",
   "off": "خصم",
   "free": "مجاني",
-  "buyXGetXOfferMessage": "اشترِ {moreRequired} سلع إضافية لتحصل على {freeProducts} مجاناً"
+  "buyXGetXOfferMessage": "اشترِ {moreRequired} سلع إضافية لتحصل على {freeProducts} مجاناً",
+  "specialOffer": "عرض خاص"
 }

@@ -119,14 +119,15 @@
               <div class="offer-message" v-if="product.REQUIRED_MORE_FOR_OFFER">
                 <span v-if="isBuyXGetXOffer(product)">
                   <div class="img">
-                  <img src="../../assets/images/pharmacy/Info.svg"/> 
+                    <img src="../../assets/images/pharmacy/Info.svg" />
 
                   </div>
                   {{ $t('buyXGetXOfferMessage', {
-                  moreRequired:
-                    product.REQUIRED_MORE_FOR_OFFER,
-                  freeProducts: product.OFFER_PRODUCT_FREE_PRODUCT_QUANTITY
-                }) }}</span>
+                    moreRequired:
+                      product.REQUIRED_MORE_FOR_OFFER,
+                    freeProducts: product.OFFER_PRODUCT_FREE_PRODUCT_QUANTITY
+                  }) }}
+                </span>
               </div>
             </div>
           </div>
@@ -284,7 +285,7 @@
                 </div>
                 <div class="right-part">
                   <div class="total-amount w500">
-                    <span><img src="../../assets/images/pharmacy/riyal-green.svg"/> {{ userWalletAmount }}</span>
+                    <span><img src="../../assets/images/pharmacy/riyal-green.svg" /> {{ userWalletAmount }}</span>
                   </div>
                   <div class="radio-field">
                     <div class="radio">
@@ -315,7 +316,7 @@
             <div class="description w200">
               <span>{{ $t("add-items-worth") }}
                 <span style="color: #6ab654" class="amount w500">
-                  <img src="../../assets/images/pharmacy/riyal-green.svg"/>
+                  <img src="../../assets/images/pharmacy/riyal-green.svg" />
                   {{ freeDeliveryAmount }}</span>
                 {{ $t("to-your-cart-for-free-delivery") }}
               </span>
@@ -483,12 +484,7 @@ export default {
       "addCartProduct",
       "removeCartProduct",
     ]),
-
-
-
-    //  THIS METHOD IS FOR SHOWING PRODUCT OFFER IN THE CART
     offerTitle(product) {
-      if (!product) return '';
       if (product.OFFER_TYPE === OFFER_TYPES.FLAT_DISCOUNT) {
         if (product.OFFER_DISCOUNT_TYPE === 'percentage') {
           return `${product.OFFER_DISCOUNT_VALUE}% ${this.$t('off')}`;
@@ -496,18 +492,14 @@ export default {
           return `${this.$t('sar')} ${this.formatProductPrice(product.OFFER_DISCOUNT_VALUE)} ${this.$t('off')}`;
         }
       } else if (product.OFFER_TYPE === OFFER_TYPES.BUNDLE_DISCOUNT) {
-        return this.$t('bundleOffer');
+        return this.$t('bundleOffer')
       } else if (product.OFFER_TYPE === OFFER_TYPES.VALUE_BASED_DISCOUNT) {
-        return 'offer';
-      } else if (product.OFFER_TYPE) {
+        return this.$t('specialOffer')
+      } else {
         const result = (product.OFFER_TYPE || '').replace(/BUY_(\d+)_GET_(\d+)/, (_, x, y) => `${x} + ${y} ${this.$t('free')}`);
         return result;
       }
-      return '';
     },
-
-
-
     toggleCoupon() {
       this.couponAdded = !this.couponAdded;
     },
@@ -1569,7 +1561,8 @@ export default {
               font-size: 14px;
               font-weight: 400;
               color: #DB2D2D;
-              span{
+
+              span {
                 display: flex;
                 gap: 7px;
               }

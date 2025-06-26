@@ -389,7 +389,7 @@ export default {
       } else if (this.product.OFFER_TYPE === OFFER_TYPES.BUNDLE_DISCOUNT) {
         return this.$t('bundleOffer')
       } else if (this.product.OFFER_TYPE === OFFER_TYPES.VALUE_BASED_DISCOUNT) {
-        return 'offer'
+        return this.$t('specialOffer')
       } else {
         const result = (this.product.OFFER_TYPE || '').replace(/BUY_(\d+)_GET_(\d+)/, (_, x, y) => `${x} + ${y} ${this.$t('free')}`);
         return result;
