@@ -52,6 +52,7 @@ import shieldBgSvg from './shield-bg-svg.vue'
 import pillBgSvg from './pill-bg-svg.vue'
 import switchProfileSvg from './switch-profile-svg.vue'
 import feedbackSvg from './/modules/feedback.vue'
+import portalSvg from './portal-svg.vue'
 
 Vue.component('new-badge-svg', newBadgeSvg)
 Vue.component('username-svg', usernameSvg)
@@ -105,3 +106,4 @@ Vue.component('shield-bg-svg', shieldBgSvg)
 Vue.component('pill-bg-svg', pillBgSvg)
 Vue.component('switch-profile-svg', switchProfileSvg)
 Vue.component('feedback-svg', feedbackSvg)
+Vue.component('portal-svg', portalSvg)
