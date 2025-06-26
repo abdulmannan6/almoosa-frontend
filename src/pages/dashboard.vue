@@ -438,7 +438,7 @@ export default {
         },
         {
           text: "Employee Portal",
-          icon: "feedback-svg",
+          icon: "portal-svg",
           link: "Employee Portal",
         },
       ],
