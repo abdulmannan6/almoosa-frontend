@@ -464,6 +464,9 @@ export default {
         }
       });
     },
+    isOfferAppliedOnProduct(product) {
+      return product.OFFER_ID && (product.CURRENT_FREE_PRODUCTS && product.OFFER_TYPE === OFFER_TYPES.FLAT_DISCOUNT);
+    },
     onChangeWalletAmount(event) {
       this.order.customWalletAmount = event.target.value;
       this.setOrderData({ ...this.order });
