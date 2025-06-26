@@ -17,6 +17,7 @@ import myReviews from "../pages/user/my-reviews.vue";
 import Dashboard from "../pages/dashboard";
 import Iframe from "../pages/iframe";
 import Feedback from "../pages/feedback";
+import EmployeePortal from "../pages/employee-portal";
 import ZoomConnect from "../pages/zoom-connect";
 import ZoomConnectNative from "../pages/zoom-connect-native";
 
@@ -465,6 +466,14 @@ const routes = [
             name: "Feedback",
             meta: {
               title: "Feedback | Almoosa Health Group",
+            },
+          },
+          {
+            path: "employee-portal",
+            component: EmployeePortal,
+            name: "Employee Portal",
+            meta: {
+              title: "Employee Portal | Almoosa Health Group",
             },
           },
           {
