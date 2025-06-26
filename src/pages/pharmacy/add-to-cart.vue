@@ -664,8 +664,6 @@ export default {
           product.CART_COUNT++;
           product.STOCK_QUANTITY--;
         })
-      } else {
-        this.warningToast(this.$t("productStockFull"));
       }
     },
     isDiscountedProduct(product) {
@@ -832,6 +830,7 @@ export default {
           this.removeCartProduct(cartId);
           this.successToast(this.$t("itemRemovedFromCart"));
           this.setCart(data.count);
+          if (!this.products.length) this.navigateTo('Pharmacy Dashboard');
         } else {
           this.produts = productsBeforeRemoving
         }
