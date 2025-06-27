@@ -128,6 +128,18 @@
                     freeProducts: product.OFFER_PRODUCT_FREE_PRODUCT_QUANTITY
                   }) }}
                 </span>
+                <span v-if="product.OFFER_TYPE === OFFER_TYPES.VALUE_BASED_DISCOUNT">
+                  <div class="img">
+                    <img src="../../assets/images/pharmacy/Info.svg" />
+                  </div>
+                  {{ $t('specialOfferMessage', {
+                    moreRequired: product.REQUIRED_MORE_FOR_OFFER,
+                  }) }} <img src="../../assets/images/pharmacy/Riyal_red.svg" /> {{ product.OFFER_DISCOUNT_VALUE }} {{
+                  $t('of') }}
+                  <span class="link">{{
+                    getLangSpecifiedString(product.FREE_PRODUCT_MEDICINE_NAME,
+                      product.FREE_PRODUCT_ARABIC_NAME).split(' ')[0] }}</span>
+                </span>
               </div>
             </div>
           </div>
@@ -434,6 +446,7 @@ export default {
           amount: 0,
         },
       },
+      OFFER_TYPES: OFFER_TYPES,
       productId: null,
       freeProductsBuffer: [],
       freeDeliveryAmount: 0,
@@ -1061,6 +1074,21 @@ export default {
             if (product["TOTAL_PRICE_AFTER_DISCOUNT"] < 0) {
               product["TOTAL_PRICE_AFTER_DISCOUNT"] = 0;
             }
+          } else if (product.OFFER_TYPE === OFFER_TYPES.VALUE_BASED_DISCOUNT) {
+            let purchaseAmount = 0;
+            let minSpendAmount = 0;
+            this.products.forEach((p) => {
+              if (p.OFFER_ID === product.OFFER_ID) {
+                purchaseAmount += p.STOCK_PRICE_X_QUANTITY;
+                minSpendAmount = p.OFFER_MIN_SPEND_AMOUNT;
+              }
+            });
+
+            if (purchaseAmount >= minSpendAmount) {
+              delete product.REQUIRED_MORE_FOR_OFFER;
+            } else {
+              product.REQUIRED_MORE_FOR_OFFER = minSpendAmount - product.TOTAL_PRICE_WITHOUT_DISCOUNT;
+            }
           }
         }
 
@@ -1072,29 +1100,6 @@ export default {
         return product;
       })
     },
-
-
-
-
-
-    // offerTitle() {
-    //   if (this.product.OFFER_TYPE === OFFER_TYPES.FLAT_DISCOUNT) {
-    //     if (this.product.OFFER_DISCOUNT_TYPE === 'percentage') {
-    //       return `${this.product.OFFER_DISCOUNT_VALUE}% ${this.$t('off')}`;
-    //     } else {
-    //       return `${this.$t('sar')} ${this.formatProductPrice(this.product.OFFER_DISCOUNT_VALUE)} ${this.$t('off')}`;
-    //     }
-    //   } else if (this.product.OFFER_TYPE === OFFER_TYPES.BUNDLE_DISCOUNT) {
-    //     return this.$t('bundleOffer')
-    //   } else if (this.product.OFFER_TYPE === OFFER_TYPES.VALUE_BASED_DISCOUNT) {
-    //     return 'offer'
-    //   } else {
-    //     const result = (this.product.OFFER_TYPE || '').replace(/BUY_(\d+)_GET_(\d+)/, (_, x, y) => `${x} + ${y} ${this.$t('free')}`);
-    //     return result;
-    //   }
-    // },
-
-
 
     // cartProducts() {
     //   const freeProductKeys = [
@@ -1319,6 +1324,8 @@ export default {
     //   });
     //   return products;
     // },
+
+
     summaryItems() {
       let totalAmountExcelVat = 0;
       let totalVatAmount = 0;
@@ -1585,6 +1592,11 @@ export default {
               span {
                 display: flex;
                 gap: 7px;
+
+                &.link {
+                  text-decoration: underline;
+                  cursor: pointer;
+                }
               }
             }
           }
