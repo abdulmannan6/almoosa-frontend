@@ -1200,7 +1200,6 @@
   "off": "Off",
   "free": "free",
   "buyXGetXOfferMessage": "Add {moreRequired} more items to get {freeProducts} free",
-  "specialOffer": "Special Offer",
   "whenYouSpend": "When you spend",
   "onSelectedProducts": "on selected products",
   "get": "Get",
@@ -1210,5 +1209,6 @@
   "specialOffer": "Special Offer",
   "youHaveGot": "You have got",
   "20discountProduct":" 20 discount on this product",
-  "youGotDiscountOnthisProduct":"You have got SAR 20 discount on this product"
+  "youGotDiscountOnthisProduct":"You have got SAR 20 discount on this product",
+  "youAreEligibleFor": "You are eligible for"
 }

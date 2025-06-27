@@ -116,7 +116,7 @@
               </div>
             </div>
             <div class="lower-section">
-              <div class="offer-message" v-if="product.REQUIRED_MORE_FOR_OFFER">
+              <div class="offer-message" v-if="showOfferMessage(product)">
                 <span v-if="isBuyXGetXOffer(product)">
                   <div class="img">
                     <img src="../../assets/images/pharmacy/Info.svg" />
@@ -124,22 +124,40 @@
                   </div>
                   {{ $t('buyXGetXOfferMessage', {
                     moreRequired:
-                      product.REQUIRED_MORE_FOR_OFFER,
+                      formatProductPrice(product.REQUIRED_MORE_FOR_OFFER),
                     freeProducts: product.OFFER_PRODUCT_FREE_PRODUCT_QUANTITY
                   }) }}
                 </span>
-                <span v-if="product.OFFER_TYPE === OFFER_TYPES.VALUE_BASED_DISCOUNT">
-                  <div class="img">
-                    <img src="../../assets/images/pharmacy/Info.svg" />
+                <template v-if="product.OFFER_TYPE === OFFER_TYPES.VALUE_BASED_DISCOUNT">
+                  <span v-if="!isCriteriaMetForSpecialOffer(product)">
+                    <div class="img">
+                      <img src="../../assets/images/pharmacy/Info.svg" />
+                    </div>
+                    {{ $t('specialOfferMessage', {
+                      moreRequired: formatProductPrice(product.REQUIRED_MORE_FOR_OFFER),
+                    }) }} <img src="../../assets/images/pharmacy/Riyal_red.svg" /> {{ product.OFFER_DISCOUNT_VALUE }} {{
+                      $t('of') }}
+                    <span class="link">{{
+                      getLangSpecifiedString(product.FREE_PRODUCT_MEDICINE_NAME,
+                        product.FREE_PRODUCT_ARABIC_NAME).split(' ')[0] }}</span>
+                  </span>
+                  <div class="eligible-product-detail" v-else-if="!isDiscountProductAlreadyInTheCart(product)">
+                    <span>
+                      {{ $t('youAreEligibleFor') }} <span class="price"><img
+                          src="../../assets/images/pharmacy/Riyal_red.svg" /> {{
+                            product.OFFER_DISCOUNT_VALUE }}</span> {{ $t('on') }} <span class="link"
+                        @click="goToFreeProductDetail(product.FREE_PRODUCT_ID)">{{
+                          getLangSpecifiedString(product.FREE_PRODUCT_MEDICINE_NAME,
+                            product.FREE_PRODUCT_ARABIC_NAME).split(' ')[0] }}</span>
+                    </span>
+                    <div class="add-btn" v-if="!freeProductLoading">
+                      <button @click="addDiscountProductToCart(product)">{{ $t('add') }}</button>
+                    </div>
+                    <div class="loader-section" v-else>
+                      <div class="loader"></div>
+                    </div>
                   </div>
-                  {{ $t('specialOfferMessage', {
-                    moreRequired: product.REQUIRED_MORE_FOR_OFFER,
-                  }) }} <img src="../../assets/images/pharmacy/Riyal_red.svg" /> {{ product.OFFER_DISCOUNT_VALUE }} {{
-                  $t('of') }}
-                  <span class="link">{{
-                    getLangSpecifiedString(product.FREE_PRODUCT_MEDICINE_NAME,
-                      product.FREE_PRODUCT_ARABIC_NAME).split(' ')[0] }}</span>
-                </span>
+                </template>
               </div>
             </div>
           </div>
@@ -390,7 +408,7 @@
           </template>
         </div>
       </div>
-    </div> 
+    </div>
     <div class="free-shipping-dialog" v-if="openFreeShippingDialog">
       <freeShipping @handleClose="handleCloseFreeShippingDialog" :amount="freeDeliveryAmount"
         :currentAmount="this.paymentSummary.totalAmount.amount" />
@@ -423,7 +441,6 @@ export default {
   },
   data() {
     return {
-
       openSpecialOfferDialogue: false,
       paymentSummary: {
         subTotalExcelVat: {
@@ -442,6 +459,7 @@ export default {
           amount: 0,
         },
       },
+      freeProductLoading: false,
       OFFER_TYPES: OFFER_TYPES,
       productId: null,
       freeProductsBuffer: [],
@@ -506,13 +524,28 @@ export default {
       "addCartProduct",
       "removeCartProduct",
     ]),
-
-
-     openSpecialOfferPopup() {
-        console.log("Toggle popup clicked!");
+    openSpecialOfferPopup() {
+      console.log("Toggle popup clicked!");
       this.openSpecialOfferDialogue = !this.openSpecialOfferDialogue;
     },
-    
+    isDiscountProductAlreadyInTheCart(product) {
+      return this.products.find((p) => p.PRODUCT_ID === product.FREE_PRODUCT_ID);
+    },
+    addDiscountProductToCart(product) {
+      this.freeProductLoading = true;
+      const body = {
+        QUANTITY: 1,
+        PRODUCT_ID: product.FREE_PRODUCT_ID,
+      }
+
+      EPharmacyService.addToCart(body).then((resp) => {
+        const { status = false } = resp.data || {};
+        if (status) {
+          this.getCart();
+        }
+      }).catch(() => this.freeProductLoading = false);
+    },
+
     offerTitle(product) {
       if (product.OFFER_TYPE === OFFER_TYPES.FLAT_DISCOUNT) {
         if (product.OFFER_DISCOUNT_TYPE === 'percentage') {
@@ -637,6 +670,12 @@ export default {
         name: "Product Detail",
         query: { id, offerId, OFFER_PRODUCT_BUY_PRODUCT_QUANTITY },
       });
+    },
+    goToFreeProductDetail(id) {
+      this.$router.push({
+        name: 'Product Detail',
+        query: { id }
+      })
     },
     goToHome() {
       this.openSpecialOfferPopup()
@@ -841,6 +880,7 @@ export default {
     },
     getCart() {
       EPharmacyService.getCart().then((resp) => {
+        this.freeProductLoading = false;
         const { status, data = null } = resp.data;
         if (status && data) {
           let products = data.items;
@@ -856,7 +896,10 @@ export default {
         } else {
           this.showModal();
         }
-      });
+      }).catch(() => {
+        this.freeProductLoading = false;
+        this.products = [];
+      })
     },
     isFreeProduct(product) {
       return (
@@ -1010,6 +1053,9 @@ export default {
 
       return myPurchaseExcOffers;
     },
+    showOfferMessage(product) {
+      return product.REQUIRED_MORE_FOR_OFFER || product.OFFER_TYPE === OFFER_TYPES.VALUE_BASED_DISCOUNT
+    },
     isBuyXGetXOffer(product) {
       return product.OFFER_TYPE.match(/^BUY_(\d+)_GET_(\d+)$/)
     },
@@ -1022,6 +1068,10 @@ export default {
         { target: "_blank" }
       );
     },
+    isCriteriaMetForSpecialOffer(product) {
+      const groupedProducts = this.cartProducts.filter(p => p.OFFER_ID === product.OFFER_ID);
+      return groupedProducts.some(p => !p.REQUIRED_MORE_FOR_OFFER);
+    }
   },
   computed: {
     ...mapGetters("pharmacy", ["orderData"]),
@@ -1077,17 +1127,29 @@ export default {
             let minSpendAmount = 0;
             this.products.forEach((p) => {
               if (p.OFFER_ID === product.OFFER_ID) {
-                purchaseAmount += p.STOCK_PRICE_X_QUANTITY;
+                purchaseAmount += p.TOTAL_PRICE_WITHOUT_DISCOUNT;
                 minSpendAmount = p.OFFER_MIN_SPEND_AMOUNT;
               }
             });
 
             if (purchaseAmount >= minSpendAmount) {
               delete product.REQUIRED_MORE_FOR_OFFER;
+              const discountedProduct = this.isDiscountProductAlreadyInTheCart(product);
+              if (discountedProduct) {
+                discountedProduct.IS_SPECIAL_DISCOUNTED_PRODUCT = true;
+                discountedProduct.SPECIAL_DISCOUNT = product.OFFER_DISCOUNT_VALUE;
+              }
             } else {
+              const discountedProduct = this.isDiscountProductAlreadyInTheCart(product);
+              if (discountedProduct && 'IS_SPECIAL_DISCOUNTED_PRODUCT' in discountedProduct) {
+                delete discountedProduct.IS_SPECIAL_DISCOUNTED_PRODUCT;
+                delete discountedProduct.SPECIAL_DISCOUNT;
+              }
               product.REQUIRED_MORE_FOR_OFFER = minSpendAmount - product.TOTAL_PRICE_WITHOUT_DISCOUNT;
             }
           }
+        } else if (product.IS_SPECIAL_DISCOUNTED_PRODUCT) {
+          product["TOTAL_PRICE_AFTER_DISCOUNT"] -= product.SPECIAL_DISCOUNT;
         }
 
         product["STOCK_VAT_AMOUNT"] =
@@ -1594,6 +1656,101 @@ export default {
                 &.link {
                   text-decoration: underline;
                   cursor: pointer;
+                }
+              }
+            }
+
+            .eligible-product-detail {
+              width: 100%;
+              display: flex;
+              gap: .5em;
+              flex-wrap: wrap;
+
+              .add-btn button {
+                color: white;
+                background: #6AB654;
+                border-radius: 7px;
+                border: none;
+                outline: none;
+                font-size: 14px;
+                width: 52px;
+                height: 26px;
+              }
+            }
+
+            span {
+              img {
+                width: 15px;
+                height: 16px;
+                margin-top: .5em;
+                margin-right: -.3em;
+              }
+            }
+
+            .loader-section {
+              width: 29px;
+              height: 29px;
+              background: #6AB654;
+              border-radius: 50%;
+              display: flex;
+              align-items: center;
+              justify-content: center;
+
+              .loader {
+                width: 20px;
+                aspect-ratio: 1;
+                border-radius: 50%;
+                border: 2px solid white;
+                animation:
+                  l20-1 0.8s infinite linear alternate,
+                  l20-2 1.6s infinite linear;
+              }
+
+              @keyframes l20-1 {
+                0% {
+                  clip-path: polygon(50% 50%, 0 0, 50% 0%, 50% 0%, 50% 0%, 50% 0%, 50% 0%)
+                }
+
+                12.5% {
+                  clip-path: polygon(50% 50%, 0 0, 50% 0%, 100% 0%, 100% 0%, 100% 0%, 100% 0%)
+                }
+
+                25% {
+                  clip-path: polygon(50% 50%, 0 0, 50% 0%, 100% 0%, 100% 100%, 100% 100%, 100% 100%)
+                }
+
+                50% {
+                  clip-path: polygon(50% 50%, 0 0, 50% 0%, 100% 0%, 100% 100%, 50% 100%, 0% 100%)
+                }
+
+                62.5% {
+                  clip-path: polygon(50% 50%, 100% 0, 100% 0%, 100% 0%, 100% 100%, 50% 100%, 0% 100%)
+                }
+
+                75% {
+                  clip-path: polygon(50% 50%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 50% 100%, 0% 100%)
+                }
+
+                100% {
+                  clip-path: polygon(50% 50%, 50% 100%, 50% 100%, 50% 100%, 50% 100%, 50% 100%, 0% 100%)
+                }
+              }
+
+              @keyframes l20-2 {
+                0% {
+                  transform: scaleY(1) rotate(0deg)
+                }
+
+                49.99% {
+                  transform: scaleY(1) rotate(135deg)
+                }
+
+                50% {
+                  transform: scaleY(-1) rotate(0deg)
+                }
+
+                100% {
+                  transform: scaleY(-1) rotate(-135deg)
                 }
               }
             }
@@ -2265,21 +2422,3 @@ export default {
   }
 }
 </style>
-
-
-
-<!-- <div class="product-price">
-                      <span :class="{ strike: isDiscountedProduct(product) }">{{ $t("SAR") }}
-                        {{ formatProductPrice(product.TOTAL_PRICE_WITHOUT_DISCOUNT) }}</span>
-                      <span v-if="isDiscountedProduct(product)">{{ $t("SAR") }}
-                        {{ formatProductPrice(product.TOTAL_PRICE_AFTER_DISCOUNT) }}</span>
-                      <span v-if="product.STOCK_VAT_PERCENTAGE">({{ formatProductPrice(product.STOCK_VAT_PERCENTAGE) }}%
-                        {{ $t("VAT") }})</span>
-                      <span class="strike" v-if="product.OBSELETE_PRE_OFFER_PRICE">
-                        {{ formatProductPrice(product.OBSELETE_PRE_OFFER_PRICE) }}
-                      </span>
-                    </div> -->
-
-
-<!-- <span v-if="isDiscountedProduct(product)">{{ $t("SAR") }}
-                        {{ formatProductPrice(product.TOTAL_PRICE_AFTER_DISCOUNT) }}</span> -->

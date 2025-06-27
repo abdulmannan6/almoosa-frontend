@@ -80,10 +80,6 @@
         </div>
         <div class="cart-section" v-if="!product.PRODUCT_IS_NO_STOCK && !product.PRODUCT_IS_PRE_ORDER_ITEM">
           <div class="cart-icon" v-if="!isLoading">
-            <!-- <img src="../../assets/images/pharmacy/cart-icon-enabled.svg" v-if="showAddToCartIcon()"
-              @click="handleAddToCart">
-            <img src="../../assets/images/pharmacy/cart-icon-disabled.svg" v-else> -->
-
             <button class="add green" v-if="showAddToCartIcon()" @click="handleAddToCart">{{ $t('add') }}</button>
             <button class="add" v-else>{{ $t('add') }}</button>
 
