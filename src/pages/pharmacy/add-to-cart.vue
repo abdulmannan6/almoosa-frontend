@@ -539,11 +539,16 @@ export default {
       }
 
       EPharmacyService.addToCart(body).then((resp) => {
-        const { status = false } = resp.data || {};
+        const { status = false, data = {} } = resp.data || {};
         if (status) {
+          this.setCart(data.count);
           this.getCart();
         }
       }).catch(() => this.freeProductLoading = false);
+    },
+
+    doesSpecialProductsExistAgainstFreeProduct(product) {
+      return this.products.some(p => p.FREE_PRODUCT_ID === product.PRODUCT_ID);
     },
 
     offerTitle(product) {
@@ -884,6 +889,11 @@ export default {
         const { status, data = null } = resp.data;
         if (status && data) {
           let products = data.items;
+          products.sort((a, b) => {
+            const aId = a.OFFER_ID || -Infinity;
+            const bId = b.OFFER_ID || -Infinity;
+            return bId - aId;
+          })
           this.products = products.map((product) => {
             product.CART_COUNT = product.CART_QUANTITY;
             product.STOCK_QUANTITY -= product.CART_COUNT;
@@ -1138,6 +1148,8 @@ export default {
               if (discountedProduct) {
                 discountedProduct.IS_SPECIAL_DISCOUNTED_PRODUCT = true;
                 discountedProduct.SPECIAL_DISCOUNT = product.OFFER_DISCOUNT_VALUE;
+                if ('TOTAL_PRICE_AFTER_DISCOUNT' in discountedProduct)
+                  discountedProduct.TOTAL_PRICE_AFTER_DISCOUNT -= discountedProduct.SPECIAL_DISCOUNT;
               }
             } else {
               const discountedProduct = this.isDiscountProductAlreadyInTheCart(product);
@@ -1148,7 +1160,7 @@ export default {
               product.REQUIRED_MORE_FOR_OFFER = minSpendAmount - product.TOTAL_PRICE_WITHOUT_DISCOUNT;
             }
           }
-        } else if (product.IS_SPECIAL_DISCOUNTED_PRODUCT) {
+        } else if (product.IS_SPECIAL_DISCOUNTED_PRODUCT && this.doesSpecialProductsExistAgainstFreeProduct(product)) {
           product["TOTAL_PRICE_AFTER_DISCOUNT"] -= product.SPECIAL_DISCOUNT;
         }
 
