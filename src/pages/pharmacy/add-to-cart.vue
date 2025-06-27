@@ -378,7 +378,13 @@
           </template>
         </div>
       </div>
+
+
     </div>
+
+                 <h2>this is the testign button </h2>
+     <button  @click="openSpecialOfferPopup">open popup </button> 
+     
     <div class="free-shipping-dialog" v-if="openFreeShippingDialog">
       <freeShipping @handleClose="handleCloseFreeShippingDialog" :amount="freeDeliveryAmount"
         :currentAmount="this.paymentSummary.totalAmount.amount" />
@@ -386,11 +392,15 @@
     <template v-if="openImagePreview">
       <image-preview @on-close="toggleImagePreview" :imageToPreviewFirst="imageToPreview" :images="prescriptions" />
     </template>
+       <template v-if="openSpecialOfferDialogue">
+      <SpecialOfferDialogue @onClose="openSpecialOfferPopup($event)" />
+    </template>
   </div>
 </template>
 
 <script>
 import freeShipping from "../../components/pharmacy/dialogs/free-shopping.vue";
+import SpecialOfferDialogue from "../../components/pharmacy/dialogs/special-offer-dialogue.vue";
 import imagePreview from "../../components/pharmacy/image-preview.vue";
 import { OFFER_TYPES } from "../../constants/epharmacy";
 import { EPharmacyService, userService } from "../../services";
@@ -401,9 +411,12 @@ export default {
   components: {
     freeShipping,
     imagePreview,
+    SpecialOfferDialogue
   },
   data() {
     return {
+
+      openSpecialOfferDialogue: true,
       paymentSummary: {
         subTotalExcelVat: {
           amount: 0,
@@ -484,6 +497,13 @@ export default {
       "addCartProduct",
       "removeCartProduct",
     ]),
+
+
+     openSpecialOfferPopup() {
+        console.log("Toggle popup clicked!");
+      this.openSpecialOfferDialogue = !this.openSpecialOfferDialogue;
+    },
+    
     offerTitle(product) {
       if (product.OFFER_TYPE === OFFER_TYPES.FLAT_DISCOUNT) {
         if (product.OFFER_DISCOUNT_TYPE === 'percentage') {
