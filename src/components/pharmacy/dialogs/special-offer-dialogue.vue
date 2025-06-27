@@ -7,7 +7,7 @@
           <div class="heading">
             <span>{{ $t('youHaveGot') }}</span>
             <img src="../../../assets/images/pharmacy/Riyal_white.svg" alt="">
-            <span>{{ $t('youGotDiscountOnthisProduct') }}</span>
+            <span>{{ $t('20discountProduct') }}</span>
           </div>
           <div class="close-icon cp" @click="onClose()">
             <img src="../../../assets/images/header/white-cross.svg" alt="">
@@ -116,67 +116,17 @@ export default {
         justify-content: space-between;
         align-items: center;
         background: #6ab654;
-        border-start-start-radius: 20px;
-        border-start-end-radius: 20px;
+        border-radius: 20px;
+        // border-start-start-radius: 20px;
+        // border-start-end-radius: 20px;
         padding: 0 1.5em;
 
         .heading {
-          font-size: 12px;
+          font-size: 18px;
           font-weight: 700;
           color: white;
-        }
-      }
-
-      form {
-        width: 100%;
-        display: flex;
-        flex-direction: column;
-        gap: 1em;
-        padding: 1.5em;
-
-        .field {
-          display: flex;
-          flex-direction: column;
-
-          label {
-            color: #6ab654;
-            font-size: 18px;
-            font-weight: 400;
-          }
-
-          .input-section {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 0.8rem;
-            border: 1px solid #e2e8f0;
-            border-radius: 8px;
-            font-size: 16px;
-            cursor: pointer;
-
-            input,
-            select {
-              width: 100%;
-              height: 100%;
-              border: none;
-              outline: none;
-            }
-          }
-        }
-
-        .submit-button {
-          width: 100%;
-
-          button {
-            border: none;
-            outline: none;
-            width: 100%;
-            height: 55px;
-            background: #6ab654;
-            border-radius: 200px;
-            color: white;
-            font-size: 15px;
-            font-weight: 400;
+          img{
+            padding-inline: 3px;
           }
         }
       }

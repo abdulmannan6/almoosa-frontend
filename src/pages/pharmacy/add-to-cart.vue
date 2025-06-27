@@ -390,13 +390,7 @@
           </template>
         </div>
       </div>
-
-
-    </div>
-
-                 <h2>this is the testign button </h2>
-     <button  @click="openSpecialOfferPopup">open popup </button> 
-     
+    </div> 
     <div class="free-shipping-dialog" v-if="openFreeShippingDialog">
       <freeShipping @handleClose="handleCloseFreeShippingDialog" :amount="freeDeliveryAmount"
         :currentAmount="this.paymentSummary.totalAmount.amount" />
@@ -404,7 +398,9 @@
     <template v-if="openImagePreview">
       <image-preview @on-close="toggleImagePreview" :imageToPreviewFirst="imageToPreview" :images="prescriptions" />
     </template>
-       <template v-if="openSpecialOfferDialogue">
+
+
+    <template v-if="openSpecialOfferDialogue">
       <SpecialOfferDialogue @onClose="openSpecialOfferPopup($event)" />
     </template>
   </div>
@@ -428,7 +424,7 @@ export default {
   data() {
     return {
 
-      openSpecialOfferDialogue: true,
+      openSpecialOfferDialogue: false,
       paymentSummary: {
         subTotalExcelVat: {
           amount: 0,
@@ -643,7 +639,9 @@ export default {
       });
     },
     goToHome() {
-      this.$router.push({ name: "Pharmacy Dashboard" });
+      this.openSpecialOfferPopup()
+      // this.$router.push({ name: "Pharmacy Dashboard" });
+
     },
     handleUploadPrescription(event) {
       // if (userService.isAuthenticatedUser()) {
