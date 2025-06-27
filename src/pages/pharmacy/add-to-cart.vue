@@ -63,17 +63,17 @@
                       <span v-if="isDiscountedProduct(product)">
                         <!-- {{ $t("SAR") }} -->
                         <div class="img">
-                          <img src="../../assets/images/pharmacy/Riyal_red.svg" alt=""
+                          <img class="currency" src="../../assets/images/pharmacy/Riyal_red.svg" alt=""
                             v-if="isOfferAppliedOnProduct(product)">
-                          <img src="../../assets/images/pharmacy/Riyal_black.svg" alt="" v-else>
+                          <img class="currency" src="../../assets/images/pharmacy/Riyal_black.svg" alt="" v-else>
                         </div>
                         {{ formatProductPrice(product.TOTAL_PRICE_AFTER_DISCOUNT) }}
                       </span>
                       <span :class="{ strike: isDiscountedProduct(product) }">
                         <div class="img" v-if="!isDiscountedProduct(product)">
-                          <img src="../../assets/images/pharmacy/Riyal_red.svg" alt=""
+                          <img class="currency" src="../../assets/images/pharmacy/Riyal_red.svg" alt=""
                             v-if="isOfferAppliedOnProduct(product)">
-                          <img src="../../assets/images/pharmacy/Riyal_black.svg" alt="" v-else>
+                          <img class="currency" src="../../assets/images/pharmacy/Riyal_black.svg" alt="" v-else>
                         </div>
 
                         {{ formatProductPrice(product.TOTAL_PRICE_WITHOUT_DISCOUNT) }}
@@ -117,14 +117,13 @@
             </div>
             <div class="lower-section">
               <div class="offer-message" v-if="showOfferMessage(product)">
-                <span v-if="isBuyXGetXOffer(product)">
+                <span v-if="isBuyXGetXOffer(product)" class="info">
                   <div class="img">
                     <img src="../../assets/images/pharmacy/Info.svg" />
-
                   </div>
                   {{ $t('buyXGetXOfferMessage', {
                     moreRequired:
-                      formatProductPrice(product.REQUIRED_MORE_FOR_OFFER),
+                      product.REQUIRED_MORE_FOR_OFFER,
                     freeProducts: product.OFFER_PRODUCT_FREE_PRODUCT_QUANTITY
                   }) }}
                 </span>
@@ -135,7 +134,8 @@
                     </div>
                     {{ $t('specialOfferMessage', {
                       moreRequired: formatProductPrice(product.REQUIRED_MORE_FOR_OFFER),
-                    }) }} <img src="../../assets/images/pharmacy/Riyal_red.svg" /> {{ product.OFFER_DISCOUNT_VALUE }} {{
+                    }) }} <img class="currency" src="../../assets/images/pharmacy/Riyal_red.svg" /> {{
+                      product.OFFER_DISCOUNT_VALUE }} {{
                       $t('of') }}
                     <span class="link">{{
                       getLangSpecifiedString(product.FREE_PRODUCT_MEDICINE_NAME,
@@ -143,7 +143,7 @@
                   </span>
                   <div class="eligible-product-detail" v-else-if="!isDiscountProductAlreadyInTheCart(product)">
                     <span>
-                      {{ $t('youAreEligibleFor') }} <span class="price"><img
+                      {{ $t('youAreEligibleFor') }} <span class="price"><img class="currency"
                           src="../../assets/images/pharmacy/Riyal_red.svg" /> {{
                             product.OFFER_DISCOUNT_VALUE }}</span> {{ $t('on') }} <span class="link"
                         @click="goToFreeProductDetail(product.FREE_PRODUCT_ID)">{{
@@ -1691,7 +1691,7 @@ export default {
             }
 
             span {
-              img {
+              img.currency {
                 width: 15px;
                 height: 16px;
                 margin-top: .5em;
