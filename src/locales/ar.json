@@ -1195,5 +1195,11 @@
   "off": "خصم",
   "free": "مجاني",
   "buyXGetXOfferMessage": "اشترِ {moreRequired} سلع إضافية لتحصل على {freeProducts} مجاناً",
-  "specialOffer": "عرض خاص"
+  "specialOffer": "عرض خاص",
+  "whenYouSpend": "عندما تنفق",
+  "onSelectedProducts": "على المنتجات المختارة",
+  "get": "احصل على",
+  "on": "على",
+  "specialOfferDetail": "احصل على خصم {discount} ريال سعودي على {productName} – عند إنفاق {spendingAmount} ريال سعودي على منتجات مختارة",
+  "of": "من"
 }

@@ -6,12 +6,25 @@
             </div>
         </div>
         <div class="product-section">
-            <div class="section-header">
+            <div class="section-header" v-if="!isSpecialOffer()">
                 <div class="header-left">
                     <span>
                         {{ $t('products') }}
                     </span>
                 </div>
+            </div>
+
+            <div class="special-offer-detail" v-if="isSpecialOffer()">
+                {{ $t('get') }} <span>
+                    <img src="../../assets/images/pharmacy/Riyal_red.svg" />
+                    {{ offer.DISCOUNT_VALUE }}
+                </span> {{ $t('off') }} {{ $t('on') }} <span class="link" @click="goToFreeProduct">
+                    {{ getLangSpecifiedString(freeProduct.VIEWPRODUCT_MEDICINE_NAME,
+                        freeProduct.VIEWPRODUCT_ARABIC_NAME) }}
+                </span> -
+                {{ $t("whenYouSpend") }}
+                <span><img src="../../assets/images/pharmacy/Riyal_red.svg" /> {{ offer.MIN_SPEND_AMOUNT }}</span> {{
+                    $t('onSelectedProducts') }}
             </div>
 
             <div class="products-wrapper" :class="{ short: products.length < 6 }">
@@ -25,6 +38,7 @@
 
 <script>
 import ProductCard from '../../components/pharmacy/product-card.vue';
+import { OFFER_TYPES } from '../../constants/epharmacy';
 import { EPharmacyService } from '../../services';
 
 export default {
@@ -35,7 +49,8 @@ export default {
     data() {
         return {
             products: [],
-            offer: {}
+            offer: {},
+            freeProduct: {}
         }
     },
     methods: {
@@ -46,17 +61,24 @@ export default {
                     if (status) {
                         const products = resp.data.data.items;
                         this.products = products;
-                        // products.forEach((product) => {
-                        //     console.log(product.FREE_PRODUCT_ID, 'product.')
-                        //     if (product.FREE_PRODUCT_ID) {
-                        //         this.freeProducts.push(product);
-                        //     } else {
-                        //         this.offerProducts.push(product);
-                        //     }
-                        // })
+                        if (this.isSpecialOffer()) {
+                            const product = this.products[0];
+                            this.freeProduct = {};
+                            for (let key in product) {
+                                if (key.includes('FREE_PRODUCT_')) {
+                                    this.freeProduct[key.replace('FREE_PRODUCT_', '')] = product[key];
+                                }
+                            }
+                        }
                     }
                 })
         },
+        goToFreeProduct() {
+            this.$router.push({ name: 'Product Detail', query: { id: this.freeProduct.ID } })
+        },
+        isSpecialOffer() {
+            return this.offer.TYPE === OFFER_TYPES.VALUE_BASED_DISCOUNT
+        }
     },
     mounted() {
         const offer = this.$route.query.offer;
@@ -115,31 +137,32 @@ export default {
         }
 
 
-                .products-wrapper {
-                    width: 100%;
-                    // display: flex;
-                    // justify-content:start;
-                    // gap: 10px;
-                    // flex-wrap: wrap;
-                    display: grid;
-                    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-                    gap: 1em;
+        .products-wrapper {
+            width: 100%;
+            // display: flex;
+            // justify-content:start;
+            // gap: 10px;
+            // flex-wrap: wrap;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1em;
 
-                    @media screen and(max-width:444px) {
-                        display: flex;
-                        justify-content: center;
-                        flex-wrap: wrap;
-                    }
+            @media screen and(max-width:444px) {
+                display: flex;
+                justify-content: center;
+                flex-wrap: wrap;
+            }
 
-                    &.short {
-                        display: flex;
-                        gap: 1.6em;
-                        flex-wrap: wrap;
-                        /* .particular-product{
+            &.short {
+                display: flex;
+                gap: 1.6em;
+                flex-wrap: wrap;
+                /* .particular-product{
                             width: 180px;
                         } */
-                    }
-                }
+            }
+        }
+
         // .products-wrapper {
         //     width: 100%;
         //     display: grid;
@@ -181,6 +204,22 @@ export default {
             color: white;
             font-size: 20px;
             font-weight: 400;
+        }
+    }
+
+    .special-offer-detail {
+        width: 100%;
+        font-size: 18px;
+        font-weight: 400;
+        color: black;
+
+        span {
+            color: #DB2D2D;
+
+            &.link {
+                text-decoration: underline;
+                cursor: pointer;
+            }
         }
     }
 }

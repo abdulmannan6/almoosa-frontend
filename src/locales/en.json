@@ -1200,5 +1200,11 @@
   "off": "Off",
   "free": "free",
   "buyXGetXOfferMessage": "Add {moreRequired} more items to get {freeProducts} free",
-  "specialOffer": "Special Offer"
+  "specialOffer": "Special Offer",
+  "whenYouSpend": "When you spend",
+  "onSelectedProducts": "on selected products",
+  "get": "Get",
+  "on": "On",
+  "specialOfferMessage": "Spend {moreRequired} more amount on this product and get",
+  "of": "Of"
 }
