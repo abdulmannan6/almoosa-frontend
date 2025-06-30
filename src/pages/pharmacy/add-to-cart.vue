@@ -41,7 +41,7 @@
                       )
                     }}</span>
                   </div>
-                  <div class="offer-detail" v-if="offerTitle(product)">
+                  <div class="offer-detail" v-if="isOfferedProduct(product)">
                     <div class="img">
                       <img src="../../assets/images/pharmacy/offer-icon.svg">
                     </div>
@@ -133,7 +133,8 @@
                       <img src="../../assets/images/pharmacy/Info.svg" />
                     </div>
                     {{ $t('specialOfferMessage', {
-                      moreRequired: formatProductPrice(product.REQUIRED_MORE_FOR_OFFER),
+                      moreRequired: formatProductPrice(product.OFFER_MIN_SPEND_AMOUNT -
+                        product.TOTAL_PRICE_WITHOUT_DISCOUNT),
                     }) }} <img class="currency" src="../../assets/images/pharmacy/Riyal_red.svg" /> {{
                       product.OFFER_DISCOUNT_VALUE }} {{
                       $t('of') }}
@@ -560,7 +561,7 @@ export default {
         }
       } else if (product.OFFER_TYPE === OFFER_TYPES.BUNDLE_DISCOUNT) {
         return this.$t('bundleOffer')
-      } else if (product.OFFER_TYPE === OFFER_TYPES.VALUE_BASED_DISCOUNT) {
+      } else if ((product.OFFER_TYPE === OFFER_TYPES.VALUE_BASED_DISCOUNT) || (product.TOTAL_PRICE_AFTER_DISCOUNT !== product.TOTAL_PRICE_WITHOUT_DISCOUNT)) {
         return this.$t('specialOffer')
       } else {
         const result = (product.OFFER_TYPE || '').replace(/BUY_(\d+)_GET_(\d+)/, (_, x, y) => `${x} + ${y} ${this.$t('free')}`);
@@ -591,6 +592,9 @@ export default {
     },
     isProductOutOfStock(product) {
       return product.PRODUCT_IS_NO_STOCK || product.IS_NO_STOCK;
+    },
+    isOfferedProduct(product) {
+      return product.OFFER_ID || product.TOTAL_PRICE_AFTER_DISCOUNT !== product.TOTAL_PRICE_WITHOUT_DISCOUNT;
     },
     onChangePaymentMethod(paymentMethod) {
       this.currentPaymentMethod = paymentMethod;
