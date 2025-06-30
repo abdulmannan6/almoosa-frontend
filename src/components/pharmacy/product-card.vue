@@ -31,7 +31,7 @@
       </div>
     </div>
     <div class="offer-section">
-      <template v-if="isOfferProduct()">
+      <template v-if="product.OFFER_TYPE && product.OFFER_ID ">
         <div class="offer-icon">
           <img src="../../assets/images/pharmacy/offer-icon.svg">
         </div>
@@ -140,7 +140,7 @@ export default {
       }
     },
     isOfferProduct() {
-      // return this.product.OFFER_TYPE && this.product.OFFER_ID && this.product.OFFER_DISCOUNT_TYPE ==="flat"
+      // return this.product.OFFER_TYPE && this.product.OFFER_ID 
       return this.product.OFFER_TYPE && this.product.OFFER_ID && this.product.OFFER_TYPE === OFFER_TYPES.FLAT_DISCOUNT;
 
     },
