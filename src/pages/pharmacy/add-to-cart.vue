@@ -1079,8 +1079,18 @@ export default {
       );
     },
     isCriteriaMetForSpecialOffer(product) {
-      const groupedProducts = this.cartProducts.filter(p => p.OFFER_ID === product.OFFER_ID);
-      return groupedProducts.some(p => !p.REQUIRED_MORE_FOR_OFFER);
+      let purchaseAmount = 0;
+      let minSpendAmount = 0;
+      this.cartProducts.forEach((p) => {
+        if (p.OFFER_ID === product.OFFER_ID) {
+          purchaseAmount += p.TOTAL_PRICE_WITHOUT_DISCOUNT;
+          minSpendAmount = p.OFFER_MIN_SPEND_AMOUNT;
+        }
+      });
+
+      return purchaseAmount >= minSpendAmount;
+      // const groupedProducts = this.cartProducts.filter(p => p.OFFER_ID === product.OFFER_ID);
+      // return groupedProducts.some(p => !p.REQUIRED_MORE_FOR_OFFER);
     }
   },
   computed: {
