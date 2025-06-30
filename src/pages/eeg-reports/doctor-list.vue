@@ -25,8 +25,8 @@
         <div
           class="appointment-list"
           :class="{
-            noRadiologyReport:
-              !filteredList || !filteredList.length,
+            noRadiologyReport: 
+            !filteredList || !filteredList.length,
           }"
         >
           <div class="loading no-data" v-if="filteredList == null">
@@ -58,7 +58,12 @@
               </div>
               <div class="appointment-card default">
                 <div class="doctor-avatar">
-                  <!-- <img :src="getImageUrl(appointment.doctor.photo)" alt="" /> -->
+                  <template v-if="appointment.doctor">
+                    <img :src="getImageUrl(appointment.doctor.photo)" alt="" />
+                  </template>
+                  <template v-else>
+                    <eeg-svg class="eeg-custom" />
+                  </template>
                 </div>
                 <div class="appointment-details">
                   <div class="doctor-name">
@@ -158,7 +163,7 @@ export default {
       return "Medical File";
     },
   },
-    watch: {
+  watch: {
     searchReportQuery(val) {
       this.filteredList = [
         ...this.reportAppointments.filter((x) =>
@@ -238,3 +243,9 @@ export default {
   },
 };
 </script>
+<style lang="scss" scoped>
+.eeg-custom {
+  border-radius: 0% !important;
+  padding: 0.625rem;
+}
+</style>

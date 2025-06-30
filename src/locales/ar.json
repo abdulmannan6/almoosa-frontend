@@ -268,9 +268,9 @@
     "Radiology Reports": "تقارير الأشعة",
     "Echocardiogram Reports": "تخطيط صدى القلب",
     "Cathlab Reports": "تقارير القسطرة القلبية",
-    "Ecg Reports": "تخطيط كهربائية القلب",
+    "Ecg Reports": "تخطيط كهربية القلب",
     "Eeg Reports": "تخطيط الدماغ",
-    "Sleep Disorder Reports": "تقاریر دراسة اضطرابات النوم",
+    "Sleep Disorder Reports": "تقارير دراسات اضطرابات النوم",
     "My Medications": "الأدوية",
     "Medical Insurance": "التأمين الطبي",
     "Queue System": "نظام الانتظار",
@@ -531,7 +531,7 @@
     "search": "ابحث عن التقارير"
   },
     "ecgReport": {
-    "title": "تخطيط كهربائية القلب",
+    "title": "تخطيط كهربية القلب",
     "viewDetails": "عرض التفاصيل",
     "reports": "تقارير المعمل",
     "appointmentSession": "جلسة التعيين",

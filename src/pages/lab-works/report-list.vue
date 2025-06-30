@@ -35,9 +35,9 @@
               class="appointment-card"
               :class="getStatusClass(report.result)"
             >
-              <div class="doctor-avatar transparent">
+              <!-- <div class="doctor-avatar transparent">
                 <lab-bg-svg />
-              </div>
+              </div> -->
               <div class="appointment-details">
                 <div class="doctor-name">
                   <!-- {{ report.test_name }} -->

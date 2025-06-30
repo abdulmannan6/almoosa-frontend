@@ -38,9 +38,8 @@
               class="appointment-card"
               :class="getStatusClass(report.bill_number)"
             >
-              <div class="doctor-avatar transparent">
-                <lab-bg-svg />
-              </div>
+              <!-- <div class="doctor-avatar transparent">
+              </div> -->
               <div class="appointment-details">
                 <div class="doctor-name">
                   {{ report.report_title }}

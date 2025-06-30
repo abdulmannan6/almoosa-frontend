@@ -76,7 +76,7 @@
                     </div>
                   </div> -->
                   <button
-                    class="btn btn-primary start-call-button"
+                    class="btn btn-conditional start-call-button"
                     @click="viewDetails(appointment)"
                   >
                     {{ $t("echocardiogramReport.viewDetails") }}
