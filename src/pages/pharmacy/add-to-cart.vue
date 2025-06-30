@@ -137,7 +137,7 @@
                     }) }} <img class="currency" src="../../assets/images/pharmacy/Riyal_red.svg" /> {{
                       product.OFFER_DISCOUNT_VALUE }} {{
                       $t('of') }}
-                    <span class="link">{{
+                    <span class="link" @click="goToFreeProductDetail(product.FREE_PRODUCT_ID)">{{
                       getLangSpecifiedString(product.FREE_PRODUCT_MEDICINE_NAME,
                         product.FREE_PRODUCT_ARABIC_NAME).split(' ')[0] }}</span>
                   </span>
