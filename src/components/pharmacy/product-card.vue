@@ -140,7 +140,9 @@ export default {
       }
     },
     isOfferProduct() {
-      return this.product.OFFER_TYPE && this.product.OFFER_ID
+      // return this.product.OFFER_TYPE && this.product.OFFER_ID && this.product.OFFER_DISCOUNT_TYPE ==="flat"
+      return this.product.OFFER_TYPE && this.product.OFFER_ID && this.product.OFFER_TYPE === OFFER_TYPES.FLAT_DISCOUNT;
+
     },
     goToAddToCart() {
       this.navigateTo("Add To Cart");
@@ -382,7 +384,7 @@ export default {
           return `${this.product.OFFER_DISCOUNT_VALUE}% ${this.$t('off')}`;
         } else {
               // Return HTML string with image
-          return `${this.$t('off')} <img src="${require('../../assets/images/pharmacy/Riyal_red.svg')}" alt="SAR" class="currency-icon" /> 
+          return `<img src="${require('../../assets/images/pharmacy/Riyal_red.svg')}" alt="SAR" class="currency-icon" /> 
           ${this.formatProductPrice(this.product.OFFER_DISCOUNT_VALUE)} ${this.$t('off')}`;
           // return `${this.$t('sar')} ${this.formatProductPrice(this.product.OFFER_DISCOUNT_VALUE)} ${this.$t('off')}`;
         }
