@@ -35,9 +35,10 @@
         <div class="offer-icon">
           <img src="../../assets/images/pharmacy/offer-icon.svg">
         </div>
-        <div class="offer-detail">
+        <div class="offer-detail" v-html="offerTitle"></div>
+        <!-- <div class="offer-detail">
           {{ offerTitle }}
-        </div>
+        </div> -->
       </template>
     </div>
     <div class="product-detail">
@@ -380,7 +381,10 @@ export default {
         if (this.product.OFFER_DISCOUNT_TYPE === 'percentage') {
           return `${this.product.OFFER_DISCOUNT_VALUE}% ${this.$t('off')}`;
         } else {
-          return `${this.$t('sar')} ${this.formatProductPrice(this.product.OFFER_DISCOUNT_VALUE)} ${this.$t('off')}`;
+              // Return HTML string with image
+          return `${this.$t('off')} <img src="${require('../../assets/images/pharmacy/Riyal_red.svg')}" alt="SAR" class="currency-icon" /> 
+          ${this.formatProductPrice(this.product.OFFER_DISCOUNT_VALUE)} ${this.$t('off')}`;
+          // return `${this.$t('sar')} ${this.formatProductPrice(this.product.OFFER_DISCOUNT_VALUE)} ${this.$t('off')}`;
         }
       } else if (this.product.OFFER_TYPE === OFFER_TYPES.BUNDLE_DISCOUNT) {
         return this.$t('bundleOffer')
