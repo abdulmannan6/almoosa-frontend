@@ -1543,6 +1543,10 @@ export default {
   gap: 2em;
   padding-top: 2em;
 
+  span.amount {
+    direction: ltr !important;
+  }
+
   .available-slots {
     width: 100%;
     display: grid;

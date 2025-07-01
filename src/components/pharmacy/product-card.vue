@@ -31,11 +31,11 @@
       </div>
     </div>
     <div class="offer-section">
-      <template v-if="product.OFFER_TYPE && product.OFFER_ID ">
+      <template v-if="product.OFFER_TYPE && product.OFFER_ID">
         <div class="offer-icon">
           <img src="../../assets/images/pharmacy/offer-icon.svg">
         </div>
-        <div class="offer-detail" v-html="offerTitle"></div>
+        <div class="offer-detail" v-html="offerTitle" @click="goToOfferDetail"></div>
         <!-- <div class="offer-detail">
           {{ offerTitle }}
         </div> -->
@@ -349,6 +349,15 @@ export default {
         this.toggleAuthDialog();
       }
     },
+    goToOfferDetail() {
+      const offer = {};
+      for (let key in this.product) {
+        if (key.startsWith('OFFER_')) {
+          offer[key.replace('OFFER_', '')] = this.product[key];
+        }
+      }
+      this.$router.push({ name: 'Offer Detail', query: { offer: JSON.stringify(offer) } });
+    },
     notifyWhenAvailable() {
       if (this.isUserAuthenticated) {
         EPharmacyService.notifyWhenAvailable(this.product.PRODUCT_ID).then(
@@ -383,7 +392,7 @@ export default {
         if (this.product.OFFER_DISCOUNT_TYPE === 'percentage') {
           return `${this.product.OFFER_DISCOUNT_VALUE}% ${this.$t('off')}`;
         } else {
-              // Return HTML string with image
+          // Return HTML string with image
           return `<img src="${require('../../assets/images/pharmacy/Riyal_red.svg')}" alt="SAR" class="currency-icon" /> 
           ${this.formatProductPrice(this.product.OFFER_DISCOUNT_VALUE)} ${this.$t('off')}`;
           // return `${this.$t('sar')} ${this.formatProductPrice(this.product.OFFER_DISCOUNT_VALUE)} ${this.$t('off')}`;
@@ -533,6 +542,8 @@ export default {
       font-size: 12px;
       font-weight: 400;
       color: #DB2D2D;
+      text-decoration: underline;
+      cursor: pointer;
     }
   }
 
@@ -651,6 +662,7 @@ export default {
         display: flex;
         align-items: center;
         gap: .5em;
+        direction: ltr !important;
 
         .price {
           font-size: 18px;
