@@ -35,7 +35,7 @@
         <div class="offer-icon">
           <img src="../../assets/images/pharmacy/offer-icon.svg">
         </div>
-        <div class="offer-detail" v-html="offerTitle" @click="goToOfferDetail"></div>
+        <div class="offer-detail" v-html="offerTitle" :class="{ link: canGoToOffer() }" @click="goToOfferDetail"></div>
         <!-- <div class="offer-detail">
           {{ offerTitle }}
         </div> -->
@@ -350,13 +350,15 @@ export default {
       }
     },
     goToOfferDetail() {
-      const offer = {};
-      for (let key in this.product) {
-        if (key.startsWith('OFFER_')) {
-          offer[key.replace('OFFER_', '')] = this.product[key];
+      if (this.canGoToOffer()) {
+        const offer = {};
+        for (let key in this.product) {
+          if (key.startsWith('OFFER_')) {
+            offer[key.replace('OFFER_', '')] = this.product[key];
+          }
         }
+        this.$router.push({ name: 'Offer Detail', query: { offer: JSON.stringify(offer) } });
       }
-      this.$router.push({ name: 'Offer Detail', query: { offer: JSON.stringify(offer) } });
     },
     notifyWhenAvailable() {
       if (this.isUserAuthenticated) {
@@ -371,6 +373,9 @@ export default {
       } else {
         this.toggleAuthDialog();
       }
+    },
+    canGoToOffer() {
+      return this.product.OFFER_TYPE === OFFER_TYPES.VALUE_BASED_DISCOUNT && window.location.pathname.includes('pharmacy/dashboard')
     },
     handleStockChange() {
       const find = this.cartProducts.find(
@@ -407,11 +412,6 @@ export default {
       }
     },
   },
-  // watch: {
-  //   cartProducts() {
-  //     this.handleStockChange();
-  //   }
-  // },
   beforeMount() {
     this.product.STOCK_QUANTITY -= this.product.CART_COUNT || 0
     const price = this.product.STOCK_SELLING_PRICE || 0;
@@ -542,8 +542,12 @@ export default {
       font-size: 12px;
       font-weight: 400;
       color: #DB2D2D;
-      text-decoration: underline;
       cursor: pointer;
+
+      &.link {
+        text-transform: uppercase;
+        text-decoration: underline;
+      }
     }
   }
 
