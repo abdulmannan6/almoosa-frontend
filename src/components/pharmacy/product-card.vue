@@ -651,7 +651,7 @@ export default {
         display: flex;
         align-items: center;
         gap: .5em;
-
+        direction: ltr !important;
         .price {
           font-size: 18px;
           font-weight: 400;
