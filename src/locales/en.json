@@ -548,7 +548,7 @@
     "search": "Search Reports"
   },
   "sleepDisorderReport": {
-    "title": "Sleep Disorder Reports",
+    "title": "Sleep Disorder Study Reports",
     "viewDetails": "View Details",
     "reports": "Lab Reports",
     "appointmentSession": "Appointment Session",
@@ -811,9 +811,9 @@
   "noLabReports": "No Lab Report(s) to preview!",
   "noEchocardiogramReports": "No Echocardiogram Report(s) to preview!",
   "noCathlabReports": "No CathLab Report(s) to preview!",
-  "noEcgReports": "There are no electrocardiogram (ECG) Report(s) to display!",
-  "noEegReports": "There are no brain scan Report(s) to display!",
-  "noSleepDisorderReport": "No Sleep Disorder Report(s) to preview!",
+  "noEcgReports": "No ECG Report(s) to preview!",
+  "noEegReports": "No EEG Report(s) to preview!",
+  "noSleepDisorderReport": "No Sleep Disorder Study Report(s) to preview!",
   "noRecord": "No Record Found",
   "cantJoinCall": "Not allowed to join call",
   "cantJoinCallPaymetPending": "Payment is pending for this appointment. Cannot Join Call",
