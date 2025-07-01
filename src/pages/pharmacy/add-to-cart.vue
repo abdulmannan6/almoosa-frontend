@@ -1117,19 +1117,22 @@ export default {
           product.REQUIRED_MORE_FOR_OFFER = moreProductsToBuyForNextOffer !== offerPair ? moreProductsToBuyForNextOffer : 0;
           product.CURRENT_FREE_PRODUCTS = currentBoughtOffers * product.OFFER_PRODUCT_FREE_PRODUCT_QUANTITY;
         }
-        product["STOCK_PRICE_X_QUANTITY"] = +product.STOCK_SELLING_PRICE * (+CART_COUNT - (product.CURRENT_FREE_PRODUCTS || 0));
-        const obseleteStockXPriceX = +product.STOCK_SELLING_PRICE * +CART_COUNT;
-        product["TOTAL_PRICE_AFTER_DISCOUNT"] = product.STOCK_PRICE_X_QUANTITY;
-        product["TOTAL_PRICE_WITHOUT_DISCOUNT"] = product["STOCK_PRICE_X_QUANTITY"] +
-          ((product.STOCK_VAT_PERCENTAGE
-            ? product.STOCK_VAT_PERCENTAGE / 100
-            : 0) *
-            product["STOCK_PRICE_X_QUANTITY"]);
 
-        if (product.CURRENT_FREE_PRODUCTS) {
-          product.OBSELETE_PRE_OFFER_PRICE = obseleteStockXPriceX + (product.STOCK_VAT_PERCENTAGE ? product.STOCK_VAT_PERCENTAGE / 100 : 0) * obseleteStockXPriceX;
-        } else if ('OBSELETE_PRE_OFFER_PRICE' in product) {
-          delete product.OBSELETE_PRE_OFFER_PRICE;
+        if (product.OFFER_TYPE !== OFFER_TYPES.BUNDLE_DISCOUNT) {
+          product["STOCK_PRICE_X_QUANTITY"] = +product.STOCK_SELLING_PRICE * (+CART_COUNT - (product.CURRENT_FREE_PRODUCTS || 0));
+          const obseleteStockXPriceX = +product.STOCK_SELLING_PRICE * +CART_COUNT;
+          product["TOTAL_PRICE_AFTER_DISCOUNT"] = product.STOCK_PRICE_X_QUANTITY;
+          product["TOTAL_PRICE_WITHOUT_DISCOUNT"] = product["STOCK_PRICE_X_QUANTITY"] +
+            ((product.STOCK_VAT_PERCENTAGE
+              ? product.STOCK_VAT_PERCENTAGE / 100
+              : 0) *
+              product["STOCK_PRICE_X_QUANTITY"]);
+
+          if (product.CURRENT_FREE_PRODUCTS) {
+            product.OBSELETE_PRE_OFFER_PRICE = obseleteStockXPriceX + (product.STOCK_VAT_PERCENTAGE ? product.STOCK_VAT_PERCENTAGE / 100 : 0) * obseleteStockXPriceX;
+          } else if ('OBSELETE_PRE_OFFER_PRICE' in product) {
+            delete product.OBSELETE_PRE_OFFER_PRICE;
+          }
         }
 
 
@@ -1173,15 +1176,58 @@ export default {
               }
               product.REQUIRED_MORE_FOR_OFFER = minSpendAmount - product.TOTAL_PRICE_WITHOUT_DISCOUNT;
             }
+          } else if (product.OFFER_TYPE === OFFER_TYPES.BUNDLE_DISCOUNT) {
+            product.TOTAL_PRICE_WITHOUT_DISCOUNT = 0;
+            product.TOTAL_PRICE_AFTER_DISCOUNT = 0;
+            product.STOCK_VAT_AMOUNT = 0;
+            for (let i = 0; i < product.CART_COUNT; i++) {
+              let totalAmount = 0;
+              let buyProductVatAmount = 0;
+              let freeProductVatAmount = 0;
+              totalAmount += product.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY * product.STOCK_SELLING_PRICE;
+              if (product.STOCK_VAT_PERCENTAGE) {
+                buyProductVatAmount = (totalAmount + (product.STOCK_VAT_PERCENTAGE ? product.STOCK_VAT_PERCENTAGE / 100 : 0) * totalAmount);
+                totalAmount += buyProductVatAmount;
+              }
+              let freeProductAmount = product.OFFER_PRODUCT_FREE_PRODUCT_QUANTITY * product.FREE_PRODUCT_STOCK_SELLING_PRICE;
+              if (product.OFFER_DISCOUNT_TYPE === 'percentage') {
+                freeProductAmount -= freeProductAmount * (product.OFFER_DISCOUNT_VALUE / 100);
+              } else {
+                freeProductAmount -= product.OFFER_DISCOUNT_VALUE;
+              }
+              if (product.FREE_PRODUCT_STOCK_VAT_PERCENTAGE) {
+                freeProductVatAmount = freeProductAmount * (product.FREE_PRODUCT_STOCK_VAT_PERCENTAGE / 100);
+                totalAmount += freeProductVatAmount;
+              }
+
+              totalAmount += freeProductAmount;
+              product.TOTAL_PRICE_WITHOUT_DISCOUNT += totalAmount;
+              product.TOTAL_PRICE_AFTER_DISCOUNT = product.TOTAL_PRICE_WITHOUT_DISCOUNT;
+              product.STOCK_VAT_AMOUNT += (buyProductVatAmount + freeProductVatAmount);
+            }
           }
         } else if (product.IS_SPECIAL_DISCOUNTED_PRODUCT && this.doesSpecialProductsExistAgainstFreeProduct(product)) {
           product["TOTAL_PRICE_AFTER_DISCOUNT"] -= product.SPECIAL_DISCOUNT;
         }
 
-        product["STOCK_VAT_AMOUNT"] =
-          (product.STOCK_VAT_PERCENTAGE ? product.STOCK_VAT_PERCENTAGE / 100
-            : 0) * product["TOTAL_PRICE_AFTER_DISCOUNT"];
-        product["TOTAL_PRICE_AFTER_DISCOUNT"] += product.STOCK_VAT_AMOUNT;
+        if (product.OFFER_TYPE !== OFFER_TYPES.BUNDLE_DISCOUNT) {
+          product["STOCK_VAT_AMOUNT"] =
+            (product.STOCK_VAT_PERCENTAGE ? product.STOCK_VAT_PERCENTAGE / 100
+              : 0) * product["TOTAL_PRICE_AFTER_DISCOUNT"];
+          product["TOTAL_PRICE_AFTER_DISCOUNT"] += product.STOCK_VAT_AMOUNT;
+        }
+
+        if (product.TOTAL_PRICE_AFTER_DISCOUNT < 0) {
+          product.TOTAL_PRICE_AFTER_DISCOUNT = 0;
+        }
+
+        if (product.TOTAL_PRICE_WITHOUT_DISCOUNT < 0) {
+          product.TOTAL_PRICE_WITHOUT_DISCOUNT = 0;
+        }
+
+        if (product["STOCK_VAT_AMOUNT"]) {
+          product["STOCK_VAT_AMOUNT"] = 0;
+        }
 
         return product;
       })
