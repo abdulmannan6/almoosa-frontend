@@ -47,8 +47,14 @@
                   }}
                 </div>
                 <div class="appointment-status">
-                  {{ $t("invoiceNumber") }}
-                  {{ report.report_id }}
+                  <template v-if="report.type === 'bill'">
+                    {{ $t("invoiceNumber") }}
+                    {{ report.report_id }}
+                  </template>
+                  <template v-else>
+                    {{ $t("reportId") }}
+                    {{ report.report_id }}
+                  </template>
                 </div>
                 <div class="doctor-speciality text-muted">
                   <!-- {{ getLongDateAndTimeFromDate(report.dated, true) }} -->
