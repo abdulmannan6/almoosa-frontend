@@ -238,10 +238,9 @@
                 <span>{{ $t("total") }}</span>
               </div>
               <div class="amount">
-                <span>{{ $t("SAR") }}
-                  {{
-                    formatProductPrice(this.paymentSummary.totalAmount.amount)
-                  }}</span>
+                <span dir="ltr">
+                  <img src="../../assets/images/pharmacy/Riyal_white.svg" alt="">
+                  {{ formatProductPrice(this.paymentSummary.totalAmount.amount) }}</span>
               </div>
             </div>
           </div>
