@@ -4,14 +4,10 @@
       <div class="product-detail">
         <div class="product-image-section">
           <div class="product-image">
-            <img
-              :src="
-                currentProdImage
-                  ? getPharmacyImageUrl(currentProdImage)
-                  : require('../../assets/images/pharmacy/product-placeholder.png')
-              "
-              alt=""
-            />
+            <img :src="currentProdImage
+              ? getPharmacyImageUrl(currentProdImage)
+              : require('../../assets/images/pharmacy/product-placeholder.png')
+              " alt="" />
           </div>
         </div>
         <div class="product-information">
@@ -24,10 +20,7 @@
                 )
               }}</span>
             </div>
-            <div
-              class="limited-stock-section"
-              v-if="product.PRODUCT_IS_LIMITED_STOCK"
-            >
+            <div class="limited-stock-section" v-if="product.PRODUCT_IS_LIMITED_STOCK">
               <div class="button-part">
                 <button>{{ $t("limited-stock") }}</button>
               </div>
@@ -35,18 +28,12 @@
                 {{ $t("remaining-quantity") }}: {{ product.STOCK_QUANTITY }}
               </div>
             </div>
-            <div
-              class="pre-order-btn action-btn"
-              v-if="product.PRODUCT_IS_PRE_ORDER_ITEM"
-            >
+            <div class="pre-order-btn action-btn" v-if="product.PRODUCT_IS_PRE_ORDER_ITEM">
               <button class="blue">{{ $t("pre-order") }}</button>
             </div>
             <div class="notify-availability" v-if="product.PRODUCT_IS_NO_STOCK">
               <div class="btn-wrapper">
-                <button
-                  :class="{ notify: product.NOTIFY_WHEN_AVAILABLE }"
-                  @click="toggleNotifyAvailability()"
-                >
+                <button :class="{ notify: product.NOTIFY_WHEN_AVAILABLE }" @click="toggleNotifyAvailability()">
                   {{ $t("notify-when-available") }}
                 </button>
               </div>
@@ -60,15 +47,9 @@
                                     {{ $t('plus-points', {points: 10}) }}
                                 </div>
                             </div> -->
-              <div
-                class="iconed-button"
-                v-if="product.PRODUCT_IS_MEDICAL_DEVICE"
-              >
+              <div class="iconed-button" v-if="product.PRODUCT_IS_MEDICAL_DEVICE">
                 <div class="icon">
-                  <img
-                    src="../../assets/images/pharmacy/medical-device.svg"
-                    alt=""
-                  />
+                  <img src="../../assets/images/pharmacy/medical-device.svg" alt="" />
                 </div>
                 <div class="btn-title">
                   {{ $t("device") }}
@@ -76,10 +57,7 @@
               </div>
               <div class="iconed-button">
                 <div class="icon">
-                  <img
-                    src="../../assets/images/pharmacy/paracetamol.svg"
-                    alt=""
-                  />
+                  <img src="../../assets/images/pharmacy/paracetamol.svg" alt="" />
                 </div>
                 <div class="btn-title">
                   {{ product.VIEWPRODUCT_GENERIC_NAME }}
@@ -103,24 +81,15 @@
               </div>
             </div>
             <div class="btn-group w200" v-if="!product.PRODUCT_IS_NO_STOCK">
-              <div
-                class="quantify-box"
-                v-if="!product.PRODUCT_IS_PRE_ORDER_ITEM && product.CART_COUNT"
-              >
+              <div class="quantify-box" v-if="!product.PRODUCT_IS_PRE_ORDER_ITEM && product.CART_COUNT">
                 <div class="operator-icon" @click="increaseQuantity()">
-                  <img
-                    src="../../assets/images/pharmacy/plus-operator.svg"
-                    alt=""
-                  />
+                  <img src="../../assets/images/pharmacy/plus-operator.svg" alt="" />
                 </div>
                 <div class="quantity">
                   <span>{{ product.CART_COUNT }}</span>
                 </div>
                 <div class="operator-icon" @click="decreaseQuantity()">
-                  <img
-                    src="../../assets/images/pharmacy/minus-operator.svg"
-                    alt=""
-                  />
+                  <img src="../../assets/images/pharmacy/minus-operator.svg" alt="" />
                 </div>
               </div>
               <div class="action-btn" v-if="!product.PRODUCT_IS_PRE_ORDER_ITEM">
@@ -136,13 +105,8 @@
         </div>
       </div>
       <div class="relevant-images">
-        <div
-          class="particular-image"
-          v-for="(image, index) of product.IMAGES ? product.IMAGES : []"
-          :key="index"
-          :class="{ active: image === currentProdImage }"
-          @click="setCurrentProdImage(image)"
-        >
+        <div class="particular-image" v-for="(image, index) of product.IMAGES ? product.IMAGES : []" :key="index"
+          :class="{ active: image === currentProdImage }" @click="setCurrentProdImage(image)">
           <div class="image-container">
             <img :src="getPharmacyImageUrl(image)" />
           </div>
@@ -156,10 +120,7 @@
           </div>
         </div>
         <div class="description-wrapper">
-          <div
-            class="particular-description"
-            v-for="(description, index) of descriptions"
-          >
+          <div class="particular-description" v-for="(description, index) of descriptions">
             <div class="question-part" @click="toggleAnswerDescription(index)">
               <div class="q-left">
                 <div class="question-text w500">
@@ -167,29 +128,19 @@
                 </div>
               </div>
               <div class="q-right">
-                <div
-                  class="arrow-icon"
-                  :class="{ opened: description.isOpened }"
-                >
-                  <img
-                    src="../../assets/images/pharmacy/down-arrow.svg"
-                    alt=""
-                  />
+                <div class="arrow-icon" :class="{ opened: description.isOpened }">
+                  <img src="../../assets/images/pharmacy/down-arrow.svg" alt="" />
                 </div>
               </div>
             </div>
-            <div
-              class="answer-part"
-              :ref="`description_${index}`"
-              :class="{ opened: description.isOpened }"
-            >
+            <div class="answer-part" :ref="`description_${index}`" :class="{ opened: description.isOpened }">
               <div class="w200">
                 {{
                   description.answer_en
                     ? getLangSpecifiedString(
-                        description.answer_en,
-                        description.answer_ar
-                      )
+                      description.answer_en,
+                      description.answer_ar
+                    )
                     : $t("noContentFound")
                 }}
               </div>
@@ -207,10 +158,7 @@
           </div>
         </div>
 
-        <div
-          class="products-wrapper"
-          :class="{ short: relatedProducts.length < 5 }"
-        >
+        <div class="products-wrapper" :class="{ short: relatedProducts.length < 5 }">
           <div class="particular-product" v-for="product of relatedProducts">
             <ProductCard :product="product" />
           </div>
@@ -277,9 +225,8 @@ export default {
     toggleAnswerDescription(index) {
       if (!this.descriptions[index].isOpened) {
         const height = this.$refs[`description_${index}`][0].scrollHeight;
-        this.$refs[`description_${index}`][0].style.maxHeight = `${
-          height + 50
-        }px`;
+        this.$refs[`description_${index}`][0].style.maxHeight = `${height + 50
+          }px`;
       } else {
         this.$refs[`description_${index}`][0].style.maxHeight = 0;
       }
@@ -331,36 +278,23 @@ export default {
       this.currentProdImage = image;
     },
     canIncreaseProductQuantity() {
-      const { OFFER_PRODUCT_BUY_PRODUCT_QUANTITY, STOCK_QUANTITY } =
-        this.product;
-      const wantAmountToIncrease = OFFER_PRODUCT_BUY_PRODUCT_QUANTITY || 1;
-      return wantAmountToIncrease <= STOCK_QUANTITY;
+      return (this.product.STOCK_QUANTITY || 0) > 0;
     },
     increaseQuantity(shouldNavigate = false) {
       if (this.canIncreaseProductQuantity(this.product)) {
-        const count = this.product.CART_COUNT;
-        // this.product.CART_COUNT++;
-        // this.product.STOCK_QUANTITY--;
-        let quantityToBeAdded = 1;
-        if (this.offerId) {
-          quantityToBeAdded = this.product.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY;
-        }
-        quantityToBeAdded = +quantityToBeAdded;
-        this.product.CART_COUNT += quantityToBeAdded;
-        this.product.STOCK_QUANTITY -= quantityToBeAdded;
+        this.product.CART_COUNT++;
+        this.product.STOCK_QUANTITY--;
         const { PRODUCT_ID } = this.product;
-        const body = { PRODUCT_ID, QUANTITY: 1 };
-        if (this.offerId) {
-          body["OFFER_ID"] = +this.offerId;
-        }
+        const body = { PRODUCT_ID, QUANTITY: this.product.CART_COUNT };
         EPharmacyService.addToCart(body).then((resp) => {
-          const { status = false } = resp.data;
-          const { GUEST_ID, CART } = resp.data.data;
+          const { status = false, data = {} } = resp.data;
+          const { GUEST_ID, CART, count = 0 } = data;
           if (!status) {
-            this.product.CART_COUNT -= quantityToBeAdded;
-            this.product.STOCK_QUANTITY += quantityToBeAdded;
+            this.product.CART_COUNT--;
+            this.product.STOCK_QUANTITY++;
           } else {
-            this.product.CART_ID = resp.data.data.CART.ID;
+            this.setCart(count);
+            this.product.CART_ID = CART.ID;
             const product = {
               CART_ID: CART.ID,
               CART_QUANTITY: CART.QUANTITY,
@@ -369,9 +303,6 @@ export default {
               PRODUCT_ID: CART.PRODUCT.ID
             }
             this.addCartProduct(product);
-            if (count == 0) {
-              this.setCart(resp.data.data.count);
-            }
             if (GUEST_ID) {
               userService.setGuestId(GUEST_ID);
             }
@@ -380,37 +311,31 @@ export default {
             }
           }
         }).catch(() => {
-            this.product.CART_COUNT -= quantityToBeAdded;
-            this.product.STOCK_QUANTITY += quantityToBeAdded;
+          this.product.CART_COUNT--;
+          this.product.STOCK_QUANTITY++;
         })
       } else {
         this.warningToast(this.$t("productStockFull"));
       }
-      // } else {
-      //     this.toggleAuthDialog();
-      // }
     },
-    canDecreaseProductQuantity(product) {
-      const { OFFER_PRODUCT_BUY_PRODUCT_QUANTITY, CART_COUNT } = product;
-      const increasableQuantity = OFFER_PRODUCT_BUY_PRODUCT_QUANTITY || 1;
-      return CART_COUNT > increasableQuantity;
+    canDecreaseProductQuantity() {
+      return this.product.CART_COUNT > 1;
     },
-    decreaseQuantity() {
+    decreaseQuantity(shouldNavigate = false) {
       if (this.canDecreaseProductQuantity(this.product)) {
         this.product.CART_COUNT--;
         this.product.STOCK_QUANTITY++;
-        const { PRODUCT_ID, CART_COUNT: QUANTITY, CART_ID } = this.product;
-        EPharmacyService.updateCart(CART_ID, {
-          PRODUCT_ID,
-          QUANTITY,
-          IS_OFFERED: this.offerId ? true : false,
-        }).then((resp) => {
-          const status = resp.data.status;
-          const CART = resp.data.data;
+        const { PRODUCT_ID } = this.product;
+        const body = { PRODUCT_ID, QUANTITY: this.product.CART_COUNT };
+        EPharmacyService.addToCart(body).then((resp) => {
+          const { status = false, data = {} } = resp.data;
+          const { GUEST_ID, CART, count = 0 } = data;
           if (!status) {
             this.product.CART_COUNT++;
             this.product.STOCK_QUANTITY--;
-          }else{
+          } else {
+            this.setCart(count);
+            this.product.CART_ID = CART.ID;
             const product = {
               CART_ID: CART.ID,
               CART_QUANTITY: CART.QUANTITY,
@@ -419,11 +344,19 @@ export default {
               PRODUCT_ID: CART.PRODUCT.ID
             }
             this.addCartProduct(product);
+            if (GUEST_ID) {
+              userService.setGuestId(GUEST_ID);
+            }
+            if (shouldNavigate) {
+              this.goToCartPage();
+            }
           }
         }).catch(() => {
-            this.product.CART_COUNT++;
-            this.product.STOCK_QUANTITY--;
+          this.product.CART_COUNT++;
+          this.product.STOCK_QUANTITY--;
         })
+      } else {
+        this.warningToast(this.$t("productStockFull"));
       }
     },
 
@@ -433,12 +366,12 @@ export default {
         const status = resp.data.status;
         if (status) {
           this.product = { ...resp.data.data, ...this.product };
-          if(this.offerId){
+          if (this.offerId) {
             this.product.PRODUCT_IS_NO_STOCK = this.product.PRODUCT_IS_NO_STOCK || this.product.FREE_PRODUCT_IS_NO_STOCK
           }
           if (this.product.CART_COUNT) {
             if (this.offerId) {
-                this.product.CART_COUNT *= this.product.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY;
+              this.product.CART_COUNT *= this.product.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY;
             }
             this.product.STOCK_QUANTITY -= this.product.CART_COUNT;
           }
@@ -479,9 +412,8 @@ export default {
         }
       }
 
-      return `${this.formatProductPrice(price)}${
-        this.product.CART_COUNT ? ` (${this.product.CART_COUNT}x)` : ""
-      }`;
+      return `${this.formatProductPrice(price)}${this.product.CART_COUNT ? ` (${this.product.CART_COUNT}x)` : ""
+        }`;
     },
   },
   mounted() {
@@ -882,6 +814,7 @@ export default {
           border: 1px solid #e2e8f0;
 
           .arrow-icon {
+
             /* transition: rotate 1s; */
             &.opened {
               rotate: 180deg;
@@ -954,40 +887,40 @@ export default {
 
 
     .products-wrapper {
-            width: 100%;
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-            gap: 1em;
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 1em;
 
-            @media screen and(max-width:447px) {
-                display: flex;
-                justify-content: center;
-                flex-wrap: wrap;
-            }
+      @media screen and(max-width:447px) {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+      }
 
-            //                 display: flex;
-            //                 justify-content:start;
-            //                 gap: 10px;
-            //                 flex-wrap: wrap;
-            //                 // display: grid;
-            //                 // grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-            //                 // gap: 1em;
-            //                 @media screen and(max-width:444px){
-            //             display: flex;
-            //         justify-content: center;
-            //         flex-wrap: wrap;
-            // }
+      //                 display: flex;
+      //                 justify-content:start;
+      //                 gap: 10px;
+      //                 flex-wrap: wrap;
+      //                 // display: grid;
+      //                 // grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      //                 // gap: 1em;
+      //                 @media screen and(max-width:444px){
+      //             display: flex;
+      //         justify-content: center;
+      //         flex-wrap: wrap;
+      // }
 
-            &.short {
-                display: flex;
-                gap: 1em;
-                flex-wrap: wrap;
+      &.short {
+        display: flex;
+        gap: 1em;
+        flex-wrap: wrap;
 
-                /* .particular-product {
+        /* .particular-product {
                     width: 180px;
                 } */
-            }
-        }
+      }
+    }
 
     //  this is previous code 
     // .products-wrapper {

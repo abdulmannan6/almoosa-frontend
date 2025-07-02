@@ -82,7 +82,8 @@ export default {
         },
         formatProductPrice(num) {
             try {
-                return (+num).toFixed(2);
+                const numberToReturn = (num ? +num : 0).toFixed(2);
+                return numberToReturn
             } catch (error) {
                 return 0;
             }

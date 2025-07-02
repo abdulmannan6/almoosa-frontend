@@ -7,8 +7,8 @@ export const ROLES = {
 }
 
 export const CHAT_TYPES = {
-  REJECTED: 'rejected',
-  PRE_ORDER: 'pre_order',
+    REJECTED: 'rejected',
+    PRE_ORDER: 'pre_order',
 }
 
 export const ORDER_STATUSES = {
