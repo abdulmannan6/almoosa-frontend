@@ -1207,7 +1207,7 @@
   "youHaveGot": "لقد حصلت",
   "20discountProduct":"خصم 20% على هذا المنتج",
   "youGotDiscountOnthisProduct":"لقد حصلت على خصم بقيمة 20 ريال سعودي على هذا المنتج",
-  "youAreEligibleFor": "أنت مؤهل ل"
+  "youAreEligibleFor": "أنت مؤهل ل",
   "normalPickup": "استلام عادي",
   "regularPickup": "استلام منتظم",
   "expressDelivery": "توصيل سريع",
@@ -1225,7 +1225,6 @@
   "orderScheduleDateTime": "تاريخ ووقت جدولة الطلب:",
   "cancelOrder":"إلغاء الطلب",
   "shippingCharges": "رسوم الشحن",
-  "searchusersbyTicketID":"البحث عن المستخدمين عن طريق معرف التذكرة",
   "attachLayout": "إرفاق التخطيط",
   "writeMessage": "كتابة رسالة",
   "preorderChat": "الدردشة قبل الطلب",
