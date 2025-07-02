@@ -238,10 +238,9 @@
                 <span>{{ $t("total") }}</span>
               </div>
               <div class="amount">
-                <span>{{ $t("SAR") }}
-                  {{
-                    formatProductPrice(this.paymentSummary.totalAmount.amount)
-                  }}</span>
+                <span dir="ltr">
+                  <img src="../../assets/images/pharmacy/Riyal_white.svg" alt="">
+                  {{ formatProductPrice(this.paymentSummary.totalAmount.amount) }}</span>
               </div>
             </div>
           </div>
@@ -1542,6 +1541,10 @@ export default {
   flex-direction: column;
   gap: 2em;
   padding-top: 2em;
+
+  span.amount {
+    direction: ltr !important;
+  }
 
   .available-slots {
     width: 100%;

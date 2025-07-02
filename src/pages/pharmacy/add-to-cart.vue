@@ -135,8 +135,10 @@
                     {{ $t('specialOfferMessage', {
                       moreRequired: formatProductPrice(product.OFFER_MIN_SPEND_AMOUNT -
                         product.TOTAL_PRICE_WITHOUT_DISCOUNT),
-                    }) }} <img class="currency" src="../../assets/images/pharmacy/Riyal_red.svg" /> {{
-                      product.OFFER_DISCOUNT_VALUE }} {{
+                    }) }}<span dir="ltr">
+                      <img class="currency" src="../../assets/images/pharmacy/Riyal_red.svg" /> {{
+                        product.OFFER_DISCOUNT_VALUE }}
+                    </span> {{
                       $t('of') }}
                     <span class="link" @click="goToFreeProductDetail(product.FREE_PRODUCT_ID)">{{
                       getLangSpecifiedString(product.FREE_PRODUCT_MEDICINE_NAME,
@@ -144,7 +146,7 @@
                   </span>
                   <div class="eligible-product-detail" v-else-if="!isDiscountProductAlreadyInTheCart(product)">
                     <span>
-                      {{ $t('youAreEligibleFor') }} <span class="price"><img class="currency"
+                      {{ $t('youAreEligibleFor') }} <span class="price" dir="ltr"><img class="currency"
                           src="../../assets/images/pharmacy/Riyal_red.svg" /> {{
                             product.OFFER_DISCOUNT_VALUE }}</span> {{ $t('on') }} <span class="link"
                         @click="goToFreeProductDetail(product.FREE_PRODUCT_ID)">{{
@@ -316,7 +318,8 @@
                 </div>
                 <div class="right-part">
                   <div class="total-amount w500">
-                    <span><img src="../../assets/images/pharmacy/riyal-green.svg" /> {{ userWalletAmount }}</span>
+                    <span dir="ltr"><img src="../../assets/images/pharmacy/riyal-green.svg" /> {{ userWalletAmount
+                    }}</span>
                   </div>
                   <div class="radio-field">
                     <div class="radio">
@@ -346,7 +349,7 @@
             </div>
             <div class="description w200">
               <span>{{ $t("add-items-worth") }}
-                <span style="color: #6ab654" class="amount w500">
+                <span style="color: #6ab654" class="amount w500" dir="ltr">
                   <img src="../../assets/images/pharmacy/riyal-green.svg" />
                   {{ freeDeliveryAmount }}</span>
                 {{ $t("to-your-cart-for-free-delivery") }}
@@ -383,7 +386,7 @@
                   <span>{{ $t("total") }}</span>
                 </div>
                 <div class="amount">
-                  <span>
+                  <span dir="ltr">
                     <img src="../../assets/images/pharmacy/Riyal_white.svg" alt="">
                     {{ formatProductPrice(this.paymentSummary.totalAmount.amount) }}</span>
                 </div>
@@ -1939,7 +1942,6 @@ export default {
               .product-price {
                 font-size: 16px;
                 font-weight: 400;
-                // color: var(--theme-default);
                 color: #DB2D2D;
                 display: flex;
                 align-items: center;
@@ -1952,6 +1954,7 @@ export default {
                 span {
                   display: flex;
                   gap: 5px;
+                  direction: ltr !important;
 
                   .img {
                     width: 15px;
@@ -2393,6 +2396,10 @@ export default {
                   font-weight: 400;
                   font-size: 16px;
                   padding-bottom: 0.5em;
+
+                  span {
+                    direction: ltr !important;
+                  }
                 }
               }
             }
@@ -2522,6 +2529,10 @@ export default {
 
             @media screen and (max-width: 490px) {
               font-size: 18px;
+            }
+
+            span {
+              direction: ltr !important;
             }
           }
         }

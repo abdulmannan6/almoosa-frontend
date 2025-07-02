@@ -1202,9 +1202,8 @@
   "on": "على",
   "specialOfferDetail": "احصل على خصم {discount} ريال سعودي على {productName} – عند إنفاق {spendingAmount} ريال سعودي على منتجات مختارة",
   "of": "من",
-  "specialOffer": "عرض خاص",
   "youHaveGot": "لقد حصلت",
   "20discountProduct":"خصم 20% على هذا المنتج",
-  "youGotDiscountOnthisProduct":"لقد حصلت على خصم بقيمة 20 ريال سعودي على هذا المنتج"
-
+  "youGotDiscountOnthisProduct":"لقد حصلت على خصم بقيمة 20 ريال سعودي على هذا المنتج",
+  "youAreEligibleFor": "أنت مؤهل ل"
 }
