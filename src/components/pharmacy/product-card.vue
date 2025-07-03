@@ -161,6 +161,9 @@ export default {
           : require('../../assets/images/pharmacy/product-placeholder.png')
       }
     },
+    isOfferProductsPage() {
+      return window.location.pathname.includes('pharmacy/offer-detail')
+    },
     onProductImageNotFound(event) {
       event.target.src = require('../../assets/images/pharmacy/product-placeholder.png')
     },
@@ -185,7 +188,8 @@ export default {
       }
     },
     handleAddToCart() {
-      const { PRODUCT_ID } = this.product;
+      let { PRODUCT_ID } = this.product;
+      if (this.isOfferProductsPage()) PRODUCT_ID = this.product.COMBO_PRODUCT_ID;
       const body = { PRODUCT_ID, QUANTITY: this.product.CART_COUNT };
       this.isLoading = true;
       const prevProduct = { ...this.product };
@@ -392,6 +396,7 @@ export default {
     },
   },
   beforeMount() {
+    this.product.CART_COUNT = this.product.CART_COUNT || this.product.COMBO_CART_COUNT;
     this.product.ORIGINAL_PRODUCT_STOCK_QUANTITY = this.product.STOCK_QUANTITY;
     this.product.ORIGINAL_FREE_PRODUCT_STOCK_QUANTITY = this.product.FREE_PRODUCT_STOCK_QUANTITY;
     if (!this.isBundleOffer()) this.product.STOCK_QUANTITY -= this.product.CART_COUNT || 0
