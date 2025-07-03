@@ -172,6 +172,7 @@
 import ProductCard from "../../components/pharmacy/product-card.vue";
 import { mapActions } from "vuex";
 import { EPharmacyService, userService } from "../../services";
+import { OFFER_TYPES } from "../../constants/epharmacy";
 
 export default {
   components: {
@@ -274,6 +275,9 @@ export default {
         this.toggleAuthDialog();
       }
     },
+    isBundleOffer() {
+      return this.product.OFFER_ID && this.product.OFFER_TYPE === OFFER_TYPES.BUNDLE_DISCOUNT
+    },
     setCurrentProdImage(image) {
       this.currentProdImage = image;
     },
@@ -374,6 +378,11 @@ export default {
               this.product.CART_COUNT *= this.product.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY;
             }
             this.product.STOCK_QUANTITY -= this.product.CART_COUNT;
+          }
+          if (this.isBundleOffer()) {
+            this.product.IMAGES = [this.product.OFFER_PRODUCT_IMAGE];
+            this.product.VIEWPRODUCT_MEDICINE_NAME = this.product.OFFER_PRODUCT_TITLE;
+            this.product.VIEWPRODUCT_ARABIC_NAME = this.product.OFFER_PRODUCT_TITLE_AR;
           }
           this.currentProdImage = this.product.IMAGES[0];
           this.descriptions[0].answer_en = this.product.PRODUCT_DESCRIPTION_EN;

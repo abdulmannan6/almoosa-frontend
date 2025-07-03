@@ -161,9 +161,6 @@ export default {
           : require('../../assets/images/pharmacy/product-placeholder.png')
       }
     },
-    isOfferProductsPage() {
-      return window.location.pathname.includes('pharmacy/offer-detail')
-    },
     onProductImageNotFound(event) {
       event.target.src = require('../../assets/images/pharmacy/product-placeholder.png')
     },
@@ -189,7 +186,7 @@ export default {
     },
     handleAddToCart() {
       let { PRODUCT_ID } = this.product;
-      if (this.isOfferProductsPage()) PRODUCT_ID = this.product.COMBO_PRODUCT_ID;
+      if (this.isOfferDetailPage) PRODUCT_ID = this.product.COMBO_PRODUCT_ID;
       const body = { PRODUCT_ID, QUANTITY: this.product.CART_COUNT };
       this.isLoading = true;
       const prevProduct = { ...this.product };
@@ -229,6 +226,7 @@ export default {
         query["OFFER_PRODUCT_BUY_PRODUCT_QUANTITY"] =
           this.product.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY;
         query['FREE_PRODUCT_IS_NO_STOCK'] = this.product.FREE_PRODUCT_IS_NO_STOCK;
+        query['id'] = this.product.COMBO_PRODUCT_ID;
       }
       this.$router.push({ name: "Product Detail", query });
     },
@@ -358,7 +356,7 @@ export default {
       }
     },
     canGoToOffer() {
-      return this.product.OFFER_TYPE === OFFER_TYPES.VALUE_BASED_DISCOUNT && window.location.pathname.includes('pharmacy/dashboard')
+      return this.product.OFFER_TYPE === OFFER_TYPES.VALUE_BASED_DISCOUNT
     },
     handleStockChange() {
       const find = this.cartProducts.find(
