@@ -24,10 +24,7 @@
     </div>
     <div class="product-image-wrapper" @click="goToProductDetail()">
       <div class="product-image">
-        <img :src="product.IMAGE
-          ? getPharmacyImageUrl(product.IMAGE)
-          : require('../../assets/images/pharmacy/product-placeholder.png')
-          " />
+        <img :src="getProductImage()" @error="onProductImageNotFound($event)" />
       </div>
     </div>
     <div class="offer-section">
@@ -152,6 +149,20 @@ export default {
       } else {
         this.warningToast(this.$t("productStockFull"));
       }
+    },
+    getProductImage() {
+      if (this.isBundleOffer()) {
+        return this.product.OFFER_PRODUCT_IMAGE
+          ? this.getPharmacyImageUrl(this.product.OFFER_PRODUCT_IMAGE)
+          : require('../../assets/images/pharmacy/product-placeholder.png')
+      } else {
+        return this.product.IMAGE
+          ? this.getPharmacyImageUrl(this.product.IMAGE)
+          : require('../../assets/images/pharmacy/product-placeholder.png')
+      }
+    },
+    onProductImageNotFound(event) {
+      event.target.src = require('../../assets/images/pharmacy/product-placeholder.png')
     },
     handleDecreaseQuantity() {
       this.decreaseQuantity();
@@ -406,7 +417,7 @@ export default {
       let freeProductDiscountedAmount = OFFER_PRODUCT_FREE_PRODUCT_QUANTITY * FREE_PRODUCT_STOCK_SELLING_PRICE;
       let freeProductWithoutDiscountAmount = freeProductDiscountedAmount;
       if (this.product.OFFER_DISCOUNT_TYPE === 'percentage') {
-        freeProductDiscountedAmount -= (this.product.OFFER_DISCOUNT_VALUE / 100) * price;
+        freeProductDiscountedAmount -= ((this.product.OFFER_DISCOUNT_VALUE / 100) * freeProductDiscountedAmount);
       } else {
         freeProductDiscountedAmount -= this.product.OFFER_DISCOUNT_VALUE || 0;
       }
