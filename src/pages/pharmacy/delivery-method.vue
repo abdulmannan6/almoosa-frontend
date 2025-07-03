@@ -775,7 +775,7 @@ export default {
       );
     },
     isProductOfferExpired(product) {
-      return (product.OFFER_TYPE && product.OFFER_IS_ACTIVE == -1) || !product.PRODUCT_IS_ACTIVE;
+      return (product.OFFER_TYPE && product.OFFER_IS_ACTIVE == -1) || !product.PRODUCT_STATUS;
     },
     isAnyProductOfferExpired() {
       return this.cartProducts.some((i) => this.isProductOfferExpired(i));

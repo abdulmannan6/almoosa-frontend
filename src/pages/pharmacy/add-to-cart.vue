@@ -930,7 +930,7 @@ export default {
         (p) => p.PRODUCT_IS_NO_STOCK || p.IS_NO_STOCK);
     },
     isProductOfferExpired(product) {
-      return (product.OFFER_TYPE && product.OFFER_IS_ACTIVE == -1) || !product.PRODUCT_IS_ACTIVE;
+      return (product.OFFER_TYPE && product.OFFER_IS_ACTIVE == -1) || !product.PRODUCT_STATUS;
     },
     toggleImagePreview(imageToPreview) {
       this.openImagePreview = !this.openImagePreview;
