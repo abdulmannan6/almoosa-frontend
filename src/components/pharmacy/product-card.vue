@@ -24,10 +24,7 @@
     </div>
     <div class="product-image-wrapper" @click="goToProductDetail()">
       <div class="product-image">
-        <img :src="product.IMAGE
-          ? getPharmacyImageUrl(product.IMAGE)
-          : require('../../assets/images/pharmacy/product-placeholder.png')
-          " />
+        <img :src="getProductImage()" @error="onProductImageNotFound($event)" />
       </div>
     </div>
     <div class="offer-section">
@@ -50,10 +47,11 @@
       <div class="product-title w300">
         <span>{{
           getTitle(
-            getLangSpecifiedString(
-              product.VIEWPRODUCT_MEDICINE_NAME,
-              product.VIEWPRODUCT_ARABIC_NAME
-            )
+            isBundleOffer() ? getLangSpecifiedString(product.OFFER_PRODUCT_TITLE, product.OFFER_PRODUCT_TITLE_AR) :
+              getLangSpecifiedString(
+                product.VIEWPRODUCT_MEDICINE_NAME,
+                product.VIEWPRODUCT_ARABIC_NAME
+              )
           )
         }}</span>
       </div>
@@ -140,107 +138,55 @@ export default {
       }
     },
     isOfferProduct() {
-      // return this.product.OFFER_TYPE && this.product.OFFER_ID 
       return this.product.OFFER_TYPE && this.product.OFFER_ID && this.product.OFFER_TYPE === OFFER_TYPES.FLAT_DISCOUNT;
-
     },
     goToAddToCart() {
       this.navigateTo("Add To Cart");
     },
     handleIncreaseQuantity() {
       if (this.canIncreaseProductQuantity()) {
-        this.product.STOCK_QUANTITY--;
-        this.product.CART_COUNT++;
+        this.increaseQuantity();
       } else {
         this.warningToast(this.$t("productStockFull"));
       }
     },
+    getProductImage() {
+      if (this.isBundleOffer()) {
+        return this.product.OFFER_PRODUCT_IMAGE
+          ? this.getPharmacyImageUrl(this.product.OFFER_PRODUCT_IMAGE)
+          : require('../../assets/images/pharmacy/product-placeholder.png')
+      } else {
+        return this.product.IMAGE
+          ? this.getPharmacyImageUrl(this.product.IMAGE)
+          : require('../../assets/images/pharmacy/product-placeholder.png')
+      }
+    },
+    onProductImageNotFound(event) {
+      event.target.src = require('../../assets/images/pharmacy/product-placeholder.png')
+    },
     handleDecreaseQuantity() {
-      this.product.STOCK_QUANTITY++
-      this.product.CART_COUNT--;
+      this.decreaseQuantity();
     },
     showAddToCartIcon() {
       return this.prevSavedQuantity !== this.product.CART_COUNT || 0;
     },
-    canIncreaseProductQuantity() {
-      return (this.product.STOCK_QUANTITY || 0) > 0;
+    areBuyAndFreeProductsSame() {
+      return this.product.FREE_PRODUCT_MEDICINE_NAME === this.product.VIEWPRODUCT_MEDICINE_NAME
     },
-    // decreaseProductQuantity() {
-    //   if (this.canDecreaseProductQuantity()) {
-    //     const prevProduct = { ...this.product };
-    //     this.product.STOCK_QUANTITY++
-    //     this.product.CART_COUNT -= 1;
-    //     const body = {
-    //       PRODUCT_ID: this.product.PRODUCT_ID,
-    //       QUANTITY: this.product.CART_COUNT
-    //     }
-    //     EPharmacyService.updateCart(this.product.CART_ID, body).then((resp) => {
-    //       const { status = false, data } = resp.data || {};
-    //       if (status) {
-    //         const { CART } = data;
-    //         const product = {
-    //           CART_ID: CART.ID,
-    //           CART_QUANTITY: CART.QUANTITY,
-    //           STOCK_SELLING_PRICE: CART.ORIGINAL_PRICE,
-    //           OFFER_ID: CART.OFFER ? CART.OFFER.ID : null,
-    //           PRODUCT_ID: CART.PRODUCT.ID,
-    //         };
-    //         this.addCartProduct(product);
-    //       } else {
-    //         this.product = prevProduct;
-    //       }
-    //     }).catch(() => this.product = prevProduct)
-    //   }
-    // },
-    // canDecreaseProductQuantity() {
-    //   return this.product.STOCK_QUANTITY > 1;
-    // },
-    // handleAddToCart(shouldNavigate = false) {
-    //   if (this.canIncreaseProductQuantity()) {
-    //     let quantityToBeAdded = 1;
-    //     if (this.product.OFFER_ID) {
-    //       quantityToBeAdded = this.product.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY;
-    //     }
-    //     this.product.CART_COUNT += quantityToBeAdded;
-    //     this.product.STOCK_QUANTITY -= quantityToBeAdded;
-    //     const { PRODUCT_ID } = this.product;
-    //     const body = { PRODUCT_ID, QUANTITY: 1 };
-    //     if (this.isOfferDetailPage) {
-    //       body["OFFER_ID"] = this.product.OFFER_ID;
-    //     }
-    //     EPharmacyService.addToCart(body).then((resp) => {
-    //       const status = resp.data.status;
-    //       if (status) {
-    //         const { count = 0, GUEST_ID = null, CART } = resp.data.data;
-    //         this.setCart(count);
-    //         this.product.CART_ID = CART.ID;
-    //         const product = {
-    //           CART_ID: CART.ID,
-    //           CART_QUANTITY: CART.QUANTITY,
-    //           STOCK_SELLING_PRICE: CART.ORIGINAL_PRICE,
-    //           OFFER_ID: CART.OFFER ? CART.OFFER.ID : null,
-    //           PRODUCT_ID: this.product.PRODUCT_ID
-    //         }
-    //         this.addCartProduct(product);
-    //         if (GUEST_ID) {
-    //           userService.setGuestId(GUEST_ID);
-    //         }
-    //         if (shouldNavigate) this.navigateTo('Add To Cart');
-    //       } else {
-    //         this.product.CART_COUNT -= quantityToBeAdded;
-    //         this.product.STOCK_QUANTITY += quantityToBeAdded;
-    //       }
-    //     }).catch(() => {
-    //       this.product.CART_COUNT -= quantityToBeAdded;
-    //       this.product.STOCK_QUANTITY += quantityToBeAdded;
-    //     })
-
-    //   } else {
-    //     this.warningToast(this.$t("productStockFull"));
-    //   }
-    // },
+    canIncreaseProductQuantity() {
+      if (this.isBundleOffer()) {
+        if (this.areBuyAndFreeProductsSame()) {
+          return this.product.STOCK_QUANTITY >= (this.product.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY + this.product.OFFER_PRODUCT_FREE_PRODUCT_QUANTITY)
+        } else {
+          return (this.product.STOCK_QUANTITY >= this.product.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY) && (this.product.FREE_PRODUCT_STOCK_QUANTITY >= this.product.OFFER_PRODUCT_FREE_PRODUCT_QUANTITY);
+        }
+      } else {
+        return (this.product.STOCK_QUANTITY || 0) > 0;
+      }
+    },
     handleAddToCart() {
-      const { PRODUCT_ID } = this.product;
+      let { PRODUCT_ID } = this.product;
+      if (this.isOfferDetailPage && this.isBundleOffer()) PRODUCT_ID = this.product.COMBO_PRODUCT_ID;
       const body = { PRODUCT_ID, QUANTITY: this.product.CART_COUNT };
       this.isLoading = true;
       const prevProduct = { ...this.product };
@@ -280,6 +226,7 @@ export default {
         query["OFFER_PRODUCT_BUY_PRODUCT_QUANTITY"] =
           this.product.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY;
         query['FREE_PRODUCT_IS_NO_STOCK'] = this.product.FREE_PRODUCT_IS_NO_STOCK;
+        query['id'] = this.product.COMBO_PRODUCT_ID;
       }
       this.$router.push({ name: "Product Detail", query });
     },
@@ -303,7 +250,8 @@ export default {
       }
     },
     resetProductQuantity() {
-      this.product.STOCK_QUANTITY += this.product.CART_COUNT;
+      this.product.STOCK_QUANTITY = this.product.ORIGINAL_PRODUCT_STOCK_QUANTITY;
+      this.product.FREE_PRODUCT_STOCK_QUANTITY = this.product.ORIGINAL_FREE_PRODUCT_STOCK_QUANTITY;
       this.product.CART_COUNT = 0;
       this.product.CART_ID = null;
       this.prevSavedQuantity = 0;
@@ -360,6 +308,39 @@ export default {
         this.$router.push({ name: 'Offer Detail', query: { offer: JSON.stringify(offer) } });
       }
     },
+    isBundleOffer() {
+      return this.product.OFFER_ID && this.product.OFFER_TYPE === OFFER_TYPES.BUNDLE_DISCOUNT
+    },
+    decreaseQuantity() {
+      this.product.CART_COUNT--;
+      if (this.isBundleOffer()) {
+        let buyQuantityToDecrease = this.product.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY;
+        let freeQuantityToDecrease = this.product.OFFER_PRODUCT_FREE_PRODUCT_QUANTITY;
+        if (this.areBuyAndFreeProductsSame()) {
+          const collectiveQuantity = buyQuantityToDecrease + freeQuantityToDecrease;
+          buyQuantityToDecrease = freeQuantityToDecrease = collectiveQuantity;
+        }
+        this.product.STOCK_QUANTITY += buyQuantityToDecrease;
+        this.product.FREE_PRODUCT_STOCK_QUANTITY += freeQuantityToDecrease;
+      } else {
+        this.product.STOCK_QUANTITY++;
+      }
+    },
+    increaseQuantity() {
+      this.product.CART_COUNT++;
+      if (this.isBundleOffer()) {
+        let buyQuantityToDecrease = this.product.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY;
+        let freeQuantityToDecrease = this.product.OFFER_PRODUCT_FREE_PRODUCT_QUANTITY;
+        if (this.areBuyAndFreeProductsSame()) {
+          const collectiveQuantity = buyQuantityToDecrease + freeQuantityToDecrease;
+          buyQuantityToDecrease = freeQuantityToDecrease = collectiveQuantity;
+        }
+        this.product.STOCK_QUANTITY -= buyQuantityToDecrease;
+        this.product.FREE_PRODUCT_STOCK_QUANTITY -= freeQuantityToDecrease;
+      } else {
+        this.product.STOCK_QUANTITY--;
+      }
+    },
     notifyWhenAvailable() {
       if (this.isUserAuthenticated) {
         EPharmacyService.notifyWhenAvailable(this.product.PRODUCT_ID).then(
@@ -375,7 +356,7 @@ export default {
       }
     },
     canGoToOffer() {
-      return this.product.OFFER_TYPE === OFFER_TYPES.VALUE_BASED_DISCOUNT && window.location.pathname.includes('pharmacy/dashboard')
+      return this.product.OFFER_TYPE === OFFER_TYPES.VALUE_BASED_DISCOUNT
     },
     handleStockChange() {
       const find = this.cartProducts.find(
@@ -413,7 +394,10 @@ export default {
     },
   },
   beforeMount() {
-    this.product.STOCK_QUANTITY -= this.product.CART_COUNT || 0
+    this.product.CART_COUNT = this.product.CART_COUNT || this.product.COMBO_CART_COUNT;
+    this.product.ORIGINAL_PRODUCT_STOCK_QUANTITY = this.product.STOCK_QUANTITY;
+    this.product.ORIGINAL_FREE_PRODUCT_STOCK_QUANTITY = this.product.FREE_PRODUCT_STOCK_QUANTITY;
+    if (!this.isBundleOffer()) this.product.STOCK_QUANTITY -= this.product.CART_COUNT || 0
     const price = this.product.STOCK_SELLING_PRICE || 0;
     this.product['PRICE_WITHOUT_DISCOUNT'] = price;
     this.product['PRICE_WITH_DISCOUNT'] = price;
@@ -427,8 +411,38 @@ export default {
       }
     }
 
-    console.log(this.product, 'this.product')
+    if (this.isBundleOffer()) {
+      const { OFFER_PRODUCT_BUY_PRODUCT_QUANTITY, OFFER_PRODUCT_FREE_PRODUCT_QUANTITY, STOCK_SELLING_PRICE, STOCK_VAT_PERCENTAGE, FREE_PRODUCT_STOCK_SELLING_PRICE, FREE_PRODUCT_STOCK_VAT_PERCENTAGE } = this.product;
+      let buyProductAmount = OFFER_PRODUCT_BUY_PRODUCT_QUANTITY * STOCK_SELLING_PRICE;
+      if (STOCK_VAT_PERCENTAGE) {
+        buyProductAmount += buyProductAmount * (STOCK_VAT_PERCENTAGE / 100);
+      }
+      let freeProductDiscountedAmount = OFFER_PRODUCT_FREE_PRODUCT_QUANTITY * FREE_PRODUCT_STOCK_SELLING_PRICE;
+      let freeProductWithoutDiscountAmount = freeProductDiscountedAmount;
+      if (this.product.OFFER_DISCOUNT_TYPE === 'percentage') {
+        freeProductDiscountedAmount -= ((this.product.OFFER_DISCOUNT_VALUE / 100) * freeProductDiscountedAmount);
+      } else {
+        freeProductDiscountedAmount -= this.product.OFFER_DISCOUNT_VALUE || 0;
+      }
+      if (FREE_PRODUCT_STOCK_VAT_PERCENTAGE) {
+        freeProductDiscountedAmount += freeProductDiscountedAmount * (FREE_PRODUCT_STOCK_VAT_PERCENTAGE / 100)
+        freeProductWithoutDiscountAmount += freeProductWithoutDiscountAmount * (FREE_PRODUCT_STOCK_VAT_PERCENTAGE / 100)
+      }
 
+      this.product.PRICE_WITHOUT_DISCOUNT = buyProductAmount + freeProductWithoutDiscountAmount;
+      this.product.PRICE_WITH_DISCOUNT = buyProductAmount + freeProductDiscountedAmount;
+
+      for (let i = 0; i < this.product.CART_COUNT; i++) {
+        let buyQuantityToDecrease = this.product.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY;
+        let freeQuantityToDecrease = this.product.OFFER_PRODUCT_FREE_PRODUCT_QUANTITY;
+        if (this.product.FREE_PRODUCT_MEDICINE_NAME === this.product.VIEWPRODUCT_MEDICINE_NAME) {
+          const collectiveQuantity = buyQuantityToDecrease + freeQuantityToDecrease;
+          buyQuantityToDecrease = freeQuantityToDecrease = collectiveQuantity;
+        }
+        this.product.STOCK_QUANTITY -= buyQuantityToDecrease;
+        this.product.FREE_PRODUCT_STOCK_QUANTITY -= freeQuantityToDecrease;
+      }
+    }
     this.prevSavedQuantity = this.product.CART_COUNT || 0;
   },
 };
