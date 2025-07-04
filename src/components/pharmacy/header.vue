@@ -384,7 +384,7 @@ export default {
   name: "Search",
   data() {
     return {
-
+      orderChatUnreadCountLoading: false,
       unreadCountLoading: true, // true for first load
       unreadCountRequestInProgress: false,
       firstUnreadCountLoaded: false, // NEW FLAG
@@ -445,11 +445,13 @@ export default {
             let count = response.data.data.unreadCount;
             count = parseInt(count, 10) || 0;
             this.setSupportUnreadCount(count);
-            this.firstUnreadCountLoaded = true; // Mark as loaded after first response
+            this.firstUnreadCountLoaded = true;
+            this.unreadCountRequestInProgress = false; // Mark as loaded after first response
           })
           .catch(() => {
             this.setSupportUnreadCount(0);
             this.firstUnreadCountLoaded = true;
+            this.unreadCountRequestInProgress = false; // Mark as loaded after first response
           })
           .finally(() => {
             this.unreadCountLoading = false;
@@ -463,7 +465,10 @@ export default {
       }
     },
     getOrderChatUnreadCount() {
+      if(this.orderChatUnreadCountLoading) return;
+      this.orderChatUnreadCountLoading = true;
       EPharmacyService.getOrderChatUnreadCount().then((resp) => {
+        this.orderChatUnreadCountLoading = false;
         const { status = false, data = {} } = resp.data || {};
         if (status) {
           const unreadCount = {
@@ -472,7 +477,7 @@ export default {
           }
           this.setOrderChatUnreadCount(unreadCount);
         }
-      })
+      }).catch(() => this.orderChatUnreadCountLoading = false)
     },
     ...mapActions("pharmacy", ['setCart', 'clearCart', 'addCartProduct', 'clearCartProducts']),
     ...mapActions("user", ["removeUserInfo", "setUserInfo", "updateUserInfo"]),
