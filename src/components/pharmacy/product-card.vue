@@ -186,7 +186,7 @@ export default {
     },
     handleAddToCart() {
       let { PRODUCT_ID } = this.product;
-      if (this.isOfferDetailPage) PRODUCT_ID = this.product.COMBO_PRODUCT_ID;
+      if (this.isOfferDetailPage && this.isBundleOffer()) PRODUCT_ID = this.product.COMBO_PRODUCT_ID;
       const body = { PRODUCT_ID, QUANTITY: this.product.CART_COUNT };
       this.isLoading = true;
       const prevProduct = { ...this.product };
