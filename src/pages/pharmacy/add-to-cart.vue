@@ -677,15 +677,10 @@ export default {
         this.toggleAuthDialog();
       }
     },
-    goToProductDetail(product) {
-      const id = product.PRODUCT_ID;
-      const {
-        OFFER_ID: offerId = undefined,
-        OFFER_PRODUCT_BUY_PRODUCT_QUANTITY = undefined,
-      } = product;
+    goToProductDetail({ PRODUCT_ID: id }) {
       this.$router.push({
         name: "Product Detail",
-        query: { id, offerId, OFFER_PRODUCT_BUY_PRODUCT_QUANTITY },
+        query: { id },
       });
     },
     goToFreeProductDetail(id) {
