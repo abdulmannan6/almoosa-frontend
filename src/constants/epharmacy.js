@@ -61,3 +61,13 @@ export const PICKUP_ORDER_LOGS = {
     ORDER_PROCESSED: 'order_processed',
     DELIVERED: 'delivered'
 }
+
+export const OFFER_TYPES = {
+    BUY_1_GET_1: 'BUY_1_GET_1',
+    BUY_2_GET_1: 'BUY_2_GET_1',
+    BUY_3_GET_1: 'BUY_3_GET_1',
+    BUY_2_GET_2: 'BUY_2_GET_2',
+    FLAT_DISCOUNT: 'FLAT_DISCOUNT',
+    BUNDLE_DISCOUNT: 'BUNDLE_DISCOUNT',
+    VALUE_BASED_DISCOUNT: 'VALUE_BASED_DISCOUNT',
+}

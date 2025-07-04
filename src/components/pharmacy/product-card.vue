@@ -168,6 +168,8 @@ export default {
       this.decreaseQuantity();
     },
     showAddToCartIcon() {
+      console.log(this.prevSavedQuantity, 'prev saved');
+      console.log(this.product.CART_COUNT);
       return this.prevSavedQuantity !== this.product.CART_COUNT || 0;
     },
     areBuyAndFreeProductsSame() {
@@ -394,7 +396,7 @@ export default {
     },
   },
   beforeMount() {
-    this.product.CART_COUNT = this.product.CART_COUNT || this.product.COMBO_CART_COUNT;
+    if(this.isBundleOffer()) this.product.CART_COUNT = this.product.COMBO_CART_COUNT || 0;
     this.product.ORIGINAL_PRODUCT_STOCK_QUANTITY = this.product.STOCK_QUANTITY;
     this.product.ORIGINAL_FREE_PRODUCT_STOCK_QUANTITY = this.product.FREE_PRODUCT_STOCK_QUANTITY;
     if (!this.isBundleOffer()) this.product.STOCK_QUANTITY -= this.product.CART_COUNT || 0

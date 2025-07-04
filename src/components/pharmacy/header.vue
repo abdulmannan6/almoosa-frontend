@@ -728,12 +728,14 @@ export default {
     },
   },
   mounted() {
-    this.fetchSupportUnreadCount();
-    this.getOrderChatUnreadCount();
-    this.unreadInterval = setInterval(() => {
+    if(userService.isAuthenticatedUser()){
       this.fetchSupportUnreadCount();
       this.getOrderChatUnreadCount();
-    }, 10000);
+      this.unreadInterval = setInterval(() => {
+        this.fetchSupportUnreadCount();
+        this.getOrderChatUnreadCount();
+      }, 10000);
+    }
 
     navigator.serviceWorker.addEventListener('message', (event) => {
       if (event.data && event.data.type === 'NOTIFICATION_RECEIVED') {
