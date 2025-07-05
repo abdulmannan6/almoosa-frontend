@@ -1479,7 +1479,7 @@ export default {
           product.TOTAL_PRICE_WITHOUT_DISCOUNT = 0;
         }
 
-        if (product["STOCK_VAT_AMOUNT"]) {
+        if (!product["STOCK_VAT_AMOUNT"]) {
           product["STOCK_VAT_AMOUNT"] = 0;
         }
 
