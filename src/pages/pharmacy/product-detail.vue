@@ -494,7 +494,7 @@ export default {
             if (this.product.OFFER_DISCOUNT_TYPE === "percentage") {
               price -= (+this.product.OFFER_DISCOUNT_VALUE / 100) * price;
             } else {
-              price -= +OFFER_DISCOUNT_VALUE * CART_COUNT;
+              price -= +this.product.OFFER_DISCOUNT_VALUE * this.product.CART_COUNT;
             }
             if (price < 0) {
               price = 0;

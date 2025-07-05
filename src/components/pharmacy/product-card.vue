@@ -138,7 +138,7 @@ export default {
       }
     },
     isOfferProduct() {
-      return this.product.OFFER_TYPE && this.product.OFFER_ID && this.product.OFFER_TYPE === OFFER_TYPES.FLAT_DISCOUNT;
+      return this.product.OFFER_TYPE && this.product.OFFER_ID && (this.product.OFFER_TYPE === OFFER_TYPES.FLAT_DISCOUNT || this.product.OFFER_TYPE === OFFER_TYPES.BUNDLE_DISCOUNT);
     },
     goToAddToCart() {
       this.navigateTo("Add To Cart");
@@ -228,7 +228,7 @@ export default {
         query["OFFER_PRODUCT_BUY_PRODUCT_QUANTITY"] =
           this.product.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY;
         query['FREE_PRODUCT_IS_NO_STOCK'] = this.product.FREE_PRODUCT_IS_NO_STOCK;
-        query['id'] = this.product.COMBO_PRODUCT_ID;
+        if(this.product.OFFER_TYPE === OFFER_TYPES.BUNDLE_DISCOUNT) query['id'] = this.product.COMBO_PRODUCT_ID;
       }
       this.$router.push({ name: "Product Detail", query });
     },
@@ -396,7 +396,7 @@ export default {
     },
   },
   beforeMount() {
-    if(this.isBundleOffer()) this.product.CART_COUNT = this.product.COMBO_CART_COUNT || 0;
+    // if(this.isBundleOffer() && this.isOfferDetailPage) this.product.CART_COUNT = this.product.COMBO_CART_COUNT || 0;
     this.product.ORIGINAL_PRODUCT_STOCK_QUANTITY = this.product.STOCK_QUANTITY;
     this.product.ORIGINAL_FREE_PRODUCT_STOCK_QUANTITY = this.product.FREE_PRODUCT_STOCK_QUANTITY;
     if (!this.isBundleOffer()) this.product.STOCK_QUANTITY -= this.product.CART_COUNT || 0
@@ -445,6 +445,9 @@ export default {
         this.product.FREE_PRODUCT_STOCK_QUANTITY -= freeQuantityToDecrease;
       }
     }
+    if(this.product.PRICE_WITHOUT_DISCOUNT < 0) this.product.PRICE_WITHOUT_DISCOUNT = 0
+
+    if(this.product.PRICE_WITH_DISCOUNT < 0) this.product.PRICE_WITH_DISCOUNT = 0
     this.prevSavedQuantity = this.product.CART_COUNT || 0;
   },
 };

@@ -39,7 +39,12 @@
                     <div class="img">
                       <img src="../../assets/images/pharmacy/offer-icon.svg">
                     </div>
-                    {{ offerTitle(product) }}
+                    <div class="detail-section" dir="ltr">
+                      <div class="img" v-if="product.OFFER_TYPE === 'FLAT_DISCOUNT' && product.OFFER_DISCOUNT_TYPE === 'flat'">
+                        <img src="../../assets/images/pharmacy/Riyal_red.svg"/>
+                      </div>
+                      {{ offerTitle(product) }}
+                    </div>
                   </div>
 
                   <span class="presc-req no-stock" v-if="isProductOutOfStock(product)">
@@ -565,7 +570,7 @@ export default {
         if (product.OFFER_DISCOUNT_TYPE === 'percentage') {
           return `${product.OFFER_DISCOUNT_VALUE}% ${this.$t('off')}`;
         } else {
-          return `${this.$t('sar')} ${this.formatProductPrice(product.OFFER_DISCOUNT_VALUE)} ${this.$t('off')}`;
+          return `${this.formatProductPrice(product.OFFER_DISCOUNT_VALUE)} ${this.$t('off')}`;
         }
       } else if (product.OFFER_TYPE === OFFER_TYPES.BUNDLE_DISCOUNT) {
         return this.$t('bundleOffer')
@@ -1370,6 +1375,11 @@ export default {
   display: flex;
   flex-direction: column;
   gap: 2em;
+
+  .detail-section{
+    display: flex;
+    gap: .5em;
+  }
 
   .payment-method-section {
     width: 100%;
