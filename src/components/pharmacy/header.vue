@@ -27,7 +27,6 @@
         <template>
           <div class="particular-menu" @click="goToTicketLiting()">
             <div class="menu-icon">
-              <!-- <span  v-if=" !unreadCountLoading && supportUnreadCount > 0 && hasToken" class="notify"></span> -->
               <span v-if="supportUnreadCount > 0 && hasToken && (firstUnreadCountLoaded || !unreadCountLoading)"
                 class="notify"> {{ supportUnreadCount > 99 ? '99+' : supportUnreadCount }}</span>
 
@@ -110,12 +109,26 @@
         </div>
         <div class="particular-menu" @click="goToOrders()">
           <div class="menu-icon">
+            <span v-if="orderChatUnreadCount.total > 0" class="notify"> {{ orderChatUnreadCount.total > 99 ? '99+' :
+              orderChatUnreadCount.total
+              }}</span>
             <img src="../../assets/images/orders-icon.svg" alt="">
           </div>
           <div class="menu-text">
             {{ $t('orders') }}
           </div>
         </div>
+        <!-- <div class="particular-menu" @click="goToTicketLiting()">
+            <div class="menu-icon">
+              <span v-if="supportUnreadCount > 0 && hasToken && (firstUnreadCountLoaded || !unreadCountLoading)"
+                class="notify"> {{ supportUnreadCount > 99 ? '99+' : supportUnreadCount }}</span>
+
+              <img src="../../assets/images/header/support.svg" alt="">
+            </div>
+            <div class="menu-text">
+              {{ $t('support') }}
+            </div>
+          </div> -->
         <div class="particular-menu" @click="goToMyAccount()" ref="myAccount">
           <div class="menu-icon">
             <img src="../../assets/images/header/white-user.svg" alt="">
@@ -371,7 +384,7 @@ export default {
   name: "Search",
   data() {
     return {
-
+      orderChatUnreadCountLoading: false,
       unreadCountLoading: true, // true for first load
       unreadCountRequestInProgress: false,
       firstUnreadCountLoaded: false, // NEW FLAG
@@ -407,7 +420,7 @@ export default {
     ChangePasswordModal,
   },
   computed: {
-    ...mapGetters("pharmacy", ['cartCount', 'supportUnreadCount']),
+    ...mapGetters("pharmacy", ['cartCount', 'supportUnreadCount', 'orderChatUnreadCount']),
     isAuthenticatedUser() {
       return userService.isAuthenticatedUser();
     },
@@ -417,7 +430,7 @@ export default {
   },
   methods: {
     //  for support notification
-    ...mapActions("pharmacy", ["setSupportUnreadCount"]),
+    ...mapActions("pharmacy", ["setSupportUnreadCount", 'setOrderChatUnreadCount']),
 
 
 
@@ -432,11 +445,13 @@ export default {
             let count = response.data.data.unreadCount;
             count = parseInt(count, 10) || 0;
             this.setSupportUnreadCount(count);
-            this.firstUnreadCountLoaded = true; // Mark as loaded after first response
+            this.firstUnreadCountLoaded = true;
+            this.unreadCountRequestInProgress = false; // Mark as loaded after first response
           })
           .catch(() => {
             this.setSupportUnreadCount(0);
             this.firstUnreadCountLoaded = true;
+            this.unreadCountRequestInProgress = false; // Mark as loaded after first response
           })
           .finally(() => {
             this.unreadCountLoading = false;
@@ -449,31 +464,21 @@ export default {
         this.firstUnreadCountLoaded = true;
       }
     },
-
-
-    // fetchSupportUnreadCount() {
-
-    //   const token = userService.getToken();
-    //   // console.log("this is token", token)
-    //   if (token) {
-    //     userService.getUnreadMessage('')
-    //       .then((response) => {
-    //         const count = response.data.data.unreadCount || 0;
-    //         this.setSupportUnreadCount(count);
-
-    //                   this.unreadCountLoading = false; // Done loading
-
-    //       })
-    //       .catch(() => {
-    //         this.setSupportUnreadCount(0); // Only use the Vuex action
-
-    //                   this.unreadCountLoading = false; // Done loading
-    //       });
-    //   }
-
-    // },
-
-
+    getOrderChatUnreadCount() {
+      if(this.orderChatUnreadCountLoading) return;
+      this.orderChatUnreadCountLoading = true;
+      EPharmacyService.getOrderChatUnreadCount().then((resp) => {
+        this.orderChatUnreadCountLoading = false;
+        const { status = false, data = {} } = resp.data || {};
+        if (status) {
+          const unreadCount = {
+            ...data.unreadCounts,
+            total: data.unreadCounts.rejected + data.unreadCounts.pre_order
+          }
+          this.setOrderChatUnreadCount(unreadCount);
+        }
+      }).catch(() => this.orderChatUnreadCountLoading = false)
+    },
     ...mapActions("pharmacy", ['setCart', 'clearCart', 'addCartProduct', 'clearCartProducts']),
     ...mapActions("user", ["removeUserInfo", "setUserInfo", "updateUserInfo"]),
     async checkUserLanguage() {
@@ -525,14 +530,13 @@ export default {
     },
     getCart() {
       EPharmacyService.getCart().then((resp) => {
-        const status = resp.data.status;
+        const { status, data = {} } = resp.data;
         if (status) {
-          let products = [];
-          if (resp.data.data) {
-            products = resp.data.data.items;
-          }
-          // const products = resp.data.data.items;
-          const count = products.length;
+          const { items: products = [] } = data;
+          let count = 0;
+          products.forEach((product) => {
+            count += product.CART_QUANTITY;
+          })
           this.setCart(count);
           products.forEach(p => this.addCartProduct(p));
 
@@ -729,10 +733,14 @@ export default {
     },
   },
   mounted() {
-    this.fetchSupportUnreadCount();
-    this.unreadInterval = setInterval(() => {
+    if(userService.isAuthenticatedUser()){
       this.fetchSupportUnreadCount();
-    }, 10000);
+      this.getOrderChatUnreadCount();
+      this.unreadInterval = setInterval(() => {
+        this.fetchSupportUnreadCount();
+        this.getOrderChatUnreadCount();
+      }, 10000);
+    }
 
     navigator.serviceWorker.addEventListener('message', (event) => {
       if (event.data && event.data.type === 'NOTIFICATION_RECEIVED') {

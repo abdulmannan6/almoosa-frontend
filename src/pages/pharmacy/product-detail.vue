@@ -4,14 +4,10 @@
       <div class="product-detail">
         <div class="product-image-section">
           <div class="product-image">
-            <img
-              :src="
-                currentProdImage
-                  ? getPharmacyImageUrl(currentProdImage)
-                  : require('../../assets/images/pharmacy/product-placeholder.png')
-              "
-              alt=""
-            />
+            <img :src="currentProdImage
+              ? getPharmacyImageUrl(currentProdImage)
+              : require('../../assets/images/pharmacy/product-placeholder.png')
+              " alt="" />
           </div>
         </div>
         <div class="product-information">
@@ -24,10 +20,7 @@
                 )
               }}</span>
             </div>
-            <div
-              class="limited-stock-section"
-              v-if="product.PRODUCT_IS_LIMITED_STOCK"
-            >
+            <div class="limited-stock-section" v-if="product.PRODUCT_IS_LIMITED_STOCK">
               <div class="button-part">
                 <button>{{ $t("limited-stock") }}</button>
               </div>
@@ -35,18 +28,12 @@
                 {{ $t("remaining-quantity") }}: {{ product.STOCK_QUANTITY }}
               </div>
             </div>
-            <div
-              class="pre-order-btn action-btn"
-              v-if="product.PRODUCT_IS_PRE_ORDER_ITEM"
-            >
+            <div class="pre-order-btn action-btn" v-if="product.PRODUCT_IS_PRE_ORDER_ITEM">
               <button class="blue">{{ $t("pre-order") }}</button>
             </div>
             <div class="notify-availability" v-if="product.PRODUCT_IS_NO_STOCK">
               <div class="btn-wrapper">
-                <button
-                  :class="{ notify: product.NOTIFY_WHEN_AVAILABLE }"
-                  @click="toggleNotifyAvailability()"
-                >
+                <button :class="{ notify: product.NOTIFY_WHEN_AVAILABLE }" @click="toggleNotifyAvailability()">
                   {{ $t("notify-when-available") }}
                 </button>
               </div>
@@ -60,15 +47,9 @@
                                     {{ $t('plus-points', {points: 10}) }}
                                 </div>
                             </div> -->
-              <div
-                class="iconed-button"
-                v-if="product.PRODUCT_IS_MEDICAL_DEVICE"
-              >
+              <div class="iconed-button" v-if="product.PRODUCT_IS_MEDICAL_DEVICE">
                 <div class="icon">
-                  <img
-                    src="../../assets/images/pharmacy/medical-device.svg"
-                    alt=""
-                  />
+                  <img src="../../assets/images/pharmacy/medical-device.svg" alt="" />
                 </div>
                 <div class="btn-title">
                   {{ $t("device") }}
@@ -76,10 +57,7 @@
               </div>
               <div class="iconed-button">
                 <div class="icon">
-                  <img
-                    src="../../assets/images/pharmacy/paracetamol.svg"
-                    alt=""
-                  />
+                  <img src="../../assets/images/pharmacy/paracetamol.svg" alt="" />
                 </div>
                 <div class="btn-title">
                   {{ product.VIEWPRODUCT_GENERIC_NAME }}
@@ -103,28 +81,19 @@
               </div>
             </div>
             <div class="btn-group w200" v-if="!product.PRODUCT_IS_NO_STOCK">
-              <div
-                class="quantify-box"
-                v-if="!product.PRODUCT_IS_PRE_ORDER_ITEM && product.CART_COUNT"
-              >
-                <div class="operator-icon" @click="increaseQuantity()">
-                  <img
-                    src="../../assets/images/pharmacy/plus-operator.svg"
-                    alt=""
-                  />
+              <div class="quantify-box" v-if="!product.PRODUCT_IS_PRE_ORDER_ITEM && product.CART_COUNT">
+                <div class="operator-icon" @click="increaseProductQuantity()">
+                  <img src="../../assets/images/pharmacy/plus-operator.svg" alt="" />
                 </div>
                 <div class="quantity">
                   <span>{{ product.CART_COUNT }}</span>
                 </div>
-                <div class="operator-icon" @click="decreaseQuantity()">
-                  <img
-                    src="../../assets/images/pharmacy/minus-operator.svg"
-                    alt=""
-                  />
+                <div class="operator-icon" @click="decreaseProductQuantity()">
+                  <img src="../../assets/images/pharmacy/minus-operator.svg" alt="" />
                 </div>
               </div>
               <div class="action-btn" v-if="!product.PRODUCT_IS_PRE_ORDER_ITEM">
-                <button @click="increaseQuantity()">
+                <button @click="increaseProductQuantity()">
                   {{ $t("add-to-cart") }}
                 </button>
               </div>
@@ -136,13 +105,8 @@
         </div>
       </div>
       <div class="relevant-images">
-        <div
-          class="particular-image"
-          v-for="(image, index) of product.IMAGES ? product.IMAGES : []"
-          :key="index"
-          :class="{ active: image === currentProdImage }"
-          @click="setCurrentProdImage(image)"
-        >
+        <div class="particular-image" v-for="(image, index) of product.IMAGES ? product.IMAGES : []" :key="index"
+          :class="{ active: image === currentProdImage }" @click="setCurrentProdImage(image)">
           <div class="image-container">
             <img :src="getPharmacyImageUrl(image)" />
           </div>
@@ -156,10 +120,7 @@
           </div>
         </div>
         <div class="description-wrapper">
-          <div
-            class="particular-description"
-            v-for="(description, index) of descriptions"
-          >
+          <div class="particular-description" v-for="(description, index) of descriptions">
             <div class="question-part" @click="toggleAnswerDescription(index)">
               <div class="q-left">
                 <div class="question-text w500">
@@ -167,29 +128,19 @@
                 </div>
               </div>
               <div class="q-right">
-                <div
-                  class="arrow-icon"
-                  :class="{ opened: description.isOpened }"
-                >
-                  <img
-                    src="../../assets/images/pharmacy/down-arrow.svg"
-                    alt=""
-                  />
+                <div class="arrow-icon" :class="{ opened: description.isOpened }">
+                  <img src="../../assets/images/pharmacy/down-arrow.svg" alt="" />
                 </div>
               </div>
             </div>
-            <div
-              class="answer-part"
-              :ref="`description_${index}`"
-              :class="{ opened: description.isOpened }"
-            >
+            <div class="answer-part" :ref="`description_${index}`" :class="{ opened: description.isOpened }">
               <div class="w200">
                 {{
                   description.answer_en
                     ? getLangSpecifiedString(
-                        description.answer_en,
-                        description.answer_ar
-                      )
+                      description.answer_en,
+                      description.answer_ar
+                    )
                     : $t("noContentFound")
                 }}
               </div>
@@ -207,10 +158,7 @@
           </div>
         </div>
 
-        <div
-          class="products-wrapper"
-          :class="{ short: relatedProducts.length < 5 }"
-        >
+        <div class="products-wrapper" :class="{ short: relatedProducts.length < 5 }">
           <div class="particular-product" v-for="product of relatedProducts">
             <ProductCard :product="product" />
           </div>
@@ -224,6 +172,7 @@
 import ProductCard from "../../components/pharmacy/product-card.vue";
 import { mapActions } from "vuex";
 import { EPharmacyService, userService } from "../../services";
+import { OFFER_TYPES } from "../../constants/epharmacy";
 
 export default {
   components: {
@@ -277,9 +226,8 @@ export default {
     toggleAnswerDescription(index) {
       if (!this.descriptions[index].isOpened) {
         const height = this.$refs[`description_${index}`][0].scrollHeight;
-        this.$refs[`description_${index}`][0].style.maxHeight = `${
-          height + 50
-        }px`;
+        this.$refs[`description_${index}`][0].style.maxHeight = `${height + 50
+          }px`;
       } else {
         this.$refs[`description_${index}`][0].style.maxHeight = 0;
       }
@@ -291,7 +239,7 @@ export default {
       if (this.product.PRODUCT_IS_PRE_ORDER_ITEM) {
         this.goToCartPage(this.product.PRODUCT_ID);
       } else {
-        this.increaseQuantity(true);
+        this.increaseProductQuantity(true);
       }
       // } else {
       //     this.toggleAuthDialog();
@@ -327,40 +275,62 @@ export default {
         this.toggleAuthDialog();
       }
     },
+    isBundleOffer() {
+      return this.product.OFFER_ID && this.product.OFFER_TYPE === OFFER_TYPES.BUNDLE_DISCOUNT
+    },
     setCurrentProdImage(image) {
       this.currentProdImage = image;
     },
-    canIncreaseProductQuantity() {
-      const { OFFER_PRODUCT_BUY_PRODUCT_QUANTITY, STOCK_QUANTITY } =
-        this.product;
-      const wantAmountToIncrease = OFFER_PRODUCT_BUY_PRODUCT_QUANTITY || 1;
-      return wantAmountToIncrease <= STOCK_QUANTITY;
+    decreaseQuantity() {
+      this.product.CART_COUNT--;
+      if (this.isBundleOffer()) {
+        let buyQuantityToDecrease = this.product.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY;
+        let freeQuantityToDecrease = this.product.OFFER_PRODUCT_FREE_PRODUCT_QUANTITY;
+        if (this.areBuyAndFreeProductsSame()) {
+          const collectiveQuantity = buyQuantityToDecrease + freeQuantityToDecrease;
+          buyQuantityToDecrease = freeQuantityToDecrease = collectiveQuantity;
+        }
+        this.product.STOCK_QUANTITY += buyQuantityToDecrease;
+        this.product.FREE_PRODUCT_STOCK_QUANTITY += freeQuantityToDecrease;
+      } else {
+        this.product.STOCK_QUANTITY++;
+      }
     },
-    increaseQuantity(shouldNavigate = false) {
+    increaseQuantity() {
+      this.product.CART_COUNT++;
+      if (this.isBundleOffer()) {
+        let buyQuantityToDecrease = this.product.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY;
+        let freeQuantityToDecrease = this.product.OFFER_PRODUCT_FREE_PRODUCT_QUANTITY;
+        if (this.areBuyAndFreeProductsSame()) {
+          const collectiveQuantity = buyQuantityToDecrease + freeQuantityToDecrease;
+          buyQuantityToDecrease = freeQuantityToDecrease = collectiveQuantity;
+        }
+        this.product.STOCK_QUANTITY -= buyQuantityToDecrease;
+        this.product.FREE_PRODUCT_STOCK_QUANTITY -= freeQuantityToDecrease;
+      } else {
+        this.product.STOCK_QUANTITY--;
+      }
+    },
+    canIncreaseProductQuantity() {
+      return (this.product.STOCK_QUANTITY || 0) > 0;
+    },
+    increaseProductQuantity(shouldNavigate = false) {
       if (this.canIncreaseProductQuantity(this.product)) {
-        const count = this.product.CART_COUNT;
         // this.product.CART_COUNT++;
         // this.product.STOCK_QUANTITY--;
-        let quantityToBeAdded = 1;
-        if (this.offerId) {
-          quantityToBeAdded = this.product.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY;
-        }
-        quantityToBeAdded = +quantityToBeAdded;
-        this.product.CART_COUNT += quantityToBeAdded;
-        this.product.STOCK_QUANTITY -= quantityToBeAdded;
+        this.increaseQuantity();
         const { PRODUCT_ID } = this.product;
-        const body = { PRODUCT_ID, QUANTITY: 1 };
-        if (this.offerId) {
-          body["OFFER_ID"] = +this.offerId;
-        }
+        const body = { PRODUCT_ID, QUANTITY: this.product.CART_COUNT };
         EPharmacyService.addToCart(body).then((resp) => {
-          const { status = false } = resp.data;
-          const { GUEST_ID, CART } = resp.data.data;
+          const { status = false, data = {} } = resp.data;
+          const { GUEST_ID, CART, count = 0 } = data;
           if (!status) {
-            this.product.CART_COUNT -= quantityToBeAdded;
-            this.product.STOCK_QUANTITY += quantityToBeAdded;
+            // this.product.CART_COUNT--;
+            // this.product.STOCK_QUANTITY++;
+            this.decreaseQuantity();
           } else {
-            this.product.CART_ID = resp.data.data.CART.ID;
+            this.setCart(count);
+            this.product.CART_ID = CART.ID;
             const product = {
               CART_ID: CART.ID,
               CART_QUANTITY: CART.QUANTITY,
@@ -369,9 +339,6 @@ export default {
               PRODUCT_ID: CART.PRODUCT.ID
             }
             this.addCartProduct(product);
-            if (count == 0) {
-              this.setCart(resp.data.data.count);
-            }
             if (GUEST_ID) {
               userService.setGuestId(GUEST_ID);
             }
@@ -380,37 +347,32 @@ export default {
             }
           }
         }).catch(() => {
-            this.product.CART_COUNT -= quantityToBeAdded;
-            this.product.STOCK_QUANTITY += quantityToBeAdded;
+          this.decreaseQuantity();
         })
       } else {
         this.warningToast(this.$t("productStockFull"));
       }
-      // } else {
-      //     this.toggleAuthDialog();
-      // }
     },
-    canDecreaseProductQuantity(product) {
-      const { OFFER_PRODUCT_BUY_PRODUCT_QUANTITY, CART_COUNT } = product;
-      const increasableQuantity = OFFER_PRODUCT_BUY_PRODUCT_QUANTITY || 1;
-      return CART_COUNT > increasableQuantity;
+    canDecreaseProductQuantity() {
+      return this.product.CART_COUNT > 1;
     },
-    decreaseQuantity() {
+    decreaseProductQuantity(shouldNavigate = false) {
       if (this.canDecreaseProductQuantity(this.product)) {
-        this.product.CART_COUNT--;
-        this.product.STOCK_QUANTITY++;
-        const { PRODUCT_ID, CART_COUNT: QUANTITY, CART_ID } = this.product;
-        EPharmacyService.updateCart(CART_ID, {
-          PRODUCT_ID,
-          QUANTITY,
-          IS_OFFERED: this.offerId ? true : false,
-        }).then((resp) => {
-          const status = resp.data.status;
-          const CART = resp.data.data;
+        // this.product.CART_COUNT--;
+        // this.product.STOCK_QUANTITY++;
+        this.decreaseQuantity();
+        const { PRODUCT_ID } = this.product;
+        const body = { PRODUCT_ID, QUANTITY: this.product.CART_COUNT };
+        EPharmacyService.addToCart(body).then((resp) => {
+          const { status = false, data = {} } = resp.data;
+          const { GUEST_ID, CART, count = 0 } = data;
           if (!status) {
-            this.product.CART_COUNT++;
-            this.product.STOCK_QUANTITY--;
-          }else{
+            // this.product.CART_COUNT++;
+            // this.product.STOCK_QUANTITY--;
+            this.increaseQuantity();
+          } else {
+            this.setCart(count);
+            this.product.CART_ID = CART.ID;
             const product = {
               CART_ID: CART.ID,
               CART_QUANTITY: CART.QUANTITY,
@@ -419,28 +381,74 @@ export default {
               PRODUCT_ID: CART.PRODUCT.ID
             }
             this.addCartProduct(product);
+            if (GUEST_ID) {
+              userService.setGuestId(GUEST_ID);
+            }
+            if (shouldNavigate) {
+              this.goToCartPage();
+            }
           }
         }).catch(() => {
-            this.product.CART_COUNT++;
-            this.product.STOCK_QUANTITY--;
+          // this.product.CART_COUNT++;
+          // this.product.STOCK_QUANTITY--;
+          this.increaseQuantity();
         })
+      } else {
+        this.warningToast(this.$t("productStockFull"));
       }
     },
-
+    isBuyXGetXOffer() {
+      return this.product.OFFER_TYPE.match(/^BUY_(\d+)_GET_(\d+)$/)
+    },
+    isBundleOffer() {
+      return this.product.OFFER_ID && this.product.OFFER_TYPE === OFFER_TYPES.BUNDLE_DISCOUNT
+    },
+    areBuyAndFreeProductsSame() {
+      return this.product.FREE_PRODUCT_MEDICINE_NAME === this.product.VIEWPRODUCT_MEDICINE_NAME
+    },
+    isOfferProduct() {
+      return this.product.OFFER_TYPE && this.product.OFFER_ID;
+    },
     getProductDetail() {
       const query = this.offerId ? `?offerId=${this.offerId}` : "";
       EPharmacyService.getProductById(this.productId, query).then((resp) => {
         const status = resp.data.status;
         if (status) {
           this.product = { ...resp.data.data, ...this.product };
-          if(this.offerId){
+          if (!this.product.STOCK_SELLING_PRICE) this.product.STOCK_SELLING_PRICE = 0;
+          if (this.offerId) {
             this.product.PRODUCT_IS_NO_STOCK = this.product.PRODUCT_IS_NO_STOCK || this.product.FREE_PRODUCT_IS_NO_STOCK
           }
           if (this.product.CART_COUNT) {
             if (this.offerId) {
-                this.product.CART_COUNT *= this.product.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY;
+              this.product.CART_COUNT *= this.product.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY;
             }
             this.product.STOCK_QUANTITY -= this.product.CART_COUNT;
+          }
+          if (this.isBundleOffer()) {
+            this.product.IMAGES = [this.product.OFFER_PRODUCT_IMAGE];
+            this.product.VIEWPRODUCT_MEDICINE_NAME = this.product.OFFER_PRODUCT_TITLE;
+            this.product.VIEWPRODUCT_ARABIC_NAME = this.product.OFFER_PRODUCT_TITLE_AR;
+              const { OFFER_PRODUCT_BUY_PRODUCT_QUANTITY, OFFER_PRODUCT_FREE_PRODUCT_QUANTITY, STOCK_SELLING_PRICE, STOCK_VAT_PERCENTAGE, FREE_PRODUCT_STOCK_SELLING_PRICE, FREE_PRODUCT_STOCK_VAT_PERCENTAGE } = this.product;
+              let buyProductAmount = OFFER_PRODUCT_BUY_PRODUCT_QUANTITY * STOCK_SELLING_PRICE;
+              if (STOCK_VAT_PERCENTAGE) {
+                buyProductAmount += buyProductAmount * (STOCK_VAT_PERCENTAGE / 100);
+              }
+              let freeProductDiscountedAmount = OFFER_PRODUCT_FREE_PRODUCT_QUANTITY * FREE_PRODUCT_STOCK_SELLING_PRICE;
+              let freeProductWithoutDiscountAmount = freeProductDiscountedAmount;
+              if (this.product.OFFER_DISCOUNT_TYPE === 'percentage') {
+                freeProductDiscountedAmount -= ((this.product.OFFER_DISCOUNT_VALUE / 100) * freeProductDiscountedAmount);
+              } else {
+                freeProductDiscountedAmount -= this.product.OFFER_DISCOUNT_VALUE || 0;
+              }
+              if (FREE_PRODUCT_STOCK_VAT_PERCENTAGE) {
+                freeProductDiscountedAmount += freeProductDiscountedAmount * (FREE_PRODUCT_STOCK_VAT_PERCENTAGE / 100)
+                freeProductWithoutDiscountAmount += freeProductWithoutDiscountAmount * (FREE_PRODUCT_STOCK_VAT_PERCENTAGE / 100)
+              }
+
+              this.product.PRICE_WITHOUT_DISCOUNT = buyProductAmount + freeProductWithoutDiscountAmount;
+              this.product.PRICE_WITH_DISCOUNT = buyProductAmount + freeProductDiscountedAmount;
+              this.product.STOCK_SELLING_PRICE = this.product.PRICE_WITH_DISCOUNT;
           }
           this.currentProdImage = this.product.IMAGES[0];
           this.descriptions[0].answer_en = this.product.PRODUCT_DESCRIPTION_EN;
@@ -461,7 +469,7 @@ export default {
           this.relatedProducts = resp.data.data.items;
         }
       });
-    },
+    }
   },
   computed: {
     productsData() {
@@ -470,18 +478,33 @@ export default {
         : this.products;
     },
     getProductPrice() {
-      let price = 0;
-      if (this.product.STOCK_SELLING_PRICE) {
-        if (this.product.CART_COUNT) {
-          price = this.product.CART_COUNT * this.product.STOCK_SELLING_PRICE;
-        } else {
-          price = this.product.STOCK_SELLING_PRICE;
+      let price = this.product.STOCK_SELLING_PRICE;
+      if (this.product.CART_COUNT) {
+        price = this.product.CART_COUNT * this.product.STOCK_SELLING_PRICE;
+        if (this.isOfferProduct()) {
+          if (this.isBuyXGetXOffer()) {
+            const offerPair = this.product.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY + this.product.OFFER_PRODUCT_FREE_PRODUCT_QUANTITY;
+            const currentBoughtOffers = Math.floor(this.product.CART_COUNT / offerPair);
+            const freeProductsCount = currentBoughtOffers * this.product.OFFER_PRODUCT_FREE_PRODUCT_QUANTITY;
+            const price = (this.product.CART_COUNT - freeProductsCount) * this.product.STOCK_SELLING_PRICE;
+            if (this.product.STOCK_VAT_PERCENTAGE) {
+              price += (this.product.STOCK_VAT_PERCENTAGE / 100) * price;
+            }
+          } else if (this.product.OFFER_TYPE === OFFER_TYPES.FLAT_DISCOUNT) {
+            if (this.product.OFFER_DISCOUNT_TYPE === "percentage") {
+              price -= (+this.product.OFFER_DISCOUNT_VALUE / 100) * price;
+            } else {
+              price -= +this.product.OFFER_DISCOUNT_VALUE * this.product.CART_COUNT;
+            }
+            if (price < 0) {
+              price = 0;
+            }
+          } 
         }
       }
-
-      return `${this.formatProductPrice(price)}${
-        this.product.CART_COUNT ? ` (${this.product.CART_COUNT}x)` : ""
-      }`;
+      
+      return `${this.formatProductPrice(price)}${this.product.CART_COUNT ? ` (${this.product.CART_COUNT}x)` : ""
+        }`;
     },
   },
   mounted() {
@@ -882,6 +905,7 @@ export default {
           border: 1px solid #e2e8f0;
 
           .arrow-icon {
+
             /* transition: rotate 1s; */
             &.opened {
               rotate: 180deg;
@@ -954,40 +978,40 @@ export default {
 
 
     .products-wrapper {
-            width: 100%;
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-            gap: 1em;
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 1em;
 
-            @media screen and(max-width:447px) {
-                display: flex;
-                justify-content: center;
-                flex-wrap: wrap;
-            }
+      @media screen and(max-width:447px) {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+      }
 
-            //                 display: flex;
-            //                 justify-content:start;
-            //                 gap: 10px;
-            //                 flex-wrap: wrap;
-            //                 // display: grid;
-            //                 // grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-            //                 // gap: 1em;
-            //                 @media screen and(max-width:444px){
-            //             display: flex;
-            //         justify-content: center;
-            //         flex-wrap: wrap;
-            // }
+      //                 display: flex;
+      //                 justify-content:start;
+      //                 gap: 10px;
+      //                 flex-wrap: wrap;
+      //                 // display: grid;
+      //                 // grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      //                 // gap: 1em;
+      //                 @media screen and(max-width:444px){
+      //             display: flex;
+      //         justify-content: center;
+      //         flex-wrap: wrap;
+      // }
 
-            &.short {
-                display: flex;
-                gap: 1em;
-                flex-wrap: wrap;
+      &.short {
+        display: flex;
+        gap: 1em;
+        flex-wrap: wrap;
 
-                /* .particular-product {
+        /* .particular-product {
                     width: 180px;
                 } */
-            }
-        }
+      }
+    }
 
     //  this is previous code 
     // .products-wrapper {

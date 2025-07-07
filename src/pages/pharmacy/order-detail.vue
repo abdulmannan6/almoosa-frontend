@@ -13,7 +13,7 @@
                 <span v-if="showCancelForm">{{ $t('cancel-your-order') }}</span>
                 <!-- <span v-else>{{ $t(order.STATUS + '') }}</span> -->
                 <span v-else-if="(orderStatus == 'active' || orderStatus == 'completed')">{{ $t(`${orderStatus}-order`)
-                    }}</span>
+                }}</span>
                 <span v-else class="danger">{{ $t(`${orderStatus}-order`) }}</span>
             </div>
             <div></div>
@@ -103,7 +103,7 @@
                                     <span>{{ $t(progress.title) }}</span>
                                 </div>
                                 <div class="description w300" v-if="progress.status === 'done'">
-                                    {{ $t(progress.description) + ' ' + progress.time }}
+                                    {{ $t(progress.description) + ': ' + progress.time }}
                                 </div>
                             </div>
                         </div>
@@ -124,10 +124,10 @@
                             <div class="product-desc">
                                 <div class="product-title w300">
                                     <span>{{ getLangSpecifiedString(product.PRODUCT_NAME_EN, product.PRODUCT_NAME_AR)
-                                    }}</span>
+                                        }}</span>
                                 </div>
                                 <div class="product-price">
-                                    <span>{{ $t('SAR') }} {{ product.TOTAL_PRICE }}</span>
+                                    <span>{{ $t('SAR') }} {{ formatProductPrice(product.TOTAL_PRICE) }}</span>
                                 </div>
                             </div>
                         </div>
@@ -544,7 +544,7 @@
 </template>
 
 <script>
-import { ORDER_MODES, ORDER_STATUSES } from "../../constants/epharmacy";
+import { CHAT_TYPES, ORDER_MODES, ORDER_STATUSES } from "../../constants/epharmacy";
 import { EPharmacyService, userService } from "../../services";
 export default {
     name: 'order-detail',
@@ -559,17 +559,88 @@ export default {
             isLoading: false,
             messages: [],
             progresses: [
-                { title: 'order-placed', description: 'We have received your order at', status: 'pending', date: '', time: '' },
-                { title: 'order-confirmed', description: 'We have been confirmed at', status: 'pending', date: '', time: '' },
-                { title: 'order-processed', description: 'We are preparing your order at', status: 'pending', date: '', time: '' },
-                { title: 'ready-to-ship', description: 'Your order is ready for shipping at', status: 'pending', date: '', time: '' },
-                { title: 'out-to-delivery', description: 'Your order is out for delivery at', status: 'pending', date: '', time: '' },
+                {
+                    title: 'order-placed',
+                    description: 'weHaveReceivedYourOrder',
+                    status: 'done',
+                    date: '',
+                    time: '',
+                    log: 'order_placed'
+                },
+                {
+                    title: 'order-confirmed',
+                    description: 'weHaveBeenConfirmed',
+                    status: 'pending',
+                    date: '',
+                    time: '',
+                    log: 'order_confirmed'
+                },
+                {
+                    title: 'order-processed',
+                    description: 'weArePreparingYourOrder',
+                    status: 'pending',
+                    date: '',
+                    time: '',
+                    log: 'order_processed'
+                },
+                {
+                    title: 'ready-to-ship',
+                    description: 'yourOrderIsReadyForShipping',
+                    status: 'pending',
+                    date: '',
+                    time: '',
+                    log: 'ready_to_ship'
+                },
+                {
+                    title: 'out-to-delivery',
+                    description: 'yourOrderIsOutForDelivery',
+                    status: 'pending',
+                    date: '',
+                    time: '',
+                    log: 'out_for_delivery'
+                },
+                {
+                    title: 'delivered',
+                    description: 'yourOrderIsOutForDelivery',
+                    status: 'pending',
+                    date: '',
+                    time: '',
+                    log: 'delivered'
+                },
             ],
             pickupProgresses: [
-                { title: 'order-placed', description: 'We have received your order at', status: 'pending', date: '', time: '' },
-                { title: 'order-confirmed', description: 'We have been confirmed at', status: 'pending', date: '', time: '' },
-                { title: 'order-processed', description: 'We are preparing your order at', status: 'pending', date: '', time: '' },
-                { title: 'delivered', description: 'Your order has been delivered at', status: 'pending', date: '', time: '' },
+                {
+                    title: 'order-placed',
+                    description: 'weHaveReceivedYourOrderAt',
+                    status: 'done',
+                    date: '',
+                    time: '',
+                    log: 'order_placed'
+                },
+                {
+                    title: 'order-confirmed',
+                    description: 'weHaveBeenConfirmedAt',
+                    status: 'pending',
+                    date: '',
+                    time: '',
+                    log: 'order_confirmed'
+                },
+                {
+                    title: 'order-processed',
+                    description: 'weArePreparingYourOrderAt',
+                    status: 'pending',
+                    date: '',
+                    time: '',
+                    log: 'order_processed'
+                },
+                {
+                    title: 'delivered',
+                    description: 'yourOrderHasBeenDeliveredAt',
+                    status: 'pending',
+                    date: '',
+                    time: '',
+                    log: 'delivered'
+                }
             ],
             summaryItems: [
                 { title: 'Subtotal (Excel. VAT)', amount: 0 },
@@ -626,20 +697,32 @@ export default {
                 if (status) {
                     this.order = order;
                     if (this.order.STATUS === ORDER_STATUSES.REJECTED) this.setupGetOrderChat();
-                    this.order.LOGS.sort((a, b) => a.ID - b.ID);
-                    this.order.LOGS.map((log, index) => {
-                        if (!this.isPickupOrder()) {
-                            this.progresses[index].status = 'done';
-                            this.progresses[index].date = this.getDate(log.UPDATED_AT);
-                            this.progresses[index].time = this.getTimeFromDate(log.UPDATED_AT);
-                            this.progresses[index + 1].status = 'active';
-                        } else {
-                            this.pickupProgresses[index].status = 'done';
-                            this.pickupProgresses[index].date = this.getDate(log.UPDATED_AT);
-                            this.pickupProgresses[index].time = this.getTimeFromDate(log.UPDATED_AT);
-                            this.pickupProgresses[index + 1].status = 'active';
-                        }
-                    })
+                    const logs = this.order.LOGS;
+                    if (this.isPickupOrder()) {
+                        this.pickupProgresses[0].date = this.getDate(this.order.CREATED_AT);
+                        this.pickupProgresses[0].time = this.getTimeFromDate(this.order.CREATED_AT);
+                        this.pickupProgresses.forEach((progress, index) => {
+                            const log = logs.find(l => l.ACTION === progress.log);
+                            if (log) {
+                                progress.status = 'done';
+                                progress.date = this.getDate(log.UPDATED_AT);
+                                progress.time = this.getTimeFromDate(log.UPDATED_AT);
+                                if (index !== this.pickupProgresses.length - 1) this.pickupProgresses[index + 1].status = 'active'
+                            }
+                        })
+                    } else {
+                        this.progresses[0].date = this.getDate(this.order.CREATED_AT);
+                        this.progresses[0].time = this.getTimeFromDate(this.order.CREATED_AT);
+                        this.progresses.forEach((progress, index) => {
+                            const log = logs.find(l => l.ACTION === progress.log);
+                            if (log) {
+                                progress.status = 'done';
+                                progress.date = this.getDate(log.UPDATED_AT);
+                                progress.time = this.getTimeFromDate(log.UPDATED_AT);
+                                if (index !== this.progresses.length - 1) this.progresses[index + 1].status = 'active'
+                            }
+                        })
+                    }
                     this.summaryItems[0].amount = this.order.SUB_TOTAL.toFixed(2);
                     this.summaryItems[1].amount = (this.order.VAT_AMOUNT + this.order.SUB_TOTAL).toFixed(2);
                     this.summaryItems[2].amount = this.order.VAT_AMOUNT.toFixed(2);
@@ -662,6 +745,11 @@ export default {
                 if (this.isMessageSent) this.getOrderChat();
             }, 10000);
         },
+        markOrderChatAsRead() {
+            EPharmacyService.markOrderChatAsRead(this.orderId, CHAT_TYPES.REJECTED).then((resp) => {
+                const { status = false } = resp.data || {};
+            })
+        },
         getOrderChat(isInitial = false) {
             if (isInitial) this.isLoading = true;
             EPharmacyService.getOrderChat(this.orderId).then((resp) => {
@@ -679,6 +767,7 @@ export default {
                         }
                         return message;
                     });
+                    // this.markOrderChatAsRead();
                 }
             }).catch(() => this.isLoading = false)
         },
@@ -790,7 +879,7 @@ export default {
         }
     },
     computed: {
-        orderProgress(){
+        orderProgress() {
             console.log(this.isPickupOrder(), 'ispickuporder')
             return this.isPickupOrder() ? this.pickupProgresses : this.progresses;
         }

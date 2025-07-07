@@ -574,7 +574,7 @@ export default {
             img {
                 width: 100%;
                 height: 100%;
-                object-fit: cover;
+                /* object-fit: cover; */
                 border-radius: 14px;
                 display: block;
                 cursor: pointer;

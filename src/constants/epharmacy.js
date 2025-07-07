@@ -7,8 +7,8 @@ export const ROLES = {
 }
 
 export const CHAT_TYPES = {
-  REJECTED: 'rejected',
-  PRE_ORDER: 'pre_order',
+    REJECTED: 'rejected',
+    PRE_ORDER: 'pre_order',
 }
 
 export const ORDER_STATUSES = {
@@ -45,4 +45,29 @@ export const ORDER_TYPES = {
 export const HOME_TITLE_TYPES = {
     MANUAL: 'manual',
     SYSTEM_GENERATED: 'system_generated'
+}
+
+export const DELIVERY_ORDER_LOGS = {
+    ORDER_PLACED: 'order_placed',
+    ORDER_CONFIRMED: 'order_confirmed',
+    ORDER_PROCESSED: 'order_processed',
+    READY_TO_SHIP: 'ready_to_ship',
+    OUT_TO_DELIVERY: 'out_to_delivery'
+}
+
+export const PICKUP_ORDER_LOGS = {
+    ORDER_PLACED: 'order_placed',
+    ORDER_CONFIRMED: 'order_confirmed',
+    ORDER_PROCESSED: 'order_processed',
+    DELIVERED: 'delivered'
+}
+
+export const OFFER_TYPES = {
+    BUY_1_GET_1: 'BUY_1_GET_1',
+    BUY_2_GET_1: 'BUY_2_GET_1',
+    BUY_3_GET_1: 'BUY_3_GET_1',
+    BUY_2_GET_2: 'BUY_2_GET_2',
+    FLAT_DISCOUNT: 'FLAT_DISCOUNT',
+    BUNDLE_DISCOUNT: 'BUNDLE_DISCOUNT',
+    VALUE_BASED_DISCOUNT: 'VALUE_BASED_DISCOUNT',
 }

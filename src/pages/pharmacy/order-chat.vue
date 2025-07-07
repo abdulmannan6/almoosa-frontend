@@ -12,7 +12,7 @@
                         </div>
                         <div class="name">
                             <span :class="{ 'customer': !isMyMessage(message.SENDER.id) }">{{ message.SENDER.name
-                                }}</span>
+                            }}</span>
                             <p>{{ message.SENDER.email_address }}</p>
                         </div>
                     </div>
@@ -64,7 +64,7 @@
                         <button class="send" @click="sendMessage()">{{ $t('send') }}</button>
                         <button class="cancel" v-if="showCancelButton()" @click="resetMessageForm()">{{
                             $t('cancel')
-                            }}</button>
+                        }}</button>
                     </div>
                 </div>
             </div>
@@ -99,12 +99,18 @@ export default {
         goBack() {
             this.$router.go(-1);
         },
+        markOrderChatAsRead() {
+            EPharmacyService.markOrderChatAsRead(this.orderId, CHAT_TYPES.PRE_ORDER).then((resp) => {
+                const { status = false } = resp.data || {};
+            })
+        },
         getOrderChat(isInitial = false) {
             if (isInitial) this.isLoading = true;
             EPharmacyService.getOrderChat(this.orderId, this.type).then((resp) => {
                 this.isLoading = false;
                 const { status = false, data = {} } = resp.data || {};
                 if (status && this.isMessageSent) {
+                    // this.markOrderChatAsRead();
                     this.messages = data.items.map((message) => {
                         const { first_name = '', family_name = '' } = message.SENDER || {};
                         message.SENDER.name = `${first_name} ${family_name}`;
@@ -157,7 +163,7 @@ export default {
         onDeletePrescription(index) {
             this.formData.prescriptions.splice(index, 1);
         },
-        isPreorderChat(){
+        isPreorderChat() {
             return this.type === CHAT_TYPES.PRE_ORDER;
         },
         sendMessage() {
@@ -195,18 +201,18 @@ export default {
                 });
             }
         },
-        canSendMessage(){
+        canSendMessage() {
             const lastMessage = this.messages[this.messages.length - 1];
-            if(lastMessage){
+            if (lastMessage) {
                 return !this.isMyMessage(lastMessage.SENDER.id) || this.isPreorderChat();
-            }else if(!this.messages.length){
+            } else if (!this.messages.length) {
                 return true;
-            }else{
+            } else {
                 return false;
             }
         }
     },
-    beforeDestroy(){
+    beforeDestroy() {
         clearInterval(this.messageInterval);
     },
     mounted() {
@@ -218,7 +224,7 @@ export default {
             this.orderId = params.id;
             this.getOrderChat(true);
             this.messageInterval = setInterval(() => {
-                if(this.isMessageSent) this.getOrderChat();
+                if (this.isMessageSent) this.getOrderChat();
             }, 10000);
         }
     }
@@ -450,7 +456,8 @@ export default {
             }
         }
     }
-        .loader-section {
+
+    .loader-section {
         width: 100%;
         height: 100%;
         display: flex;
