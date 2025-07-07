@@ -466,6 +466,11 @@ export default {
           icon: "queue-svg",
           link: "queue-system",
         },
+        {
+          text: "Employee Portal",
+          icon: "portal-svg",
+          link: "Employee Portal",
+        },
       ],
       todayAppointments: null,
       swiperOption: {
