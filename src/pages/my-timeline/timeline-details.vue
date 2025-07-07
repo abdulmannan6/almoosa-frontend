@@ -285,7 +285,7 @@ export default {
     this.checkEscortForm();
     this.checkDischargeInstruction();
     this.checkPatientEducation();
-    this.checkAttendanceCorrectionAvailability();
+    // this.checkAttendanceCorrectionAvailability();
   },
   methods: {
     checkDischargeSummary() {
