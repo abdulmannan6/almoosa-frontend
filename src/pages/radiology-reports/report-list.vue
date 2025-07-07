@@ -36,44 +36,52 @@
           >
             <div
               class="appointment-card"
-              :class="getStatusClass(report.result)"
+              :class="getStatusClass(report.bill_number)"
             >
-              <div class="doctor-avatar transparent">
-                <lab-bg-svg />
-              </div>
+              <!-- <div class="doctor-avatar transparent">
+              </div> -->
               <div class="appointment-details">
                 <div class="doctor-name">
-                  {{ report.test_name }}
+                  {{ report.report_title }}
                 </div>
-                <div class="doctor-speciality">
-                  {{ getLongDateAndTimeFromDate(report.dated, true) }}
-                </div>
+
                 <div class="appointment-status">
-                  {{ report[getLocaleKey("result")] }}
+                  <!-- {{ report[getLocaleKey("result")] }} -->
+                  {{ $t("invoiceNumber") }}
+                  {{ report.bill_number }}
+                </div>
+                <div class="doctor-speciality text-muted">
+                  {{ getLongDateAndTimeFromDate(report.bill_date, true) }}
                 </div>
               </div>
               <div
                 class="report-action-buttons"
-                v-if="
-                  showActionButtons &&
-                  report.report_file &&
-                  report.report_file.path
-                "
+                v-if="showActionButtons && report.bill_number"
               >
-                <button
-                  v-if="report.report_url"
+                <!-- <button
+                  v-if="report.bill_number"
                   class="btn btn-conditional start-call-button"
                   @click.stop="viewReport(report)"
                 >
                   {{ $t("viewReport") }}
-                </button>
-                <!-- <div class="view-report" @click.stop="viewReport(report)">
+                </button> -->
+                <div class="view-report" @click.stop="viewExternalReport(report)">
+                  <img
+                    src="../../assets/images/external_circle.svg"
+                    alt="stats-img"
+                  />
+                </div>
+                <div
+                  class="view-report"
+                  @click.stop="viewReport(report)"
+                  v-if="report.bill_number"
+                >
                   <img src="../../assets/images/stats.svg" alt="stats-img" />
-                </div> -->
+                </div>
                 <div
                   class="download-report"
                   @click.stop="downloadReport(report)"
-                  v-if="false"
+                  v-if="report.bill_number"
                 >
                   <img
                     src="../../assets/images/download.svg"
@@ -111,7 +119,7 @@ export default {
     searchReportQuery(val) {
       this.filteredList = [
         ...this.reports.filter((x) =>
-          x.test_name.toLowerCase().includes(val.toLowerCase())
+          x.bill_number.toLowerCase().includes(val.toLowerCase())
         ),
       ];
     },
@@ -124,13 +132,18 @@ export default {
         return;
       }
       reportService
-        .getReportsWithAppointments(this.getSelectedRadiologyReportSession.id)
+        .getReportsWithAppointments(
+          this.getSelectedRadiologyReportSession.id,
+          "rad"
+        )
         .then(
           (response) => {
             if (response.data.status) {
-              let data = response.data.data.items.filter(
-                (x) => x.type.toLowerCase() === "radiology"
-              );
+              // let data = response.data.data.items.filter(
+              //   (x) => x.type.toLowerCase() === "radiology"
+              // );
+              let data = response.data.data.items;
+
               this.reports = [...data];
               this.filteredList = [...data];
             } else {
@@ -153,15 +166,66 @@ export default {
     },
     viewDetails(report) {
       this.setSelectedRadiologyReport(report);
-      this.navigateTo("Radiology Report Details");
+      // this.navigateTo("Radiology Report Details");
     },
+    // viewReport(report) {
+    //   window.open(report.report_url, "_blank");
+    // },
+    reportParams(billNumber, lang, reportType) {
+      return {
+        bill_number: billNumber,
+        type: reportType,
+        lang: lang,
+      };
+    },
+
+    reportUrl(params) {
+      const baseUrl = process.env.VUE_APP_SERVER;
+      return `${baseUrl}api/v1/medical-reports/pdf/${params.lang}/${params.type}?bill_number=${params.bill_number}`;
+    },
+
     viewReport(report) {
-      window.open(report.report_url, "_blank");
+      const lang = this.$i18n.locale;
+      const billNumber = report.bill_number;
+      const reportType = "rad-report"; // Since you are using rad-report here
+
+      const url = this.reportUrl(
+        this.reportParams(billNumber, lang, reportType)
+      );
+      window.open(url, "_blank");
     },
+
+    viewExternalReport(report) {
+      const lang = this.$i18n.locale;
+      const reportNumber = report.bill_number;
+      const reportType = "rad";
+
+      reportService
+        .getrenderNewReport(reportNumber, reportType)
+        .then((response) => {
+          if (response.data.status) {
+            let data = response.data.data;
+            let reportUrl = data.report_url;
+            window.open(reportUrl, "_blank");
+          } else {
+            this.failureToast(response.data.message);
+          }
+        })
+        .catch((error) => {
+          if (!this.isAPIAborted(error)) {
+            this.failureToast(error.response.data.message);
+          }
+        });
+    },
+
     downloadReport(report) {
+      const lang = this.$i18n.locale;
+      const billNumber = report.bill_number;
+      const reportType = "rad-report";
+
       let file = {
-        name: report.report_file.filename,
-        url: report.report_url,
+        name: "Radiology Report - " + billNumber + ".pdf",
+        url: this.reportUrl(this.reportParams(billNumber, lang, reportType)),
       };
       userService.downloadFile(file);
     },

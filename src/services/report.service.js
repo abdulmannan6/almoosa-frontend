@@ -3,7 +3,10 @@ import { apiPath } from "../constants/apiPath";
 
 export const reportService = {
     getAppointmentsWithReports,
-    getReportsWithAppointments
+    getReportsWithAppointments,
+    getReportUrl,
+    getReportsWithLabAppointments,
+    getrenderNewReport
 }
 
 function getAppointmentsWithReports(id, type) {
@@ -13,9 +16,31 @@ function getAppointmentsWithReports(id, type) {
     })
 }
 
-function getReportsWithAppointments(id) {
+function getReportsWithAppointments(id, type) {
     return axios({
-        method: apiPath.reports.reportsWithAppointments(id).method,
-        url: apiPath.reports.reportsWithAppointments(id).url,
+        method: apiPath.reports.reportsWithAppointments(id, type).method,
+        url: apiPath.reports.reportsWithAppointments(id, type).url,
+    })
+}
+
+function getReportUrl(lang, type, query) {
+    console.log(apiPath.reports.renderReport(lang, type, query));
+    return axios({
+        method: apiPath.reports.renderReport(lang, type, query).method,
+        url: apiPath.reports.renderReport(lang, type,query).url,
+    })
+}
+
+function getReportsWithLabAppointments(id, type) {
+    return axios({
+        method: apiPath.reports.reportsWithLabAppointments(id, type).method,
+        url: apiPath.reports.reportsWithLabAppointments(id, type).url,
+    })
+}
+
+function getrenderNewReport(id, type) {
+    return axios({
+        method: apiPath.reports.renderNewReport(id, type).method,
+        url: apiPath.reports.renderNewReport(id, type).url,
     })
 }
