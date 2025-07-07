@@ -1486,6 +1486,9 @@ export default {
         return product;
       })
     },
+    isDiscountProductAlreadyInTheCart(product) {
+      return this.products.find((p) => p.PRODUCT_ID === product.FREE_PRODUCT_ID);
+    },
     summaryItems() {
       let totalAmountExcelVat = 0;
       let totalVatAmount = 0;
@@ -1499,15 +1502,6 @@ export default {
       this.paymentSummary.subTotalInclVat.amount =
         totalVatAmount + totalAmountExcelVat;
       this.paymentSummary.totalVat.amount = totalVatAmount;
-      // if (this.order.couponDetail) {
-      //   if (this.order.couponDetail.TYPE === 'percentage') {
-      //     couponDiscount = this.paymentSummary.subTotalInclVat.amount * this.voucherCashback / 100
-      //   } else {
-      //     couponDiscount = this.voucherCashback;
-      //   }
-      // } else {
-      //   couponDiscount = 0;
-      // }
       if (this.isCouponApplied()) {
         if (this.order.couponDetail.TYPE === "percentage") {
           const unofferedProdsPrice = this.getUnofferedProductsAmount();

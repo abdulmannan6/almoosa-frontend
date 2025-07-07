@@ -40,8 +40,9 @@
                       <img src="../../assets/images/pharmacy/offer-icon.svg">
                     </div>
                     <div class="detail-section" dir="ltr">
-                      <div class="img" v-if="product.OFFER_TYPE === 'FLAT_DISCOUNT' && product.OFFER_DISCOUNT_TYPE === 'flat'">
-                        <img src="../../assets/images/pharmacy/Riyal_red.svg"/>
+                      <div class="img"
+                        v-if="product.OFFER_TYPE === 'FLAT_DISCOUNT' && product.OFFER_DISCOUNT_TYPE === 'flat'">
+                        <img src="../../assets/images/pharmacy/Riyal_red.svg" />
                       </div>
                       {{ offerTitle(product) }}
                     </div>
@@ -53,8 +54,12 @@
                   <span class="presc-req" v-else-if="isProductPrescriptionRequired(product)">
                     {{ $t("prescriptionReq") }}
                   </span>
-                  <span class="presc-req no-stock" v-else-if="isProductOfferExpired(product)">
+                  <span class="presc-req no-stock"
+                    v-else-if="isProductOfferExpired(product) && !isProductInactive(product)">
                     {{ $t("offerExpired") }}
+                  </span>
+                  <span class="presc-req no-stock" v-else-if="isProductInactive(product)">
+                    {{ $t("productDiscontinued") }}
                   </span>
                   <template
                     v-if="!isProductOutOfStock(product) && !product.FREE_PRODUCT_IS_NO_STOCK && !isProductOfferExpired(product)">
@@ -930,7 +935,10 @@ export default {
         (p) => p.PRODUCT_IS_NO_STOCK || p.IS_NO_STOCK);
     },
     isProductOfferExpired(product) {
-      return (product.OFFER_TYPE && product.OFFER_IS_ACTIVE == -1) || product.PRODUCT_STATUS === 0;
+      return (product.OFFER_TYPE && product.OFFER_IS_ACTIVE == -1) || this.isProductInactive(product);
+    },
+    isProductInactive(product) {
+      return product.PRODUCT_STATS === 0;
     },
     toggleImagePreview(imageToPreview) {
       this.openImagePreview = !this.openImagePreview;
@@ -988,6 +996,9 @@ export default {
     },
     isAnyProductOfferExpired() {
       return this.cartProducts.some(i => this.isProductOfferExpired(i));
+    },
+    isAnyInactiveProduct() {
+      return this.cartProducts.some(i => this.isProductInactive(i))
     },
     isAnyProductQuantityExceedsStock() {
       let defectedProduct = null;
@@ -1075,8 +1086,10 @@ export default {
                 }
               }
             }
-          } else {
+          } else if (!this.isAnyInactiveProduct()) {
             this.warningToast(this.$t('plsRemoveExpiredOfferToProceed'));
+          } else {
+            this.warningToast(this.$t('removeDiscontinuedProductsToProceed'));
           }
         } else {
           this.warningToast(this.$t("removeOutOfStockProducts"));
@@ -1376,7 +1389,7 @@ export default {
   flex-direction: column;
   gap: 2em;
 
-  .detail-section{
+  .detail-section {
     display: flex;
     gap: .5em;
   }
