@@ -82,8 +82,13 @@
 
                         {{ formatProductPrice(product.TOTAL_PRICE_WITHOUT_DISCOUNT) }}
                       </span>
-                      <span v-if="product.STOCK_VAT_PERCENTAGE">({{ formatProductPrice(product.STOCK_VAT_PERCENTAGE) }}%
+                      <span v-if="product.STOCK_VAT_PERCENTAGE && !isBundleOffer(product)">({{
+                        formatProductPrice(product.STOCK_VAT_PERCENTAGE) }}%
                         {{ $t("VAT") }})</span>
+                      <span v-else-if="isBundleOffer(product)">{{ $t("VAT") }} ({{
+                        product.STOCK_VAT_PERCENTAGE }}% + {{
+                          product.FREE_PRODUCT_STOCK_VAT_PERCENTAGE }}%
+                        )</span>
                       <span class="strike" v-if="product.OBSELETE_PRE_OFFER_PRICE">
                         {{ formatProductPrice(product.OBSELETE_PRE_OFFER_PRICE) }}
                       </span>
@@ -759,6 +764,9 @@ export default {
         this.toggleAuthDialog();
       }
     },
+    doBuyAndSellHaveVat(product) {
+      return product.STOCK_VAT_PERCENTAGE && product.FREE_PRODUCT_STOCK_VAT_PERCENTAGE
+    },
     isBundleOffer(product) {
       return product.OFFER_ID && product.OFFER_TYPE === OFFER_TYPES.BUNDLE_DISCOUNT
     },
@@ -1278,8 +1286,8 @@ export default {
               freeProductAmount -= product.OFFER_DISCOUNT_VALUE;
             }
             if (product.FREE_PRODUCT_STOCK_VAT_PERCENTAGE) {
-              freeProductVatAmount = (freeProductAmount * (product.STOCK_VAT_PERCENTAGE / 100));
-              freeProductOriginalAmount = (freeProductOriginalAmount * (product.STOCK_VAT_PERCENTAGE / 100))
+              freeProductVatAmount = (freeProductAmount * (product.FREE_PRODUCT_STOCK_VAT_PERCENTAGE / 100));
+              freeProductOriginalAmount += (freeProductOriginalAmount * (product.FREE_PRODUCT_STOCK_VAT_PERCENTAGE / 100))
               freeProductAmount += freeProductVatAmount
             }
             totalAmount = freeProductAmount + buyProductAmount;
