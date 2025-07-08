@@ -228,7 +228,7 @@ export default {
         query["OFFER_PRODUCT_BUY_PRODUCT_QUANTITY"] =
           this.product.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY;
         query['FREE_PRODUCT_IS_NO_STOCK'] = this.product.FREE_PRODUCT_IS_NO_STOCK;
-        if(this.product.OFFER_TYPE === OFFER_TYPES.BUNDLE_DISCOUNT) query['id'] = this.product.COMBO_PRODUCT_ID;
+        if (this.product.OFFER_TYPE === OFFER_TYPES.BUNDLE_DISCOUNT) query['id'] = this.product.COMBO_PRODUCT_ID;
       }
       this.$router.push({ name: "Product Detail", query });
     },
@@ -416,9 +416,9 @@ export default {
     if (this.isBundleOffer()) {
       const { OFFER_PRODUCT_BUY_PRODUCT_QUANTITY, OFFER_PRODUCT_FREE_PRODUCT_QUANTITY, STOCK_SELLING_PRICE, STOCK_VAT_PERCENTAGE, FREE_PRODUCT_STOCK_SELLING_PRICE, FREE_PRODUCT_STOCK_VAT_PERCENTAGE } = this.product;
       let buyProductAmount = OFFER_PRODUCT_BUY_PRODUCT_QUANTITY * STOCK_SELLING_PRICE;
-      if (STOCK_VAT_PERCENTAGE) {
-        buyProductAmount += buyProductAmount * (STOCK_VAT_PERCENTAGE / 100);
-      }
+      // if (STOCK_VAT_PERCENTAGE) {
+      //   buyProductAmount += buyProductAmount * (STOCK_VAT_PERCENTAGE / 100);
+      // }
       let freeProductDiscountedAmount = OFFER_PRODUCT_FREE_PRODUCT_QUANTITY * FREE_PRODUCT_STOCK_SELLING_PRICE;
       let freeProductWithoutDiscountAmount = freeProductDiscountedAmount;
       if (this.product.OFFER_DISCOUNT_TYPE === 'percentage') {
@@ -426,10 +426,10 @@ export default {
       } else {
         freeProductDiscountedAmount -= this.product.OFFER_DISCOUNT_VALUE || 0;
       }
-      if (FREE_PRODUCT_STOCK_VAT_PERCENTAGE) {
-        freeProductDiscountedAmount += freeProductDiscountedAmount * (FREE_PRODUCT_STOCK_VAT_PERCENTAGE / 100)
-        freeProductWithoutDiscountAmount += freeProductWithoutDiscountAmount * (FREE_PRODUCT_STOCK_VAT_PERCENTAGE / 100)
-      }
+      // if (FREE_PRODUCT_STOCK_VAT_PERCENTAGE) {
+      //   freeProductDiscountedAmount += freeProductDiscountedAmount * (FREE_PRODUCT_STOCK_VAT_PERCENTAGE / 100)
+      //   freeProductWithoutDiscountAmount += freeProductWithoutDiscountAmount * (FREE_PRODUCT_STOCK_VAT_PERCENTAGE / 100)
+      // }
 
       this.product.PRICE_WITHOUT_DISCOUNT = buyProductAmount + freeProductWithoutDiscountAmount;
       this.product.PRICE_WITH_DISCOUNT = buyProductAmount + freeProductDiscountedAmount;
@@ -445,9 +445,9 @@ export default {
         this.product.FREE_PRODUCT_STOCK_QUANTITY -= freeQuantityToDecrease;
       }
     }
-    if(this.product.PRICE_WITHOUT_DISCOUNT < 0) this.product.PRICE_WITHOUT_DISCOUNT = 0
+    if (this.product.PRICE_WITHOUT_DISCOUNT < 0) this.product.PRICE_WITHOUT_DISCOUNT = 0
 
-    if(this.product.PRICE_WITH_DISCOUNT < 0) this.product.PRICE_WITH_DISCOUNT = 0
+    if (this.product.PRICE_WITH_DISCOUNT < 0) this.product.PRICE_WITH_DISCOUNT = 0
     this.prevSavedQuantity = this.product.CART_COUNT || 0;
   },
 };

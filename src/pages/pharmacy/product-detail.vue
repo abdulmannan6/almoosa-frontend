@@ -77,7 +77,7 @@
             </div>
             <div class="price-info">
               <div class="price">
-                <span>{{ $t("SAR") }} {{ getProductPrice }}</span>
+                <span dir="ltr"><img src="../../assets/images/pharmacy/riyal-green.svg" /> {{ getProductPrice }}</span>
               </div>
             </div>
             <div class="btn-group w200" v-if="!product.PRODUCT_IS_NO_STOCK">
@@ -429,26 +429,26 @@ export default {
             this.product.IMAGES = [this.product.OFFER_PRODUCT_IMAGE];
             this.product.VIEWPRODUCT_MEDICINE_NAME = this.product.OFFER_PRODUCT_TITLE;
             this.product.VIEWPRODUCT_ARABIC_NAME = this.product.OFFER_PRODUCT_TITLE_AR;
-              const { OFFER_PRODUCT_BUY_PRODUCT_QUANTITY, OFFER_PRODUCT_FREE_PRODUCT_QUANTITY, STOCK_SELLING_PRICE, STOCK_VAT_PERCENTAGE, FREE_PRODUCT_STOCK_SELLING_PRICE, FREE_PRODUCT_STOCK_VAT_PERCENTAGE } = this.product;
-              let buyProductAmount = OFFER_PRODUCT_BUY_PRODUCT_QUANTITY * STOCK_SELLING_PRICE;
-              if (STOCK_VAT_PERCENTAGE) {
-                buyProductAmount += buyProductAmount * (STOCK_VAT_PERCENTAGE / 100);
-              }
-              let freeProductDiscountedAmount = OFFER_PRODUCT_FREE_PRODUCT_QUANTITY * FREE_PRODUCT_STOCK_SELLING_PRICE;
-              let freeProductWithoutDiscountAmount = freeProductDiscountedAmount;
-              if (this.product.OFFER_DISCOUNT_TYPE === 'percentage') {
-                freeProductDiscountedAmount -= ((this.product.OFFER_DISCOUNT_VALUE / 100) * freeProductDiscountedAmount);
-              } else {
-                freeProductDiscountedAmount -= this.product.OFFER_DISCOUNT_VALUE || 0;
-              }
-              if (FREE_PRODUCT_STOCK_VAT_PERCENTAGE) {
-                freeProductDiscountedAmount += freeProductDiscountedAmount * (FREE_PRODUCT_STOCK_VAT_PERCENTAGE / 100)
-                freeProductWithoutDiscountAmount += freeProductWithoutDiscountAmount * (FREE_PRODUCT_STOCK_VAT_PERCENTAGE / 100)
-              }
+            const { OFFER_PRODUCT_BUY_PRODUCT_QUANTITY, OFFER_PRODUCT_FREE_PRODUCT_QUANTITY, STOCK_SELLING_PRICE, STOCK_VAT_PERCENTAGE, FREE_PRODUCT_STOCK_SELLING_PRICE, FREE_PRODUCT_STOCK_VAT_PERCENTAGE } = this.product;
+            let buyProductAmount = OFFER_PRODUCT_BUY_PRODUCT_QUANTITY * STOCK_SELLING_PRICE;
+            // if (STOCK_VAT_PERCENTAGE) {
+            //   buyProductAmount += buyProductAmount * (STOCK_VAT_PERCENTAGE / 100);
+            // }
+            let freeProductDiscountedAmount = OFFER_PRODUCT_FREE_PRODUCT_QUANTITY * FREE_PRODUCT_STOCK_SELLING_PRICE;
+            let freeProductWithoutDiscountAmount = freeProductDiscountedAmount;
+            if (this.product.OFFER_DISCOUNT_TYPE === 'percentage') {
+              freeProductDiscountedAmount -= ((this.product.OFFER_DISCOUNT_VALUE / 100) * freeProductDiscountedAmount);
+            } else {
+              freeProductDiscountedAmount -= this.product.OFFER_DISCOUNT_VALUE || 0;
+            }
+            // if (FREE_PRODUCT_STOCK_VAT_PERCENTAGE) {
+            //   freeProductDiscountedAmount += freeProductDiscountedAmount * (FREE_PRODUCT_STOCK_VAT_PERCENTAGE / 100)
+            //   freeProductWithoutDiscountAmount += freeProductWithoutDiscountAmount * (FREE_PRODUCT_STOCK_VAT_PERCENTAGE / 100)
+            // }
 
-              this.product.PRICE_WITHOUT_DISCOUNT = buyProductAmount + freeProductWithoutDiscountAmount;
-              this.product.PRICE_WITH_DISCOUNT = buyProductAmount + freeProductDiscountedAmount;
-              this.product.STOCK_SELLING_PRICE = this.product.PRICE_WITH_DISCOUNT;
+            this.product.PRICE_WITHOUT_DISCOUNT = buyProductAmount + freeProductWithoutDiscountAmount;
+            this.product.PRICE_WITH_DISCOUNT = buyProductAmount + freeProductDiscountedAmount;
+            this.product.STOCK_SELLING_PRICE = this.product.PRICE_WITH_DISCOUNT;
           }
           this.currentProdImage = this.product.IMAGES[0];
           this.descriptions[0].answer_en = this.product.PRODUCT_DESCRIPTION_EN;
@@ -499,10 +499,10 @@ export default {
             if (price < 0) {
               price = 0;
             }
-          } 
+          }
         }
       }
-      
+
       return `${this.formatProductPrice(price)}${this.product.CART_COUNT ? ` (${this.product.CART_COUNT}x)` : ""
         }`;
     },
@@ -727,6 +727,16 @@ export default {
           font-weight: 400;
           color: var(--theme-default);
           margin-top: -0.5em;
+
+          span {
+            direction: ltr !important;
+
+            img {
+              width: 24px;
+              height: 25px;
+            }
+          }
+
 
           @media screen and (max-width: 635px) {
             font-size: 24px;
