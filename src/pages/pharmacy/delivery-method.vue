@@ -254,7 +254,7 @@
             <span>{{
               $t("I acknowledge that I have reviewed and accept the")
             }}</span>
-            <span class="return-policy">
+            <span class="return-policy" @click="goToReturnPolicy()">
               {{ $t("return-policy") }}
             </span>
           </div>
@@ -2102,6 +2102,7 @@ export default {
           }
 
           .return-policy {
+            cursor: pointer;
             color: var(--theme-default);
             font-size: 16px;
             font-weight: 400;

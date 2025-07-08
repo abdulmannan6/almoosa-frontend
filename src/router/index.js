@@ -1313,6 +1313,12 @@ const routes = [
         name: 'Delivery Method',
         meta: { public: false }
       },
+        {
+        path: 'return-policy',
+        component: ReturnPolicy,
+        name: 'Return Policy',
+        meta: { public: false }
+      },
       {
         path: "see-all-notifications",
         name: "Pharmacy Notifications",
@@ -1379,6 +1385,7 @@ import OrderPlaced from "../pages/pharmacy/order-placed.vue";
 import MyAccount from "../pages/pharmacy/my-account.vue";
 import OrderDetail from "../pages/pharmacy/order-detail.vue";
 import UserRegister from "../pages/authentication/user-register.vue";
+import ReturnPolicy from "../pages/pharmacy/return-policy.vue";
 
 router.beforeEach((to, from, next) => {
   previousRoute = from;

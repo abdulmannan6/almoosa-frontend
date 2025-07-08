@@ -59,7 +59,7 @@
                                     <span>{{ $t('order-id') }}</span>
                                 </div>
                                 <div class="info prominant">
-                                    <span>{{ order.ID }}</span>
+                                    <span>#{{ order.ID }}</span>
                                 </div>
                             </div>
                             <div class="info-part">
@@ -92,12 +92,12 @@
                         </div>
                         <div class="lower-section">
                             <div class="address-section">
-                                <div class="address-section-left-section">
+                                <div class="address-section-left-section"  v-if="order.ORDER_MODE == ORDER_MODES.NORMAL_DELIVERY || order.ORDER_MODE == ORDER_MODES.FAST_DELIVERY">
                                     <div class="location-icon">
                                         <img src="../../assets/images/pharmacy/green-location.svg" alt="">
                                     </div>
                                 </div>
-                                <div class="address-section-right-section">
+                                <div class="address-section-right-section"  v-if="order.ORDER_MODE == ORDER_MODES.NORMAL_DELIVERY || order.ORDER_MODE == ORDER_MODES.FAST_DELIVERY" >
                                     <div class="heading">
                                         <span>{{ $t('address') }}</span>
                                     </div>
@@ -119,7 +119,7 @@
                                             <div class="schedule-text w200">{{ formatDateTime(order.CREATED_AT) }}</div>
                                         </div>
                                     </div>
-                                    <div class="particular-schedule">
+                                    <div class="particular-schedule"  v-if="order.ORDER_MODE != ORDER_MODES.PICKUP_NOW && order.ORDER_MODE != ORDER_MODES.FAST_DELIVERY">
                                         <div class="calendar-icon">
                                             <img src="../../assets/images/pharmacy/green-calendar.svg" alt="">
                                         </div>
@@ -127,7 +127,7 @@
                                             <div class="heading">
                                                 <span>{{ $t('Order Schedule Date & Time:') }}</span>
                                             </div>
-                                            <div class="schedule-text w200">{{ formatDateTime(order.ORDER_DATE) }}</div>
+                                            <div class="schedule-text w200">{{ formatDateTime(order.SCHEDULE_DATE) }}</div>
                                         </div>
                                     </div>
                                 </div>
@@ -138,13 +138,28 @@
                                         <span>{{ $t('paid-amount') }}</span>
                                     </div>
                                     <div class="info prominant">
-                                        <span>{{ $t('SAR') }} 300.00</span>
+                                        <span>
+                                            <img src="../../assets/images/pharmacy/Riyal_black.svg" alt="">
+                                        {{formatProductPrice( order.AMOUNT) }} 
+                                        </span>
                                     </div>
                                 </div>
                             </div>
                         </div>
                     </div>
                 </div>
+          
+                  <!-- Pagination Controls -->
+<b-pagination 
+  v-model="currentPage"
+  :total-rows="totalOrders"
+  :per-page="getPerPageSelection"
+  @change="onPageChange"
+  class="my-0 justify-content-end"
+></b-pagination>
+
+
+
             </div>
             <div class="address-section" v-else>
                 <div class="address-wrapper" v-if="!addAddressMode">
@@ -262,13 +277,21 @@
 import { del } from "vue";
 import { EPharmacyService, userService } from "../../services";
 import { GmapMap, GmapMarker } from "vue2-google-maps";
-import { ORDER_STATUSES } from "../../constants/epharmacy";
+import { ORDER_STATUSES ,ORDER_MODES} from "../../constants/epharmacy";
 import { mapGetters } from "vuex";
 
 export default {
     name: 'my-account',
     data() {
         return {
+            totalRows: 1,
+            currentPage: 1,
+            getPerPageSelection: 5,
+            totalOrders: 0, // Total records from API
+            orders: [],
+
+
+            ORDER_MODES,
             tabs: [
                 { title: 'my-orders' },
                 { title: 'addresses' },
@@ -285,7 +308,6 @@ export default {
             },
             deliveryMethodQuery: {},
             addressPicker: false,
-            orders: [],
             center: { lat: 37.7749, lng: -122.4194 },
             marker: {
                 position: null,
@@ -492,18 +514,30 @@ export default {
         },
 
         getMyOrders() {
-            let query = `?status=${this.activeOrderTab}`;
-            if (this.activeOrderTab === 'preOrder') {
-                query = '?is_pre_order=1';
-            }
+            // let query = `?status=${this.activeOrderTab}`;
+            // if (this.activeOrderTab === 'preOrder') {
+            //     query = '?is_pre_order=1';
+            // }
+               let query = `?status=${this.activeOrderTab}&page=${this.currentPage}`;
+    if (this.activeOrderTab === 'preOrder') {
+        query = `?is_pre_order=1&page=${this.currentPage}`;
+    }
             EPharmacyService.getMyOrders(query).then((resp) => {
                 const { status } = resp.data;
                 if (status) {
                     const items = resp.data.data.items;
                     this.orders = items;
+                    this.totalOrders = resp.data.data.total_records;
                 }
             })
         },
+
+        // Add page change handler
+  onPageChange(page) {
+    this.currentPage = page;
+    this.getMyOrders();
+  },
+
         getUserAddresses() {
             EPharmacyService.getUserAddresses().then((resp) => {
                 const { status } = resp.data;
@@ -888,6 +922,11 @@ export default {
                                 color: #1E445C;
                                 font-size: 12px;
                             }
+                            span{
+                                img{
+                                     filter: brightness(0) saturate(100%) invert(18%) sepia(40%) saturate(1203%) hue-rotate(183deg) brightness(89%) contrast(93%);
+                                }
+                            }
                         }
                     }
 
@@ -1001,6 +1040,8 @@ export default {
                                     .schedule {
                                         display: flex;
                                         gap: .5em;
+                                            width: 235px;
+
                                     }
 
                                     .calendar-icon {
