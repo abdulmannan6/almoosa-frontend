@@ -148,6 +148,18 @@
                         </div>
                     </div>
                 </div>
+          
+                  <!-- Pagination Controls -->
+<b-pagination 
+  v-model="currentPage"
+  :total-rows="totalOrders"
+  :per-page="getPerPageSelection"
+  @change="onPageChange"
+  class="my-0 justify-content-end"
+></b-pagination>
+
+
+
             </div>
             <div class="address-section" v-else>
                 <div class="address-wrapper" v-if="!addAddressMode">
@@ -272,6 +284,13 @@ export default {
     name: 'my-account',
     data() {
         return {
+            totalRows: 1,
+            currentPage: 1,
+            getPerPageSelection: 5,
+            totalOrders: 0, // Total records from API
+            orders: [],
+
+
             ORDER_MODES,
             tabs: [
                 { title: 'my-orders' },
@@ -289,7 +308,6 @@ export default {
             },
             deliveryMethodQuery: {},
             addressPicker: false,
-            orders: [],
             center: { lat: 37.7749, lng: -122.4194 },
             marker: {
                 position: null,
@@ -496,18 +514,30 @@ export default {
         },
 
         getMyOrders() {
-            let query = `?status=${this.activeOrderTab}`;
-            if (this.activeOrderTab === 'preOrder') {
-                query = '?is_pre_order=1';
-            }
+            // let query = `?status=${this.activeOrderTab}`;
+            // if (this.activeOrderTab === 'preOrder') {
+            //     query = '?is_pre_order=1';
+            // }
+               let query = `?status=${this.activeOrderTab}&page=${this.currentPage}`;
+    if (this.activeOrderTab === 'preOrder') {
+        query = `?is_pre_order=1&page=${this.currentPage}`;
+    }
             EPharmacyService.getMyOrders(query).then((resp) => {
                 const { status } = resp.data;
                 if (status) {
                     const items = resp.data.data.items;
                     this.orders = items;
+                    this.totalOrders = resp.data.data.total_records;
                 }
             })
         },
+
+        // Add page change handler
+  onPageChange(page) {
+    this.currentPage = page;
+    this.getMyOrders();
+  },
+
         getUserAddresses() {
             EPharmacyService.getUserAddresses().then((resp) => {
                 const { status } = resp.data;

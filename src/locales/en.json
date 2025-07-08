@@ -1240,5 +1240,6 @@
 "yourOrderIsOutForDelivery": "Your order is out for delivery",
 "yourOrderHasBeenDeliveredAt": "Your order has been delivered at",
 "productDiscontinued": "Product Discontinued",
-"removeDiscontinuedProductsToProceed": "Remove discontinued product(s) to proceed"
+"removeDiscontinuedProductsToProceed": "Remove discontinued product(s) to proceed",
+"writeYourissue":"Write your issue here..."
 }
