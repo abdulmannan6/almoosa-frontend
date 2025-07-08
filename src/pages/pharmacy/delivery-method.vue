@@ -405,6 +405,13 @@ export default {
       "clearCartProducts",
       "removeOrderData",
     ]),
+
+
+    goToReturnPolicy(){
+      this.$router.push({
+        name: "Return Policy",
+      });
+    },
     placeOrder() {
       this.navigateTo("Order Placed");
     },
