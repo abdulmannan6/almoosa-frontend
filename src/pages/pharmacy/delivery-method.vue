@@ -407,7 +407,7 @@ export default {
     ]),
 
 
-    goToReturnPolicy(){
+    goToReturnPolicy() {
       this.$router.push({
         name: "Return Policy",
       });
@@ -1265,6 +1265,9 @@ export default {
     canAddDeliveryAmountToWallet() {
       return this.order.wallet_amount < this.paymentSummary.totalAmount.amount && this.userWalletAmount > this.order.wallet_amount;
     },
+    isDiscountProductAlreadyInTheCart(product) {
+      return this.products.find((p) => p.PRODUCT_ID === product.FREE_PRODUCT_ID);
+    },
     isPayingByWalletFullAmount() {
       return this.order.paymentSubType === 'full'
     }
@@ -1493,9 +1496,6 @@ export default {
 
         return product;
       })
-    },
-    isDiscountProductAlreadyInTheCart(product) {
-      return this.products.find((p) => p.PRODUCT_ID === product.FREE_PRODUCT_ID);
     },
     summaryItems() {
       let totalAmountExcelVat = 0;
