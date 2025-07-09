@@ -45,7 +45,8 @@ export const EPharmacyService = {
   getOrderChat,
   sendOrderMessage,
   getOrderChatUnreadCount,
-  markOrderChatAsRead
+  markOrderChatAsRead,
+  reorderProducts
 }
 
 
@@ -138,6 +139,14 @@ function addToCart(data) {
     method: apiPath.ePharmacy.addToCart().method,
     url: apiPath.ePharmacy.addToCart().url,
     data
+  })
+}
+
+function reorderProducts(orderId) {
+  return axios({
+    method: apiPath.ePharmacy.reorderProducts(orderId).method,
+    url: apiPath.ePharmacy.reorderProducts(orderId).url,
+    data: {}
   })
 }
 
