@@ -312,7 +312,15 @@ export default {
       }
     },
     canIncreaseProductQuantity() {
-      return (this.product.STOCK_QUANTITY || 0) > 0;
+      if (this.isBundleOffer()) {
+        if (this.areBuyAndFreeProductsSame()) {
+          return this.product.STOCK_QUANTITY >= (this.product.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY + this.product.OFFER_PRODUCT_FREE_PRODUCT_QUANTITY)
+        } else {
+          return (this.product.STOCK_QUANTITY >= this.product.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY) && (this.product.FREE_PRODUCT_STOCK_QUANTITY >= this.product.OFFER_PRODUCT_FREE_PRODUCT_QUANTITY);
+        }
+      } else {
+        return (this.product.STOCK_QUANTITY || 0) > 0;
+      }
     },
     increaseProductQuantity(shouldNavigate = false) {
       if (this.canIncreaseProductQuantity(this.product)) {
