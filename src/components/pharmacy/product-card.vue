@@ -71,7 +71,7 @@
             <div class="img">
               <img src="../../assets/images/pharmacy/Riyal_red.svg" alt="" v-if="isOfferProduct()">
               <img src="../../assets/images/pharmacy/Riyal_black.svg" alt="" v-if="!isOfferProduct()">
-            </div> {{ product.PRICE_WITH_DISCOUNT.toFixed(2) }}
+            </div> {{ formatProductPrice(product.PRICE_WITH_DISCOUNT) }}
           </div>
           <div class="price obselete" v-if="product.PRICE_WITHOUT_DISCOUNT !== product.PRICE_WITH_DISCOUNT">
             {{ formatProductPrice(product.PRICE_WITHOUT_DISCOUNT) }}

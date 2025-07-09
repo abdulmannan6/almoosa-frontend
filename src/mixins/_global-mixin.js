@@ -573,8 +573,17 @@ export default {
         removeDateTime(date) {
             return this.dateFormatter(date, "YYYY-MM-DD", false, "en")
         },
+        formatTime(date) {
+            return this.dateFormatter(date, 'hh:mm A', false, 'en');
+        },
         formatDate(date) {
             return this.dateFormatter(date, "DD-MM-YYYY", false, "en")
+        },
+        getDateFromFormattedString(date, dateFormat = 'DD/MM/YYYY hh:mm A', format = 'DD/MM/YYYY') {
+            return this.moment(date, dateFormat).format(format)
+        },
+        getTimeFromFormattedString(date, dateFormat = 'DD/MM/YYYY hh:mm A', format = 'hh:mm A') {
+            return this.moment(date, dateFormat).format(format)
         },
         getLongMonthDayFromDate(date) {
             return this.dateFormatter(date, 'MMMM, D dddd')

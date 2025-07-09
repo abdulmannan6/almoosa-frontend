@@ -13,7 +13,7 @@
                 <span v-if="showCancelForm">{{ $t('cancel-your-order') }}</span>
                 <!-- <span v-else>{{ $t(order.STATUS + '') }}</span> -->
                 <span v-else-if="(orderStatus == 'active' || orderStatus == 'completed')">{{ $t(`${orderStatus}-order`)
-                    }}</span>
+                }}</span>
                 <span v-else class="danger">{{ $t(`${orderStatus}-order`) }}</span>
             </div>
             <div></div>
@@ -124,10 +124,18 @@
                             <div class="product-desc">
                                 <div class="product-title w300">
                                     <span>{{ getLangSpecifiedString(product.PRODUCT_NAME_EN, product.PRODUCT_NAME_AR)
-                                    }}</span>
+                                        }}</span>
                                 </div>
+                                <div class="offer-detail" v-html="getOfferTag(product)"
+                                    :class="{ link: canGoToOffer(product) }" v-if="isOfferProduct(product)"
+                                    @click="goToOfferDetail(product)"></div>
                                 <div class="product-price">
-                                    <span>{{ $t('SAR') }} {{ formatProductPrice(product.TOTAL_PRICE) }}</span>
+                                    <span><img src="../../assets/images/pharmacy/riyal-green.svg" /> {{
+                                        formatProductPrice(product.TOTAL_PRICE) }}</span>
+                                    <template v-if="hasSomeDiscount(product)">
+                                        <span class="obselete"> {{ formatProductPrice(product.ACTUAL_TOTAL_PRICE)
+                                            }}</span>
+                                    </template>
                                 </div>
                             </div>
                         </div>
@@ -156,23 +164,6 @@
                         </div>
                     </div>
 
-                    <!-- <div class="delivery-address-section" >
-                        <div class="delivery-address-header">
-                            <div class="heading">
-                                <span>{{ $t('delivery-address') }}</span>
-                            </div>
-                        </div>
-
-                        <div class="address-detail">
-                            <div class="region-name">
-                                <span>AL-KHOBAR Asharqia</span>
-                            </div>
-                            <div class="street-address w300">
-                                Flat no. 25, Building no. 12, Street no. 17, Dammam, Saudi Arabia
-                            </div>
-                        </div>
-                    </div> -->
-
                     <div class="pickup-time-section">
                         <div class="heading">
                             <span>{{ $t('order-schedule') }}</span>
@@ -180,13 +171,13 @@
                         <div class="input-field">
                             <label for="">{{ $t('orderCreatedDateTime') }}</label>
                             <div class="field-part">
-                                <div class="input">{{ formatDateTime(order.ORDER_DATE) }}</div>
+                                <div class="input">{{ order.CREATED_AT }}</div>
                             </div>
                         </div>
                         <div class="input-field" v-if="order.SCHEDULE_DATE">
                             <label for="">{{ $t('orderScheduleDateTime') }}</label>
                             <div class="field-part">
-                                <div class="input">{{ order.SCHEDULE_DATE ? formatDateTime(order.SCHEDULE_DATE) : '-' }}
+                                <div class="input">{{ order.SCHEDULE_DATE || '-' }}
                                 </div>
                             </div>
                         </div>
@@ -196,7 +187,7 @@
                             <span>{{ $t('Order Summary') }}</span>
                         </div>
                         <div class="summary-items w300" v-if="showCancelForm">
-                            <div class="particular-summary-item" v-for="(summary, index) of summaryItems"
+                            <div class="particular-summary-item" v-for="(summary, index) of summary"
                                 :class="{ divider: index == 3 }">
                                 <div class="item-name">
                                     <span>{{ $t(summary.title) }}</span>
@@ -261,13 +252,13 @@
                         <div class="input-field">
                             <label for="">{{ $t('orderCreatedDateTime') }}</label>
                             <div class="field-part">
-                                <div class="input">{{ formatDateTime(order.ORDER_DATE) }}</div>
+                                <div class="input">{{ order.CREATED_AT }}</div>
                             </div>
                         </div>
                         <div class="input-field">
                             <label for="">{{ $t('orderScheduleDateTime') }}</label>
                             <div class="field-part">
-                                <div class="input">{{ order.SCHEDULE_DATE ? formatDateTime(order.SCHEDULE_DATE) : '-' }}
+                                <div class="input">{{ order.SCHEDULE_DATE || '-' }}
                                 </div>
                             </div>
                         </div>
@@ -278,7 +269,7 @@
                         </div>
 
                         <div class="summary-items w300">
-                            <div class="particular-summary-item" v-for="(summary, index) of summaryItems"
+                            <div class="particular-summary-item" v-for="(summary, index) of summary"
                                 :class="{ divider: index == 3 }">
                                 <div class="item-name">
                                     <span>{{ $t(summary.title) }}</span>
@@ -383,41 +374,6 @@
                                 </div>
                             </div>
                         </div>
-
-
-
-
-
-
-                        <!-- <div class="particular-chat">
-                            <div class="chat-header">
-                                <div class="profile-image">
-                                    <img src="../../assets/images/pharmacy/arab-man-image.png" alt="">
-                                </div>
-                                <div class="personal-detail w300">
-                                    <div class="account-name">{{ $t('me') }}</div>
-                                    <div class="online-status">{{ $t('mins-ago', { minutes: 10 }) }}</div>
-                                </div>
-                            </div>
-
-                            <div class="message-section w300">
-                                <div class="message">
-                                    {{ $t('invalid-prescription-description') }}
-                                </div>
-                                <div class="images">
-                                    <div class="images-wrapper">
-                                        <div class="particular-prescription" v-for="image of [1, 1, 1, 1]">
-                                            <div class="presc-image">
-                                                <img src="../../assets/images/pharmacy/dummy-prescription.png" alt="">
-                                            </div>
-                                            <div class="delete-icon">
-                                                <img src="../../assets/images/pharmacy/delete-icon.svg" alt="">
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div> -->
                     </div>
                 </div>
                 <template v-else>
@@ -447,49 +403,22 @@
                             <div class="input-field">
                                 <label for="">{{ $t('orderCreatedDateTime') }}</label>
                                 <div class="field-part">
-                                    <div class="input">{{ formatDateTime(order.ORDER_DATE) }}</div>
+                                    <div class="input">{{ order.CREATED_AT }}</div>
                                 </div>
                             </div>
                             <div class="input-field">
                                 <label for="">{{ $t('orderScheduleDateTime') }}</label>
                                 <div class="field-part">
-                                    <div class="input">{{ order.SCHEDULE_DATE ? formatDateTime(order.SCHEDULE_DATE) :
-                                        '-' }}</div>
+                                    <div class="input">{{ order.SCHEDULE_DATE || '-' }}</div>
                                 </div>
                             </div>
                         </div>
-
-
-                        <!-- <div class="payment-summary">
-                            <div class="heading">
-                                <span>{{ $t('Order Summary') }}</span>
-                            </div>
-                            <div class="summary-items w300">
-                                <div class="particular-summary-item" v-for="(summary, index) of summaryItems"
-                                    :class="{ divider: index == 3 }">
-                                    <div class="item-name">
-                                        <span>{{ summary.title }}</span>
-                                    </div>
-                                    <div class="item-amount">
-                                        <span>{{ summary.amount }}</span>
-                                    </div>
-                                </div>
-                                <div class="total-amount w500">
-                                    <div class="title">
-                                        <span>{{ $t("total-amount") }}</span>
-                                    </div>
-                                    <div class="amount">
-                                        <span>{{ $t('SAR') }} {{ totalAmount }}</span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div> -->
                         <div class="payment-summary">
                             <div class="heading">
                                 <span>{{ $t('Order Summary') }}</span>
                             </div>
                             <div class="summary-items w300">
-                                <div class="particular-summary-item" v-for="(summary, index) of summaryItems"
+                                <div class="particular-summary-item" v-for="(summary, index) of summary"
                                     :class="{ divider: index == 3 }">
                                     <div class="item-name">
                                         <span>{{ $t(summary.title) }}</span>
@@ -504,7 +433,7 @@
                                     </div>
                                     <div class="amount">
                                         <span>
-                                        <img src="../../assets/images/pharmacy/Riyal_white.svg" alt="">
+                                            <img src="../../assets/images/pharmacy/Riyal_white.svg" alt="">
                                             {{ totalAmount }}</span>
                                     </div>
                                 </div>
@@ -523,7 +452,7 @@
                         <div class="options-wrapper">
                             <div class="particular-option w300" v-for="reason of cancellationReasons">
                                 <div class="checkbox-field">
-                                    <input type="checkbox"  :id="reason.title" :checked="reason.title === cancelReason"
+                                    <input type="checkbox" :id="reason.title" :checked="reason.title === cancelReason"
                                         @change="handleChangeCancelReason(reason.title)"
                                         :readonly="reason.title === cancelReason">
                                 </div>
@@ -532,7 +461,8 @@
                         </div>
 
                         <div class="other-reason-field" v-if="cancelReason === 'other'">
-                            <textarea :placeholder="$t('writeYourissue')" name="" id="" rows="7" v-model="cancelDescription"></textarea>
+                            <textarea :placeholder="$t('writeYourissue')" name="" id="" rows="7"
+                                v-model="cancelDescription"></textarea>
                         </div>
                     </div>
 
@@ -550,7 +480,7 @@
 </template>
 
 <script>
-import { CHAT_TYPES, ORDER_MODES, ORDER_STATUSES } from "../../constants/epharmacy";
+import { CHAT_TYPES, OFFER_TYPES, ORDER_MODES, ORDER_STATUSES } from "../../constants/epharmacy";
 import { EPharmacyService, userService } from "../../services";
 export default {
     name: 'order-detail',
@@ -617,7 +547,7 @@ export default {
             pickupProgresses: [
                 {
                     title: 'order-placed',
-                    description: 'weHaveReceivedYourOrderAt',
+                    description: 'weHaveReceivedYourOrder',
                     status: 'done',
                     date: '',
                     time: '',
@@ -625,7 +555,7 @@ export default {
                 },
                 {
                     title: 'order-confirmed',
-                    description: 'weHaveBeenConfirmedAt',
+                    description: 'weHaveBeenConfirmed',
                     status: 'pending',
                     date: '',
                     time: '',
@@ -633,7 +563,7 @@ export default {
                 },
                 {
                     title: 'order-processed',
-                    description: 'weArePreparingYourOrderAt',
+                    description: 'weArePreparingYourOrder',
                     status: 'pending',
                     date: '',
                     time: '',
@@ -641,7 +571,7 @@ export default {
                 },
                 {
                     title: 'delivered',
-                    description: 'yourOrderHasBeenDeliveredAt',
+                    description: 'yourOrderHasBeenDelivered',
                     status: 'pending',
                     date: '',
                     time: '',
@@ -654,6 +584,7 @@ export default {
                 { title: 'Total VAT', amount: 0 },
                 { title: 'Coupon Discount', amount: 0 },
                 { title: 'shippingCharges', amount: 0 },
+                { title: 'fastDeliveryCharges', amount: 0 },
             ],
             cancelReason: '',
             cancelDescription: '',
@@ -671,7 +602,6 @@ export default {
                 { title: 'other' },
             ],
             totalAmount: 0,
-            vatTax: 0,
             orderStatus: '',
             showCancelForm: false
         }
@@ -682,6 +612,38 @@ export default {
                 this.handleCancelOrder();
             } else {
                 this.showCancelForm = true;
+            }
+        },
+        isOfferProduct(product) {
+            return product.OFFER;
+        },
+        getOfferTag(product) {
+            if (product.OFFER.TYPE === OFFER_TYPES.FLAT_DISCOUNT) {
+                if (product.OFFER_DISCOUNT_TYPE === 'percentage') {
+                    return `${product.OFFER_DISCOUNT_VALUE}% ${this.$t('off')}`;
+                } else {
+                    return `<img src="${require('../../assets/images/pharmacy/Riyal_red.svg')}" alt="SAR" class="currency-icon" /> 
+          ${this.formatProductPrice(product.OFFER_DISCOUNT_VALUE)} ${this.$t('off')}`;
+                }
+            } else if (product.OFFER.TYPE === OFFER_TYPES.BUNDLE_DISCOUNT) {
+                return this.$t('bundleOffer')
+            } else if (product.OFFER.TYPE === OFFER_TYPES.VALUE_BASED_DISCOUNT) {
+                return this.$t('specialOffer')
+            } else {
+                const result = (product.OFFER.TYPE || '').replace(/BUY_(\d+)_GET_(\d+)/, (_, x, y) => `${x} + ${y} ${this.$t('free')}`);
+                return result;
+            }
+        },
+        hasSomeDiscount(product) {
+            return this.isOfferProduct(product) && product.TOTAL_PRICE !== product.ACTUAL_TOTAL_PRICE
+        },
+        canGoToOffer(product) {
+            return product.OFFER_TYPE === OFFER_TYPES.VALUE_BASED_DISCOUNT
+        },
+        goToOfferDetail(product) {
+            if (this.canGoToOffer(product)) {
+                const offer = product.OFFER;
+                this.$router.push({ name: 'Offer Detail', query: { offer: JSON.stringify(offer) } });
             }
         },
         goBack() {
@@ -702,40 +664,40 @@ export default {
                 const { status = false, data: order = {} } = resp.data || {};
                 if (status) {
                     this.order = order;
+                    this.order.CREATED_AT = this.formatDateTime(this.order.CREATED_AT, false);
+                    if (this.order.SCHEDULE_DATE) this.order.SCHEDULE_DATE = this.formatDateTime(this.order.SCHEDULE_DATE, false);
                     if (this.order.STATUS === ORDER_STATUSES.REJECTED) this.setupGetOrderChat();
                     const logs = this.order.LOGS;
                     if (this.isPickupOrder()) {
-                        this.pickupProgresses[0].date = this.getDate(this.order.CREATED_AT);
-                        this.pickupProgresses[0].time = this.getTimeFromDate(this.order.CREATED_AT);
+                        this.pickupProgresses[0].date = this.getDateFromFormattedString(this.order.CREATED_AT);
+                        this.pickupProgresses[0].time = this.getTimeFromFormattedString(this.order.CREATED_AT);
                         this.pickupProgresses.forEach((progress, index) => {
                             const log = logs.find(l => l.ACTION === progress.log);
                             if (log) {
+                                log.UPDATED_AT = this.dateFormatter(log.UPDATED_AT, false)
                                 progress.status = 'done';
-                                progress.date = this.getDate(log.UPDATED_AT);
-                                progress.time = this.getTimeFromDate(log.UPDATED_AT);
+                                progress.date = this.getDateFromFormattedString(log.UPDATED_AT);
+                                progress.time = this.getTimeFromFormattedString(log.UPDATED_AT);
                                 if (index !== this.pickupProgresses.length - 1) this.pickupProgresses[index + 1].status = 'active'
                             }
                         })
                     } else {
-                        this.progresses[0].date = this.getDate(this.order.CREATED_AT);
-                        this.progresses[0].time = this.getTimeFromDate(this.order.CREATED_AT);
+                        this.progresses[0].date = this.getDateFromFormattedString(this.order.CREATED_AT);
+                        this.progresses[0].time = this.getTimeFromFormattedString(this.order.CREATED_AT);
+                        console.log(this.progresses[0].date, 'date');
+                        console.log(this.progresses[0].time, 'time');
                         this.progresses.forEach((progress, index) => {
                             const log = logs.find(l => l.ACTION === progress.log);
                             if (log) {
+                                log.UPDATED_AT = this.dateFormatter(log.UPDATED_AT, false)
                                 progress.status = 'done';
-                                progress.date = this.getDate(log.UPDATED_AT);
-                                progress.time = this.getTimeFromDate(log.UPDATED_AT);
+                                progress.date = this.getDateFromFormattedString(log.UPDATED_AT);
+                                progress.time = this.getTimeFromFormattedString(log.UPDATED_AT);
                                 if (index !== this.progresses.length - 1) this.progresses[index + 1].status = 'active'
                             }
                         })
                     }
-                    this.summaryItems[0].amount = this.order.SUB_TOTAL.toFixed(2);
-                    this.summaryItems[1].amount = (this.order.VAT_AMOUNT + this.order.SUB_TOTAL).toFixed(2);
-                    this.summaryItems[2].amount = this.order.VAT_AMOUNT.toFixed(2);
-                    this.summaryItems[3].amount = this.order.COUPON_DISCOUNT.toFixed(2);
-                    this.summaryItems[4].amount = this.order.SHIPPING_CHARGES.toFixed(2);
-                    this.totalAmount = this.order.AMOUNT.toFixed(2);
-                    this.vatTax = this.order.VAT_PERCENTAGE.toFixed(2);
+                    this.totalAmount = this.formatProductPrice(this.order.AMOUNT)
                 }
             })
         },
@@ -882,12 +844,41 @@ export default {
         },
         isOrderRejected() {
             return this.order.STATUS === ORDER_STATUSES.REJECTED;
+        },
+        isDeliveryOrder() {
+            return this.order.ORDER_MODE === ORDER_MODES.FAST_DELIVERY || this.order.ORDER_MODE === ORDER_MODES.NORMAL_DELIVERY
         }
     },
     computed: {
         orderProgress() {
-            console.log(this.isPickupOrder(), 'ispickuporder')
             return this.isPickupOrder() ? this.pickupProgresses : this.progresses;
+        },
+        summary() {
+            const summaryItems = [...this.summaryItems.map(i => ({ ...i }))];
+            summaryItems[0].amount = this.order.SUB_TOTAL
+            summaryItems[1].amount = (this.order.VAT_AMOUNT + this.order.SUB_TOTAL)
+            summaryItems[2].amount = this.order.VAT_AMOUNT
+            summaryItems[3].amount = this.order.COUPON_DISCOUNT
+            summaryItems[4].amount = this.order.SHIPPING_CHARGES
+            summaryItems[5].amount = this.order.FAST_SHIPPING_CHARGES;
+
+            if (this.isDeliveryOrder()) {
+                if (this.order.TOTAL_DISTANCE > this.order.DELIVERY_BASE_DISTANCE) {
+                    let deliveryAmount = this.order.SHIPPING_CHARGES;
+                    const rem = this.order.TOTAL_DISTANCE - this.order.DELIVERY_BASE_DISTANCE;
+                    const div = Math.ceil(rem / this.order.DELIVERY_EXTRA_DISTANCE_RATE);
+                    deliveryAmount += div * this.order.DELIVERY_EXTRA_AMOUNT;
+                    summaryItems[4].amount = deliveryAmount;
+                }
+            }
+            if (!this.order.FAST_SHIPPING_CHARGES) summaryItems.splice(5, 1)
+
+            summaryItems.map(i => {
+                i.amount = this.formatProductPrice(i.amount);
+                return i;
+            })
+
+            return summaryItems;
         }
     },
     beforeDestroy() {
@@ -911,6 +902,18 @@ export default {
     display: flex;
     flex-direction: column;
     gap: 2em;
+
+    .offer-detail {
+        font-size: 12px;
+        font-weight: 400;
+        color: #DB2D2D;
+
+        &.link {
+            cursor: pointer;
+            text-transform: uppercase;
+            text-decoration: underline;
+        }
+    }
 
 
 
@@ -1325,6 +1328,13 @@ export default {
                                 font-size: 16px;
                                 font-weight: 400;
                                 color: var(--theme-default);
+                                display: flex;
+                                gap: .5em;
+
+                                span.obselete {
+                                    color: lightgray;
+                                    text-decoration: line-through;
+                                }
                             }
                         }
                     }
