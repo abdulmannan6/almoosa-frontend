@@ -966,6 +966,7 @@ export default {
           this.products = products.map((product) => {
             product.CART_COUNT = product.CART_QUANTITY;
             if (this.isBundleOffer(product)) {
+              product.PRODUCT_IS_NO_STOCK = product.PRODUCT_IS_NO_STOCK || product.FREE_PRODUCT_IS_NO_STOCK;
               for (let i = 0; i < product.CART_COUNT; i++) {
                 let buyQuantityToDecrease = product.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY;
                 let freeQuantityToDecrease = product.OFFER_PRODUCT_FREE_PRODUCT_QUANTITY;
