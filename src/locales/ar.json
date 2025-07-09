@@ -1239,7 +1239,11 @@
   "yourOrderHasBeenDeliveredAt": "تم تسليم طلبك في",
   "productDiscontinued": "المنتج متوقف",
   "removeDiscontinuedProductsToProceed": "قم بإزالة المنتج (المنتجات) المتوقفة للمتابعة",
-"writeYourissue":"اكتب مشكلتك هنا..."
+  "writeYourissue":"اكتب مشكلتك هنا...",
+  "orderCancellationDateTime":"إلغاء الطلب التاريخ الوقت",
+ "orderRejectedDateTime":"طلب مرفوض التاريخ الوقت"
+
+
 
 
 }

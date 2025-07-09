@@ -1241,5 +1241,8 @@
 "yourOrderHasBeenDelivered": "Your order has been delivered at",
 "productDiscontinued": "Product Discontinued",
 "removeDiscontinuedProductsToProceed": "Remove discontinued product(s) to proceed",
-"writeYourissue":"Write your issue here..."
+"writeYourissue":"Write your issue here...",
+"orderCancellationDateTime":"order cancellation Date Time",
+"orderRejectedDateTime":"order Rejected Date Time"
+
 }

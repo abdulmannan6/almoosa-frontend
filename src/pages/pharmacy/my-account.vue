@@ -110,7 +110,7 @@
                             </div>
                             <div class="order-schedule-section">
                                 <div class="schedule-wrapper">
-                                    <div class="particular-schedule">
+                                    <div class="particular-schedule" v-if="activeOrderTab === 'active'">
                                         <div class="calendar-icon">
                                             <img src="../../assets/images/pharmacy/green-calendar.svg" alt="">
                                         </div>
@@ -121,8 +121,8 @@
                                             <div class="schedule-text w200">{{ order.CREATED_AT }}</div>
                                         </div>
                                     </div>
-                                    <div class="particular-schedule"
-                                        v-if="order.ORDER_MODE != ORDER_MODES.PICKUP_NOW && order.ORDER_MODE != ORDER_MODES.FAST_DELIVERY">
+                                    <div class="particular-schedule" 
+                                        v-if="activeOrderTab === 'active' && order.ORDER_MODE != ORDER_MODES.PICKUP_NOW && order.ORDER_MODE != ORDER_MODES.FAST_DELIVERY">
                                         <div class="calendar-icon">
                                             <img src="../../assets/images/pharmacy/green-calendar.svg" alt="">
                                         </div>
@@ -132,6 +132,30 @@
                                             </div>
                                             <div class="schedule-text w200">{{ order.SCHEDULE_DATE }}
                                             </div>
+                                        </div>
+                                    </div>
+                                          <!-- for  cancellation date  -->
+                                    <div class="particular-schedule" v-if="activeOrderTab === 'cancelled'">
+                                        <div class="calendar-icon">
+                                            <img src="../../assets/images/pharmacy/green-calendar.svg" alt="">
+                                        </div>
+                                        <div class="schedule">
+                                            <div class="heading">
+                                                <span>{{ $t('orderCancellationDateTime') }}</span>
+                                            </div>
+                                            <div class="schedule-text w200">{{ order.CANCELLATION_DATE }}</div>
+                                        </div>
+                                    </div>
+                                          <!-- for  reject date  -->
+                                    <div class="particular-schedule" v-if="activeOrderTab === 'rejected'" >
+                                        <div class="calendar-icon">
+                                            <img src="../../assets/images/pharmacy/green-calendar.svg" alt="">
+                                        </div>
+                                        <div class="schedule">
+                                            <div class="heading">
+                                                <span>{{ $t('orderRejectedDateTime') }}</span>
+                                            </div>
+                                            <div class="schedule-text w200">{{ order.REJECTION_DATE }}</div>
                                         </div>
                                     </div>
                                 </div>
