@@ -449,6 +449,10 @@ export default {
 
     if (this.product.PRICE_WITH_DISCOUNT < 0) this.product.PRICE_WITH_DISCOUNT = 0
     this.prevSavedQuantity = this.product.CART_COUNT || 0;
+
+    if (this.isBundleOffer()) {
+      this.product.PRODUCT_IS_NO_STOCK = this.product.PRODUCT_IS_NO_STOCK || this.product.FREE_PRODUCT_IS_NO_STOCK;
+    }
   },
 };
 </script>

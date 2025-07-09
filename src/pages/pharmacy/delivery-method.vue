@@ -1459,8 +1459,8 @@ export default {
               freeProductAmount -= product.OFFER_DISCOUNT_VALUE;
             }
             if (product.FREE_PRODUCT_STOCK_VAT_PERCENTAGE) {
-              freeProductVatAmount = (freeProductAmount * (product.STOCK_VAT_PERCENTAGE / 100));
-              freeProductOriginalAmount = (freeProductOriginalAmount * (product.STOCK_VAT_PERCENTAGE / 100))
+              freeProductVatAmount = (freeProductAmount * (product.FREE_PRODUCT_STOCK_VAT_PERCENTAGE / 100));
+              freeProductOriginalAmount += (freeProductOriginalAmount * (product.FREE_PRODUCT_STOCK_VAT_PERCENTAGE / 100))
               freeProductAmount += freeProductVatAmount
             }
             totalAmount = freeProductAmount + buyProductAmount;
