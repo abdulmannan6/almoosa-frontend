@@ -79,7 +79,8 @@
                                     <span>{{ $t(normalizeOrderStatus(order.STATUS)) }}</span>
                                 </div>
                             </div>
-                            <div class="capsule-btn" @click="goToReorder()" v-if="activeOrderTab !== 'preOrder'">
+                            <div class="capsule-btn" @click="reorderProducts(order.ID)"
+                                v-if="activeOrderTab !== 'preOrder'">
                                 <span class="text w200">{{ $t('reorder') }}</span>
                                 <img src="../../assets/images/pharmacy/reset-green-icon.svg" alt="">
                             </div>
@@ -422,8 +423,14 @@ export default {
             this.$router.push({ name: 'Delivery Method', query: this.deliveryMethodQuery })
             // this.$router.back();
         },
-        goToReorder() {
-            this.$router.push({ name: 'Add To Cart' })
+        reorderProducts(orderId) {
+            EPharmacyService.reorderProducts(orderId).then((resp) => {
+                const { status = false } = resp.data || {};
+                if (status) {
+                    this.successToast(this.$t('productsReorderedSuccessfully'));
+                    this.navigateTo('Add To Cart');
+                }
+            })
         },
         isSelectedAddress(address) {
             if (this.selectedDeliveryAddress) {

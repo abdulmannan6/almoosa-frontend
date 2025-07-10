@@ -1242,6 +1242,8 @@
 "productDiscontinued": "Product Discontinued",
 "removeDiscontinuedProductsToProceed": "Remove discontinued product(s) to proceed",
 "writeYourissue":"Write your issue here...",
+"productsReorderedSuccessfully": "Products reordered successfully"
+"writeYourissue":"Write your issue here...",
 "orderCancellationDateTime":"order cancellation Date Time",
 "orderRejectedDateTime":"order Rejected Date Time"
 

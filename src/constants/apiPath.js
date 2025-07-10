@@ -77,12 +77,12 @@ export const apiPath = {
         },
         searchDoctors: (speciality, clinic, bookingType, currentLang, query, limit = 0, page = 1, from, to, date) => {
             let queryString = '';
-            if(limit){
+            if (limit) {
                 queryString += "?limit=" + limit + "&page=" + page;
             } else {
                 queryString += "?fetch_all=true";
             }
-            if(query){
+            if (query) {
                 queryString += "&query=" + query;
             }
             if (speciality) {
@@ -94,10 +94,10 @@ export const apiPath = {
             if (bookingType) {
                 queryString += "&method=" + bookingType.toUpperCase();
             }
-            if(date) {
+            if (date) {
                 queryString += "&date=" + date;
             }
-            if (from && to){
+            if (from && to) {
                 queryString += "&from_time=" + from + "&to_time=" + to;
                 // queryString += `&from_time=${encodeURIComponent(from)}&to_time=${encodeURIComponent(to)}`;
             }
@@ -294,6 +294,7 @@ export const apiPath = {
         getOrderChat: (id, type) => getApiObject('get', `orders/${id}/chats/${type}`),
         sendOrderMessage: (id) => getApiObject('post', `orders/${id}/chats`),
         getOrderChatUnreadCount: () => getApiObject('get', 'orders/unread-count'),
-        markOrderChatAsRead: (orderId, type) => getApiObject('post', `orders/${orderId}/mark-as-read/${type}`)
+        markOrderChatAsRead: (orderId, type) => getApiObject('post', `orders/${orderId}/mark-as-read/${type}`),
+        reorderProducts: (orderId) => getApiObject('post', `orders/${orderId}/reorder`)
     }
 }
