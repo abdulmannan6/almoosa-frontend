@@ -136,7 +136,7 @@
                                         </div>
                                     </div>
                                           <!-- for  cancellation date  -->
-                                    <div class="particular-schedule" v-if="activeOrderTab === 'cancelled'">
+                                    <div class="particular-schedule" v-if="activeOrderTab === 'cancelled' && order.CANCELLATION_DATE">
                                         <div class="calendar-icon">
                                             <img src="../../assets/images/pharmacy/green-calendar.svg" alt="">
                                         </div>
@@ -148,7 +148,7 @@
                                         </div>
                                     </div>
                                           <!-- for  reject date  -->
-                                    <div class="particular-schedule" v-if="activeOrderTab === 'rejected'" >
+                                    <div class="particular-schedule" v-if="activeOrderTab === 'rejected' && order.REJECTION_DATE" >
                                         <div class="calendar-icon">
                                             <img src="../../assets/images/pharmacy/green-calendar.svg" alt="">
                                         </div>
