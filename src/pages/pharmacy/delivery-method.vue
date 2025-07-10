@@ -1262,6 +1262,9 @@ export default {
         return false;
       }
     },
+    doesSpecialProductsExistAgainstFreeProduct(product) {
+      return this.products.some(p => p.FREE_PRODUCT_ID === product.PRODUCT_ID);
+    },
     canAddDeliveryAmountToWallet() {
       return this.order.wallet_amount < this.paymentSummary.totalAmount.amount && this.userWalletAmount > this.order.wallet_amount;
     },
@@ -1459,7 +1462,7 @@ export default {
             if (product.OFFER_DISCOUNT_TYPE === 'percentage') {
               freeProductAmount -= freeProductAmount * (product.OFFER_DISCOUNT_VALUE / 100);
             } else {
-              freeProductAmount -= product.OFFER_DISCOUNT_VALUE;
+              freeProductAmount -= (product.OFFER_DISCOUNT_VALUE * product.CART_COUNT);
             }
             if (product.FREE_PRODUCT_STOCK_VAT_PERCENTAGE) {
               freeProductVatAmount = (freeProductAmount * (product.FREE_PRODUCT_STOCK_VAT_PERCENTAGE / 100));
