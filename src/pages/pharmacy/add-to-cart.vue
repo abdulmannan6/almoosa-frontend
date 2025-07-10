@@ -118,10 +118,6 @@
                     +
                   </div>
                 </div>
-                <div class="quantity-section w200"
-                  v-else-if="!isProductOutOfStock(product) && !isProductOfferExpired(product)">
-                  <span class="free-quantity">{{ $t("quantity") }}: {{ product.CART_COUNT }}</span>
-                </div>
               </div>
             </div>
             <div class="lower-section">
@@ -626,8 +622,8 @@ export default {
       EPharmacyService.getProductById(this.productId).then((resp) => {
         const { status } = resp.data;
         if (status) {
-          const product = { ...resp.data.data, PRODUCT_QUANTITY: 1 };
-          products = [product];
+          const product = { ...resp.data.data, CART_COUNT: 1 };
+          this.products = [product];
         }
       });
     },
