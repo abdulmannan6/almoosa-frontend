@@ -1252,7 +1252,7 @@ export default {
 
                         &-left-part {
                             display: flex;
-                            gap: 1em;
+                               gap: 3em;
 
                             .progress-date {
                                 width: 40px;
@@ -1260,7 +1260,7 @@ export default {
                                 font-size: 14px;
                                 font-weight: 400;
                                 margin-top: -.5em;
-                                margin-right: 20px;
+                                
                             }
 
                             .progress-box {

@@ -175,6 +175,16 @@
                                 </div>
                             </div>
                         </div>
+                        <div class="bottom-section w200">
+                               <div class="reason w200" v-if="order.CANCELLATION_REASON">
+                                <span>{{ "Cancellation Reason" }}</span>
+                                <p>{{ order.CANCELLATION_REASON }}</p>
+                               </div>
+                               <div class="reason w200" v-if="order.CANCELLATION_MESSAGE">
+                                <span>{{ "Cancellation Message" }}</span>
+                                <p>{{ order.CANCELLATION_MESSAGE }}</p>
+                               </div>
+                        </div>
                     </div>
                 </div>
 
@@ -203,8 +213,6 @@
                                     <span>{{ address.ADDRESS }}</span>
                                 </div>
                             </div>
-
-
                         </div>
                         <div class="particular-address-right-part" v-if="!addressPicker">
                             <div class="delete-icon cp" @click="handleDeleteAddress(address.ID)">
@@ -1042,6 +1050,9 @@ export default {
                                 .address {
                                     width: 100%;
                                     word-wrap: break-word;
+                                    font-size: 12px;
+
+
                                 }
                             }
 
@@ -1116,6 +1127,25 @@ export default {
                                 text-transform: capitalize;
                             }
 
+                        }
+                    }
+                    .bottom-section{
+                        display: flex;
+                        gap: 10px;
+                        .reason{
+                            
+                            display: flex;
+                            flex-direction: column;
+                            gap:4px;
+                            span{
+                                color: #1E445C;
+                                margin: 0;
+                                font-size: 12px;
+                            }
+                             p{
+                                margin: 0;
+                                font-size: 11px;
+                            }
                         }
                     }
                 }
