@@ -579,10 +579,10 @@ export default {
         formatDate(date) {
             return this.dateFormatter(date, "DD-MM-YYYY", false, "en")
         },
-        getDateFromFormattedString(date, dateFormat = 'DD/MM/YYYY hh:mm A', format = 'DD/MM/YYYY') {
+        getDateFromFormattedString(date, dateFormat = 'YYYY-MM-DD hh:mm A', format = 'DD/MM/YYYY') {
             return this.moment(date, dateFormat).format(format)
         },
-        getTimeFromFormattedString(date, dateFormat = 'DD/MM/YYYY hh:mm A', format = 'hh:mm A') {
+        getTimeFromFormattedString(date, dateFormat = 'YYYY-MM-DD hh:mm A', format = 'hh:mm A') {
             return this.moment(date, dateFormat).format(format)
         },
         getLongMonthDayFromDate(date) {

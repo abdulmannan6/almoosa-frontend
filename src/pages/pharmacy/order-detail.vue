@@ -13,7 +13,7 @@
                 <span v-if="showCancelForm">{{ $t('cancel-your-order') }}</span>
                 <!-- <span v-else>{{ $t(order.STATUS + '') }}</span> -->
                 <span v-else-if="(orderStatus == 'active' || orderStatus == 'completed')">{{ $t(`${orderStatus}-order`)
-                    }}</span>
+                }}</span>
                 <span v-else class="danger">{{ $t(`${orderStatus}-order`) }}</span>
             </div>
             <div></div>
@@ -124,7 +124,7 @@
                             <div class="product-desc">
                                 <div class="product-title w300">
                                     <span>{{ getLangSpecifiedString(product.PRODUCT_NAME_EN, product.PRODUCT_NAME_AR)
-                                    }}</span>
+                                        }}</span>
                                 </div>
                                 <div class="offer-detail" v-html="getOfferTag(product)"
                                     :class="{ link: canGoToOffer(product) }" v-if="isOfferProduct(product)"
@@ -134,7 +134,7 @@
                                         formatProductPrice(product.TOTAL_PRICE) }}</span>
                                     <template v-if="hasSomeDiscount(product)">
                                         <span class="obselete"> {{ formatProductPrice(product.ACTUAL_TOTAL_PRICE)
-                                        }}</span>
+                                            }}</span>
                                     </template>
                                 </div>
                             </div>
@@ -171,7 +171,7 @@
                         <div class="input-field">
                             <label for="">{{ $t('orderCreatedDateTime') }}</label>
                             <div class="field-part">
-                                <div class="input">{{ order.CREATED_AT }}</div>
+                                <div class="input">{{ order.ORDER_DATE }}</div>
                             </div>
                         </div>
                         <div class="input-field" v-if="!isOrderCompleted()">
@@ -259,7 +259,7 @@
                         <div class="input-field">
                             <label for="">{{ $t('orderCreatedDateTime') }}</label>
                             <div class="field-part">
-                                <div class="input">{{ order.CREATED_AT }}</div>
+                                <div class="input">{{ order.ORDER_DATE }}</div>
                             </div>
                         </div>
                         <div class="input-field" v-if="!isOrderCompleted()">
@@ -417,7 +417,7 @@
                             <div class="input-field">
                                 <label for="">{{ $t('orderCreatedDateTime') }}</label>
                                 <div class="field-part">
-                                    <div class="input">{{ order.CREATED_AT }}</div>
+                                    <div class="input">{{ order.ORDER_DATE }}</div>
                                 </div>
                             </div>
                             <div class="input-field" v-if="isOrderCompleted()">
@@ -689,14 +689,14 @@ export default {
                 const { status = false, data: order = {} } = resp.data || {};
                 if (status) {
                     this.order = order;
-                    this.order.CREATED_AT = this.formatDateTime(this.order.CREATED_AT, false);
+                    this.order.ORDER_DATE = this.formatDateTime(this.order.ORDER_DATE, false);
                     if (this.order.SCHEDULE_DATE) this.order.SCHEDULE_DATE = this.formatDateTime(this.order.SCHEDULE_DATE, false);
                     if (this.order.COMPLETED_DATE) this.order.COMPLETED_DATE = this.formatDateTime(this.order.COMPLETED_DATE, false);
                     if (this.order.STATUS === ORDER_STATUSES.REJECTED) this.setupGetOrderChat();
                     const logs = this.order.LOGS;
                     if (this.isPickupOrder()) {
-                        this.pickupProgresses[0].date = this.getDateFromFormattedString(this.order.CREATED_AT);
-                        this.pickupProgresses[0].time = this.getTimeFromFormattedString(this.order.CREATED_AT);
+                        this.pickupProgresses[0].date = this.getDateFromFormattedString(this.order.ORDER_DATE);
+                        this.pickupProgresses[0].time = this.getTimeFromFormattedString(this.order.ORDER_DATE);
                         this.pickupProgresses.forEach((progress, index) => {
                             const log = logs.find(l => l.ACTION === progress.log);
                             if (log) {
@@ -708,8 +708,8 @@ export default {
                             }
                         })
                     } else {
-                        this.progresses[0].date = this.getDateFromFormattedString(this.order.CREATED_AT);
-                        this.progresses[0].time = this.getTimeFromFormattedString(this.order.CREATED_AT);
+                        this.progresses[0].date = this.getDateFromFormattedString(this.order.ORDER_DATE);
+                        this.progresses[0].time = this.getTimeFromFormattedString(this.order.ORDER_DATE);
                         console.log(this.progresses[0].date, 'date');
                         console.log(this.progresses[0].time, 'time');
                         this.progresses.forEach((progress, index) => {
