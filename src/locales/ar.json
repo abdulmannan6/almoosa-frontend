@@ -1240,5 +1240,6 @@
   "productDiscontinued": "المنتج متوقف",
   "removeDiscontinuedProductsToProceed": "قم بإزالة المنتج (المنتجات) المتوقفة للمتابعة",
   "writeYourissue":"اكتب مشكلتك هنا...",
-  "productsReorderedSuccessfully": "تمت إعادة ترتيب المنتجات بنجاح"
+  "productsReorderedSuccessfully": "تمت إعادة ترتيب المنتجات بنجاح",
+  "orderDeliveredDateTime": "تاريخ ووقت تسليم الطلب"
 }

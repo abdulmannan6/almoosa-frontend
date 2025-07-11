@@ -174,7 +174,14 @@
                                 <div class="input">{{ order.CREATED_AT }}</div>
                             </div>
                         </div>
-                        <div class="input-field" v-if="order.SCHEDULE_DATE">
+                        <div class="input-field" v-if="!isOrderCompleted()">
+                            <label for="">{{ $t('orderDeliveredDateTime') }}</label>
+                            <div class="field-part">
+                                <div class="input">{{ order.COMPLETED_DATE || '-' }}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="input-field" v-else-if="order.SCHEDULE_DATE">
                             <label for="">{{ $t('orderScheduleDateTime') }}</label>
                             <div class="field-part">
                                 <div class="input">{{ order.SCHEDULE_DATE || '-' }}
@@ -255,7 +262,14 @@
                                 <div class="input">{{ order.CREATED_AT }}</div>
                             </div>
                         </div>
-                        <div class="input-field">
+                        <div class="input-field" v-if="!isOrderCompleted()">
+                            <label for="">{{ $t('orderDeliveredDateTime') }}</label>
+                            <div class="field-part">
+                                <div class="input">{{ order.COMPLETED_DATE || '-' }}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="input-field" v-else-if="order.SCHEDULE_DATE">
                             <label for="">{{ $t('orderScheduleDateTime') }}</label>
                             <div class="field-part">
                                 <div class="input">{{ order.SCHEDULE_DATE || '-' }}
@@ -406,10 +420,18 @@
                                     <div class="input">{{ order.CREATED_AT }}</div>
                                 </div>
                             </div>
-                            <div class="input-field">
+                            <div class="input-field" v-if="!isOrderCompleted()">
+                                <label for="">{{ $t('orderDeliveredDateTime') }}</label>
+                                <div class="field-part">
+                                    <div class="input">{{ order.COMPLETED_DATE || '-' }}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="input-field" v-else-if="order.SCHEDULE_DATE">
                                 <label for="">{{ $t('orderScheduleDateTime') }}</label>
                                 <div class="field-part">
-                                    <div class="input">{{ order.SCHEDULE_DATE || '-' }}</div>
+                                    <div class="input">{{ order.SCHEDULE_DATE || '-' }}
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -614,16 +636,19 @@ export default {
                 this.showCancelForm = true;
             }
         },
+        isOrderCompleted() {
+            return this.order.COMPLETED_DATE
+        },
         isOfferProduct(product) {
             return product.OFFER;
         },
         getOfferTag(product) {
             if (product.OFFER.TYPE === OFFER_TYPES.FLAT_DISCOUNT) {
-                if (product.OFFER_DISCOUNT_TYPE === 'percentage') {
-                    return `${product.OFFER_DISCOUNT_VALUE}% ${this.$t('off')}`;
+                if (product.OFFER.DISCOUNT_TYPE === 'percentage') {
+                    return `${product.OFFER.DISCOUNT_VALUE}% ${this.$t('off')}`;
                 } else {
                     return `<img src="${require('../../assets/images/pharmacy/Riyal_red.svg')}" alt="SAR" class="currency-icon" /> 
-          ${this.formatProductPrice(product.OFFER_DISCOUNT_VALUE)} ${this.$t('off')}`;
+          ${this.formatProductPrice(product.OFFER.DISCOUNT_VALUE)} ${this.$t('off')}`;
                 }
             } else if (product.OFFER.TYPE === OFFER_TYPES.BUNDLE_DISCOUNT) {
                 return this.$t('bundleOffer')
@@ -666,6 +691,7 @@ export default {
                     this.order = order;
                     this.order.CREATED_AT = this.formatDateTime(this.order.CREATED_AT, false);
                     if (this.order.SCHEDULE_DATE) this.order.SCHEDULE_DATE = this.formatDateTime(this.order.SCHEDULE_DATE, false);
+                    if (this.order.COMPLETED_DATE) this.order.COMPLETED_DATE = this.formatDateTime(this.order.COMPLETED_DATE, false);
                     if (this.order.STATUS === ORDER_STATUSES.REJECTED) this.setupGetOrderChat();
                     const logs = this.order.LOGS;
                     if (this.isPickupOrder()) {

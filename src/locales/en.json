@@ -1242,5 +1242,6 @@
 "productDiscontinued": "Product Discontinued",
 "removeDiscontinuedProductsToProceed": "Remove discontinued product(s) to proceed",
 "writeYourissue":"Write your issue here...",
-"productsReorderedSuccessfully": "Products reordered successfully"
+"productsReorderedSuccessfully": "Products reordered successfully",
+"orderDeliveredDateTime": "Order Delivered Date & Time"
 }
