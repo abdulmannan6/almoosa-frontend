@@ -1243,8 +1243,7 @@
 "removeDiscontinuedProductsToProceed": "Remove discontinued product(s) to proceed",
 "writeYourissue":"Write your issue here...",
 "productsReorderedSuccessfully": "Products reordered successfully",
-"orderDeliveredDateTime": "Order Delivered Date & Time"
-"productsReorderedSuccessfully": "Products reordered successfully",
+"orderDeliveredDateTime": "Order Delivered Date & Time",
 "orderCancellationDateTime":"order cancellation Date Time",
 "orderRejectedDateTime":"order Rejected Date Time"
 
