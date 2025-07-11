@@ -1260,6 +1260,7 @@ export default {
                                 font-size: 14px;
                                 font-weight: 400;
                                 margin-top: -.5em;
+                                margin-right: 20px;
                             }
 
                             .progress-box {
