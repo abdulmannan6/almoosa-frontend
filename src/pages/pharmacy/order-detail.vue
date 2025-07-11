@@ -13,7 +13,7 @@
                 <span v-if="showCancelForm">{{ $t('cancel-your-order') }}</span>
                 <!-- <span v-else>{{ $t(order.STATUS + '') }}</span> -->
                 <span v-else-if="(orderStatus == 'active' || orderStatus == 'completed')">{{ $t(`${orderStatus}-order`)
-                }}</span>
+                    }}</span>
                 <span v-else class="danger">{{ $t(`${orderStatus}-order`) }}</span>
             </div>
             <div></div>
@@ -124,7 +124,7 @@
                             <div class="product-desc">
                                 <div class="product-title w300">
                                     <span>{{ getLangSpecifiedString(product.PRODUCT_NAME_EN, product.PRODUCT_NAME_AR)
-                                        }}</span>
+                                    }}</span>
                                 </div>
                                 <div class="offer-detail" v-html="getOfferTag(product)"
                                     :class="{ link: canGoToOffer(product) }" v-if="isOfferProduct(product)"
@@ -134,7 +134,7 @@
                                         formatProductPrice(product.TOTAL_PRICE) }}</span>
                                     <template v-if="hasSomeDiscount(product)">
                                         <span class="obselete"> {{ formatProductPrice(product.ACTUAL_TOTAL_PRICE)
-                                            }}</span>
+                                        }}</span>
                                     </template>
                                 </div>
                             </div>
@@ -155,11 +155,10 @@
 
                         <div class="address-detail">
                             <div class="region-name">
-                                <span>{{ order.ADDRESS.ADDRESS }}</span>
+                                <span>{{ order.ADDRESS.ADDRESS_NAME }}</span>
                             </div>
                             <div class="street-address w300">
-                                {{ [order.ADDRESS.STREET, order.ADDRESS.CITY, order.ADDRESS.STATE,
-                                order.ADDRESS.COUNTRY].filter(Boolean).join(' ') }}
+                                {{ order.ADDRESS.ADDRESS }}
                             </div>
                         </div>
                     </div>
@@ -171,10 +170,17 @@
                         <div class="input-field">
                             <label for="">{{ $t('orderCreatedDateTime') }}</label>
                             <div class="field-part">
-                                <div class="input">{{ order.CREATED_AT }}</div>
+                                <div class="input">{{ order.ORDER_DATE }}</div>
                             </div>
                         </div>
-                        <div class="input-field" v-if="order.SCHEDULE_DATE">
+                        <div class="input-field" v-if="!isOrderCompleted()">
+                            <label for="">{{ $t('orderDeliveredDateTime') }}</label>
+                            <div class="field-part">
+                                <div class="input">{{ order.COMPLETED_DATE || '-' }}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="input-field" v-else-if="order.SCHEDULE_DATE">
                             <label for="">{{ $t('orderScheduleDateTime') }}</label>
                             <div class="field-part">
                                 <div class="input">{{ order.SCHEDULE_DATE || '-' }}
@@ -220,11 +226,10 @@
 
                         <div class="address-detail">
                             <div class="region-name">
-                                <span>{{ order.ADDRESS.ADDRESS }}</span>
+                                <span>{{ order.ADDRESS.ADDRESS_NAME }}</span>
                             </div>
                             <div class="street-address w300">
-                                {{ [order.ADDRESS.STREET, order.ADDRESS.CITY, order.ADDRESS.STATE,
-                                order.ADDRESS.COUNTRY].filter(Boolean).join(' ') }}
+                                {{ order.ADDRESS.ADDRESS }}
                             </div>
                         </div>
                     </div>
@@ -252,10 +257,17 @@
                         <div class="input-field">
                             <label for="">{{ $t('orderCreatedDateTime') }}</label>
                             <div class="field-part">
-                                <div class="input">{{ order.CREATED_AT }}</div>
+                                <div class="input">{{ order.ORDER_DATE }}</div>
                             </div>
                         </div>
-                        <div class="input-field">
+                        <div class="input-field" v-if="!isOrderCompleted()">
+                            <label for="">{{ $t('orderDeliveredDateTime') }}</label>
+                            <div class="field-part">
+                                <div class="input">{{ order.COMPLETED_DATE || '-' }}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="input-field" v-else-if="order.SCHEDULE_DATE">
                             <label for="">{{ $t('orderScheduleDateTime') }}</label>
                             <div class="field-part">
                                 <div class="input">{{ order.SCHEDULE_DATE || '-' }}
@@ -387,11 +399,10 @@
 
                             <div class="address-detail">
                                 <div class="region-name">
-                                    <span>{{ order.ADDRESS.ADDRESS }}</span>
+                                    <span>{{ order.ADDRESS.ADDRESS_NAME }}</span>
                                 </div>
                                 <div class="street-address w300">
-                                    {{ [order.ADDRESS.STREET, order.ADDRESS.CITY, order.ADDRESS.STATE,
-                                    order.ADDRESS.COUNTRY].filter(Boolean).join(' ') }}
+                                    {{ order.ADDRESS.ADDRESS }}
                                 </div>
                             </div>
                         </div>
@@ -403,13 +414,21 @@
                             <div class="input-field">
                                 <label for="">{{ $t('orderCreatedDateTime') }}</label>
                                 <div class="field-part">
-                                    <div class="input">{{ order.CREATED_AT }}</div>
+                                    <div class="input">{{ order.ORDER_DATE }}</div>
                                 </div>
                             </div>
-                            <div class="input-field">
+                            <div class="input-field" v-if="isOrderCompleted()">
+                                <label for="">{{ $t('orderDeliveredDateTime') }}</label>
+                                <div class="field-part">
+                                    <div class="input">{{ order.COMPLETED_DATE || '-' }}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="input-field" v-else-if="order.SCHEDULE_DATE">
                                 <label for="">{{ $t('orderScheduleDateTime') }}</label>
                                 <div class="field-part">
-                                    <div class="input">{{ order.SCHEDULE_DATE || '-' }}</div>
+                                    <div class="input">{{ order.SCHEDULE_DATE || '-' }}
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -544,6 +563,32 @@ export default {
                     log: 'delivered'
                 },
             ],
+            preOrderProgresses: [
+                {
+                    title: 'order-placed',
+                    description: 'weHaveReceivedYourOrder',
+                    status: 'done',
+                    date: '',
+                    time: '',
+                    log: 'order_placed'
+                },
+                {
+                    title: 'order-confirmed',
+                    description: 'weHaveBeenConfirmed',
+                    status: 'pending',
+                    date: '',
+                    time: '',
+                    log: 'order_confirmed'
+                },
+                {
+                    title: 'delivered',
+                    description: 'yourOrderIsOutForDelivery',
+                    status: 'pending',
+                    date: '',
+                    time: '',
+                    log: 'delivered'
+                },
+            ],
             pickupProgresses: [
                 {
                     title: 'order-placed',
@@ -614,16 +659,22 @@ export default {
                 this.showCancelForm = true;
             }
         },
+        isPreOrder() {
+            return this.order.IS_PRE_ORDER_ITEM
+        },
+        isOrderCompleted() {
+            return this.order.COMPLETED_DATE
+        },
         isOfferProduct(product) {
             return product.OFFER;
         },
         getOfferTag(product) {
             if (product.OFFER.TYPE === OFFER_TYPES.FLAT_DISCOUNT) {
-                if (product.OFFER_DISCOUNT_TYPE === 'percentage') {
-                    return `${product.OFFER_DISCOUNT_VALUE}% ${this.$t('off')}`;
+                if (product.OFFER.DISCOUNT_TYPE === 'percentage') {
+                    return `${product.OFFER.DISCOUNT_VALUE}% ${this.$t('off')}`;
                 } else {
                     return `<img src="${require('../../assets/images/pharmacy/Riyal_red.svg')}" alt="SAR" class="currency-icon" /> 
-          ${this.formatProductPrice(product.OFFER_DISCOUNT_VALUE)} ${this.$t('off')}`;
+          ${this.formatProductPrice(product.OFFER.DISCOUNT_VALUE)} ${this.$t('off')}`;
                 }
             } else if (product.OFFER.TYPE === OFFER_TYPES.BUNDLE_DISCOUNT) {
                 return this.$t('bundleOffer')
@@ -664,13 +715,14 @@ export default {
                 const { status = false, data: order = {} } = resp.data || {};
                 if (status) {
                     this.order = order;
-                    this.order.CREATED_AT = this.formatDateTime(this.order.CREATED_AT, false);
+                    this.order.ORDER_DATE = this.formatDateTime(this.order.ORDER_DATE, false);
                     if (this.order.SCHEDULE_DATE) this.order.SCHEDULE_DATE = this.formatDateTime(this.order.SCHEDULE_DATE, false);
+                    if (this.order.COMPLETED_DATE) this.order.COMPLETED_DATE = this.formatDateTime(this.order.COMPLETED_DATE, false);
                     if (this.order.STATUS === ORDER_STATUSES.REJECTED) this.setupGetOrderChat();
                     const logs = this.order.LOGS;
                     if (this.isPickupOrder()) {
-                        this.pickupProgresses[0].date = this.getDateFromFormattedString(this.order.CREATED_AT);
-                        this.pickupProgresses[0].time = this.getTimeFromFormattedString(this.order.CREATED_AT);
+                        this.pickupProgresses[0].date = this.getDateFromFormattedString(this.order.ORDER_DATE, 'DD/MM/YYYY hh:mm A');
+                        this.pickupProgresses[0].time = this.getTimeFromFormattedString(this.order.ORDER_DATE, 'DD/MM/YYYY hh:mm A');
                         this.pickupProgresses.forEach((progress, index) => {
                             const log = logs.find(l => l.ACTION === progress.log);
                             if (log) {
@@ -681,11 +733,22 @@ export default {
                                 if (index !== this.pickupProgresses.length - 1) this.pickupProgresses[index + 1].status = 'active'
                             }
                         })
+                    } else if (this.isPreOrder()) {
+                        this.preOrderProgresses[0].date = this.getDateFromFormattedString(this.order.ORDER_DATE, 'DD/MM/YYYY hh:mm A');
+                        this.preOrderProgresses[0].time = this.getTimeFromFormattedString(this.order.ORDER_DATE, 'DD/MM/YYYY hh:mm A');
+                        this.preOrderProgresses.forEach((progress, index) => {
+                            const log = logs.find(l => l.ACTION === progress.log);
+                            if (log) {
+                                log.UPDATED_AT = this.dateFormatter(log.UPDATED_AT, false)
+                                progress.status = 'done';
+                                progress.date = this.getDateFromFormattedString(log.UPDATED_AT);
+                                progress.time = this.getTimeFromFormattedString(log.UPDATED_AT);
+                                if (index !== this.preOrderProgresses.length - 1) this.preOrderProgresses[index + 1].status = 'active'
+                            }
+                        })
                     } else {
-                        this.progresses[0].date = this.getDateFromFormattedString(this.order.CREATED_AT);
-                        this.progresses[0].time = this.getTimeFromFormattedString(this.order.CREATED_AT);
-                        console.log(this.progresses[0].date, 'date');
-                        console.log(this.progresses[0].time, 'time');
+                        this.progresses[0].date = this.getDateFromFormattedString(this.order.ORDER_DATE, 'DD/MM/YYYY hh:mm A');
+                        this.progresses[0].time = this.getTimeFromFormattedString(this.order.ORDER_DATE, 'DD/MM/YYYY hh:mm A');
                         this.progresses.forEach((progress, index) => {
                             const log = logs.find(l => l.ACTION === progress.log);
                             if (log) {
@@ -810,7 +873,6 @@ export default {
             return userId === this.myUser.id;
         },
         getSenderProfilePic(sender) {
-            console.log(sender, 'sender')
             if (this.isMyMessage(sender.id)) {
                 return this.myUser.photo ? this.getPharmacyImageUrl(this.myUser.photo.path) : require('../../assets/images/other-images/blank-profile.webp')
             } else {
@@ -851,7 +913,7 @@ export default {
     },
     computed: {
         orderProgress() {
-            return this.isPickupOrder() ? this.pickupProgresses : this.progresses;
+            return this.isPickupOrder() ? this.pickupProgresses : this.isPreOrder() ? this.preOrderProgresses : this.progresses;
         },
         summary() {
             const summaryItems = [...this.summaryItems.map(i => ({ ...i }))];

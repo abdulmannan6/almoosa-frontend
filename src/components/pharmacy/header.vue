@@ -111,7 +111,7 @@
           <div class="menu-icon">
             <span v-if="orderChatUnreadCount.total > 0" class="notify"> {{ orderChatUnreadCount.total > 99 ? '99+' :
               orderChatUnreadCount.total
-              }}</span>
+            }}</span>
             <img src="../../assets/images/orders-icon.svg" alt="">
           </div>
           <div class="menu-text">
@@ -465,7 +465,7 @@ export default {
       }
     },
     getOrderChatUnreadCount() {
-      if(this.orderChatUnreadCountLoading) return;
+      if (this.orderChatUnreadCountLoading) return;
       this.orderChatUnreadCountLoading = true;
       EPharmacyService.getOrderChatUnreadCount().then((resp) => {
         this.orderChatUnreadCountLoading = false;
@@ -733,14 +733,14 @@ export default {
     },
   },
   mounted() {
-    if(userService.isAuthenticatedUser()){
-      this.fetchSupportUnreadCount();
-      this.getOrderChatUnreadCount();
-      this.unreadInterval = setInterval(() => {
-        this.fetchSupportUnreadCount();
-        this.getOrderChatUnreadCount();
-      }, 10000);
-    }
+    // if(userService.isAuthenticatedUser()){
+    //   this.fetchSupportUnreadCount();
+    //   this.getOrderChatUnreadCount();
+    //   this.unreadInterval = setInterval(() => {
+    //     this.fetchSupportUnreadCount();
+    //     this.getOrderChatUnreadCount();
+    //   }, 10000);
+    // }
 
     navigator.serviceWorker.addEventListener('message', (event) => {
       if (event.data && event.data.type === 'NOTIFICATION_RECEIVED') {

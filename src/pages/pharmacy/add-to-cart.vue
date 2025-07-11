@@ -118,10 +118,6 @@
                     +
                   </div>
                 </div>
-                <div class="quantity-section w200"
-                  v-else-if="!isProductOutOfStock(product) && !isProductOfferExpired(product)">
-                  <span class="free-quantity">{{ $t("quantity") }}: {{ product.CART_COUNT }}</span>
-                </div>
               </div>
             </div>
             <div class="lower-section">
@@ -626,8 +622,8 @@ export default {
       EPharmacyService.getProductById(this.productId).then((resp) => {
         const { status } = resp.data;
         if (status) {
-          const product = { ...resp.data.data, PRODUCT_QUANTITY: 1 };
-          products = [product];
+          const product = { ...resp.data.data, CART_COUNT: 1 };
+          this.products = [product];
         }
       });
     },
@@ -1284,7 +1280,7 @@ export default {
             if (product.OFFER_DISCOUNT_TYPE === 'percentage') {
               freeProductAmount -= freeProductAmount * (product.OFFER_DISCOUNT_VALUE / 100);
             } else {
-              freeProductAmount -= product.OFFER_DISCOUNT_VALUE;
+              freeProductAmount -= (product.OFFER_DISCOUNT_VALUE * product.CART_COUNT);
             }
             if (product.FREE_PRODUCT_STOCK_VAT_PERCENTAGE) {
               freeProductVatAmount = (freeProductAmount * (product.FREE_PRODUCT_STOCK_VAT_PERCENTAGE / 100));
