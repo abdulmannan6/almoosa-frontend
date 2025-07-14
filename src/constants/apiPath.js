@@ -295,6 +295,7 @@ export const apiPath = {
         sendOrderMessage: (id) => getApiObject('post', `orders/${id}/chats`),
         getOrderChatUnreadCount: () => getApiObject('get', 'orders/unread-count'),
         markOrderChatAsRead: (orderId, type) => getApiObject('post', `orders/${orderId}/mark-as-read/${type}`),
-        reorderProducts: (orderId) => getApiObject('post', `orders/${orderId}/reorder`)
+        reorderProducts: (orderId) => getApiObject('post', `orders/${orderId}/reorder`),
+        getOrderPolicies: (query) => getApiObject('get', 'order-policy' + query)
     }
 }

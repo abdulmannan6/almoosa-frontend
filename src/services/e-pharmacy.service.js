@@ -46,7 +46,8 @@ export const EPharmacyService = {
   sendOrderMessage,
   getOrderChatUnreadCount,
   markOrderChatAsRead,
-  reorderProducts
+  reorderProducts,
+  getOrderPolicies
 }
 
 
@@ -372,4 +373,10 @@ function sendOrderMessage(id, data) {
     url: apiPath.ePharmacy.sendOrderMessage(id).url,
     data
   })
+}
+function getOrderPolicies(query = '') {
+  return axios({
+    method: apiPath.ePharmacy.getOrderPolicies(query).method,
+    url: apiPath.ePharmacy.getOrderPolicies(query).url,
+  });
 }
