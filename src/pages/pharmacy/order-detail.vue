@@ -13,7 +13,7 @@
                 <span v-if="showCancelForm">{{ $t('cancel-your-order') }}</span>
                 <!-- <span v-else>{{ $t(order.STATUS + '') }}</span> -->
                 <span v-else-if="(orderStatus == 'active' || orderStatus == 'completed')">{{ $t(`${orderStatus}-order`)
-                    }}</span>
+                }}</span>
                 <span v-else class="danger">{{ $t(`${orderStatus}-order`) }}</span>
             </div>
             <div></div>
@@ -124,7 +124,7 @@
                             <div class="product-desc">
                                 <div class="product-title w300">
                                     <span>{{ getLangSpecifiedString(product.PRODUCT_NAME_EN, product.PRODUCT_NAME_AR)
-                                    }}</span>
+                                        }}</span>
                                 </div>
                                 <div class="offer-detail" v-html="getOfferTag(product)"
                                     :class="{ link: canGoToOffer(product) }" v-if="isOfferProduct(product)"
@@ -134,7 +134,7 @@
                                         formatProductPrice(product.TOTAL_PRICE) }}</span>
                                     <template v-if="hasSomeDiscount(product)">
                                         <span class="obselete"> {{ formatProductPrice(product.ACTUAL_TOTAL_PRICE)
-                                        }}</span>
+                                            }}</span>
                                     </template>
                                 </div>
                             </div>
@@ -711,6 +711,7 @@ export default {
             }
         },
         getOrderById() {
+            this.setLoadingState(true);
             EPharmacyService.getOrderById(this.orderId).then((resp) => {
                 const { status = false, data: order = {} } = resp.data || {};
                 if (status) {
@@ -762,7 +763,7 @@ export default {
                     }
                     this.totalAmount = this.formatProductPrice(this.order.AMOUNT)
                 }
-            })
+            }).finally(() => this.setLoadingState(false))
         },
         isPickupOrder() {
             return this.order.ORDER_MODE === ORDER_MODES.REGULAR_PICKUP || this.order.ORDER_MODE === ORDER_MODES.PICKUP_NOW
@@ -1252,7 +1253,7 @@ export default {
 
                         &-left-part {
                             display: flex;
-                               gap: 3em;
+                            gap: 3em;
 
                             .progress-date {
                                 width: 40px;
@@ -1260,7 +1261,7 @@ export default {
                                 font-size: 14px;
                                 font-weight: 400;
                                 margin-top: -.5em;
-                                
+
                             }
 
                             .progress-box {

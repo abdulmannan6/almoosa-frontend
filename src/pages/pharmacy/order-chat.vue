@@ -12,7 +12,7 @@
                         </div>
                         <div class="name">
                             <span :class="{ 'customer': !isMyMessage(message.SENDER.id) }">{{ message.SENDER.name
-                            }}</span>
+                                }}</span>
                             <p>{{ message.SENDER.email_address }}</p>
                         </div>
                     </div>
@@ -41,7 +41,8 @@
                     </div>
                 </div>
                 <div class="content w300">
-                    <input type="text" v-model="formData.message_text" :placeholder="$t('writeMessage')">
+                    <input type="text" v-model="formData.message_text" :placeholder="$t('writeMessage')"
+                        @keyup.enter="sendMessage">
                 </div>
                 <template v-if="formData.prescriptions.length">
                     <div class="prescriptions-wrapper">
@@ -61,10 +62,10 @@
                     </div>
 
                     <div class="buttons">
-                        <button class="send" @click="sendMessage()">{{ $t('send') }}</button>
+                        <button class="send" @click="sendMessage">{{ $t('send') }}</button>
                         <button class="cancel" v-if="showCancelButton()" @click="resetMessageForm()">{{
                             $t('cancel')
-                        }}</button>
+                            }}</button>
                     </div>
                 </div>
             </div>
@@ -77,13 +78,14 @@
 
 <script>
 import { EPharmacyService, userService } from '../../services';
-import { CHAT_TYPES } from '../../constants/epharmacy';
+import { CHAT_TYPES, ORDER_STATUSES } from '../../constants/epharmacy';
 
 export default {
     data() {
         return {
             orderId: null,
             messages: [],
+            order: {},
             type: CHAT_TYPES.PRE_ORDER,
             isMessageSent: true,
             messageInterval: null,
@@ -110,7 +112,6 @@ export default {
                 this.isLoading = false;
                 const { status = false, data = {} } = resp.data || {};
                 if (status && this.isMessageSent) {
-                    // this.markOrderChatAsRead();
                     this.messages = data.items.map((message) => {
                         const { first_name = '', family_name = '' } = message.SENDER || {};
                         message.SENDER.name = `${first_name} ${family_name}`;
@@ -163,9 +164,6 @@ export default {
         onDeletePrescription(index) {
             this.formData.prescriptions.splice(index, 1);
         },
-        isPreorderChat() {
-            return this.type === CHAT_TYPES.PRE_ORDER;
-        },
         sendMessage() {
             if (this.formData.message_text) {
                 this.isMessageSent = false;
@@ -202,14 +200,15 @@ export default {
             }
         },
         canSendMessage() {
-            const lastMessage = this.messages[this.messages.length - 1];
-            if (lastMessage) {
-                return !this.isMyMessage(lastMessage.SENDER.id) || this.isPreorderChat();
-            } else if (!this.messages.length) {
-                return true;
-            } else {
-                return false;
-            }
+            return this.order.STATUS !== ORDER_STATUSES.DELIVERED;
+        },
+        getOrderById() {
+            EPharmacyService.getOrderById(this.orderId).then((resp) => {
+                const { status = false, data: order = {} } = resp.data || {};
+                if (status) {
+                    this.order = order;
+                }
+            })
         }
     },
     beforeDestroy() {
@@ -222,6 +221,7 @@ export default {
 
         if (params.id) {
             this.orderId = params.id;
+            this.getOrderById();
             this.getOrderChat(true);
             this.messageInterval = setInterval(() => {
                 if (this.isMessageSent) this.getOrderChat();

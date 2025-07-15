@@ -84,7 +84,7 @@
                                 <span class="text w200">{{ $t('reorder') }}</span>
                                 <img src="../../assets/images/pharmacy/reset-green-icon.svg" alt="">
                             </div>
-                            <div class="capsule-btn" @click="goToChat(order.ID)" v-else>
+                            <div class="capsule-btn" @click="goToChat(order.ID)">
                                 <span class="text w200">{{ $t('chat') }}</span>
                             </div>
                             <div class="capsule-btn view" @click="goToOrderDetail(order.ID)">
@@ -420,11 +420,14 @@ export default {
         showDotIcon(orderTab) {
             return orderTab.title === 'preOrder' || ORDER_STATUSES.REJECTED
         },
-        goToChat(orderId) {
-            this.$router.push({ name: 'Order Chat', params: { id: orderId } })
+        goToChat(id) {
+            this.$router.push({ name: 'Order Chat', params: { id } })
         },
         handleChangeTab(tab) {
             this.$router.push({ name: 'My Account', query: { tab, orderTab: this.activeOrderTab } });
+        },
+        isOrderDelivered(order) {
+            return order.STATUS === ORDER_STATUSES.DELIVERED;
         },
         handlePickAddress(address) {
             this.selectedDeliveryAddress = address;
@@ -555,7 +558,7 @@ export default {
         getMyOrders() {
             let query = `?status=${this.activeOrderTab}&page=${this.currentPage}&perPage=${this.getPerPageSelection}`;
             if (this.activeOrderTab === 'preOrder') {
-                query += `is_pre_order=1`;
+                query += `&is_pre_order=1`;
             }
             EPharmacyService.getMyOrders(query).then((resp) => {
                 const { status } = resp.data;
