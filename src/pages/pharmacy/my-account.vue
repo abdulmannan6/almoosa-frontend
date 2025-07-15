@@ -122,7 +122,7 @@
                                             <div class="schedule-text w200">{{ order.CREATED_AT }}</div>
                                         </div>
                                     </div>
-                                    <div class="particular-schedule" 
+                                    <div class="particular-schedule"
                                         v-if="activeOrderTab === 'active' && order.ORDER_MODE != ORDER_MODES.PICKUP_NOW && order.ORDER_MODE != ORDER_MODES.FAST_DELIVERY">
                                         <div class="calendar-icon">
                                             <img src="../../assets/images/pharmacy/green-calendar.svg" alt="">
@@ -135,8 +135,9 @@
                                             </div>
                                         </div>
                                     </div>
-                                          <!-- for  cancellation date  -->
-                                    <div class="particular-schedule" v-if="activeOrderTab === 'cancelled' && order.CANCELLATION_DATE">
+                                    <!-- for  cancellation date  -->
+                                    <div class="particular-schedule"
+                                        v-if="activeOrderTab === 'cancelled' && order.CANCELLATION_DATE">
                                         <div class="calendar-icon">
                                             <img src="../../assets/images/pharmacy/green-calendar.svg" alt="">
                                         </div>
@@ -147,8 +148,9 @@
                                             <div class="schedule-text w200">{{ order.CANCELLATION_DATE }}</div>
                                         </div>
                                     </div>
-                                          <!-- for  reject date  -->
-                                    <div class="particular-schedule" v-if="activeOrderTab === 'rejected' && order.REJECTION_DATE" >
+                                    <!-- for  reject date  -->
+                                    <div class="particular-schedule"
+                                        v-if="activeOrderTab === 'rejected' && order.REJECTION_DATE">
                                         <div class="calendar-icon">
                                             <img src="../../assets/images/pharmacy/green-calendar.svg" alt="">
                                         </div>
@@ -176,21 +178,20 @@
                             </div>
                         </div>
                         <div class="bottom-section w200">
-                               <div class="reason w200" v-if="order.CANCELLATION_REASON">
+                            <div class="reason w200" v-if="order.CANCELLATION_REASON">
                                 <span>{{ "Cancellation Reason" }}</span>
                                 <p>{{ order.CANCELLATION_REASON }}</p>
-                               </div>
-                               <div class="reason w200" v-if="order.CANCELLATION_MESSAGE">
+                            </div>
+                            <div class="reason w200" v-if="order.CANCELLATION_MESSAGE">
                                 <span>{{ "Cancellation Message" }}</span>
                                 <p>{{ order.CANCELLATION_MESSAGE }}</p>
-                               </div>
+                            </div>
                         </div>
                     </div>
                 </div>
 
-                <!-- Pagination Controls -->
-                <b-pagination v-model="currentPage" :total-rows="totalOrders" :per-page="getPerPageSelection"
-                    @change="onPageChange" class="my-0 justify-content-end"></b-pagination>
+                <b-pagination v-model="currentPage" :total-rows="totalRows" :per-page="getPerPageSelection"
+                    class="my-0 justify-content-end" v-if="getPerPageSelection" @change="onPageChange"></b-pagination>
 
 
 
@@ -318,8 +319,8 @@ export default {
         return {
             totalRows: 1,
             currentPage: 1,
-            getPerPageSelection: 5,
-            totalOrders: 0, // Total records from API
+            getPerPageSelection: 10,
+            totalRows: 0,
             orders: [],
 
 
@@ -552,29 +553,24 @@ export default {
         },
 
         getMyOrders() {
-            // let query = `?status=${this.activeOrderTab}`;
-            // if (this.activeOrderTab === 'preOrder') {
-            //     query = '?is_pre_order=1';
-            // }
-            let query = `?status=${this.activeOrderTab}&page=${this.currentPage}`;
+            let query = `?status=${this.activeOrderTab}&page=${this.currentPage}&perPage=${this.getPerPageSelection}`;
             if (this.activeOrderTab === 'preOrder') {
-                query = `?is_pre_order=1&page=${this.currentPage}`;
+                query += `is_pre_order=1`;
             }
             EPharmacyService.getMyOrders(query).then((resp) => {
                 const { status } = resp.data;
                 if (status) {
-                    const items = resp.data.data.items;
+                    const { items = [], total_records = 0 } = resp.data.data || {};
+                    this.totalRows = total_records;
                     this.orders = items.map((order) => {
                         order.CREATED_AT = this.formatDateTime(order.CREATED_AT, false);
                         if (order.SCHEDULE_DATE) order.SCHEDULE_DATE = this.formatDateTime(order.SCHEDULE_DATE, false);
                         return order;
                     });
-                    this.totalOrders = resp.data.data.total_records;
                 }
             })
         },
 
-        // Add page change handler
         onPageChange(page) {
             this.currentPage = page;
             this.getMyOrders();
@@ -1129,20 +1125,24 @@ export default {
 
                         }
                     }
-                    .bottom-section{
+
+                    .bottom-section {
                         display: flex;
                         gap: 10px;
-                        .reason{
-                            
+
+                        .reason {
+
                             display: flex;
                             flex-direction: column;
-                            gap:4px;
-                            span{
+                            gap: 4px;
+
+                            span {
                                 color: #1E445C;
                                 margin: 0;
                                 font-size: 12px;
                             }
-                             p{
+
+                            p {
                                 margin: 0;
                                 font-size: 11px;
                             }
