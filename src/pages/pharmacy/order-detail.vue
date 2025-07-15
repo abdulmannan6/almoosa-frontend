@@ -173,17 +173,31 @@
                                 <div class="input">{{ order.ORDER_DATE }}</div>
                             </div>
                         </div>
-                        <div class="input-field" v-if="!isOrderCompleted()">
+                        <div class="input-field" v-if="order.COMPLETED_DATE">
                             <label for="">{{ $t('orderDeliveredDateTime') }}</label>
                             <div class="field-part">
-                                <div class="input">{{ order.COMPLETED_DATE || '-' }}
+                                <div class="input">{{ order.COMPLETED_DATE }}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="input-field" v-else-if="order.CANCELLATION_DATE">
+                            <label for="">{{ $t('orderCancellationDateTime') }}</label>
+                            <div class="field-part">
+                                <div class="input">{{ order.CANCELLATION_DATE }}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="input-field" v-else-if="order.REJECTION_DATE">
+                            <label for="">{{ $t('orderCancellationDateTime') }}</label>
+                            <div class="field-part">
+                                <div class="input">{{ order.REJECTION_DATE }}
                                 </div>
                             </div>
                         </div>
                         <div class="input-field" v-else-if="order.SCHEDULE_DATE">
                             <label for="">{{ $t('orderScheduleDateTime') }}</label>
                             <div class="field-part">
-                                <div class="input">{{ order.SCHEDULE_DATE || '-' }}
+                                <div class="input">{{ order.SCHEDULE_DATE }}
                                 </div>
                             </div>
                         </div>
@@ -260,17 +274,31 @@
                                 <div class="input">{{ order.ORDER_DATE }}</div>
                             </div>
                         </div>
-                        <div class="input-field" v-if="!isOrderCompleted()">
+                        <div class="input-field" v-if="order.COMPLETED_DATE">
                             <label for="">{{ $t('orderDeliveredDateTime') }}</label>
                             <div class="field-part">
-                                <div class="input">{{ order.COMPLETED_DATE || '-' }}
+                                <div class="input">{{ order.COMPLETED_DATE }}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="input-field" v-else-if="order.CANCELLATION_DATE">
+                            <label for="">{{ $t('orderCancellationDateTime') }}</label>
+                            <div class="field-part">
+                                <div class="input">{{ order.CANCELLATION_DATE }}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="input-field" v-else-if="order.REJECTION_DATE">
+                            <label for="">{{ $t('orderCancellationDateTime') }}</label>
+                            <div class="field-part">
+                                <div class="input">{{ order.REJECTION_DATE }}
                                 </div>
                             </div>
                         </div>
                         <div class="input-field" v-else-if="order.SCHEDULE_DATE">
                             <label for="">{{ $t('orderScheduleDateTime') }}</label>
                             <div class="field-part">
-                                <div class="input">{{ order.SCHEDULE_DATE || '-' }}
+                                <div class="input">{{ order.SCHEDULE_DATE }}
                                 </div>
                             </div>
                         </div>
@@ -417,17 +445,31 @@
                                     <div class="input">{{ order.ORDER_DATE }}</div>
                                 </div>
                             </div>
-                            <div class="input-field" v-if="isOrderCompleted()">
+                            <div class="input-field" v-if="order.COMPLETED_DATE">
                                 <label for="">{{ $t('orderDeliveredDateTime') }}</label>
                                 <div class="field-part">
-                                    <div class="input">{{ order.COMPLETED_DATE || '-' }}
+                                    <div class="input">{{ order.COMPLETED_DATE }}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="input-field" v-else-if="order.CANCELLATION_DATE">
+                                <label for="">{{ $t('orderCancellationDateTime') }}</label>
+                                <div class="field-part">
+                                    <div class="input">{{ order.CANCELLATION_DATE }}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="input-field" v-else-if="order.REJECTION_DATE">
+                                <label for="">{{ $t('orderCancellationDateTime') }}</label>
+                                <div class="field-part">
+                                    <div class="input">{{ order.REJECTION_DATE }}
                                     </div>
                                 </div>
                             </div>
                             <div class="input-field" v-else-if="order.SCHEDULE_DATE">
                                 <label for="">{{ $t('orderScheduleDateTime') }}</label>
                                 <div class="field-part">
-                                    <div class="input">{{ order.SCHEDULE_DATE || '-' }}
+                                    <div class="input">{{ order.SCHEDULE_DATE }}
                                     </div>
                                 </div>
                             </div>
@@ -719,6 +761,8 @@ export default {
                     this.order.ORDER_DATE = this.formatDateTime(this.order.ORDER_DATE, false);
                     if (this.order.SCHEDULE_DATE) this.order.SCHEDULE_DATE = this.formatDateTime(this.order.SCHEDULE_DATE, false);
                     if (this.order.COMPLETED_DATE) this.order.COMPLETED_DATE = this.formatDateTime(this.order.COMPLETED_DATE, false);
+                    if (this.order.REJECTION_DATE) this.order.REJECTION_DATE = this.formatDateTime(this.order.REJECTION_DATE, false);
+                    if (this.order.CANCELLATION_DATE) this.order.CANCELLATION_DATE = this.formatDateTime(this.order.CANCELLATION_DATE, false);
                     if (this.order.STATUS === ORDER_STATUSES.REJECTED) this.setupGetOrderChat();
                     const logs = this.order.LOGS;
                     if (this.isPickupOrder()) {
