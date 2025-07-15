@@ -124,6 +124,7 @@ export default {
                         return message;
                     });
                 }
+                this.markOrderChatAsRead();
             }).catch(() => this.isLoading = false)
         },
         handleUploadPrescription(event) {

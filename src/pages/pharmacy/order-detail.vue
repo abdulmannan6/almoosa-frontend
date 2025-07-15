@@ -379,8 +379,8 @@
                                             @change="handleUploadPrescription($event)">
                                     </label>
                                     <input class="message-input" type="text" v-model="formData.message_text"
-                                        :placeholder="$t('writeYourMsgHere')" />
-                                    <button class="send-btn" @click="sendMessage()">
+                                        :placeholder="$t('writeYourMsgHere')" @keyup.enter="sendMessage" />
+                                    <button class="send-btn" @click="sendMessage">
                                         <i class="fa fa-play"></i>
                                     </button>
                                 </div>
@@ -799,7 +799,7 @@ export default {
                         }
                         return message;
                     });
-                    // this.markOrderChatAsRead();
+                    this.markOrderChatAsRead();
                 }
             }).catch(() => this.isLoading = false)
         },
