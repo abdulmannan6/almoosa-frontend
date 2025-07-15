@@ -136,7 +136,7 @@
                                         </div>
                                     </div>
                                     <!-- for completed date -->
-                                        <div class="particular-schedule"
+                                    <div class="particular-schedule"
                                         v-if="activeOrderTab === 'completed' && order.COMPLETED_DATE">
                                         <div class="calendar-icon">
                                             <img src="../../assets/images/pharmacy/green-calendar.svg" alt="">
@@ -581,7 +581,9 @@ export default {
                     this.orders = items.map((order) => {
                         order.CREATED_AT = this.formatDateTime(order.CREATED_AT, false);
                         if (order.SCHEDULE_DATE) order.SCHEDULE_DATE = this.formatDateTime(order.SCHEDULE_DATE, false);
+                        if (order.CANCELLATION_DATE) order.CANCELLATION_DATE = this.formatDateTime(order.CANCELLATION_DATE, false);
                         if (order.COMPLETED_DATE) order.COMPLETED_DATE = this.formatDateTime(order.COMPLETED_DATE, false);
+                        if (order.REJECTION_DATE) order.REJECTION_DATE = this.formatDateTime(order.REJECTION_DATE, false);
                         return order;
                     });
                 }
