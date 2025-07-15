@@ -585,7 +585,7 @@ export default {
             })
         },
         changeOrderTab(orderTab) {
-            // this.activeOrderTab = orderTab;
+            this.currentPage = 1;
             this.$router.push({ name: 'My Account', query: { tab: this.activeTab, orderTab } });
         },
         resetAddressForm() {
