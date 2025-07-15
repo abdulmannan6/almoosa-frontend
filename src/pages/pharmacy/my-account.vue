@@ -111,7 +111,7 @@
                             </div>
                             <div class="order-schedule-section">
                                 <div class="schedule-wrapper">
-                                    <div class="particular-schedule" v-if="activeOrderTab === 'active'">
+                                    <div class="particular-schedule">
                                         <div class="calendar-icon">
                                             <img src="../../assets/images/pharmacy/green-calendar.svg" alt="">
                                         </div>
@@ -133,6 +133,19 @@
                                             </div>
                                             <div class="schedule-text w200">{{ order.SCHEDULE_DATE }}
                                             </div>
+                                        </div>
+                                    </div>
+                                    <!-- for completed date -->
+                                        <div class="particular-schedule"
+                                        v-if="activeOrderTab === 'completed' && order.COMPLETED_DATE">
+                                        <div class="calendar-icon">
+                                            <img src="../../assets/images/pharmacy/green-calendar.svg" alt="">
+                                        </div>
+                                        <div class="schedule">
+                                            <div class="heading">
+                                                <span>{{ $t('orderCompletedDateTime') }}</span>
+                                            </div>
+                                            <div class="schedule-text w200">{{ order.COMPLETED_DATE }}</div>
                                         </div>
                                     </div>
                                     <!-- for  cancellation date  -->
@@ -568,6 +581,7 @@ export default {
                     this.orders = items.map((order) => {
                         order.CREATED_AT = this.formatDateTime(order.CREATED_AT, false);
                         if (order.SCHEDULE_DATE) order.SCHEDULE_DATE = this.formatDateTime(order.SCHEDULE_DATE, false);
+                        if (order.COMPLETED_DATE) order.COMPLETED_DATE = this.formatDateTime(order.COMPLETED_DATE, false);
                         return order;
                     });
                 }
