@@ -1244,6 +1244,7 @@
 "writeYourissue":"Write your issue here...",
 "productsReorderedSuccessfully": "Products reordered successfully",
 "orderDeliveredDateTime": "Order Delivered Date & Time",
-"orderCancellationDateTime":"order cancellation Date Time",
-"orderRejectedDateTime":"order Rejected Date Time"
+"orderCancellationDateTime":"Order Cancellation Date & Time",
+"orderRejectedDateTime":"Order Rejected Date & Time",
+"orderCompletedDateTime":"Order Completed Date & Time"
 }
