@@ -84,7 +84,7 @@
                                 <span class="text w200">{{ $t('reorder') }}</span>
                                 <img src="../../assets/images/pharmacy/reset-green-icon.svg" alt="">
                             </div>
-                            <div class="capsule-btn" @click="goToChat(order.ID)">
+                            <div class="capsule-btn" @click="goToChat(order.ID)" v-if="showChatButton(order)">
                                 <span class="text w200">{{ $t('chat') }}</span>
                             </div>
                             <div class="capsule-btn view" @click="goToOrderDetail(order.ID)">
@@ -410,6 +410,9 @@ export default {
             };
             // Fallback: capitalize words
             return map[mode] || mode.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+        },
+        showChatButton(order) {
+            return order.IS_PRE_ORDER_ITEM;
         },
 
         normalizeOrderStatus(status) {
