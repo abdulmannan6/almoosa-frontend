@@ -68,7 +68,7 @@
                                             order.rejectedAdminMessageCount }}</span>
                                 </div>
                             </div>
-                            <div class="info-part">
+                            <div class="info-part" v-if="activeOrderTab!=='preOrder'">
                                 <div class="title w200">
                                     <span>{{ $t('delivery-mode') }}</span>
                                 </div>
