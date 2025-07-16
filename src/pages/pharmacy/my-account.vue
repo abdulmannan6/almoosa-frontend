@@ -60,8 +60,12 @@
                                 </div>
                                 <div class="info prominant info-section">
                                     <span>#{{ order.ID }}</span>
-                                    <span class="dot" v-if="order.unreadAdminMessageCount">{{
-                                        order.unreadAdminMessageCount }}</span>
+                                    <span class="dot"
+                                        v-if="order.IS_PRE_ORDER_ITEM && order.preOrderAdminMessageCount">{{
+                                            order.preOrderAdminMessageCount }}</span>
+                                    <span class="dot"
+                                        v-else-if="order.STATUS === 'rejected' && order.rejectedAdminMessageCount">{{
+                                            order.rejectedAdminMessageCount }}</span>
                                 </div>
                             </div>
                             <div class="info-part">
