@@ -1244,5 +1244,6 @@
   "orderDeliveredDateTime": "تاريخ ووقت تسليم الطلب",
   "orderCancellationDateTime":"إلغاء الطلب التاريخ الوقت",
  "orderRejectedDateTime":"طلب مرفوض التاريخ الوقت",
-"orderCompletedDateTime":"طلب مكتمل التاريخ الوقت"
+  "orderCompletedDateTime":"طلب مكتمل التاريخ الوقت",
+  "orderRejectionDateTime": "تاريخ ووقت رفض الطلب"
 }

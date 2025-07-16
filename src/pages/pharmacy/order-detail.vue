@@ -20,9 +20,6 @@
         </div>
         <div class="content-section">
             <div class="content-section-left-part">
-                <div class="section-heading">
-                    <span>{{ $t('order-status') }}</span>
-                </div>
                 <div class="rejection-section" v-if="isOrderRejected()">
                     <div class="heading-section">
                         <span>{{ $t('order-rejected') }}</span>
@@ -83,32 +80,38 @@
                         </div>
                     </div>
                 </div>
-                <div class="order-progress-section" v-if="orderStatus !== 'rejected'">
-                    <div class="progress-wrapper">
-                        <div class="particular-progress" v-for="(progress, index) of orderProgress">
-                            <div class="particular-progress-left-part">
-                                <div class="progress-date w300">
-                                    <span v-if="progress.status !== 'pending'">{{ progress.date }}</span>
-                                </div>
-                                <div class="progress-box" :class="progress.status">
-                                    <div class="circle-wrapper">
-                                        <div class="circle"></div>
+                <template v-if="showOrderProgress()">
+                    <div class="section-heading">
+                        <span>{{ $t('order-status') }}</span>
+                    </div>
+                    <div class="order-progress-section">
+                        <div class="progress-wrapper">
+                            <div class="particular-progress" v-for="(progress, index) of orderProgress">
+                                <div class="particular-progress-left-part">
+                                    <div class="progress-date w300">
+                                        <span v-if="progress.status !== 'pending'">{{ progress.date }}</span>
                                     </div>
-                                    <div class="line" :class="{ pending: orderProgress[index + 1].status == 'pending' }"
-                                        v-if="index !== orderProgress.length - 1"></div>
+                                    <div class="progress-box" :class="progress.status">
+                                        <div class="circle-wrapper">
+                                            <div class="circle"></div>
+                                        </div>
+                                        <div class="line"
+                                            :class="{ pending: orderProgress[index + 1].status == 'pending' }"
+                                            v-if="index !== orderProgress.length - 1"></div>
+                                    </div>
                                 </div>
-                            </div>
-                            <div class="particular-progress-right-part" :class="progress.status">
-                                <div class="progress-name">
-                                    <span>{{ $t(progress.title) }}</span>
-                                </div>
-                                <div class="description w300" v-if="progress.status === 'done'">
-                                    {{ $t(progress.description) + ': ' + progress.time }}
+                                <div class="particular-progress-right-part" :class="progress.status">
+                                    <div class="progress-name">
+                                        <span>{{ $t(progress.title) }}</span>
+                                    </div>
+                                    <div class="description w300" v-if="progress.status === 'done'">
+                                        {{ $t(progress.description) + ': ' + progress.time }}
+                                    </div>
                                 </div>
                             </div>
                         </div>
                     </div>
-                </div>
+                </template>
                 <div class="products-listing">
                     <div class="heading">
                         <span>{{ $t('products') }}</span>
@@ -188,7 +191,7 @@
                             </div>
                         </div>
                         <div class="input-field" v-else-if="order.REJECTION_DATE">
-                            <label for="">{{ $t('orderCancellationDateTime') }}</label>
+                            <label for="">{{ $t('orderRejectionDateTime') }}</label>
                             <div class="field-part">
                                 <div class="input">{{ order.REJECTION_DATE }}
                                 </div>
@@ -289,7 +292,7 @@
                             </div>
                         </div>
                         <div class="input-field" v-else-if="order.REJECTION_DATE">
-                            <label for="">{{ $t('orderCancellationDateTime') }}</label>
+                            <label for="">{{ $t('orderRejectionDateTime') }}</label>
                             <div class="field-part">
                                 <div class="input">{{ order.REJECTION_DATE }}
                                 </div>
@@ -460,7 +463,7 @@
                                 </div>
                             </div>
                             <div class="input-field" v-else-if="order.REJECTION_DATE">
-                                <label for="">{{ $t('orderCancellationDateTime') }}</label>
+                                <label for="">{{ $t('orderRejectionDateTime') }}</label>
                                 <div class="field-part">
                                     <div class="input">{{ order.REJECTION_DATE }}
                                     </div>
@@ -700,6 +703,13 @@ export default {
             } else {
                 this.showCancelForm = true;
             }
+        },
+        showOrderProgress() {
+            const statuses = [
+                ORDER_STATUSES.CANCELLED,
+                ORDER_STATUSES.REJECTED
+            ]
+            return !statuses.includes(this.orderStatus);
         },
         isPreOrder() {
             return this.order.IS_PRE_ORDER_ITEM

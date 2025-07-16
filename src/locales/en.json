@@ -1246,5 +1246,6 @@
 "orderDeliveredDateTime": "Order Delivered Date & Time",
 "orderCancellationDateTime":"Order Cancellation Date & Time",
 "orderRejectedDateTime":"Order Rejected Date & Time",
-"orderCompletedDateTime":"Order Completed Date & Time"
+"orderCompletedDateTime":"Order Completed Date & Time",
+"orderRejectionDateTime": "Order Rejection Date & Time"
 }

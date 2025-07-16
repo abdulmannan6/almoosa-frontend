@@ -58,8 +58,10 @@
                                 <div class="title w200">
                                     <span>{{ $t('order-id') }}</span>
                                 </div>
-                                <div class="info prominant">
+                                <div class="info prominant info-section">
                                     <span>#{{ order.ID }}</span>
+                                    <span class="dot" v-if="order.unreadAdminMessageCount">{{
+                                        order.unreadAdminMessageCount }}</span>
                                 </div>
                             </div>
                             <div class="info-part">
@@ -412,7 +414,12 @@ export default {
             return map[mode] || mode.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
         },
         showChatButton(order) {
-            return order.IS_PRE_ORDER_ITEM;
+            const statuses = [
+                ORDER_STATUSES.REJECTED,
+                ORDER_STATUSES.DELIVERED,
+                ORDER_STATUSES.CANCELLED
+            ]
+            return order.IS_PRE_ORDER_ITEM && !statuses.includes(order.STATUS)
         },
 
         normalizeOrderStatus(status) {
@@ -974,13 +981,31 @@ export default {
 
                         .info {
                             color: var(--theme-default);
-                            ;
                             font-size: 10px;
                             font-weight: 400;
+
+                            &.info-section {
+                                display: flex;
+                                gap: .5em;
+                                align-items: center;
+                                justify-content: center;
+                            }
 
                             &.prominant {
                                 color: #1E445C;
                                 font-size: 12px;
+                            }
+
+                            .dot {
+                                width: 18px;
+                                height: 18px;
+                                background: crimson;
+                                border-radius: 50%;
+                                display: flex;
+                                align-items: center;
+                                justify-content: center;
+                                color: white;
+                                font-size: 10px;
                             }
 
                             span {
