@@ -709,7 +709,7 @@ export default {
                 ORDER_STATUSES.CANCELLED,
                 ORDER_STATUSES.REJECTED
             ]
-            return !statuses.includes(this.orderStatus);
+            return !statuses.includes(this.orderStatus) && !statuses.includes(this.order.STATUS);
         },
         isPreOrder() {
             return this.order.IS_PRE_ORDER_ITEM
