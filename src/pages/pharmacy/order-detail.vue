@@ -105,7 +105,7 @@
                                         <span>{{ $t(progress.title) }}</span>
                                     </div>
                                     <div class="description w300" v-if="progress.status === 'done'">
-                                        {{ $t(progress.description) + ': ' + progress.time }}
+                                        {{ $t(progress.description) + getProgressTime(progress) }}
                                     </div>
                                 </div>
                             </div>
@@ -601,7 +601,7 @@ export default {
                 },
                 {
                     title: 'delivered',
-                    description: 'yourOrderIsOutForDelivery',
+                    description: 'yourOrderHasBeenDelivered',
                     status: 'pending',
                     date: '',
                     time: '',
@@ -627,7 +627,7 @@ export default {
                 },
                 {
                     title: 'delivered',
-                    description: 'yourOrderIsOutForDelivery',
+                    description: 'yourOrderHasBeenDelivered',
                     status: 'pending',
                     date: '',
                     time: '',
@@ -703,6 +703,14 @@ export default {
             } else {
                 this.showCancelForm = true;
             }
+        },
+        getProgressTime(progress) {
+            const displayTimeTitles = [
+                'weHaveReceivedYourOrder',
+                'weHaveBeenConfirmed'
+            ]
+
+            return displayTimeTitles.includes(progress.description) ? ` ${progress.time}` : ''
         },
         showOrderProgress() {
             const statuses = [
