@@ -68,7 +68,7 @@
                                             order.rejectedAdminMessageCount }}</span>
                                 </div>
                             </div>
-                            <div class="info-part" v-if="activeOrderTab!=='preOrder'">
+                            <div class="info-part" v-if="activeOrderTab !== 'preOrder'">
                                 <div class="title w200">
                                     <span>{{ $t('delivery-mode') }}</span>
                                 </div>
@@ -594,7 +594,7 @@ export default {
                     this.totalRows = total_records;
                     this.orders = items.map((order) => {
                         order.CREATED_AT = this.formatDateTime(order.CREATED_AT, false);
-                        if (order.SCHEDULE_DATE) order.SCHEDULE_DATE = this.formatDateTime(order.SCHEDULE_DATE, false);
+                        if (order.SCHEDULE_DATE) order.SCHEDULE_DATE = this.formatDateTime(order.SCHEDULE_DATE, true);
                         if (order.CANCELLATION_DATE) order.CANCELLATION_DATE = this.formatDateTime(order.CANCELLATION_DATE, false);
                         if (order.COMPLETED_DATE) order.COMPLETED_DATE = this.formatDateTime(order.COMPLETED_DATE, false);
                         if (order.REJECTION_DATE) order.REJECTION_DATE = this.formatDateTime(order.REJECTION_DATE, false);

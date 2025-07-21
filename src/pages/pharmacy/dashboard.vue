@@ -101,7 +101,7 @@
                             </div>
                             <div class="bottom-part">
                                 <div class="go-button">
-                                    <button>{{ $t('go') }}</button>
+                                    <button @click="toggleConsultDoctorDialog">{{ $t('go') }}</button>
                                 </div>
                             </div>
                         </div>
@@ -232,6 +232,9 @@
                 </div>
             </div>
         </div>
+        <template v-if="openConsultDoctorDialog">
+            <ConsultDoctor @close="toggleConsultDoctorDialog" />
+        </template>
     </div>
 </template>
 
@@ -241,6 +244,7 @@ import { swiper, swiperSlide } from "vue-awesome-swiper";
 import "swiper/dist/css/swiper.css";
 import { EPharmacyService } from '../../services';
 import { Carousel, Slide } from 'vue-carousel';
+import ConsultDoctor from '../../components/pharmacy/dialogs/consult-doctor.vue';
 export default {
     name: 'pharmacy-dashboard',
     components: {
@@ -248,11 +252,13 @@ export default {
         swiper,
         swiperSlide,
         Carousel,
-        Slide
+        Slide,
+        ConsultDoctor
     },
     data() {
         return {
             currentIndex: 0,
+            openConsultDoctorDialog: false,
             isAnnouncementResolved: false,
             isOfferResolved: false,
             annoumcements: [],
@@ -298,6 +304,9 @@ export default {
             const title_ar = item.NAME_AR ? item.NAME_AR : item.title_ar;
             const id = item.ID;
             this.$router.push({ name: 'Categorized Products', query: { title_en, title_ar, id, type } })
+        },
+        toggleConsultDoctorDialog() {
+            this.openConsultDoctorDialog = !this.openConsultDoctorDialog;
         },
         goToOffersListing() {
             this.navigateTo('Offers Listing')
