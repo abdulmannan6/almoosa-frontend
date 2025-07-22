@@ -34,21 +34,19 @@
             :key="'upcoming-appointment-id' + index + report.id"
             @click="viewDetails(report)"
           >
-            <div
-              class="appointment-card"
-              :class="getStatusClass(report.bill_number)"
-            >
-              <!-- <div class="doctor-avatar transparent">
-              </div> -->
+            <div class="appointment-card" :class="getStatusClass()">
               <div class="appointment-details">
                 <div class="doctor-name">
                   {{ report.report_title }}
                 </div>
 
                 <div class="appointment-status">
-                  <!-- {{ report[getLocaleKey("result")] }} -->
                   {{ $t("invoiceNumber") }}
                   {{ report.bill_number }}
+                </div>
+                <div class="appointment-status">
+                  {{ $t("accessionNumber") }}
+                  {{ report.accession_number }}
                 </div>
                 <div class="doctor-speciality text-muted">
                   {{ getLongDateAndTimeFromDate(report.bill_date, true) }}
@@ -56,16 +54,12 @@
               </div>
               <div
                 class="report-action-buttons"
-                v-if="showActionButtons && report.bill_number"
+                v-if="showActionButtons && report.accession_number"
               >
-                <!-- <button
-                  v-if="report.bill_number"
-                  class="btn btn-conditional start-call-button"
-                  @click.stop="viewReport(report)"
+                <div
+                  class="view-report"
+                  @click.stop="viewExternalReport(report)"
                 >
-                  {{ $t("viewReport") }}
-                </button> -->
-                <div class="view-report" @click.stop="viewExternalReport(report)">
                   <img
                     src="../../assets/images/external_circle.svg"
                     alt="stats-img"
@@ -74,14 +68,14 @@
                 <div
                   class="view-report"
                   @click.stop="viewReport(report)"
-                  v-if="report.bill_number"
+                  v-if="report.accession_number"
                 >
                   <img src="../../assets/images/stats.svg" alt="stats-img" />
                 </div>
                 <div
                   class="download-report"
                   @click.stop="downloadReport(report)"
-                  v-if="report.bill_number"
+                  v-if="report.accession_number"
                 >
                   <img
                     src="../../assets/images/download.svg"
@@ -171,9 +165,9 @@ export default {
     // viewReport(report) {
     //   window.open(report.report_url, "_blank");
     // },
-    reportParams(billNumber, lang, reportType) {
+    reportParams(accessionNumber, lang, reportType) {
       return {
-        bill_number: billNumber,
+        accession_number: accessionNumber,
         type: reportType,
         lang: lang,
       };
@@ -181,23 +175,23 @@ export default {
 
     reportUrl(params) {
       const baseUrl = process.env.VUE_APP_SERVER;
-      return `${baseUrl}api/v1/medical-reports/pdf/${params.lang}/${params.type}?bill_number=${params.bill_number}`;
+      return `${baseUrl}api/v1/medical-reports/pdf/${params.lang}/${params.type}?accession_number=${params.accession_number}`;
     },
 
     viewReport(report) {
       const lang = this.$i18n.locale;
-      const billNumber = report.bill_number;
+      const accessionNumber = report.accession_number;
       const reportType = "rad-report"; // Since you are using rad-report here
 
       const url = this.reportUrl(
-        this.reportParams(billNumber, lang, reportType)
+        this.reportParams(accessionNumber, lang, reportType)
       );
       window.open(url, "_blank");
     },
 
     viewExternalReport(report) {
       const lang = this.$i18n.locale;
-      const reportNumber = report.bill_number;
+      const reportNumber = report.accession_number;
       const reportType = "rad";
 
       reportService
@@ -220,12 +214,12 @@ export default {
 
     downloadReport(report) {
       const lang = this.$i18n.locale;
-      const billNumber = report.bill_number;
+      const accessionNumber = report.accession_number;
       const reportType = "rad-report";
 
       let file = {
-        name: "Radiology Report - " + billNumber + ".pdf",
-        url: this.reportUrl(this.reportParams(billNumber, lang, reportType)),
+        name: "Radiology Report - " + accessionNumber + ".pdf",
+        url: this.reportUrl(this.reportParams(accessionNumber, lang, reportType)),
       };
       userService.downloadFile(file);
     },
