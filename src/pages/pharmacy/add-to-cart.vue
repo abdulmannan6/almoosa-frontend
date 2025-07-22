@@ -44,7 +44,10 @@
                         v-if="product.OFFER_TYPE === 'FLAT_DISCOUNT' && product.OFFER_DISCOUNT_TYPE === 'flat'">
                         <img src="../../assets/images/pharmacy/Riyal_red.svg" />
                       </div>
-                      {{ offerTitle(product) }}
+                      <template v-if="!isBundleOffer(product)">
+                        {{ offerTitle(product) }}
+                      </template>
+                      <div v-else-if="isBundleOffer(product)" v-html="offerTitle(product)"></div>
                     </div>
                   </div>
 
@@ -577,10 +580,17 @@ export default {
           return `${product.OFFER_DISCOUNT_VALUE}% ${this.$t('off')}`;
         } else {
           return `${this.formatProductPrice(product.OFFER_DISCOUNT_VALUE)} ${this.$t('off')}`;
+
         }
       } else if (product.OFFER_TYPE === OFFER_TYPES.BUNDLE_DISCOUNT) {
-        return this.$t('bundleOffer')
-      } else if ((product.OFFER_TYPE === OFFER_TYPES.VALUE_BASED_DISCOUNT) || (product.TOTAL_PRICE_AFTER_DISCOUNT !== product.TOTAL_PRICE_WITHOUT_DISCOUNT)) {
+        let tag = `<img src="${require('../../assets/images/pharmacy/Riyal_red.svg')}" alt="SAR" class="currency-icon" /> ${product.OFFER_DISCOUNT_VALUE}`;
+        if (product.OFFER_DISCOUNT_TYPE === 'percentage') {
+          tag = `${product.OFFER_DISCOUNT_VALUE}%`;
+        }
+        tag += ` ${this.$t('offOnSecondPc')}`;
+        return tag;
+        // return this.$t('bundleOffer')
+      } else if (product.OFFER_TYPE === OFFER_TYPES.VALUE_BASED_DISCOUNT) {
         return this.$t('specialOffer')
       } else {
         const result = (product.OFFER_TYPE || '').replace(/BUY_(\d+)_GET_(\d+)/, (_, x, y) => `${x} + ${y} ${this.$t('free')}`);
@@ -976,8 +986,6 @@ export default {
             } else {
               product.STOCK_QUANTITY -= product.CART_COUNT;
             }
-
-            console.log(product.STOCK_QUANTITY, 'product.STOCK_QUANTITY')
             return product;
           });
           if (!this.products.length) {

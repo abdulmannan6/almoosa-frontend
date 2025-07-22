@@ -134,16 +134,12 @@
               </div>
             </div>
             <div class="answer-part" :ref="`description_${index}`" :class="{ opened: description.isOpened }">
-              <div class="w200">
-                {{
-                  description.answer_en
-                    ? getLangSpecifiedString(
-                      description.answer_en,
-                      description.answer_ar
-                    )
-                    : $t("noContentFound")
-                }}
-              </div>
+              <div class="w200" v-html="description.answer_en
+                ? getLangSpecifiedString(
+                  description.answer_en,
+                  description.answer_ar
+                )
+                : $t('noContentFound')"></div>
             </div>
           </div>
         </div>
@@ -459,14 +455,17 @@ export default {
             this.product.STOCK_SELLING_PRICE = this.product.PRICE_WITH_DISCOUNT;
           }
           this.currentProdImage = this.product.IMAGES[0];
-          this.descriptions[0].answer_en = this.product.PRODUCT_DESCRIPTION_EN;
-          this.descriptions[0].answer_ar = this.product.PRODUCT_DESCRIPTION_AR;
-          this.descriptions[2].answer_en = this.product.PRODUCT_USES_EN;
-          this.descriptions[2].answer_ar = this.product.PRODUCT_USES_AR;
-          this.descriptions[1].answer_en = this.product.PRODUCT_BENEFITS_EN;
-          this.descriptions[1].answer_ar = this.product.PRODUCT_BENEFITS_AR;
-          this.descriptions[3].answer_ar = this.product.PRODUCT_WARNINGS_AR;
-          this.descriptions[3].answer_en = this.product.PRODUCT_WARNINGS_EN;
+          this.descriptions[0].answer_en = (this.product.PRODUCT_DESCRIPTION_EN || '') + (this.product.FREE_PRODUCT_DESCRIPTION_EN ? `${this.product.PRODUCT_DESCRIPTION_EN ? '<br/>' : ''}${this.product.FREE_PRODUCT_DESCRIPTION_EN}` : "");
+          this.descriptions[0].answer_ar = (this.product.PRODUCT_DESCRIPTION_AR || '') + (this.product.FREE_PRODUCT_DESCRIPTION_AR ? `${this.product.PRODUCT_DESCRIPTION_AR ? '<br/>' : ''}${this.product.FREE_PRODUCT_DESCRIPTION_AR}` : "");
+
+          this.descriptions[2].answer_en = (this.product.PRODUCT_USES_EN || '') + (this.product.FREE_PRODUCT_USES_EN ? `${this.product.PRODUCT_USES_EN ? '<br/>' : ''}${this.product.FREE_PRODUCT_USES_EN}` : "");
+          this.descriptions[2].answer_ar = (this.product.PRODUCT_USES_AR || '') + (this.product.FREE_PRODUCT_USES_AR ? `${this.product.PRODUCT_USES_AR ? '<br/>' : ''}${this.product.FREE_PRODUCT_USES_AR}` : "");
+
+          this.descriptions[1].answer_en = (this.product.PRODUCT_BENEFITS_EN || '') + (this.product.FREE_PRODUCT_BENEFITS_EN ? `${this.product.PRODUCT_BENEFITS_EN ? '<br/>' : ''}${this.product.FREE_PRODUCT_BENEFITS_EN}` : "");
+          this.descriptions[1].answer_ar = (this.product.PRODUCT_BENEFITS_AR || '') + (this.product.FREE_PRODUCT_BENEFITS_AR ? `${this.product.PRODUCT_BENEFITS_AR ? '<br/>' : ''}${this.product.FREE_PRODUCT_BENEFITS_AR}` : "");
+
+          this.descriptions[3].answer_ar = (this.product.PRODUCT_WARNINGS_AR || '') + (this.product.FREE_PRODUCT_WARNINGS_AR ? `${this.product.PRODUCT_WARNINGS_AR ? '<br/>' : ''}${this.product.FREE_PRODUCT_WARNINGS_AR}` : "");
+          this.descriptions[3].answer_en = (this.product.PRODUCT_WARNINGS_EN || '') + (this.product.FREE_PRODUCT_WARNINGS_EN ? `${this.product.PRODUCT_WARNINGS_EN ? '<br/>' : ''}${this.product.FREE_PRODUCT_WARNINGS_EN}` : "");
         }
       });
     },

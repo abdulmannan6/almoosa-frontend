@@ -1235,10 +1235,10 @@
 "preorderChat": "Pre-order Chat",
 "weHaveReceivedYourOrder": "We have received your order on",
 "weHaveBeenConfirmed": "We have been confirmed on",
-"weArePreparingYourOrder": "We are preparing your order",
-"yourOrderIsReadyForShipping": "Your order is ready for shipping",
-"yourOrderIsOutForDelivery": "Your order is out for delivery",
-"yourOrderHasBeenDelivered": "Your order has been delivered",
+"weArePreparingYourOrder": "We are preparing your order on",
+"yourOrderIsReadyForShipping": "Your order is ready for shipping on",
+"yourOrderIsOutForDelivery": "Your order is out for delivery on",
+"yourOrderHasBeenDelivered": "Your order has been delivered on",
 "productDiscontinued": "Product Discontinued",
 "removeDiscontinuedProductsToProceed": "Remove discontinued product(s) to proceed",
 "writeYourissue":"Write your issue here...",
@@ -1247,5 +1247,6 @@
 "orderCancellationDateTime":"Order Cancellation Date & Time",
 "orderRejectedDateTime":"Order Rejected Date & Time",
 "orderCompletedDateTime":"Order Completed Date & Time",
-"orderRejectionDateTime": "Order Rejection Date & Time"
+"orderRejectionDateTime": "Order Rejection Date & Time",
+"offOnSecondPc": "off on Second PC"
 }

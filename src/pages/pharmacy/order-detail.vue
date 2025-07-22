@@ -13,7 +13,7 @@
                 <span v-if="showCancelForm">{{ $t('cancel-your-order') }}</span>
                 <!-- <span v-else>{{ $t(order.STATUS + '') }}</span> -->
                 <span v-else-if="(orderStatus == 'active' || orderStatus == 'completed')">{{ $t(`${orderStatus}-order`)
-                }}</span>
+                    }}</span>
                 <span v-else class="danger">{{ $t(`${orderStatus}-order`) }}</span>
             </div>
             <div></div>
@@ -105,7 +105,7 @@
                                         <span>{{ $t(progress.title) }}</span>
                                     </div>
                                     <div class="description w300" v-if="progress.status === 'done'">
-                                        {{ $t(progress.description) + getProgressTime(progress) }}
+                                        {{ $t(progress.description) + ` ${progress.time}` }}
                                     </div>
                                 </div>
                             </div>
@@ -127,7 +127,7 @@
                             <div class="product-desc">
                                 <div class="product-title w300">
                                     <span>{{ getLangSpecifiedString(product.PRODUCT_NAME_EN, product.PRODUCT_NAME_AR)
-                                        }}</span>
+                                    }}</span>
                                 </div>
                                 <div class="offer-detail" v-html="getOfferTag(product)"
                                     :class="{ link: canGoToOffer(product) }" v-if="isOfferProduct(product)"
@@ -137,7 +137,7 @@
                                         formatProductPrice(product.TOTAL_PRICE) }}</span>
                                     <template v-if="hasSomeDiscount(product)">
                                         <span class="obselete"> {{ formatProductPrice(product.ACTUAL_TOTAL_PRICE)
-                                            }}</span>
+                                        }}</span>
                                     </template>
                                 </div>
                             </div>
@@ -704,14 +704,6 @@ export default {
                 this.showCancelForm = true;
             }
         },
-        getProgressTime(progress) {
-            const displayTimeTitles = [
-                'weHaveReceivedYourOrder',
-                'weHaveBeenConfirmed'
-            ]
-
-            return displayTimeTitles.includes(progress.description) ? ` ${progress.time}` : ''
-        },
         showOrderProgress() {
             const statuses = [
                 ORDER_STATUSES.CANCELLED,
@@ -729,19 +721,24 @@ export default {
             return product.OFFER;
         },
         getOfferTag(product) {
-            if (product.OFFER.TYPE === OFFER_TYPES.FLAT_DISCOUNT) {
-                if (product.OFFER.DISCOUNT_TYPE === 'percentage') {
-                    return `${product.OFFER.DISCOUNT_VALUE}% ${this.$t('off')}`;
+            if (product.OFFER_TYPE === OFFER_TYPES.FLAT_DISCOUNT) {
+                if (product.OFFER_DISCOUNT_TYPE === 'percentage') {
+                    return `${product.OFFER_DISCOUNT_VALUE}% ${this.$t('off')}`;
                 } else {
-                    return `<img src="${require('../../assets/images/pharmacy/Riyal_red.svg')}" alt="SAR" class="currency-icon" /> 
-          ${this.formatProductPrice(product.OFFER.DISCOUNT_VALUE)} ${this.$t('off')}`;
+                    return `${this.formatProductPrice(product.OFFER_DISCOUNT_VALUE)} ${this.$t('off')}`;
+
                 }
-            } else if (product.OFFER.TYPE === OFFER_TYPES.BUNDLE_DISCOUNT) {
-                return this.$t('bundleOffer')
-            } else if (product.OFFER.TYPE === OFFER_TYPES.VALUE_BASED_DISCOUNT) {
+            } else if (product.OFFER_TYPE === OFFER_TYPES.BUNDLE_DISCOUNT) {
+                let tag = `<img src="${require('../../assets/images/pharmacy/Riyal_red.svg')}" alt="SAR" class="currency-icon" /> ${product.OFFER_DISCOUNT_VALUE}`;
+                if (product.OFFER_DISCOUNT_TYPE === 'percentage') {
+                    tag = `${product.OFFER_DISCOUNT_VALUE}%`;
+                }
+                tag += ` ${this.$t('offOnSecondPc')}`;
+                return tag;
+            } else if (product.OFFER_TYPE === OFFER_TYPES.VALUE_BASED_DISCOUNT) {
                 return this.$t('specialOffer')
             } else {
-                const result = (product.OFFER.TYPE || '').replace(/BUY_(\d+)_GET_(\d+)/, (_, x, y) => `${x} + ${y} ${this.$t('free')}`);
+                const result = (product.OFFER_TYPE || '').replace(/BUY_(\d+)_GET_(\d+)/, (_, x, y) => `${x} + ${y} ${this.$t('free')}`);
                 return result;
             }
         },
@@ -793,7 +790,7 @@ export default {
                                 progress.status = 'done';
                                 progress.date = this.getDateFromFormattedString(log.UPDATED_AT);
                                 progress.time = this.getTimeFromFormattedString(log.UPDATED_AT);
-                                if (index !== this.pickupProgresses.length - 1) this.pickupProgresses[index + 1].status = 'active'
+                                // if (index !== this.pickupProgresses.length - 1) this.pickupProgresses[index + 1].status = 'active'
                             }
                         })
                     } else if (this.isPreOrder()) {
@@ -806,7 +803,7 @@ export default {
                                 progress.status = 'done';
                                 progress.date = this.getDateFromFormattedString(log.UPDATED_AT);
                                 progress.time = this.getTimeFromFormattedString(log.UPDATED_AT);
-                                if (index !== this.preOrderProgresses.length - 1) this.preOrderProgresses[index + 1].status = 'active'
+                                // if (index !== this.preOrderProgresses.length - 1) this.preOrderProgresses[index + 1].status = 'active'
                             }
                         })
                     } else {
@@ -819,7 +816,7 @@ export default {
                                 progress.status = 'done';
                                 progress.date = this.getDateFromFormattedString(log.UPDATED_AT);
                                 progress.time = this.getTimeFromFormattedString(log.UPDATED_AT);
-                                if (index !== this.progresses.length - 1) this.progresses[index + 1].status = 'active'
+                                // if (index !== this.progresses.length - 1) this.progresses[index + 1].status = 'active'
                             }
                         })
                     }

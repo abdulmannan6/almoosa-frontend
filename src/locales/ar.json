@@ -1245,5 +1245,6 @@
   "orderCancellationDateTime":"إلغاء الطلب التاريخ الوقت",
  "orderRejectedDateTime":"طلب مرفوض التاريخ الوقت",
   "orderCompletedDateTime":"طلب مكتمل التاريخ الوقت",
-  "orderRejectionDateTime": "تاريخ ووقت رفض الطلب"
+  "orderRejectionDateTime": "تاريخ ووقت رفض الطلب",
+  "offOnSecondPc":"قبالة على القطعة الثانية"
 }

@@ -380,13 +380,17 @@ export default {
         if (this.product.OFFER_DISCOUNT_TYPE === 'percentage') {
           return `${this.product.OFFER_DISCOUNT_VALUE}% ${this.$t('off')}`;
         } else {
-          // Return HTML string with image
           return `<img src="${require('../../assets/images/pharmacy/Riyal_red.svg')}" alt="SAR" class="currency-icon" /> 
           ${this.formatProductPrice(this.product.OFFER_DISCOUNT_VALUE)} ${this.$t('off')}`;
-          // return `${this.$t('sar')} ${this.formatProductPrice(this.product.OFFER_DISCOUNT_VALUE)} ${this.$t('off')}`;
         }
       } else if (this.product.OFFER_TYPE === OFFER_TYPES.BUNDLE_DISCOUNT) {
-        return this.$t('bundleOffer')
+        let tag = `<img src="${require('../../assets/images/pharmacy/Riyal_red.svg')}" alt="SAR" class="currency-icon" /> ${this.product.OFFER_DISCOUNT_VALUE}`;
+        if (this.product.OFFER_DISCOUNT_TYPE === 'percentage') {
+          tag = `${this.product.OFFER_DISCOUNT_VALUE}%`;
+        }
+        tag += ` ${this.$t('offOnSecondPc')}`;
+        return tag;
+        // return this.$t('bundleOffer')
       } else if (this.product.OFFER_TYPE === OFFER_TYPES.VALUE_BASED_DISCOUNT) {
         return this.$t('specialOffer')
       } else {
