@@ -1427,10 +1427,16 @@ export default {
               delete product.REQUIRED_MORE_FOR_OFFER;
               const discountedProduct = this.isDiscountProductAlreadyInTheCart(product);
               if (discountedProduct) {
+                if (product.OFFER_DISCOUNT_TYPE === 'percentage') {
+                  discountedProduct.SPECIAL_DISCOUNT = (discountedProduct.STOCK_SELLING_PRICE) *
+                    (product.OFFER_DISCOUNT_VALUE / 100);
+                } else {
+                  discountedProduct.SPECIAL_DISCOUNT = product.OFFER_DISCOUNT_VALUE;
+                }
                 discountedProduct.IS_SPECIAL_DISCOUNTED_PRODUCT = true;
-                discountedProduct.SPECIAL_DISCOUNT = product.OFFER_DISCOUNT_VALUE;
-                if ('TOTAL_PRICE_AFTER_DISCOUNT' in discountedProduct)
+                if ('TOTAL_PRICE_AFTER_DISCOUNT' in discountedProduct) {
                   discountedProduct.TOTAL_PRICE_AFTER_DISCOUNT -= discountedProduct.SPECIAL_DISCOUNT;
+                }
               }
             } else {
               const discountedProduct = this.isDiscountProductAlreadyInTheCart(product);

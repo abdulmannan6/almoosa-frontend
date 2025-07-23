@@ -16,8 +16,10 @@
 
             <div class="special-offer-detail" v-if="isSpecialOffer()">
                 {{ $t('get') }} <span>
-                    <img src="../../assets/images/pharmacy/Riyal_red.svg" />
-                    {{ offer.DISCOUNT_VALUE }}
+                    <template v-if="offer.DISCOUNT_TYPE !== 'percentage'">
+                        <img src="../../assets/images/pharmacy/Riyal_red.svg" />
+                    </template>
+                    {{ offer.DISCOUNT_VALUE + (offer.DISCOUNT_TYPE === 'percentage' ? '%' : '') }}
                 </span> {{ $t('off') }} {{ $t('on') }} <span class="link" @click="goToFreeProduct">
                     {{ getLangSpecifiedString(freeProduct.VIEWPRODUCT_MEDICINE_NAME,
                         freeProduct.VIEWPRODUCT_ARABIC_NAME) }}

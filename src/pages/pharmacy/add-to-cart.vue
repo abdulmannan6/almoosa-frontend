@@ -144,8 +144,9 @@
                       moreRequired: formatProductPrice(product.OFFER_MIN_SPEND_AMOUNT -
                         product.TOTAL_PRICE_WITHOUT_DISCOUNT),
                     }) }}<span dir="ltr">
-                      <img class="currency" src="../../assets/images/pharmacy/Riyal_red.svg" /> {{
-                        product.OFFER_DISCOUNT_VALUE }}
+                      <img class="currency" src="../../assets/images/pharmacy/Riyal_red.svg"
+                        v-if="product.OFFER_DISCOUNT_TYPE !== 'percentage'" /> {{
+                          product.OFFER_DISCOUNT_VALUE + (product.OFFER_DISCOUNT_TYPE === 'percentage' ? '%' : '') }}
                     </span> {{
                       $t('of') }}
                     <span class="link" @click="goToFreeProductDetail(product.FREE_PRODUCT_ID)">{{
@@ -154,9 +155,11 @@
                   </span>
                   <div class="eligible-product-detail" v-else-if="!isDiscountProductAlreadyInTheCart(product)">
                     <span>
-                      {{ $t('youAreEligibleFor') }} <span class="price" dir="ltr"><img class="currency"
-                          src="../../assets/images/pharmacy/Riyal_red.svg" /> {{
-                            product.OFFER_DISCOUNT_VALUE }}</span> {{ $t('on') }} <span class="link"
+                      {{ $t('youAreEligibleFor') }} <span class="price" dir="ltr">
+                        <img class="currency" src="../../assets/images/pharmacy/Riyal_red.svg"
+                          v-if="product.OFFER_DISCOUNT_TYPE !== 'percentage'" /> {{
+                            product.OFFER_DISCOUNT_VALUE + (product.OFFER_DISCOUNT_TYPE === 'percentage' ? '%' : '')
+                          }}</span> {{ $t('on') }} <span class="link"
                         @click="goToFreeProductDetail(product.FREE_PRODUCT_ID)">{{
                           getLangSpecifiedString(product.FREE_PRODUCT_MEDICINE_NAME,
                             product.FREE_PRODUCT_ARABIC_NAME).split(' ')[0] }}</span>
@@ -633,9 +636,13 @@ export default {
         const { status } = resp.data;
         if (status) {
           const product = { ...resp.data.data, CART_COUNT: 1 };
+          if (this.isPreOrderItem(product)) product.STOCK_SELLING_PRICE = product.PRODUCT_PRICE;
           this.products = [product];
         }
       });
+    },
+    isPreOrderItem(product) {
+      return product.PRODUCT_IS_PRE_ORDER_ITEM
     },
     getProductPrice(product) {
       let price = 0;
@@ -1253,10 +1260,16 @@ export default {
               delete product.REQUIRED_MORE_FOR_OFFER;
               const discountedProduct = this.isDiscountProductAlreadyInTheCart(product);
               if (discountedProduct) {
+                if (product.OFFER_DISCOUNT_TYPE === 'percentage') {
+                  discountedProduct.SPECIAL_DISCOUNT = (discountedProduct.STOCK_SELLING_PRICE) *
+                    (product.OFFER_DISCOUNT_VALUE / 100);
+                } else {
+                  discountedProduct.SPECIAL_DISCOUNT = product.OFFER_DISCOUNT_VALUE;
+                }
                 discountedProduct.IS_SPECIAL_DISCOUNTED_PRODUCT = true;
-                discountedProduct.SPECIAL_DISCOUNT = product.OFFER_DISCOUNT_VALUE;
-                if ('TOTAL_PRICE_AFTER_DISCOUNT' in discountedProduct)
+                if ('TOTAL_PRICE_AFTER_DISCOUNT' in discountedProduct) {
                   discountedProduct.TOTAL_PRICE_AFTER_DISCOUNT -= discountedProduct.SPECIAL_DISCOUNT;
+                }
               }
             } else {
               const discountedProduct = this.isDiscountProductAlreadyInTheCart(product);

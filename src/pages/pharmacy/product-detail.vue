@@ -419,6 +419,9 @@ export default {
         const status = resp.data.status;
         if (status) {
           this.product = { ...resp.data.data, ...this.product };
+          if (this.isPreOrderItem()) {
+            this.product.STOCK_SELLING_PRICE = this.product.PRODUCT_PRICE || 0;
+          }
           if (!this.product.STOCK_SELLING_PRICE) this.product.STOCK_SELLING_PRICE = 0;
           if (this.offerId) {
             this.product.PRODUCT_IS_NO_STOCK = this.product.PRODUCT_IS_NO_STOCK || this.product.FREE_PRODUCT_IS_NO_STOCK
@@ -435,9 +438,6 @@ export default {
             this.product.VIEWPRODUCT_ARABIC_NAME = this.product.OFFER_PRODUCT_TITLE_AR;
             const { OFFER_PRODUCT_BUY_PRODUCT_QUANTITY, OFFER_PRODUCT_FREE_PRODUCT_QUANTITY, STOCK_SELLING_PRICE, STOCK_VAT_PERCENTAGE, FREE_PRODUCT_STOCK_SELLING_PRICE, FREE_PRODUCT_STOCK_VAT_PERCENTAGE } = this.product;
             let buyProductAmount = OFFER_PRODUCT_BUY_PRODUCT_QUANTITY * STOCK_SELLING_PRICE;
-            // if (STOCK_VAT_PERCENTAGE) {
-            //   buyProductAmount += buyProductAmount * (STOCK_VAT_PERCENTAGE / 100);
-            // }
             let freeProductDiscountedAmount = OFFER_PRODUCT_FREE_PRODUCT_QUANTITY * FREE_PRODUCT_STOCK_SELLING_PRICE;
             let freeProductWithoutDiscountAmount = freeProductDiscountedAmount;
             if (this.product.OFFER_DISCOUNT_TYPE === 'percentage') {
@@ -445,10 +445,6 @@ export default {
             } else {
               freeProductDiscountedAmount -= this.product.OFFER_DISCOUNT_VALUE || 0;
             }
-            // if (FREE_PRODUCT_STOCK_VAT_PERCENTAGE) {
-            //   freeProductDiscountedAmount += freeProductDiscountedAmount * (FREE_PRODUCT_STOCK_VAT_PERCENTAGE / 100)
-            //   freeProductWithoutDiscountAmount += freeProductWithoutDiscountAmount * (FREE_PRODUCT_STOCK_VAT_PERCENTAGE / 100)
-            // }
 
             this.product.PRICE_WITHOUT_DISCOUNT = buyProductAmount + freeProductWithoutDiscountAmount;
             this.product.PRICE_WITH_DISCOUNT = buyProductAmount + freeProductDiscountedAmount;
@@ -476,7 +472,10 @@ export default {
           this.relatedProducts = resp.data.data.items;
         }
       });
-    }
+    },
+    isPreOrderItem() {
+      return this.product.PRODUCT_IS_PRE_ORDER_ITEM
+    },
   },
   computed: {
     productsData() {

@@ -137,6 +137,9 @@ export default {
         return "-";
       }
     },
+    isPreOrderItem() {
+      return this.product.PRODUCT_IS_PRE_ORDER_ITEM
+    },
     isOfferProduct() {
       return this.product.OFFER_TYPE && this.product.OFFER_ID && (this.product.OFFER_TYPE === OFFER_TYPES.FLAT_DISCOUNT || this.product.OFFER_TYPE === OFFER_TYPES.BUNDLE_DISCOUNT);
     },
@@ -400,7 +403,9 @@ export default {
     },
   },
   beforeMount() {
-    // if(this.isBundleOffer() && this.isOfferDetailPage) this.product.CART_COUNT = this.product.COMBO_CART_COUNT || 0;
+    if (this.isPreOrderItem()) {
+      this.product.STOCK_SELLING_PRICE = this.product.PRODUCT_PRICE || 0;
+    }
     this.product.ORIGINAL_PRODUCT_STOCK_QUANTITY = this.product.STOCK_QUANTITY;
     this.product.ORIGINAL_FREE_PRODUCT_STOCK_QUANTITY = this.product.FREE_PRODUCT_STOCK_QUANTITY;
     if (!this.isBundleOffer()) this.product.STOCK_QUANTITY -= this.product.CART_COUNT || 0
