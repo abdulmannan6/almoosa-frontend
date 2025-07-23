@@ -676,8 +676,6 @@ export default {
       this.$store.dispatch("layout/setLayout", val);
     },
     async toggleLayout(layout) {
-      console.log(layout, 'layout')
-      console.log(this.$i18n.locale, 'locale in the layout')
       if (layout) {
         this.layoutType = layout;
       } else {
