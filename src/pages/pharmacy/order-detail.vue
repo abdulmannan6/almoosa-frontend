@@ -13,7 +13,7 @@
                 <span v-if="showCancelForm">{{ $t('cancel-your-order') }}</span>
                 <!-- <span v-else>{{ $t(order.STATUS + '') }}</span> -->
                 <span v-else-if="(orderStatus == 'active' || orderStatus == 'completed')">{{ $t(`${orderStatus}-order`)
-                    }}</span>
+                }}</span>
                 <span v-else class="danger">{{ $t(`${orderStatus}-order`) }}</span>
             </div>
             <div></div>
@@ -127,17 +127,23 @@
                             <div class="product-desc">
                                 <div class="product-title w300">
                                     <span>{{ getLangSpecifiedString(product.PRODUCT_NAME_EN, product.PRODUCT_NAME_AR)
-                                    }}</span>
+                                        }}</span>
                                 </div>
-                                <div class="offer-detail" v-html="getOfferTag(product)"
-                                    :class="{ link: canGoToOffer(product) }" v-if="isOfferProduct(product)"
-                                    @click="goToOfferDetail(product)"></div>
+                                <template v-if="isOfferProduct(product)">
+                                    <div class="offer-detail" v-html="getOfferTag(product)"
+                                        :class="{ link: canGoToOffer(product) }"
+                                        v-if="product.OFFER_TYPE !== 'VALUE_BASED_DISCOUNT'"
+                                        @click="goToOfferDetail(product)"></div>
+                                    <div class="offer-detail" v-html="getOfferTag(product)"
+                                        :class="{ link: canGoToOffer(product) }" v-else
+                                        @click="goToOfferDetail(product)"></div>
+                                </template>
                                 <div class="product-price">
-                                    <span><img src="../../assets/images/pharmacy/riyal-green.svg" /> {{
+                                    <span dir="ltr"><img src="../../assets/images/pharmacy/riyal-green.svg" /> {{
                                         formatProductPrice(product.TOTAL_PRICE) }}</span>
                                     <template v-if="hasSomeDiscount(product)">
                                         <span class="obselete"> {{ formatProductPrice(product.ACTUAL_TOTAL_PRICE)
-                                        }}</span>
+                                            }}</span>
                                     </template>
                                 </div>
                             </div>
@@ -224,7 +230,7 @@
                                     <span>{{ $t("total-amount") }}</span>
                                 </div>
                                 <div class="amount">
-                                    <span>
+                                    <span dir="ltr">
                                         <img src="../../assets/images/pharmacy/Riyal_white.svg" alt="">
                                         {{ totalAmount }}</span>
                                 </div>
@@ -326,7 +332,7 @@
                                     <span>{{ $t("total-amount") }}</span>
                                 </div>
                                 <div class="amount">
-                                    <span>
+                                    <span dir="ltr">
                                         <img src="../../assets/images/pharmacy/Riyal_white.svg" alt="">
                                         {{ totalAmount }}</span>
                                 </div>
@@ -496,7 +502,7 @@
                                         <span>{{ $t("total-amount") }}</span>
                                     </div>
                                     <div class="amount">
-                                        <span>
+                                        <span dir="ltr">
                                             <img src="../../assets/images/pharmacy/Riyal_white.svg" alt="">
                                             {{ totalAmount }}</span>
                                     </div>

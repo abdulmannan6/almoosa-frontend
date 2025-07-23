@@ -85,8 +85,7 @@
                                     <span>{{ $t(normalizeOrderStatus(order.STATUS)) }}</span>
                                 </div>
                             </div>
-                            <div class="capsule-btn" @click="reorderProducts(order.ID)"
-                                v-if="activeOrderTab !== 'preOrder'">
+                            <div class="capsule-btn" @click="reorderProducts(order)">
                                 <span class="text w200">{{ $t('reorder') }}</span>
                                 <img src="../../assets/images/pharmacy/reset-green-icon.svg" alt="">
                             </div>
@@ -462,14 +461,22 @@ export default {
             this.$router.push({ name: 'Delivery Method', query: this.deliveryMethodQuery })
             // this.$router.back();
         },
-        reorderProducts(orderId) {
-            EPharmacyService.reorderProducts(orderId).then((resp) => {
-                const { status = false } = resp.data || {};
-                if (status) {
-                    this.successToast(this.$t('productsReorderedSuccessfully'));
-                    this.navigateTo('Add To Cart');
-                }
-            })
+        reorderProducts(order) {
+            const { ID: orderId } = order;
+            order.ITEMS = order.ITEMS || [];
+            const isPreOrder = order.ITEMS.length === 1 && order.ITEMS[0].PRODUCT && order.ITEMS[0].PRODUCT.IS_PRE_ORDER_ITEM;
+            if (isPreOrder) {
+                const productId = order.ITEMS[0].PRODUCT.IS_PRE_ORDER_ITEM;
+                this.$router.push({ name: 'Add To Cart', query: { productId } });
+            } else {
+                EPharmacyService.reorderProducts(orderId).then((resp) => {
+                    const { status = false } = resp.data || {};
+                    if (status) {
+                        this.successToast(this.$t('productsReorderedSuccessfully'));
+                        this.navigateTo('Add To Cart');
+                    }
+                })
+            }
         },
         isSelectedAddress(address) {
             if (this.selectedDeliveryAddress) {
