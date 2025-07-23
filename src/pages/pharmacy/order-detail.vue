@@ -13,7 +13,7 @@
                 <span v-if="showCancelForm">{{ $t('cancel-your-order') }}</span>
                 <!-- <span v-else>{{ $t(order.STATUS + '') }}</span> -->
                 <span v-else-if="(orderStatus == 'active' || orderStatus == 'completed')">{{ $t(`${orderStatus}-order`)
-                }}</span>
+                    }}</span>
                 <span v-else class="danger">{{ $t(`${orderStatus}-order`) }}</span>
             </div>
             <div></div>
@@ -127,12 +127,12 @@
                             <div class="product-desc">
                                 <div class="product-title w300">
                                     <span>{{ getLangSpecifiedString(product.PRODUCT_NAME_EN, product.PRODUCT_NAME_AR)
-                                        }}</span>
+                                    }}</span>
                                 </div>
                                 <template v-if="isOfferProduct(product)">
                                     <div class="offer-detail" v-html="getOfferTag(product)"
                                         :class="{ link: canGoToOffer(product) }"
-                                        v-if="product.OFFER_TYPE !== 'VALUE_BASED_DISCOUNT'"
+                                        v-if="product.OFFER.TYPE !== 'VALUE_BASED_DISCOUNT'"
                                         @click="goToOfferDetail(product)"></div>
                                     <div class="offer-detail" v-html="getOfferTag(product)"
                                         :class="{ link: canGoToOffer(product) }" v-else
@@ -143,7 +143,7 @@
                                         formatProductPrice(product.TOTAL_PRICE) }}</span>
                                     <template v-if="hasSomeDiscount(product)">
                                         <span class="obselete"> {{ formatProductPrice(product.ACTUAL_TOTAL_PRICE)
-                                            }}</span>
+                                        }}</span>
                                     </template>
                                 </div>
                             </div>
@@ -155,7 +155,7 @@
                     </div>
                 </div>
                 <template v-if="showCancelForm">
-                    <div class="delivery-address-section" v-if="order.ADDRESS">
+                    <div class="delivery-address-section" v-if="showOrderAddress()">
                         <div class="delivery-address-header">
                             <div class="heading">
                                 <span>{{ $t('delivery-address') }}</span>
@@ -240,7 +240,7 @@
                 </template>
                 <template v-if="isChatOpen">
 
-                    <div class="delivery-address-section" v-if="order.ADDRESS">
+                    <div class="delivery-address-section" v-if="showOrderAddress()">
                         <div class="delivery-address-header">
                             <div class="heading">
                                 <span>{{ $t('delivery-address') }}</span>
@@ -427,7 +427,7 @@
                 </div>
                 <template v-else>
                     <template v-if="!showCancelForm">
-                        <div class="delivery-address-section" v-if="order.ADDRESS">
+                        <div class="delivery-address-section" v-if="showOrderAddress()">
                             <div class="delivery-address-header">
                                 <div class="heading">
                                     <span>{{ $t('delivery-address') }}</span>
@@ -710,6 +710,9 @@ export default {
                 this.showCancelForm = true;
             }
         },
+        showOrderAddress() {
+            return this.order.ADDRESS && this.isDeliveryOrder()
+        },
         showOrderProgress() {
             const statuses = [
                 ORDER_STATUSES.CANCELLED,
@@ -727,24 +730,24 @@ export default {
             return product.OFFER;
         },
         getOfferTag(product) {
-            if (product.OFFER_TYPE === OFFER_TYPES.FLAT_DISCOUNT) {
-                if (product.OFFER_DISCOUNT_TYPE === 'percentage') {
-                    return `${product.OFFER_DISCOUNT_VALUE}% ${this.$t('off')}`;
+            if (product.OFFER.TYPE === OFFER_TYPES.FLAT_DISCOUNT) {
+                if (product.OFFER.DISCOUNT_TYPE === 'percentage') {
+                    return `${product.OFFER.DISCOUNT_VALUE}% ${this.$t('off')}`;
                 } else {
-                    return `${this.formatProductPrice(product.OFFER_DISCOUNT_VALUE)} ${this.$t('off')}`;
+                    return `${this.formatProductPrice(product.OFFER.DISCOUNT_VALUE)} ${this.$t('off')}`;
 
                 }
-            } else if (product.OFFER_TYPE === OFFER_TYPES.BUNDLE_DISCOUNT) {
-                let tag = `<img src="${require('../../assets/images/pharmacy/Riyal_red.svg')}" alt="SAR" class="currency-icon" /> ${product.OFFER_DISCOUNT_VALUE}`;
-                if (product.OFFER_DISCOUNT_TYPE === 'percentage') {
-                    tag = `${product.OFFER_DISCOUNT_VALUE}%`;
+            } else if (product.OFFER.TYPE === OFFER_TYPES.BUNDLE_DISCOUNT) {
+                let tag = `<img src="${require('../../assets/images/pharmacy/Riyal_red.svg')}" alt="SAR" class="currency-icon" /> ${product.OFFER.DISCOUNT_VALUE}`;
+                if (product.OFFER.DISCOUNT_TYPE === 'percentage') {
+                    tag = `${product.OFFER.DISCOUNT_VALUE}%`;
                 }
                 tag += ` ${this.$t('offOnSecondPc')}`;
                 return tag;
-            } else if (product.OFFER_TYPE === OFFER_TYPES.VALUE_BASED_DISCOUNT) {
+            } else if (product.OFFER.TYPE === OFFER_TYPES.VALUE_BASED_DISCOUNT) {
                 return this.$t('specialOffer')
             } else {
-                const result = (product.OFFER_TYPE || '').replace(/BUY_(\d+)_GET_(\d+)/, (_, x, y) => `${x} + ${y} ${this.$t('free')}`);
+                const result = (product.OFFER.TYPE || '').replace(/BUY_(\d+)_GET_(\d+)/, (_, x, y) => `${x} + ${y} ${this.$t('free')}`);
                 return result;
             }
         },
@@ -752,7 +755,7 @@ export default {
             return this.isOfferProduct(product) && product.TOTAL_PRICE !== product.ACTUAL_TOTAL_PRICE
         },
         canGoToOffer(product) {
-            return product.OFFER_TYPE === OFFER_TYPES.VALUE_BASED_DISCOUNT
+            return product.OFFER.TYPE === OFFER_TYPES.VALUE_BASED_DISCOUNT
         },
         goToOfferDetail(product) {
             if (this.canGoToOffer(product)) {
@@ -977,7 +980,11 @@ export default {
             return this.order.STATUS === ORDER_STATUSES.REJECTED;
         },
         isDeliveryOrder() {
-            return this.order.ORDER_MODE === ORDER_MODES.FAST_DELIVERY || this.order.ORDER_MODE === ORDER_MODES.NORMAL_DELIVERY
+            const statuses = [
+                ORDER_MODES.FAST_DELIVERY,
+                ORDER_MODES.NORMAL_DELIVERY
+            ]
+            return statuses.includes(this.order.MODE);
         }
     },
     computed: {

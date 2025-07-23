@@ -688,7 +688,7 @@ export default {
       userService.setSelectedLayout(this.layoutType);
       // try {
       // if (this.getUserInfo.app_language != currentAppLang)
-      await this.changeLanguage(currentAppLang);
+      if (userService.isAuthenticatedUser()) await this.changeLanguage(currentAppLang);
       // } catch (error) {
       //   this.failureToast();
       // }
