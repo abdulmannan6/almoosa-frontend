@@ -188,7 +188,7 @@
                                         <span>{{ $t('paid-amount') }}</span>
                                     </div>
                                     <div class="info prominant">
-                                        <span>
+                                        <span dir="ltr">
                                             <img src="../../assets/images/pharmacy/Riyal_black.svg" alt="">
                                             {{ formatProductPrice(order.AMOUNT) }}
                                         </span>

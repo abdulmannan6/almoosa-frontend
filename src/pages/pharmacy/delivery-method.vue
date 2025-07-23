@@ -171,7 +171,7 @@
       </div>
 
       <div class="cart-right" :class="productStatus">
-        <div class="delivery-address-section" v-if="deliveryType === 'home_delivery'">
+        <!-- <div class="delivery-address-section" v-if="deliveryType === 'home_delivery'">
           <div class="delivery-address-header">
             <div class="heading">
               <span>{{ $t("address") }}</span>
@@ -195,7 +195,7 @@
               {{ currentDeliveryAddress.ADDRESS }}
             </div>
           </div>
-        </div>
+        </div> -->
 
         <div class="payment-method-section" v-if="showPaymentMethodSection">
           <div class="heading">
@@ -214,6 +214,32 @@
               <div class="method-title w200">
                 <span>{{ $t(paymentMethod.name) }}</span>
               </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="delivery-address-section" v-if="deliveryType === 'home_delivery'">
+          <div class="delivery-address-header">
+            <div class="heading">
+              <span>{{ $t("address") }}</span>
+            </div>
+            <div class="change-address w200" @click="goToChangeAddress()">
+              <div class="icon">
+                <img src="../../assets/images/pharmacy/green-pencil.svg" alt="" />
+              </div>
+              <span class="change-text" v-if="currentDeliveryAddress">{{
+                $t("change")
+              }}</span>
+              <span class="change-text" v-else>{{ $t("add") }}</span>
+            </div>
+          </div>
+
+          <div class="address-detail" v-if="currentDeliveryAddress">
+            <div class="region-name">
+              <span>{{ currentDeliveryAddress.ADDRESS_NAME }}</span>
+            </div>
+            <div class="street-address w200">
+              {{ currentDeliveryAddress.ADDRESS }}
             </div>
           </div>
         </div>
