@@ -578,6 +578,7 @@ export default {
     },
 
     offerTitle(product) {
+      console.log(product, 'prodcut to get the title')
       if (product.OFFER_TYPE === OFFER_TYPES.FLAT_DISCOUNT) {
         if (product.OFFER_DISCOUNT_TYPE === 'percentage') {
           return `${product.OFFER_DISCOUNT_VALUE}% ${this.$t('off')}`;
@@ -593,7 +594,7 @@ export default {
         tag += ` ${this.$t('offOnSecondPc')}`;
         return tag;
         // return this.$t('bundleOffer')
-      } else if (product.OFFER_TYPE === OFFER_TYPES.VALUE_BASED_DISCOUNT) {
+      } else if (product.OFFER_TYPE === OFFER_TYPES.VALUE_BASED_DISCOUNT || product.IS_SPECIAL_DISCOUNTED_PRODUCT) {
         return this.$t('specialOffer')
       } else {
         const result = (product.OFFER_TYPE || '').replace(/BUY_(\d+)_GET_(\d+)/, (_, x, y) => `${x} + ${y} ${this.$t('free')}`);
@@ -612,7 +613,7 @@ export default {
       });
     },
     isOfferAppliedOnProduct(product) {
-      return product.OFFER_ID && ((product.CURRENT_FREE_PRODUCTS) || (product.OFFER_TYPE === OFFER_TYPES.FLAT_DISCOUNT) || (product.TOTAL_PRICE_WITHOUT_DISCOUNT != product.TOTAL_PRICE_AFTER_DISCOUNT));
+      return product.IS_SPECIAL_DISCOUNTED_PRODUCT || (product.OFFER_ID && ((product.CURRENT_FREE_PRODUCTS) || (product.OFFER_TYPE === OFFER_TYPES.FLAT_DISCOUNT) || (product.TOTAL_PRICE_WITHOUT_DISCOUNT != product.TOTAL_PRICE_AFTER_DISCOUNT)));
     },
     onChangeWalletAmount(event) {
       this.order.customWalletAmount = event.target.value;
