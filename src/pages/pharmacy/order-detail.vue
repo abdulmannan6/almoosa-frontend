@@ -984,7 +984,7 @@ export default {
                 ORDER_MODES.FAST_DELIVERY,
                 ORDER_MODES.NORMAL_DELIVERY
             ]
-            return statuses.includes(this.order.MODE);
+            return statuses.includes(this.order.ORDER_MODE);
         }
     },
     computed: {
