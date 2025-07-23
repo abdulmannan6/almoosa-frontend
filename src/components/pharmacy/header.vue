@@ -676,6 +676,8 @@ export default {
       this.$store.dispatch("layout/setLayout", val);
     },
     async toggleLayout(layout) {
+      console.log(layout, 'layout')
+      console.log(this.$i18n.locale, 'locale in the layout')
       if (layout) {
         this.layoutType = layout;
       } else {
@@ -683,12 +685,12 @@ export default {
       }
       let isArabic = this.layoutType == "rtl";
       const currentAppLang = isArabic ? "ar" : "en";
-      // try {
-      // if (this.getUserInfo.app_language != currentAppLang)
-      await this.changeLanguage(currentAppLang);
       this.$i18n.locale = currentAppLang;
       this.$store.dispatch("layout/setLayoutType", this.layoutType);
       userService.setSelectedLayout(this.layoutType);
+      // try {
+      // if (this.getUserInfo.app_language != currentAppLang)
+      await this.changeLanguage(currentAppLang);
       // } catch (error) {
       //   this.failureToast();
       // }
@@ -755,9 +757,9 @@ export default {
       layout = "rtl";
     }
     this.currentRouteName = this.$route.name;
-    if (userService.isAuthenticatedUser()) {
-      this.toggleLayout(layout);
-    }
+    // if (userService.isAuthenticatedUser()) {
+    this.toggleLayout(layout);
+    // }
     this.getCart();
     this.setSearchFieldPlaceholder();
     const search = this.$route.query.search;

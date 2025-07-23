@@ -1,27 +1,16 @@
 <template>
   <div>
     <div class="page-wrapper" :class="layoutobj">
-      <div
-        v-if="getUserInfo"
-        class="page-header"
-        :class="{ close_icon: !togglesidebar }"
-      >
+      <div v-if="getUserInfo" class="page-header" :class="{ close_icon: !togglesidebar }">
         <Header @clicked="sidebar_toggle" />
       </div>
       <div class="page-body-wrapper">
         <div class="bg-overlay"></div>
-        <div
-          class="sidebar-wrapper"
-          :class="[{ close_icon: !togglesidebar }]"
-          :sidebar-layout="layout.settings.sidebar_setting"
-        >
+        <div class="sidebar-wrapper" :class="[{ close_icon: !togglesidebar }]"
+          :sidebar-layout="layout.settings.sidebar_setting">
           <Sidebar @clicked="sidebar_toggle" />
         </div>
-        <div
-          class="page-body"
-          @click="hidesecondmenu()"
-          :class="{ 'm-0': !getUserInfo }"
-        >
+        <div class="page-body" @click="hidesecondmenu()" :class="{ 'm-0': !getUserInfo }">
           <transition name="fadeIn" enter-active-class="animated fadeIn">
             <router-view class="view"></router-view>
           </transition>
@@ -195,4 +184,3 @@ export default {
   },
 };
 </script>
-

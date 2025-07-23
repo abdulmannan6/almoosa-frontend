@@ -1,20 +1,20 @@
 <template>
-  <div
-    class="connect-container full-height-container d-flex iframe-loading"
-  ></div>
+  <div class="connect-container full-height-container d-flex iframe-loading"></div>
 </template>
-  
-  <script>
+
+<script>
 export default {
   mounted() {
+    console.log(this.$i18n.locale, 'locale')
     this.successIconModal(
       this.$t("selectPaymentMethod.paymentSuccessful"),
       this.$t("selectPaymentMethod.paymentSuccessfulText"),
       "m-payment-success"
     ).then(() => {
-      if(window.location.pathname.includes('pharmacy')){
+      console.log(this.$i18n.locale, 'locale after changin')
+      if (window.location.pathname.includes('pharmacy')) {
         this.navigateTo('Pharmacy Dashboard');
-      }else{
+      } else {
         this.navigateTo("default");
       }
     });
