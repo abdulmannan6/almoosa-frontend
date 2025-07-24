@@ -613,7 +613,7 @@ export default {
       });
     },
     isOfferAppliedOnProduct(product) {
-      return product.IS_SPECIAL_DISCOUNTED_PRODUCT || (product.OFFER_ID && ((product.CURRENT_FREE_PRODUCTS) || (product.OFFER_TYPE === OFFER_TYPES.FLAT_DISCOUNT) || (product.TOTAL_PRICE_WITHOUT_DISCOUNT != product.TOTAL_PRICE_AFTER_DISCOUNT)));
+      return this.isFreeProductOfValueBasedDiscount(product) || (product.OFFER_ID && ((product.CURRENT_FREE_PRODUCTS) || (product.OFFER_TYPE === OFFER_TYPES.FLAT_DISCOUNT) || (product.TOTAL_PRICE_WITHOUT_DISCOUNT != product.TOTAL_PRICE_AFTER_DISCOUNT)));
     },
     onChangeWalletAmount(event) {
       this.order.customWalletAmount = event.target.value;
@@ -1124,6 +1124,9 @@ export default {
       return (
         product.PRODUCT_PRESCRIPTION_REQUIRED || product.PRESCRIPTION_REQUIRED
       );
+    },
+    isFreeProductOfValueBasedDiscount(product) {
+      return product.IS_SPECIAL_DISCOUNTED_PRODUCT && this.products.some(p => p.FREE_PRODUCT_ID === product.PRODUCT_ID);
     },
     showModal() {
       if (!this.productId) {
