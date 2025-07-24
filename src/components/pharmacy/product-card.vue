@@ -405,6 +405,9 @@ export default {
   beforeMount() {
     if (this.isPreOrderItem()) {
       this.product.STOCK_SELLING_PRICE = this.product.PRODUCT_PRICE || 0;
+      this.product.PRODUCT_IS_NO_STOCK = 0;
+      this.product.PRODUCT_IS_LIMITED_STOCK = 0;
+      // this.product.
     }
     this.product.ORIGINAL_PRODUCT_STOCK_QUANTITY = this.product.STOCK_QUANTITY;
     this.product.ORIGINAL_FREE_PRODUCT_STOCK_QUANTITY = this.product.FREE_PRODUCT_STOCK_QUANTITY;
