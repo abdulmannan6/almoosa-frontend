@@ -1248,5 +1248,11 @@
 "orderRejectedDateTime":"Order Rejected Date & Time",
 "orderCompletedDateTime":"Order Completed Date & Time",
 "orderRejectionDateTime": "Order Rejection Date & Time",
-"offOnSecondPc": "off on Second PC"
+"offOnSecondPc": "off on Second PC",
+"yourOrderIsReadyForPickup": "Your order is ready for pickup on",
+"orderCreated": "Order Created",
+"accepted": "Accepted",
+"printOrder": "Print Order",
+"orderReady": "Order Ready",
+"deliver": "Deliver"
 }

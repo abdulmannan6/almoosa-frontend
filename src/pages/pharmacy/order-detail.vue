@@ -642,7 +642,7 @@ export default {
             ],
             pickupProgresses: [
                 {
-                    title: 'order-placed',
+                    title: 'orderCreated',
                     description: 'weHaveReceivedYourOrder',
                     status: 'done',
                     date: '',
@@ -650,7 +650,7 @@ export default {
                     log: 'order_placed'
                 },
                 {
-                    title: 'order-confirmed',
+                    title: 'accepted',
                     description: 'weHaveBeenConfirmed',
                     status: 'pending',
                     date: '',
@@ -658,12 +658,20 @@ export default {
                     log: 'order_confirmed'
                 },
                 {
-                    title: 'order-processed',
+                    title: 'printOrder',
                     description: 'weArePreparingYourOrder',
                     status: 'pending',
                     date: '',
                     time: '',
                     log: 'order_processed'
+                },
+                {
+                    title: 'orderReady',
+                    description: 'yourOrderIsReadyForPickup',
+                    status: 'pending',
+                    date: '',
+                    time: '',
+                    log: 'ready_for_pickup'
                 },
                 {
                     title: 'delivered',

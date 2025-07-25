@@ -1247,5 +1247,11 @@
  "orderRejectedDateTime":"طلب مرفوض التاريخ الوقت",
   "orderCompletedDateTime":"طلب مكتمل التاريخ الوقت",
   "orderRejectionDateTime": "تاريخ ووقت رفض الطلب",
-  "offOnSecondPc":"قبالة على القطعة الثانية"
+  "offOnSecondPc":"قبالة على القطعة الثانية",
+  "yourOrderIsReadyForPickup": "طلبك جاهز للاستلام في",
+  "orderCreated": "تم إنشاء الطلب",
+  "accepted": "مقبول",
+  "printOrder": "طباعة الطلب",
+  "orderReady": "الطلب جاهز",
+  "deliver": "تسليم"
 }
