@@ -126,7 +126,7 @@
                             </div>
                             <div class="bottom-part">
                                 <div class="go-button">
-                                    <button>{{ $t('go') }}</button>
+                                    <button @click="goToConsultPharmacist">{{ $t('go') }}</button>
                                 </div>
                             </div>
                         </div>
@@ -298,6 +298,10 @@ export default {
         },
         goToSymptomsListing() {
             this.navigateTo('Symptoms Listing')
+        },
+        goToConsultPharmacist() {
+            const number = '+966920022920';
+            window.open(`https://wa.me/${number}`, '_blank')
         },
         goToCategorizedProducts(item, type) {
             const title_en = item.NAME_EN ? item.NAME_EN : item.title_en;

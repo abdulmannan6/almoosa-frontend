@@ -466,7 +466,7 @@ export default {
             order.ITEMS = order.ITEMS || [];
             const isPreOrder = order.ITEMS.length === 1 && order.ITEMS[0].PRODUCT && order.ITEMS[0].PRODUCT.IS_PRE_ORDER_ITEM;
             if (isPreOrder) {
-                const productId = order.ITEMS[0].PRODUCT.IS_PRE_ORDER_ITEM;
+                const productId = order.ITEMS[0].PRODUCT.ID;
                 this.$router.push({ name: 'Add To Cart', query: { productId } });
             } else {
                 EPharmacyService.reorderProducts(orderId).then((resp) => {
