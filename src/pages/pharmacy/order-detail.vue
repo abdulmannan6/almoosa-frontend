@@ -658,7 +658,7 @@ export default {
                     log: 'order_confirmed'
                 },
                 {
-                    title: 'printOrder',
+                    title: 'order-processed',
                     description: 'weArePreparingYourOrder',
                     status: 'pending',
                     date: '',

@@ -18,13 +18,13 @@
                     <ProductCard :product="product" />
                 </div>
             </div>
-                <div class="load-more-btn" v-if="!isLoading && filters.totalPages > filters.page">
-                    <button @click="getProducts(true)">{{ $t('loadMore') }}</button>
-                </div>
+            <div class="load-more-btn" v-if="!isLoading && filters.totalPages > filters.page">
+                <button @click="getProducts(true)">{{ $t('loadMore') }}</button>
+            </div>
 
-                <div class="loader-section" v-if="isLoading">
-                    <span class="loader"></span>
-                </div>
+            <div class="loader-section" v-if="isLoading">
+                <span class="loader"></span>
+            </div>
         </div>
     </div>
 </template>
@@ -46,7 +46,7 @@
         width: 100%;
         height: 70vh;
 
-        @media screen and (max-width: 920px){
+        @media screen and (max-width: 920px) {
             height: 50vh;
         }
     }
@@ -72,34 +72,35 @@
             }
         }
 
-// this si the loader section from the admin panel  to here
-    .loader-section {
-        width: 100%;
-        display: flex;
-        justify-content: center;
-        padding-top: 1em;
+        // this si the loader section from the admin panel  to here
+        .loader-section {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            padding-top: 1em;
 
-        .loader {
-            width: 40px;
-            height: 40px;
-            border: 5px solid #6AB654;
-            border-bottom-color: transparent;
-            border-radius: 50%;
-            display: inline-block;
-            box-sizing: border-box;
-            animation: rotation 1s linear infinite;
-        }
-
-        @keyframes rotation {
-            0% {
-                transform: rotate(0deg);
+            .loader {
+                width: 40px;
+                height: 40px;
+                border: 5px solid #6AB654;
+                border-bottom-color: transparent;
+                border-radius: 50%;
+                display: inline-block;
+                box-sizing: border-box;
+                animation: rotation 1s linear infinite;
             }
 
-            100% {
-                transform: rotate(360deg);
+            @keyframes rotation {
+                0% {
+                    transform: rotate(0deg);
+                }
+
+                100% {
+                    transform: rotate(360deg);
+                }
             }
         }
-    }
 
 
 
@@ -125,13 +126,14 @@
             // grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
             // gap: 1em;
             display: grid;
-                    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-                    gap: 1em;
-                    @media screen and(max-width:457px){
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1em;
+
+            @media screen and(max-width:457px) {
                 display: flex;
-            justify-content: center;
-            flex-wrap: wrap;
-    }
+                justify-content: center;
+                flex-wrap: wrap;
+            }
 
             &.short {
                 display: flex;
@@ -175,77 +177,44 @@ export default {
     },
     data() {
         return {
-                        datalength:null,
             isInitialLoading: false,
-    isLoadingMore: false,
-            isLoading:false,
+            isLoading: false,
             products: [],
             search: '',
             filters: {
-                page: 0,
-                totalPages: 0,
+                page: 1,
+                totalPages: 1,
                 limit: 20
             },
         }
     },
     methods: {
-//    getProducts(triggeredByLoadMore = false) {
-//             if (triggeredByLoadMore) {
-//                 console.log("condtion fo loadmore then once trigger ")
-//                 this.isLoading = true;
-//                 console.log("value of isLoading var", this.isLoading)
-//             }
-
-
-
-
-//             this.filters.page++;
-//             // const query = this.getQuery();
-//             const query = `?search=${this.search}&searchBy=VIEWPRODUCT.NAME&page=${this.filters.page}&perPage=${this.filters.limit}`;
-//             EPharmacyService.getProducts(query).then((resp) => {
-//                 const status = resp.data.status;
-//                 if (status) {
-//                     if (this.filters.page === 1) {
-//                         this.products = [...resp.data.data.items];
-//                     } else {
-//                         this.products = [...this.products, ...resp.data.data.items];
-//                     }
-//                     this.filters.totalPages = resp.data.data.totalPages;
-//                 }
-//             }).
-//             finally(() => {
-//                     if (triggeredByLoadMore) {
-//                         this.isLoading = false;
-//                     }
-//                 });
-//         },
-getProducts(triggeredByLoadMore = false) {
-  this.isLoading = true; // Always set loading to true
-
-  this.filters.page++;
-  const query = `?search=${this.search}&searchBy=VIEWPRODUCT.NAME&page=${this.filters.page}&perPage=${this.filters.limit}`;
-
-  EPharmacyService.getProducts(query)
-    .then((resp) => {
-      const status = resp.data.status;
-       const items = resp.data.data.items;
-      
-      // ✅ Assign item length to datalength
-      this.datalength = items.length;
-      if (status) {
-        const items = resp.data.data.items;
-        if (this.filters.page === 1) {
-          this.products = [...items];
-        } else {
-          this.products = [...this.products, ...items];
+        getProducts(isLoadMore = false) {
+            if (isLoadMore) {
+                this.filters.page++;
+            } else {
+                this.filters.page = 1;
+                this.products = [];
+            }
+            this.isLoading = true;
+            const query = `?search=${this.search}&searchBy=VIEWPRODUCT.NAME&page=${this.filters.page}&perPage=${this.filters.limit}`;
+            EPharmacyService.getProducts(query)
+                .then((resp) => {
+                    const { status = false, data = {} } = resp.data || {};
+                    if (status) {
+                        const items = data.items;
+                        if (this.filters.page === 1) {
+                            this.products = [...items];
+                        } else {
+                            this.products = [...this.products, ...items];
+                        }
+                        this.filters.totalPages = resp.data.data.totalPages;
+                    }
+                })
+                .finally(() => {
+                    this.isLoading = false
+                });
         }
-        this.filters.totalPages = resp.data.data.totalPages;
-      }
-    })
-    .finally(() => {
-      this.isLoading = false; // Always stop loader
-    });
-}
 
 
 

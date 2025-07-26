@@ -134,7 +134,7 @@
                 </div>
             </div>
             <!-- this is brand section -->
-            <div class="section brands-section">
+            <div class="section brands-section" v-if="categories.length">
                 <div class="section-header">
                     <div class="header-left">
                         <span>
@@ -162,7 +162,7 @@
                 </div>
             </div>
 
-            <div class="section brands-section">
+            <div class="section brands-section" v-if="brands.length">
                 <div class="section-header">
                     <div class="header-left">
                         <span>
@@ -189,7 +189,7 @@
                     </div>
                 </div>
             </div>
-            <div class="section symptoms-section">
+            <div class="section symptoms-section" v-if="symptoms.length">
                 <div class="section-header">
                     <div class="header-left">
                         <span>
@@ -211,24 +211,26 @@
             </div>
             <div class="product-sections">
                 <div class="section product-section" v-for="section of productSections">
-                    <div class="section-header">
-                        <div class="header-left">
-                            <span>
-                                {{ getLangSpecifiedString(section.title_en, section.title_ar) }}
-                            </span>
+                    <template v-if="section.products.length">
+                        <div class="section-header">
+                            <div class="header-left">
+                                <span>
+                                    {{ getLangSpecifiedString(section.title_en, section.title_ar) }}
+                                </span>
+                            </div>
+                            <div class="header-right w200">
+                                <span class="view-all" @click="goToCategorizedProducts(section, section.title_en)">
+                                    {{ $t('view-all') }}
+                                </span>
+                            </div>
                         </div>
-                        <div class="header-right w200">
-                            <span class="view-all" @click="goToCategorizedProducts(section, section.title_en)">
-                                {{ $t('view-all') }}
-                            </span>
-                        </div>
-                    </div>
 
-                    <div class="products-wrapper" :class="{ short: section.products.length < 6 }">
-                        <div class="particular-product" v-for="product of section.products">
-                            <productCard :product="product" />
+                        <div class="products-wrapper" :class="{ short: section.products.length < 6 }">
+                            <div class="particular-product" v-for="product of section.products">
+                                <productCard :product="product" />
+                            </div>
                         </div>
-                    </div>
+                    </template>
                 </div>
             </div>
         </div>

@@ -720,8 +720,8 @@ export default {
       })
     },
     goToHome() {
-      this.openSpecialOfferPopup()
-      // this.$router.push({ name: "Pharmacy Dashboard" });
+      // this.openSpecialOfferPopup()
+      this.$router.push({ name: "Pharmacy Dashboard" });
 
     },
     handleUploadPrescription(event) {
