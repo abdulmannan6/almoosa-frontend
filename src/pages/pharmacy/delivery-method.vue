@@ -99,23 +99,11 @@
               ">{{ $t("select-delivery-time") }}</span>
               <span v-else>{{ $t("select-pickup-time") }}</span>
             </div>
-            <!-- <div class="input-field">
-              <label for="">{{ $t("date") }}</label>
-              <div class="field-part">
-                <input type="date" @change="handleDateChange($event)" />
-              </div>
-            </div> -->
             <div class="input-field" v-if="pharmacySchedule.length">
               <label for="">{{ $t("date") }}</label>
               <DatePicker :placeholder="$t('date')" v-model="selectedDate" :lang="currentAppLang"
                 :disabled-date="disableClosedDays" @change="handleDateChange($event)" />
             </div>
-            <!-- <div class="input-field">
-              <label for="">{{ $t("time") }}</label>
-              <div class="field-part">
-                <input type="time" v-model="order.time" />
-              </div>
-            </div> -->
 
             <div class="input-field">
               <label for="">{{ $t("time") }}</label>
@@ -253,7 +241,7 @@
           <div class="summary-items w200">
             <div class="particular-summary-item" v-for="summary of summaryItems">
               <div class="item-name">
-                <span>{{ $t(summary.title, { percentage: vatTax }) }}</span>
+                <span>{{ $t(summary.title) }}</span>
               </div>
               <div class="item-amount">
                 <span>{{ formatProductPrice(summary.amount) }}</span>
@@ -391,7 +379,6 @@ export default {
           amount: 0,
         },
       },
-      vatTax: 0,
       currentDeliveryAddress: null,
       freeDeliveryAmount: 0,
       productStatus: "",
@@ -592,7 +579,6 @@ export default {
         const { status } = resp.data;
         if (status) {
           const { items } = resp.data.data;
-          let vat;
           let freeDelivery;
           let homeDelivery;
           let pickupAddress;
@@ -623,9 +609,6 @@ export default {
               };
             }
             switch (setting.SETTING_KEY) {
-              case "Value Added Tax.(VAT)":
-                vat = setting;
-                break;
               case "Minimum Range for free Delivery":
                 freeDelivery = setting;
                 break;
@@ -685,7 +668,6 @@ export default {
             this.pharmacyAddress.lng = pharmacyLongitude.VALUE_NUMERIC || 0;
             if (this.currentDeliveryAddress) this.getMyDistanceFromPharmacy();
           }
-          this.vatTax = vat.VALUE_NUMERIC ? vat.VALUE_NUMERIC : 0;
           this.freeDeliveryAmount = freeDelivery.VALUE_NUMERIC;
           this.homeDeliveryDetail = homeDelivery || this.homeDeliveryDetail;
           this.regularPickupDetail = regularPickup || this.regularPickupDetail;

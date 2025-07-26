@@ -171,8 +171,6 @@ export default {
       this.decreaseQuantity();
     },
     showAddToCartIcon() {
-      console.log(this.prevSavedQuantity, 'prev saved');
-      console.log(this.product.CART_COUNT);
       return this.prevSavedQuantity !== this.product.CART_COUNT || 0;
     },
     areBuyAndFreeProductsSame() {
@@ -275,29 +273,18 @@ export default {
     },
     toggleFavorite() {
       if (this.isUserAuthenticated) {
-        this.product = {
-          ...this.product,
-          IS_FAVORITE: !this.product.IS_FAVORITE,
-        };
+        this.product.IS_FAVORITE = !this.product.IS_FAVORITE;
         EPharmacyService.toggleFavoriteProduct(this.product.PRODUCT_ID).then(
           (resp) => {
-            const status = resp.data.status;
-            const message = resp.data.message;
+            const { status = false, message = '' } = resp.data || {};
             if (status) {
               this.successToast(this.$t(message));
-              if (this.product.IS_FAVORITE) {
-                this.onChangeFavorite(true);
-              } else {
-                this.onChangeFavorite(false);
-              }
+              this.onChangeFavorite(!!this.product.IS_FAVORITE);
             } else {
-              this.product = {
-                ...this.product,
-                IS_FAVORITE: !this.product.IS_FAVORITE,
-              };
+              this.product.IS_FAVORITE = !this.product.IS_FAVORITE;
             }
           }
-        );
+        ).catch(() => this.product.IS_FAVORITE = !this.product.IS_FAVORITE)
       } else {
         this.toggleAuthDialog();
       }
@@ -426,11 +413,8 @@ export default {
     }
 
     if (this.isBundleOffer()) {
-      const { OFFER_PRODUCT_BUY_PRODUCT_QUANTITY, OFFER_PRODUCT_FREE_PRODUCT_QUANTITY, STOCK_SELLING_PRICE, STOCK_VAT_PERCENTAGE, FREE_PRODUCT_STOCK_SELLING_PRICE, FREE_PRODUCT_STOCK_VAT_PERCENTAGE } = this.product;
+      const { OFFER_PRODUCT_BUY_PRODUCT_QUANTITY, OFFER_PRODUCT_FREE_PRODUCT_QUANTITY, STOCK_SELLING_PRICE, FREE_PRODUCT_STOCK_SELLING_PRICE, FREE_PRODUCT_STOCK_VAT_PERCENTAGE } = this.product;
       let buyProductAmount = OFFER_PRODUCT_BUY_PRODUCT_QUANTITY * STOCK_SELLING_PRICE;
-      // if (STOCK_VAT_PERCENTAGE) {
-      //   buyProductAmount += buyProductAmount * (STOCK_VAT_PERCENTAGE / 100);
-      // }
       let freeProductDiscountedAmount = OFFER_PRODUCT_FREE_PRODUCT_QUANTITY * FREE_PRODUCT_STOCK_SELLING_PRICE;
       let freeProductWithoutDiscountAmount = freeProductDiscountedAmount;
       if (this.product.OFFER_DISCOUNT_TYPE === 'percentage') {
@@ -438,10 +422,6 @@ export default {
       } else {
         freeProductDiscountedAmount -= this.product.OFFER_DISCOUNT_VALUE || 0;
       }
-      // if (FREE_PRODUCT_STOCK_VAT_PERCENTAGE) {
-      //   freeProductDiscountedAmount += freeProductDiscountedAmount * (FREE_PRODUCT_STOCK_VAT_PERCENTAGE / 100)
-      //   freeProductWithoutDiscountAmount += freeProductWithoutDiscountAmount * (FREE_PRODUCT_STOCK_VAT_PERCENTAGE / 100)
-      // }
 
       this.product.PRICE_WITHOUT_DISCOUNT = buyProductAmount + freeProductWithoutDiscountAmount;
       this.product.PRICE_WITH_DISCOUNT = buyProductAmount + freeProductDiscountedAmount;

@@ -34,17 +34,17 @@
 </template>
 
 <style lang="scss" scoped>
-    .data-not-found {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        width: 100%;
-        height: 70vh;
+.data-not-found {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 70vh;
 
-        @media screen and (max-width: 920px){
-            height: 50vh;
-        }
+    @media screen and (max-width: 920px) {
+        height: 50vh;
     }
+}
 
 .my-favorites-main {
     width: var(--standard-width) !important;
@@ -191,7 +191,7 @@ export default {
         },
         onChangeFavorite() {
             this.products = [];
-            this.filters.page = 0;
+            this.filters.page = 1;
             this.getMyFavoriteProducts(false);
         },
     },

@@ -500,7 +500,6 @@ export default {
           value: "hyperpay",
         },
       ],
-      vatTax: 0,
       presRequiredText: {},
       prescriptions: [],
       couponDetail: null,
@@ -859,9 +858,6 @@ export default {
         const { status } = resp.data;
         if (status) {
           const { items } = resp.data.data;
-          const vat = items.find(
-            (i) => i.SETTING_KEY === "Value Added Tax.(VAT)"
-          );
           const freeDelivery = items.find(
             (i) => i.SETTING_KEY === "Minimum Range for free Delivery"
           );
@@ -873,10 +869,7 @@ export default {
           );
           this.prescriptionReqText = prescriptionReqText;
           this.presRequiredText = presRequiredText;
-          if (vat) {
-            this.vatTax = vat.VALUE_NUMERIC ? vat.VALUE_NUMERIC : 0;
-            this.freeDeliveryAmount = freeDelivery.VALUE_NUMERIC;
-          }
+          this.freeDeliveryAmount = freeDelivery.VALUE_NUMERIC;
         }
       });
     },

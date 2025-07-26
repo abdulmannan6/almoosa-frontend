@@ -739,7 +739,7 @@ export default {
       this.unreadInterval = setInterval(() => {
         this.fetchSupportUnreadCount();
         this.getOrderChatUnreadCount();
-      }, 15000);
+      }, 60000);
     }
 
     navigator.serviceWorker.addEventListener('message', (event) => {
