@@ -913,6 +913,7 @@
   "participant": "Participant",
   "ring": "Ring",
   "invoiceNumber": "Bill Number:",
+  "accessionNumber": "Accession Number:",
   "ringing": "Ringing",
   "chat": "Chat",
   "noChatMessages": "No Chat Messages",
