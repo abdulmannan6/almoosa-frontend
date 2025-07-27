@@ -1253,5 +1253,6 @@
   "accepted": "مقبول",
   "printOrder": "طباعة الطلب",
   "orderReady": "الطلب جاهز",
-  "deliver": "تسليم"
+  "deliver": "تسليم",
+  "distanceCalcFailMsg": "عنوان التسليم بعيد عن نطاق الصيدلية"
 }

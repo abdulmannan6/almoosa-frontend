@@ -41,9 +41,6 @@
                                 <div class="admin-support">
                                     {{ $t('admin-support') }}
                                 </div>
-                                <!-- <div class="last-msg-time">
-                                    {{ $t('mins-ago', { minutes: 10 }) }}
-                                </div> -->
                                 <div class="see-msgs">
                                     {{ $t('see-msg-and-reply') }}
                                 </div>
@@ -52,6 +49,7 @@
                         <div class="admin-support-section-right-part">
                             <div class="arrow-icon">
                                 <img src="../../assets/images/pharmacy/right-black-arrow.svg" alt="">
+                                <div class="dot" v-if="unreadCount">{{ unreadCount }}</div>
                             </div>
                         </div>
                     </div>
@@ -563,6 +561,7 @@ export default {
             },
             isMessageSent: true,
             isLoading: false,
+            unreadCount: 0,
             messages: [],
             progresses: [
                 {
@@ -772,7 +771,8 @@ export default {
             }
         },
         goBack() {
-            this.$router.go(-1);
+            const orderTab = this.$route.query.status;
+            this.$router.push({ name: 'My Account', query: { orderTab } });
         },
         canSendMessage() {
             const lastMessage = this.messages[this.messages.length - 1];
@@ -845,14 +845,13 @@ export default {
             return this.order.ORDER_MODE === ORDER_MODES.REGULAR_PICKUP || this.order.ORDER_MODE === ORDER_MODES.PICKUP_NOW
         },
         goToPrescription(path) {
-            console.log(path, 'apath')
             window.open(path, '_blank');
         },
         setupGetOrderChat() {
             this.getOrderChat(true);
             this.messageInterval = setInterval(() => {
-                if (this.isMessageSent) this.getOrderChat();
-            }, 10000);
+                if (this.isMessageSent && this.isChatOpen) this.getOrderChat();
+            }, 15000);
         },
         markOrderChatAsRead() {
             EPharmacyService.markOrderChatAsRead(this.orderId, CHAT_TYPES.REJECTED).then((resp) => {
@@ -871,7 +870,6 @@ export default {
                         if (message.IMAGES) {
                             const images = JSON.parse(message.IMAGES);
                             message.IMAGES = images.map(i => this.getPharmacyImageUrl(i));
-                            console.log(message.IMAGES, 'message.images');
                         } else {
                             message.IMAGES = [];
                         }
@@ -923,8 +921,12 @@ export default {
         onDeletePrescription(index) {
             this.formData.prescriptions.splice(index, 1);
         },
+        removeUnreadCountQuery() {
+            const query = this.$route.query;
+            this.$router.push({ query: { ...query, unreadCount: 0 } });
+        },
         toggleChat() {
-            this.isChatOpen = !this.isChatOpen
+            this.isChatOpen = !this.isChatOpen;
             if (!this.isChatOpen) {
                 this.summaryItems = [
                     { title: 'Subtotal (Excel. VAT)', amount: 0 },
@@ -933,6 +935,9 @@ export default {
                     { title: 'Coupon Discount', amount: 0 },
                     { title: 'Shipping Charges', amount: 0 },
                 ]
+            } else {
+                this.unreadCount = 0;
+                this.removeUnreadCountQuery();
             }
         },
         handleUploadPrescription(event) {
@@ -1032,6 +1037,7 @@ export default {
     },
     mounted() {
         this.orderId = this.$route.query.id;
+        this.unreadCount = this.$route.query.unreadCount || 0;
         if (this.orderId) this.getOrderById();
         const { status: orderStatus } = this.$route.query;
         this.orderStatus = orderStatus;
@@ -1061,7 +1067,17 @@ export default {
         }
     }
 
-
+    .dot {
+        width: 18px;
+        height: 18px;
+        background: crimson;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 10px;
+    }
 
     .payment-summary {
         border: 1px solid #6AB654;
@@ -1269,6 +1285,14 @@ export default {
                                 color: var(--theme-default);
                                 padding-top: .2em;
                             }
+                        }
+                    }
+
+                    &-right-part {
+                        .arrow-icon {
+                            display: flex;
+                            gap: .5em;
+                            align-items: center;
                         }
                     }
                 }

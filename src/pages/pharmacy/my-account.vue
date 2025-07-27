@@ -92,7 +92,7 @@
                             <div class="capsule-btn" @click="goToChat(order.ID)" v-if="showChatButton(order)">
                                 <span class="text w200">{{ $t('chat') }}</span>
                             </div>
-                            <div class="capsule-btn view" @click="goToOrderDetail(order.ID)">
+                            <div class="capsule-btn view" @click="goToOrderDetail(order)">
                                 <span class="text w200">{{ $t('view') }}</span>
                             </div>
                         </div>
@@ -417,12 +417,13 @@ export default {
             return map[mode] || mode.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
         },
         showChatButton(order) {
-            const statuses = [
-                ORDER_STATUSES.REJECTED,
-                ORDER_STATUSES.DELIVERED,
-                ORDER_STATUSES.CANCELLED
-            ]
-            return order.IS_PRE_ORDER_ITEM && !statuses.includes(order.STATUS)
+            // const statuses = [
+            //     ORDER_STATUSES.REJECTED,
+            //     ORDER_STATUSES.DELIVERED,
+            //     ORDER_STATUSES.CANCELLED,
+            //     ORDER_STATUSES.UNDER_PROCESS
+            // ]
+            return order.IS_PRE_ORDER_ITEM && order.STATUS === ORDER_STATUSES.UNDER_PROCESS
         },
 
         normalizeOrderStatus(status) {
@@ -632,8 +633,15 @@ export default {
             this.addAddressMode = !this.addAddressMode;
             for (let key in this.addressForm) this.addressForm[key] = '';
         },
-        goToOrderDetail(id) {
-            this.$router.push({ name: 'Order Detail', query: { id, status: this.activeOrderTab } });
+        goToOrderDetail(order) {
+            const query = {
+                id: order.ID,
+                status: this.activeOrderTab
+            }
+            if (this.activeOrderTab === 'rejected') {
+                query['unreadCount'] = order.rejectedAdminMessageCount;
+            }
+            this.$router.push({ name: 'Order Detail', query });
         }
     },
     mounted() {
@@ -645,12 +653,10 @@ export default {
             delete query.addressPicker;
             this.deliveryMethodQuery = query;
 
-        } else {
-            this.getMyOrders();
         }
-        this.$gmapApiPromiseLazy().then(() => {
-            this.geocoder = new google.maps.Geocoder();
-        });
+        // this.$gmapApiPromiseLazy().then(() => {
+        //     this.geocoder = new google.maps.Geocoder();
+        // });
         this.getUserAddresses();
         this.selectedDeliveryAddress = userService.getDeliveryAddress();
     },

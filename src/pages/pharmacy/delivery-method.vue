@@ -562,8 +562,6 @@ export default {
       const body = {
         destinationLat: this.currentDeliveryAddress.LATITUDE,
         destinationLong: this.currentDeliveryAddress.LONGITUDE,
-        // destinationLat: 24.1036834,
-        // destinationLong: 48.9167805,
         originLat: this.pharmacyAddress.lat,
         originLong: this.pharmacyAddress.lng,
       };
@@ -572,7 +570,9 @@ export default {
         if (status) {
           this.myDistanceFromPharmacy = data.distance.value / 1000;
         }
-      });
+      }).catch(() => {
+        this.errorToast(this.$t('distanceCalcFailMsg'));
+      })
     },
     getCmsSettings() {
       EPharmacyService.getCmsSettings().then((resp) => {

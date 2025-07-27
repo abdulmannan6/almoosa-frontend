@@ -1254,5 +1254,6 @@
 "accepted": "Accepted",
 "printOrder": "Print Order",
 "orderReady": "Order Ready",
-"deliver": "Deliver"
+"deliver": "Deliver",
+"distanceCalcFailMsg": "Delivery address is far from the pharmacy radius"
 }

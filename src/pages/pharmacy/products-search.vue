@@ -197,7 +197,7 @@ export default {
                 this.products = [];
             }
             this.isLoading = true;
-            const query = `?search=${this.search}&searchBy=VIEWPRODUCT.NAME&page=${this.filters.page}&perPage=${this.filters.limit}`;
+            const query = `?search=${this.search.trim()}&searchBy=VIEWPRODUCT.NAME&page=${this.filters.page}&perPage=${this.filters.limit}`;
             EPharmacyService.getProducts(query)
                 .then((resp) => {
                     const { status = false, data = {} } = resp.data || {};
