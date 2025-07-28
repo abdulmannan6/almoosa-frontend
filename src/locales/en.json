@@ -1255,5 +1255,12 @@
 "printOrder": "Print Order",
 "orderReady": "Order Ready",
 "deliver": "Deliver",
-"distanceCalcFailMsg": "Delivery address is far from the pharmacy radius"
+"distanceCalcFailMsg": "Delivery address is far from the pharmacy radius",
+"orderPlaced": "Order Placed",
+"orderConfirmed": "Order Confirmed",
+"orderProcessed": "Order Processed",
+"onTheWay": "On the Way",
+"arrived": "Arrived",
+"orderPickedByRider": "Order Picked by Rider",
+"returned": "Returned"
 }

@@ -1254,5 +1254,11 @@
   "printOrder": "طباعة الطلب",
   "orderReady": "الطلب جاهز",
   "deliver": "تسليم",
-  "distanceCalcFailMsg": "عنوان التسليم بعيد عن نطاق الصيدلية"
+  "distanceCalcFailMsg": "عنوان التسليم بعيد عن نطاق الصيدلية",
+  "orderPlaced": "تم تقديم الطلب",
+  "orderConfirmed": "تم تأكيد الطلب",
+  "orderProcessed": "تمت معالجة الطلب",
+  "onTheWay": "في الطريق",
+  "arrived": "تم الوصول",
+  "orderPickedByRider": "تم استلام الطلب من قبل السائق"
 }

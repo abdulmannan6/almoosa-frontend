@@ -13,7 +13,7 @@
                 <span v-if="showCancelForm">{{ $t('cancel-your-order') }}</span>
                 <!-- <span v-else>{{ $t(order.STATUS + '') }}</span> -->
                 <span v-else-if="(orderStatus == 'active' || orderStatus == 'completed')">{{ $t(`${orderStatus}-order`)
-                    }}</span>
+                }}</span>
                 <span v-else class="danger">{{ $t(`${orderStatus}-order`) }}</span>
             </div>
             <div></div>
@@ -59,7 +59,7 @@
                             <span>{{ $t('cant-decide') }}</span>
                         </div>
                         <div class="capsules-wrapper">
-                            <div class="particular-capsule green">
+                            <div class="particular-capsule green" @click="toggleConsultDoctorDialog">
                                 <div class="icon-part">
                                     <img src="../../assets/images/pharmacy/strethoscope-primary.svg" alt="">
                                 </div>
@@ -67,7 +67,7 @@
                                     {{ $t('consult-a-doctor') }}
                                 </div>
                             </div>
-                            <div class="particular-capsule blue">
+                            <div class="particular-capsule blue" @click="goToConsultPharmacist">
                                 <div class="icon-part">
                                     <img src="../../assets/images/pharmacy/whatsapp.svg" alt="">
                                 </div>
@@ -125,7 +125,7 @@
                             <div class="product-desc">
                                 <div class="product-title w300">
                                     <span>{{ getLangSpecifiedString(product.PRODUCT_NAME_EN, product.PRODUCT_NAME_AR)
-                                    }}</span>
+                                        }}</span>
                                 </div>
                                 <template v-if="isOfferProduct(product)">
                                     <div class="offer-detail" v-html="getOfferTag(product)"
@@ -141,7 +141,7 @@
                                         formatProductPrice(product.TOTAL_PRICE) }}</span>
                                     <template v-if="hasSomeDiscount(product)">
                                         <span class="obselete"> {{ formatProductPrice(product.ACTUAL_TOTAL_PRICE)
-                                        }}</span>
+                                            }}</span>
                                     </template>
                                 </div>
                             </div>
@@ -356,7 +356,7 @@
                                 </div>
                                 <div class="personal-detail w300">
                                     <div class="account-name">{{ message.SENDER.name }}</div>
-                                    <div class="online-status">{{ formatDateTime(message.CREATED_AT) }}</div>
+                                    <div class="online-status">{{ message.CREATED_AT }}</div>
                                 </div>
                             </div>
 
@@ -540,17 +540,21 @@
                 </template>
 
             </div>
-
-
-
         </div>
+        <template v-if="openConsultDoctorDialog">
+            <ConsultDoctor @close="toggleConsultDoctorDialog" />
+        </template>
     </div>
 </template>
 
 <script>
+import ConsultDoctor from "../../components/pharmacy/dialogs/consult-doctor.vue";
 import { CHAT_TYPES, OFFER_TYPES, ORDER_MODES, ORDER_STATUSES } from "../../constants/epharmacy";
 import { EPharmacyService, userService } from "../../services";
 export default {
+    components: {
+        ConsultDoctor
+    },
     name: 'order-detail',
     data() {
         return {
@@ -560,6 +564,7 @@ export default {
                 prescriptions: []
             },
             isMessageSent: true,
+            openConsultDoctorDialog: false,
             isLoading: false,
             unreadCount: 0,
             messages: [],
@@ -717,6 +722,9 @@ export default {
                 this.showCancelForm = true;
             }
         },
+        toggleConsultDoctorDialog() {
+            this.openConsultDoctorDialog = !this.openConsultDoctorDialog;
+        },
         showOrderAddress() {
             return this.order.ADDRESS && this.isDeliveryOrder()
         },
@@ -758,6 +766,10 @@ export default {
                 return result;
             }
         },
+        goToConsultPharmacist() {
+            const number = '+966920022920';
+            window.open(`https://wa.me/${number}`, '_blank')
+        },
         hasSomeDiscount(product) {
             return this.isOfferProduct(product) && product.TOTAL_PRICE !== product.ACTUAL_TOTAL_PRICE
         },
@@ -795,7 +807,7 @@ export default {
                     if (this.order.COMPLETED_DATE) this.order.COMPLETED_DATE = this.formatDateTime(this.order.COMPLETED_DATE, false);
                     if (this.order.REJECTION_DATE) this.order.REJECTION_DATE = this.formatDateTime(this.order.REJECTION_DATE, false);
                     if (this.order.CANCELLATION_DATE) this.order.CANCELLATION_DATE = this.formatDateTime(this.order.CANCELLATION_DATE, false);
-                    if (this.order.STATUS === ORDER_STATUSES.REJECTED) this.setupGetOrderChat();
+                    if (this.order.STATUS === ORDER_STATUSES.REJECTED) this.getOrderChat(true);
                     const logs = this.order.LOGS;
                     if (this.isPickupOrder()) {
                         this.pickupProgresses[0].date = this.getDateFromFormattedString(this.order.ORDER_DATE, 'DD/MM/YYYY hh:mm A');
@@ -848,9 +860,8 @@ export default {
             window.open(path, '_blank');
         },
         setupGetOrderChat() {
-            this.getOrderChat(true);
             this.messageInterval = setInterval(() => {
-                if (this.isMessageSent && this.isChatOpen) this.getOrderChat();
+                if (this.isMessageSent) this.getOrderChat();
             }, 15000);
         },
         markOrderChatAsRead() {
@@ -864,18 +875,21 @@ export default {
                 this.isLoading = false;
                 const { status = false, data = {} } = resp.data || {};
                 if (status) {
-                    this.messages = data.items.map((message) => {
-                        const { first_name = '', family_name = '' } = message.SENDER || {};
-                        message.SENDER.name = `${first_name} ${family_name}`;
-                        if (message.IMAGES) {
-                            const images = JSON.parse(message.IMAGES);
-                            message.IMAGES = images.map(i => this.getPharmacyImageUrl(i));
-                        } else {
-                            message.IMAGES = [];
-                        }
-                        return message;
-                    });
-                    this.markOrderChatAsRead();
+                    if (this.messages.length !== data.items.length) {
+                        if (!isInitial) this.markOrderChatAsRead();
+                        this.messages = data.items.map((message) => {
+                            const { first_name = '', family_name = '' } = message.SENDER || {};
+                            message.SENDER.name = `${first_name} ${family_name}`;
+                            if (message.IMAGES) {
+                                const images = JSON.parse(message.IMAGES);
+                                message.IMAGES = images.map(i => this.getPharmacyImageUrl(i));
+                            } else {
+                                message.IMAGES = [];
+                            }
+                            message.CREATED_AT = this.formatDateTime(message.CREATED_AT, false);
+                            return message;
+                        });
+                    }
                 }
             }).catch(() => this.isLoading = false)
         },
@@ -895,9 +909,11 @@ export default {
                     MESSAGE_TEXT: this.formData.message_text,
                     IMAGES: this.formData.prescriptions.map(p => p.url),
                     SENDER: this.myUser,
-                    CREATED_AT: new Date(),
+                    CREATED_AT: this.formatDateTime(new Date(), false),
                     SENDER_ID: this.myUser.id
                 });
+
+                console.log(this.messages[this.messages.length - 1], 'latest message')
                 const prevFormData = { ...this.formData };
                 this.resetMessageForm();
                 EPharmacyService.sendOrderMessage(this.orderId, body).then((resp) => {
@@ -925,6 +941,9 @@ export default {
             const query = this.$route.query;
             this.$router.push({ query: { ...query, unreadCount: 0 } });
         },
+        clearMessageInterval() {
+            if (this.messageInterval) clearInterval(this.messageInterval);
+        },
         toggleChat() {
             this.isChatOpen = !this.isChatOpen;
             if (!this.isChatOpen) {
@@ -935,9 +954,12 @@ export default {
                     { title: 'Coupon Discount', amount: 0 },
                     { title: 'Shipping Charges', amount: 0 },
                 ]
+                this.clearMessageInterval();
             } else {
                 this.unreadCount = 0;
                 this.removeUnreadCountQuery();
+                this.markOrderChatAsRead();
+                this.setupGetOrderChat();
             }
         },
         handleUploadPrescription(event) {
@@ -1033,11 +1055,12 @@ export default {
         }
     },
     beforeDestroy() {
-        if (this.messageInterval) clearInterval(this.messageInterval);
+        this.clearMessageInterval();
     },
     mounted() {
-        this.orderId = this.$route.query.id;
-        this.unreadCount = this.$route.query.unreadCount || 0;
+        const { id: orderId = null, unreadCount = 0 } = this.$route.query;
+        this.orderId = orderId;
+        this.unreadCount = unreadCount ? +unreadCount : 0;
         if (this.orderId) this.getOrderById();
         const { status: orderStatus } = this.$route.query;
         this.orderStatus = orderStatus;

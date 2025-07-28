@@ -38,6 +38,12 @@ messaging.onBackgroundMessage((payload) => {
       }
     };
     self.registration.showNotification(notificationTitle, notificationOptions);
+  } else {
+    const notificationOptions = {
+      body: payload.notification?.body || '',
+      icon: payload.notification?.image
+    };
+    self.registration.showNotification(payload.notification.title, notificationOptions);
   }
 
 

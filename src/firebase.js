@@ -25,4 +25,23 @@ console.log('firebase sdk supported', firebase.messaging.isSupported())
 if (firebase.messaging.isSupported()) {
     messaging = firebase.messaging();
 }
+
+messaging.onMessage((payload) => {
+    const { data = null, notification = {} } = payload || {};
+    if (Notification.permission === 'granted') {
+        if (Object.keys(notification)) {
+            const notificationOptions = {
+                body: notification.body || '',
+                icon: notification.image
+            };
+            new Notification(notification.title, notificationOptions)
+        } else {
+            const notificationOptions = {
+                body: data.body || '',
+                icon: data.image
+            };
+            new Notification(data.title, notificationOptions)
+        }
+    }
+})
 export default messaging

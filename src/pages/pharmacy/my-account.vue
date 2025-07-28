@@ -82,7 +82,7 @@
                                     <span>{{ $t('order-status') }}</span>
                                 </div>
                                 <div class="info">
-                                    <span>{{ $t(normalizeOrderStatus(order.STATUS)) }}</span>
+                                    <span>{{ $t(getOrderStatus(order.STATUS)) }}</span>
                                 </div>
                             </div>
                             <div class="capsule-btn" @click="reorderProducts(order)">
@@ -642,6 +642,37 @@ export default {
                 query['unreadCount'] = order.rejectedAdminMessageCount;
             }
             this.$router.push({ name: 'Order Detail', query });
+        },
+        getOrderStatus(status) {
+            switch (status) {
+                case ORDER_STATUSES.OPEN_ORDER:
+                    return 'orderPlaced';
+                case ORDER_STATUSES.READY_FOR_PICKUP:
+                    return 'readyForPickup';
+                case ORDER_STATUSES.UNDER_PROCESS:
+                    return 'orderConfirmed';
+                case ORDER_STATUSES.PREPARING:
+                    return 'orderProcessed';
+                case ORDER_STATUSES.ON_THE_WAY:
+                    return 'onTheWay';
+                case ORDER_STATUSES.ARRIVED:
+                    return 'arrived';
+                case ORDER_STATUSES.DELIVERED:
+                    return 'delivered';
+                case ORDER_STATUSES.RIDER_ASSIGNED:
+                    return 'orderProcessed';
+                case ORDER_STATUSES.ORDER_PICKED:
+                    return 'orderPickedByRider';
+                case ORDER_STATUSES.RETURNED:
+                    return 'returned';
+                case ORDER_STATUSES.CANCELLED:
+                    return 'cancelled';
+                case ORDER_STATUSES.REJECTED:
+                    return 'rejected';
+                default:
+                    return ''
+            }
+
         }
     },
     mounted() {
