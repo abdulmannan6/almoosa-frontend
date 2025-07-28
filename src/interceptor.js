@@ -57,6 +57,7 @@ function checkAccess(response) {
     if (response && response.status == 401 && !router.currentRoute.path.includes('auth')) {
         userService.removeLoginInfo();
         userService.removeGuardianInfo();
+        userService.removeDeliveryAddress();
         store.dispatch('pharmacy/clearCart');
         router.push({ name: "Login Dashboard" })
     } else if (response && response.status == 422 && isPharmacyModule()) {

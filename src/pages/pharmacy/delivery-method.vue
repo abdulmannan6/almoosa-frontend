@@ -571,7 +571,7 @@ export default {
           this.myDistanceFromPharmacy = data.distance.value / 1000;
         }
       }).catch(() => {
-        this.errorToast(this.$t('distanceCalcFailMsg'));
+        this.failureToast(this.$t('distanceCalcFailMsg'));
       })
     },
     getCmsSettings() {
@@ -667,6 +667,7 @@ export default {
             this.pharmacyAddress.lat = pharmacyLatitude.VALUE_NUMERIC || 0;
             this.pharmacyAddress.lng = pharmacyLongitude.VALUE_NUMERIC || 0;
             if (this.currentDeliveryAddress) this.getMyDistanceFromPharmacy();
+            console.log(this.currentDeliveryAddress, 'current delivery address')
           }
           this.freeDeliveryAmount = freeDelivery.VALUE_NUMERIC;
           this.homeDeliveryDetail = homeDelivery || this.homeDeliveryDetail;

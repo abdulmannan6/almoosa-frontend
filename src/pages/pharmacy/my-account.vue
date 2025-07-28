@@ -66,6 +66,9 @@
                                     <span class="dot"
                                         v-else-if="order.STATUS === 'rejected' && order.rejectedAdminMessageCount">{{
                                             order.rejectedAdminMessageCount }}</span>
+                                    <!-- <div class="chat-icon" v-if="showRejectedChatIcon(order)" @click="goTo">
+                                        <img src="../../assets/images/pharmacy/chat-frame.svg" alt="">
+                                    </div> -->
                                 </div>
                             </div>
                             <div class="info-part" v-if="activeOrderTab !== 'preOrder'">
@@ -388,8 +391,9 @@ export default {
                 }
                 if (orderTab) {
                     this.activeOrderTab = orderTab;
-                    this.getMyOrders();
+                } else if (this.activeOrderTab) {
                 }
+                this.getMyOrders();
             },
             immediate: true,
             deep: true
@@ -417,15 +421,11 @@ export default {
             return map[mode] || mode.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
         },
         showChatButton(order) {
-            // const statuses = [
-            //     ORDER_STATUSES.REJECTED,
-            //     ORDER_STATUSES.DELIVERED,
-            //     ORDER_STATUSES.CANCELLED,
-            //     ORDER_STATUSES.UNDER_PROCESS
-            // ]
             return order.IS_PRE_ORDER_ITEM && order.STATUS === ORDER_STATUSES.UNDER_PROCESS
         },
-
+        showRejectedChatIcon(order) {
+            return order.STATUS === ORDER_STATUSES.REJECTED;
+        },
         normalizeOrderStatus(status) {
             if (!status) return '';
             const map = {
@@ -542,6 +542,7 @@ export default {
 
             // Fetch place details using Google Maps Geocoder API
             this.geocoder.geocode({ location: { lat, lng } }, (results, status) => {
+                console.log(results, 'result')
                 if (status === "OK" && results[0]) {
                     this.marker.details = results[0];
                     const place = results[0];
@@ -685,9 +686,9 @@ export default {
             this.deliveryMethodQuery = query;
 
         }
-        // this.$gmapApiPromiseLazy().then(() => {
-        //     this.geocoder = new google.maps.Geocoder();
-        // });
+        this.$gmapApiPromiseLazy().then(() => {
+            this.geocoder = new google.maps.Geocoder();
+        });
         this.getUserAddresses();
         this.selectedDeliveryAddress = userService.getDeliveryAddress();
     },
@@ -1037,6 +1038,11 @@ export default {
                                 gap: .5em;
                                 align-items: center;
                                 justify-content: center;
+
+                                .chat-icon img {
+                                    width: 20px;
+                                    height: 20px;
+                                }
                             }
 
                             &.prominant {
