@@ -655,15 +655,15 @@ export default {
                 case ORDER_STATUSES.PREPARING:
                     return 'orderProcessed';
                 case ORDER_STATUSES.ON_THE_WAY:
-                    return 'onTheWay';
+                    return 'outForDelivery';
                 case ORDER_STATUSES.ARRIVED:
-                    return 'arrived';
+                    return 'outForDelivery';
                 case ORDER_STATUSES.DELIVERED:
                     return 'delivered';
                 case ORDER_STATUSES.RIDER_ASSIGNED:
-                    return 'orderProcessed';
+                    return 'readyToShip';
                 case ORDER_STATUSES.ORDER_PICKED:
-                    return 'orderPickedByRider';
+                    return 'outForDelivery';
                 case ORDER_STATUSES.RETURNED:
                     return 'returned';
                 case ORDER_STATUSES.CANCELLED:

@@ -571,7 +571,7 @@ export default {
           this.myDistanceFromPharmacy = data.distance.value / 1000;
         }
       }).catch(() => {
-        this.failureToast(this.$t('distanceCalcFailMsg'));
+        this.myDistanceFromPharmacy = Infinity;
       })
     },
     getCmsSettings() {

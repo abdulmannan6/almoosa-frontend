@@ -28,20 +28,20 @@ messaging.onBackgroundMessage((payload) => {
     });
   });
 
-  if (!payload.notification) {
-    const notificationTitle = payload?.data?.title || 'Notification';
+  if (!Object.keys(payload.notification || {}).length) {
+    const notificationTitle = payload.data.title || 'Notification';
     const notificationOptions = {
-      body: payload.data?.body || '',
-      icon: payload.data?.image,
+      body: payload.data.body || '',
+      icon: payload.data.image,
       data: {
-        metadata: payload.data?.metadata || '{}',
+        metadata: payload.data.metadata || '{}',
       }
     };
     self.registration.showNotification(notificationTitle, notificationOptions);
   } else {
     const notificationOptions = {
-      body: payload.notification?.body || '',
-      icon: payload.notification?.image
+      body: payload.notification.body || '',
+      icon: payload.notification.image
     };
     self.registration.showNotification(payload.notification.title, notificationOptions);
   }

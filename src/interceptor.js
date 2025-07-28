@@ -61,7 +61,12 @@ function checkAccess(response) {
         store.dispatch('pharmacy/clearCart');
         router.push({ name: "Login Dashboard" })
     } else if (response && response.status == 422 && isPharmacyModule()) {
-        failureToast(response.data.message);
+        const customErrorMsg = getCustomErrorMsg(response.config.url);
+        if (customErrorMsg) {
+            failureToast(customErrorMsg.message);
+        } else {
+            failureToast(response.data.message);
+        }
     }
 }
 
@@ -92,8 +97,21 @@ function isPreventLoadingAPI(url) {
     return apis.some(api => path.match(api));
 }
 
+function getCustomErrorMsg(url) {
+    console.log(url, 'url in it')
+    const path = url.split('?')[0];
+    const apis = [
+        {
+            path: /\/api\/v\d+\/location\/calculate-distance$/,
+            message: 'Your address is far away from the pharamcy'
+        }
+    ]
+
+    return apis.find(api => path.match(api.path));
+}
+
 function failureToast(message) {
-    Vue.toasted.show(message || this.$t("error.somethingWentWrong"), {
+    Vue.toasted.show(message || 'Semething went wrong', {
         theme: "bubble",
         position: "top-right",
         type: "error",

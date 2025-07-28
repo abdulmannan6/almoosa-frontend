@@ -71,3 +71,14 @@ export const OFFER_TYPES = {
     BUNDLE_DISCOUNT: 'BUNDLE_DISCOUNT',
     VALUE_BASED_DISCOUNT: 'VALUE_BASED_DISCOUNT',
 }
+
+export const ORDER_ACTIONS = {
+    ORDER_PLACED: 'order_placed',
+    ORDER_CONFIRMED: 'order_confirmed',
+    ORDER_PROCESSED: 'order_processed',
+    READY_FOR_PICKUP: 'ready_for_pickup',
+    READY_TO_SHIP: 'ready_to_ship',
+    OUT_FOR_DELIVERY: 'out_for_delivery',
+    DELIVERED: 'delivered',
+    RIDER_CHANGED: 'rider-changed'
+};
