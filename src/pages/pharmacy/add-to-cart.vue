@@ -12,6 +12,7 @@
     </div>
     <div class="cart-section">
       <div class="cart-left">
+        <div class="description w200" v-if="productId">{{ $t('preorderNote') }}</div>
         <div class="products-listing">
           <div class="particular-product" v-for="(product, index) of cartProducts">
             <div class="upper-section">

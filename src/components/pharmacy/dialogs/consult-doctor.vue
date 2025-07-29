@@ -7,8 +7,8 @@
                         <img src="../../../assets/images/pharmacy/close-icon.svg" @click="onClose">
                     </div>
                 </div>
-                <div class="consultation-section--blocks consultation-section three no-sub-title justify-content-center"
-                    :class="{ one: getUserInfo.isDependent }">
+                <div
+                    class="consultation-section--blocks consultation-section three no-sub-title justify-content-center">
                     <div class="consultation-section--blocks--single large primary flex-column-reverse"
                         @click="findASpecialist('onsite')">
                         <div class="title">
