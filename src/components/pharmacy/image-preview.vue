@@ -18,9 +18,15 @@
             </div>
 
             <div class="progress-section">
+                <div class="arrow-icon" @click="goPrev" :class="{ active: isPrevActive() }">
+                    <img src="../../assets/images/pharmacy/left-arrow-white.svg" alt="">
+                </div>
                 <div class="content-part">
                     <div class="count current">{{ currentImageCount }}/</div>
                     <div class="count total">{{ this.images.length }}</div>
+                </div>
+                <div class="arrow-icon backward" @click="goNext" :class="{ active: isNextActive() }">
+                    <img src="../../assets/images/pharmacy/left-arrow-white.svg" alt="">
                 </div>
             </div>
         </div>
@@ -53,6 +59,12 @@ export default {
                 this.currentImage = this.images[this.currentImageCount - 1];
             }
         },
+        isPrevActive() {
+            return this.currentImageCount !== 1
+        },
+        isNextActive() {
+            return this.currentImageCount !== this.images.length
+        },
         handleClose() {
             this.$emit('on-close');
         },
@@ -65,9 +77,7 @@ export default {
     },
     mounted() {
         this.currentImage = this.imageToPreviewFirst;
-        console.log(this.currentImage, 'current image')
         const index = this.images.findIndex(i => i === this.currentImage);
-        console.log(index, 'index')
         this.currentImageCount = index + 1;
         this.$el.focus();
     }
@@ -85,6 +95,24 @@ export default {
     background: black;
     padding-inline: 2em;
     padding-block: 2em;
+
+    .arrow-icon {
+        height: 18px;
+
+        &.active img {
+            opacity: 1;
+        }
+
+        img {
+            height: 100%;
+            opacity: .5;
+            cursor: pointer;
+        }
+
+        &.backward img {
+            rotate: 180deg;
+        }
+    }
 
     .content-wrapper {
         width: 100%;
@@ -147,6 +175,8 @@ export default {
         width: 100%;
         display: flex;
         justify-content: center;
+        align-items: center;
+        gap: 1em;
 
         &:dir(rtl) {
             direction: ltr;

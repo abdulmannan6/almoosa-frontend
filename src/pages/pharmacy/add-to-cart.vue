@@ -1152,7 +1152,7 @@ export default {
       }
     },
     canApplyCoupon() {
-      return this.products.some(p => !p.OFFER_TYPE);
+      return this.products.every(p => !p.OFFER_TYPE);
     },
     getUnofferedProductsAmount() {
       let myPurchaseExcOffers = 0;

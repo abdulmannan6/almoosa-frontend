@@ -23,7 +23,8 @@
                 <div class="content w300">
                     {{ message.MESSAGE_TEXT }}
                     <div class="img" v-if="message.IMAGES.length">
-                        <img v-for="image of message.IMAGES" :src="image" @click="goToPrescription(image)"
+                        <img v-for="image of message.IMAGES" :src="image"
+                            @click="handleOpenPrescription(image, message.IMAGES)"
                             @error="setPlaceholderPrescriptionPic">
                     </div>
                 </div>
@@ -73,14 +74,22 @@
         <div class="loader-section" v-else-if="isLoading">
             <span class="loader"></span>
         </div>
+        <template v-if="showImagePreview">
+            <ImagePreview :imageToPreviewFirst="imageToPreview" :images="imagesListToPreview"
+                @on-close="handleClosePreviewer" />
+        </template>
     </div>
 </template>
 
 <script>
 import { EPharmacyService, userService } from '../../services';
 import { CHAT_TYPES, ORDER_STATUSES } from '../../constants/epharmacy';
+import ImagePreview from '../../components/pharmacy/image-preview.vue';
 
 export default {
+    components: {
+        ImagePreview
+    },
     data() {
         return {
             orderId: null,
@@ -94,7 +103,10 @@ export default {
             formData: {
                 message_text: '',
                 prescriptions: []
-            }
+            },
+            showImagePreview: false,
+            imageToPreview: null,
+            imagesListToPreview: [],
         }
     },
     methods: {
@@ -126,6 +138,16 @@ export default {
                 }
                 this.markOrderChatAsRead();
             }).catch(() => this.isLoading = false)
+        },
+        handleClosePreviewer() {
+            this.showImagePreview = false;
+            this.imageToPreview = null;
+            this.imagesListToPreview = []
+        },
+        handleOpenPrescription(image, imagesList) {
+            this.imageToPreview = this.getPharmacyImageUrl(image);
+            this.imagesListToPreview = imagesList.map(i => this.getPharmacyImageUrl(i));
+            this.showImagePreview = true;
         },
         handleUploadPrescription(event) {
             const file = event.target.files[0];

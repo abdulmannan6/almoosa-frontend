@@ -13,7 +13,7 @@
                 <span v-if="showCancelForm">{{ $t('cancel-your-order') }}</span>
                 <!-- <span v-else>{{ $t(order.STATUS + '') }}</span> -->
                 <span v-else-if="(orderStatus == 'active' || orderStatus == 'completed')">{{ $t(`${orderStatus}-order`)
-                    }}</span>
+                }}</span>
                 <span v-else class="danger">{{ $t(`${orderStatus}-order`) }}</span>
             </div>
             <div></div>
@@ -125,7 +125,7 @@
                             <div class="product-desc">
                                 <div class="product-title w300">
                                     <span>{{ getLangSpecifiedString(product.PRODUCT_NAME_EN, product.PRODUCT_NAME_AR)
-                                    }}</span>
+                                        }}</span>
                                 </div>
                                 <template v-if="isOfferProduct(product)">
                                     <div class="offer-detail" v-html="getOfferTag(product)"
@@ -141,7 +141,7 @@
                                         formatProductPrice(product.TOTAL_PRICE) }}</span>
                                     <template v-if="hasSomeDiscount(product)">
                                         <span class="obselete"> {{ formatProductPrice(product.ACTUAL_TOTAL_PRICE)
-                                        }}</span>
+                                            }}</span>
                                     </template>
                                 </div>
                             </div>
@@ -366,8 +366,9 @@
                                 </div>
                                 <div class="images" v-if="message.IMAGES.length">
                                     <div class="images-wrapper">
-                                        <div class="particular-prescription" v-for="image of message.IMAGES">
-                                            <div class="presc-image" @click="goToPrescription(image)">
+                                        <div class="particular-prescription" v-for="(image, index) of message.IMAGES">
+                                            <div class="presc-image"
+                                                @click="handleOpenPrescription(image, message.IMAGES)">
                                                 <img :src="image" @error="setPlaceholderPrescriptionPic">
                                             </div>
                                             <!-- <div class="delete-icon">
@@ -544,16 +545,22 @@
         <template v-if="openConsultDoctorDialog">
             <ConsultDoctor @close="toggleConsultDoctorDialog" />
         </template>
+        <template v-if="showImagePreview">
+            <ImagePreview :imageToPreviewFirst="imageToPreview" :images="imagesListToPreview"
+                @on-close="handleClosePreviewer" />
+        </template>
     </div>
 </template>
 
 <script>
 import ConsultDoctor from "../../components/pharmacy/dialogs/consult-doctor.vue";
+import ImagePreview from "../../components/pharmacy/image-preview.vue";
 import { CHAT_TYPES, OFFER_TYPES, ORDER_MODES, ORDER_STATUSES } from "../../constants/epharmacy";
 import { EPharmacyService, userService } from "../../services";
 export default {
     components: {
-        ConsultDoctor
+        ConsultDoctor,
+        ImagePreview
     },
     name: 'order-detail',
     data() {
@@ -563,6 +570,9 @@ export default {
                 message_text: '',
                 prescriptions: []
             },
+            showImagePreview: false,
+            imageToPreview: null,
+            imagesListToPreview: [],
             isMessageSent: true,
             openConsultDoctorDialog: false,
             isLoading: false,
@@ -961,6 +971,16 @@ export default {
                 this.markOrderChatAsRead();
                 this.setupGetOrderChat();
             }
+        },
+        handleClosePreviewer() {
+            this.showImagePreview = false;
+            this.imageToPreview = null;
+            this.imagesListToPreview = []
+        },
+        handleOpenPrescription(image, imagesList) {
+            this.imageToPreview = this.getPharmacyImageUrl(image);
+            this.imagesListToPreview = imagesList.map(i => this.getPharmacyImageUrl(i));
+            this.showImagePreview = true;
         },
         handleUploadPrescription(event) {
             const file = event.target.files[0];
