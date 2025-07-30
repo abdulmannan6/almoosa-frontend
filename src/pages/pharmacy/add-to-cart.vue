@@ -247,7 +247,7 @@
           </div>
         </div>
         <div class="coupon-section">
-          <template v-if="!productId && canApplyCoupon()">
+          <template v-if="!productId">
             <div class="coupon-code-field" v-if="!isCouponApplied()">
               <label for="">{{ $t("coupon-code") }}</label>
               <div class="field-container">
@@ -482,6 +482,7 @@ export default {
         },
       },
       freeProductLoading: false,
+      totalAmountWithoutCoupon: 0,
       OFFER_TYPES: OFFER_TYPES,
       productId: null,
       freeProductsBuffer: [],
@@ -1148,14 +1149,8 @@ export default {
     isCouponApplied() {
       if (this.order.couponDetail) {
         const { MIN_PURCHASE_AMOUNT } = this.order.couponDetail;
-        let myPurchaseExcOffers = 0;
-        this.products.forEach((product) => {
-          if (!product.OFFER_TYPE) {
-            myPurchaseExcOffers += product.STOCK_PRICE_X_QUANTITY;
-          }
-        })
         return (
-          MIN_PURCHASE_AMOUNT <= myPurchaseExcOffers
+          MIN_PURCHASE_AMOUNT <= this.totalAmountWithoutCoupon
         );
       } else {
         return false;
@@ -1362,18 +1357,20 @@ export default {
       this.paymentSummary.subTotalInclVat.amount =
         totalVatAmount + totalAmountExcelVat;
       this.paymentSummary.totalVat.amount = totalVatAmount;
+      this.paymentSummary.totalAmount.amount =
+        totalVatAmount + totalAmountExcelVat;
+      this.totalAmountWithoutCoupon = this.paymentSummary.totalAmount.amount;
       if (this.isCouponApplied()) {
         if (this.order.couponDetail.TYPE === "percentage") {
-          const unofferedProdsPrice = this.getUnofferedProductsAmount();
-          couponDiscount = (unofferedProdsPrice * this.voucherCashback) / 100;
+          couponDiscount = (this.paymentSummary.totalAmount.amount * this.voucherCashback) / 100;
         } else {
           couponDiscount = this.voucherCashback;
         }
       } else {
         couponDiscount = 0;
       }
-      this.paymentSummary.totalAmount.amount =
-        totalVatAmount + totalAmountExcelVat - couponDiscount;
+
+      this.paymentSummary.totalAmount.amount -= couponDiscount;
       this.paymentSummary.couponDiscount.amount = couponDiscount;
 
       let array = [];

@@ -325,6 +325,7 @@ export default {
       },
       orderTimeSettings: {},
       pharmacySchedule: [],
+      totalAmountWithoutCoupon: 0,
       deliverySettings: {
         baseCost: 0,
         radius: 0,
@@ -1260,13 +1261,9 @@ export default {
     isCouponApplied() {
       if (this.order.couponDetail) {
         const { MIN_PURCHASE_AMOUNT } = this.order.couponDetail;
-        let myPurchaseExcOffers = 0;
-        this.cartProducts.forEach((product) => {
-          if (!product.OFFER_TYPE) {
-            myPurchaseExcOffers += product.STOCK_PRICE_X_QUANTITY;
-          }
-        });
-        return MIN_PURCHASE_AMOUNT <= myPurchaseExcOffers;
+        return (
+          MIN_PURCHASE_AMOUNT <= this.totalAmountWithoutCoupon
+        );
       } else {
         return false;
       }
@@ -1366,11 +1363,6 @@ export default {
       cashback = DISCOUNT;
       // }
       return cashback;
-    },
-    flatSummaryItems() {
-      return this.productStatus === "pre-order"
-        ? this.summaryItems.filter((i) => i.title !== "Coupon Discount (10%)")
-        : this.summaryItems;
     },
     cartProducts() {
       return this.products.map((product) => {
@@ -1528,18 +1520,19 @@ export default {
       this.paymentSummary.subTotalInclVat.amount =
         totalVatAmount + totalAmountExcelVat;
       this.paymentSummary.totalVat.amount = totalVatAmount;
+      this.paymentSummary.totalAmount.amount =
+        totalVatAmount + totalAmountExcelVat;
+      this.totalAmountWithoutCoupon = this.paymentSummary.totalAmount.amount;
       if (this.isCouponApplied()) {
         if (this.order.couponDetail.TYPE === "percentage") {
-          const unofferedProdsPrice = this.getUnofferedProductsAmount();
-          couponDiscount = (unofferedProdsPrice * this.voucherCashback) / 100;
+          couponDiscount = (this.paymentSummary.totalAmount.amount * this.voucherCashback) / 100;
         } else {
           couponDiscount = this.voucherCashback;
         }
       } else {
         couponDiscount = 0;
       }
-      this.paymentSummary.totalAmount.amount =
-        totalVatAmount + totalAmountExcelVat - couponDiscount;
+      this.paymentSummary.totalAmount.amount -= couponDiscount;
       this.paymentSummary.couponDiscount.amount = couponDiscount;
 
       let array = [];
