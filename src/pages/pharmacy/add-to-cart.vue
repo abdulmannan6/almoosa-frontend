@@ -12,7 +12,13 @@
     </div>
     <div class="cart-section">
       <div class="cart-left">
-        <div class="description w200" v-if="productId">{{ $t('preorderNote') }}</div>
+        <!-- <div class="description w200" v-if="productId">{{ }}</div> -->
+        <div class="presc-side-info" v-if="productId">
+          <div class="info-icon">
+            <img src="../../assets/images/pharmacy/info-green-icon.svg" alt="" />
+          </div>
+          <div class="description w200">{{ $t('preorderNote') }}</div>
+        </div>
         <div class="products-listing">
           <div class="particular-product" v-for="(product, index) of cartProducts">
             <div class="upper-section">
@@ -1416,6 +1422,24 @@ export default {
   flex-direction: column;
   gap: 2em;
 
+  .presc-side-info {
+    display: flex;
+    gap: 1em;
+    align-items: center;
+    padding: 0.5em 1em;
+    background: rgba(106, 182, 84, 0.2);
+    border: 1px solid var(--theme-default);
+    border-radius: 10px;
+
+    .description {
+      font-size: 16px;
+      font-weight: 400;
+      color: #1c1c27;
+      display: flex;
+      gap: 0.5em;
+    }
+  }
+
   .detail-section {
     display: flex;
     gap: .5em;
@@ -1970,24 +1994,6 @@ export default {
                 font-weight: 400;
               }
             }
-          }
-        }
-
-        .presc-side-info {
-          display: flex;
-          gap: 1em;
-          align-items: center;
-          padding: 0.5em 1em;
-          background: rgba(106, 182, 84, 0.2);
-          border: 1px solid var(--theme-default);
-          border-radius: 10px;
-
-          .description {
-            font-size: 16px;
-            font-weight: 400;
-            color: #1c1c27;
-            display: flex;
-            gap: 0.5em;
           }
         }
 
