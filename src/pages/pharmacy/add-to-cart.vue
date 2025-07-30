@@ -1041,19 +1041,23 @@ export default {
       return defectedProduct;
     },
     removeFromCart(cartId, index) {
-      const productsBeforeRemoving = [...this.products.map(p => ({ ...p }))];
-      this.products.splice(index, 1);
-      EPharmacyService.removeFromCart(cartId).then((resp) => {
-        const { status = false, data = {} } = resp.data || {};
-        if (status) {
-          this.removeCartProduct(cartId);
-          this.successToast(this.$t("itemRemovedFromCart"));
-          this.setCart(data.count);
-          if (!this.products.length) this.navigateTo('Pharmacy Dashboard');
-        } else {
-          this.produts = productsBeforeRemoving
-        }
-      }).catch(() => this.produts = productsBeforeRemoving);
+      if (this.productId) {
+        this.navigateTo('Pharmacy Dashboard');
+      } else {
+        const productsBeforeRemoving = [...this.products.map(p => ({ ...p }))];
+        this.products.splice(index, 1);
+        EPharmacyService.removeFromCart(cartId).then((resp) => {
+          const { status = false, data = {} } = resp.data || {};
+          if (status) {
+            this.removeCartProduct(cartId);
+            this.successToast(this.$t("itemRemovedFromCart"));
+            this.setCart(data.count);
+            if (!this.products.length) this.navigateTo('Pharmacy Dashboard');
+          } else {
+            this.produts = productsBeforeRemoving
+          }
+        }).catch(() => this.produts = productsBeforeRemoving);
+      }
     },
     handleExitFromCart() {
       this.removeOrderData();
