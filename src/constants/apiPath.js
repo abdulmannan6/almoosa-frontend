@@ -156,8 +156,14 @@ export const apiPath = {
         updateReminder: (id) => getApiObject("patch", "medications/" + id),
         createMedication: getApiObject("post", "medications"),
         medicationRequest: getApiObject("post", "medication-refills"),
-        appointmentWithReports: (id, type) => getApiObject("get", "appointments/reports?mrn_number=" + id + "&type=" + type, "v2"),
-        reportsWithAppointments: (id) => getApiObject("get", "reports?appointment_id=" + id, "v2"),
+        // appointmentWithReports: (id, type) => getApiObject("get", "appointments/reports?mrn_number=" + id + "&type=" + type, "v2"),
+        appointmentWithReports: (id, type) => getApiObject("get", "appointments/" + type + "/visits?mrn_number=" + id, "v2"),
+        // reportsWithAppointments: (id) => getApiObject("get", "reports?appointment_id=" + id, "v2"),
+        reportsWithAppointments: (id, type) => getApiObject("get", "appointments/" + type + "/bills?visit_no=" + id, "v2"),
+        // renderReport: (lang, type, query) => getApiObject("get", `medical-reports/render/${lang}/${type}` + query),
+        reportsWithLabAppointments: (id, type) => getApiObject("get", "medical-reports/" + type + "?report_id=" + id),
+        renderNewReport: (id, type) => getApiObject("get", "medical-reports/fetch/" + type + "?report_id=" + id),
+
     },
 
     user: {
@@ -190,6 +196,7 @@ export const apiPath = {
         services: (id) => getApiObject("get", "insurances/services?mrn_number=" + id, "v2"),
         fetch: (id, type) => getApiObject("get", "insurances?mrn_number=" + id + "&type=" + type + "&sort=-id", "v2"),
         fetchByLocation: (id, type, appointment_id) => getApiObject("get", "insurances/location?mrn_number=" + id + "&type=" + type + "&appointment_id=" + appointment_id + "&sort=-id", "v2"),
+        fetchHospitals: getApiObject("get", "insurances/hospitals", "v2"),
     },
 
     healthEducation: {
@@ -245,6 +252,7 @@ export const apiPath = {
         checkDischargeInstructionAvailability: (query) => getApiObject("get", "medical-reports/is-discharge-instruction-available" + query),
         checkPatientEducationAvailability: (query) => getApiObject("get", "medical-reports/is-patient-education-available" + query),
         download: (en, type, query) => getApiObject("get", `medical-reports/download/${en}/${type}` + query),
+        checkAttendanceCorrectionAvailability: (query) => getApiObject("get", "medical-reports/is-attendance-correction-available" + query),
     },
 
     ePharmacy: {

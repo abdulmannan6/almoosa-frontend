@@ -35,19 +35,34 @@
               class="appointment-card"
               :class="getStatusClass(report.result)"
             >
-              <div class="doctor-avatar transparent">
+              <!-- <div class="doctor-avatar transparent">
                 <lab-bg-svg />
-              </div>
+              </div> -->
               <div class="appointment-details">
                 <div class="doctor-name">
-                  {{ report.test_name }}
+                  <!-- {{ report.test_name }} -->
+                  {{
+                    report.test_name ||
+                    $t("labWorks.reports") + " - " + report.report_id
+                  }}
+                </div>
+                <div class="appointment-status">
+                  <template v-if="report.type === 'bill'">
+                    {{ $t("invoiceNumber") }}
+                    {{ report.report_id }}
+                  </template>
+                  <template v-else>
+                    {{ $t("reportId") }}
+                    {{ report.report_id }}
+                  </template>
                 </div>
                 <div class="doctor-speciality text-muted">
-                  {{ getLongDateAndTimeFromDate(report.dated, true) }}
+                  <!-- {{ getLongDateAndTimeFromDate(report.dated, true) }} -->
+                  {{ getLongDateAndTimeFromDate(report.bill_date, true) }}
                 </div>
-                <div class="doctor-speciality text-muted">
+                <!-- <div class="doctor-speciality text-muted">
                   {{ $t("range") + ": " + (report.normal_range || "N/A") }}
-                </div>
+                </div> -->
                 <div class="appointment-status">
                   {{
                     (report[getLocaleKey("result")] || "") +
@@ -60,30 +75,26 @@
               </div>
               <div
                 class="report-action-buttons"
-                v-if="
-                  showActionButtons &&
-                  report.report_file &&
-                  report.report_file.path
-                "
+                v-if="showActionButtons && report.report_id"
               >
-                <button
-                  v-if="report.report_url"
+                <!-- <button
+                  v-if="report.report_id"
                   class="btn btn-conditional start-call-button"
                   @click.stop="viewReport(report)"
                 >
                   {{ $t("viewReport") }}
-                </button>
-                <!-- <div
+                </button> -->
+                <div
                   class="view-report"
                   @click.stop="viewReport(report)"
-                  v-if="report.report_url"
+                  v-if="report.report_id"
                 >
                   <img src="../../assets/images/stats.svg" alt="stats-img" />
-                </div> -->
+                </div>
                 <div
                   class="download-report"
                   @click.stop="downloadReport(report)"
-                  v-if="false"
+                  v-if="report.report_id"
                 >
                   <img
                     src="../../assets/images/download.svg"
@@ -121,7 +132,7 @@ export default {
     searchReportQuery(val) {
       this.filteredList = [
         ...this.reports.filter((x) =>
-          x.test_name.toLowerCase().includes(val.toLowerCase())
+          x.report_id.toLowerCase().includes(val.toLowerCase().trim())
         ),
       ];
     },
@@ -137,31 +148,37 @@ export default {
         this.navigateTo("Lab Work Doctors");
         return;
       }
-      reportService.getReportsWithAppointments(this.getSelectedLabWork.id).then(
-        (response) => {
-          if (response.data.status) {
-            let data = response.data.data.items.filter(
-              (x) => x.type.toLowerCase() === "lab"
-            );
-            this.reports = [...data];
-            this.filteredList = [...data];
-          } else {
+      reportService
+        .getReportsWithLabAppointments(
+          this.getSelectedLabWork.bill_number,
+          "lab-reports"
+        )
+        .then(
+          (response) => {
+            if (response.data.status) {
+              // let data = response.data.data.items.filter(
+              //   (x) => x.type.toLowerCase() === "lab"
+              // );
+              let data = response.data.data.items;
+              this.reports = [...data];
+              this.filteredList = [...data];
+            } else {
+              this.reports = [];
+              this.filteredList = [];
+              this.failureToast(response.data.messsage);
+            }
+          },
+          (error) => {
             this.reports = [];
             this.filteredList = [];
-            this.failureToast(response.data.messsage);
+            if (!this.isAPIAborted(error))
+              this.failureToast(
+                error.response &&
+                  error.response.data &&
+                  error.response.data.message
+              );
           }
-        },
-        (error) => {
-          this.reports = [];
-          this.filteredList = [];
-          if (!this.isAPIAborted(error))
-            this.failureToast(
-              error.response &&
-                error.response.data &&
-                error.response.data.message
-            );
-        }
-      );
+        );
     },
     getStatusClass(status) {
       const statusCode = status || "";
@@ -173,13 +190,34 @@ export default {
         return "success";
       }
     },
+    reportParams(reportId, lang, reportType) {
+      return {
+        report_id: reportId,
+        type: reportType,
+        lang: lang,
+      };
+    },
+
+    reportUrl(params) {
+      const baseUrl = process.env.VUE_APP_SERVER;
+      return `${baseUrl}api/v1/medical-reports/pdf/${params.lang}/lab-report?report_id=${params.report_id}&type=${params.type}`;
+    },
+
     viewReport(report) {
-      window.open(report.report_url, "_blank");
+      const lang = this.$i18n.locale;
+      const reportId = report.report_id;
+      const reportType = report.type;
+
+      const url = this.reportUrl(this.reportParams(reportId, lang, reportType));
+      window.open(url, "_blank");
     },
     downloadReport(report) {
+      const lang = this.$i18n.locale;
       let file = {
-        name: report.report_file.filename,
-        url: report.report_url,
+        name: "Lab Report - " + report.report_id + ".pdf",
+        url: this.reportUrl(
+          this.reportParams(report.report_id, lang, report.type)
+        ),
       };
       userService.downloadFile(file);
     },

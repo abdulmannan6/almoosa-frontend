@@ -210,6 +210,39 @@
                 </a>
               </b-card-header>
             </b-card>
+            <b-card
+              no-body
+              class="transparent mb-2"
+              v-if="
+                sections &&
+                sections.length &&
+                this.attendanceCorrectionAvailable
+              "
+            >
+              <b-card-header
+                header-tag="header"
+                class="p-1 accordion-tab"
+                role="tab"
+              >
+                <a block v-b-toggle="'accordion-9999'" class="btn">
+                  {{ $t("myTimeline.attendanceCorrectionAvailable") }}
+                  <div>
+                    <img
+                      @click="viewAttendanceReport()"
+                      src="../../assets/images/stats.svg"
+                      alt=""
+                      class="icon-image sm"
+                    />
+                    <!-- <img
+                      @click="downloadReport()"
+                      src="../../assets/images/download.svg"
+                      alt=""
+                      class="icon-image sm"
+                    /> -->
+                  </div>
+                </a>
+              </b-card-header>
+            </b-card>
           </template>
         </div>
         <div v-else class="no-data mt-5">
@@ -233,6 +266,7 @@ export default {
       escortFormAvailable: false,
       dischargeInstructionAvailable: false,
       patientEducationAvailable: false,
+      attendanceCorrectionAvailable: false,
     };
   },
   computed: {
@@ -251,6 +285,7 @@ export default {
     this.checkEscortForm();
     this.checkDischargeInstruction();
     this.checkPatientEducation();
+    // this.checkAttendanceCorrectionAvailability();
   },
   methods: {
     checkDischargeSummary() {
@@ -354,6 +389,26 @@ export default {
           }
         );
     },
+    checkAttendanceCorrectionAvailability() {
+      const query = `?visit_no=${this.getSelectedTimeline.visit_no}`;
+      medicalReportsService.checkAttendanceCorrectionAvailability(query).then(
+        (response) => {
+          if (response.data.status) {
+            this.attendanceCorrectionAvailable = true;
+          } else {
+            this.attendanceCorrectionAvailable = false;
+          }
+        },
+        (error) => {
+          if (!this.isAPIAborted(error))
+            this.failureToast(
+              error.response &&
+                error.response.data &&
+                error.response.data.message
+            );
+        }
+      );
+    },
     showModal() {
       this.failureIconModal(
         this.$t("myTimeline.dischargeSummaryNATitle"),
@@ -439,6 +494,12 @@ export default {
         "pdf"
       );
 
+      window.open(url, "_blank");
+    },
+    viewAttendanceReport() {
+      const reportId = this.getSelectedTimeline.visit_no;
+
+      const url = `${process.env.VUE_APP_SERVER}api/v1/medical-reports/pdf/fetch/attendance-correction?report_id=${reportId}`;
       window.open(url, "_blank");
     },
   },

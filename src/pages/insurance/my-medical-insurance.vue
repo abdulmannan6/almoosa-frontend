@@ -28,62 +28,71 @@
           <b-card-body class="mt-0">
             <b-tabs pills slot="header" class="tabbed-card">
               <b-tab :title="$t('insurance.myInsurance')">
-                <div
-                  class="appointment-list"
-                  :class="{
-                    noData: !insuranceList || !insuranceList.length,
-                  }"
-                >
-                  <div
-                    class="appointment-list-item"
-                    v-for="insurance in insuranceList"
-                    :key="'upcoming-appointment-id' + insurance.id"
+                <b-tabs class="hospital-card">
+                  <b-tab
+                    class="hospital-tabs"
+                    v-for="(group, hospitalId) in groupedByHospital"
+                    :key="hospitalId"
+                    :title="group[0][getLocaleKey('hospital_name')]"
                   >
-                    <div class="appointment-card success">
-                      <div class="doctor-avatar transparent">
-                        <shield-bg-svg />
-                      </div>
-                      <div class="appointment-details">
-                        <div class="doctor-name w600">
-                          {{ $t("insurance.medicalSupport") }}
-                        </div>
-                        <div class="doctor-speciality">
-                          {{ insurance.medical_support || "N/A" }}
-                        </div>
-                        <div class="doctor-name w600">
-                          {{ $t("hospitalName") }}
-                        </div>
-                        <div class="doctor-speciality">
-                          {{
-                            insurance[getLocaleKey("hospital_name")] || "N/A"
-                          }}
-                        </div>
-                        <div class="doctor-name w600">
-                          {{ $t("insurance.policyNum") }}
-                        </div>
-                        <div class="doctor-speciality">
-                          {{ insurance.policy_number || "N/A" }}
-                        </div>
-                        <div class="doctor-name w600">
-                          {{ $t("insurance.planDetails") }}
-                        </div>
-                        <div class="doctor-speciality">
-                          {{ insurance.plan_details || "N/A" }}
+                    <div
+                      class="appointment-list mt-3"
+                      :class="{ 
+                        noData: !group.length 
+                        }"
+                    >
+                      <div
+                        class="appointment-list-item"
+                        v-for="insurance in group"
+                        :key="insurance.id"
+                      >
+                        <div class="appointment-card success">
+                          <div class="doctor-avatar transparent">
+                            <shield-bg-svg />
+                          </div>
+                          <div class="appointment-details">
+                            <div class="doctor-name w600">
+                              {{ $t("insurance.medicalSupport") }}
+                            </div>
+                            <div class="doctor-speciality">
+                              {{ insurance.medical_support || "N/A" }}
+                            </div>
+                            <div class="doctor-name w600">
+                              {{ $t("hospitalName") }}
+                            </div>
+                            <div class="doctor-speciality">
+                              {{
+                                insurance[getLocaleKey("hospital_name")] || "N/A"
+                              }}
+                            </div>
+                            <div class="doctor-name w600">
+                              {{ $t("insurance.policyNum") }}
+                            </div>
+                            <div class="doctor-speciality">
+                              {{ insurance.policy_number || "N/A" }}
+                            </div>
+                            <div class="doctor-name w600">
+                              {{ $t("insurance.planDetails") }}
+                            </div>
+                            <div class="doctor-speciality">
+                              {{ insurance.plan_details || "N/A" }}
+                            </div>
+                          </div>
                         </div>
                       </div>
                     </div>
-                  </div>
-                </div>
-                <div class="loading no-data" v-if="!insuranceList">
-                  {{ $t("loading") }}
-                </div>
-                <div class="no-data" v-else-if="!insuranceList.length">
-                  {{ $t("noData") }}
-                </div>
+                    <div class="loading no-data" v-if="!group">
+                      {{ $t("loading") }}
+                    </div>
+                    <div class="no-data" v-else-if="!group.length">
+                      {{ $t("noData") }}
+                    </div>
+                  </b-tab>
+                </b-tabs>
               </b-tab>
               <b-tab :title="$t('insurance.approvals')">
                 <div
-                  class="appointment-list"
+                  class="appointment-list mt-3"
                   :class="{
                     noData: !insuranceServices || !insuranceServices.length,
                   }"
@@ -169,6 +178,16 @@ export default {
         this.insuranceList.filter((x) => x.status == "approved")
       );
     },
+    groupedByHospital() {
+      if (!this.insuranceList) return {};
+      return this.insuranceList.reduce((acc, item) => {
+        if (!acc[item.hospital_id]) {
+          acc[item.hospital_id] = [];
+        }
+        acc[item.hospital_id].push(item);
+        return acc;
+      }, {});
+    },
     backLink() {
       if (localStorage.getItem("guardianInfo")) {
         return "default";
@@ -219,6 +238,27 @@ export default {
 };
 </script>
 <style lang="scss" scoped>
+.hospital-card ::v-deep > div > .nav-tabs {
+  position: unset;
+  width: max-content;
+}
+
+.hospital-card ::v-deep > div > .nav-tabs > li > a {
+  background: #eff4ff;
+  color: #0f425e !important;
+}
+
+.hospital-card ::v-deep > div > .nav-tabs > li > a.active {
+  background-color: #55b047 !important;
+  color: #eff4ff !important;
+  border: none !important;
+  border-color: #55b047 !important;
+}
+
+.hospital-card ::v-deep > div > .nav-tabs > li > a:hover {
+  border-color: transparent !important;
+}
+
 .add-new-insurance {
   font-size: 1rem;
   display: flex;

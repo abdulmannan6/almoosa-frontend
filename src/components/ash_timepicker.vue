@@ -120,6 +120,9 @@ export default {
 
 .ash-timepicker-container ::v-deep .dropdown-menu {
   transform: translate3d(0px, 39px, 0px) !important;
+  width: auto !important;
+  font-size: 0.5rem !important;
+
 }
 
 @media only screen and (max-width: 575.98px) {

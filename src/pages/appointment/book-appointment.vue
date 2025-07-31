@@ -43,7 +43,7 @@
               </div>
               <div class="appointment-detail--value">
                 {{
-                  getLongDateFromDate(getBookingDate) +
+                  getLongDateFromDate(getBookingStartTime) +
                   " - " +
                   getTimeFromDate(getBookingStartTime, true) +
                   " - " +

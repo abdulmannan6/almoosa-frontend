@@ -518,6 +518,13 @@ export default {
 
             return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
         },
+        getTimeWithSecondsFromDate(date, includeAmPm = false) {
+            let format = "hh:mm:ss";
+            if (includeAmPm) {
+                format += " A";
+            }
+            return this.moment(date).utc().format(format);
+        },
         removeSecondsFromTimeString(timeString, onlySplice = false, translate = true) {
             if (timeString == '--:--') {
                 return '--:--';

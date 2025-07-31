@@ -216,7 +216,7 @@
                 <div class="profile-info-card-detail-title">
                   {{ $t("profile.phoneNumber") }}
                 </div>
-                <div
+                <!-- <div
                   class="profile-info-card-detail-value"
                   :class="{ inactive: !isEditing }"
                 >
@@ -230,15 +230,18 @@
                   <div class="profile-info-card-detail-value" v-else>
                     {{ translateNumber(phoneNumber || "N/A") }}
                   </div>
+                </div> -->
+                <div class="profile-info-card-detail-value">
+                  {{ translateNumber(phoneNumber || "N/A") }}
                 </div>
               </div>
-              <div class="profile-info-card-option">
+              <!-- <div class="profile-info-card-option">
                 <img
                   src="../../assets/images/pencil.svg"
                   alt=""
                   v-if="isEditing"
                 />
-              </div>
+              </div> -->
             </div>
             <div class="profile-info-card">
               <div class="profile-info-card-logo">
@@ -248,7 +251,7 @@
                 <div class="profile-info-card-detail-title">
                   {{ $t("profile.secondaryPhoneNumber") }}
                 </div>
-                <div
+                <!-- <div
                   class="profile-info-card-detail-value"
                   :class="{ inactive: !isEditing }"
                 >
@@ -262,17 +265,20 @@
                   <div class="profile-info-card-detail-value" v-else>
                     {{ translateNumber(secondaryPhoneNumber || "N/A") }}
                   </div>
+                </div> -->
+                <div class="profile-info-card-detail-value" >
+                  {{ translateNumber(secondaryPhoneNumber || "N/A") }}
                 </div>
               </div>
-              <div class="profile-info-card-option">
+              <!-- <div class="profile-info-card-option">
                 <img
                   src="../../assets/images/pencil.svg"
                   alt=""
                   v-if="isEditing"
                 />
-              </div>
+              </div> -->
             </div>
-                <div class="profile-info-card">
+            <div class="profile-info-card">
               <div class="profile-info-card-logo">
                 <img src="../../assets/images/home.svg" alt="" />
               </div>
@@ -1072,7 +1078,7 @@ export default {
         this.phoneNumber = this.getUserInfo.phone_number;
         this.secondaryPhoneNumber = this.getUserInfo.secondary_phone_number;
         this.email = this.getUserInfo.email_address;
-        
+
         this.areaState = null;
         this.emailState = null;
         this.cityState = null;
@@ -1103,21 +1109,21 @@ export default {
 
         return !Object.values(this.doctorState).includes(false);
       } else {
-        this.areaState = this.area != "";
+        // this.areaState = this.area != "";
         // this.emailState = this.email != "";
-        this.cityState = this.city != "";
-        this.districtState = this.district != "";
+        // this.cityState = this.city != "";
+        // this.districtState = this.district != "";
         this.phoneNumberState = this.validPhoneNumber(this.phoneNumber);
-        this.secondaryPhoneNumberState = this.validPhoneNumber(
-          this.secondaryPhoneNumber
-        );
+        // this.secondaryPhoneNumberState = this.validPhoneNumber(
+        //   this.secondaryPhoneNumber
+        // );
         return (
-          this.areaState &&
-          this.cityState &&
+          // this.areaState &&
+          // this.cityState &&
           // this.emailState &&
-          this.districtState &&
-          this.phoneNumberState &&
-          this.secondaryPhoneNumberState
+          // this.districtState &&
+          this.phoneNumberState 
+          // this.secondaryPhoneNumberState
         );
       }
     },
@@ -1328,6 +1334,6 @@ $primary-color: #55b047;
   max-height: 1rem;
 }
 .direction-ltr {
-  display: inline-block !important; 
+  display: inline-block !important;
 }
 </style>

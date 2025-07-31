@@ -17,6 +17,7 @@ import myReviews from "../pages/user/my-reviews.vue";
 import Dashboard from "../pages/dashboard";
 import Iframe from "../pages/iframe";
 import Feedback from "../pages/feedback";
+import EmployeePortal from "../pages/employee-portal";
 import ZoomConnect from "../pages/zoom-connect";
 import ZoomConnectNative from "../pages/zoom-connect-native";
 
@@ -59,14 +60,37 @@ import radiologyReportDoctors from "../pages/radiology-reports/doctor-list";
 import radiologyReportReports from "../pages/radiology-reports/report-list";
 import radiologyReportDetails from "../pages/radiology-reports/report-detail";
 
+import sleepReportModule from "../pages/sleep-reports";
+import sleepReportDoctors from "../pages/sleep-reports/doctor-list";
+import sleepReportReports from "../pages/sleep-reports/report-list";
+import sleepReportDetails from "../pages/sleep-reports/report-detail";
+
+import echocardiogramReportModule from "../pages/echocardiogram-reports";
+import echocardiogramReportDoctors from "../pages/echocardiogram-reports/doctor-list";
+import echocardiogramReportReports from "../pages/echocardiogram-reports/report-list";
+import echocardiogramReportDetails from "../pages/echocardiogram-reports/report-detail";
+
+import cathlabReportModule from "../pages/cathlab-reports";
+import cathlabReportDoctors from "../pages/cathlab-reports/doctor-list";
+import cathlabReportReports from "../pages/cathlab-reports/report-list";
+import cathlabReportDetails from "../pages/cathlab-reports/report-detail";
+
+import ecgReportModule from "../pages/ecg-reports";
+import ecgReportDoctors from "../pages/ecg-reports/doctor-list";
+import ecgReportReports from "../pages/ecg-reports/report-list";
+import ecgReportDetails from "../pages/ecg-reports/report-detail";
+
+import eegReportModule from "../pages/eeg-reports";
+import eegReportDoctors from "../pages/eeg-reports/doctor-list";
+import eegReportReports from "../pages/eeg-reports/report-list";
+import eegReportDetails from "../pages/eeg-reports/report-detail";
+
+
 import patientWalkin from "../pages/queue-system/patient-walkin";
 import checkinDepartments from "../pages/queue-system/checkin-departments";
 import queueDoctors from "../pages/queue-system/queue-doctors";
 import queueAppointment from "../pages/queue-system/queue-appointment";
 import ticketList from "../pages/queue-system/ticket-list";
-
-
-
 
 import healthEducationModule from "../pages/health-education";
 import healthEducationList from "../pages/health-education/health-education-list";
@@ -484,6 +508,14 @@ const routes = [
             },
           },
           {
+            path: "employee-portal",
+            component: EmployeePortal,
+            name: "Employee Portal",
+            meta: {
+              title: "Employee Portal | Almoosa Health Group",
+            },
+          },
+          {
             path: "connect/zoom",
             component: ZoomConnect,
             name: "Connect Zoom",
@@ -601,6 +633,182 @@ const routes = [
           },
         ],
       },
+      {
+        path: "echocardiogram-report",
+        component: echocardiogramReportModule,
+        children: [
+          {
+            path: "",
+            name: "Echocardiogram Report",
+            redirect: { name: "Echocardiogram Report Doctors" },
+          },
+          {
+            path: "doctors",
+            name: "Echocardiogram Report Doctors",
+            component: echocardiogramReportDoctors,
+            meta: {
+              title: "Echocardiogram Report - Select Doctor | Almoosa Health Group",
+            },
+          },
+          {
+            path: "reports",
+            name: "Echocardiogram Reports",
+            component: echocardiogramReportReports,
+            meta: {
+              title: "Echocardiogram Report - Reports | Almoosa Health Group",
+            },
+          },
+          {
+            path: "reports/details",
+            name: "Echocardiogram Report Details",
+            component: echocardiogramReportDetails,
+            meta: {
+              title: "Echocardiogram Report - Details | Almoosa Health Group",
+            },
+          },
+        ],
+      },
+            {
+        path: "cathlab-report",
+        component: cathlabReportModule,
+        children: [
+          {
+            path: "",
+            name: "Cathlab Report",
+            redirect: { name: "Cathlab Report Doctors" },
+          },
+          {
+            path: "doctors",
+            name: "Cathlab Report Doctors",
+            component: cathlabReportDoctors,
+            meta: {
+              title: "Cathlab Report - Select Doctor | Almoosa Health Group",
+            },
+          },
+          {
+            path: "reports",
+            name: "Cathlab Reports",
+            component: cathlabReportReports,
+            meta: {
+              title: "Cathlab Report - Reports | Almoosa Health Group",
+            },
+          },
+          {
+            path: "reports/details",
+            name: "Cathlab Report Details",
+            component: cathlabReportDetails,
+            meta: {
+              title: "Cathlab Report - Details | Almoosa Health Group",
+            },
+          },
+        ],
+      },
+                  {
+        path: "ecg-report",
+        component: ecgReportModule,
+        children: [
+          {
+            path: "",
+            name: "Ecg Report",
+            redirect: { name: "Ecg Report Doctors" },
+          },
+          {
+            path: "doctors",
+            name: "Ecg Report Doctors",
+            component: ecgReportDoctors,
+            meta: {
+              title: "Ecg Report - Select Doctor | Almoosa Health Group",
+            },
+          },
+          {
+            path: "reports",
+            name: "Ecg Reports",
+            component: ecgReportReports,
+            meta: {
+              title: "Ecg Report - Reports | Almoosa Health Group",
+            },
+          },
+          {
+            path: "reports/details",
+            name: "Ecg Report Details",
+            component: ecgReportDetails,
+            meta: {
+              title: "Ecg Report - Details | Almoosa Health Group",
+            },
+          },
+        ],
+      },
+      {
+        path: "eeg-report",
+        component: eegReportModule,
+        children: [
+          {
+            path: "",
+            name: "Eeg Report",
+            redirect: { name: "Eeg Report Doctors" },
+          },
+          {
+            path: "doctors",
+            name: "Eeg Report Doctors",
+            component: eegReportDoctors,
+            meta: {
+              title: "Eeg Report - Select Doctor | Almoosa Health Group",
+            },
+          },
+          {
+            path: "reports",
+            name: "Eeg Reports",
+            component: eegReportReports,
+            meta: {
+              title: "Eeg Report - Reports | Almoosa Health Group",
+            },
+          },
+          {
+            path: "reports/details",
+            name: "Eeg Report Details",
+            component: eegReportDetails,
+            meta: {
+              title: "Eeg Report - Details | Almoosa Health Group",
+            },
+          },
+        ],
+      },
+            {
+        path: "sleep-report",
+        component: sleepReportModule,
+        children: [
+          {
+            path: "",
+            name: "Sleep Report",
+            redirect: { name: "Sleep Report Doctors" },
+          },
+          {
+            path: "doctors",
+            name: "Sleep Report Doctors",
+            component: sleepReportDoctors,
+            meta: {
+              title: "Sleep Report - Select Doctor | Almoosa Health Group",
+            },
+          },
+          {
+            path: "reports",
+            name: "Sleep Reports",
+            component: sleepReportReports,
+            meta: {
+              title: "Sleep Report - Reports | Almoosa Health Group",
+            },
+          },
+          {
+            path: "reports/details",
+            name: "Sleep Report Details",
+            component: sleepReportDetails,
+            meta: {
+              title: "Sleep Report - Details | Almoosa Health Group",
+            },
+          },
+        ],
+      },
+
       {
         path: "critical-care",
         name: "Critical Results",
