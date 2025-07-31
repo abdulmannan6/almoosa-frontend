@@ -920,8 +920,7 @@
   "noOneJoined": "لم ينضم أحد",
   "virtualConsultationNote": "الموعد الافتراضي عن بعد لايتطلب حضور للعيادة ،موافق ؟",
   "medicalFile": "الملف الطبي",
-  "hospitalName": "اسم المستشفى",
-  "reportId": "رقم التقرير:"
+  "reportId": "رقم التقرير:",
   "hospitalName": "اسم المستشفى",
   "brands": "العلامات التجارية",
   "description": "وصف",

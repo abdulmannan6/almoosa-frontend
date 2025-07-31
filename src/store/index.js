@@ -45,6 +45,7 @@ export const store = new Vuex.Store({
     systemConfig,
     symptoms,
     medicalReports,
+    pharmacy,
     echocardiogramReport,
     cathlabReport,
     ecgReport,
