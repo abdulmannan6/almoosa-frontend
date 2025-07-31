@@ -657,7 +657,7 @@ export default {
                 case ORDER_STATUSES.ON_THE_WAY:
                     return 'outForDelivery';
                 case ORDER_STATUSES.ARRIVED:
-                    return 'outForDelivery';
+                    return 'arrived';
                 case ORDER_STATUSES.DELIVERED:
                     return 'delivered';
                 case ORDER_STATUSES.RIDER_ASSIGNED:

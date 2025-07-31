@@ -27,8 +27,8 @@
         <template>
           <div class="particular-menu" @click="goToTicketLiting()">
             <div class="menu-icon">
-              <span v-if="supportUnreadCount > 0 && hasToken && (firstUnreadCountLoaded || !unreadCountLoading)"
-                class="notify"> {{ supportUnreadCount > 99 ? '99+' : supportUnreadCount }}</span>
+              <span v-if="supportUnreadCount > 0 && isAuthenticatedUser()" class="notify"> {{ supportUnreadCount > 99 ?
+                '99+' : supportUnreadCount }}</span>
 
               <img src="../../assets/images/header/support.svg" alt="">
             </div>
@@ -109,8 +109,10 @@
         </div>
         <div class="particular-menu" @click="goToOrders()">
           <div class="menu-icon">
-            <span v-if="orderChatUnreadCount.total > 0" class="notify"> {{ orderChatUnreadCount.total > 99 ? '99+' :
-              orderChatUnreadCount.total
+            <span v-if="orderChatUnreadCount.total > 0 && isAuthenticatedUser()" class="notify"> {{
+              orderChatUnreadCount.total >
+                99 ? '99+' :
+                orderChatUnreadCount.total
             }}</span>
             <img src="../../assets/images/orders-icon.svg" alt="">
           </div>
@@ -118,17 +120,6 @@
             {{ $t('orders') }}
           </div>
         </div>
-        <!-- <div class="particular-menu" @click="goToTicketLiting()">
-            <div class="menu-icon">
-              <span v-if="supportUnreadCount > 0 && hasToken && (firstUnreadCountLoaded || !unreadCountLoading)"
-                class="notify"> {{ supportUnreadCount > 99 ? '99+' : supportUnreadCount }}</span>
-
-              <img src="../../assets/images/header/support.svg" alt="">
-            </div>
-            <div class="menu-text">
-              {{ $t('support') }}
-            </div>
-          </div> -->
         <div class="particular-menu" @click="goToMyAccount()" ref="myAccount">
           <div class="menu-icon">
             <img src="../../assets/images/header/white-user.svg" alt="">
@@ -136,10 +127,6 @@
           <div class="menu-text">
             {{ $t('myAccount') }}
           </div>
-          <!-- <div class="sub-menu-section" v-if="showMyAccountDialog" @click.stop>
-            <h2 class="profile" @click="goToMyAccount()">{{ $t('my-profile') }}</h2>
-            <h2 class="logout" @click="logout()">{{ $t('header.logOut') }}</h2>
-          </div> -->
         </div>
       </div>
     </div>
@@ -384,13 +371,6 @@ export default {
   name: "Search",
   data() {
     return {
-      orderChatUnreadCountLoading: false,
-      unreadCountLoading: true, // true for first load
-      unreadCountRequestInProgress: false,
-      firstUnreadCountLoaded: false, // NEW FLAG
-      // unreadCountLoading: true,
-      unreadInterval: null,
-      //  supportUnreadCount,
       terms: "",
       searchOpen: false,
       searchResult: false,
@@ -421,54 +401,24 @@ export default {
   },
   computed: {
     ...mapGetters("pharmacy", ['cartCount', 'supportUnreadCount', 'orderChatUnreadCount']),
-    isAuthenticatedUser() {
-      return userService.isAuthenticatedUser();
-    },
     hasToken() {
       return !!userService.getToken();
     }
   },
   methods: {
-    //  for support notification
     ...mapActions("pharmacy", ["setSupportUnreadCount", 'setOrderChatUnreadCount']),
-
-
-
-    fetchSupportUnreadCount() {
-      if (this.unreadCountRequestInProgress) return;
-      this.unreadCountLoading = !this.firstUnreadCountLoaded; // Only true for first load
-      this.unreadCountRequestInProgress = true;
-      const token = userService.getToken();
-      if (token) {
-        userService.getUnreadMessage('')
-          .then((response) => {
-            let count = response.data.data.unreadCount;
-            count = parseInt(count, 10) || 0;
-            this.setSupportUnreadCount(count);
-            this.firstUnreadCountLoaded = true;
-            this.unreadCountRequestInProgress = false; // Mark as loaded after first response
-          })
-          .catch(() => {
-            this.setSupportUnreadCount(0);
-            this.firstUnreadCountLoaded = true;
-            this.unreadCountRequestInProgress = false; // Mark as loaded after first response
-          })
-          .finally(() => {
-            this.unreadCountLoading = false;
-            this.unreadCountRequestInProgress = false;
-          });
-      } else {
-        this.setSupportUnreadCount(0);
-        this.unreadCountLoading = false;
-        this.unreadCountRequestInProgress = false;
-        this.firstUnreadCountLoaded = true;
-      }
+    getSupportChatUnreadCount() {
+      userService.getUnreadMessage('').then((response) => {
+        let count = response.data.data.unreadCount;
+        count = parseInt(count, 10) || 0;
+        this.setSupportUnreadCount(count);
+      })
+    },
+    isAuthenticatedUser() {
+      return userService.isAuthenticatedUser();
     },
     getOrderChatUnreadCount() {
-      if (this.orderChatUnreadCountLoading) return;
-      this.orderChatUnreadCountLoading = true;
       EPharmacyService.getOrderChatUnreadCount().then((resp) => {
-        this.orderChatUnreadCountLoading = false;
         const { status = false, data = {} } = resp.data || {};
         if (status) {
           const unreadCount = {
@@ -477,7 +427,7 @@ export default {
           }
           this.setOrderChatUnreadCount(unreadCount);
         }
-      }).catch(() => this.orderChatUnreadCountLoading = false)
+      })
     },
     ...mapActions("pharmacy", ['setCart', 'clearCart', 'addCartProduct', 'clearCartProducts']),
     ...mapActions("user", ["removeUserInfo", "setUserInfo", "updateUserInfo"]),
@@ -716,6 +666,32 @@ export default {
     myReviews() {
       if (this.$route.name != "My Reviews") this.navigateTo("My Reviews");
     },
+    listenForegroundMessages() {
+      const regexes = [
+        /^You have a new Message on PreOrder \(ID:\s*(\d+)\)$/,
+        /^لديك رسالة جديدة حول الطلب المسبق \(المعرف:\s*(\d+)\)$/,
+        /^You has a new Message on Rejected Order \(ID:\s*(\d+)\)$/,
+        /^لديك رسالة جديدة بشأن الطلب المرفوض \(المعرف:\s*#?(\d+)\)$/
+      ];
+      this.messageListener = ({ detail: payload }) => {
+        const { notification = {}, data = {} } = payload || {};
+        if (Object.keys(notification || {}).length) {
+          const matches = regexes.some(r => r.test(notification.body));
+          if (matches) {
+            this.getOrderChatUnreadCount();
+          }
+        } else if (Object.keys(data || {}).length) {
+          this.getSupportChatUnreadCount();
+        }
+      }
+
+      window.addEventListener('foreground-message', this.messageListener);
+    },
+    unsubscribeMessageLitener() {
+      if (this.messageListener) {
+        window.removeEventListener('foreground-message', this.messageListener);
+      }
+    },
     switchToMyProfile() {
       let guardianInfo = { ...userService.getGuardianInfo() };
       userService.removeGuardianInfo();
@@ -734,12 +710,9 @@ export default {
   },
   mounted() {
     if (userService.isAuthenticatedUser()) {
-      this.fetchSupportUnreadCount();
+      this.getSupportChatUnreadCount();
       this.getOrderChatUnreadCount();
-      this.unreadInterval = setInterval(() => {
-        this.fetchSupportUnreadCount();
-        this.getOrderChatUnreadCount();
-      }, 60000);
+      this.listenForegroundMessages();
     }
 
     navigator.serviceWorker.addEventListener('message', (event) => {
@@ -766,10 +739,7 @@ export default {
     }
   },
   beforeDestroy() {
-    // Clear the interval when component is destroyed
-    if (this.unreadInterval) {
-      clearInterval(this.unreadInterval);
-    }
+    this.unsubscribeMessageLitener();
   },
   watch: {
     menuItems: function () {

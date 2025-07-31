@@ -620,6 +620,14 @@ export default {
                     log: 'out_for_delivery'
                 },
                 {
+                    title: 'arrived',
+                    description: 'theRiderIsArrivedForDelivery',
+                    status: 'pending',
+                    date: '',
+                    time: '',
+                    log: 'arrived'
+                },
+                {
                     title: 'delivered',
                     description: 'yourOrderHasBeenDelivered',
                     status: 'pending',
@@ -710,7 +718,6 @@ export default {
             orderChat: [],
             isChatOpen: false,
             orderId: null,
-            messageInterval: null,
             cancellationReasons: [
                 // { title: 'select-any-reason' },
                 { title: 'wrong-item-order' },
@@ -869,11 +876,6 @@ export default {
         goToPrescription(path) {
             window.open(path, '_blank');
         },
-        setupGetOrderChat() {
-            this.messageInterval = setInterval(() => {
-                if (this.isMessageSent) this.getOrderChat();
-            }, 15000);
-        },
         markOrderChatAsRead() {
             EPharmacyService.markOrderChatAsRead(this.orderId, CHAT_TYPES.REJECTED).then((resp) => {
                 const { status = false } = resp.data || {};
@@ -923,7 +925,6 @@ export default {
                     SENDER_ID: this.myUser.id
                 });
 
-                console.log(this.messages[this.messages.length - 1], 'latest message')
                 const prevFormData = { ...this.formData };
                 this.resetMessageForm();
                 EPharmacyService.sendOrderMessage(this.orderId, body).then((resp) => {
@@ -949,27 +950,16 @@ export default {
         },
         removeUnreadCountQuery() {
             const query = this.$route.query;
-            this.$router.push({ query: { ...query, unreadCount: 0 } });
-        },
-        clearMessageInterval() {
-            if (this.messageInterval) clearInterval(this.messageInterval);
+            if (query.unreadCount) {
+                this.$router.push({ query: { ...query, unreadCount: 0 } });
+            }
         },
         toggleChat() {
             this.isChatOpen = !this.isChatOpen;
-            if (!this.isChatOpen) {
-                this.summaryItems = [
-                    { title: 'Subtotal (Excel. VAT)', amount: 0 },
-                    { title: 'Subtotal (Incl. VAT)', amount: 0 },
-                    { title: 'Total VAT', amount: 0 },
-                    { title: 'Coupon Discount', amount: 0 },
-                    { title: 'Shipping Charges', amount: 0 },
-                ]
-                this.clearMessageInterval();
-            } else {
+            if (this.isChatOpen) {
                 this.unreadCount = 0;
                 this.removeUnreadCountQuery();
                 this.markOrderChatAsRead();
-                this.setupGetOrderChat();
             }
         },
         handleClosePreviewer() {
@@ -1040,7 +1030,35 @@ export default {
                 ORDER_MODES.NORMAL_DELIVERY
             ]
             return statuses.includes(this.order.ORDER_MODE);
-        }
+        },
+        unsubscribeMessageLitener() {
+            if (this.messageListener) {
+                window.removeEventListener('foreground-message', this.messageListener);
+            }
+        },
+        listenForegroundMessages() {
+            this.messageListener = ({ detail: payload }) => {
+                const { notification = {} } = payload || {};
+                const { body = '' } = notification;
+                if (Notification.permission === 'granted') {
+                    if (Object.keys(notification)) {
+                        let orderId;
+                        const engRegex = /^You has a new Message on Rejected Order \(ID:\s*(\d+)\)$/;
+                        const arRegex = /^لديك رسالة جديدة بشأن الطلب المرفوض \(المعرف:\s*#?(\d+)\)$/;
+                        if (engRegex.test(body)) {
+                            orderId = body.match(engRegex)[1];
+                        } else if (arRegex.test(body)) {
+                            orderId = body.match(arRegex)[1];
+                        }
+                        if (orderId == this.orderId) {
+                            this.getOrderChat();
+                        }
+                    }
+                }
+            }
+
+            window.addEventListener('foreground-message', this.messageListener);
+        },
     },
     computed: {
         orderProgress() {
@@ -1075,7 +1093,7 @@ export default {
         }
     },
     beforeDestroy() {
-        this.clearMessageInterval();
+        this.unsubscribeMessageLitener();
     },
     mounted() {
         const { id: orderId = null, unreadCount = 0 } = this.$route.query;
@@ -1086,6 +1104,9 @@ export default {
         this.orderStatus = orderStatus;
         this.myUser = userService.currentUser();
         this.myUser.name = `${this.myUser.first_name} ${this.myUser.family_name}`;
+        if (this.orderStatus === ORDER_STATUSES.REJECTED) {
+        }
+        this.listenForegroundMessages();
     }
 }
 </script>

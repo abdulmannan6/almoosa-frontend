@@ -28,7 +28,9 @@ if (firebase.messaging.isSupported()) {
 
 messaging.onMessage((payload) => {
     const { data = null, notification = {} } = payload || {};
+    console.log(payload, 'payload')
     if (Notification.permission === 'granted') {
+        window.dispatchEvent(new CustomEvent('foreground-message', { detail: payload }));
         if (Object.keys(notification)) {
             const notificationOptions = {
                 body: notification.body || '',
@@ -36,6 +38,7 @@ messaging.onMessage((payload) => {
             };
             new Notification(notification.title, notificationOptions)
         } else {
+            console.log(data, 'data');
             const notificationOptions = {
                 body: data.body || '',
                 icon: data.image

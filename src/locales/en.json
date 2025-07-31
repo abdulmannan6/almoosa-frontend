@@ -1263,5 +1263,6 @@
 "arrived": "Arrived",
 "orderPickedByRider": "Order Picked by Rider",
 "returned": "Returned",
-"preorderNote": "Please note its a pre-order item. After place your order, an Al Moosa representative will contact you as soon as the item becomes available"
+"preorderNote": "Please note its a pre-order item. After place your order, an Al Moosa representative will contact you as soon as the item becomes available",
+"theRiderIsArrivedForDelivery": "The rider is arrived for delivery on"
 }

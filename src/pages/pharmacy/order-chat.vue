@@ -12,7 +12,7 @@
                         </div>
                         <div class="name">
                             <span :class="{ 'customer': !isMyMessage(message.SENDER.id) }">{{ message.SENDER.name
-                                }}</span>
+                            }}</span>
                             <p>{{ message.SENDER.email_address }}</p>
                         </div>
                     </div>
@@ -66,7 +66,7 @@
                         <button class="send" @click="sendMessage">{{ $t('send') }}</button>
                         <button class="cancel" v-if="showCancelButton()" @click="resetMessageForm()">{{
                             $t('cancel')
-                            }}</button>
+                        }}</button>
                     </div>
                 </div>
             </div>
@@ -85,6 +85,7 @@
 import { EPharmacyService, userService } from '../../services';
 import { CHAT_TYPES, ORDER_STATUSES } from '../../constants/epharmacy';
 import ImagePreview from '../../components/pharmacy/image-preview.vue';
+import messaging from '../../firebase';
 
 export default {
     components: {
@@ -100,6 +101,7 @@ export default {
             messageInterval: null,
             myUser: {},
             isLoading: false,
+            messageListener: null,
             formData: {
                 message_text: '',
                 prescriptions: []
@@ -117,6 +119,11 @@ export default {
             EPharmacyService.markOrderChatAsRead(this.orderId, CHAT_TYPES.PRE_ORDER).then((resp) => {
                 const { status = false } = resp.data || {};
             })
+        },
+        unsubscribeMessageLitener() {
+            if (this.messageListener) {
+                window.removeEventListener('foreground-message', this.messageListener);
+            }
         },
         getOrderChat(isInitial = false) {
             if (isInitial) this.isLoading = true;
@@ -222,6 +229,31 @@ export default {
                 });
             }
         },
+        listenForegroundMessages() {
+            this.messageListener = ({ detail: payload }) => {
+                console.log(payload, 'payload')
+                const { notification = {} } = payload || {};
+                const { body = '' } = notification;
+                if (Notification.permission === 'granted') {
+                    if (Object.keys(notification)) {
+                        let orderId;
+                        const engRegex = /^You have a new Message on PreOrder \(ID:\s*(\d+)\)$/;
+                        const arRegex = /^لديك رسالة جديدة حول الطلب المسبق \(المعرف:\s*(\d+)\)$/;
+                        if (engRegex.test(body)) {
+                            orderId = body.match(engRegex)[1];
+                        } else if (arRegex.test(body)) {
+                            orderId = body.match(arRegex)[1];
+                        }
+
+                        if (orderId == this.orderId) {
+                            this.getOrderChat();
+                        }
+                    }
+                }
+            }
+
+            window.addEventListener('foreground-message', this.messageListener)
+        },
         canSendMessage() {
             return this.order.STATUS !== ORDER_STATUSES.DELIVERED;
         },
@@ -235,7 +267,7 @@ export default {
         }
     },
     beforeDestroy() {
-        clearInterval(this.messageInterval);
+        this.unsubscribeMessageLitener();
     },
     mounted() {
         const { params } = this.$route;
@@ -246,9 +278,7 @@ export default {
             this.orderId = params.id;
             this.getOrderById();
             this.getOrderChat(true);
-            this.messageInterval = setInterval(() => {
-                if (this.isMessageSent) this.getOrderChat();
-            }, 10000);
+            this.listenForegroundMessages();
         }
     }
 }
