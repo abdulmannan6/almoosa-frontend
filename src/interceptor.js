@@ -92,7 +92,8 @@ function isPreventLoadingAPI(url) {
         /\/api\/v\d+\/orders\/\d+\/chats\/(pre_order|rejected)$/,
         /\/api\/v\d+\/orders\/unread-count$/,
         /\/api\/v\d+\/orders\/\d+\/mark-as-read\/(rejected|pre_order)$/,
-        /\/api\/v\d+\/orders\/\d+$/
+        /\/api\/v\d+\/orders\/\d+$/,
+        /\/api\/v\d+\/orders\/user-orders$/
     ];
     return apis.some(api => path.match(api));
 }

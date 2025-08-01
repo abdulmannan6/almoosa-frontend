@@ -344,8 +344,7 @@ export default {
             getPerPageSelection: 10,
             totalRows: 0,
             orders: [],
-
-
+            messageListener: null,
             ORDER_MODES,
             tabs: [
                 { title: 'my-orders' },
@@ -420,6 +419,22 @@ export default {
             };
             // Fallback: capitalize words
             return map[mode] || mode.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+        },
+        listenForegroundMessages() {
+            this.messageListener = () => {
+                if (this.activeTab === 'my-orders') {
+                    if (Notification.permission === 'granted') {
+                        this.getMyOrders(false);
+                    }
+                }
+            }
+
+            window.addEventListener('foreground-message', this.messageListener)
+        },
+        unsubscribeMessageListener() {
+            if (this.messageListener) {
+                window.removeEventListener('foreground-message', this.messageListener);
+            }
         },
         showChatButton(order) {
             return order.IS_PRE_ORDER_ITEM && order.STATUS === ORDER_STATUSES.UNDER_PROCESS
@@ -591,11 +606,12 @@ export default {
             );
         },
 
-        getMyOrders() {
+        getMyOrders(shouldLoad = true) {
             let query = `?status=${this.activeOrderTab}&page=${this.currentPage}&perPage=${this.getPerPageSelection}`;
             if (this.activeOrderTab === 'preOrder') {
                 query += `&is_pre_order=1`;
             }
+            if (shouldLoad) this.setLoadingState(true);
             EPharmacyService.getMyOrders(query).then((resp) => {
                 const { status } = resp.data;
                 if (status) {
@@ -610,7 +626,7 @@ export default {
                         return order;
                     });
                 }
-            })
+            }).finally(() => this.setLoadingState(false))
         },
 
         onPageChange(page) {
@@ -692,6 +708,10 @@ export default {
         });
         this.getUserAddresses();
         this.selectedDeliveryAddress = userService.getDeliveryAddress();
+        this.listenForegroundMessages();
+    },
+    beforeDestroy() {
+        this.unsubscribeMessageListener();
     },
     computed: {
         ...mapGetters('pharmacy', ['orderChatUnreadCount'])
