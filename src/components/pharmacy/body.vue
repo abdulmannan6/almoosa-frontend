@@ -163,11 +163,14 @@ export default {
     this.updateLayout();
   },
   methods: {
-    updateLayout(layoutType) {
+    async updateLayout(layoutType) {
+      console.log(layoutType, 'layout type')
       if (layoutType) this.layoutType = layoutType;
       this.$store.dispatch("layout/setLayoutType", this.layoutType);
       this.$i18n.locale = this.layoutType == "rtl" ? "ar" : "en";
       userService.setSelectedLayout(this.layoutType);
+      if (userService.isAuthenticatedUser())
+        await userService.changeLanguage(this.$i18n.locale);
     },
 
     switchLanguage() {
