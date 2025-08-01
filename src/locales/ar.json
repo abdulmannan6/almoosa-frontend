@@ -1313,5 +1313,7 @@
   "arrived": "تم الوصول",
   "orderPickedByRider": "تم استلام الطلب من قبل السائق",
   "preorderNote": "يرجى ملاحظة أن هذا المنتج طلب مسبق. بعد تقديم طلبك، سيتواصل معك ممثل من المستشفى الموسى بمجرد توفر المنتج.",
-  "theRiderIsArrivedForDelivery": "وصل السائق للتسليم في"
+  "theRiderIsArrivedForDelivery": "وصل السائق للتسليم في",
+  "outForDelivery": "في طريقه للتسليم",
+  "readyToShip": "جاهز للشحن"
 }

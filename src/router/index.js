@@ -668,7 +668,7 @@ const routes = [
           },
         ],
       },
-            {
+      {
         path: "cathlab-report",
         component: cathlabReportModule,
         children: [
@@ -703,7 +703,7 @@ const routes = [
           },
         ],
       },
-                  {
+      {
         path: "ecg-report",
         component: ecgReportModule,
         children: [
@@ -773,7 +773,7 @@ const routes = [
           },
         ],
       },
-            {
+      {
         path: "sleep-report",
         component: sleepReportModule,
         children: [
@@ -1521,7 +1521,7 @@ const routes = [
         name: 'Delivery Method',
         meta: { public: false }
       },
-        {
+      {
         path: 'return-policy',
         component: ReturnPolicy,
         name: 'Return Policy',
@@ -1599,7 +1599,6 @@ router.beforeEach((to, from, next) => {
   previousRoute = from;
   resetCancellation();
   if (to.meta.title) document.title = to.meta.title;
-  console.log(userService.isAuthenticatedUser(), 'userService.isAuthenticatedUser()')
   if (
     to.meta.public ||
     to.path === "/callback" ||

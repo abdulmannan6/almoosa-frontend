@@ -118,6 +118,9 @@ export default {
         markOrderChatAsRead() {
             EPharmacyService.markOrderChatAsRead(this.orderId, CHAT_TYPES.PRE_ORDER).then((resp) => {
                 const { status = false } = resp.data || {};
+                if (status) {
+                    this.triggerMarkAsReadListener();
+                }
             })
         },
         unsubscribeMessageLitener() {
@@ -231,7 +234,6 @@ export default {
         },
         listenForegroundMessages() {
             this.messageListener = ({ detail: payload }) => {
-                console.log(payload, 'payload')
                 const { notification = {} } = payload || {};
                 const { body = '' } = notification;
                 if (Notification.permission === 'granted') {

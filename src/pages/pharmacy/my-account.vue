@@ -66,9 +66,10 @@
                                     <span class="dot"
                                         v-else-if="order.STATUS === 'rejected' && order.rejectedAdminMessageCount">{{
                                             order.rejectedAdminMessageCount }}</span>
-                                    <!-- <div class="chat-icon" v-if="showRejectedChatIcon(order)" @click="goTo">
+                                    <div class="chat-icon" v-if="showRejectedChatIcon(order)"
+                                        @click="goToOrderDetail(order, true)">
                                         <img src="../../assets/images/pharmacy/chat-frame.svg" alt="">
-                                    </div> -->
+                                    </div>
                                 </div>
                             </div>
                             <div class="info-part" v-if="activeOrderTab !== 'preOrder'">
@@ -542,7 +543,6 @@ export default {
 
             // Fetch place details using Google Maps Geocoder API
             this.geocoder.geocode({ location: { lat, lng } }, (results, status) => {
-                console.log(results, 'result')
                 if (status === "OK" && results[0]) {
                     this.marker.details = results[0];
                     const place = results[0];
@@ -634,13 +634,14 @@ export default {
             this.addAddressMode = !this.addAddressMode;
             for (let key in this.addressForm) this.addressForm[key] = '';
         },
-        goToOrderDetail(order) {
+        goToOrderDetail(order, isChatOpen = false) {
             const query = {
                 id: order.ID,
                 status: this.activeOrderTab
             }
-            if (this.activeOrderTab === 'rejected') {
+            if (this.activeOrderTab === 'rejected' && isChatOpen) {
                 query['unreadCount'] = order.rejectedAdminMessageCount;
+                query.isChatOpen = isChatOpen;
             }
             this.$router.push({ name: 'Order Detail', query });
         },
@@ -704,6 +705,10 @@ export default {
     margin: 0 auto;
     display: flex;
     gap: 2em;
+
+    .chat-icon {
+        cursor: pointer;
+    }
 
     @media screen and (max-width:1100px) {
         flex-direction: column;

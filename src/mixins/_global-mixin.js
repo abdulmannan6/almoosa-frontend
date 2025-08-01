@@ -905,5 +905,8 @@ export default {
 
             return speciality;
         },
+        triggerMarkAsReadListener(isSupport = false) {
+            window.dispatchEvent(new CustomEvent('mark-as-read', { detail: { isSupport } }));
+        }
     },
 }

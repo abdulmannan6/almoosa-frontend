@@ -157,15 +157,14 @@ export default {
   },
   mounted() {
     const currentLayout = userService.getSelectedLayout();
-    console.log(userService.getSelectedLayout(), 'currne')
-    if(currentLayout){
+    if (currentLayout) {
       this.layoutType = currentLayout;
     }
     this.updateLayout();
   },
   methods: {
-    updateLayout(layoutType){
-      if(layoutType) this.layoutType = layoutType;
+    updateLayout(layoutType) {
+      if (layoutType) this.layoutType = layoutType;
       this.$store.dispatch("layout/setLayoutType", this.layoutType);
       this.$i18n.locale = this.layoutType == "rtl" ? "ar" : "en";
       userService.setSelectedLayout(this.layoutType);

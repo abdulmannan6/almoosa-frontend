@@ -11,7 +11,8 @@
           <i class="fa fa-search" aria-hidden="true"></i>
         </div>
         <div class="search-input">
-          <b-form-input :placeholder="$t('searchusersbyTicketID')" id="type-search" type="search" v-model="searchQuery" @input="handleSearchChange($event)"/>
+          <b-form-input :placeholder="$t('searchusersbyTicketID')" id="type-search" type="search" v-model="searchQuery"
+            @input="handleSearchChange($event)" />
         </div>
       </div>
     </div>
@@ -218,7 +219,6 @@ export default {
     },
     onPageChange(currentPage) {
       this.resetPagination(false);
-      console.log(this.tickets, 'thsi.tickets')
       this.getSupportTickets(currentPage, true);
     },
     handleDelete(id) {
@@ -292,7 +292,7 @@ export default {
       if (isInitial) this.initialLoading = true;
       this.currentPage = currentPage;
       let query = `?page=${this.currentPage}&perPage=${this.getPerPageSelection}`;
-      if(this.searchQuery){
+      if (this.searchQuery) {
         query += `&search=${this.searchQuery}`;
       }
       EPharmacyService.getSupportTickets(query).then((resp) => {
@@ -301,7 +301,7 @@ export default {
           const { items, total_records } = resp.data.data;
           this.tickets = items;
           this.totalRows = total_records;
-          if(this.ticketId){
+          if (this.ticketId) {
             this.toggleRow(this.tickets[0], 0);
             this.ticketId = null;
           }
@@ -324,6 +324,7 @@ export default {
         this.getTicketMessages(this.currentMsgsPage);
         userService.markAsRead(ticket.ID).then((resp) => {
           if (resp.data && resp.data.status) {
+            this.triggerMarkAsReadListener(true);
             ticket.lastMessage.IS_READ = 1;
             setTimeout(() => {
               this.$root.$refs.header && this.$root.$refs.header.fetchSupportUnreadCount();
@@ -336,10 +337,10 @@ export default {
     handleOpenCreateDialog() {
       this.showCreateDialog = true;
     },
-    handleSearchChange(value){
+    handleSearchChange(value) {
       this.searchQuery = value;
-      
-      if(this.searchTimeout){
+
+      if (this.searchTimeout) {
         clearTimeout(this.searchTimeout);
       }
 
@@ -394,7 +395,6 @@ export default {
       this.isLoading = true;
       const query = `?page=${page}&perPage=${30}`;
       EPharmacyService.getSupportTicketMessages(this.currentTicket.ID, query).then((resp) => {
-        console.log(resp.data, 'resp.dat')
         this.isLoading = false;
         const { status = false } = resp.data;
         if (status) {
@@ -420,7 +420,6 @@ export default {
     },
     updateMessageTime() {
       this.messages = this.messages.map(m => ({ ...m, MESSAGE_TIME: this.getMessageTime(m.CREATED_AT) }));
-      console.log(this.messages, 'this.messates')
     },
     isPdfFile(fileUrl) {
       if (!fileUrl) return false;
@@ -469,7 +468,7 @@ export default {
   mounted() {
     const query = this.$route.query;
     this.ticketId = query.ticket_id;
-    if(this.ticketId){
+    if (this.ticketId) {
       this.searchQuery = this.ticketId;
     }
     this.getSupportTickets(1, true);

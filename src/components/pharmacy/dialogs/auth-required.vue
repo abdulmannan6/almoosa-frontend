@@ -12,7 +12,8 @@
                         {{ $t('authRequiredForThisFeature') }}
                     </div>
                     <div class="submit-buttons">
-                        <button class="w500 stay-btn" @click="handleStayHere()" type="button">{{ $t('stayHere') }}</button>
+                        <button class="w500 stay-btn" @click="handleStayHere()" type="button">{{ $t('stayHere')
+                            }}</button>
                         <button class="w500" @click="goToLogin()" type="button">{{ $t('goToLogin') }}</button>
                     </div>
                 </form>
@@ -24,26 +25,25 @@
 <script>
 export default {
     name: 'AuthRequired',
-    data(){
-        return{
+    data() {
+        return {
         }
     },
     methods: {
-        goToLogin(){
+        goToLogin() {
             const query = this.$route.query;
             let routeToNavigate = this.$route.name;
-            if(query.routeToNavigate){
+            if (query.routeToNavigate) {
                 routeToNavigate = query.routeToNavigate;
             }
             this.toggleAuthDialog();
-            this.$router.push({name: 'Login', query: { ...query, routeToNavigate}});
+            this.$router.push({ name: 'Login', query: { ...query, routeToNavigate } });
         },
-        handleStayHere(){
+        handleStayHere() {
             const query = this.$route.query;
-            console.log(query, 'query');
-            if(query.routeToNavigate){
+            if (query.routeToNavigate) {
                 delete query.routeToNavigate;
-                this.$router.push({name: this.$route.name, query});
+                this.$router.push({ name: this.$route.name, query });
             }
             this.toggleAuthDialog();
         }
@@ -92,7 +92,7 @@ export default {
                 border-start-end-radius: 20px;
                 padding: 0 1.5em;
 
-                .heading{
+                .heading {
                     color: white;
                     text-align: center;
                 }
@@ -105,7 +105,7 @@ export default {
                 gap: 1em;
                 padding: 0 1.5em 1.5em 1.5em;
 
-                .message{
+                .message {
                     font-size: 20px;
                     font-weight: 400;
                     color: black;
@@ -128,7 +128,7 @@ export default {
                         font-size: 15px;
                         font-weight: 400;
 
-                        &.stay-btn{
+                        &.stay-btn {
                             background: #2b4e66;
                         }
                     }

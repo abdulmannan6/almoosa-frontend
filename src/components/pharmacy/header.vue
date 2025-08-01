@@ -378,6 +378,7 @@ export default {
       close_sidebar_var: false,
       clicked: false,
       mobile_toggle: false,
+      markAsReadListener: null,
       mobile_search: false,
       openbonusUI: false,
       openLevelmenu: false,
@@ -671,7 +672,9 @@ export default {
         /^You have a new Message on PreOrder \(ID:\s*(\d+)\)$/,
         /^لديك رسالة جديدة حول الطلب المسبق \(المعرف:\s*(\d+)\)$/,
         /^You has a new Message on Rejected Order \(ID:\s*(\d+)\)$/,
-        /^لديك رسالة جديدة بشأن الطلب المرفوض \(المعرف:\s*#?(\d+)\)$/
+        /^لديك رسالة جديدة بشأن الطلب المرفوض \(المعرف:\s*#?(\d+)\)$/,
+        /^Your order #(\d+) has been rejected\.$/,
+        /^تم رفض طلبك رقم (\d+)\.$/
       ];
       this.messageListener = ({ detail: payload }) => {
         const { notification = {}, data = {} } = payload || {};
@@ -687,9 +690,25 @@ export default {
 
       window.addEventListener('foreground-message', this.messageListener);
     },
+    listenForegroundMarkAsRead() {
+      this.markAsReadListener = ({ detail: { isSupport } }) => {
+        if (isSupport) {
+          this.getSupportChatUnreadCount();
+        } else {
+          this.getOrderChatUnreadCount();
+        }
+      }
+
+      window.addEventListener('mark-as-read', this.markAsReadListener);
+    },
     unsubscribeMessageLitener() {
       if (this.messageListener) {
         window.removeEventListener('foreground-message', this.messageListener);
+      }
+    },
+    unsubscribeMarkAsReadListener() {
+      if (this.markAsReadListener) {
+        window.removeEventListener('mark-as-read', this.markAsReadListener);
       }
     },
     switchToMyProfile() {
@@ -713,6 +732,7 @@ export default {
       this.getSupportChatUnreadCount();
       this.getOrderChatUnreadCount();
       this.listenForegroundMessages();
+      this.listenForegroundMarkAsRead();
     }
 
     navigator.serviceWorker.addEventListener('message', (event) => {
@@ -740,6 +760,7 @@ export default {
   },
   beforeDestroy() {
     this.unsubscribeMessageLitener();
+    this.unsubscribeMarkAsReadListener();
   },
   watch: {
     menuItems: function () {

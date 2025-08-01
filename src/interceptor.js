@@ -98,7 +98,6 @@ function isPreventLoadingAPI(url) {
 }
 
 function getCustomErrorMsg(url) {
-    console.log(url, 'url in it')
     const path = url.split('?')[0];
     const apis = [
         {

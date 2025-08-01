@@ -612,7 +612,7 @@ export default {
                     log: 'ready_to_ship'
                 },
                 {
-                    title: 'out-to-delivery',
+                    title: 'outForDelivery',
                     description: 'yourOrderIsOutForDelivery',
                     status: 'pending',
                     date: '',
@@ -815,7 +815,7 @@ export default {
         },
         getOrderById() {
             this.setLoadingState(true);
-            EPharmacyService.getOrderById(this.orderId).then((resp) => {
+            EPharmacyService.getUserOrderById(this.orderId).then((resp) => {
                 const { status = false, data: order = {} } = resp.data || {};
                 if (status) {
                     this.order = order;
@@ -866,6 +866,22 @@ export default {
                             }
                         })
                     }
+
+                    this.order.ITEMS = this.order.ITEMS.map((item) => {
+                        if (item.IS_COMBO) {
+                            item.PRODUCT_NAME_AR = item.TITLE_AR;
+                            item.PRODUCT_NAME_EN = item.TITLE;
+                            item.QUANTITY /= (item.BUY_PRODUCT_QUANTITY + item.FREE_PRODUCT_QUANTITY);
+                            item.TOTAL_PRICE = item.BUY.TOTAL_PRICE + item.FREE.TOTAL_PRICE;
+                            item.BUY.ACTUAL_TOTAL_PRICE += item.BUY.ACTUAL_TOTAL_PRICE * (item.BUY.VAT_PERCENTAGE ? item.BUY.VAT_PERCENTAGE / 100 : 0);
+                            item.FREE.ACTUAL_TOTAL_PRICE += item.FREE.ACTUAL_TOTAL_PRICE * (item.FREE.VAT_PERCENTAGE ? item.FREE.VAT_PERCENTAGE / 100 : 0);
+                            item.ACTUAL_TOTAL_PRICE = item.BUY.ACTUAL_TOTAL_PRICE + item.FREE.ACTUAL_TOTAL_PRICE;
+                        } else if (item.OFFER && item.OFFER.TYPE) {
+                            item.ACTUAL_TOTAL_PRICE += item.ACTUAL_TOTAL_PRICE * (item.VAT_PERCENTAGE ? item.VAT_PERCENTAGE / 100 : 0)
+                        }
+
+                        return item;
+                    })
                     this.totalAmount = this.formatProductPrice(this.order.AMOUNT)
                 }
             }).finally(() => this.setLoadingState(false))
@@ -879,6 +895,9 @@ export default {
         markOrderChatAsRead() {
             EPharmacyService.markOrderChatAsRead(this.orderId, CHAT_TYPES.REJECTED).then((resp) => {
                 const { status = false } = resp.data || {};
+                if (status) {
+                    this.triggerMarkAsReadListener();
+                }
             })
         },
         getOrderChat(isInitial = false) {
@@ -1096,7 +1115,7 @@ export default {
         this.unsubscribeMessageLitener();
     },
     mounted() {
-        const { id: orderId = null, unreadCount = 0 } = this.$route.query;
+        const { id: orderId = null, unreadCount = 0, isChatOpen = false } = this.$route.query;
         this.orderId = orderId;
         this.unreadCount = unreadCount ? +unreadCount : 0;
         if (this.orderId) this.getOrderById();
@@ -1104,9 +1123,13 @@ export default {
         this.orderStatus = orderStatus;
         this.myUser = userService.currentUser();
         this.myUser.name = `${this.myUser.first_name} ${this.myUser.family_name}`;
-        if (this.orderStatus === ORDER_STATUSES.REJECTED) {
-        }
         this.listenForegroundMessages();
+
+        if (this.orderStatus === ORDER_STATUSES.REJECTED) {
+            setTimeout(() => {
+                this.isChatOpen = isChatOpen;
+            }, 1000);
+        }
     }
 }
 </script>

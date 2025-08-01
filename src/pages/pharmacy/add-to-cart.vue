@@ -558,7 +558,6 @@ export default {
       }
     },
     openSpecialOfferPopup() {
-      console.log("Toggle popup clicked!");
       this.openSpecialOfferDialogue = !this.openSpecialOfferDialogue;
     },
     isDiscountProductAlreadyInTheCart(product) {
@@ -585,7 +584,6 @@ export default {
     },
 
     offerTitle(product) {
-      console.log(product, 'prodcut to get the title')
       if (product.OFFER_TYPE === OFFER_TYPES.FLAT_DISCOUNT) {
         if (product.OFFER_DISCOUNT_TYPE === 'percentage') {
           return `${product.OFFER_DISCOUNT_VALUE}% ${this.$t('off')}`;

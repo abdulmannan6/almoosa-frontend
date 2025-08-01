@@ -112,15 +112,9 @@ new Vue({
 
 navigator.serviceWorker.addEventListener('message', (event) => {
   if (event.data && event.data.type === 'NAVIGATE') {
-    console.log(event.data, 'event of the navigation called');
     const targetUrl = event.data.url;
     if (targetUrl) {
       window.location.href = targetUrl
     }
-    // if (window.app && window.app.$router) {
-    //   window.app.$router.push(targetUrl);
-    // } else {
-    //   window.location.href = targetUrl;
-    // }
   }
 });
