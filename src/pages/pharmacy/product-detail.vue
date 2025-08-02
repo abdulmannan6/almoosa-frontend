@@ -320,8 +320,6 @@ export default {
     },
     increaseProductQuantity(shouldNavigate = false) {
       if (this.canIncreaseProductQuantity(this.product)) {
-        // this.product.CART_COUNT++;
-        // this.product.STOCK_QUANTITY--;
         this.increaseQuantity();
         const { PRODUCT_ID } = this.product;
         const body = { PRODUCT_ID, QUANTITY: this.product.CART_COUNT };
@@ -329,8 +327,6 @@ export default {
           const { status = false, data = {} } = resp.data;
           const { GUEST_ID, CART, count = 0 } = data;
           if (!status) {
-            // this.product.CART_COUNT--;
-            // this.product.STOCK_QUANTITY++;
             this.decreaseQuantity();
           } else {
             this.setCart(count);
@@ -362,8 +358,6 @@ export default {
     },
     decreaseProductQuantity(shouldNavigate = false) {
       if (this.canDecreaseProductQuantity(this.product)) {
-        // this.product.CART_COUNT--;
-        // this.product.STOCK_QUANTITY++;
         this.decreaseQuantity();
         const { PRODUCT_ID } = this.product;
         const body = { PRODUCT_ID, QUANTITY: this.product.CART_COUNT };
@@ -371,8 +365,6 @@ export default {
           const { status = false, data = {} } = resp.data;
           const { GUEST_ID, CART, count = 0 } = data;
           if (!status) {
-            // this.product.CART_COUNT++;
-            // this.product.STOCK_QUANTITY--;
             this.increaseQuantity();
           } else {
             this.setCart(count);
@@ -393,8 +385,6 @@ export default {
             }
           }
         }).catch(() => {
-          // this.product.CART_COUNT++;
-          // this.product.STOCK_QUANTITY--;
           this.increaseQuantity();
         })
       } else {
@@ -445,8 +435,10 @@ export default {
             if (this.product.OFFER_DISCOUNT_TYPE === 'percentage') {
               freeProductDiscountedAmount -= ((this.product.OFFER_DISCOUNT_VALUE / 100) * freeProductDiscountedAmount);
             } else {
-              freeProductDiscountedAmount -= this.product.OFFER_DISCOUNT_VALUE || 0;
+              freeProductDiscountedAmount -= (this.product.OFFER_DISCOUNT_VALUE || 0) * OFFER_PRODUCT_FREE_PRODUCT_QUANTITY;
             }
+
+            freeProductDiscountedAmount = freeProductDiscountedAmount >= 0 ? freeProductDiscountedAmount : 0;
 
             this.product.PRICE_WITHOUT_DISCOUNT = buyProductAmount + freeProductWithoutDiscountAmount;
             this.product.PRICE_WITH_DISCOUNT = buyProductAmount + freeProductDiscountedAmount;

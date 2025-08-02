@@ -420,8 +420,10 @@ export default {
       if (this.product.OFFER_DISCOUNT_TYPE === 'percentage') {
         freeProductDiscountedAmount -= ((this.product.OFFER_DISCOUNT_VALUE / 100) * freeProductDiscountedAmount);
       } else {
-        freeProductDiscountedAmount -= this.product.OFFER_DISCOUNT_VALUE || 0;
+        freeProductDiscountedAmount -= ((this.product.OFFER_DISCOUNT_VALUE || 0) * OFFER_PRODUCT_FREE_PRODUCT_QUANTITY);
       }
+
+      freeProductDiscountedAmount = freeProductDiscountedAmount >= 0 ? freeProductDiscountedAmount : 0
 
       this.product.PRICE_WITHOUT_DISCOUNT = buyProductAmount + freeProductWithoutDiscountAmount;
       this.product.PRICE_WITH_DISCOUNT = buyProductAmount + freeProductDiscountedAmount;
