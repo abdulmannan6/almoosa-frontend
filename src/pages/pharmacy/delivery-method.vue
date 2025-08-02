@@ -1468,8 +1468,10 @@ export default {
             if (product.OFFER_DISCOUNT_TYPE === 'percentage') {
               freeProductAmount -= freeProductAmount * (product.OFFER_DISCOUNT_VALUE / 100);
             } else {
-              freeProductAmount -= (product.OFFER_DISCOUNT_VALUE * product.CART_COUNT);
+              freeProductAmount -= (product.OFFER_DISCOUNT_VALUE * freeQuantity);
             }
+
+            freeProductAmount = freeProductAmount >= 0 ? freeProductAmount : 0;
             if (product.FREE_PRODUCT_STOCK_VAT_PERCENTAGE) {
               freeProductVatAmount = (freeProductAmount * (product.FREE_PRODUCT_STOCK_VAT_PERCENTAGE / 100));
               freeProductOriginalAmount += (freeProductOriginalAmount * (product.FREE_PRODUCT_STOCK_VAT_PERCENTAGE / 100))
