@@ -436,7 +436,7 @@ export default {
                 window.removeEventListener('foreground-message', this.messageListener);
             }
         },
-        showChatIcon(order) {
+        showChatButton(order) {
             const statuses = [
                 ORDER_STATUSES.UNDER_PROCESS,
                 ORDER_STATUSES.DELIVERED

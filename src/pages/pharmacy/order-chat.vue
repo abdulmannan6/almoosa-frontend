@@ -257,7 +257,11 @@ export default {
             window.addEventListener('foreground-message', this.messageListener)
         },
         canSendMessage() {
-            return this.order.STATUS !== ORDER_STATUSES.DELIVERED;
+            const statuses = [
+                ORDER_STATUSES.DELIVERED,
+                ORDER_STATUSES.CANCELLED
+            ]
+            return !statuses.includes(this.order.STATUS)
         },
         getOrderById() {
             EPharmacyService.getOrderById(this.orderId).then((resp) => {
