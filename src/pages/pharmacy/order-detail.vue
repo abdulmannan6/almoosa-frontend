@@ -13,7 +13,7 @@
                 <span v-if="showCancelForm">{{ $t('cancel-your-order') }}</span>
                 <!-- <span v-else>{{ $t(order.STATUS + '') }}</span> -->
                 <span v-else-if="(orderStatus == 'active' || orderStatus == 'completed')">{{ $t(`${orderStatus}-order`)
-                }}</span>
+                    }}</span>
                 <span v-else class="danger">{{ $t(`${orderStatus}-order`) }}</span>
             </div>
             <div></div>
@@ -125,7 +125,7 @@
                             <div class="product-desc">
                                 <div class="product-title w300">
                                     <span>{{ getLangSpecifiedString(product.PRODUCT_NAME_EN, product.PRODUCT_NAME_AR)
-                                        }}</span>
+                                    }}</span>
                                 </div>
                                 <template v-if="isOfferProduct(product)">
                                     <div class="offer-detail" v-html="getOfferTag(product)"
@@ -141,7 +141,7 @@
                                         formatProductPrice(product.TOTAL_PRICE) }}</span>
                                     <template v-if="hasSomeDiscount(product)">
                                         <span class="obselete"> {{ formatProductPrice(product.ACTUAL_TOTAL_PRICE)
-                                            }}</span>
+                                        }}</span>
                                     </template>
                                 </div>
                             </div>
@@ -820,7 +820,7 @@ export default {
                 if (status) {
                     this.order = order;
                     this.order.ORDER_DATE = this.formatDateTime(this.order.ORDER_DATE, false);
-                    if (this.order.SCHEDULE_DATE) this.order.SCHEDULE_DATE = this.formatDateTime(this.order.SCHEDULE_DATE, true);
+                    if (this.order.SCHEDULE_DATE) this.order.SCHEDULE_DATE = this.formatDateTime(this.order.SCHEDULE_DATE, false);
                     if (this.order.COMPLETED_DATE) this.order.COMPLETED_DATE = this.formatDateTime(this.order.COMPLETED_DATE, false);
                     if (this.order.REJECTION_DATE) this.order.REJECTION_DATE = this.formatDateTime(this.order.REJECTION_DATE, false);
                     if (this.order.CANCELLATION_DATE) this.order.CANCELLATION_DATE = this.formatDateTime(this.order.CANCELLATION_DATE, false);

@@ -305,6 +305,7 @@ export const apiPath = {
         markOrderChatAsRead: (orderId, type) => getApiObject('post', `orders/${orderId}/mark-as-read/${type}`),
         reorderProducts: (orderId) => getApiObject('post', `orders/${orderId}/reorder`),
         getOrderPolicies: (query) => getApiObject('get', 'order-policy' + query),
-        getUserOrderById: (orderId) => getApiObject('get', `orders/${orderId}/get-one`)
+        getUserOrderById: (orderId) => getApiObject('get', `orders/${orderId}/get-one`),
+        getOrderSlots: (type) => getApiObject('get', `orders/${type}/slots`)
     }
 }

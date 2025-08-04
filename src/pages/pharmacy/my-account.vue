@@ -436,9 +436,16 @@ export default {
                 window.removeEventListener('foreground-message', this.messageListener);
             }
         },
-        showChatButton(order) {
-            return order.IS_PRE_ORDER_ITEM && order.STATUS === ORDER_STATUSES.UNDER_PROCESS
+        showChatIcon(order) {
+            const statuses = [
+                ORDER_STATUSES.UNDER_PROCESS,
+                ORDER_STATUSES.DELIVERED
+            ]
+            return order.IS_PRE_ORDER_ITEM && statuses.includes(order.STATUS);
         },
+        // showChatButton(order) {
+        //     return order.IS_PRE_ORDER_ITEM && order.STATUS === ORDER_STATUSES.UNDER_PROCESS
+        // },
         showRejectedChatIcon(order) {
             return order.STATUS === ORDER_STATUSES.REJECTED;
         },
@@ -619,7 +626,7 @@ export default {
                     this.totalRows = total_records;
                     this.orders = items.map((order) => {
                         order.CREATED_AT = this.formatDateTime(order.CREATED_AT, false);
-                        if (order.SCHEDULE_DATE) order.SCHEDULE_DATE = this.formatDateTime(order.SCHEDULE_DATE, true);
+                        if (order.SCHEDULE_DATE) order.SCHEDULE_DATE = this.formatDateTime(order.SCHEDULE_DATE, false);
                         if (order.CANCELLATION_DATE) order.CANCELLATION_DATE = this.formatDateTime(order.CANCELLATION_DATE, false);
                         if (order.COMPLETED_DATE) order.COMPLETED_DATE = this.formatDateTime(order.COMPLETED_DATE, false);
                         if (order.REJECTION_DATE) order.REJECTION_DATE = this.formatDateTime(order.REJECTION_DATE, false);

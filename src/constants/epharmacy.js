@@ -82,3 +82,8 @@ export const ORDER_ACTIONS = {
     DELIVERED: 'delivered',
     RIDER_CHANGED: 'rider-changed'
 };
+
+export const SLOT_TYPES = {
+    REGULAR_PICKUP: 'regular_pickup',
+    NORMAL_DELIVERY: 'normal_delivery'
+}

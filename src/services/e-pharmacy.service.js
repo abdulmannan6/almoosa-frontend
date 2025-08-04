@@ -48,7 +48,8 @@ export const EPharmacyService = {
   markOrderChatAsRead,
   reorderProducts,
   getOrderPolicies,
-  getUserOrderById
+  getUserOrderById,
+  getOrderSlots
 }
 
 
@@ -78,6 +79,14 @@ function getCategories(query = '') {
     url: apiPath.ePharmacy.getCategories(query).url,
   })
 }
+
+function getOrderSlots(type) {
+  return axios({
+    method: apiPath.ePharmacy.getOrderSlots(type).method,
+    url: apiPath.ePharmacy.getOrderSlots(type).url,
+  })
+}
+
 function getSymptoms(query = '') {
   return axios({
     method: apiPath.ePharmacy.getSymptoms(query).method,

@@ -435,6 +435,65 @@ export default {
     isSlotSelected(slot) {
       return slot.end === this.order.time;
     },
+    getOrderSlots(type = this.subDeliveryType) {
+      EPharmacyService.getOrderSlots(type).then((resp) => {
+        const { status = false, data = {} } = resp.data || {};
+        if (status) {
+          const groupedSlots = {};
+          for (let key in data) {
+            const date = this.getDateInShortFormat(+key); // key is assumed to be already in local timestamp
+
+            if (!groupedSlots[date]) {
+              groupedSlots[date] = { slots: [] };
+            }
+
+            data[key].slots.forEach(({ end, start }) => {
+              const endDate = new Date(end);   // already in local time
+              const startDate = new Date(start);
+
+              groupedSlots[date].slots.push({
+                date,
+                end: `${endDate.getHours().toString().padStart(2, '0')}:${endDate.getMinutes().toString().padStart(2, '0')}`,
+                start: `${startDate.getHours().toString().padStart(2, '0')}:${startDate.getMinutes().toString().padStart(2, '0')}`
+              });
+            });
+          }
+
+          this.availableSlots = groupedSlots;
+          this.setSlotsToRender();
+        }
+      });
+    },
+    getDateInShortFormat(timestamp) {
+      const date = new Date(timestamp);
+      const weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+        'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+      const weekday = weekdays[date.getDay()];
+      const month = months[date.getMonth()];
+      const day = String(date.getDate()).padStart(2, '0');
+      const year = date.getFullYear();
+
+      return `${weekday} ${month} ${day} ${year}`;
+    },
+
+    setSlotsToRender() {
+      if (this.order.date) {
+        const date = new Date(this.order.date);
+        const key = date.toDateString();
+        const slots = this.availableSlots[key]
+          ? this.availableSlots[key].slots
+          : [];
+        if (slots.length) {
+          const doesLatestTimeExist = slots.some(
+            (slot) => slot.end === this.order.time
+          );
+          if (!doesLatestTimeExist) this.order.time = "";
+        }
+        this.slotsToRender = slots;
+      }
+    },
     formatToYMD(dateStr) {
       const date = new Date(dateStr);
       const year = date.getFullYear();
@@ -447,7 +506,7 @@ export default {
       const mm = String(date.getMonth() + 1).padStart(2, "0"); // Month is 0-based
       const dd = String(date.getDate()).padStart(2, "0");
       this.order.date = `${yyyy}-${mm}-${dd}`;
-      this.getAvailableSlots();
+      this.setSlotsToRender();
     },
     getUserWalletAmount() {
       userService.getUserWalletAmount().then((resp) => {
@@ -522,7 +581,11 @@ export default {
       this.order.time = "";
       this.selectedDate = '';
       this.order.date = "";
-      this.getAvailableSlots();
+      this.getOrderSlots();
+      this.slotsToRender = [];
+      this.order.time = '';
+      this.order.date = '';
+      this.selectedDate = ''
     },
     onSubDeliveryTypeChange(subDeliveryType) {
       const { title } = subDeliveryType;
@@ -537,11 +600,12 @@ export default {
       this.order.time = "";
       this.order.date = "";
       this.selectedDate = '';
-      this.getAvailableSlots();
     },
     disableClosedDays(date) {
       const allowedDates = Object.keys(this.availableSlots);
+      console.log(allowedDates, 'allowed dates')
       const formatted = date.toDateString();
+      console.log(formatted, 'formatted')
       return !allowedDates.includes(formatted);
     },
     goToChangeAddress() {
@@ -681,7 +745,7 @@ export default {
           };
         }
 
-        this.getAvailableSlots();
+        // this.getAvailableSlots();
       });
     },
     showModal() {
@@ -944,7 +1008,7 @@ export default {
           this.pharmacySchedule.sort((a, b) => {
             return weekOrder.indexOf(a.DAY) - weekOrder.indexOf(b.DAY);
           });
-          this.getAvailableSlots();
+          // this.getAvailableSlots();
         }
       });
     },
@@ -1154,99 +1218,6 @@ export default {
 
       return grouped;
     },
-    getAvailableSlots() {
-      let minTime = 0;
-      let minTimeUnit = "minutes";
-      let maxTime = 0;
-      let maxTimeUnit = "minutes";
-      let gapBetweenSlots = 30;
-      let gapBetweenSlotsUnit = "minutes";
-
-      // if (!this.pharmacySchedule.length) return []
-
-      if (this.subDeliveryType === "normal_delivery") {
-        if (this.orderTimeSettings.normalDeliveryMinTime) {
-          minTime = this.orderTimeSettings.normalDeliveryMinTime.value;
-          minTimeUnit = this.orderTimeSettings.normalDeliveryMinTime.unit;
-          maxTime = this.orderTimeSettings.normalDeliveryMaxTime.value;
-          maxTimeUnit = this.orderTimeSettings.normalDeliveryMaxTime.unit;
-          gapBetweenSlots =
-            this.orderTimeSettings.normalDeliveryGapBetweenSlots.value;
-          gapBetweenSlotsUnit =
-            this.orderTimeSettings.normalDeliveryGapBetweenSlots.unit;
-        }
-      } else if (this.subDeliveryType === "regular_pickup") {
-        if (this.orderTimeSettings.regularPickupMinTime) {
-          minTime = this.orderTimeSettings.regularPickupMinTime.value;
-          minTimeUnit = this.orderTimeSettings.regularPickupMinTime.unit;
-          maxTime = this.orderTimeSettings.regularPickupMaxTime.value;
-          maxTimeUnit = this.orderTimeSettings.regularPickupMaxTime.unit;
-          gapBetweenSlots =
-            this.orderTimeSettings.regularPickupGapBetweenSlots.value;
-          gapBetweenSlotsUnit =
-            this.orderTimeSettings.regularPickupGapBetweenSlots.unit;
-        }
-      } else {
-        return [];
-      }
-
-      gapBetweenSlots *= gapBetweenSlotsUnit === "hours" ? 60 : 1;
-
-      const now = new Date();
-
-      let startTime = new Date(now);
-      if (minTimeUnit === "minutes") startTime = this.addMinutes(now, minTime);
-      else if (minTimeUnit === "hours")
-        startTime = this.addMinutes(now, minTime * 60);
-      else if (minTimeUnit === "days")
-        startTime.setDate(startTime.getDate() + minTime);
-
-      let results = [];
-
-      if (maxTimeUnit === "minutes") {
-        const endTime = this.addMinutes(now, maxTime);
-        results = this.generateSlotsWithinRange(
-          startTime,
-          endTime,
-          gapBetweenSlots,
-          this.pharmacySchedule
-        );
-      }
-
-      if (maxTimeUnit === "hours") {
-        results = this.generateSlotsByAccumulatedHours(
-          startTime,
-          maxTime,
-          gapBetweenSlots,
-          this.pharmacySchedule
-        );
-      }
-
-      if (maxTimeUnit === "days") {
-        results = this.generateSlotsByValidDays(
-          startTime,
-          maxTime,
-          gapBetweenSlots,
-          this.pharmacySchedule
-        );
-      }
-
-      this.availableSlots = this.groupSlotsByDate(results);
-      if (this.order.date) {
-        const date = new Date(this.order.date);
-        const key = date.toDateString();
-        const slots = this.availableSlots[key]
-          ? this.availableSlots[key].slots
-          : [];
-        if (slots.length) {
-          const doesLatestTimeExist = slots.some(
-            (slot) => slot.end === this.order.time
-          );
-          if (!doesLatestTimeExist) this.order.time = "";
-        }
-        this.slotsToRender = slots;
-      }
-    },
     getUnofferedProductsAmount() {
       let myPurchaseExcOffers = 0;
       this.cartProducts.forEach((product) => {
@@ -1283,6 +1254,7 @@ export default {
   mounted() {
     this.getPharmacySchedule();
     this.getUserWalletAmount();
+    this.getOrderSlots();
     const orderDataToSaveFromQuery = {};
     const query = this.$route.query;
     this.productStatus = query.productStatus;
@@ -1300,7 +1272,7 @@ export default {
     if (query.date) {
       this.order.date = query.date;
       this.selectedDate = new Date(this.order.date);
-      this.getAvailableSlots();
+      // this.getAvailableSlots();
     }
     if (query.payment_method) {
       this.payment_method = query.payment_method;
