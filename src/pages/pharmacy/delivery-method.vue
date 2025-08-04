@@ -1254,7 +1254,6 @@ export default {
   mounted() {
     this.getPharmacySchedule();
     this.getUserWalletAmount();
-    this.getOrderSlots();
     const orderDataToSaveFromQuery = {};
     const query = this.$route.query;
     this.productStatus = query.productStatus;
@@ -1312,6 +1311,8 @@ export default {
     } else {
       this.$router.back();
     }
+
+    this.getOrderSlots();
   },
   computed: {
     ...mapGetters("pharmacy", ["orderData"]),
