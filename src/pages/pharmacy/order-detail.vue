@@ -13,7 +13,7 @@
                 <span v-if="showCancelForm">{{ $t('cancel-your-order') }}</span>
                 <!-- <span v-else>{{ $t(order.STATUS + '') }}</span> -->
                 <span v-else-if="(orderStatus == 'active' || orderStatus == 'completed')">{{ $t(`${orderStatus}-order`)
-                    }}</span>
+                }}</span>
                 <span v-else class="danger">{{ $t(`${orderStatus}-order`) }}</span>
             </div>
             <div></div>
@@ -125,7 +125,7 @@
                             <div class="product-desc">
                                 <div class="product-title w300">
                                     <span>{{ getLangSpecifiedString(product.PRODUCT_NAME_EN, product.PRODUCT_NAME_AR)
-                                    }}</span>
+                                        }}</span>
                                 </div>
                                 <template v-if="isOfferProduct(product)">
                                     <div class="offer-detail" v-html="getOfferTag(product)"
@@ -141,7 +141,7 @@
                                         formatProductPrice(product.TOTAL_PRICE) }}</span>
                                     <template v-if="hasSomeDiscount(product)">
                                         <span class="obselete"> {{ formatProductPrice(product.ACTUAL_TOTAL_PRICE)
-                                        }}</span>
+                                            }}</span>
                                     </template>
                                 </div>
                             </div>
@@ -998,6 +998,7 @@ export default {
             } else {
                 this.warningToast(this.$t('fileMustBeImage'));
             }
+            event.target.value = '';
         },
         setPlaceholderProfilePic(event) {
             event.target.src = require('../../assets/images/other-images/blank-profile.webp')

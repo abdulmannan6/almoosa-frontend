@@ -1419,7 +1419,8 @@ const routes = [
         component: PharmacyDashboard,
         name: 'Pharmacy Dashboard',
         meta: {
-          public: true
+          public: true,
+          title: 'Pharmacy Dashboard | Almoosa Health Group'
         }
       },
       {
@@ -1436,7 +1437,8 @@ const routes = [
         component: MyFavorites,
         name: 'My Favorites',
         meta: {
-          public: false
+          public: false,
+          title: 'My Favorites | Almoosa Health Group'
         }
       },
       {
@@ -1444,7 +1446,8 @@ const routes = [
         component: OfferDetail,
         name: 'Offer Detail',
         meta: {
-          public: true
+          public: true,
+          title: 'Offer Detail | Almoosa Health Group'
         }
       },
       {
@@ -1452,80 +1455,117 @@ const routes = [
         component: ProductsSearch,
         name: 'Products Search',
         meta: {
-          public: true
+          public: true,
+          title: 'Products Search | Almoosa Health Group'
         }
       },
       {
         path: 'categorized-products',
         component: CategorizedProducts,
         name: 'Categorized Products',
-        meta: { public: true }
+        meta: {
+          public: true,
+          title: 'Categorized Products | Almoosa Health Group'
+        }
       },
       {
         path: 'categories-listing',
         component: CategoriesListing,
         name: 'Categories Listing',
-        meta: { public: true }
+        meta: {
+          public: true,
+          title: 'Categories Listing | Almoosa Health Group'
+        }
       },
       {
         path: 'payment-success',
         component: paymentSuccess,
         name: 'Pharmacy Payment Success',
-        meta: { public: false }
+        meta: {
+          public: false,
+          title: 'Payment Success | Almoosa Health Group'
+        }
       },
       {
         path: 'payment-failure',
         component: paymentFailure,
         name: 'Pharmacy Payment Failure',
-        meta: { public: false }
+        meta: {
+          public: false,
+          title: 'Payment Failure | Almoosa Health Group'
+        }
       },
       {
         path: 'payment-cancelled',
         component: paymentCancelled,
         name: 'Pharmacy Payment Cancel',
-        meta: { public: false }
+        meta: {
+          public: false,
+          title: 'Payment Cancelled | Almoosa Health Group'
+        }
       },
       {
         path: 'brands-listing',
         component: BrandsListing,
         name: 'Brands Listing',
-        meta: { public: true }
+        meta: {
+          public: true,
+          title: 'Brands Listing | Almoosa Health Group'
+        }
       },
       {
         path: 'product-detail',
         component: ProductDetail,
         name: 'Product Detail',
-        meta: { public: true }
+        meta: {
+          public: true,
+          title: 'Product Detail | Almoosa Health Group'
+        }
       },
       {
         path: 'offers-listing',
         component: OffersListing,
         name: 'Offers Listing',
-        meta: { public: true }
+        meta: {
+          public: true,
+          title: 'Offers Listing | Almoosa Health Group'
+        }
       },
       {
         path: 'symptoms-listing',
         component: SymptomsListing,
         name: 'Symptoms Listing',
-        meta: { public: true }
+        meta: {
+          public: true,
+          title: 'Symptoms Listing | Almoosa Health Group'
+        }
       },
       {
         path: 'add-to-cart',
         component: AddToCart,
         name: 'Add To Cart',
-        meta: { public: true }
+        meta: {
+          public: true,
+          title: 'Add To Cart | Almoosa Health Group'
+        }
       },
       {
         path: 'delivery-method',
         component: DeliveryMethod,
         name: 'Delivery Method',
-        meta: { public: false }
+        meta: {
+          public: false,
+          title: 'Delivery Method | Almoosa Health Group'
+        }
       },
       {
         path: 'return-policy',
         component: ReturnPolicy,
         name: 'Return Policy',
-        meta: { public: false }
+        meta: {
+          public: false,
+          title: 'Return Policy | Almoosa Health Group'
+        }
       },
       {
         path: "see-all-notifications",
@@ -1540,25 +1580,37 @@ const routes = [
         path: 'order-placed',
         component: OrderPlaced,
         name: 'Order Placed',
-        meta: { public: false }
+        meta: {
+          public: false,
+          title: 'Order Placed | Almoosa Health Group'
+        }
       },
       {
         path: 'my-account',
         component: MyAccount,
         name: 'My Account',
-        meta: { public: false }
+        meta: {
+          public: false,
+          title: 'My Orders | Almoosa Health Group'
+        }
       },
       {
         path: 'order-detail',
         component: OrderDetail,
         name: 'Order Detail',
-        meta: { public: false }
+        meta: {
+          public: false,
+          title: 'Order Detail | Almoosa Health Group'
+        }
       },
       {
         path: 'order-chat/:id',
         component: OrderChat,
         name: 'Order Chat',
-        meta: { public: false }
+        meta: {
+          public: false,
+          title: 'Preorder Chat | Almoosa Health Group'
+        }
       },
     ]
   },
