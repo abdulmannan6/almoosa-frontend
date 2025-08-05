@@ -18,7 +18,7 @@
         </div>
       </div>
       <div class="fav-icon" @click="toggleFavorite">
-        <img src="../../assets/images/pharmacy/empty-gray-heart.svg" v-if="!product.IS_FAVORITE" />
+        <img src="../../assets/images/pharmacy/empty-gray-heart.svg" v-if="!isFavoriteProduct()" />
         <img src="../../assets/images/pharmacy/green-filled-heart.svg" v-else />
       </div>
     </div>
@@ -136,6 +136,10 @@ export default {
       } else {
         return "-";
       }
+    },
+    isFavoriteProduct() {
+      console.log(this.product.IS_FAVORITE || this.product.IS_COMBO_FAVORITE, 'this.product.IS_FAVORITE || this.product.IS_COMBO_FAVORITE')
+      return this.isComboProduct() ? this.product.IS_COMBO_FAVORITE : this.product.IS_FAVORITE;
     },
     isPreOrderItem() {
       return this.product.PRODUCT_IS_PRE_ORDER_ITEM
@@ -271,10 +275,15 @@ export default {
     onChangeFavorite(isFavorite) {
       this.$emit("onChangeFavorite", isFavorite);
     },
+    isComboProduct() {
+      return this.product.COMBO_PRODUCT_ID
+    },
     toggleFavorite() {
       if (this.isUserAuthenticated) {
         this.product.IS_FAVORITE = !this.product.IS_FAVORITE;
-        EPharmacyService.toggleFavoriteProduct(this.product.PRODUCT_ID).then(
+        this.product.IS_COMBO_FAVORITE = !this.product.IS_COMBO_FAVORITE;
+        const productId = this.isComboProduct() ? this.product.COMBO_PRODUCT_ID : this.product.PRODUCT_ID
+        EPharmacyService.toggleFavoriteProduct(productId).then(
           (resp) => {
             const { status = false, message = '' } = resp.data || {};
             if (status) {

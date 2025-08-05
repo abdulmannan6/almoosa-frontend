@@ -12,7 +12,7 @@
                         </div>
                         <div class="name">
                             <span :class="{ 'customer': !isMyMessage(message.SENDER.id) }">{{ message.SENDER.name
-                            }}</span>
+                                }}</span>
                             <p>{{ message.SENDER.email_address }}</p>
                         </div>
                     </div>
@@ -66,7 +66,7 @@
                         <button class="send" @click="sendMessage">{{ $t('send') }}</button>
                         <button class="cancel" v-if="showCancelButton()" @click="resetMessageForm()">{{
                             $t('cancel')
-                        }}</button>
+                            }}</button>
                     </div>
                 </div>
             </div>
@@ -145,8 +145,8 @@ export default {
                         }
                         return message;
                     });
+                    this.markOrderChatAsRead();
                 }
-                this.markOrderChatAsRead();
             }).catch(() => this.isLoading = false)
         },
         handleClosePreviewer() {
@@ -240,7 +240,7 @@ export default {
                     if (Object.keys(notification)) {
                         let orderId;
                         const engRegex = /^You have a new Message on PreOrder \(ID:\s*(\d+)\)$/;
-                        const arRegex = /^لديك رسالة جديدة حول الطلب المسبق \(المعرف:\s*(\d+)\)$/;
+                        const arRegex = /^طلبك\s*\((\d+)\)\s*سيصل قريبًا\. يُرجى التأكد من وصوله إلى العميل في الوقت المحدد\.$/;
                         if (engRegex.test(body)) {
                             orderId = body.match(engRegex)[1];
                         } else if (arRegex.test(body)) {

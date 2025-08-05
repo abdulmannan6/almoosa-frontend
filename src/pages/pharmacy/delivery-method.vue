@@ -914,16 +914,18 @@ export default {
                       !this.isDateTimeInFuture(this.order.date, this.order.time)
                     ) {
                       this.warningToast(this.$t("dateAndTimeAreInThePast"));
-                    } else if (
-                      !this.isDateTimeWithinFiveDays(
-                        this.order.date,
-                        this.order.time
-                      )
-                    ) {
-                      this.warningToast(
-                        this.$t("orderScheduleMustBeInside5Days")
-                      );
-                    } else if (!this.isWalletDataAvailable()) {
+                    }
+                    // else if (
+                    //   !this.isDateTimeWithinFiveDays(
+                    //     this.order.date,
+                    //     this.order.time
+                    //   )
+                    // ) {
+                    //   this.warningToast(
+                    //     this.$t("orderScheduleMustBeInside5Days")
+                    //   );
+                    // }
+                    else if (!this.isWalletDataAvailable()) {
                       return;
                     } else {
                       if (this.deliveryType === "home_delivery") {

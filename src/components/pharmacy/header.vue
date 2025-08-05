@@ -670,9 +670,9 @@ export default {
     listenForegroundMessages() {
       const regexes = [
         /^You have a new Message on PreOrder \(ID:\s*(\d+)\)$/,
-        /^لديك رسالة جديدة حول الطلب المسبق \(المعرف:\s*(\d+)\)$/,
-        /^You has a new Message on Rejected Order \(ID:\s*(\d+)\)$/,
-        /^لديك رسالة جديدة بشأن الطلب المرفوض \(المعرف:\s*#?(\d+)\)$/,
+        /^طلبك\s*\((\d+)\)\s*سيصل قريبًا\. يُرجى التأكد من وصوله إلى العميل في الوقت المحدد\.$/,
+        /^You have a new message regarding order #(\d+)\. Please check the chat for details\.$/,
+        /^لديك رسالة جديدة بخصوص الطلب رقم #?(\d+)\. يرجى مراجعة المحادثة للمزيد من التفاصيل\.$/,
         /^Your order #(\d+) has been rejected\.$/,
         /^تم رفض طلبك رقم (\d+)\.$/
       ];

@@ -235,7 +235,7 @@ export default {
       if (this.product.PRODUCT_IS_PRE_ORDER_ITEM) {
         this.goToCartPage(this.product.PRODUCT_ID);
       } else {
-        this.increaseProductQuantity(true);
+        this.increaseProductQuantity(true, true);
       }
       // } else {
       //     this.toggleAuthDialog();
@@ -318,8 +318,9 @@ export default {
         return (this.product.STOCK_QUANTITY || 0) > 0;
       }
     },
-    increaseProductQuantity(shouldNavigate = false) {
+    increaseProductQuantity(shouldNavigate = false, shouldLoad = false) {
       if (this.canIncreaseProductQuantity(this.product)) {
+        if (shouldLoad) this.setLoadingState(true);
         this.increaseQuantity();
         const { PRODUCT_ID } = this.product;
         const body = { PRODUCT_ID, QUANTITY: this.product.CART_COUNT };
@@ -348,7 +349,7 @@ export default {
           }
         }).catch(() => {
           this.decreaseQuantity();
-        })
+        }).finally(() => this.setLoadingState(false))
       } else {
         this.warningToast(this.$t("productStockFull"));
       }

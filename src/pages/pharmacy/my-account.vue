@@ -329,11 +329,10 @@
     </div>
 </template>
 <script>
-import { del } from "vue";
 import { EPharmacyService, userService } from "../../services";
 import { GmapMap, GmapMarker } from "vue2-google-maps";
 import { ORDER_STATUSES, ORDER_MODES } from "../../constants/epharmacy";
-import { mapGetters } from "vuex";
+import { mapActions, mapGetters } from "vuex";
 
 export default {
     name: 'my-account',
@@ -400,6 +399,7 @@ export default {
         }
     },
     methods: {
+        ...mapActions("pharmacy", ['setOrderChatUnreadCount']),
         normalizeOrderMode(mode) {
             if (!mode) return '';
             // Add more mappings as needed
@@ -419,6 +419,18 @@ export default {
             };
             // Fallback: capitalize words
             return map[mode] || mode.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+        },
+        getOrderChatUnreadCount() {
+            EPharmacyService.getOrderChatUnreadCount().then((resp) => {
+                const { status = false, data = {} } = resp.data || {};
+                if (status) {
+                    const unreadCount = {
+                        ...data.unreadCounts,
+                        total: data.unreadCounts.rejected + data.unreadCounts.pre_order
+                    }
+                    this.setOrderChatUnreadCount(unreadCount);
+                }
+            })
         },
         listenForegroundMessages() {
             this.messageListener = () => {
@@ -714,6 +726,7 @@ export default {
             this.geocoder = new google.maps.Geocoder();
         });
         this.getUserAddresses();
+        this.getOrderChatUnreadCount();
         this.selectedDeliveryAddress = userService.getDeliveryAddress();
         this.listenForegroundMessages();
     },

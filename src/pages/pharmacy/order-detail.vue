@@ -1062,8 +1062,8 @@ export default {
                 if (Notification.permission === 'granted') {
                     if (Object.keys(notification)) {
                         let orderId;
-                        const engRegex = /^You has a new Message on Rejected Order \(ID:\s*(\d+)\)$/;
-                        const arRegex = /^لديك رسالة جديدة بشأن الطلب المرفوض \(المعرف:\s*#?(\d+)\)$/;
+                        const engRegex = /^You have a new message regarding order #(\d+)\. Please check the chat for details\.$/;
+                        const arRegex = /^لديك رسالة جديدة بخصوص الطلب رقم #?(\d+)\. يرجى مراجعة المحادثة للمزيد من التفاصيل\.$/;
                         if (engRegex.test(body)) {
                             orderId = body.match(engRegex)[1];
                         } else if (arRegex.test(body)) {
