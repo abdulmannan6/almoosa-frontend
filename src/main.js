@@ -35,7 +35,7 @@ import * as VueGoogleMaps from "vue2-google-maps";
 
 Vue.use(VueGoogleMaps, {
   load: {
-    key: "AIzaSyB78PUXeptjGEu5ktXzpzsUzG6cUaxGqKU",
+    key: process.env.VUE_APP_GOOGLE_PLACES_API_KEY,
     libraries: "places",
   },
 });
