@@ -1,18 +1,6 @@
 <template>
     <div class="pharmacy-dashboard-main">
         <div class="sliders-wrapper" v-if="offers.length">
-            <div class="slider-main" @scroll="handleScroll">
-                <!-- <swiper :options="swiperOptions" class="swiper">
-                    <swiper-slide v-for="(image, index) in images" :key="index">
-                        <img :src="image.image" alt="Slider Image" />
-                    </swiper-slide>
-                </swiper> -->
-                <!-- <div class="slider-wrapper" ref="track" :style="{ width: `${images.length * 67}%` }">
-                    <div class="slide" v-for="(slide, index) of images" :key="index">
-                        <img :src="slide.image" :alt="index">
-                    </div>
-                </div> -->
-            </div>
             <div class="section offers-section">
                 <div class="header">
                     <div class="header-left">
@@ -27,8 +15,6 @@
                     </div>
                 </div>
                 <div class="slider-main">
-
-
                     <div class="slider-wrapper" :style="{
                         transform: isRTL
                             ? `translateX(${currentIndex * (slideWidthWithGap)}%)`  // ← move right
@@ -40,25 +26,6 @@
                                 :alt="'Slide ' + index" />
                         </div>
                     </div>
-
-                    <!-- RELEASE 3 WORKING SLIDER BUT NOT IN ARABIC -->
-                    <!-- <div class="slider-wrapper"
-                        :style="{ transform: `translateX(-${currentIndex * (slideWidthWithGap)}%)` }">
-                        <div class="slide" :class="{ 'link': slide.URL || !slide.IS_ANNOUNCEMENT }"
-                            v-for="(slide, index) in offers" :key="index" @click="goToOfferDetail(slide)">
-                            <img :src="getPharmacyImageUrl(slide.IS_ANNOUNCEMENT ? slide.IMAGE_URL : slide.BANNER_URL)"
-                                :alt="'Slide ' + index" />
-                        </div>
-                    </div> -->
-
-                    <!--  this is the working code of slider when use login  -->
-                    <!-- <div class="slider-wrapper"
-                        :style="{ transform: `translateX(-${currentIndex * (slideWidthWithGap)}%)` }">
-                        <div class="slide" v-for="(slide, index) in offers" :key="index"
-                            @click="goToOfferDetail(slide)">
-                            <img :src="getPharmacyImageUrl(slide.BANNER_URL)" :alt="'Slide ' + index" />
-                        </div>
-                    </div> -->
                 </div>
             </div>
         </div>
@@ -71,11 +38,6 @@
                             {{ $t('our-services') }}
                         </span>
                     </div>
-                    <!-- <div class="header-right w200">
-                        <span class="view-all">
-                            {{ $t('view-all') }}
-                        </span>
-                    </div> -->
                 </div>
 
                 <div class="services-wrapper">
@@ -83,11 +45,6 @@
                         <div class="image-section">
                             <div class="image-background">
                                 <img src="../../assets/images/pharmacy/services-man.png" alt="">
-
-                                <!-- <img src="../../assets/images/pharmacy/green-half-eclipse.svg" alt=""> -->
-                            </div>
-                            <div class="person-image">
-                                <!-- <img src="../../assets/images/pharmacy/female-doctor.svg" alt=""> -->
                             </div>
                         </div>
                         <div class="consult-part">
@@ -101,7 +58,7 @@
                             </div>
                             <div class="bottom-part">
                                 <div class="go-button">
-                                    <button @click="toggleConsultDoctorDialog">{{ $t('go') }}</button>
+                                    <button @click="handleOpenConsultDialog">{{ $t('go') }}</button>
                                 </div>
                             </div>
                         </div>
@@ -235,7 +192,7 @@
             </div>
         </div>
         <template v-if="openConsultDoctorDialog">
-            <ConsultDoctor @close="toggleConsultDoctorDialog" />
+            <ConsultDoctor @close="handleCloseConsultDialog" />
         </template>
     </div>
 </template>
@@ -244,7 +201,7 @@
 import productCard from '../../components/pharmacy/product-card.vue';
 import { swiper, swiperSlide } from "vue-awesome-swiper";
 import "swiper/dist/css/swiper.css";
-import { EPharmacyService } from '../../services';
+import { EPharmacyService, userService } from '../../services';
 import { Carousel, Slide } from 'vue-carousel';
 import ConsultDoctor from '../../components/pharmacy/dialogs/consult-doctor.vue';
 export default {
@@ -311,8 +268,15 @@ export default {
             const id = item.ID;
             this.$router.push({ name: 'Categorized Products', query: { title_en, title_ar, id, type } })
         },
-        toggleConsultDoctorDialog() {
-            this.openConsultDoctorDialog = !this.openConsultDoctorDialog;
+        handleCloseConsultDialog() {
+            this.openConsultDoctorDialog = false;
+        },
+        handleOpenConsultDialog() {
+            if (userService.isAuthenticatedUser()) {
+                this.openConsultDoctorDialog = true;
+            } else {
+                this.toggleAuthDialog();
+            }
         },
         goToOffersListing() {
             this.navigateTo('Offers Listing')
@@ -581,6 +545,10 @@ export default {
         .slide {
             flex: 0 0 92%;
             height: 430px;
+
+            @media screen and (max-width: 850px) {
+                height: unset;
+            }
 
             &.link {
                 cursor: pointer;
