@@ -196,7 +196,7 @@ export default {
     navigator.serviceWorker.addEventListener("message", (event) => {
       let notification =
         event.data && event.data.data && event.data.data.metadata;
-      if (!notification) {
+      if (!notification || temp) {
         return;
       }
       notification = JSON.parse(notification);

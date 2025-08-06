@@ -258,6 +258,7 @@
     "Remote Consultations": "Remote Consultation",
     "On-site Consultations": "On-site Consultation",
     "RRT Consultations": "RRT",
+    "Mesage Care Team": "Message Care Team",
     "Book a Consultation": "Book a Consultation",
     "My Profile": "My Profile",
     "Medical File": "Medical File",
@@ -286,6 +287,7 @@
     "Contact Us": "Contact Us",
     "Feedback": "Feedback",
     "Employee Portal": "Employee Portal",
+    "Message Care Team": "Message Care Team",
     "next": "Next",
     "back": "Back",
     "home": "Go To Home",
@@ -766,6 +768,23 @@
     "preferredLanguage": "Select Preferred Language:",
     "selectLanguage": "Select Language First"
   },
+  "messageCareTeam": {
+    "title": "Message Care Team",
+    "sendMessage": "Send Message",
+    "messagePlaceholder": "Type your message here...",
+    "send": "Send",
+    "noMessages": "No Messages Yet",
+    "messages": "Messages",
+    "messageSent": "Message Sent Successfully",
+    "messageError": "Error Sending Message",
+    "typeMessage": "Type your message here",
+    "search":"Search",
+    "chatRoom": "Chat Room",
+    "policyAcceptance": "Please Accept the Policy to continue",
+    "startChat": "Start Chat",
+    "closeThread": "Close Thread",
+    "closeMessage": "This thread has been closed!"
+  },
   "noData": "No Data To Show",
   "noRadiologyReport": "No Radiology Report(s) to preview!",
   "noLabReports": "No Lab Report(s) to preview!",
@@ -873,5 +892,11 @@
   "noOneJoined": "No one joined",
   "virtualConsultationNote": "Appointments available remotely do not require on-site attendance, do you agree?",
   "medicalFile": "Medical File",
-  "hospitalName": "Hospital Name"
+  "hospitalName": "Hospital Name",
+  "encounterId": "Encounter ID:",
+  "doctorId": "Doctor ID:",
+  "visitNo": "Visit No:",
+  "closeThread": "Close Thread",
+  "closeThreadWarning": "If you close the thread, you will no longer be able to chat with the patient.",
+  "confirm": "Yes, Close"
 }

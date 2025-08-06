@@ -122,6 +122,11 @@ export const apiPath = {
         getCheckinDepartments: getApiObject("get", "patient-queue/departments/checkin"),
         checkinAppointment: getApiObject("post", "appointments/check-in", "v2"),
         sesionFeedback: getApiObject("post", "tele-consultation/feedback"),
+        // appointmentChats: getApiObject("get", "chat/inpatient-eligibility", "v2"),
+        appointmentChats: (query) => getApiObject("get", "chat/inpatient-eligibility" + query, "v2"),
+
+        initiateChat: getApiObject("post", "chat/initiate"),
+        uploadAttachment: getApiObject("post", "chat/upload"),
     },
 
     promotions: {
@@ -171,7 +176,7 @@ export const apiPath = {
 
     patient: {
         criticalCare: (query) => getApiObject("get", "reports/highcare" + query, "v2"),
-        inPatients: (id) => getApiObject("get", "users/inpatient?doctor_id=" + id, "v2"),
+        inPatients: (id) => getApiObject("get", "chat/inpatient?doctor_id=" + id, "v2"),
     },
 
     insurance: {

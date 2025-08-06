@@ -55,6 +55,11 @@ import labWorksDoctors from "../pages/lab-works/doctor-list";
 import labWorksReports from "../pages/lab-works/report-list";
 import labWorksDetails from "../pages/lab-works/report-detail";
 
+import messageModule from "../pages/message-care-team";
+import messageUser from "../pages/message-care-team/user";
+import messageConsent from "../pages/message-care-team/consent";
+import messageChat from "../pages/message-care-team/chat";
+
 import radiologyReportModule from "../pages/radiology-reports";
 import radiologyReportDoctors from "../pages/radiology-reports/doctor-list";
 import radiologyReportReports from "../pages/radiology-reports/report-list";
@@ -228,7 +233,7 @@ const routes = [
         component: myOnspotModule,
         children: [
           { path: '', name: "OnSpot Consultation", redirect: { name: 'OnSpot Lobby' } },
-          {
+         {
             path: "lobby",
             name: 'OnSpot Lobby',
             component: OnSpotConsultation,
@@ -532,6 +537,41 @@ const routes = [
             component: labWorksDetails,
             meta: {
               title: "Lab Work - Report Details | Almoosa Health Group",
+            },
+          },
+        ],
+      },
+      {
+        path: "message-care-team",
+        component: messageModule,
+        children: [
+          {
+            path: "",
+            name: "Message Care Team",
+            redirect: { name: "Message Care Team User" },
+          },
+          {
+            path: "user",
+            name: "Message Care Team User",
+            component: messageUser,
+            meta: {
+              title: "Message Care Team - User | Almoosa Health Group",
+            },
+          },
+          {
+            path: "consent",
+            name: "Message Care Team Consent",
+            component: messageConsent,
+            meta: {
+              title: "Message Care Team - Consent | Almoosa Health Group",
+            },
+          },
+          {
+            path: "chat",
+            name: "Message Care Team Chat",
+            component: messageChat,
+            meta: {
+              title: "Message Care Team - Chat | Almoosa Health Group",
             },
           },
         ],
@@ -868,7 +908,7 @@ const routes = [
               title: "Queue Appointment| Almoosa Health Group",
             },
           },
-          
+
           {
             path: "ticket-list",
             name: "Ticket List",

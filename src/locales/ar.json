@@ -261,6 +261,7 @@
     "Schedule Booking": "جدولة حجز",
     "Check Symptoms": "فاحص الاعراض",
     "My Profile": "ملفي الشخصي",
+    "Mesage Care Team": "رسالة فريق الرعاية",
     "Medical File": "الملف الطبي",
     "View Family Member": "أفراد عائلتك",
     "Upcoming Appointment": "موعدك القادم",
@@ -285,6 +286,7 @@
     "Ovr": "OVR System",
     "Feedback": "ملاحظـــــــــاتك",
     "Employee Portal": "منصة الموظفين",
+    "Message Care Team": "رسالة فريق الرعاية",
     "next": "التالي",
     "back": "خلف",
     "Contact Us": "تواصل معنا",
@@ -763,6 +765,23 @@
     "preferredLanguage": "اختر اللغة المفضلة:",
     "selectLanguage": "اختر اللغة أولاً"
   },
+    "messageCareTeam": {
+    "title": "رسالة فريق الرعاية",
+    "sendMessage": "إرسال رسالة",
+    "messagePlaceholder": "اكتب رسالتك هنا",
+    "send": "إرسال",
+    "noMessages": "لا توجد رسائل",
+    "messages": "الرسائل",
+    "messageSent": "تم إرسال الرسالة بنجاح",
+    "messageError": "حدث خطأ أثناء إرسال الرسالة",
+    "typeMessage": "اكتب رسالتك هنا",
+    "search":"ابحث عن الرسائل",
+    "chatRoom": "غرفة الدردشة",
+    "policyAcceptance": "يرجى قبول سياسة الدردشة",
+    "startChat": "بدء الدردشة",
+    "closeThread": "إغلاق المحادثة",
+    "closeMessage": "هل أنت متأكد أنك تريد إغلاق هذه المحادثة!"
+  },
   "noData": "لا يوجد بيانات",
   "noRadiologyReport": "لا توجد تقارير أشعة لعرضها!",
   "noLabReports": "لا توجد تقارير مختبر لعرضها!",
@@ -870,5 +889,8 @@
   "noOneJoined": "لم ينضم أحد",
   "virtualConsultationNote": "الموعد الافتراضي عن بعد لايتطلب حضور للعيادة ،موافق ؟",
   "medicalFile": "الملف الطبي",
-  "hospitalName": "اسم المستشفى"
+  "hospitalName": "اسم المستشفى",
+  "encounterId": "رقم اللقاء",
+  "doctorId": "رقم الطبيب",
+  "visitNo": "رقم الزيارة"
 }

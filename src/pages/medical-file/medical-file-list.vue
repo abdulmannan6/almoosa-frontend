@@ -78,6 +78,13 @@ export default {
           link: "Medical Insurance",
           guardianComponents: true,
         },
+        {
+          text: "Message Care Team",
+          icon: "health-shield-svg",
+          link: "Message Care Team",
+          guardianComponents: true,
+        },
+
       ],
     };
   },
