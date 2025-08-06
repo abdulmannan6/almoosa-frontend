@@ -30,6 +30,11 @@ import healthShield from './modules/health-shield'
 import briefcase from './modules/briefcase'
 import heartCheckup from './modules/heart-checkup'
 import lab from './modules/lab'
+import echo from './modules/echo'
+import cath from './modules/cath'
+import ecg from './modules/ecg'
+import eeg from './modules/eeg'
+import sleep from './modules/sleep'
 import laptop from './modules/laptop'
 import medicalJar from './modules/medical-jar'
 import promotions from './modules/promotions'
@@ -86,6 +91,11 @@ Vue.component('health-shield-svg', healthShield)
 Vue.component('briefcase-svg', briefcase)
 Vue.component('heart-checkup-svg', heartCheckup)
 Vue.component('lab-svg', lab)
+Vue.component('echo-svg', echo)
+Vue.component('cath-svg', cath)
+Vue.component('ecg-svg', ecg)
+Vue.component('eeg-svg',eeg)
+Vue.component('sleep-svg', sleep)
 Vue.component('laptop-svg', laptop)
 Vue.component('medical-jar-svg', medicalJar)
 Vue.component('promotions-svg', promotions)

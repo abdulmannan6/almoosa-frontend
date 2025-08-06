@@ -42,6 +42,13 @@ export default {
     return {
       items: [
         {
+          text: "Upcoming Appointment",
+          icon: "calendar-svg",
+          link: "Upcoming Appointment",
+          param: { method: "onsite" },
+          guardianComponents: true,
+        },
+        {
           text: "My Timelines",
           icon: "timeline-svg",
           link: "My Timeline",
@@ -66,10 +73,33 @@ export default {
           guardianComponents: true,
         },
         {
-          text: "Upcoming Appointment",
-          icon: "calendar-svg",
-          link: "Upcoming Appointment",
-          param: { method: "onsite" },
+          text: "Echocardiogram Reports",
+          icon: "user-report-svg",
+          link: "Echocardiogram Report",
+          guardianComponents: true,
+        },
+        {
+          text: "Cathlab Reports",
+          icon: "user-report-svg",
+          link: "Cathlab Report",
+          guardianComponents: true,
+        },
+        {
+          text: "Ecg Reports",
+          icon: "user-report-svg",
+          link: "Ecg Report",
+          guardianComponents: true,
+        },
+        {
+          text: "Eeg Reports",
+          icon: "user-report-svg",
+          link: "Eeg Report",
+          guardianComponents: true,
+        },
+        {
+          text: "Sleep Disorder Reports",
+          icon: "user-report-svg",
+          link: "Sleep Report",
           guardianComponents: true,
         },
         {

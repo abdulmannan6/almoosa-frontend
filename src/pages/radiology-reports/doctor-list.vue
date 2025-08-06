@@ -40,8 +40,8 @@
                 </div>
                 <div class="appointment-time-time">
                   {{
-                    appointment.start_time
-                      ? getTimeFromDate(appointment.start_time, true)
+                    appointment.booked_date
+                      ? getTimeFromDate(appointment.booked_date, true)
                       : ""
                   }}
                 </div>
@@ -54,10 +54,13 @@
                   <div class="doctor-name">
                     {{ parseAppointmentSpeciality(appointment) }}
                   </div>
-                  <div class="doctor-speciality">
-                    {{ getFullName(appointment.doctor, $t("dr")) }}
+                      <div class="appointment-status">
+                      {{ appointment[getLocaleKey('visit_type')] }}
                   </div>
-                  <div class="appointment-status">
+                  <div class="doctor-speciality">
+                    {{ getFullName(appointment.doctor) }}
+                  </div>
+                  <!-- <div class="appointment-status">
                     <div class="appointment-time-span">
                       {{
                         appointment.start_time
@@ -71,9 +74,9 @@
                           : ""
                       }}
                     </div>
-                  </div>
+                  </div> -->
                   <button
-                    class="btn btn-primary start-call-button"
+                    class="btn btn-conditional start-call-button"
                     @click="viewDetails(appointment)"
                   >
                     {{ $t("radiologyReport.viewDetails") }}

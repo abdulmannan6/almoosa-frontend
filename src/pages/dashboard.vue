@@ -359,6 +359,36 @@ export default {
           link: "Radiology Report",
           dependentComponents: true,
         },
+                {
+          text: "Echocardiogram Reports",
+          icon: "echo-svg",
+          link: "Echocardiogram Report",
+          dependentComponents: true,
+        },
+        {
+          text: "Cathlab Reports",
+          icon: "cath-svg",
+          link: "Cathlab Report",
+          dependentComponents: true,
+        },
+        {
+          text: "Ecg Reports",
+          icon: "ecg-svg",
+          link: "Ecg Report",
+          dependentComponents: true,
+        },
+        {
+          text: "Eeg Reports",
+          icon: "eeg-svg",
+          link: "Eeg Report",
+          dependentComponents: true,
+        },
+        {
+          text: "Sleep Disorder Reports",
+          icon: "sleep-svg",
+          link: "Sleep Report",
+          dependentComponents: true,
+        },
         {
           text: "Upcoming Appointment",
           icon: "calendar-svg",
