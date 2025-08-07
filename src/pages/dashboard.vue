@@ -436,14 +436,14 @@ export default {
           link: "queue-system",
         },
         {
-          text: "Al Moosa Pharmacy",
-          icon: "pharmacy-svg",
-          link: "Pharmacy Dashboard",
-        },
-        {
           text: "Employee Portal",
           icon: "portal-svg",
           link: "Employee Portal",
+        },
+        {
+          text: "Al Moosa Pharmacy",
+          icon: "pharmacy-svg",
+          link: "Pharmacy Dashboard",
         },
       ],
       todayAppointments: null,
