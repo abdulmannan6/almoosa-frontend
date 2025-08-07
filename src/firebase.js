@@ -13,38 +13,36 @@ var firebaseConfig = {
 
 firebase.initializeApp(firebaseConfig);
 let messaging = null;
-if ('serviceWorker' in navigator) {
+if ('serviceWorker' in navigator && firebase.messaging.isSupported()) {
     let mode = process.env.NODE_ENV === 'production' ? 'prod' : 'testing'
     console.log(mode, 'mode')
     navigator.serviceWorker.register('/firebase-messaging-' + mode + '-sw.js')
         .then((registration) => {
             firebase.messaging().useServiceWorker(registration);
+            messaging = firebase.messaging();
+            messaging.onMessage((payload) => {
+                const { data = null, notification = {} } = payload || {};
+                if (Notification.permission === 'granted') {
+                    window.dispatchEvent(new CustomEvent('foreground-message', { detail: payload }));
+                    if (Object.keys(notification)) {
+                        const notificationOptions = {
+                            body: notification.body || '',
+                            icon: notification.image
+                        };
+                        new Notification(notification.title, notificationOptions)
+                    } else {
+                        const notificationOptions = {
+                            body: data.body || '',
+                            icon: data.image
+                        };
+                        new Notification(data.title, notificationOptions)
+                    }
+                }
+            })
         });
 }
 console.log('firebase sdk supported', firebase.messaging.isSupported())
-if (firebase.messaging.isSupported()) {
-    messaging = firebase.messaging();
-}
+// if (firebase.messaging.isSupported()) {
+// }
 
-messaging.onMessage((payload) => {
-    const { data = null, notification = {} } = payload || {};
-    console.log(payload, 'payload')
-    if (Notification.permission === 'granted') {
-        window.dispatchEvent(new CustomEvent('foreground-message', { detail: payload }));
-        if (Object.keys(notification)) {
-            const notificationOptions = {
-                body: notification.body || '',
-                icon: notification.image
-            };
-            new Notification(notification.title, notificationOptions)
-        } else {
-            console.log(data, 'data');
-            const notificationOptions = {
-                body: data.body || '',
-                icon: data.image
-            };
-            new Notification(data.title, notificationOptions)
-        }
-    }
-})
 export default messaging

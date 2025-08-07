@@ -30,12 +30,12 @@ messaging.onBackgroundMessage((payload) => {
   });
 
   if (!payload.notification) {
-    const notificationTitle = payload?.title || 'Notification';
+    const notificationTitle = payload.title || 'Notification';
     const notificationOptions = {
-      body: payload.data?.body || '',
-      icon: payload.data?.image,
+      body: payload.data.body || '',
+      icon: payload.data.image,
       data: {
-        metadata: payload.data?.metadata || '{}',
+        metadata: payload.data.metadata || '{}',
       }
     };
     self.registration.showNotification(notificationTitle, notificationOptions);

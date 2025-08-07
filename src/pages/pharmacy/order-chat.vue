@@ -12,7 +12,7 @@
                         </div>
                         <div class="name">
                             <span :class="{ 'customer': !isMyMessage(message.SENDER.id) }">{{ message.SENDER.name
-                                }}</span>
+                            }}</span>
                             <p>{{ message.SENDER.email_address }}</p>
                         </div>
                     </div>
@@ -66,7 +66,7 @@
                         <button class="send" @click="sendMessage">{{ $t('send') }}</button>
                         <button class="cancel" v-if="showCancelButton()" @click="resetMessageForm()">{{
                             $t('cancel')
-                            }}</button>
+                        }}</button>
                     </div>
                 </div>
             </div>
@@ -85,7 +85,6 @@
 import { EPharmacyService, userService } from '../../services';
 import { CHAT_TYPES, ORDER_STATUSES } from '../../constants/epharmacy';
 import ImagePreview from '../../components/pharmacy/image-preview.vue';
-import messaging from '../../firebase';
 
 export default {
     components: {

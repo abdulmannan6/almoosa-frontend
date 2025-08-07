@@ -547,7 +547,7 @@ export default {
             height: 430px;
 
             @media screen and (max-width: 850px) {
-                height: unset;
+                height: unset !important;
             }
 
             &.link {

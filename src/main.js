@@ -110,11 +110,13 @@ new Vue({
   render: h => h(App)
 }).$mount('#app')
 
-navigator.serviceWorker.addEventListener('message', (event) => {
-  if (event.data && event.data.type === 'NAVIGATE') {
-    const targetUrl = event.data.url;
-    if (targetUrl) {
-      window.location.href = targetUrl
+if ('serviceWorker' in navigator && navigator.serviceWorker) {
+  navigator.serviceWorker.addEventListener('message', (event) => {
+    if (event.data && event.data.type === 'NAVIGATE') {
+      const targetUrl = event.data.url;
+      if (targetUrl) {
+        window.location.href = targetUrl
+      }
     }
-  }
-});
+  });
+}
