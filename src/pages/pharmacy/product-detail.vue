@@ -145,7 +145,7 @@
         </div>
       </div>
 
-      <div class="product-section">
+      <div class="product-section" v-if="relatedProducts.length">
         <div class="section-header">
           <div class="header-left">
             <span>
@@ -224,7 +224,9 @@ export default {
         const height = this.$refs[`description_${index}`][0].scrollHeight;
         this.$refs[`description_${index}`][0].style.maxHeight = `${height + 50
           }px`;
+        this.$refs[`description_${index}`][0].style.overflowY = 'auto';
       } else {
+        this.$refs[`description_${index}`][0].style.overflowY = 'hidden';
         this.$refs[`description_${index}`][0].style.maxHeight = 0;
       }
 
@@ -461,6 +463,7 @@ export default {
       });
     },
     getRelatedProducts() {
+      this.relatedProducts = [];
       EPharmacyService.getRelatedProducts(this.productId).then((resp) => {
         const status = resp.data.status;
         if (status) {
