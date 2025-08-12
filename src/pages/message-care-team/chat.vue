@@ -287,7 +287,6 @@ export default {
           : null,
       consent_id: null,
     };
-    console.log("Join room payload is:", payload)
     this.$chatSocket.emit("join_room", payload);
 
 
@@ -310,16 +309,13 @@ export default {
           this.is_close = true;
           this.close_message = data.message;
           this.successToast(data.message);
-          console.log("Thread Closed Data is: ", data);
         });
 
         this.$chatSocket.on("room_joined", (data) => {
-          console.log("Room Joined: ", data);
           this.is_close = data.is_closed
           this.room_id = data.room_id;
           this.close_message = data.message;
           this.thread_id = data.thread ? data.thread.id : null;
-          console.log("Thread ID is: ", this.thread_id);
           if (data.thread && data.thread.messages) {
             this.messages = data.thread.messages.map((msg) => ({
               // sender: msg.sender_id === this.getUserInfo.mrn_number ? 0 : 1,
@@ -336,11 +332,9 @@ export default {
             }));
           }
           this.setLoading(false);
-          console.log("Room joined successfully with ID:", this.room_id);
         });
 
         this.$chatSocket.on("new_message", (msg) => {
-          console.log("New Message: ", msg);
           this.messages.push({
             sender: (msg.sender_id == this.getUserInfo.mrn_number || msg.sender_id == this.getUserInfo.id) ? 0 : 1,
             text: msg.message,
@@ -373,7 +367,6 @@ export default {
       }
     },
     closeThread() {
-      console.log("Closing thread...", this.thread_id);
       const threadId = this.thread_id
       if (!threadId) {
         console.warn("❌ Thread ID is missing");
@@ -387,19 +380,15 @@ export default {
         this.$t("ok"),
         this.$t("cancel")
       ).then((result) => {
-        console.log("Result is", result)
         if (result.value) {
           const payload = { thread_id: threadId };
           this.$chatSocket.emit("close_thread", payload);
-          console.log("✅ Thread closed with payload:", payload);
         } else {
-          console.log("❎ Thread close cancelled");
         }
       });
     },
 
     openPdf(filePath) {
-      console.log("Path is:", filePath)
       const baseUrl = process.env.VUE_APP_SERVER || "http://localhost:8008";
       const fullUrl = `${baseUrl}/${filePath}`;
       window.open(fullUrl, "_blank");
@@ -454,9 +443,6 @@ export default {
       formData.append("file", file);
       formData.append("message", "");
 
-      for (let [key, value] of formData.entries()) {
-        console.log(`  ${key}:`, value);
-      }
 
       appointmentService
         .uploadAttachment(formData)
@@ -535,7 +521,6 @@ export default {
     },
 
     addChat() {
-      console.log("Sending message")
       const trimmedMessage = this.text.trim();
       if (!trimmedMessage) return;
 
@@ -544,7 +529,6 @@ export default {
         sender_id: this.isDoctor ? this.getUserInfo.id : this.getUserInfo.id,
         message: trimmedMessage,
       };
-      console.log("Payload is:", payload.sender_id)
       let senderId = payload.sender_id
 
       this.$chatSocket.emit("send_message", payload);

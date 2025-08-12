@@ -78,9 +78,7 @@ export default {
     this.getCmsPage("chat_policy");
     this.username = this.$route.query.username || "";
     this.mrn_number = this.$route.query.mrn || "";
-    console.log("User Info:", this.getUserInfo);
     if (!this.getSelectedmessageTeam) {
-      console.log("Message Care Team User is:", this.getSelectedmessageTeam);
       this.navigateTo("Message Care Team");
     }
   },
@@ -133,10 +131,7 @@ export default {
       );
     },
     intiateChat() {
-      console.log(
-        "Initiating chat with selected message team:",
-        this.getSelectedmessageTeam
-      );
+ 
       let messageTeam = this.getSelectedmessageTeam;
 
       let data = {
@@ -146,15 +141,12 @@ export default {
         reference_id: messageTeam.visit_no || "",
         consent_id: this.chatCMS ? this.chatCMS.id : null,
       };
-      console.log("Initiating chat with data:", data);
       appointmentService.getIntiateChat(data).then(
         (response) => {
           if (response.data.status) {
             // this.successToast(this.$t("messageCareTeam.chatInitiated"));
             this.successToast(response.data.data.message);
             let chatData = response.data.data;
-            console.log("Chat Data is:", chatData);
-            console.log("Message Team is:", messageTeam);
             this.setSelectedMessageTeam(messageTeam);
             this.setSelectedMessageTeamRoom(chatData);
 
@@ -178,7 +170,6 @@ export default {
       if (this.agree == false) {
         this.failureToast(this.$t("messageCareTeam.policyAcceptance"));
       } else {
-        console.log("Requesting Chat...");
         this.intiateChat();
       }
     },

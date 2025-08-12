@@ -108,7 +108,6 @@ export default {
   methods: {
     ...mapActions("chat", ["setSelectedMessageTeam"]),
     fetchChatUsers() {
-      console.log("Fetching appointment chats...", this.getUserInfo.mrn_number);
       const query = `?mrn_number=${this.getUserInfo.mrn_number}`;
       appointmentService.getAppointmentChats(query).then(
         (response) => {
@@ -116,7 +115,6 @@ export default {
             let data = response.data.data.items;
             this.patientList = [...data];
             this.filteredPatients = [...this.patientList];
-            console.log("Appointment Chats:", this.patientList);
           } else {
             this.failureToast(response.data.message);
           }
@@ -137,7 +135,6 @@ export default {
           if (response.data.status) {
             let data = response.data.data.items;
             let config = JSON.parse(data[0].value);
-            console.log("Chat Config is:", config)
             this.systemConfig = config;
           } else {
             this.failureToast(response.data.messsage);
@@ -154,7 +151,6 @@ export default {
       );
     },
     navigateToConsent(appointment) {
-      // console.log("Selected Patient:", appointment.thread.consent_text);
       this.setSelectedMessageTeam(appointment);
       if (appointment.thread && appointment.thread.consent_text) {
         this.$router.push({ name: "Message Care Team Chat" });
