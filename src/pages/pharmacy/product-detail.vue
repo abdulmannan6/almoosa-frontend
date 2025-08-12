@@ -134,12 +134,10 @@
               </div>
             </div>
             <div class="answer-part" :ref="`description_${index}`" :class="{ opened: description.isOpened }">
-              <div class="w200" v-html="description.answer_en
-                ? getLangSpecifiedString(
-                  description.answer_en,
-                  description.answer_ar
-                )
-                : $t('noContentFound')"></div>
+              <div class="w200" v-html="getLangSpecifiedString(
+                description.answer_en || $t('noContentFound'),
+                description.answer_ar || $t('noContentFound')
+              )"></div>
             </div>
           </div>
         </div>
@@ -459,6 +457,7 @@ export default {
 
           this.descriptions[3].answer_ar = (this.product.PRODUCT_WARNINGS_AR || '') + (this.product.FREE_PRODUCT_WARNINGS_AR ? `${this.product.PRODUCT_WARNINGS_AR ? '<br/>' : ''}${this.product.FREE_PRODUCT_WARNINGS_AR}` : "");
           this.descriptions[3].answer_en = (this.product.PRODUCT_WARNINGS_EN || '') + (this.product.FREE_PRODUCT_WARNINGS_EN ? `${this.product.PRODUCT_WARNINGS_EN ? '<br/>' : ''}${this.product.FREE_PRODUCT_WARNINGS_EN}` : "");
+          console.log(this.descriptions, 'this.descriptions')
         }
       });
     },
