@@ -202,7 +202,7 @@
                 prescriptionReqText.VALUE_EN,
                 prescriptionReqText.VALUE_AR
               )
-                "></div>
+                " v-if="isDescriptionAvailable(prescriptionReqText)"></div>
             </div>
             <div class="right">
               <div class="add-images-btn" v-if="prescriptions.length <= 4">
@@ -415,7 +415,7 @@
             presRequiredText.VALUE_EN,
             presRequiredText.VALUE_AR
           )
-            "></div>
+            " v-if="isDescriptionAvailable(presRequiredText)"></div>
           <template v-if="this.products.length">
             <div class="delivery-method-btn" v-if="!productId">
               <button @click="goToDeliveryMethod()" class="w500">
@@ -577,6 +577,10 @@ export default {
           this.getCart();
         }
       }).catch(() => this.freeProductLoading = false);
+    },
+
+    isDescriptionAvailable(description) {
+      return Object.keys(description || {}).length && description.STATUS;
     },
 
     doesSpecialProductsExistAgainstFreeProduct(product) {

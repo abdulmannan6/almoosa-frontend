@@ -27,7 +27,7 @@
                 </div>
               </div>
             </div>
-            <div class="side-info pickup" v-if="deliveryType === 'pickup'">
+            <div class="side-info pickup" v-if="deliveryType === 'pickup' && isDescriptionAvailable(pickupAddress)">
               <div class="info-icon">
                 <img src="../../assets/images/pharmacy/info-green-icon.svg" alt="" />
               </div>
@@ -72,7 +72,7 @@
 
             <div class="side-info pickup" v-if="
               deliveryType === 'home_delivery' &&
-              subDeliveryType === 'fast_delivery'
+              subDeliveryType === 'fast_delivery' && isDescriptionAvailable(fastDeliveryCharges)
             ">
               <div class="info-icon">
                 <img src="../../assets/images/pharmacy/info-green-icon.svg" alt="" />
@@ -118,23 +118,30 @@
               </div>
             </div>
 
-            <div class="side-info">
+            <div class="side-info"
+              v-if="isDescriptionAvailable(homeDeliveryDetail) && subDeliveryType === 'normal_delivery'">
               <div class="info-icon">
                 <img src="../../assets/images/pharmacy/info-green-icon.svg" alt="" />
               </div>
-              <div class="description w200" v-if="subDeliveryType === 'normal_delivery'" v-html="getLangSpecifiedString(
+              <div class="description w200" v-html="getLangSpecifiedString(
                 homeDeliveryDetail.VALUE_EN,
                 homeDeliveryDetail.VALUE_AR
               )
                 "></div>
-              <div class="description w200" v-else-if="subDeliveryType === 'regular_pickup'" v-html="getLangSpecifiedString(
+            </div>
+            <div class="side-info"
+              v-if="isDescriptionAvailable(regularPickupDetail) && subDeliveryType === 'regular_pickup'">
+              <div class="info-icon">
+                <img src="../../assets/images/pharmacy/info-green-icon.svg" alt="" />
+              </div>
+              <div class="description w200" v-html="getLangSpecifiedString(
                 regularPickupDetail.VALUE_EN,
                 regularPickupDetail.VALUE_AR
               )
                 "></div>
             </div>
           </div>
-          <div class="side-info" v-if="subDeliveryType === 'pickup_now'">
+          <div class="side-info" v-if="subDeliveryType === 'pickup_now' && isDescriptionAvailable(pickupNowDetail)">
             <div class="info-icon">
               <img src="../../assets/images/pharmacy/info-green-icon.svg" alt="" />
             </div>
@@ -144,7 +151,7 @@
             )
               "></div>
           </div>
-          <!-- <div class="side-info" v-else-if="subDeliveryType === 'fast_delivery'
+          <div class="side-info" v-else-if="subDeliveryType === 'fast_delivery' && isDescriptionAvailable(fastDeliveryDetail)
           ">
             <div class="info-icon">
               <img src="../../assets/images/pharmacy/info-green-icon.svg" alt="" />
@@ -154,7 +161,7 @@
               fastDeliveryDetail.VALUE_AR
             )">
             </div>
-          </div> -->
+          </div>
         </div>
       </div>
 
@@ -603,9 +610,7 @@ export default {
     },
     disableClosedDays(date) {
       const allowedDates = Object.keys(this.availableSlots);
-      console.log(allowedDates, 'allowed dates')
       const formatted = date.toDateString();
-      console.log(formatted, 'formatted')
       return !allowedDates.includes(formatted);
     },
     goToChangeAddress() {
@@ -747,6 +752,9 @@ export default {
 
         // this.getAvailableSlots();
       });
+    },
+    isDescriptionAvailable(description) {
+      return Object.keys(description || {}).length && description.STATUS;
     },
     showModal() {
       this.successIconModal(

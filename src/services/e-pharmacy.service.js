@@ -205,10 +205,10 @@ function validateCoupon(code) {
   })
 }
 
-function getCmsSettings() {
+function getCmsSettings(query = '') {
   return axios({
-    method: apiPath.ePharmacy.getCmsSettings().method,
-    url: apiPath.ePharmacy.getCmsSettings().url
+    method: apiPath.ePharmacy.getCmsSettings(query).method,
+    url: apiPath.ePharmacy.getCmsSettings(query).url
   })
 }
 
