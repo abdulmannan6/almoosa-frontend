@@ -1317,5 +1317,7 @@
 "preorderNote": "Please note its a pre-order item. After place your order, an Al Moosa representative will contact you as soon as the item becomes available",
 "theRiderIsArrivedForDelivery": "The rider is arrived for delivery on",
 "outForDelivery": "Out For Delivery",
-"readyToShip": "Ready to Ship"
+"readyToShip": "Ready to Ship",
+"selectShippingMethod": "Select Shipping Method",
+"goToShippingMethod": "Go to Shipping Method"
 }

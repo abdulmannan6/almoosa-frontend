@@ -419,7 +419,7 @@
           <template v-if="this.products.length">
             <div class="delivery-method-btn" v-if="!productId">
               <button @click="goToDeliveryMethod()" class="w500">
-                {{ $t("select-delivery-method") }}
+                {{ $t("selectShippingMethod") }}
               </button>
             </div>
             <div class="delivery-method-btn" v-else>

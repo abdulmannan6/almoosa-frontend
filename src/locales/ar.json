@@ -1415,5 +1415,7 @@
   "productPublished": "تم نشر المنتجات بنجاح!",
   "freeProductOutOfStock": "المنتج المجاني غير متوفر",
   "invalidType": "نوع غير صالح",
-  "riderCannotDisabledItHasActiveOrders": "لا يمكن تعطيل المندوب لوجود طلبات نشطة لديه."
+  "riderCannotDisabledItHasActiveOrders": "لا يمكن تعطيل المندوب لوجود طلبات نشطة لديه.",
+  "selectShippingMethod": "اختر طريقة الشحن",
+  "goToShippingMethod": "انتقل إلى طريقة الشحن"
 }

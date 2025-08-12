@@ -135,7 +135,7 @@
                 <div class="brands-wrapper w300">
                     <div class="particular-brand" v-for="(brand, index) of brands"
                         @click="goToCategorizedProducts(brand, 'brand')" :class="{ first: index === 0 }">
-                        <div class="brand-circle">
+                        <div class="brand-circle brand">
                             <div class="image">
                                 <img :src="getPharmacyImageUrl(brand.IMAGE_URL)" alt="">
                             </div>
@@ -692,6 +692,21 @@ export default {
                         align-items: center;
                         padding: 1em;
 
+                        &.brand {
+                            padding: 0;
+                            overflow: hidden !important;
+
+                            &.brand-image {
+                                width: 100% hidden !important;
+                                height: 100% hidden !important;
+
+                                &.image {
+                                    width: 100% hidden !important;
+                                    height: 100% hidden !important;
+                                }
+                            }
+                        }
+
 
 
                         .category-image {
@@ -734,6 +749,7 @@ export default {
                         color: var(--theme-default);
                         text-align: center;
                         height: 50px;
+                        font-weight: bold;
                     }
                 }
             }
