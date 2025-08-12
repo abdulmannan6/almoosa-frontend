@@ -4,7 +4,8 @@ import { apiPath } from "../constants/apiPath";
 export const cmsPagesService = {
   fetchCmsPages,
   fetchCmsContentFields,
-  agreedTermV1
+  agreedTermV1,
+  fetchCmsPagesNew,
 }
 
 function fetchCmsPages(query) {
@@ -13,6 +14,14 @@ function fetchCmsPages(query) {
     url: apiPath.cmsPages.fetch(query).url,
   })
 }
+
+function fetchCmsPagesNew(query) {
+  return axios({
+    method: apiPath.cmsPages.fetchNew(query).method,
+    url: apiPath.cmsPages.fetchNew(query).url,
+  })
+}
+
 function fetchCmsContentFields(id) {
   return axios({
     method: apiPath.cmsPages.cmsContentFields(id).method,

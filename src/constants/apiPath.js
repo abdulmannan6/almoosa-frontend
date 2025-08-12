@@ -222,6 +222,7 @@ export const apiPath = {
 
     cmsPages: {
         fetch: (query) => getApiObject("get", "cms-content" + query),
+        fetchNew: (query) => getApiObject("get", "cms-content/fetch" + query),
         cmsContentFields: (id) => getApiObject("get", "cms-content-fields/" + id),
         agreedTerms: getApiObject("post", "agreed-terms"),
     },

@@ -67,7 +67,10 @@ export default {
   },
   components: {},
   computed: {
-    ...mapGetters("chat", ["getSelectedmessageTeam", "getSelectedmessageTeamRoom"]),
+    ...mapGetters("chat", [
+      "getSelectedmessageTeam",
+      "getSelectedmessageTeamRoom",
+    ]),
     ...mapGetters("user", ["getUserInfo"]),
   },
   mounted() {
@@ -87,7 +90,10 @@ export default {
   watch: {},
   methods: {
     ...mapActions("user", ["updateUserInfo", "setUserInfo"]),
-    ...mapActions("chat", ["setSelectedMessageTeam", "setSelectedMessageTeamRoom"]),
+    ...mapActions("chat", [
+      "setSelectedMessageTeam",
+      "setSelectedMessageTeamRoom",
+    ]),
 
     getComputedHTML(html) {
       if (this.getUserInfo) {
@@ -103,10 +109,14 @@ export default {
       return html;
     },
     getCmsPage(type) {
-      cmsPagesService.fetchCmsPages("?type=" + type).then(
+      cmsPagesService.fetchCmsPagesNew("?type=" + type).then(
         (res) => {
           if (res.data.status) {
-            this.chatCMS = res.data.data.items[0];
+            if (!res.data.data.items || res.data.data.items.length === 0) {
+              this.intiateChat();
+            } else {
+              this.chatCMS = res.data.data.items[0];
+            }
           } else {
             this.failureToast(res.data.message);
           }
@@ -134,7 +144,7 @@ export default {
         doctor_id: messageTeam.doctor.id || messageTeam.doctor_id || "",
         reference_type: "APPOINTMENT",
         reference_id: messageTeam.visit_no || "",
-        consent_id: this.chatCMS ? this.chatCMS.id : "",
+        consent_id: this.chatCMS ? this.chatCMS.id : null,
       };
       console.log("Initiating chat with data:", data);
       appointmentService.getIntiateChat(data).then(

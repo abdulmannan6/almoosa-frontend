@@ -72,7 +72,6 @@
                           <button @click="closeThread()" class="btn btn-secondary mr-3" type="button"
                             :disabled="is_close">
 
-                            {{ is_close }}
                             {{ $t("messageCareTeam.closeThread") }}
                           </button>
                         </template>
@@ -97,6 +96,12 @@
                       </ul>
                     </div>
                     <!-- chat-header end-->
+                    <div class="urgent-text d-flex justify-content-center align-items-center mb-2 mt-2 text-danger">
+                      <label>
+
+                        {{ $t("messageCareTeam.urgentText") }}
+                      </label>
+                    </div>
                     <div class="chat-history chat-msg-box custom-scrollbar" ref="chatContainer">
                       <ul>
                         <li v-for="(chat, index) in messages" :key="index" :class="{ clearfix: chat.sender == 0 }">

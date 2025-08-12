@@ -188,7 +188,7 @@ export default {
 
     async navigateToChat(appointment) {
       this.setSelectedPatient(appointment);
-
+      
       await this.initiateChat(appointment);
     },
   },
