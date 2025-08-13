@@ -947,6 +947,10 @@
   "doctorId": "Doctor ID:",
   "visitNo": "Visit No:",
   "closeThread": "Close Thread",
-  "closeThreadWarning": "If you close the thread, you will no longer be able to chat with the patient.",
-  "confirm": "Yes, Close"
+  "closeThreadWarning": "Would you like to close this thread?",
+  "confirm": "Yes, Close",
+  "reopenThreadWarning": "Would you like to reopen this thread?",
+  "reopenThread": "Reopen Thread",
+  "reopenThreadSuccess": "Thread Reopened Successfully",
+  "threadClosed": "Thread Closed Successfully"
 }

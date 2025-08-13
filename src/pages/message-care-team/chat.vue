@@ -70,11 +70,19 @@
                       <ul class="list-inline float-left float-sm-right chat-menu-icons">
                         <template v-if="isDoctor && !is_close">
                           <button @click="closeThread()" class="btn btn-secondary mr-3" type="button"
-                            :disabled="is_close">
+                            >
 
                             {{ $t("messageCareTeam.closeThread") }}
                           </button>
                         </template>
+                        <template v-if="isDoctor && is_close">
+                          <button @click="reopenThread()" class="btn btn-secondary mr-3" type="button"
+                            >
+
+                            {{ $t("reopenThread") }}
+                          </button>
+                        </template>
+
                         <!-- Search icon (shows only when search is closed) -->
                         <!-- <li class="list-inline-item search-wrapper" v-if="!isSearchOpen">
                           <a href="#" @click.prevent="isSearchOpen = true"><i class="icon-search"></i></a>
@@ -304,6 +312,11 @@ export default {
       if (this.$chatSocket) {
         this.setLoading(true);
 
+        this.$chatSocket.on("thread_reopened", (data) => {
+          console.log("Thread reopened:", data);
+          this.is_close = false;
+          this.successToast(data.message);
+        });
 
         this.$chatSocket.on("thread_closed", (data) => {
           this.is_close = true;
@@ -363,13 +376,35 @@ export default {
 
 
       } else {
-        console.error("🚫 No socket instance found on this.$socket");
+        console.error(" No socket instance found on this.$socket");
       }
+    },
+    reopenThread() {
+      console.warn("Reopening thread...");
+      const threadId = this.thread_id;
+      if (!threadId) {
+        console.warn("Thread ID is missing");
+        return;
+      }
+
+      this.confirmIconModal(
+        this.$t("reopenThread"),
+        this.$t("reopenThreadWarning"),
+        "m-info",
+        this.$t("ok"),
+        this.$t("cancel")
+      ).then((result) => {
+        if (result.value) {
+          const payload = { thread_id: threadId };
+          this.$chatSocket.emit("reopen_thread", payload);
+        } else {
+        }
+      });
     },
     closeThread() {
       const threadId = this.thread_id
       if (!threadId) {
-        console.warn("❌ Thread ID is missing");
+        console.warn("Thread ID is missing");
         return;
       }
 

@@ -942,5 +942,9 @@
   "encounterId": "رقم اللقاء",
   "doctorId": "رقم الطبيب",
   "visitNo": "رقم الزيارة",
-  "reportId": "رقم التقرير:"
+  "reportId": "رقم التقرير:",
+  "reopenThreadWarning": "هل أنت متأكد أنك تريد إعادة فتح هذه المحادثة؟",
+  "reopenThread": "إعادة فتح المحادثة",
+  "closeThreadWarning": "هل أنت متأكد أنك تريد إغلاق هذه المحادثة؟",
+  "closeThread": "إغلاق المحادثة"
 }
