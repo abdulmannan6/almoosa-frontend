@@ -112,7 +112,7 @@
                                 <img :src="getPharmacyImageUrl(category.IMAGE_URL)" alt="">
                             </div>
                         </div>
-                        <div class="brand-title">
+                        <div class="brand-title w600">
                             {{ getLangSpecifiedString(category.NAME_EN, category.NAME_AR) }}
                         </div>
                     </div>
@@ -140,7 +140,7 @@
                                 <img :src="getPharmacyImageUrl(brand.IMAGE_URL)" alt="">
                             </div>
                         </div>
-                        <div class="brand-title">
+                        <div class="brand-title w600">
                             {{ getLangSpecifiedString(brand.NAME_EN, brand.NAME_AR) }}
                         </div>
                     </div>
@@ -696,14 +696,10 @@ export default {
                             padding: 0;
                             overflow: hidden !important;
 
-                            &.brand-image {
+                            .image {
                                 width: 100% hidden !important;
                                 height: 100% hidden !important;
-
-                                &.image {
-                                    width: 100% hidden !important;
-                                    height: 100% hidden !important;
-                                }
+                                max-width: 100% !important;
                             }
                         }
 
@@ -729,13 +725,10 @@ export default {
 
                         .image {
                             max-width: 90%;
-                            // width: 120px;
-                            // height: 56px;
 
                             img {
                                 width: 100%;
                                 height: 100%;
-                                // object-fit: cover;
                                 object-fit: contain;
                             }
                         }
@@ -744,12 +737,11 @@ export default {
                     .brand-title {
                         word-wrap: break-word;
                         font-size: 16px;
-                        font-weight: 500;
                         text-transform: uppercase;
                         color: var(--theme-default);
                         text-align: center;
                         height: 50px;
-                        font-weight: bold;
+                        font-weight: 400;
                     }
                 }
             }

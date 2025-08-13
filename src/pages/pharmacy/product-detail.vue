@@ -39,23 +39,15 @@
               </div>
             </div>
             <div class="btn-group w200">
-              <!-- <div class="iconed-button green">
-                                <div class="icon">
-                                    <img src="../../assets/images/pharmacy/award_star.svg" alt="">
-                                </div>
-                                <div class="btn-title">
-                                    {{ $t('plus-points', {points: 10}) }}
-                                </div>
-                            </div> -->
-              <div class="iconed-button" v-if="product.PRODUCT_IS_MEDICAL_DEVICE">
+              <!-- <div class="iconed-button" v-if="product.PRODUCT_IS_MEDICAL_DEVICE">
                 <div class="icon">
                   <img src="../../assets/images/pharmacy/medical-device.svg" alt="" />
                 </div>
                 <div class="btn-title">
                   {{ $t("device") }}
                 </div>
-              </div>
-              <div class="iconed-button">
+              </div> -->
+              <div class="iconed-button generic-button">
                 <div class="icon">
                   <img src="../../assets/images/pharmacy/paracetamol.svg" alt="" />
                 </div>
@@ -64,7 +56,7 @@
                 </div>
               </div>
             </div>
-            <div class="brand-info">
+            <div class="brand-info" v-if="showBrand()">
               <span class="brand-title"> {{ $t("brand") }}: </span>
               <span class="brand-name">
                 {{
@@ -88,7 +80,8 @@
                 <div class="quantity">
                   <span>{{ product.CART_COUNT }}</span>
                 </div>
-                <div class="operator-icon" @click="decreaseProductQuantity()">
+                <div class="operator-icon" @click="decreaseProductQuantity()"
+                  :class="{ disabled: !canDecreaseProductQuantity() }">
                   <img src="../../assets/images/pharmacy/minus-operator.svg" alt="" />
                 </div>
               </div>
@@ -229,6 +222,9 @@ export default {
       }
 
       this.descriptions[index].isOpened = !this.descriptions[index].isOpened;
+    },
+    showBrand() {
+      return this.product.PRODUCT_BRAND_NAME_EN || this.product.PRODUCT_BRAND_NAME_AR
     },
     handleBuyNow() {
       // if (this.isUserAuthenticated) {
@@ -388,8 +384,6 @@ export default {
         }).catch(() => {
           this.increaseQuantity();
         })
-      } else {
-        this.warningToast(this.$t("productStockFull"));
       }
     },
     isBuyXGetXOffer() {
@@ -506,8 +500,7 @@ export default {
         }
       }
 
-      return `${this.formatProductPrice(price)}${this.product.CART_COUNT ? ` (${this.product.CART_COUNT}x)` : ""
-        }`;
+      return `${this.formatProductPrice(price)}`;
     },
   },
   mounted() {
@@ -685,6 +678,12 @@ export default {
           padding: 0 1em;
           background: var(--theme-secondary);
 
+          &.generic-button {
+            min-height: 50px !important;
+            height: unset !important;
+            padding: .5em 1em !important;
+          }
+
           @media screen and (max-width: 635px) {
             width: 100%;
             align-items: center;
@@ -771,6 +770,11 @@ export default {
 
         .operator-icon {
           cursor: pointer;
+
+          &.disabled {
+            cursor: no-drop;
+            opacity: .5;
+          }
         }
       }
 

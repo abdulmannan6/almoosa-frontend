@@ -38,6 +38,11 @@ export const ORDER_MODES = {
     FAST_DELIVERY: 'fast_delivery'
 }
 
+export const DELIVERY_TYPES = {
+    PICKUP: 'pickup',
+    HOME_DELIVERY: 'home_delivery'
+}
+
 export const ORDER_TYPES = {
     PRE_ORDER: 'pre_order'
 }

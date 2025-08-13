@@ -56,10 +56,10 @@
               <div class="particular-option" v-for="option of subDeliveryTypes" :class="{
                 active: subDeliveryType === option.value,
                 disabled:
-                  fastModes.includes(option.title) &&
+                  // fastModes.includes(option.title) &&
                   ((option.title === 'pickup-now' && !isPickupNowAllowed()) ||
                     (option.title === 'fast-delivery' &&
-                      !isFastDeliveryAllowed())),
+                      !isFastDeliveryAllowed()) || (option.title === 'regular-pickup' && !isRegularPickupAllowed()) || (option.title === 'normal-delivery' && !isNormalDeliveryAllowed())),
               }" @click="onSubDeliveryTypeChange(option)">
                 <div class="radio-field">
                   <input type="radio" :checked="subDeliveryType === option.value" />
@@ -71,7 +71,6 @@
             </div>
 
             <div class="side-info pickup" v-if="
-              deliveryType === 'home_delivery' &&
               subDeliveryType === 'fast_delivery' && isDescriptionAvailable(fastDeliveryCharges)
             ">
               <div class="info-icon">
@@ -297,7 +296,7 @@ import DatePicker from "vue2-datepicker";
 import "vue2-datepicker/index.css";
 import "vue2-datepicker/locale/ar";
 import "vue2-datepicker/locale/en";
-import { OFFER_TYPES } from "../../constants/epharmacy";
+import { DELIVERY_TYPES, OFFER_TYPES, ORDER_MODES } from "../../constants/epharmacy";
 export default {
   name: "delivery-method",
   components: {
@@ -529,7 +528,7 @@ export default {
     isPickupNowAllowed() {
       if (
         !this.pharmacySchedule.length ||
-        !Object.keys(this.orderTimeSettings).length
+        !Object.keys(this.orderTimeSettings).length || (!this.pickupNowDetail || !this.pickupNowDetail.STATUS)
       )
         return false;
       const now = new Date();
@@ -555,8 +554,14 @@ export default {
         return isAllowed;
       }
     },
+    isNormalDeliveryAllowed() {
+      return Object.keys(this.homeDeliveryDetail).length && this.homeDeliveryDetail.STATUS
+    },
+    isRegularPickupAllowed() {
+      return Object.keys(this.regularPickupDetail).length && this.regularPickupDetail.STATUS
+    },
     isFastDeliveryAllowed() {
-      if (!this.pharmacySchedule.length || !Object.keys(this.orderTimeSettings).length) return false;
+      if (!this.pharmacySchedule.length || !Object.keys(this.orderTimeSettings).length || (!this.fastDeliveryDetail || !this.fastDeliveryDetail.STATUS)) return false;
       const now = new Date();
       const dayIndex = now.getDay();
       const day = this.pharmacySchedule[dayIndex];
@@ -581,26 +586,37 @@ export default {
         return isAllowed;
       }
     },
-    onDeliveryTypeChange(deliveryType) {
-      this.deliveryType = deliveryType;
-      this.subDeliveryType =
-        deliveryType === "pickup" ? "regular_pickup" : "normal_delivery";
+    resetDateTime() {
       this.order.time = "";
       this.selectedDate = '';
       this.order.date = "";
       this.getOrderSlots();
       this.slotsToRender = [];
-      this.order.time = '';
-      this.order.date = '';
-      this.selectedDate = ''
+    },
+    onDeliveryTypeChange(deliveryType) {
+      this.deliveryType = deliveryType;
+      if (deliveryType === 'pickup' && this.isRegularPickupAllowed()) {
+        this.subDeliveryType = 'regular_pickup';
+        this.resetDateTime();
+      } else if (deliveryType !== 'pickup' && this.isNormalDeliveryAllowed()) {
+        this.subDeliveryType = 'normal_delivery';
+        this.resetDateTime();
+      }
+      // this.subDeliveryType =
+      //   deliveryType === "pickup" ? "regular_pickup" : "normal_delivery";
+      // this.order.time = "";
+      // this.selectedDate = '';
+      // this.order.date = "";
+      // this.getOrderSlots();
+      // this.slotsToRender = [];
     },
     onSubDeliveryTypeChange(subDeliveryType) {
       const { title } = subDeliveryType;
       if (
-        this.fastModes.includes(title) &&
         ((title === "pickup-now" && !this.isPickupNowAllowed()) ||
-          (title === "fast-delivery" && !this.isFastDeliveryAllowed()))
+          (title === "fast-delivery" && !this.isFastDeliveryAllowed()) || (title === 'normal-delivery' && !this.isNormalDeliveryAllowed()) || (title === 'regular-pickup' && !this.isRegularPickupAllowed()))
       ) {
+        this.warningToast(this.$t('currentlyServiceNotAvailable'));
         return;
       }
       this.subDeliveryType = subDeliveryType.value;
@@ -748,9 +764,12 @@ export default {
             ...fastDeliveryCharges,
             VALUE_NUMERIC: fastDeliveryAmount.VALUE_NUMERIC,
           };
-        }
 
-        // this.getAvailableSlots();
+
+          if (!this.isSelectedOrderModeAllowed()) {
+            this.subDeliveryType = '';
+          }
+        }
       });
     },
     isDescriptionAvailable(description) {
@@ -899,99 +918,125 @@ export default {
 
       return defectedProduct;
     },
+    isSelectedOrderModeAllowed() {
+      let isAllowed = true;
+      if (this.deliveryType === DELIVERY_TYPES.PICKUP) {
+        if (this.subDeliveryType === ORDER_MODES.PICKUP_NOW && !this.isPickupNowAllowed()) {
+          isAllowed = false;
+        } else if (this.subDeliveryType === ORDER_MODES.REGULAR_PICKUP && !this.isRegularPickupAllowed()) {
+          isAllowed = false;
+        }
+      } else {
+        if (this.subDeliveryType === ORDER_MODES.NORMAL_DELIVERY && !isNormalDeliveryAllowed()) {
+          isAllowed = false;
+        } else if (this.subDeliveryType === ORDER_MODES.FAST_DELIVERY && !this.isFastDeliveryAllowed()) {
+          isAllowed = false;
+        }
+      }
+
+      return isAllowed;
+    },
+    hasSelectedOrderMode() {
+      console.log(this.subDeliveryType, 'this.subDelivery tpye')
+      return !!this.subDeliveryType;
+    },
     handleCheckout() {
-      if (!this.isAnyProductOutOfStock()) {
-        if (!this.isAnyProductOfferExpired()) {
-          if (!this.isAnyProductQuantityExceedsStock()) {
-            if (this.acceptPolicy) {
-              if (
-                this.isPrescriptionRequired &&
-                !this.order.prescriptions.length
-              ) {
-                this.warningToast(this.$t("prescriptionRequired"));
-                this.$router.push({ name: "Add To Cart" });
-              } else {
+      if (this.hasSelectedOrderMode()) {
+        if (!this.isAnyProductOutOfStock()) {
+          if (!this.isAnyProductOfferExpired()) {
+            if (!this.isAnyProductQuantityExceedsStock()) {
+              if (this.acceptPolicy) {
                 if (
-                  this.subDeliveryType === "normal_delivery" ||
-                  this.subDeliveryType === "regular_pickup"
+                  this.isPrescriptionRequired &&
+                  !this.order.prescriptions.length
                 ) {
-                  if (!this.order.time || !this.order.date) {
-                    this.warningToast(this.$t("timeAndDateRequired"));
-                  } else {
-                    if (
-                      !this.isDateTimeInFuture(this.order.date, this.order.time)
-                    ) {
-                      this.warningToast(this.$t("dateAndTimeAreInThePast"));
-                    }
-                    // else if (
-                    //   !this.isDateTimeWithinFiveDays(
-                    //     this.order.date,
-                    //     this.order.time
-                    //   )
-                    // ) {
-                    //   this.warningToast(
-                    //     this.$t("orderScheduleMustBeInside5Days")
-                    //   );
-                    // }
-                    else if (!this.isWalletDataAvailable()) {
-                      return;
+                  this.warningToast(this.$t("prescriptionRequired"));
+                  this.$router.push({ name: "Add To Cart" });
+                } else {
+                  if (
+                    this.subDeliveryType === "normal_delivery" ||
+                    this.subDeliveryType === "regular_pickup"
+                  ) {
+                    if (!this.order.time || !this.order.date) {
+                      this.warningToast(this.$t("timeAndDateRequired"));
                     } else {
-                      if (this.deliveryType === "home_delivery") {
-                        if (!this.currentDeliveryAddress) {
-                          this.warningToast(this.$t("deliveryAddressRequired"));
-                        } else {
-                          if (this.isMyDistanceMoreThanMaxDistance) {
-                            this.warningToast(
-                              this.$t("addressMustBeWithinRadius", {
-                                radius: this.deliverySettings.maxAreaOfDelivery,
-                              })
-                            );
-                          } else {
-                            this.createOrder();
-                          }
-                        }
+                      if (
+                        !this.isDateTimeInFuture(this.order.date, this.order.time)
+                      ) {
+                        this.warningToast(this.$t("dateAndTimeAreInThePast"));
+                      }
+                      // else if (
+                      //   !this.isDateTimeWithinFiveDays(
+                      //     this.order.date,
+                      //     this.order.time
+                      //   )
+                      // ) {
+                      //   this.warningToast(
+                      //     this.$t("orderScheduleMustBeInside5Days")
+                      //   );
+                      // }
+                      else if (!this.isWalletDataAvailable()) {
+                        return;
                       } else {
-                        this.createOrder();
+                        if (this.deliveryType === "home_delivery") {
+                          if (!this.currentDeliveryAddress) {
+                            this.warningToast(this.$t("deliveryAddressRequired"));
+                          } else {
+                            if (this.isMyDistanceMoreThanMaxDistance) {
+                              this.warningToast(
+                                this.$t("addressMustBeWithinRadius", {
+                                  radius: this.deliverySettings.maxAreaOfDelivery,
+                                })
+                              );
+                            } else {
+                              this.createOrder();
+                            }
+                          }
+                        } else {
+                          this.createOrder();
+                        }
                       }
                     }
-                  }
-                } else if (this.deliveryType === "home_delivery") {
-                  if (!this.currentDeliveryAddress) {
-                    this.warningToast(this.$t("deliveryAddressRequired"));
+                  } else if (this.deliveryType === "home_delivery") {
+                    if (!this.currentDeliveryAddress) {
+                      this.warningToast(this.$t("deliveryAddressRequired"));
+                    } else if (
+                      this.subDeliveryType === "fast_delivery" &&
+                      !this.isFastDeliveryAllowed()
+                    ) {
+                      this.warningToast(
+                        this.$t("fastDeliveryTimeIsNotAvailable")
+                      );
+                    } else {
+                      this.createOrder();
+                    }
                   } else if (
-                    this.subDeliveryType === "fast_delivery" &&
-                    !this.isFastDeliveryAllowed()
+                    this.subDeliveryType === "pickup_now" &&
+                    !this.isPickupNowAllowed()
                   ) {
-                    this.warningToast(
-                      this.$t("fastDeliveryTimeIsNotAvailable")
-                    );
+                    this.warningToast(this.$t("pickupNowTimeIsNotAvailable"));
                   } else {
                     this.createOrder();
                   }
-                } else if (
-                  this.subDeliveryType === "pickup_now" &&
-                  !this.isPickupNowAllowed()
-                ) {
-                  this.warningToast(this.$t("pickupNowTimeIsNotAvailable"));
-                } else {
-                  this.createOrder();
                 }
+              } else {
+                this.warningToast(this.$t("acceptThePolicyToCheckout"));
               }
-            } else {
-              this.warningToast(this.$t("acceptThePolicyToCheckout"));
             }
+          } else {
+            this.warningToast(this.$t("plsRemoveExpiredOfferToProceed"));
           }
         } else {
-          this.warningToast(this.$t("plsRemoveExpiredOfferToProceed"));
+          this.warningToast(this.$t("removeOutOfStockProducts"));
         }
       } else {
-        this.warningToast(this.$t("removeOutOfStockProducts"));
+        this.warningToast(this.$t('orderModeRequire'));
       }
     },
     isWalletDataAvailable() {
       if (this.order.payment_method === "wallet") {
         if (!this.order.wallet_amount) {
-          this.warningToast(this.$t("pharmacist.selectWalletAmount"));
+          this.warningToast(this.$t("selectWalletAmount"));
           // this.navigateTo('Add To Cart');
           return false;
         } else {

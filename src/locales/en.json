@@ -1319,5 +1319,7 @@
 "outForDelivery": "Out For Delivery",
 "readyToShip": "Ready to Ship",
 "selectShippingMethod": "Select Shipping Method",
-"goToShippingMethod": "Go to Shipping Method"
+"goToShippingMethod": "Go to Shipping Method",
+"currentlyServiceNotAvailable": "Currently Service Not Available",
+"orderModeRequire": "ORDER MODE is Required"
 }

@@ -22,7 +22,7 @@
                 </div>
             </div>
 
-            <div class="brands-wrapper w300" :class="{short: brands.length < 7}">
+            <div class="brands-wrapper w300" :class="{ short: brands.length < 7 }">
                 <div class="particular-brand" v-for="(brand, index) of brands" @click="goToBrandProducts(brand)"
                     :class="{ first: index === 0 }">
                     <div class="brand-circle">
@@ -62,16 +62,16 @@
 
 
         .data-not-found {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        width: 100%;
-        height: 70vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 70vh;
 
-        @media screen and (max-width: 920px){
-            height: 50vh;
+            @media screen and (max-width: 920px) {
+                height: 50vh;
+            }
         }
-    }
 
         .section-header {
             width: 100%;
@@ -88,26 +88,23 @@
             }
         }
 
-// this is other code
-.products-wrapper {
-                    width: 100%;
-                    display: grid;
-                    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-                    gap: 1em;
-                    @media screen and(max-width:457px){
+        // this is other code
+        .products-wrapper {
+            width: 100%;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1em;
+
+            @media screen and(max-width:457px) {
                 display: flex;
-            justify-content: center;
-            flex-wrap: wrap;
-    }
+                justify-content: center;
+                flex-wrap: wrap;
+            }
 
             &.short {
                 display: flex;
                 gap: 1.6em;
                 flex-wrap: wrap;
-
-                /* .particular-product {
-                    width: 180px;
-                } */
             }
         }
 
@@ -120,23 +117,17 @@
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
             gap: 1em;
-            // @media screen and (max-width: 1280px) {
-            //     display: grid;
-            //     grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-            // }
-            @media screen and(max-width:457px){
+
+            @media screen and(max-width:457px) {
                 display: flex;
-            justify-content: center;
-            flex-wrap: wrap;
-    }
+                justify-content: center;
+                flex-wrap: wrap;
+            }
+
             &.short {
                 display: flex;
                 gap: 1.6em;
                 flex-wrap: wrap;
-
-                /* .particular-product {
-                    width: 180px;
-                } */
             }
 
             .particular-brand {
@@ -164,20 +155,7 @@
                     display: flex;
                     justify-content: center;
                     align-items: center;
-                    padding: 1em;
-
-
-
-                    .category-image {
-                        object-fit: cover;
-                        display: flex;
-                        align-items: center;
-                        justify-content: center;
-
-                        img {
-                            width: 40px;
-                        }
-                    }
+                    overflow: hidden;
 
                     .brand-image {
                         object-fit: cover;
@@ -187,14 +165,12 @@
                     }
 
                     .image {
-                        max-width: 70%;
-                        // width: 120px;
-                        // height: 56px;
+                        width: 100%;
+                        height: 100%;
 
                         img {
                             width: 100%;
                             height: 100%;
-                            // object-fit: cover;
                             object-fit: contain;
                         }
                     }
