@@ -49,7 +49,8 @@ export const EPharmacyService = {
   reorderProducts,
   getOrderPolicies,
   getUserOrderById,
-  getOrderSlots
+  getOrderSlots,
+  viewProductDetail
 }
 
 
@@ -202,6 +203,14 @@ function validateCoupon(code) {
   return axios({
     method: apiPath.ePharmacy.validateCoupon(code).method,
     url: apiPath.ePharmacy.validateCoupon(code).url
+  })
+}
+
+function viewProductDetail(data) {
+  return axios({
+    method: apiPath.ePharmacy.viewProductDetail().method,
+    url: apiPath.ePharmacy.viewProductDetail().url,
+    data
   })
 }
 

@@ -206,6 +206,7 @@ export default {
       this.productId = query.id;
       this.getProductDetail();
       this.getRelatedProducts();
+      if (userService.isAuthenticatedUser()) this.viewProductDetail();
     },
   },
   methods: {
@@ -455,6 +456,12 @@ export default {
         }
       });
     },
+    viewProductDetail() {
+      const body = { PRODUCT_ID: +this.productId }
+      EPharmacyService.viewProductDetail(body).then((resp) => {
+        const { status = false } = resp.data || {};
+      })
+    },
     getRelatedProducts() {
       this.relatedProducts = [];
       EPharmacyService.getRelatedProducts(this.productId).then((resp) => {
@@ -512,6 +519,7 @@ export default {
     }
     this.getProductDetail();
     this.getRelatedProducts();
+    if (userService.isAuthenticatedUser()) this.viewProductDetail();
   },
 };
 </script>

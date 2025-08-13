@@ -138,7 +138,6 @@ export default {
       }
     },
     isFavoriteProduct() {
-      console.log(this.product.IS_FAVORITE || this.product.IS_COMBO_FAVORITE, 'this.product.IS_FAVORITE || this.product.IS_COMBO_FAVORITE')
       return this.isComboProduct() ? this.product.IS_COMBO_FAVORITE : this.product.IS_FAVORITE;
     },
     isPreOrderItem() {

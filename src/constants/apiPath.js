@@ -306,6 +306,7 @@ export const apiPath = {
         reorderProducts: (orderId) => getApiObject('post', `orders/${orderId}/reorder`),
         getOrderPolicies: (query) => getApiObject('get', 'order-policy' + query),
         getUserOrderById: (orderId) => getApiObject('get', `orders/${orderId}/get-one`),
-        getOrderSlots: (type) => getApiObject('get', `orders/${type}/slots`)
+        getOrderSlots: (type) => getApiObject('get', `orders/${type}/slots`),
+        viewProductDetail: () => getApiObject('post', `viewed`)
     }
 }

@@ -71,15 +71,15 @@
             </div>
 
             <div class="side-info pickup" v-if="
-              subDeliveryType === 'fast_delivery' && isDescriptionAvailable(fastDeliveryCharges)
+              subDeliveryType === 'fast_delivery' && isDescriptionAvailable(fastDeliveryDetail)
             ">
               <div class="info-icon">
                 <img src="../../assets/images/pharmacy/info-green-icon.svg" alt="" />
               </div>
               <div class="description w200">
                 <span v-html="getLangSpecifiedString(
-                  fastDeliveryCharges.VALUE_EN,
-                  fastDeliveryCharges.VALUE_AR
+                  fastDeliveryDetail.VALUE_EN,
+                  fastDeliveryDetail.VALUE_AR
                 )
                   "></span>
                 <span class="amount w500">{{ $t("SAR") }} {{ fastDeliveryCharges.VALUE_NUMERIC }}</span>
@@ -87,10 +87,7 @@
               </div>
             </div>
           </div>
-          <div class="pickup-time-section" v-if="
-            subDeliveryType !== 'fast_delivery' &&
-            subDeliveryType !== 'pickup_now'
-          ">
+          <div class="pickup-time-section" v-if="showDateTimeSection()">
             <div class="heading">
               <span v-if="
                 deliveryType === 'home_delivery' &&
@@ -150,7 +147,7 @@
             )
               "></div>
           </div>
-          <div class="side-info" v-else-if="subDeliveryType === 'fast_delivery' && isDescriptionAvailable(fastDeliveryDetail)
+          <!-- <div class="side-info" v-else-if="subDeliveryType === 'fast_delivery' && isDescriptionAvailable(fastDeliveryDetail)
           ">
             <div class="info-icon">
               <img src="../../assets/images/pharmacy/info-green-icon.svg" alt="" />
@@ -160,7 +157,7 @@
               fastDeliveryDetail.VALUE_AR
             )">
             </div>
-          </div>
+          </div> -->
         </div>
       </div>
 
@@ -425,6 +422,25 @@ export default {
       "clearCartProducts",
       "removeOrderData",
     ]),
+    showDateTimeSection() {
+      let canShow = true;
+      const fastModes = [
+        ORDER_MODES.FAST_DELIVERY,
+        ORDER_MODES.PICKUP_NOW
+      ]
+
+      if (fastModes.includes(this.subDeliveryType) || !this.hasSelectedOrderMode()) {
+        canShow = false;
+      } else {
+        if (this.subDeliveryType === ORDER_MODES.NORMAL_DELIVERY && !this.isNormalDeliveryAllowed()) {
+          canShow = false;
+        } else if (this.subDeliveryType === ORDER_MODES.REGULAR_PICKUP && !this.isRegularPickupAllowed()) {
+          canShow = false;
+        }
+      }
+
+      return canShow;
+    },
 
 
     goToReturnPolicy() {
@@ -601,7 +617,10 @@ export default {
       } else if (deliveryType !== 'pickup' && this.isNormalDeliveryAllowed()) {
         this.subDeliveryType = 'normal_delivery';
         this.resetDateTime();
+      } else {
+        this.subDeliveryType = ''
       }
+
       // this.subDeliveryType =
       //   deliveryType === "pickup" ? "regular_pickup" : "normal_delivery";
       // this.order.time = "";
@@ -669,7 +688,6 @@ export default {
           let homeDelivery;
           let pickupAddress;
           let fastDeliveryCharges;
-          let fastDeliveryAmount;
           let pharmacyLatitude;
           let pharmacyLongitude;
           let regularPickup;
@@ -707,17 +725,17 @@ export default {
               case "Pickup now":
                 pickupNow = setting;
                 break;
-              // case "Fast Delivery":
-              //   fastDelivery = setting;
-              //   break;
+              case "Fast Delivery":
+                fastDelivery = setting;
+                break;
               case "Pick Up Address":
                 pickupAddress = setting;
                 break;
-              case "Fast Delivery":
-                fastDeliveryCharges = setting;
-                break;
+              // case "Fast Delivery":
+              //   fastDeliveryCharges = setting;
+              //   break;
               case "Fast Shipping Charges":
-                fastDeliveryAmount = setting;
+                fastDeliveryCharges = setting;
                 this.deliverySettings.fastShippingCharges =
                   setting.VALUE_NUMERIC;
                 break;
@@ -760,10 +778,7 @@ export default {
           this.pickupNowDetail = pickupNow || this.pickupNowDetail;
           this.fastDeliveryDetail = fastDelivery || this.fastDeliveryDetail;
           this.pickupAddress = pickupAddress || this.pickupAddress;
-          this.fastDeliveryCharges = {
-            ...fastDeliveryCharges,
-            VALUE_NUMERIC: fastDeliveryAmount.VALUE_NUMERIC,
-          };
+          this.fastDeliveryCharges = fastDeliveryCharges
 
 
           if (!this.isSelectedOrderModeAllowed()) {
@@ -937,7 +952,6 @@ export default {
       return isAllowed;
     },
     hasSelectedOrderMode() {
-      console.log(this.subDeliveryType, 'this.subDelivery tpye')
       return !!this.subDeliveryType;
     },
     handleCheckout() {
