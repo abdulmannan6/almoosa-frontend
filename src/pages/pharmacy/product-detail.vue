@@ -20,7 +20,7 @@
                 )
               }}</span>
             </div>
-            <div class="limited-stock-section" v-if="product.PRODUCT_IS_LIMITED_STOCK">
+            <div class="limited-stock-section" v-if="isLimitedStock()">
               <div class="button-part">
                 <button>{{ $t("limited-stock") }}</button>
               </div>
@@ -31,7 +31,7 @@
             <div class="pre-order-btn action-btn" v-if="product.PRODUCT_IS_PRE_ORDER_ITEM">
               <button class="blue">{{ $t("pre-order") }}</button>
             </div>
-            <div class="notify-availability" v-if="product.PRODUCT_IS_NO_STOCK">
+            <div class="notify-availability" v-if="isOutOfStock()">
               <div class="btn-wrapper">
                 <button :class="{ notify: product.NOTIFY_WHEN_AVAILABLE }" @click="toggleNotifyAvailability()">
                   {{ $t("notify-when-available") }}
@@ -67,7 +67,7 @@
                 }}
               </span>
             </div>
-            <div class="price-info">
+            <div class="price-info" v-if="!isOutOfStock()">
               <div class="price">
                 <span dir="ltr"><img src="../../assets/images/pharmacy/riyal-green.svg" /> {{ getProductPrice }}</span>
               </div>
@@ -238,6 +238,12 @@ export default {
       //     this.toggleAuthDialog();
       // }
     },
+    isLimitedStock() {
+      return this.product.PRODUCT_IS_LIMITED_STOCK && !this.product.PRODUCT_IS_NO_STOCK;
+    },
+    isOutOfStock() {
+      return this.product.PRODUCT_IS_NO_STOCK && !this.product.PRODUCT_IS_PRE_ORDER_ITEM;
+    },
     goToCartPage(productId) {
       const query = {};
       if (productId) {
@@ -406,7 +412,7 @@ export default {
         if (status) {
           this.product = { ...resp.data.data, ...this.product };
           if (this.isPreOrderItem()) {
-            this.product.STOCK_SELLING_PRICE = this.product.PRODUCT_PRICE || 0;
+            this.product.STOCK_SELLING_PRICE = this.product.STOCK_SELLING_PRICE ? this.product.STOCK_SELLING_PRICE : (this.product.PRODUCT_PRICE || 0)
             this.product.PRODUCT_IS_NO_STOCK = 0;
             this.product.PRODUCT_IS_LIMITED_STOCK = 0;
           }

@@ -534,7 +534,7 @@ export default {
       userService.getUserWalletAmount().then((resp) => {
         const { status, data = {} } = resp.data;
         if (status) {
-          this.userWalletAmount = data.wallet_balance || 0;
+          this.userWalletAmount = +data.wallet_balance || 0;
         }
       });
     },
@@ -829,7 +829,7 @@ export default {
         ...this.order,
         delivery_method: this.deliveryType,
         order_mode: this.subDeliveryType,
-        total_distance: this.myDistanceFromPharmacy,
+        total_distance: !Number.isFinite(this.myDistanceFromPharmacy) ? 0 : this.myDistanceFromPharmacy,
       };
       if (
         this.order.customWalletAmount &&
@@ -1652,7 +1652,9 @@ export default {
       );
     },
     showPaymentMethodSection() {
-      const canShow = !this.isUserPayingByWallet() || (this.isUserPayingByWallet() && this.paymentSummary.totalAmount.amount > this.userWalletAmount);
+      const partialCase = this.isUserPayingByWallet() && this.order.paymentSubType === 'partial' && +this.paymentSummary.totalAmount.amount > +this.order.customWalletAmount;
+      const fullCase = this.isUserPayingByWallet() && this.order.paymentSubType === 'full' && +this.paymentSummary.totalAmount.amount > +this.userWalletAmount;
+      const canShow = !this.isUserPayingByWallet() || (partialCase || fullCase);
       if (canShow) {
         if (this.order.payment_method !== 'hyperpay' && this.order.payment_method !== 'tamara') {
           this.order.payment_method = 'hyperpay';

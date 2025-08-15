@@ -14,6 +14,7 @@ var firebaseConfig = {
 firebase.initializeApp(firebaseConfig);
 let messaging = null;
 if ('serviceWorker' in navigator && firebase.messaging.isSupported()) {
+    console.log('supported here');
     let mode = process.env.NODE_ENV === 'production' ? 'prod' : 'testing'
     console.log(mode, 'mode')
     navigator.serviceWorker.register('/firebase-messaging-' + mode + '-sw.js')
