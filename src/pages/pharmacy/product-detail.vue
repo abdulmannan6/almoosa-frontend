@@ -106,33 +106,35 @@
         </div>
       </div>
 
-      <div class="description-section">
+      <div class="description-section" v-if="displayableDescriptions.length">
         <div class="description-header">
           <div class="heading">
             <span>{{ $t("description") }}</span>
           </div>
         </div>
         <div class="description-wrapper">
-          <div class="particular-description" v-for="(description, index) of descriptions">
-            <div class="question-part" @click="toggleAnswerDescription(index)">
-              <div class="q-left">
-                <div class="question-text w500">
-                  <span>{{ $t(description.question) }}</span>
+          <template v-for="(description, index) of descriptions">
+            <div class="particular-description" v-if="showDescription(description)">
+              <div class="question-part" @click="toggleAnswerDescription(index)">
+                <div class="q-left">
+                  <div class="question-text w500">
+                    <span>{{ $t(description.question) }}</span>
+                  </div>
+                </div>
+                <div class="q-right">
+                  <div class="arrow-icon" :class="{ opened: description.isOpened }">
+                    <img src="../../assets/images/pharmacy/down-arrow.svg" alt="" />
+                  </div>
                 </div>
               </div>
-              <div class="q-right">
-                <div class="arrow-icon" :class="{ opened: description.isOpened }">
-                  <img src="../../assets/images/pharmacy/down-arrow.svg" alt="" />
-                </div>
+              <div class="answer-part" :ref="`description_${index}`" :class="{ opened: description.isOpened }">
+                <div class="w200" v-html="getLangSpecifiedString(
+                  description.answer_en || $t('noContentFound'),
+                  description.answer_ar || $t('noContentFound')
+                )"></div>
               </div>
             </div>
-            <div class="answer-part" :ref="`description_${index}`" :class="{ opened: description.isOpened }">
-              <div class="w200" v-html="getLangSpecifiedString(
-                description.answer_en || $t('noContentFound'),
-                description.answer_ar || $t('noContentFound')
-              )"></div>
-            </div>
-          </div>
+          </template>
         </div>
       </div>
 
@@ -159,7 +161,7 @@
 import ProductCard from "../../components/pharmacy/product-card.vue";
 import { mapActions } from "vuex";
 import { EPharmacyService, userService } from "../../services";
-import { OFFER_TYPES } from "../../constants/epharmacy";
+import { APP_LANGUAGES, OFFER_TYPES } from "../../constants/epharmacy";
 
 export default {
   components: {
@@ -211,6 +213,9 @@ export default {
   },
   methods: {
     ...mapActions("pharmacy", ["setCart", "clearCart", 'addCartProduct']),
+    showDescription(description) {
+      return !((this.getAppLanguage() === APP_LANGUAGES.ENGLISH && !description.answer_en) || (this.getAppLanguage() === APP_LANGUAGES.ARABIC && !description.answer_ar))
+    },
     toggleAnswerDescription(index) {
       if (!this.descriptions[index].isOpened) {
         const height = this.$refs[`description_${index}`][0].scrollHeight;
@@ -458,7 +463,6 @@ export default {
 
           this.descriptions[3].answer_ar = (this.product.PRODUCT_WARNINGS_AR || '') + (this.product.FREE_PRODUCT_WARNINGS_AR ? `${this.product.PRODUCT_WARNINGS_AR ? '<br/>' : ''}${this.product.FREE_PRODUCT_WARNINGS_AR}` : "");
           this.descriptions[3].answer_en = (this.product.PRODUCT_WARNINGS_EN || '') + (this.product.FREE_PRODUCT_WARNINGS_EN ? `${this.product.PRODUCT_WARNINGS_EN ? '<br/>' : ''}${this.product.FREE_PRODUCT_WARNINGS_EN}` : "");
-          console.log(this.descriptions, 'this.descriptions')
         }
       });
     },
@@ -486,6 +490,17 @@ export default {
       return this.product.status === "pre-order"
         ? this.pre_order_products
         : this.products;
+    },
+    displayableDescriptions() {
+      return this.descriptions.filter((description) => {
+        if (this.getAppLanguage() === APP_LANGUAGES.ENGLISH && !description.answer_en) {
+          return false;
+        } else if (this.getAppLanguage() === APP_LANGUAGES.ARABIC && !description.answer_ar) {
+          return false;
+        } else {
+          return true;
+        }
+      })
     },
     getProductPrice() {
       let price = this.product.STOCK_SELLING_PRICE;

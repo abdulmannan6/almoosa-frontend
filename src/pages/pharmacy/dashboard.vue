@@ -40,8 +40,8 @@
                     </div>
                 </div>
 
-                <div class="services-wrapper">
-                    <div class="service-card">
+                <div class="services-wrapper" dir="ltr">
+                    <div class="service-card" dir="ltr">
                         <div class="image-section">
                             <div class="image-background">
                                 <img src="../../assets/images/pharmacy/services-man.png" alt="">
@@ -63,7 +63,7 @@
                             </div>
                         </div>
                     </div>
-                    <div class="service-card">
+                    <div class="service-card" dir="ltr">
                         <div class="image-section">
                             <div class="image-background">
                                 <img src="../../assets/images/pharmacy/blue-half-eclipse.svg" alt="">
@@ -547,7 +547,15 @@ export default {
             height: 430px;
 
             @media screen and (max-width: 850px) {
-                height: unset !important;
+                height: 300px !important;
+            }
+
+            @media screen and (max-width: 720px) {
+                height: 250px !important;
+            }
+
+            @media screen and (max-width: 500px) {
+                height: 130px !important;
             }
 
             &.link {
@@ -557,7 +565,6 @@ export default {
             img {
                 width: 100%;
                 height: 100%;
-                /* object-fit: cover; */
                 border-radius: 14px;
                 display: block;
                 cursor: pointer;

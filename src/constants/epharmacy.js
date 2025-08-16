@@ -92,3 +92,8 @@ export const SLOT_TYPES = {
     REGULAR_PICKUP: 'regular_pickup',
     NORMAL_DELIVERY: 'normal_delivery'
 }
+
+export const APP_LANGUAGES = {
+    ENGLISH: 'en',
+    ARABIC: 'ar'
+}

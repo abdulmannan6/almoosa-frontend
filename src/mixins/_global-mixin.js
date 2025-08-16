@@ -1,6 +1,7 @@
 import { mapActions, mapGetters } from 'vuex';
 import { appointmentService, userService } from '../services';
 import { axios } from '../services/axios';
+import { APP_LANGUAGES } from '../constants/epharmacy';
 
 export default {
     data() {
@@ -907,6 +908,9 @@ export default {
         },
         triggerMarkAsReadListener(isSupport = false) {
             window.dispatchEvent(new CustomEvent('mark-as-read', { detail: { isSupport } }));
+        },
+        getAppLanguage() {
+            return document.dir === 'ltr' ? APP_LANGUAGES.ENGLISH : APP_LANGUAGES.ARABIC;
         }
     },
 }
