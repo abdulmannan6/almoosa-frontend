@@ -69,15 +69,13 @@
                       </div>
                       <ul class="list-inline float-left float-sm-right chat-menu-icons">
                         <template v-if="isDoctor && !is_close">
-                          <button @click="closeThread()" class="btn btn-secondary mr-3" type="button"
-                          >
+                          <button @click="closeThread()" class="btn btn-secondary mr-3" type="button">
 
                             {{ $t("messageCareTeam.closeThread") }}
                           </button>
                         </template>
                         <template v-if="isDoctor && is_close">
-                          <button @click="reopenThread()" class="btn btn-secondary mr-3" type="button"
-                          >
+                          <button @click="reopenThread()" class="btn btn-secondary mr-3" type="button">
 
                             {{ $t("reopenThread") }}
                           </button>
@@ -358,15 +356,15 @@ export default {
                 : null,
             }));
           }
-          // this.$nextTick(() => {
-          //   setTimeout(() => {
-          //     this.scrollToBottom();
-          //   }); // small delay so images/files render
-          // });
-          // setTimeout(() => {
-          //   this.setLoading(false);
-          // }, 1000);
-          this.setLoading(false);
+          this.$nextTick(() => {
+            setTimeout(() => {
+              this.scrollToBottom();
+            });
+          });
+          setTimeout(() => {
+            this.setLoading(false);
+          }, 1000);
+          // this.setLoading(false);
         });
 
         this.$chatSocket.on("new_message", (msg) => {
