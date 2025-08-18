@@ -69,7 +69,7 @@
                                 <img src="../../assets/images/pharmacy/blue-half-eclipse.svg" alt="">
                             </div>
                             <div class="person-image">
-                                <img src="../../assets/images/pharmacy/male-doctor.svg" alt="">
+                                <img src="../../assets/images/pharmacy/male-pharmacist.png" alt="">
                             </div>
                         </div>
                         <div class="consult-part">
@@ -107,8 +107,8 @@
                 <div class="brands-wrapper w300" :class="{ short: categories.length < 6 }">
                     <div class="particular-brand" v-for="(category, index) of categories"
                         @click="goToCategorizedProducts(category, 'category')" :class="{ first: index === 0 }">
-                        <div class="brand-circle">
-                            <div class="category-image">
+                        <div class="brand-circle brand">
+                            <div class="image">
                                 <img :src="getPharmacyImageUrl(category.IMAGE_URL)" alt="">
                             </div>
                         </div>
@@ -204,6 +204,7 @@ import "swiper/dist/css/swiper.css";
 import { EPharmacyService, userService } from '../../services';
 import { Carousel, Slide } from 'vue-carousel';
 import ConsultDoctor from '../../components/pharmacy/dialogs/consult-doctor.vue';
+import { mapActions, mapGetters } from 'vuex';
 export default {
     name: 'pharmacy-dashboard',
     components: {
@@ -252,6 +253,7 @@ export default {
         }
     },
     methods: {
+        ...mapActions('pharmacy', ['setHomeProducts']),
         goToBrandsListing() {
             this.navigateTo('Brands Listing');
         },
@@ -281,16 +283,31 @@ export default {
         goToOffersListing() {
             this.navigateTo('Offers Listing')
         },
-        getHomePageListing() {
-            EPharmacyService.homePageListing().then((resp) => {
-                const status = resp.data.status;
+        getHomePageListing(preventLoader = false) {
+            let query = '';
+            if (!preventLoader) {
+                this.setLoadingState(true);
+                query += '?keepLoading=true'
+            } else {
+                this.toggleCustomLoader();
+            }
+            EPharmacyService.homePageListing(query).then((resp) => {
+                const { status = false, data = {} } = resp.data;
                 if (status) {
-                    this.productSections = resp.data.data.items;
+                    this.productSections = [];
+                    this.productSections = data.items;
+                    this.setHomeProducts(data.items);
+                }
+            }).finally(() => {
+                if (!preventLoader) {
+                    this.setLoadingState(false)
+                } else {
+                    this.toggleCustomLoader();
                 }
             })
         },
         getBrands() {
-            const query = `?page=1&perPage=8&status=1`;
+            const query = `?page=1&perPage=7&status=1`;
             EPharmacyService.getBrands(query).then((resp) => {
                 const status = resp.data.status;
                 if (status) {
@@ -299,7 +316,7 @@ export default {
             })
         },
         getCategories() {
-            const query = `?page=1&perPage=8&status=1`;
+            const query = `?page=1&perPage=7&status=1`;
             EPharmacyService.getCategories(query).then((resp) => {
                 const status = resp.data.status
                 if (status) {
@@ -366,30 +383,39 @@ export default {
                 this.currentIndex = (this.currentIndex + 1) % this.offers.length;
             }, 2500);
         },
+        async getBannersData() {
+            Promise.all([this.getOffers(), this.getAnnouncements()]).then(([offers, announcements]) => {
+                this.offers = [...announcements, ...offers];
+                if (this.offers.length > 1) {
+                    setTimeout(() => {
+                        const slider = document.querySelector('.slider-wrapper');
+                        if (slider) {
+                            slider.style.animationDuration = `${this.offers.length * 3}s`;
+                        }
+                    }, 1000);
+                    this.startSlider();
+                }
+            });
+        }
 
     },
     mounted() {
-        this.getHomePageListing();
         this.getSymptoms();
         this.getCategories();
         this.getBrands();
-        Promise.all([this.getOffers(), this.getAnnouncements()]).then(([offers, announcements]) => {
-            this.offers = [...announcements, ...offers];
-            if (this.offers.length > 1) {
-                setTimeout(() => {
-                    const slider = document.querySelector('.slider-wrapper');
-                    if (slider) {
-                        slider.style.animationDuration = `${this.offers.length * 3}s`;
-                    }
-                }, 1000);
-                this.startSlider();
-            }
-        });
+        this.getBannersData();
+        if (this.homeProducts && this.homeProducts.length) {
+            this.productSections = [...this.homeProducts];
+            this.getHomePageListing(true);
+        } else {
+            this.getHomePageListing();
+        }
     },
 
     computed: {
+        ...mapGetters('pharmacy', ['homeProducts']),
         isRTL() {
-            return this.$i18n.locale === 'ar'; // or whatever your Arabic locale is
+            return this.$i18n.locale === 'ar';
         }
     },
 
@@ -401,7 +427,6 @@ export default {
 
 <style lang="scss" scoped>
 .pharmacy-dashboard-main {
-    /* max-width: var(--standard-max-width) !important; */
     width: var(--standard-width) !important;
     margin: auto;
     display: flex;
@@ -472,7 +497,15 @@ export default {
                     .person-image {
                         position: absolute;
                         top: 5px;
-                        left: 20px;
+                        left: 35px;
+                        width: 100px;
+                        height: 145px;
+
+                        img {
+                            width: 100%;
+                            height: 100%;
+                        }
+
                     }
                 }
 

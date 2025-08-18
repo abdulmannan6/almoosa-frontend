@@ -12,12 +12,12 @@
 
     <div class="middle-section">
       <div class="search-field-wrapper">
-        <div class="icon">
+        <div class="icon cp" @click="handleSearch">
           <img src="../../assets/images/header/white-search.svg" />
         </div>
         <div class="field">
           <input type="search" v-model="search" :placeholder="$t(searchFieldPlaceholder)" class="w300"
-            @input="handleSearchChange($event)">
+            @keyup.enter="handleSearch">
         </div>
       </div>
 
@@ -392,7 +392,6 @@ export default {
       showMyAccountDialog: false,
       showNotificationsDialog: false,
       searchFieldPlaceholder: 'search-for-products',
-      searchTimeout: null,
       search: ''
     };
   },
@@ -450,24 +449,21 @@ export default {
         this.searchFieldPlaceholder = 'search-for-products'
       }
     },
-    handleSearchChange(event) {
-      if (this.searchTimeout) clearTimeout(this.searchTimeout);
-      this.searchTimeout = setTimeout(() => {
-        const paths = ['/pharmacy/brands-listing', '/pharmacy/symptoms-listing', '/pharmacy/categories-listing'];
-        const search = event.target.value;
-        const { pathname } = window.location;
-        let routeNameToNavigate = 'Products Search';
-        if (paths.includes(pathname)) {
-          if (pathname === paths[0]) {
-            routeNameToNavigate = 'Brands Listing';
-          } else if (pathname === paths[1]) {
-            routeNameToNavigate = 'Symptoms Listing';
-          } else if (pathname === paths[2]) {
-            routeNameToNavigate = 'Categories Listing';
-          }
+    handleSearch() {
+      const paths = ['/pharmacy/brands-listing', '/pharmacy/symptoms-listing', '/pharmacy/categories-listing'];
+      const search = event.target.value;
+      const { pathname } = window.location;
+      let routeNameToNavigate = 'Products Search';
+      if (paths.includes(pathname)) {
+        if (pathname === paths[0]) {
+          routeNameToNavigate = 'Brands Listing';
+        } else if (pathname === paths[1]) {
+          routeNameToNavigate = 'Symptoms Listing';
+        } else if (pathname === paths[2]) {
+          routeNameToNavigate = 'Categories Listing';
         }
-        this.$router.push({ name: routeNameToNavigate, query: { search } });
-      }, 1000);
+      }
+      this.$router.push({ name: routeNameToNavigate, query: { search } });
     },
     goToOrders() {
       if (userService.isAuthenticatedUser()) {
@@ -483,7 +479,7 @@ export default {
       EPharmacyService.getCart().then((resp) => {
         const { status, data = {} } = resp.data;
         if (status) {
-          const { items: products = [] } = data;
+          const { items: products = [] } = data || {};
           let count = 0;
           products.forEach((product) => {
             count += product.CART_QUANTITY;

@@ -9,13 +9,13 @@ export default {
             restartEnabled: false,
             checkRoleFromUser: false,
             browserTimezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-            isWebView: false,
+            isWebView: false
         }
     },
     computed: {
         ...mapGetters("user", ["getUserRole", "getUserInfo", "getIsGuest", "getLoading"]),
         ...mapGetters("appointment", ["getSelectedAppointment"]),
-        ...mapGetters("pharmacy", ["openAuthDialog"]),
+        ...mapGetters("pharmacy", ["openAuthDialog", 'showCustomLoader']),
         isDoctor() {
             let roleLS = this.getLSRole();
             let roleS = this.getUserRole;
@@ -70,7 +70,7 @@ export default {
     },
     methods: {
         ...mapActions("appointment", ["setSelectedAppointment"]),
-        ...mapActions("pharmacy", ["setOpenAuthDialog"]),
+        ...mapActions("pharmacy", ["setOpenAuthDialog", 'setShowCustomLoader']),
         checkWebView() {
             this.isWebView = this.$route.meta.webview;
         },
@@ -911,6 +911,9 @@ export default {
         },
         getAppLanguage() {
             return document.dir === 'ltr' ? APP_LANGUAGES.ENGLISH : APP_LANGUAGES.ARABIC;
+        },
+        toggleCustomLoader() {
+            this.setShowCustomLoader(!this.showCustomLoader);
         }
     },
 }

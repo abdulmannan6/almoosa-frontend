@@ -169,6 +169,15 @@
         <div class="consultation-section standard-width">
           <div class="consultation-section--blocks three no-sub-title justify-content-center"
             :class="{ one: getUserInfo.isDependent }">
+            <div class="consultation-section--blocks--single large secondary flex-column-reverse"
+              @click="navigateTo('Pharmacy Dashboard')">
+              <div class="title">
+                {{ $t("epharmacy") }}
+              </div>
+              <div class="icon circle-shape">
+                <pharmacy-svg />
+              </div>
+            </div>
             <div class="consultation-section--blocks--single large primary flex-column-reverse"
               @click="findASpecialist('onsite')">
               <div class="title">
@@ -185,12 +194,12 @@
                 <on-site-svg />
               </div>
             </div>
-            <div class="consultation-section--blocks--single large secondary flex-column-reverse"
-              @click="findASpecialist('online')">
-              <!-- <div class="new-badge">
+            <!-- <div class="consultation-section--blocks--single large secondary flex-column-reverse"
+              @click="findASpecialist('online')"> -->
+            <!-- <div class="new-badge">
                 <new-badge-svg />
               </div> -->
-              <div class="title">
+            <!-- <div class="title">
                 {{ $t("modules.Remote Consultations") }}
                 <div class="sub-title">
                   {{
@@ -203,7 +212,7 @@
               <div class="icon circle-shape">
                 <remote-consultation-svg />
               </div>
-            </div>
+            </div> -->
             <div class="consultation-section--blocks--single large tertiary flex-column-reverse"
               @click="onSpotConsultation()">
               <div class="title custom-color">
@@ -257,8 +266,8 @@
               :key="'dashboard-item-' + index" @click="
                 item.link === 'queue-system' // Check if the item is the 'Queue System'
                   ? handleQueueSystemClick()
-                  : item.link
-                    ? navigateTo(item.link, item.param, item.external) // Existing navigation logic
+                  : item.link === 'remote-consultations' ? findASpecialist('online') : item.link ?
+                    navigateTo(item.link, item.param, item.external) // Existing navigation logic
                     : navigateTo('Coming Soon')
                 ">
               <div v-if="item.unique" class="new-badge">
@@ -371,6 +380,11 @@ export default {
           link: "Medical File",
           unique: true,
         },
+        {
+          text: "Remote Consultations",
+          icon: "remote-consultation-svg",
+          link: "remote-consultations"
+        },
 
         {
           text: "Health Education",
@@ -440,11 +454,11 @@ export default {
           icon: "portal-svg",
           link: "Employee Portal",
         },
-        {
-          text: "Al Moosa Pharmacy",
-          icon: "pharmacy-svg",
-          link: "Pharmacy Dashboard",
-        },
+        // {
+        //   text: "Al Moosa Pharmacy",
+        //   icon: "pharmacy-svg",
+        //   link: "Pharmacy Dashboard",
+        // },
       ],
       todayAppointments: null,
       swiperOption: {

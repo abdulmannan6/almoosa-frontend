@@ -7,6 +7,7 @@ export default {
         orderChatUnreadCount: {},
         cartCount: 0,
         cartProducts: [],
+        homeProducts: [],
         order: {
             prescriptions: [],
             coupon: null,
@@ -14,6 +15,7 @@ export default {
             couponDetail: null,
         },
         openAuthDialog: false,
+        showCustomLoader: false
     },
     actions: {
         setSupportUnreadCount({ commit }, count) {
@@ -22,7 +24,6 @@ export default {
         setOrderChatUnreadCount({ commit }, count) {
             commit('SET_ORDER_CHAT_UNREAD_COUNT', count);
         },
-
         setCart({ commit }, data) {
             commit('SET_CART', data)
         },
@@ -46,6 +47,15 @@ export default {
         },
         clearCartProducts({ commit }, data) {
             commit('CLEAR_CART_PRODUCTS', data);
+        },
+        removeHomeProducts() {
+            commit('REMOVE_HOME_PRODUCTS')
+        },
+        setHomeProducts({ commit }, data) {
+            commit('SET_HOME_PRODUCTS', data)
+        },
+        setShowCustomLoader({ commit }, data) {
+            commit('SET_SHOW_CUSTOM_LOADER', data);
         }
     },
     mutations: {
@@ -92,6 +102,15 @@ export default {
         },
         CLEAR_CART_PRODUCTS(state) {
             state.cartProducts = [];
+        },
+        SET_HOME_PRODUCTS(state, products) {
+            state.homeProducts = products;
+        },
+        REMOVE_HOME_PRODUCTS() {
+            state.homeProducts = [];
+        },
+        SET_SHOW_CUSTOM_LOADER(state, showCustomLoader) {
+            state.showCustomLoader = showCustomLoader;
         }
     },
     getters: {
@@ -100,6 +119,8 @@ export default {
         orderData: (state) => state.order,
         openAuthDialog: (state) => state.openAuthDialog,
         cartProducts: state => state.cartProducts,
-        orderChatUnreadCount: state => state.orderChatUnreadCount
+        orderChatUnreadCount: state => state.orderChatUnreadCount,
+        homeProducts: state => state.homeProducts,
+        showCustomLoader: state => state.showCustomLoader
     }
 }

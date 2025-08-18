@@ -65,16 +65,16 @@
 
 
         .data-not-found {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        width: 100%;
-        height: 70vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 70vh;
 
-        @media screen and (max-width: 920px){
-            height: 50vh;
+            @media screen and (max-width: 920px) {
+                height: 50vh;
+            }
         }
-    }
 
         .section-header {
             width: 100%;
@@ -145,20 +145,7 @@
                     display: flex;
                     justify-content: center;
                     align-items: center;
-                    padding: 1em;
-
-
-
-                    .category-image {
-                        object-fit: cover;
-                        display: flex;
-                        align-items: center;
-                        justify-content: center;
-
-                        img {
-                            width: 40px;
-                        }
-                    }
+                    overflow: hidden;
 
                     .brand-image {
                         object-fit: cover;
@@ -168,14 +155,12 @@
                     }
 
                     .image {
-                        max-width: 70%;
-                        // width: 120px;
-                        // height: 56px;
+                        width: 100%;
+                        height: 100%;
 
                         img {
                             width: 100%;
                             height: 100%;
-                            // object-fit: cover;
                             object-fit: contain;
                         }
                     }

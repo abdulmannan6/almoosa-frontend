@@ -256,7 +256,7 @@ export const apiPath = {
     },
 
     ePharmacy: {
-        homePageListing: () => getApiObject('get', 'products/home-listing'),
+        homePageListing: (query) => getApiObject('get', 'products/home-listing' + query),
         getProductById: (id, query) => getApiObject('get', 'products/' + id + query),
         getRelatedProducts: (id) => getApiObject('get', 'products/' + id + '/related'),
         getCategories: (query) => getApiObject('get', 'categories' + query),

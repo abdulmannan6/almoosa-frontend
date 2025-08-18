@@ -61,10 +61,10 @@ function getRiderById(id) {
     url: apiPath.ePharmacy.getRiderById(id).url
   })
 }
-function homePageListing() {
+function homePageListing(query = '') {
   return axios({
-    method: apiPath.ePharmacy.homePageListing().method,
-    url: apiPath.ePharmacy.homePageListing().url,
+    method: apiPath.ePharmacy.homePageListing(query).method,
+    url: apiPath.ePharmacy.homePageListing(query).url,
   })
 }
 

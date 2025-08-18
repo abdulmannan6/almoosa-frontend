@@ -1419,6 +1419,6 @@
   "selectShippingMethod": "أختر طريقة الشحن",
   "goToShippingMethod": "انتقل إلى طريقة الشحن",
   "currentlyServiceNotAvailable": "الخدمة غير متوفرة حاليًا",
-  "orderModeRequire": "وضع الطلب مطلوب"
-
+  "orderModeRequire": "وضع الطلب مطلوب",
+  "epharmacy": "الصيدلية الإلكترونية"
 }

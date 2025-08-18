@@ -5,19 +5,28 @@ import Vue from "vue";
 import { store } from './store';
 
 
+let pendingRequests = [];
 export default function setup({ dispatch }) {
     let requestsPending = 0;
     const req = {
         pending: (config) => {
             requestsPending++;
-            // dispatch(`user/setLoading`, true);
+            pendingRequests.push(config.url);
             if (!isPreventLoadingAPI(config.url)) {
                 dispatch(`user/setLoading`, true);
             }
         },
-        done: () => {
+        done: (config) => {
             requestsPending--;
-            if (requestsPending <= 0) {
+            const { url = '' } = config || {};
+            if (url) {
+                const index = pendingRequests.indexOf(url);
+                pendingRequests.splice(index, 1)
+            }
+            const allPreventLoadingRequests = pendingRequests.every(url => {
+                return isPreventLoadingAPI(url) && !url.includes('?keepLoading=true')
+            });
+            if (requestsPending <= 0 || allPreventLoadingRequests) {
                 dispatch(`user/setLoading`, false);
             }
         }
@@ -40,15 +49,15 @@ export default function setup({ dispatch }) {
         }
         return config;
     }, function (err) {
-        req.done();
+        req.done(err.config);
         return Promise.reject(err);
     });
     axios.interceptors.response.use(function (response) {
-        req.done();
+        req.done(response.config);
         checkAccess(response);
         return response;
     }, function (error) {
-        req.done();
+        req.done(error.config);
         checkAccess(error.response);
         return Promise.reject(error);
     })
@@ -93,7 +102,10 @@ function isPreventLoadingAPI(url) {
         /\/api\/v\d+\/orders\/unread-count$/,
         /\/api\/v\d+\/orders\/\d+\/mark-as-read\/(rejected|pre_order)$/,
         /\/api\/v\d+\/orders\/\d+$/,
-        /\/api\/v\d+\/orders\/user-orders$/
+        /\/api\/v\d+\/orders\/user-orders$/,
+        /\/api\/v\d+\/products\/home-listing$/,
+        /^api\/v1\/viewed$/,
+        /^api\/v1\/products\/\d+\/related$/
     ];
     return apis.some(api => path.match(api));
 }
@@ -118,3 +130,9 @@ function failureToast(message) {
         duration: 5000,
     });
 }
+
+function resetPendingRequests() {
+    pendingRequests = [];
+}
+
+window.addEventListener('reset-cancellation', resetPendingRequests)

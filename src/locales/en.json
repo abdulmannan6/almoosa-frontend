@@ -1321,5 +1321,6 @@
 "selectShippingMethod": "Select Shipping Method",
 "goToShippingMethod": "Go to Shipping Method",
 "currentlyServiceNotAvailable": "Currently Service Not Available",
-"orderModeRequire": "ORDER MODE is Required"
+"orderModeRequire": "ORDER MODE is Required",
+"epharmacy": "E-Pharmacy"
 }

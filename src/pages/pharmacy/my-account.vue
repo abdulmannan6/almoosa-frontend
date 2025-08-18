@@ -818,8 +818,6 @@ export default {
                             color: white;
                         }
                     }
-
-                    /* .arrow-icon{} */
                 }
             }
         }
@@ -1010,12 +1008,20 @@ export default {
                         cursor: pointer;
                         border-bottom: 3px solid #E2E8F0;
 
+                        @media screen and (width: 450px) {
+                            width: unset;
+                        }
+
                         .tab-title {
                             font-size: 16px;
                             font-weight: 400;
                             color: #808D9E;
                             padding-bottom: 1em;
                             position: relative;
+
+                            @media screen and (max-width: 450px) {
+                                font-size: 12px;
+                            }
 
                             .dot {
                                 position: absolute;

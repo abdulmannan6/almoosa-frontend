@@ -3,29 +3,14 @@
     <div class="page-wrapper" :class="layoutobj">
       <div class="page-header">
         <Header />
+        <template v-if="showCustomLoader && !getLoading">
+          <LineLoader />
+        </template>
       </div>
       <div class="page-body-wrapper">
         <div class="bg-overlay"></div>
         <div class="page-body">
-          <div class="categories-container">
-            <!-- <div class="categories-wrapper w200">
-            <div class="particular-category" v-for="(category,index) of categories" :key="index" @click="goToCategoryProducts(category)">
-              <div class="icon"> -->
-            <!-- <img :src="category.icon" alt=""> -->
-            <!-- <component :is="category.icon"/>
-              </div>
-              <div class="category-title">
-                {{ $t(category.title) }}
-              </div>
-            </div>
-          </div> -->
-          </div>
-          <!-- <transition name="fadeIn" enter-active-class="animated fadeIn">
-            <div @click="switchLanguage" class="language-switcher">
-          {{ layoutType == "ltr" ? "ع" : "En" }}
-        </div>
-            <router-view class="view"></router-view>
-          </transition> -->
+          <div class="categories-container"></div>
           <div class="page-container">
             <div @click="updateLayout(layoutType === 'ltr' ? 'rtl' : 'ltr')" class="language-switcher">
               {{ layoutType == "ltr" ? "ع" : "En" }}
@@ -52,16 +37,17 @@ import Footer from "../footer";
 import TapTop from "../taptop";
 import { userService } from "../../services";
 import AuthRequired from "./dialogs/auth-required.vue";
+import LineLoader from "./line-loader.vue";
 
 export default {
   name: "pharmacy-body",
-  // props:['sidebar_toggle_var'],
   components: {
     Header,
     Sidebar,
     Footer,
     TapTop,
-    AuthRequired
+    AuthRequired,
+    LineLoader
   },
   data() {
     return {
@@ -89,6 +75,7 @@ export default {
       activeoverlay: (state) => state.menu.activeoverlay,
     }),
     ...mapGetters("user", ["getUserInfo"]),
+    ...mapGetters("pharmacy", ["getLoading"]),
     layoutobject: {
       get: function () {
         return JSON.parse(
@@ -189,7 +176,7 @@ export default {
     checkTermsAndConditions() {
       let userInfo = userService.currentUser();
       this.setUserInfo(userInfo);
-      if (!userInfo.is_privacy_agreed && !this.isDoctor) {
+      if (userInfo && !userInfo.is_privacy_agreed && !this.isDoctor) {
         this.navigateTo("Terms and Condition");
       }
     },

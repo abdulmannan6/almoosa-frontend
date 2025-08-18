@@ -10,6 +10,7 @@ let resetCancellation = function () {
     source = CancelToken.source();
     controller.abort();
     controller = new AbortController();
+    window.dispatchEvent(new CustomEvent('reset-cancellation'));
 }
 
 export { axios, source, controller, resetCancellation };
