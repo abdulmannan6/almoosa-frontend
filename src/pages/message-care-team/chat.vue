@@ -70,14 +70,14 @@
                       <ul class="list-inline float-left float-sm-right chat-menu-icons">
                         <template v-if="isDoctor && !is_close">
                           <button @click="closeThread()" class="btn btn-secondary mr-3" type="button"
-                            >
+                          >
 
                             {{ $t("messageCareTeam.closeThread") }}
                           </button>
                         </template>
                         <template v-if="isDoctor && is_close">
                           <button @click="reopenThread()" class="btn btn-secondary mr-3" type="button"
-                            >
+                          >
 
                             {{ $t("reopenThread") }}
                           </button>
@@ -253,22 +253,24 @@ export default {
     }),
   },
   beforeMount() {
-    const token = userService.getToken();
-    if (this.$chatSocket.connected || this.$chatSocket.active) this.$chatSocket.disconnect();
-    this.$chatSocket.auth = { token };
-    this.$chatSocket.connect();
   },
   mounted() {
     if (!this.isDoctor) {
       if (!this.getSelectedmessageTeam) {
         this.navigateTo("Message Care Team");
+        return;
       }
     }
     else {
       if (!this.getSelectedPatient) {
         this.navigateTo("InPatients");
+        return;
       }
     }
+    const token = userService.getToken();
+    if (this.$chatSocket.connected || this.$chatSocket.active) this.$chatSocket.disconnect();
+    this.$chatSocket.auth = { token };
+    this.$chatSocket.connect();
     this.initializeSocketEvents();
     // this.closeThread();
 
@@ -308,6 +310,18 @@ export default {
   },
   methods: {
     ...mapActions("user", ["setLoading"]),
+    scrollToBottom() {
+      console.log("Scrolling to bottom...");
+      this.$nextTick(() => {
+        const container = this.$refs.chatContainer;
+        if (container) {
+          container.scrollTo({
+            top: container.scrollHeight,
+            behavior: "smooth"
+          });
+        }
+      });
+    },
     initializeSocketEvents() {
       if (this.$chatSocket) {
         this.setLoading(true);
@@ -344,6 +358,14 @@ export default {
                 : null,
             }));
           }
+          // this.$nextTick(() => {
+          //   setTimeout(() => {
+          //     this.scrollToBottom();
+          //   }); // small delay so images/files render
+          // });
+          // setTimeout(() => {
+          //   this.setLoading(false);
+          // }, 1000);
           this.setLoading(false);
         });
 

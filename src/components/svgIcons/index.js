@@ -40,6 +40,7 @@ import medicalJar from './modules/medical-jar'
 import promotions from './modules/promotions'
 import symptom from './modules/symptom'
 import timeline from './modules/timeline'
+import message from './modules/message'
 import userReport from './modules/user-report'
 import userTag from './modules/user-tag'
 import dashboardSvg from './modules/dashboard-svg.vue'
@@ -101,6 +102,7 @@ Vue.component('medical-jar-svg', medicalJar)
 Vue.component('promotions-svg', promotions)
 Vue.component('symptom-svg', symptom)
 Vue.component('timeline-svg', timeline)
+Vue.component('message-svg', message)
 Vue.component('user-report-svg', userReport)
 Vue.component('user-tag-svg', userTag)
 Vue.component('calendar-fill-svg', calendarFill)

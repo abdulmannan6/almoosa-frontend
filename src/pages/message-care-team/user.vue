@@ -152,7 +152,8 @@ export default {
     },
     navigateToConsent(appointment) {
       this.setSelectedMessageTeam(appointment);
-      if (appointment.thread && appointment.thread.consent_text) {
+      // && appointment.thread.consent_text
+      if (appointment.thread ) {
         this.$router.push({ name: "Message Care Team Chat" });
       } else {
         this.$router.push({ name: "Message Care Team Consent" });

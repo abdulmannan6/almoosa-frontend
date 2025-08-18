@@ -349,7 +349,7 @@ export default {
         },
         {
           text: "Mesage Care Team",
-          icon: "timeline-svg",
+          icon: "message-svg",
           link: "Message Care Team",
           dependentComponents: true,
         },
