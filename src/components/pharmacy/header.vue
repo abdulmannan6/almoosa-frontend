@@ -451,7 +451,6 @@ export default {
     },
     handleSearch() {
       const paths = ['/pharmacy/brands-listing', '/pharmacy/symptoms-listing', '/pharmacy/categories-listing'];
-      const search = event.target.value;
       const { pathname } = window.location;
       let routeNameToNavigate = 'Products Search';
       if (paths.includes(pathname)) {
@@ -463,7 +462,7 @@ export default {
           routeNameToNavigate = 'Categories Listing';
         }
       }
-      this.$router.push({ name: routeNameToNavigate, query: { search } });
+      this.$router.push({ name: routeNameToNavigate, query: { search: this.search } });
     },
     goToOrders() {
       if (userService.isAuthenticatedUser()) {

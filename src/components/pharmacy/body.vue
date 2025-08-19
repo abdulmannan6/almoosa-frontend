@@ -3,7 +3,7 @@
     <div class="page-wrapper" :class="layoutobj">
       <div class="page-header">
         <Header />
-        <template v-if="showCustomLoader && !getLoading">
+        <template v-if="runCustomLoader()">
           <LineLoader />
         </template>
       </div>
@@ -74,8 +74,7 @@ export default {
       togglesidebar: (state) => state.menu.togglesidebar,
       activeoverlay: (state) => state.menu.activeoverlay,
     }),
-    ...mapGetters("user", ["getUserInfo"]),
-    ...mapGetters("pharmacy", ["getLoading"]),
+    ...mapGetters("user", ["getUserInfo", 'getLoading']),
     layoutobject: {
       get: function () {
         return JSON.parse(
@@ -151,13 +150,15 @@ export default {
   },
   methods: {
     async updateLayout(layoutType) {
-      console.log(layoutType, 'layout type')
       if (layoutType) this.layoutType = layoutType;
       this.$store.dispatch("layout/setLayoutType", this.layoutType);
       this.$i18n.locale = this.layoutType == "rtl" ? "ar" : "en";
       userService.setSelectedLayout(this.layoutType);
       if (userService.isAuthenticatedUser())
         await userService.changeLanguage(this.$i18n.locale);
+    },
+    runCustomLoader() {
+      return this.showCustomLoader && !this.getLoading
     },
 
     switchLanguage() {

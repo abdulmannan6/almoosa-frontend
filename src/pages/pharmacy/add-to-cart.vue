@@ -646,7 +646,7 @@ export default {
         const { status } = resp.data;
         if (status) {
           const product = { ...resp.data.data, CART_COUNT: 1 };
-          product.STOCK_SELLING_PRICE = product.PRODUCT_PRICE || 0;
+          product.STOCK_SELLING_PRICE = product.STOCK_SELLING_PRICE ? product.STOCK_SELLING_PRICE : (product.PRODUCT_PRICE || 0);
           product.PRODUCT_IS_NO_STOCK = 0;
           product.PRODUCT_IS_LIMITED_STOCK = 0;
           this.products = [product];

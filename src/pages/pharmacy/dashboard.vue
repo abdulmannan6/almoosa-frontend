@@ -223,33 +223,13 @@ export default {
             isOfferResolved: false,
             annoumcements: [],
             intervalId: null,
-            slideWidthWithGap: 94, // 92% width + 2% gap
+            slideWidthWithGap: 94,
             symptoms: [],
             categories: [],
             brands: [],
             products: [],
-            pre_order_products: [],
             productSections: [],
-            lowerProductSections: [
-                { title: 'selected-for-you' },
-                { title: 'recently-viewed' },
-                { title: 'trending-now' },
-                { title: 'exclusive-products' },
-                { title: 'medical-devices' },
-                { title: 'pre-order-items' },
-            ],
-            offers: [],
-            swiperOptions: {
-                loop: true,
-                spaceBetween: 20,
-                slidesPerView: 1.5,
-                allowTouchMove: false,
-                autoplay: {
-                    delay: 1000,
-                    disableAfterInteraction: false,
-                    // stopOnLastSlide: true,
-                }
-            },
+            offers: []
         }
     },
     methods: {
@@ -325,7 +305,7 @@ export default {
             })
         },
         getSymptoms() {
-            const query = `?page=1&perPage=8&status=1`;
+            const query = `?page=1&perPage=7&status=1`;
             EPharmacyService.getSymptoms(query).then((resp) => {
                 const status = resp.data.status;
                 if (status) {

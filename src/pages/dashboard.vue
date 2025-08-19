@@ -179,9 +179,9 @@
               </div>
             </div>
             <div class="consultation-section--blocks--single large primary flex-column-reverse"
-              @click="findASpecialist('onsite')">
+              @click="handleOpenConsultDialog">
               <div class="title">
-                {{ $t("modules.On-site Consultations") }}
+                {{ $t("modules.Consultation") }}
                 <div class="sub-title">
                   {{
                     $t(
@@ -283,6 +283,9 @@
       </div>
     </template>
     <queue-system-modal />
+    <template v-if="openConsultDialog">
+      <ConsultDoctor @close="handleCloseConsultDialog" />
+    </template>
   </div>
 </template>
 
@@ -292,11 +295,13 @@ import { appointmentService, userService } from "../services";
 import { swiper, swiperSlide } from "vue-awesome-swiper";
 import queueSystemModal from "../pages/queue-system/queue-system-modal.vue";
 import "swiper/dist/css/swiper.css";
+import ConsultDoctor from "../components/pharmacy/dialogs/consult-doctor.vue";
 export default {
   components: {
     swiper,
     swiperSlide,
     "queue-system-modal": queueSystemModal,
+    ConsultDoctor
   },
   data() {
     return {
@@ -380,11 +385,11 @@ export default {
           link: "Medical File",
           unique: true,
         },
-        {
-          text: "Remote Consultations",
-          icon: "remote-consultation-svg",
-          link: "remote-consultations"
-        },
+        // {
+        //   text: "Remote Consultations",
+        //   icon: "remote-consultation-svg",
+        //   link: "remote-consultations"
+        // },
 
         {
           text: "Health Education",
@@ -475,6 +480,7 @@ export default {
       showButtons: true,
       showSlider: false,
       ticketData: null,
+      openConsultDialog: false
     };
   },
   mounted() {
@@ -504,6 +510,12 @@ export default {
       "setBookingSpeciality",
       "setTicketData",
     ]),
+    handleOpenConsultDialog() {
+      this.openConsultDialog = true;
+    },
+    handleCloseConsultDialog() {
+      this.openConsultDialog = false;
+    },
     ...mapActions("user", ["setMainBanner"]),
     fetchBanner() {
       if (!this.getMainBanner) {
