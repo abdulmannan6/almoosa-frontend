@@ -1,39 +1,31 @@
 <template>
   <div>
-    <!-- <Breadcrumbs main="" title="Chat" /> -->
-    <!-- Container-fluid starts-->
     <div class="container-fluid">
       <div class="container-fluid pt-3 pb-3">
         <back-navigation :title="$t('messageCareTeam.chatRoom')"
-          :backLink="isDoctor ? 'InPatients' : 'Message Care Team'" />
+          :backLink="isDoctor ? 'Discharge Patients' : 'Message Care Team'" />
       </div>
       <div class="row">
-
         <div class="col call-chat-body">
           <div class="card">
             <div class="card-body p-0">
               <div class="row chat-box">
-                <!-- Chat right side start-->
                 <div class="col pr-0 chat-right-aside">
-                  <!-- chat start-->
                   <div class="chat">
-                    <!-- chat-header start-->
                     <div class="chat-header clearfix">
-                      <!-- <img
-                        class="rounded-circle"
-                        v-if="currentchat.thumb"
-                        :src="getImgUrl(currentchat.thumb)"
-                        alt=""
-                      /> -->
-                      <img style="width: auto" class="rounded-circle" :src="getImageUrl(getUserInfo.photo)"
-                        alt="doctor-image" />
+                      <template v-if="!isDoctor">
+                        <img class="rounded-circle" :src="getImageUrl(getSelectedmessageTeam.doctor.photo)
+                          " alt="doctor-image" />
+                      </template>
+
+                      <template v-if="isDoctor">
+                        <img class="rounded-circle" :src="getImageUrl(getSelectedPatient.patient.photo)"
+                          alt="patient-image" />
+                      </template>
+
                       <div class="about">
                         <div class="name">
-                          <!-- {{ currentchat.name
-                          }} -->
-                          <!--<span class="font-primary f-12">Typing...</span>-->
                           <template v-if="!isDoctor">
-
                             {{
                               getSelectedmessageTeam
                                 ? getSelectedmessageTeam[
@@ -43,68 +35,59 @@
                             }}
                           </template>
                           <template v-else>
-                            {{ getSelectedPatient ? getFullName(getSelectedPatient) :
-                              "N/A" }}
+                            {{
+                              getSelectedPatient
+                                ? getFullName(getSelectedPatient.patient)
+                                : "N/A"
+                            }}
                           </template>
                         </div>
                         <div class="status digits">
-                          <!-- {{ currentchat.lastSeenDate }} -->
                           <template v-if="!isDoctor">
-
                             {{
-                              getSelectedmessageTeam ?
-                                translateNumber(
+                              getSelectedmessageTeam
+                                ? translateNumber(
                                   getSelectedmessageTeam.doctor_id || "N/A"
                                 )
                                 : "N/A"
                             }}
                           </template>
                           <template v-else>
-
                             {{
-                              getSelectedPatient ?
-                                translateNumber(getSelectedPatient.mrn_number || "N/A") : "N/A" }}
+                              getSelectedPatient
+                                ? translateNumber(
+                                  getSelectedPatient.mrn_number || "N/A"
+                                )
+                                : "N/A"
+                            }}
                           </template>
                         </div>
                       </div>
                       <ul class="list-inline float-left float-sm-right chat-menu-icons">
                         <template v-if="isDoctor && !is_close">
                           <button @click="closeThread()" class="btn btn-secondary mr-3" type="button">
-
                             {{ $t("messageCareTeam.closeThread") }}
                           </button>
                         </template>
                         <template v-if="isDoctor && is_close">
                           <button @click="reopenThread()" class="btn btn-secondary mr-3" type="button">
-
                             {{ $t("reopenThread") }}
                           </button>
                         </template>
 
-                        <!-- Search icon (shows only when search is closed) -->
-                        <!-- <li class="list-inline-item search-wrapper" v-if="!isSearchOpen">
-                          <a href="#" @click.prevent="isSearchOpen = true"><i class="icon-search"></i></a>
-                        </li> -->
-
-                        <!-- Search input (shows only when search is open) -->
                         <div class="search header-search" v-if="isSearchOpen">
                           <form class="theme-form chat-search">
                             <div class="form-group position-relative m-0">
                               <input v-model="search" v-on:keyup="searchChat" class="form-control" type="text"
                                 :placeholder="$t('messageCareTeam.search')" />
-                              <!-- Close icon -->
                               <i class="fa fa-times" @click="clearSearch"></i>
                             </div>
                           </form>
                         </div>
-
-
                       </ul>
                     </div>
-                    <!-- chat-header end-->
                     <div class="urgent-text d-flex justify-content-center align-items-center mb-2 mt-2 text-danger">
                       <label>
-
                         {{ $t("messageCareTeam.urgentText") }}
                       </label>
                     </div>
@@ -115,40 +98,41 @@
                             'other-message pull-right': chat.sender == 0,
                             'my-message': chat.sender != 0,
                           }">
-
-                            <!-- Avatar Image -->
-                            <!-- <img class="rounded-circle chat-user-img img-30"
-                              :class="{ 'float-right': chat.sender == 0, 'float-left': chat.sender != 0 }"
-                              :src="chat.sender == 0 ? getImageUrl(getUserInfo.photo) : getImageUrl(getUserInfo.photo)"
-                              alt="" v-if="chat.sender == 0 || (chat.thumb && chat.sender != 0)" /> -->
-                            <!-- Time -->
-
-
-                            <!-- Message Text -->
                             <div v-if="chat.text">
                               {{ chat.text }}
                             </div>
 
-                            <!-- Image Preview -->
-                            <!-- Image Preview -->
-                            <div v-if="chat.file && chat.file.type && chat.file.type.startsWith('image/')"
-                              style="margin-top: 5px;">
-                              <img :src="getImgUrl(chat.file.url)" @click="showImagePreview(getImgUrl(chat.file.url))"
-                                class="chat-img-preview mb-2" alt="image"
-                                style="max-width: 300px; border-radius: 10px; cursor: pointer;" />
+                            <div v-if="
+                              chat.file &&
+                              chat.file.type &&
+                              chat.file.type.startsWith('image/')
+                            " style="margin-top: 5px">
+                              <img :src="getImgUrl(chat.file.url)" @click="
+                                showImagePreview(getImgUrl(chat.file.url))
+                                " class="chat-img-preview mb-2" alt="image" style="
+                                  max-width: 300px;
+                                  border-radius: 10px;
+                                  cursor: pointer;
+                                " />
                             </div>
 
-
-                            <!-- PDF / DOC Preview -->
-                            <div v-else-if="chat.file && chat.file.type && chat.file.type.includes('pdf')"
-                              class="chat-file-link" style="margin-top: 10px">
-                              <a href="#" @click.prevent="openPdf(chat.file.url)"
-                                style="text-decoration: none; color: #007bff; font-weight: bold">
+                            <div v-else-if="
+                              chat.file &&
+                              chat.file.type &&
+                              chat.file.type.includes('pdf')
+                            " class="chat-file-link" style="margin-top: 10px">
+                              <a href="#" @click.prevent="openPdf(chat.file.url)" style="
+                                  text-decoration: none;
+                                  color: #007bff;
+                                  font-weight: bold;
+                                ">
                                 📄 {{ chat.file.name }}
                               </a>
                             </div>
                             <div class="message-data" :class="{ 'text-right': chat.sender == 0 }" v-if="chat.time">
-                              <span class="message-data-time">{{ translateNumber(chat.time) }}</span>
+                              <span class="message-data-time">{{
+                                translateNumber(chat.time)
+                              }}</span>
                             </div>
                           </div>
                         </li>
@@ -157,14 +141,12 @@
                           <div class="image-not-found">
                             <div class="d-block start-conversion">
                               <!-- <img src="../../assets/images/start-conversion.jpg" class="img-fluid"> -->
-                              <h5>
-                              </h5>
+                              <h5></h5>
                             </div>
                           </div>
                         </div>
                       </ul>
                     </div>
-                    <!-- end chat-history-->
                     <template>
                       <div class="chat-message clearfix">
                         <div class="row">
@@ -199,9 +181,6 @@
                         </div>
                       </div>
                     </template>
-                    <!-- end chat-message-->
-                    <!-- chat end-->
-                    <!-- Chat right side ends-->
                   </div>
                 </div>
               </div>
@@ -210,14 +189,13 @@
         </div>
       </div>
     </div>
-
-    <!-- Container-fluid Ends-->
   </div>
 </template>
 
 <script>
 import { mapGetters, mapActions, mapState } from "vuex";
 import { appointmentService, userService } from "../../services";
+import { get } from "core-js/core/dict";
 
 export default {
   name: "Chat",
@@ -234,7 +212,7 @@ export default {
       roomData: null,
       thread_id: null,
       is_close: false,
-      close_message: ""
+      close_message: "",
     };
   },
   computed: {
@@ -250,28 +228,27 @@ export default {
       serchUser: (state) => state.chat.serchUser,
     }),
   },
-  beforeMount() {
-  },
+  beforeMount() { },
   mounted() {
+    console.log("selected patient: ", this.getSelectedPatient);
+    console.log("selected message team: ", this.getSelectedmessageTeam);
     if (!this.isDoctor) {
       if (!this.getSelectedmessageTeam) {
         this.navigateTo("Message Care Team");
         return;
       }
-    }
-    else {
+    } else {
       if (!this.getSelectedPatient) {
-        this.navigateTo("InPatients");
+        this.navigateTo("Discharge Patients");
         return;
       }
     }
     const token = userService.getToken();
-    if (this.$chatSocket.connected || this.$chatSocket.active) this.$chatSocket.disconnect();
+    if (this.$chatSocket.connected || this.$chatSocket.active)
+      this.$chatSocket.disconnect();
     this.$chatSocket.auth = { token };
     this.$chatSocket.connect();
     this.initializeSocketEvents();
-    // this.closeThread();
-
 
     const payload = {
       patient_id: !this.isDoctor
@@ -296,27 +273,30 @@ export default {
       consent_id: null,
     };
     this.$chatSocket.emit("join_room", payload);
-
-
-
-    this.$nextTick(() => {
-      const container = this.$refs.chatContainer;
-      if (container && container.scrollHeight) {
-        container.scrollTop = container.scrollHeight;
-      }
-    });
+  },
+  watch: {
+    messages() {
+      this.scrollToBottom();
+    },
   },
   methods: {
     ...mapActions("user", ["setLoading"]),
+    // scrollToBottom() {
+    //   this.$nextTick(() => {
+    //     const container = this.$refs.chatContainer;
+    //     if (container) {
+    //       container.scrollTo({
+    //         top: container.scrollHeight,
+    //         behavior: "smooth"
+    //       });
+    //     }
+    //   });
+    // },
     scrollToBottom() {
-      console.log("Scrolling to bottom...");
       this.$nextTick(() => {
         const container = this.$refs.chatContainer;
         if (container) {
-          container.scrollTo({
-            top: container.scrollHeight,
-            behavior: "smooth"
-          });
+          container.scrollTop = container.scrollHeight;
         }
       });
     },
@@ -337,14 +317,18 @@ export default {
         });
 
         this.$chatSocket.on("room_joined", (data) => {
-          this.is_close = data.is_closed
+          this.is_close = data.is_closed;
           this.room_id = data.room_id;
           this.close_message = data.message;
           this.thread_id = data.thread ? data.thread.id : null;
           if (data.thread && data.thread.messages) {
             this.messages = data.thread.messages.map((msg) => ({
               // sender: msg.sender_id === this.getUserInfo.mrn_number ? 0 : 1,
-              sender: (msg.sender_id == this.getUserInfo.mrn_number || msg.sender_id == this.getUserInfo.id) ? 0 : 1,
+              sender:
+                msg.sender_id == this.getUserInfo.mrn_number ||
+                  msg.sender_id == this.getUserInfo.id
+                  ? 0
+                  : 1,
               text: msg.message,
               time: this.formatTimestamp(msg.timestamp || msg.created_at),
               file: msg.attachment_path
@@ -359,17 +343,20 @@ export default {
           this.$nextTick(() => {
             setTimeout(() => {
               this.scrollToBottom();
-            });
+            }, 100);
           });
           setTimeout(() => {
             this.setLoading(false);
           }, 1000);
-          // this.setLoading(false);
         });
 
         this.$chatSocket.on("new_message", (msg) => {
           this.messages.push({
-            sender: (msg.sender_id == this.getUserInfo.mrn_number || msg.sender_id == this.getUserInfo.id) ? 0 : 1,
+            sender:
+              msg.sender_id == this.getUserInfo.mrn_number ||
+                msg.sender_id == this.getUserInfo.id
+                ? 0
+                : 1,
             text: msg.message,
             time: this.formatTimestamp(msg.timestamp),
             file: msg.attachment_path
@@ -381,20 +368,16 @@ export default {
               : null,
           });
           this.$nextTick(() => {
-            this.$refs.chatContainer.scrollTop = this.$refs.chatContainer.scrollHeight;
+            this.$refs.chatContainer.scrollTop =
+              this.$refs.chatContainer.scrollHeight;
           });
         });
-
-
 
         this.$chatSocket.on("error", (data) => {
           console.error(data);
           this.failureToast(data.message);
           this.setLoading(false);
-        })
-
-
-
+        });
       } else {
         console.error(" No socket instance found on this.$socket");
       }
@@ -422,7 +405,7 @@ export default {
       });
     },
     closeThread() {
-      const threadId = this.thread_id
+      const threadId = this.thread_id;
       if (!threadId) {
         console.warn("Thread ID is missing");
         return;
@@ -498,11 +481,9 @@ export default {
       formData.append("file", file);
       formData.append("message", "");
 
-
       appointmentService
         .uploadAttachment(formData)
         .then((response) => {
-
           let fileUrl = response.data.url || null;
 
           const sendMessage = (finalUrl) => {
@@ -532,7 +513,11 @@ export default {
             this.$refs.fileInput.value = null;
           };
 
-          if (!fileUrl || file.type.startsWith("image/") || file.type === "application/pdf") {
+          if (
+            !fileUrl ||
+            file.type.startsWith("image/") ||
+            file.type === "application/pdf"
+          ) {
             const reader = new FileReader();
             reader.onload = (e) => {
               fileUrl = fileUrl || e.target.result;
@@ -544,14 +529,20 @@ export default {
           }
         })
         .catch((error) => {
-          console.error("❌ Attachment upload failed:", error.response || error);
+          console.error(
+            "❌ Attachment upload failed:",
+            error.response || error
+          );
         });
     },
 
     getImgUrl(path) {
       if (!path) return "";
 
-      if (typeof path === "string" && (path.startsWith("blob:") || path.startsWith("data:"))) {
+      if (
+        typeof path === "string" &&
+        (path.startsWith("blob:") || path.startsWith("data:"))
+      ) {
         return path;
       }
 
@@ -561,7 +552,10 @@ export default {
 
     formatTimestamp(ts) {
       const date = new Date(ts);
-      return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      return date.toLocaleTimeString([], {
+        hour: "2-digit",
+        minute: "2-digit",
+      });
     },
 
     extractFilename(path) {
@@ -584,7 +578,7 @@ export default {
         sender_id: this.isDoctor ? this.getUserInfo.id : this.getUserInfo.id,
         message: trimmedMessage,
       };
-      let senderId = payload.sender_id
+      let senderId = payload.sender_id;
 
       this.$chatSocket.emit("send_message", payload);
       // sender: msg.sender_id === this.getUserInfo.id ? 0 : 1,

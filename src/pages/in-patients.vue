@@ -85,9 +85,6 @@
                         </template>
                       </div>
                     </div>
-                    <button class="btn btn-primary make-appointment mt-3" @click="navigateToChat(appointment)">
-                      {{ $t("messageCareTeam.startChat") }}
-                    </button>
                   </div>
                 </div>
               </div>
@@ -155,41 +152,6 @@ export default {
             );
         }
       );
-    },
-    async initiateChat(appointment) {
-      try {
-        const data = {
-          doctor_id: this.getUserInfo.id || "",
-          patient_id: appointment.mrn_number || "",
-          reference_type: "APPOINTMENT",
-          reference_id: appointment.visit_no || "",
-          consent_id: this.chatCMS ? this.chatCMS.id : null,
-        };
-
-        const response = await appointmentService.getIntiateChat(data);
-
-        if (response.data.status) {
-          this.successToast(response.data.data.message);
-          this.chatData = response.data.data;
-          this.setSelectedMessageTeamRoom(this.chatData);
-          this.$router.push({ name: "Message Care Team Chat" });
-        } else {
-          this.failureToast(response.data.message);
-        }
-      } catch (error) {
-        if (!this.isAPIAborted(error)) {
-          this.failureToast(
-            error.response.data.message || "Failed to initiate chat."
-          );
-        }
-        console.error(error);
-      }
-    },
-
-    async navigateToChat(appointment) {
-      this.setSelectedPatient(appointment);
-      
-      await this.initiateChat(appointment);
     },
   },
 };

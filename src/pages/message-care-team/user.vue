@@ -89,7 +89,6 @@ export default {
   mounted() {
     // this.fetchAppointments();
     this.fetchChatUsers();
-    this.fetchChatConfig()
   },
   watch: {
     searchQuery(val) {
@@ -129,27 +128,7 @@ export default {
         }
       );
     },
-    fetchChatConfig() {
-      systemConfigService.fetchConfig("?title=IN_APP_COMMUNICATION").then(
-        (response) => {
-          if (response.data.status) {
-            let data = response.data.data.items;
-            let config = JSON.parse(data[0].value);
-            this.systemConfig = config;
-          } else {
-            this.failureToast(response.data.messsage);
-          }
-        },
-        (error) => {
-          if (!this.isAPIAborted(error))
-            this.failureToast(
-              error.response &&
-              error.response.data &&
-              error.response.data.message
-            );
-        }
-      );
-    },
+
     navigateToConsent(appointment) {
       this.setSelectedMessageTeam(appointment);
       // && appointment.thread.consent_text

@@ -2,7 +2,7 @@
   <div class="main-dashboard-container" :class="{ 'standard-width': isDoctor }">
     <template v-if="isDoctor">
       <div class="consultation-section page-body-container">
-        <div class="consultation-section--blocks no-sub-title">
+        <div class="consultation-section--blocks no-sub-title gap-modifier">
           <div 
           class="consultation-section--blocks--single large secondary custom-secondary custom-width"
             @click="navigateTo('Upcoming Appointment', { method: 'online' })"
@@ -35,6 +35,22 @@
             </div>
             <div class="icon small-icon">
               <hospital-svg />
+            </div>
+          </div>
+                    <div 
+          class="consultation-section--blocks--single large secondary custom-secondary custom-width"
+            @click="navigateTo('Discharge Patients')"
+            >
+            <div class="title">
+              {{ $t("modules.View Discharge Patients") }}
+              <div class="sub-title">
+                {{
+                  $t("modules.description.View your all discharge patients data here")
+                }}
+              </div>
+            </div>
+            <div class="icon small-icon">
+              <discharge-svg />
             </div>
           </div>
           <div 
@@ -641,6 +657,10 @@ export default {
 </script>
 
 <style lang="scss" scoped>
+
+.gap-modifier {
+  gap: 2.625rem;
+}
 .main-dashboard-container {
   .ash-card {
     background: transparent;

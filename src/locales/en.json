@@ -296,12 +296,14 @@
     "next": "Next",
     "back": "Back",
     "home": "Go To Home",
+    "View Discharge Patients": "View Follow-up Patients",
     "description": {
       "Discover the best doctors in Almoosa Health Group": "Discover the best doctors in Almoosa Health Group",
       "View your complete upcoming appointments": "View your complete upcoming appointments",
       "View your all inpatients data here": "View your all inpatients data here",
       "View your all critical outpatients data here": "View your all critical outpatients data here",
-      "View your all ovr patients data here": "View your all OVR patients data here"
+      "View your all ovr patients data here": "View your all OVR patients data here",
+      "View your all discharge patients data here": "View your all discharge patients data here"
     }
   },
   "upcomingAppointment": {
@@ -322,6 +324,18 @@
       "confirm": "Hey, Wait!",
       "confirmText": "Are you sure, you want to cancel your appointment?"
     }
+  },
+  "dischargePatients": {
+    "title": "Follow-up Patients",
+    "subTitle": "View your all Follow-up Patients data here",
+    "searchPlaceholder": "Search by Patient Name, MRN or ID",
+    "noData": "No Follow-up Patients Found",
+    "viewDetails": "View Details",
+    "patientName": "Patient Name",
+    "mrnNo": "MRN No.",
+    "idNo": "ID No.",
+    "dischargeDate": "Discharge Date",
+    "dischargeSummary": "Discharge Summary"
   },
   "queueSystem": {
     "queueSystemTag": "Queue System",
@@ -952,5 +966,7 @@
   "reopenThreadWarning": "Would you like to reopen this thread?",
   "reopenThread": "Reopen Thread",
   "reopenThreadSuccess": "Thread Reopened Successfully",
-  "threadClosed": "Thread Closed Successfully"
+  "threadClosed": "Thread Closed Successfully",
+  "dischargeDate": "Discharge Date: ",
+  "admittedDate": "Admitted Date: "
 }

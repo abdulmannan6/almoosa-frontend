@@ -47,6 +47,7 @@ import dashboardSvg from './modules/dashboard-svg.vue'
 import heartReport from './modules/heart-report-svg.vue'
 import calendarFill from './modules/calendar-fill.vue'
 import hospital from './modules/hospital.vue'
+import dischargeSvg from './modules/discharge.vue'
 import shield from './modules/shield.vue'
 import walletSvg from './payment-method/wallet-svg.vue'
 import appleSvg from './payment-method/apple-svg.vue'
@@ -107,6 +108,7 @@ Vue.component('user-report-svg', userReport)
 Vue.component('user-tag-svg', userTag)
 Vue.component('calendar-fill-svg', calendarFill)
 Vue.component('hospital-svg', hospital)
+Vue.component('discharge-svg', dischargeSvg)
 Vue.component('shield-svg', shield)
 Vue.component('wallet-svg', walletSvg)
 Vue.component('apple-svg', appleSvg)

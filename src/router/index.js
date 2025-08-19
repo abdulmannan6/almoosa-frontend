@@ -130,6 +130,7 @@ import LoginDashboard from "../pages/authentication/login_dashboard";
 
 import CriticalCare from "../pages/critical-care";
 import InPatients from "../pages/in-patients";
+import DischargePatients from "../pages/discharge-patients.vue";
 import Ovr from "../pages/ovr";
 
 import TermsAndCondition from "../pages/authentication/terms-and-condition";
@@ -832,6 +833,14 @@ const routes = [
         component: InPatients,
         meta: {
           title: "View InPatients - Reports | Almoosa Health Group",
+        },
+      },
+      {
+        path: "discharge-patients",
+        name: "Discharge Patients",
+        component: DischargePatients,
+        meta: {
+          title: "View Discharge Patients - Reports | Almoosa Health Group",
         },
       },
       {

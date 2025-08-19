@@ -296,13 +296,25 @@
     "back": "خلف",
     "Contact Us": "تواصل معنا",
     "home": "اذهب إلى المنزل",
+    "View Discharge Patients": "عرض مرضى المتابعة",
     "description": {
       "Discover the best doctors in Almoosa Health Group": "اكتشف أفضل الأطباء في مجموعة الموسى الصحية",
       "View your complete upcoming appointments": "عرض كامل المواعيد القادمة الخاصة بك",
       "View your all inpatients data here": "عرض جميع بيانات المرضى الداخليين الخاصة بك هنا",
       "View your all critical outpatients data here": "جميع بيانات المرضى الخارجيين الهامة هنا",
-      "View your all ovr patients data here": "عرض جميع بيانات مرضى أوف آر الخاصة بك هنا"
+      "View your all ovr patients data here": "عرض جميع بيانات مرضى أوف آر الخاصة بك هنا",
+      "View your all discharge patients data here": "عرض جميع بيانات المرضى المتعافين الخاصة بك هنا"
     }
+  },
+  "dischargePatients": {
+    "title": "مرضى المتابعة",
+    "subTitle": "عرض المرضى المتعافين",
+    "searchPlaceholder": "ابحث عن المريض",
+    "noData": "لا يوجد مرضى متعافين",
+    "patientId": "معرف المريض",
+    "admissionDate": "تاريخ الدخول",
+    "dischargeDate": "تاريخ الخروج",
+    "patientName": "اسم المريض"
   },
   "upcomingAppointment": {
     "heading": "المواعيد القادمة",
@@ -519,21 +531,21 @@
     "appointmentSession": "جلسة التعيين",
     "search": "ابحث عن التقارير"
   },
-    "echocardiogramReport": {
+  "echocardiogramReport": {
     "title": "تخطيط صدى القلب",
     "viewDetails": "عرض التفاصيل",
     "reports": "تقارير المعمل",
     "appointmentSession": "جلسة التعيين",
     "search": "ابحث عن التقارير"
   },
-    "cathlabReport": {
+  "cathlabReport": {
     "title": "تقارير القسطرة القلبية",
     "viewDetails": "عرض التفاصيل",
     "reports": "تقارير المعمل",
     "appointmentSession": "جلسة التعيين",
     "search": "ابحث عن التقارير"
   },
-    "ecgReport": {
+  "ecgReport": {
     "title": "تخطيط كهربية القلب",
     "viewDetails": "عرض التفاصيل",
     "reports": "تقارير المعمل",
@@ -806,7 +818,7 @@
     "preferredLanguage": "اختر اللغة المفضلة:",
     "selectLanguage": "اختر اللغة أولاً"
   },
-    "messageCareTeam": {
+  "messageCareTeam": {
     "title": "تواصل مع فريق رعايتك",
     "sendMessage": "إرسال رسالة",
     "messagePlaceholder": "اكتب رسالتك هنا",
@@ -816,7 +828,7 @@
     "messageSent": "تم إرسال الرسالة بنجاح",
     "messageError": "حدث خطأ أثناء إرسال الرسالة",
     "typeMessage": "اكتب رسالتك هنا",
-    "search":"ابحث عن الرسائل",
+    "search": "ابحث عن الرسائل",
     "chatRoom": "غرفة المحادثة",
     "policyAcceptance": "يرجى قبول سياسة الدردشة",
     "startChat": "ابدأ المحادثة",
@@ -946,5 +958,7 @@
   "reopenThreadWarning": "هل أنت متأكد أنك تريد إعادة فتح هذه المحادثة؟",
   "reopenThread": "إعادة فتح المحادثة",
   "closeThreadWarning": "هل أنت متأكد أنك تريد إغلاق هذه المحادثة؟",
-  "closeThread": "إغلاق المحادثة"
+  "closeThread": "إغلاق المحادثة",
+  "dischargeDate": "تاريخ الخروج: ",
+  "admittedDate": "تاريخ التنويم: "
 }
