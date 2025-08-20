@@ -197,6 +197,7 @@ export default {
 
     handleSearch() {
       this.tickets = [];
+      this.expandedRows = []
       this.getSupportTickets(1, true);
     },
 
