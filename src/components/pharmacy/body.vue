@@ -293,6 +293,11 @@ export default {
   cursor: pointer;
 }
 
+.page-header {
+  display: flex !important;
+  flex-direction: column;
+}
+
 .page-body {
   padding-bottom: 6rem !important;
   display: flex;

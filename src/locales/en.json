@@ -1323,5 +1323,6 @@
 "goToShippingMethod": "Go to Shipping Method",
 "currentlyServiceNotAvailable": "Currently Service Not Available",
 "orderModeRequire": "ORDER MODE is Required",
-"epharmacy": "E-Pharmacy"
+"epharmacy": "E-Pharmacy",
+"searchTicketById": "Search ticket By ID/Subject"
 }

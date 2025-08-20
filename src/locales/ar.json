@@ -1421,5 +1421,6 @@
   "goToShippingMethod": "انتقل إلى طريقة الشحن",
   "currentlyServiceNotAvailable": "الخدمة غير متوفرة حاليًا",
   "orderModeRequire": "وضع الطلب مطلوب",
-  "epharmacy": "الصيدلية الإلكترونية"
+  "epharmacy": "الصيدلية الإلكترونية",
+  "searchTicketById": "البحث عن التذكرة بواسطة المعرف/الموضوع"
 }

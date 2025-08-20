@@ -7,12 +7,12 @@
     <!-- THIS IS SEARCH BAR WTTH SEARCH ICON  -->
     <div class="filters-container-upper">
       <div class="search-box1 full-width w500">
-        <div class="search-icon" @click="getSupportTickets(1, true)">
+        <div class="search-icon" @click="handleSearch">
           <i class="fa fa-search" aria-hidden="true"></i>
         </div>
         <div class="search-input">
           <b-form-input :placeholder="$t('searchTicketById')" id="type-search" type="search" v-model="searchQuery"
-            @keyup.enter="getSupportTickets(1, true)" />
+            @keyup.enter="handleSearch" />
         </div>
       </div>
     </div>
@@ -195,6 +195,11 @@ export default {
         .join(' ');
     },
 
+    handleSearch() {
+      this.tickets = [];
+      this.getSupportTickets(1, true);
+    },
+
     getTranslatedStatus(status) {
       if (!status) return '';
       return this.$t(status.toLowerCase());
@@ -287,7 +292,6 @@ export default {
     ...mapActions("pharmacy", ["setSupportUnreadCount"]),
 
     getSupportTickets(currentPage = 1, isInitial = false) {
-      this.tickets = []
       if (isInitial) this.initialLoading = true;
       this.currentPage = currentPage;
       let query = `?page=${this.currentPage}&perPage=${this.getPerPageSelection}`;
