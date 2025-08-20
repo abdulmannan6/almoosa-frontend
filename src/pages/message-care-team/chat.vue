@@ -2,8 +2,8 @@
   <div>
     <div class="container-fluid">
       <div class="container-fluid pt-3 pb-3">
-        <back-navigation :title="$t('messageCareTeam.chatRoom')"
-          :backLink="isDoctor ? 'Discharge Patients' : 'Message Care Team'" />
+        <back-navigation :title="$t('messageCareTeam.chatRoom')" 
+        :backLink="backLinkPage" />
       </div>
       <div class="row">
         <div class="col call-chat-body">
@@ -19,7 +19,8 @@
                       </template>
 
                       <template v-if="isDoctor">
-                        <img class="rounded-circle" :src="getImageUrl(getSelectedPatient.patient.photo)"
+                        <img class="rounded-circle"
+                          :src="getSelectedPatient.patient ? getImageUrl(getSelectedPatient.patient.photo) : ''"
                           alt="patient-image" />
                       </template>
 
@@ -216,6 +217,17 @@ export default {
     };
   },
   computed: {
+    backLinkPage() {
+      const pageName = localStorage.getItem("PageName");
+      if (this.isDoctor) {
+        if (pageName === "InPatients") {
+          return "InPatients";
+        }
+        return "Discharge Patients";
+      } else {
+        return "Message Care Team";
+      }
+    },
     ...mapGetters("user", ["getUserInfo"]),
     ...mapGetters("chat", [
       "getSelectedmessageTeam",
@@ -230,8 +242,6 @@ export default {
   },
   beforeMount() { },
   mounted() {
-    console.log("selected patient: ", this.getSelectedPatient);
-    console.log("selected message team: ", this.getSelectedmessageTeam);
     if (!this.isDoctor) {
       if (!this.getSelectedmessageTeam) {
         this.navigateTo("Message Care Team");
@@ -619,6 +629,7 @@ export default {
   },
 
   beforeDestroy() {
+    localStorage.removeItem("PageName");
     if (this.$chatSocket) {
       this.$chatSocket.off("room_joined");
       this.$chatSocket.off("new_message");

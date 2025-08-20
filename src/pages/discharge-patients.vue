@@ -172,7 +172,7 @@ export default {
         const response = await appointmentService.getIntiateChat(data);
 
         if (response.data.status) {
-          this.successToast(response.data.data.message);
+          // this.successToast(response.data.data.message);
           this.chatData = response.data.data;
           this.setSelectedMessageTeamRoom(this.chatData);
           this.$router.push({ name: "Message Care Team Chat" });

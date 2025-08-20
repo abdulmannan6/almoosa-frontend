@@ -96,7 +96,7 @@ export default {
         ...this.patientList.filter(
           (x) =>
             this.getFullName(x).toLowerCase().includes(val.toLowerCase()) ||
-            ("" + x.mrn_number).includes(val)
+            ("" + x.doctor.id).includes(val)
         ),
       ];
     },
