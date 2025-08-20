@@ -38,7 +38,8 @@ export default {
     methods: {
         getOffers() {
             return new Promise((resolve) => {
-                EPharmacyService.getOffers('').then((resp) => {
+                const query = '?keepLoading=true';
+                EPharmacyService.getOffers(query).then((resp) => {
                     const status = resp.data.status;
                     if (status) {
                         const offers = resp.data.data.items;
@@ -53,7 +54,8 @@ export default {
         },
         getAnnouncements() {
             return new Promise((resolve) => {
-                EPharmacyService.getAnnouncements().then((resp) => {
+                const query = '?keepLoading=true'
+                EPharmacyService.getAnnouncements(query).then((resp) => {
                     const status = resp.data.status;
                     if (status) {
                         const announcements = resp.data.data.items.map(i => ({ ...i, IS_ANNOUNCEMENT: true }));
@@ -77,12 +79,15 @@ export default {
         },
     },
     mounted() {
+        this.setLoadingState(true);
         Promise.all([this.getOffers(), this.getAnnouncements()]).then(([offers, announcements]) => {
             const combinedOffers = [...offers, ...announcements];
             if (combinedOffers.length) {
                 this.offers = combinedOffers;
             }
-        })
+        }).finally(() => {
+            this.setLoadingState(false);
+        });
     }
 }
 </script>

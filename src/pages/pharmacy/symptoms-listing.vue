@@ -50,6 +50,7 @@ export default {
     },
     methods: {
         getSymptoms() {
+            this.setLoadingState(true);
             let query = '?status=1';
             if (this.search) {
                 query += `&search=${this.search}`
@@ -59,6 +60,8 @@ export default {
                 if (status) {
                     this.symptoms = resp.data.data.items;
                 }
+            }).finally(() => {
+                this.setLoadingState(false);
             })
         },
         goToSymptomProducts(item) {
@@ -125,7 +128,7 @@ export default {
         width: 100%;
         height: 70vh;
 
-        @media screen and (max-width: 920px){
+        @media screen and (max-width: 920px) {
             height: 50vh;
         }
     }

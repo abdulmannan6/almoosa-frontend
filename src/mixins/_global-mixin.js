@@ -123,7 +123,7 @@ export default {
         getPharmacyImageUrl(url) {
             let path = url;
             if (typeof url === 'string' && !url.includes('http')) {
-                path = process.env.VUE_APP_SERVER + url;
+                path = encodeURI(process.env.VUE_APP_SERVER + url);
             }
 
             return path;

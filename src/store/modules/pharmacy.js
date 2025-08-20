@@ -1,3 +1,4 @@
+import { set } from "core-js/core/dict";
 import { userService } from "../../services";
 
 export default {
@@ -8,6 +9,10 @@ export default {
         cartCount: 0,
         cartProducts: [],
         homeProducts: [],
+        homeBrands: [],
+        homeSymptoms: [],
+        homeCategories: [],
+        homeBanners: [],
         order: {
             prescriptions: [],
             coupon: null,
@@ -56,6 +61,18 @@ export default {
         },
         setShowCustomLoader({ commit }, data) {
             commit('SET_SHOW_CUSTOM_LOADER', data);
+        },
+        setHomeSymptoms({ commit }, data) {
+            commit('SET_HOME_SYMPTOMS', data);
+        },
+        setHomeCategories({ commit }, data) {
+            commit('SET_HOME_CATEGORIES', data);
+        },
+        setHomeBrands({ commit }, data) {
+            commit('SET_HOME_BRANDS', data);
+        },
+        setHomeBanners({ commit }, data) {
+            commit('SET_HOME_BANNERS', data);
         }
     },
     mutations: {
@@ -111,6 +128,18 @@ export default {
         },
         SET_SHOW_CUSTOM_LOADER(state, showCustomLoader) {
             state.showCustomLoader = showCustomLoader;
+        },
+        SET_HOME_CATEGORIES(state, categories) {
+            state.homeCategories = categories;
+        },
+        SET_HOME_BRANDS(state, brands) {
+            state.homeBrands = brands;
+        },
+        SET_HOME_SYMPTOMS(state, symptoms) {
+            state.homeSymptoms = symptoms;
+        },
+        SET_HOME_BANNERS(state, banners) {
+            state.homeBanners = banners;
         }
     },
     getters: {
@@ -121,6 +150,10 @@ export default {
         cartProducts: state => state.cartProducts,
         orderChatUnreadCount: state => state.orderChatUnreadCount,
         homeProducts: state => state.homeProducts,
-        showCustomLoader: state => state.showCustomLoader
+        showCustomLoader: state => state.showCustomLoader,
+        homeSymptoms: state => state.homeSymptoms,
+        homeCategories: state => state.homeCategories,
+        homeBrands: state => state.homeBrands,
+        homeBanners: state => state.homeBanners
     }
 }

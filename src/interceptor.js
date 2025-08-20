@@ -3,6 +3,7 @@ import { userService } from './services';
 import router from './router';
 import Vue from "vue";
 import { store } from './store';
+import { CUSTOM_EVENTS } from './constants/epharmacy';
 
 
 let pendingRequests = [];
@@ -24,7 +25,7 @@ export default function setup({ dispatch }) {
                 pendingRequests.splice(index, 1)
             }
             const allPreventLoadingRequests = pendingRequests.every(url => {
-                return isPreventLoadingAPI(url) && !url.includes('?keepLoading=true')
+                return isPreventLoadingAPI(url) && !url.includes('keepLoading=true')
             });
             if (requestsPending <= 0 || allPreventLoadingRequests) {
                 dispatch(`user/setLoading`, false);
@@ -104,8 +105,13 @@ function isPreventLoadingAPI(url) {
         /\/api\/v\d+\/orders\/\d+$/,
         /\/api\/v\d+\/orders\/user-orders$/,
         /\/api\/v\d+\/products\/home-listing$/,
-        /^api\/v1\/viewed$/,
-        /^api\/v1\/products\/\d+\/related$/
+        /\/api\/v\d+\/viewed$/,
+        /\/api\/v\d+\/products\/\d+\/related$/,
+        /\/api\/v\d+\/symptoms-relief$/,
+        /\/api\/v\d+\/categories$/,
+        /\/api\/v\d+\/brands$/,
+        /\/api\/v\d+\/offers\/active$/,
+        /\/api\/v\d+\/announcements$/
     ];
     return apis.some(api => path.match(api));
 }
@@ -132,7 +138,9 @@ function failureToast(message) {
 }
 
 function resetPendingRequests() {
+    console.log('custom events');
     pendingRequests = [];
+    console.log(pendingRequests, 'pending request ');
 }
 
-window.addEventListener('reset-cancellation', resetPendingRequests)
+window.addEventListener(CUSTOM_EVENTS.RESET_CANCELLATION, resetPendingRequests)

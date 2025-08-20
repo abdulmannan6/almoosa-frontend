@@ -218,7 +218,8 @@ export default {
             this.$router.push({ name: 'Categorized Products', query: { title_en, title_ar, id, type: CATEGORIZED_PROD_TYPES.CATEGORY } })
         },
         getCategories() {
-            let query = '?status=1';
+            this.setLoadingState(true);
+            let query = '?status=1&keepLoading=true';
             if (this.search) {
                 query += `&search=${this.search}`
             }
@@ -227,6 +228,8 @@ export default {
                 if (status) {
                     this.brands = resp.data.data.items;
                 }
+            }).finally(() => {
+                this.setLoadingState(false);
             })
         },
     },

@@ -11,8 +11,8 @@
           <i class="fa fa-search" aria-hidden="true"></i>
         </div>
         <div class="search-input">
-          <b-form-input :placeholder="$t('searchusersbyTicketID')" id="type-search" type="search" v-model="searchQuery"
-            @input="handleSearchChange($event)" />
+          <b-form-input :placeholder="$t('searchTicketById')" id="type-search" type="search" v-model="searchQuery"
+            @keyup.enter="getSupportTickets(1, true)" />
         </div>
       </div>
     </div>
@@ -26,8 +26,6 @@
       <table>
         <tr class="light-gray">
           <th>{{ $t('ticketID') }} </th>
-          <!-- <th>{{ $t('name') }}</th>
-          <th>{{ $t('email') }}</th> -->
           <th>{{ $t('subject') }}</th>
           <th>{{ $t('status') }}</th>
           <th>{{ $t('lastUpdated') }} </th>
@@ -289,6 +287,7 @@ export default {
     ...mapActions("pharmacy", ["setSupportUnreadCount"]),
 
     getSupportTickets(currentPage = 1, isInitial = false) {
+      this.tickets = []
       if (isInitial) this.initialLoading = true;
       this.currentPage = currentPage;
       let query = `?page=${this.currentPage}&perPage=${this.getPerPageSelection}`;
@@ -336,18 +335,6 @@ export default {
     },
     handleOpenCreateDialog() {
       this.showCreateDialog = true;
-    },
-    handleSearchChange(value) {
-      this.searchQuery = value;
-
-      if (this.searchTimeout) {
-        clearTimeout(this.searchTimeout);
-      }
-
-      this.searchTimeout = setTimeout(() => {
-        this.resetPagination();
-        this.getSupportTickets(1, true);
-      }, 1000);
     },
     handleSendMessage() {
       if (this.message) {

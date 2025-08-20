@@ -244,10 +244,10 @@ function getOffers(query) {
   })
 }
 
-function getAnnouncements() {
+function getAnnouncements(query = '') {
   return axios({
-    method: apiPath.ePharmacy.getAnnouncements().method,
-    url: apiPath.ePharmacy.getAnnouncements().url,
+    method: apiPath.ePharmacy.getAnnouncements(query).method,
+    url: apiPath.ePharmacy.getAnnouncements(query).url,
   })
 }
 

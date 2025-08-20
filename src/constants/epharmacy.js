@@ -97,3 +97,7 @@ export const APP_LANGUAGES = {
     ENGLISH: 'en',
     ARABIC: 'ar'
 }
+
+export const CUSTOM_EVENTS = {
+    RESET_CANCELLATION: 'reset-cancellation',
+}

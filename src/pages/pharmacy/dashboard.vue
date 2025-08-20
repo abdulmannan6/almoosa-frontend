@@ -233,7 +233,7 @@ export default {
         }
     },
     methods: {
-        ...mapActions('pharmacy', ['setHomeProducts']),
+        ...mapActions('pharmacy', ['setHomeProducts', 'setHomeBrands', 'setHomeSymptoms', 'setHomeCategories', 'setHomeBanners']),
         goToBrandsListing() {
             this.navigateTo('Brands Listing');
         },
@@ -286,8 +286,9 @@ export default {
                 }
             })
         },
-        getBrands() {
-            const query = `?page=1&perPage=7&status=1`;
+        getBrands(preventLoader = false) {
+            let query = `?page=1&perPage=7&status=1`;
+            if (!preventLoader) query += '&keepLoading=true';
             EPharmacyService.getBrands(query).then((resp) => {
                 const status = resp.data.status;
                 if (status) {
@@ -295,27 +296,33 @@ export default {
                 }
             })
         },
-        getCategories() {
-            const query = `?page=1&perPage=7&status=1`;
+        getCategories(preventLoader = false) {
+            let query = `?page=1&perPage=7&status=1`;
+            if (!preventLoader) query += '&keepLoading=true';
             EPharmacyService.getCategories(query).then((resp) => {
                 const status = resp.data.status
                 if (status) {
                     this.categories = resp.data.data.items;
+                    this.setHomeCategories(this.categories);
                 }
             })
         },
-        getSymptoms() {
-            const query = `?page=1&perPage=7&status=1`;
+        getSymptoms(preventLoader = false) {
+            let query = `?page=1&perPage=7&status=1`;
+            if (!preventLoader) query += '&keepLoading=true';
             EPharmacyService.getSymptoms(query).then((resp) => {
-                const status = resp.data.status;
+                const { status = false, data = {} } = resp.data || {};
                 if (status) {
-                    this.symptoms = resp.data.data.items;
+                    this.symptoms = data.items;
+                    this.setHomeSymptoms(this.symptoms);
                 }
             })
         },
-        getAnnouncements() {
+        getAnnouncements(preventLoader = false) {
             return new Promise((resolve) => {
-                EPharmacyService.getAnnouncements().then((resp) => {
+                let query = '';
+                if (!preventLoader) query += '?keepLoading=true';
+                EPharmacyService.getAnnouncements(query).then((resp) => {
                     const status = resp.data.status;
                     if (status) {
                         const announcements = resp.data.data.items.map(i => ({ ...i, IS_ANNOUNCEMENT: true }));
@@ -328,9 +335,10 @@ export default {
                 })
             });
         },
-        getOffers() {
+        getOffers(preventLoader = false) {
             return new Promise((resolve) => {
-                const query = `?page=1&perPage=8`;
+                let query = `?page=1&perPage=8`;
+                if (!preventLoader) query += '&keepLoading=true';
                 EPharmacyService.getOffers(query).then((resp) => {
                     const status = resp.data.status;
                     if (status) {
@@ -366,6 +374,7 @@ export default {
         async getBannersData() {
             Promise.all([this.getOffers(), this.getAnnouncements()]).then(([offers, announcements]) => {
                 this.offers = [...announcements, ...offers];
+                this.setHomeBanners(this.offers);
                 if (this.offers.length > 1) {
                     setTimeout(() => {
                         const slider = document.querySelector('.slider-wrapper');
@@ -380,10 +389,36 @@ export default {
 
     },
     mounted() {
-        this.getSymptoms();
-        this.getCategories();
-        this.getBrands();
-        this.getBannersData();
+        console.log(this.homeSymptoms, 'home symptoms');
+        console.log(this.homeBrands, 'home brands');
+        console.log(this.homeCategories, 'home categories');
+        console.log(this.offers, 'this.offers');
+        if (this.homeSymptoms && this.homeSymptoms.length) {
+            this.symptoms = [...this.homeSymptoms];
+            this.getSymptoms(true);
+            console.log('setting loading state', this.getLoading);
+            this.setLoadingState(false);
+        } else {
+            this.getSymptoms();
+        }
+        if (this.homeCategories && this.homeCategories.length) {
+            this.categories = [...this.homeCategories];
+            this.getCategories(true);
+        } else {
+            this.getCategories();
+        }
+        if (this.homeBrands && this.homeBrands.length) {
+            this.brands = [...this.homeBrands];
+            this.getBrands(true);
+        } else {
+            this.getBrands();
+        }
+        if (this.homeBanners && this.homeBanners.length) {
+            this.offers = [...this.homeBanners];
+            this.getBannersData(true);
+        } else {
+            this.getBannersData();
+        }
         if (this.homeProducts && this.homeProducts.length) {
             this.productSections = [...this.homeProducts];
             this.getHomePageListing(true);
@@ -393,7 +428,7 @@ export default {
     },
 
     computed: {
-        ...mapGetters('pharmacy', ['homeProducts']),
+        ...mapGetters('pharmacy', ['homeProducts', 'homeBrands', 'homeSymptoms', 'homeCategories', 'homeBanners']),
         isRTL() {
             return this.$i18n.locale === 'ar';
         }
