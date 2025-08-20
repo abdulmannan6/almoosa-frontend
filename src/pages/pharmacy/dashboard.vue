@@ -321,7 +321,7 @@ export default {
         getAnnouncements(preventLoader = false) {
             return new Promise((resolve) => {
                 let query = '';
-                if (!preventLoader) query += '?keepLoading=true';
+                if (!preventLoader) query += '&keepLoading=true';
                 EPharmacyService.getAnnouncements(query).then((resp) => {
                     const status = resp.data.status;
                     if (status) {
