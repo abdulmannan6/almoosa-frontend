@@ -181,8 +181,8 @@ export const apiPath = {
 
     patient: {
         criticalCare: (query) => getApiObject("get", "reports/highcare" + query, "v2"),
-        inPatients: (id) => getApiObject("get", "chat/inpatient?doctor_id=" + id, "v2"),
-        dischargePatients : getApiObject("get", "chat/doctor/inpatient-eligibility", "v2"),
+        inPatients: (id) => getApiObject("get", "chat/doctor/inpatient?doctor_id=" + id, "v2"),
+        dischargePatients : getApiObject("get", "chat/doctor/followup-patients", "v2"),
         patientEligibility: (query) => getApiObject("get", "chat/is-eligible-for-chat" + query, "v2"),
     },
 

@@ -164,7 +164,7 @@ export default {
         const data = {
           doctor_id: this.getUserInfo.id || "",
           patient_id: appointment.mrn_number || "",
-          reference_type: "APPOINTMENT",
+          reference_type: "IN_PATIENT_VISIT",
           reference_id: appointment.visit_no || "",
           consent_id: this.chatCMS ? this.chatCMS.id : null,
         };

@@ -14,8 +14,9 @@
                   <div class="chat">
                     <div class="chat-header clearfix">
                       <template v-if="!isDoctor">
-                        <img class="rounded-circle" :src="getImageUrl(getSelectedmessageTeam.doctor.photo)
-                          " alt="doctor-image" />
+                        <img class="rounded-circle"
+                          :src="getSelectedmessageTeam.doctor ? getImageUrl(getSelectedmessageTeam.doctor.photo) : ''"
+                          alt="doctor-image" />
                       </template>
 
                       <template v-if="isDoctor">
@@ -133,7 +134,7 @@
                             <div class="message-data" :class="{ 'text-right': chat.sender == 0 }" v-if="chat.time">
                               <span class="message-data-time">{{
                                 translateNumber(chat.time)
-                              }}</span>
+                                }}</span>
                             </div>
                           </div>
                         </li>
@@ -249,7 +250,12 @@ export default {
       }
     } else {
       if (!this.getSelectedPatient) {
-        this.navigateTo("Discharge Patients");
+        console.warn("No selected patient found", this.backLinkPage);
+        if (this.backLinkPage === "InPatients") {
+          this.navigateTo("InPatients");
+        } else {
+          this.navigateTo("Discharge Patients");
+        }
         return;
       }
     }
@@ -272,7 +278,7 @@ export default {
           ? parseInt(this.getSelectedmessageTeam.doctor_id)
           : null,
 
-      reference_type: "APPOINTMENT",
+      reference_type: "IN_PATIENT_VISIT",
       reference_id: !this.isDoctor
         ? this.getSelectedmessageTeam
           ? this.getSelectedmessageTeam.visit_no

@@ -137,7 +137,7 @@ export default {
       let data = {
         patient_id: this.getUserInfo ? this.getUserInfo.mrn_number : "",
         doctor_id: messageTeam.doctor.id || messageTeam.doctor_id || "",
-        reference_type: "APPOINTMENT",
+        reference_type: "IN_PATIENT_VISIT",
         reference_id: messageTeam.visit_no || "",
         consent_id: this.chatCMS ? this.chatCMS.id : null,
       };
