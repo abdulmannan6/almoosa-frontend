@@ -2,8 +2,7 @@
   <div>
     <div class="container-fluid">
       <div class="container-fluid pt-3 pb-3">
-        <back-navigation :title="$t('messageCareTeam.chatRoom')" 
-        :backLink="backLinkPage" />
+        <back-navigation :title="$t('messageCareTeam.chatRoom')" :backLink="backLinkPage" />
       </div>
       <div class="row">
         <div class="col call-chat-body">
@@ -15,13 +14,13 @@
                     <div class="chat-header clearfix">
                       <template v-if="!isDoctor">
                         <img class="rounded-circle"
-                          :src="getSelectedmessageTeam.doctor ? getImageUrl(getSelectedmessageTeam.doctor.photo) : ''"
+                          :src="getSelectedmessageTeam ? getImageUrl(getSelectedmessageTeam.doctor.photo) : ''"
                           alt="doctor-image" />
                       </template>
 
                       <template v-if="isDoctor">
                         <img class="rounded-circle"
-                          :src="getSelectedPatient.patient ? getImageUrl(getSelectedPatient.patient.photo) : ''"
+                          :src="getSelectedPatient ? getImageUrl(getSelectedPatient.patient.photo) : ''"
                           alt="patient-image" />
                       </template>
 
@@ -391,6 +390,12 @@ export default {
 
         this.$chatSocket.on("error", (data) => {
           console.error(data);
+          if (data.code === 401) {
+            this.$chatSocket.disconnect();
+            this.setLoading(false);
+            this.navigateTo("default");
+            return;
+          }
           this.failureToast(data.message);
           this.setLoading(false);
         });

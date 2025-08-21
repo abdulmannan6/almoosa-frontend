@@ -830,7 +830,7 @@
     "typeMessage": "اكتب رسالتك هنا",
     "search": "ابحث عن الرسائل",
     "chatRoom": "غرفة المحادثة",
-    "policyAcceptance": "يرجى قبول سياسة الدردشة",
+    "policyAcceptance": "يرجى قبول سياسة المحادثة",
     "startChat": "ابدأ المحادثة",
     "closeThread": "إغلاق المحادثة",
     "closeMessage": "هل أنت متأكد أنك تريد إغلاق هذه المحادثة!",
@@ -957,7 +957,7 @@
   "reportId": "رقم التقرير:",
   "reopenThreadWarning": "هل أنت متأكد أنك تريد إعادة فتح هذه المحادثة؟",
   "reopenThread": "إعادة فتح المحادثة",
-  "closeThreadWarning": "هل أنت متأكد أنك تريد إغلاق هذه المحادثة؟",
+  "closeThreadWarning": "المحادثة مغلقة حاليا؟",
   "closeThread": "إغلاق المحادثة",
   "dischargeDate": "تاريخ الخروج: ",
   "admittedDate": "تاريخ التنويم: "
