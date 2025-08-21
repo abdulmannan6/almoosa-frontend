@@ -138,7 +138,7 @@
         </div>
       </div>
 
-      <div class="product-section" v-if="relatedProducts.length">
+      <div class="product-section" v-if="relatedProducts.length || isLoading">
         <div class="section-header">
           <div class="header-left">
             <span>
@@ -147,12 +147,19 @@
           </div>
         </div>
 
-        <div class="products-wrapper" :class="{ short: relatedProducts.length < 5 }">
-          <div class="particular-product" v-for="product of relatedProducts">
+        <div class="products-wrapper" :class="{ short: relatedProducts.length < 5 }" v-if="relatedProducts.length">
+          <div class="particular-product" v-for="(product, index) of relatedProducts" :key="index">
             <ProductCard :product="product" />
           </div>
         </div>
+
+        <div class="products-wrapper" v-else-if="isLoading">
+          <div class="particular-product" v-for="product of shimmerProducts" :key="product">
+            <ShimmerProductCard />
+          </div>
+        </div>
       </div>
+
     </div>
   </div>
 </template>
@@ -162,10 +169,12 @@ import ProductCard from "../../components/pharmacy/product-card.vue";
 import { mapActions } from "vuex";
 import { EPharmacyService, userService } from "../../services";
 import { APP_LANGUAGES, OFFER_TYPES } from "../../constants/epharmacy";
+import ShimmerProductCard from "../../components/pharmacy/shimmer-product-card.vue";
 
 export default {
   components: {
     ProductCard,
+    ShimmerProductCard
   },
   data() {
     return {
@@ -200,6 +209,8 @@ export default {
       currentProdImage: "",
       productId: null,
       product: {},
+      isLoading: false,
+      shimmerProducts: [1, 2, 3, 4, 5, 6]
     };
   },
   watch: {
@@ -473,13 +484,16 @@ export default {
       })
     },
     getRelatedProducts() {
+      this.isLoading = true;
       this.relatedProducts = [];
       EPharmacyService.getRelatedProducts(this.productId).then((resp) => {
         const status = resp.data.status;
         if (status) {
           this.relatedProducts = resp.data.data.items;
         }
-      });
+      }).finally(() => {
+        this.isLoading = false;
+      })
     },
     isPreOrderItem() {
       return this.product.PRODUCT_IS_PRE_ORDER_ITEM
