@@ -148,3 +148,12 @@
 @import "layout/sidebar.scss";
 @import "layout/rtl";
 @import "layout/box-layout.scss";
+
+
+
+// // this is for fixing gap between header and body with media query
+//   .page-body{
+//     @media (max-width: 907px) {
+//          margin-top: 1rem;
+//     }
+//   }

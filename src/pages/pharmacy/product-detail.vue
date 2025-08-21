@@ -646,7 +646,15 @@ export default {
           align-items: center;
           gap: 1em;
 
+          @media screen and (max-width:500px) {
+            flex-direction: column;
+            align-items: center;
+          }
+
           .button-part {
+                            @media screen and (max-width:500px) {
+                width: 100%;
+          }
             button {
               width: 180px;
               height: 50px;
@@ -658,6 +666,9 @@ export default {
               text-transform: uppercase;
               border: none;
               outline: none;
+                      @media screen and (max-width:500px) {
+                width: 100%;
+          }
             }
           }
 
