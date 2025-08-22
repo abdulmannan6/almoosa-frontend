@@ -839,7 +839,8 @@
     "startChat": "Start Chat",
     "closeThread": "Close Thread",
     "closeMessage": "This thread has been closed!",
-    "urgentText": "For non-urgent, general questions only."
+    "urgentText": "For non-urgent, general questions only.",
+    "notExist": "This patient does not have an active ASH portal account. Chat cannot be initiated until the patient is registered."
   },
   "noData": "No Data To Show",
   "noRadiologyReport": "No Radiology Report(s) to preview!",

@@ -160,32 +160,37 @@ export default {
       );
     },
     async initiateChat(appointment) {
-      try {
-        const data = {
-          doctor_id: this.getUserInfo.id || "",
-          patient_id: appointment.mrn_number || "",
-          reference_type: "IN_PATIENT_VISIT",
-          reference_id: appointment.visit_no || "",
-          consent_id: this.chatCMS ? this.chatCMS.id : null,
-        };
+      if (appointment && appointment.patient === null) {
+        this.failureToast(this.$t("messageCareTeam.notExist"));
+        return;
+      } else {
+        try {
+          const data = {
+            doctor_id: this.getUserInfo.id || "",
+            patient_id: appointment.mrn_number || "",
+            reference_type: "IN_PATIENT_VISIT",
+            reference_id: appointment.visit_no || "",
+            consent_id: this.chatCMS ? this.chatCMS.id : null,
+          };
 
-        const response = await appointmentService.getIntiateChat(data);
+          const response = await appointmentService.getIntiateChat(data);
 
-        if (response.data.status) {
-          // this.successToast(response.data.data.message);
-          this.chatData = response.data.data;
-          this.setSelectedMessageTeamRoom(this.chatData);
-          this.$router.push({ name: "Message Care Team Chat" });
-        } else {
-          this.failureToast(response.data.message);
+          if (response.data.status) {
+            // this.successToast(response.data.data.message);
+            this.chatData = response.data.data;
+            this.setSelectedMessageTeamRoom(this.chatData);
+            this.$router.push({ name: "Message Care Team Chat" });
+          } else {
+            this.failureToast(response.data.message);
+          }
+        } catch (error) {
+          if (!this.isAPIAborted(error)) {
+            this.failureToast(
+              error.response.data.message || "Failed to initiate chat."
+            );
+          }
+          console.error(error);
         }
-      } catch (error) {
-        if (!this.isAPIAborted(error)) {
-          this.failureToast(
-            error.response.data.message || "Failed to initiate chat."
-          );
-        }
-        console.error(error);
       }
     },
 
@@ -204,6 +209,7 @@ export default {
   gap: 0;
   flex-wrap: wrap;
   flex-direction: column;
+
   @media only screen and (min-width: 992px) {
     gap: 2rem;
     top: 1.875rem;
@@ -211,6 +217,7 @@ export default {
     height: fit-content;
     margin: auto;
   }
+
   @media only screen and (min-width: 525px) {
     gap: 1rem;
     flex-direction: row;
