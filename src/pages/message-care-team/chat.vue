@@ -133,7 +133,7 @@
                             <div class="message-data" :class="{ 'text-right': chat.sender == 0 }" v-if="chat.time">
                               <span class="message-data-time">{{
                                 translateNumber(chat.time)
-                                }}</span>
+                              }}</span>
                             </div>
                           </div>
                         </li>
@@ -288,6 +288,20 @@ export default {
       consent_id: null,
     };
     this.$chatSocket.emit("join_room", payload);
+
+    this.$chatSocket.off("thread_reopened");
+    this.$chatSocket.off("thread_closed");
+
+    this.$chatSocket.on("thread_reopened", (data) => {
+      this.is_close = false;
+      this.successToast(data.message);
+    });
+
+    this.$chatSocket.on("thread_closed", (data) => {
+      this.is_close = true;
+      this.close_message = data.message;
+      this.successToast(data.message);
+    });
   },
   watch: {
     messages() {
@@ -319,17 +333,7 @@ export default {
       if (this.$chatSocket) {
         this.setLoading(true);
 
-        this.$chatSocket.on("thread_reopened", (data) => {
-          console.log("Thread reopened:", data);
-          this.is_close = false;
-          this.successToast(data.message);
-        });
 
-        this.$chatSocket.on("thread_closed", (data) => {
-          this.is_close = true;
-          this.close_message = data.message;
-          this.successToast(data.message);
-        });
 
         this.$chatSocket.on("room_joined", (data) => {
           this.is_close = data.is_closed;
