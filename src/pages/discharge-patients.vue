@@ -160,7 +160,7 @@ export default {
       );
     },
     async initiateChat(appointment) {
-      if (appointment && appointment.patient === null) {
+      if (appointment && !appointment.patient) {
         this.failureToast(this.$t("messageCareTeam.notExist"));
         return;
       } else {
