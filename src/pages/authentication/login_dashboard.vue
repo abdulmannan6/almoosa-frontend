@@ -70,7 +70,7 @@ export default {
           link: "Find A Specialist Guest",
         },
         {
-          text: "Al Moosa Pharmacy",
+          text: "epharmacy",
           icon: "pharmacy-svg",
           link: "Pharmacy Dashboard",
         },
