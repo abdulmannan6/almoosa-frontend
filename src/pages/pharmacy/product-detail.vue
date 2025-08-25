@@ -67,6 +67,20 @@
                 }}
               </span>
             </div>
+
+   <!--   this is for showing offers  -->
+             <template v-if="product.OFFER_TYPE && product.OFFER_ID">
+              <div class="offer-detail-main">
+            <div class="offer-icon">
+           <img src="../../assets/images/pharmacy/offer-icon.svg">
+            </div>
+           <div class="offer-detail" v-html="offerTitle" ></div>
+
+              </div>
+      </template>
+
+
+
             <div class="price-info" v-if="!isOutOfStock()">
               <div class="price">
                 <span dir="ltr"><img src="../../assets/images/pharmacy/riyal-green.svg" /> {{ getProductPrice }}</span>
@@ -96,7 +110,7 @@
             </div>
           </div>
         </div>
-      </div>
+      </div> 
       <div class="relevant-images">
         <div class="particular-image" v-for="(image, index) of product.IMAGES ? product.IMAGES : []" :key="index"
           :class="{ active: image === currentProdImage }" @click="setCurrentProdImage(image)">
@@ -500,6 +514,41 @@ export default {
     },
   },
   computed: {
+
+
+
+     offerTitle() {
+      if (this.product.OFFER_TYPE === OFFER_TYPES.FLAT_DISCOUNT) {
+        if (this.product.OFFER_DISCOUNT_TYPE === 'percentage') {
+          return `${this.product.OFFER_DISCOUNT_VALUE}% ${this.$t('off')}`;
+        } else {
+          return `<img src="${require('../../assets/images/pharmacy/Riyal_red.svg')}" alt="SAR" class="currency-icon" /> 
+          ${this.formatProductPrice(this.product.OFFER_DISCOUNT_VALUE)} ${this.$t('off')}`;
+        }
+      } else if (this.product.OFFER_TYPE === OFFER_TYPES.BUNDLE_DISCOUNT) {
+        let tag = `<img src="${require('../../assets/images/pharmacy/Riyal_red.svg')}" alt="SAR" class="currency-icon" /> ${this.product.OFFER_DISCOUNT_VALUE}`;
+        if (this.product.OFFER_DISCOUNT_TYPE === 'percentage') {
+          tag = `${this.product.OFFER_DISCOUNT_VALUE}%`;
+        }
+        tag += ` ${this.$t('offOnSecondPc')}`;
+        return tag;
+        // return this.$t('bundleOffer')
+      } else if (this.product.OFFER_TYPE === OFFER_TYPES.VALUE_BASED_DISCOUNT) {
+        return this.$t('specialOffer')
+      } else {
+        const result = (this.product.OFFER_TYPE || '').replace(/BUY_(\d+)_GET_(\d+)/, (_, x, y) => `${x} + ${y} ${this.$t('free')}`);
+        return result;
+      }
+    },
+
+
+
+
+
+
+
+
+
     productsData() {
       return this.product.status === "pre-order"
         ? this.pre_order_products
@@ -566,6 +615,26 @@ export default {
   display: flex;
   flex-direction: column;
   gap: 2em;
+
+
+.offer-detail-main{
+  display: flex;
+  gap: 0.5em;
+  align-items: center;
+.offer-detail {
+      font-size: 16px;
+      font-weight: 400;
+      color: #DB2D2D;
+      cursor: pointer;
+
+      &.link {
+        text-transform: uppercase;
+        text-decoration: underline;
+      }
+    }
+}
+   
+
 
   .product-info-section {
     padding-top: 3em;
