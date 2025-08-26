@@ -214,6 +214,8 @@ export default {
       thread_id: null,
       is_close: false,
       close_message: "",
+      patient_id: null,
+      doctor_id: null,
     };
   },
   computed: {
@@ -336,6 +338,9 @@ export default {
 
 
         this.$chatSocket.on("room_joined", (data) => {
+          this.patient_id = data.thread  ? data.thread.patient.id : null;
+          this.doctor_id = data.thread ? data.thread.doctor.id : null;
+ 
           this.is_close = data.is_closed;
           this.room_id = data.room_id;
           this.close_message = data.message;
@@ -372,8 +377,8 @@ export default {
         this.$chatSocket.on("new_message", (msg) => {
           this.messages.push({
             sender:
-              msg.sender_id == this.getUserInfo.mrn_number ||
-                msg.sender_id == this.getUserInfo.id
+              msg.sender_id == this.patient_id ||
+                msg.sender_id == this.doctor_id
                 ? 0
                 : 1,
             text: msg.message,
@@ -386,6 +391,7 @@ export default {
               }
               : null,
           });
+          console.log("New message received:", msg);
           this.$nextTick(() => {
             this.$refs.chatContainer.scrollTop =
               this.$refs.chatContainer.scrollHeight;
@@ -502,7 +508,7 @@ export default {
 
       const formData = new FormData();
       formData.append("room_id", this.room_id);
-      formData.append("sender_id", this.getUserInfo.id);
+      formData.append("sender_id", this.isDoctor ? this.doctor_id : this.patient_id);
       formData.append("file", file);
       formData.append("message", "");
 
@@ -517,6 +523,7 @@ export default {
               type: file.type,
               url: finalUrl,
             };
+            console.log("Sending file message:", filePayload);
 
             // this.messages.push({
             //   // sender: msg.sender_id === this.getUserInfo.id ? 0 : 1,
