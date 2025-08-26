@@ -38,7 +38,14 @@
                 </div>
                 <div class="appointment-details">
                   <div class="doctor-name">
-                    {{ getFullName(appointment.patient) }}
+                    <!-- {{ getFullName(appointment.patient) }} -->
+                    {{
+                      appointment.patient.id
+                        ? getFullName(appointment.patient)
+                        : appointment.patient_name
+                        ? appointment[getLocaleKey("patient_name", "")]
+                        : "N/A"
+                    }}
                   </div>
                   <div class="appointment-status">
                     {{ appointment[getLocaleKey("department")] }}
@@ -160,7 +167,7 @@ export default {
       );
     },
     async initiateChat(appointment) {
-      if (appointment && !appointment.patient) {
+      if ((appointment && !appointment.patient) || !appointment.patient.id) {
         this.failureToast(this.$t("messageCareTeam.notExist"));
         return;
       } else {

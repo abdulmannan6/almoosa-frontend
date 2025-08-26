@@ -655,6 +655,8 @@ export default {
     if (this.$chatSocket) {
       this.$chatSocket.off("room_joined");
       this.$chatSocket.off("new_message");
+      this.$chatSocket.off("thread_reopened");
+      this.$chatSocket.off("thread_closed");
       this.$chatSocket.off("error");
       this.$chatSocket.disconnect();
     } else {
