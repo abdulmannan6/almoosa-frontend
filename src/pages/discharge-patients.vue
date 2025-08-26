@@ -167,7 +167,7 @@ export default {
       );
     },
     async initiateChat(appointment) {
-      if ((appointment && !appointment.patient) || !appointment.patient.id) {
+      if (!(appointment && !appointment.patient && appointment.patient.id)) {
         this.failureToast(this.$t("messageCareTeam.notExist"));
         return;
       } else {
