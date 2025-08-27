@@ -518,12 +518,15 @@ export default {
         const status = resp.data.status;
         if (status) {
           this.product = { ...resp.data.data, ...this.product };
-          this.onComponentMounted();
           if (this.isBundleOffer()) {
             this.product.IMAGES = [this.product.OFFER_PRODUCT_IMAGE];
             this.product.VIEWPRODUCT_MEDICINE_NAME = this.product.OFFER_PRODUCT_TITLE;
             this.product.VIEWPRODUCT_ARABIC_NAME = this.product.OFFER_PRODUCT_TITLE_AR;
+            if (!this.canIncreaseProductQuantity()) {
+              this.product.PRODUCT_IS_NO_STOCK = 1;
+            }
           }
+          this.onComponentMounted();
           this.currentProdImage = this.product.IMAGES[0];
           this.descriptions[0].answer_en = (this.product.PRODUCT_DESCRIPTION_EN || '') + (this.product.FREE_PRODUCT_DESCRIPTION_EN ? `${this.product.PRODUCT_DESCRIPTION_EN ? '<br/>' : ''}${this.product.FREE_PRODUCT_DESCRIPTION_EN}` : "");
           this.descriptions[0].answer_ar = (this.product.PRODUCT_DESCRIPTION_AR || '') + (this.product.FREE_PRODUCT_DESCRIPTION_AR ? `${this.product.PRODUCT_DESCRIPTION_AR ? '<br/>' : ''}${this.product.FREE_PRODUCT_DESCRIPTION_AR}` : "");
@@ -650,9 +653,6 @@ export default {
         //   }
         // } 
         else if (product.OFFER_TYPE === OFFER_TYPES.BUNDLE_DISCOUNT) {
-          if (!this.canIncreaseProductQuantity()) {
-            this.product.PRODUCT_IS_NO_STOCK = 1;
-          }
           product.TOTAL_PRICE_WITHOUT_DISCOUNT = 0;
           product.TOTAL_PRICE_AFTER_DISCOUNT = 0;
           product.STOCK_VAT_AMOUNT = 0;
