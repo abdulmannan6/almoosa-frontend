@@ -504,7 +504,7 @@ export default {
       return this.product.OFFER_ID && this.product.OFFER_TYPE === OFFER_TYPES.BUNDLE_DISCOUNT
     },
     areBuyAndFreeProductsSame() {
-      return this.product.OFFER_PRODUCT_BUY_PRODUCT_ID === this.product.OFFER_PRODUCT_FREE_PRODUCT_ID
+      return this.product.PRODUCT_ID === this.product.FREE_PRODUCT_ID
     },
     isOfferProduct() {
       return this.product.OFFER_TYPE && this.product.OFFER_ID;
@@ -539,7 +539,6 @@ export default {
 
           this.descriptions[3].answer_ar = (this.product.PRODUCT_WARNINGS_AR || '') + (this.product.FREE_PRODUCT_WARNINGS_AR ? `${this.product.PRODUCT_WARNINGS_AR ? '<br/>' : ''}${this.product.FREE_PRODUCT_WARNINGS_AR}` : "");
           this.descriptions[3].answer_en = (this.product.PRODUCT_WARNINGS_EN || '') + (this.product.FREE_PRODUCT_WARNINGS_EN ? `${this.product.PRODUCT_WARNINGS_EN ? '<br/>' : ''}${this.product.FREE_PRODUCT_WARNINGS_EN}` : "");
-          console.log(this.isOfMedicationsCategory(), 'this.isOfMedicationsCategory()')
         }
       });
     },
@@ -577,8 +576,8 @@ export default {
         product.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY = match[1] ? parseInt(match[1]) : 0;
         product.OFFER_PRODUCT_FREE_PRODUCT_QUANTITY = match[2] ? parseInt(match[2]) : 0;
         const offerPair = product.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY + product.OFFER_PRODUCT_FREE_PRODUCT_QUANTITY;
-        const currentBoughtOffers = Math.floor(product.CART_COUNT / offerPair);
-        const moreProductsToBuyForNextOffer = (currentBoughtOffers + 1) * offerPair - product.CART_COUNT
+        const currentBoughtOffers = Math.floor(CART_COUNT / offerPair);
+        const moreProductsToBuyForNextOffer = (currentBoughtOffers + 1) * offerPair - CART_COUNT
         product.REQUIRED_MORE_FOR_OFFER = moreProductsToBuyForNextOffer !== offerPair ? moreProductsToBuyForNextOffer : 0;
         product.CURRENT_FREE_PRODUCTS = currentBoughtOffers * product.OFFER_PRODUCT_FREE_PRODUCT_QUANTITY;
       }
