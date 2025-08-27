@@ -1423,5 +1423,6 @@
   "currentlyServiceNotAvailable": "الخدمة غير متوفرة حاليًا",
   "orderModeRequire": "وضع الطلب مطلوب",
   "epharmacy": "الصيدلية الإلكترونية",
-  "searchTicketById": "البحث عن التذكرة بواسطة المعرف/الموضوع"
+  "searchTicketById": "البحث عن التذكرة بواسطة المعرف/الموضوع",
+  "related-products": "منتجات ذات صلة"
 }

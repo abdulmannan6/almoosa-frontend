@@ -895,7 +895,7 @@ export default {
       product.STOCK_QUANTITY += product.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY;
     },
     areBuyAndFreeProductsSame(product) {
-      return product.FREE_PRODUCT_MEDICINE_NAME === product.VIEWPRODUCT_MEDICINE_NAME
+      return product.BUY_PRODUCT_ID === product.FREE_PRODUCT_ID
     },
     canIncreaseProductQuantity(product) {
       if (this.isBundleOffer(product)) {
@@ -986,6 +986,9 @@ export default {
             product.CART_COUNT = product.CART_QUANTITY;
             if (this.isBundleOffer(product)) {
               product.PRODUCT_IS_NO_STOCK = product.PRODUCT_IS_NO_STOCK || product.FREE_PRODUCT_IS_NO_STOCK;
+              if (!this.canIncreaseProductQuantity(product)) {
+                product.PRODUCT_IS_NO_STOCK = 1;
+              }
               for (let i = 0; i < product.CART_COUNT; i++) {
                 let buyQuantityToDecrease = product.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY;
                 let freeQuantityToDecrease = product.OFFER_PRODUCT_FREE_PRODUCT_QUANTITY;
