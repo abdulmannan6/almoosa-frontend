@@ -1325,5 +1325,6 @@
 "currentlyServiceNotAvailable": "Currently Service Not Available",
 "orderModeRequire": "ORDER MODE is Required",
 "epharmacy": "E-Pharmacy",
-"searchTicketById": "Search ticket By ID/Subject"
+"searchTicketById": "Search ticket By ID/Subject",
+"related-products": "Related Products"
 }

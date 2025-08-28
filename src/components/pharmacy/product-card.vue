@@ -161,7 +161,10 @@ export default {
       }
 
       if (this.isBundleOffer()) {
-        const { OFFER_PRODUCT_BUY_PRODUCT_QUANTITY, OFFER_PRODUCT_FREE_PRODUCT_QUANTITY, STOCK_SELLING_PRICE, FREE_PRODUCT_STOCK_SELLING_PRICE, FREE_PRODUCT_STOCK_VAT_PERCENTAGE } = this.product;
+        if (!this.canIncreaseProductQuantity()) {
+          this.product.PRODUCT_IS_NO_STOCK = 1;
+        }
+        const { OFFER_PRODUCT_BUY_PRODUCT_QUANTITY, OFFER_PRODUCT_FREE_PRODUCT_QUANTITY, STOCK_SELLING_PRICE, FREE_PRODUCT_STOCK_SELLING_PRICE } = this.product;
         let buyProductAmount = OFFER_PRODUCT_BUY_PRODUCT_QUANTITY * STOCK_SELLING_PRICE;
         let freeProductDiscountedAmount = OFFER_PRODUCT_FREE_PRODUCT_QUANTITY * FREE_PRODUCT_STOCK_SELLING_PRICE;
         let freeProductWithoutDiscountAmount = freeProductDiscountedAmount;
@@ -236,7 +239,7 @@ export default {
       return this.prevSavedQuantity !== this.product.CART_COUNT || 0;
     },
     areBuyAndFreeProductsSame() {
-      return this.product.FREE_PRODUCT_MEDICINE_NAME === this.product.VIEWPRODUCT_MEDICINE_NAME
+      return (this.product.PRODUCT_ID === this.product.FREE_PRODUCT_ID) || ((this.product.BUY_PRODUCT_ID && this.product.FREE_PRODUCT_ID) && (this.product.BUY_PRODUCT_ID === this.product.FREE_PRODUCT_ID))
     },
     canIncreaseProductQuantity() {
       if (this.isBundleOffer()) {
