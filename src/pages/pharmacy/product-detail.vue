@@ -20,7 +20,7 @@
                 )
               }}</span>
             </div>
-            <div class="limited-stock-section" v-if="isLimitedStock()">
+            <div class="limited-stock-section" v-if="isLimitedStock() && product.PRODUCT_IS_NO_STOCK">
               <div class="button-part">
                 <button>{{ $t("limited-stock") }}</button>
               </div>
@@ -31,7 +31,7 @@
             <div class="pre-order-btn action-btn" v-if="product.PRODUCT_IS_PRE_ORDER_ITEM">
               <button class="blue">{{ $t("pre-order") }}</button>
             </div>
-            <div class="notify-availability" v-if="isOutOfStock()">
+            <div class="notify-availability" v-if="isOutOfStock()  ">
               <div class="btn-wrapper">
                 <button :class="{ notify: product.NOTIFY_WHEN_AVAILABLE }" @click="toggleNotifyAvailability()">
                   {{ $t("notify-when-available") }}
@@ -88,7 +88,7 @@
             </div>
 
    <!--   this is for showing offers  -->
-             <template v-if="product.OFFER_TYPE && product.OFFER_ID">
+             <!-- <template v-if="product.OFFER_TYPE && product.OFFER_ID">
               <div class="offer-detail-main">
             <div class="offer-icon">
            <img src="../../assets/images/pharmacy/offer-icon.svg">
@@ -96,7 +96,7 @@
            <div class="offer-detail" v-html="offerTitle" ></div>
 
               </div>
-      </template>
+      </template> -->
 
 
 
@@ -358,8 +358,18 @@ export default {
       return this.product.PRODUCT_IS_LIMITED_STOCK && !this.product.PRODUCT_IS_NO_STOCK;
     },
     isOutOfStock() {
-      return this.product.PRODUCT_IS_NO_STOCK && !this.product.PRODUCT_IS_PRE_ORDER_ITEM;
+      // return this.product.PRODUCT_IS_NO_STOCK && !this.product.PRODUCT_IS_PRE_ORDER_ITEM;
+      return this.product.PRODUCT_IS_NO_STOCK || this.product.IS_NO_STOCK && !this.product.PRODUCT_IS_PRE_ORDER_ITEM;
     },
+
+
+    //   isProductOutOfStock(product) {
+    //   return product.PRODUCT_IS_NO_STOCK || product.IS_NO_STOCK;
+    // },
+
+
+
+
     goToCartPage(productId) {
       const query = {};
       if (productId) {
@@ -731,29 +741,29 @@ export default {
 
 
 
-     offerTitle() {
-      if (this.product.OFFER_TYPE === OFFER_TYPES.FLAT_DISCOUNT) {
-        if (this.product.OFFER_DISCOUNT_TYPE === 'percentage') {
-          return `${this.product.OFFER_DISCOUNT_VALUE}% ${this.$t('off')}`;
-        } else {
-          return `<img src="${require('../../assets/images/pharmacy/Riyal_red.svg')}" alt="SAR" class="currency-icon" /> 
-          ${this.formatProductPrice(this.product.OFFER_DISCOUNT_VALUE)} ${this.$t('off')}`;
-        }
-      } else if (this.product.OFFER_TYPE === OFFER_TYPES.BUNDLE_DISCOUNT) {
-        let tag = `<img src="${require('../../assets/images/pharmacy/Riyal_red.svg')}" alt="SAR" class="currency-icon" /> ${this.product.OFFER_DISCOUNT_VALUE}`;
-        if (this.product.OFFER_DISCOUNT_TYPE === 'percentage') {
-          tag = `${this.product.OFFER_DISCOUNT_VALUE}%`;
-        }
-        tag += ` ${this.$t('offOnSecondPc')}`;
-        return tag;
-        // return this.$t('bundleOffer')
-      } else if (this.product.OFFER_TYPE === OFFER_TYPES.VALUE_BASED_DISCOUNT) {
-        return this.$t('specialOffer')
-      } else {
-        const result = (this.product.OFFER_TYPE || '').replace(/BUY_(\d+)_GET_(\d+)/, (_, x, y) => `${x} + ${y} ${this.$t('free')}`);
-        return result;
-      }
-    },
+    //  offerTitle() {
+    //   if (this.product.OFFER_TYPE === OFFER_TYPES.FLAT_DISCOUNT) {
+    //     if (this.product.OFFER_DISCOUNT_TYPE === 'percentage') {
+    //       return `${this.product.OFFER_DISCOUNT_VALUE}% ${this.$t('off')}`;
+    //     } else {
+    //       return `<img src="${require('../../assets/images/pharmacy/Riyal_red.svg')}" alt="SAR" class="currency-icon" /> 
+    //       ${this.formatProductPrice(this.product.OFFER_DISCOUNT_VALUE)} ${this.$t('off')}`;
+    //     }
+    //   } else if (this.product.OFFER_TYPE === OFFER_TYPES.BUNDLE_DISCOUNT) {
+    //     let tag = `<img src="${require('../../assets/images/pharmacy/Riyal_red.svg')}" alt="SAR" class="currency-icon" /> ${this.product.OFFER_DISCOUNT_VALUE}`;
+    //     if (this.product.OFFER_DISCOUNT_TYPE === 'percentage') {
+    //       tag = `${this.product.OFFER_DISCOUNT_VALUE}%`;
+    //     }
+    //     tag += ` ${this.$t('offOnSecondPc')}`;
+    //     return tag;
+    //     // return this.$t('bundleOffer')
+    //   } else if (this.product.OFFER_TYPE === OFFER_TYPES.VALUE_BASED_DISCOUNT) {
+    //     return this.$t('specialOffer')
+    //   } else {
+    //     const result = (this.product.OFFER_TYPE || '').replace(/BUY_(\d+)_GET_(\d+)/, (_, x, y) => `${x} + ${y} ${this.$t('free')}`);
+    //     return result;
+    //   }
+    // },
 
 
 

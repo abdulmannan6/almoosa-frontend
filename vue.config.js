@@ -4,7 +4,7 @@ module.exports = {
     devServer: {
         disableHostCheck: true
     },
-    configureWebpack: {
+    configureWebpack: { 
         module: {
             rules: [
                 {
