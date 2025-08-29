@@ -1134,7 +1134,7 @@ export default {
 
     isProductPrescriptionRequired(product) {
       return (
-        product.PRODUCT_PRESCRIPTION_REQUIRED || product.PRESCRIPTION_REQUIRED
+        product.PRODUCT_PRESCRIPTION_REQUIRED || product.PRESCRIPTION_REQUIRED || product.FREE_PRODUCT_PRESCRIPTION_REQUIRED
       );
     },
     isFreeProductOfValueBasedDiscount(product) {
