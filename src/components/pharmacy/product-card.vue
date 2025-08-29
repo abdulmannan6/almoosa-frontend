@@ -2,9 +2,7 @@
   <div class="product-card">
     <div class="product-card-header">
       <div class="offer-label-wrapper">
-        <div class="offer-label" v-if="
-          product.PRODUCT_IS_NO_STOCK && !product.PRODUCT_IS_PRE_ORDER_ITEM
-        ">
+        <div class="offer-label" v-if="isOutOfStock()">
           {{ $t("sold-out") }}
         </div>
         <div class="offer-label limited-stock" v-else-if="
@@ -41,18 +39,13 @@
     <div class="product-detail">
       <div class="remaining-quantity">
         <span v-if="
-          product.PRODUCT_IS_LIMITED_STOCK && !product.PRODUCT_IS_NO_STOCK && !product.OFFER_TYPE === OFFER_TYPES.BUNDLE_DISCOUNT
+          product.PRODUCT_IS_LIMITED_STOCK && !product.PRODUCT_IS_NO_STOCK && !isBundleOffer()
         ">{{ $t("remaining-quantity") }} {{ product.STOCK_QUANTITY }}</span>
 
-
-        <!-- this is for bundle offer -->
         <div class="remaining-bundles"
-          v-if="product.PRODUCT_IS_LIMITED_STOCK && !product.PRODUCT_IS_NO_STOCK && product.OFFER_TYPE === OFFER_TYPES.BUNDLE_DISCOUNT">
-          {{ $t("remaining-quantity") }} {{ calculateRemaining(product) }}
+          v-if="product.PRODUCT_IS_LIMITED_STOCK && !product.PRODUCT_IS_NO_STOCK && isBundleOffer()">
+          {{ $t("remaining-quantity") }} {{ getRemainingBundles }}
         </div>
-
-
-
       </div>
       <div class="product-title w300">
         <span>{{
@@ -66,7 +59,7 @@
         }}</span>
       </div>
       <div class="prescription-req">
-        <span v-if="product.PRODUCT_PRESCRIPTION_REQUIRED">{{
+        <span v-if="isProductPrescriptionRequired()">{{
           $t("prescription-needed")
         }}</span>
       </div>
@@ -147,12 +140,22 @@ export default {
         return "-";
       }
     },
+    isProductPrescriptionRequired() {
+      return (
+        this.product.PRODUCT_PRESCRIPTION_REQUIRED || this.product.PRESCRIPTION_REQUIRED || this.product.FREE_PRODUCT_PRESCRIPTION_REQUIRED
+      );
+    },
+    isOutOfStock() {
+      return (this.product.PRODUCT_IS_NO_STOCK || this.product.IS_NO_STOCK || this.product.FREE_PRODUCT_IS_NO_STOCK) && !this.product.PRODUCT_IS_PRE_ORDER_ITEM;
+    },
     onComponentMounted() {
+      if (this.isBundleOffer()) {
+        this.product.CART_ID = this.product.CART_ID || this.product.COMBO_CART_ID;
+      }
       if (this.isPreOrderItem()) {
         this.product.STOCK_SELLING_PRICE = this.product.STOCK_SELLING_PRICE ? this.product.STOCK_SELLING_PRICE : (this.product.PRODUCT_PRICE || 0)
         this.product.PRODUCT_IS_NO_STOCK = 0;
         this.product.PRODUCT_IS_LIMITED_STOCK = 0;
-        // this.product.
       }
       this.product.ORIGINAL_PRODUCT_STOCK_QUANTITY = this.product.STOCK_QUANTITY;
       this.product.ORIGINAL_FREE_PRODUCT_STOCK_QUANTITY = this.product.FREE_PRODUCT_STOCK_QUANTITY;
@@ -222,54 +225,13 @@ export default {
     goToAddToCart() {
       this.navigateTo("Add To Cart");
     },
-
-
-
-
-
-    calculateRemaining(item) {
-      // Use original stock values
-      let offerBuyQty = item.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY;
-      let offerFreeQty = item.OFFER_PRODUCT_FREE_PRODUCT_QUANTITY;
-      let originalStockQuantity = Number(item.ORIGINAL_PRODUCT_STOCK_QUANTITY);
-      let originalFreeStockQuantity = Number(item.ORIGINAL_FREE_PRODUCT_STOCK_QUANTITY);
-      let cartCount = Number(item.CART_COUNT);
-
-      // Calculate max bundles from original stock
-      let maxBundlesFromMain = offerBuyQty > 0 ? Math.floor(originalStockQuantity / offerBuyQty) : 0;
-      let maxBundlesFromFree = offerFreeQty > 0 ? Math.floor(originalFreeStockQuantity / offerFreeQty) : 0;
-
-      let maxBundles = Math.min(maxBundlesFromMain, maxBundlesFromFree);
-
-      // Remaining bundles = max possible - already in cart
-      let remainingBundles = maxBundles - cartCount;
-
-      return Math.max(0, remainingBundles);
-    },
-
-
     handleIncreaseQuantity() {
-      if (
-        this.product.OFFER_TYPE === OFFER_TYPES.BUNDLE_DISCOUNT &&
-        this.calculateRemaining(this.product) <= 0
-      ) {
-        this.warningToast(this.$t("productStockFull"));
-        return;
-      }
       if (this.canIncreaseProductQuantity()) {
         this.increaseQuantity();
       } else {
         this.warningToast(this.$t("productStockFull"));
       }
     },
-
-    // handleIncreaseQuantity() {
-    //   if (this.canIncreaseProductQuantity()) {
-    //     this.increaseQuantity();
-    //   } else {
-    //     this.warningToast(this.$t("productStockFull"));
-    //   }
-    // },
     getProductImage() {
       if (this.isBundleOffer()) {
         return this.product.OFFER_PRODUCT_IMAGE
@@ -366,13 +328,11 @@ export default {
           } else {
             this.product = prevProduct;
           }
-        }).catch(() => this.product = prevProduct);
+        }).catch(() => {
+          this.product = prevProduct;
+        });
       }
     },
-
-
-
-
     resetProductQuantity() {
       this.product.STOCK_QUANTITY = this.product.ORIGINAL_PRODUCT_STOCK_QUANTITY;
       this.product.FREE_PRODUCT_STOCK_QUANTITY = this.product.ORIGINAL_FREE_PRODUCT_STOCK_QUANTITY;
@@ -488,16 +448,38 @@ export default {
   },
   computed: {
     ...mapGetters("pharmacy", ["cartProducts"]),
-
-
-    OFFER_TYPES() {
-      return OFFER_TYPES;
-    },
-
-
-
     isOfferDetailPage() {
       return window.location.pathname === "/pharmacy/offer-detail";
+    },
+    getRemainingBundles() {
+      let buyProductQuantity = this.product.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY;
+      let freeProductQuantity = this.product.OFFER_PRODUCT_FREE_PRODUCT_QUANTITY;
+      let buyStockQuantity = this.product.STOCK_QUANTITY;
+      let freeStockQuantity = this.product.FREE_PRODUCT_STOCK_QUANTITY;
+      let count = 0;
+      if (this.areBuyAndFreeProductsSame()) {
+        while (true) {
+          if (buyStockQuantity >= (buyProductQuantity + freeProductQuantity)) {
+            const collectiveQuantity = buyProductQuantity + freeProductQuantity;
+            buyProductQuantity -= collectiveQuantity;
+            freeStockQuantity -= collectiveQuantity;
+            count++;
+          } else {
+            break;
+          }
+        }
+      } else {
+        while (true) {
+          if ((buyStockQuantity >= buyProductQuantity) && (freeStockQuantity >= freeProductQuantity)) {
+            buyStockQuantity -= buyProductQuantity;
+            freeStockQuantity -= freeProductQuantity;
+            count++;
+          } else {
+            break;
+          }
+        }
+      }
+      return count;
     },
     offerTitle() {
       if (this.product.OFFER_TYPE === OFFER_TYPES.FLAT_DISCOUNT) {
@@ -514,7 +496,6 @@ export default {
         }
         tag += ` ${this.$t('offOnSecondPc')}`;
         return tag;
-        // return this.$t('bundleOffer')
       } else if (this.product.OFFER_TYPE === OFFER_TYPES.VALUE_BASED_DISCOUNT) {
         return this.$t('specialOffer')
       } else {
@@ -522,26 +503,6 @@ export default {
         return result;
       }
     },
-
-
-
-    //    calculateRemaining(item) {
-    //   let offerBuyQty = item.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY ;
-    //   let offerFreeQty = item.OFFER_PRODUCT_FREE_PRODUCT_QUANTITY ;
-    //   let stockQuantity = Number(item.STOCK_QUANTITY );
-    //   let freeStockQuantity = Number(item.FREE_PRODUCT_STOCK_QUANTITY);
-    //   let cartCount = Number(item.CART_COUNT );
-
-    //   let maxBundlesFromMain = offerBuyQty > 0 ? Math.floor(stockQuantity / offerBuyQty) : 0;
-    //   let maxBundlesFromFree = offerFreeQty > 0 ? Math.floor(freeStockQuantity / offerFreeQty) : 0;
-
-    //   let maxBundles = Math.min(maxBundlesFromMain, maxBundlesFromFree);
-    //   let remainingBundles = maxBundles - cartCount;
-
-    //   return Math.max(0, remainingBundles);
-    // },
-
-
   },
   watch: {
     product(newValue) {
