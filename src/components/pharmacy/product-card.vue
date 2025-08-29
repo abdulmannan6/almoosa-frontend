@@ -239,7 +239,7 @@ export default {
       return this.prevSavedQuantity !== this.product.CART_COUNT || 0;
     },
     areBuyAndFreeProductsSame() {
-      return (this.product.PRODUCT_ID === this.product.FREE_PRODUCT_ID) || ((this.product.BUY_PRODUCT_ID && this.product.FREE_PRODUCT_ID) && (this.product.BUY_PRODUCT_ID === this.product.FREE_PRODUCT_ID))
+      return this.product.BUY_PRODUCT_ID === this.product.FREE_PRODUCT_ID
     },
     canIncreaseProductQuantity() {
       if (this.isBundleOffer()) {
