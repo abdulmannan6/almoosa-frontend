@@ -31,7 +31,7 @@
             <div class="pre-order-btn action-btn" v-if="product.PRODUCT_IS_PRE_ORDER_ITEM">
               <button class="blue">{{ $t("pre-order") }}</button>
             </div>
-            <div class="notify-availability" v-if="isOutOfStock()  ">
+            <div class="notify-availability" v-if="isOutOfStock()">
               <div class="btn-wrapper">
                 <button :class="{ notify: product.NOTIFY_WHEN_AVAILABLE }" @click="toggleNotifyAvailability()">
                   {{ $t("notify-when-available") }}
@@ -87,8 +87,8 @@
               </span>
             </div>
 
-   <!--   this is for showing offers  -->
-             <!-- <template v-if="product.OFFER_TYPE && product.OFFER_ID">
+            <!--   this is for showing offers  -->
+            <!-- <template v-if="product.OFFER_TYPE && product.OFFER_ID">
               <div class="offer-detail-main">
             <div class="offer-icon">
            <img src="../../assets/images/pharmacy/offer-icon.svg">
@@ -134,7 +134,7 @@
             </div>
           </div>
         </div>
-      </div> 
+      </div>
       <div class="relevant-images">
         <div class="particular-image" v-for="(image, index) of product.IMAGES ? product.IMAGES : []" :key="index"
           :class="{ active: image === currentProdImage }" @click="setCurrentProdImage(image)">
@@ -528,7 +528,7 @@ export default {
       return this.product.OFFER_ID && this.product.OFFER_TYPE === OFFER_TYPES.BUNDLE_DISCOUNT
     },
     areBuyAndFreeProductsSame() {
-      return this.product.PRODUCT_ID === this.product.FREE_PRODUCT_ID
+      return this.product.BUY_PRODUCT_ID === this.product.FREE_PRODUCT_ID
     },
     isOfferProduct() {
       return this.product.OFFER_TYPE && this.product.OFFER_ID;
@@ -890,11 +890,12 @@ export default {
   }
 
 
-.offer-detail-main{
-  display: flex;
-  gap: 0.5em;
-  align-items: center;
-.offer-detail {
+  .offer-detail-main {
+    display: flex;
+    gap: 0.5em;
+    align-items: center;
+
+    .offer-detail {
       font-size: 16px;
       font-weight: 400;
       color: #DB2D2D;
@@ -905,8 +906,8 @@ export default {
         text-decoration: underline;
       }
     }
-}
-   
+  }
+
 
 
   .product-info-section {
