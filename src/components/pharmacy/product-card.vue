@@ -41,8 +41,18 @@
     <div class="product-detail">
       <div class="remaining-quantity">
         <span v-if="
-          product.PRODUCT_IS_LIMITED_STOCK && !product.PRODUCT_IS_NO_STOCK
+          product.PRODUCT_IS_LIMITED_STOCK && !product.PRODUCT_IS_NO_STOCK && !product.OFFER_TYPE === OFFER_TYPES.BUNDLE_DISCOUNT
         ">{{ $t("remaining-quantity") }} {{ product.STOCK_QUANTITY }}</span>
+
+
+        <!-- this is for bundle offer -->
+        <div class="remaining-bundles"
+          v-if="product.PRODUCT_IS_LIMITED_STOCK && !product.PRODUCT_IS_NO_STOCK && product.OFFER_TYPE === OFFER_TYPES.BUNDLE_DISCOUNT">
+          {{ $t("remaining-quantity") }} {{ calculateRemaining(product) }}
+        </div>
+
+
+
       </div>
       <div class="product-title w300">
         <span>{{
@@ -212,13 +222,54 @@ export default {
     goToAddToCart() {
       this.navigateTo("Add To Cart");
     },
+
+
+
+
+
+    calculateRemaining(item) {
+      // Use original stock values
+      let offerBuyQty = item.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY;
+      let offerFreeQty = item.OFFER_PRODUCT_FREE_PRODUCT_QUANTITY;
+      let originalStockQuantity = Number(item.ORIGINAL_PRODUCT_STOCK_QUANTITY);
+      let originalFreeStockQuantity = Number(item.ORIGINAL_FREE_PRODUCT_STOCK_QUANTITY);
+      let cartCount = Number(item.CART_COUNT);
+
+      // Calculate max bundles from original stock
+      let maxBundlesFromMain = offerBuyQty > 0 ? Math.floor(originalStockQuantity / offerBuyQty) : 0;
+      let maxBundlesFromFree = offerFreeQty > 0 ? Math.floor(originalFreeStockQuantity / offerFreeQty) : 0;
+
+      let maxBundles = Math.min(maxBundlesFromMain, maxBundlesFromFree);
+
+      // Remaining bundles = max possible - already in cart
+      let remainingBundles = maxBundles - cartCount;
+
+      return Math.max(0, remainingBundles);
+    },
+
+
     handleIncreaseQuantity() {
+      if (
+        this.product.OFFER_TYPE === OFFER_TYPES.BUNDLE_DISCOUNT &&
+        this.calculateRemaining(this.product) <= 0
+      ) {
+        this.warningToast(this.$t("productStockFull"));
+        return;
+      }
       if (this.canIncreaseProductQuantity()) {
         this.increaseQuantity();
       } else {
         this.warningToast(this.$t("productStockFull"));
       }
     },
+
+    // handleIncreaseQuantity() {
+    //   if (this.canIncreaseProductQuantity()) {
+    //     this.increaseQuantity();
+    //   } else {
+    //     this.warningToast(this.$t("productStockFull"));
+    //   }
+    // },
     getProductImage() {
       if (this.isBundleOffer()) {
         return this.product.OFFER_PRODUCT_IMAGE
@@ -318,6 +369,10 @@ export default {
         }).catch(() => this.product = prevProduct);
       }
     },
+
+
+
+
     resetProductQuantity() {
       this.product.STOCK_QUANTITY = this.product.ORIGINAL_PRODUCT_STOCK_QUANTITY;
       this.product.FREE_PRODUCT_STOCK_QUANTITY = this.product.ORIGINAL_FREE_PRODUCT_STOCK_QUANTITY;
@@ -433,6 +488,14 @@ export default {
   },
   computed: {
     ...mapGetters("pharmacy", ["cartProducts"]),
+
+
+    OFFER_TYPES() {
+      return OFFER_TYPES;
+    },
+
+
+
     isOfferDetailPage() {
       return window.location.pathname === "/pharmacy/offer-detail";
     },
@@ -459,6 +522,26 @@ export default {
         return result;
       }
     },
+
+
+
+    //    calculateRemaining(item) {
+    //   let offerBuyQty = item.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY ;
+    //   let offerFreeQty = item.OFFER_PRODUCT_FREE_PRODUCT_QUANTITY ;
+    //   let stockQuantity = Number(item.STOCK_QUANTITY );
+    //   let freeStockQuantity = Number(item.FREE_PRODUCT_STOCK_QUANTITY);
+    //   let cartCount = Number(item.CART_COUNT );
+
+    //   let maxBundlesFromMain = offerBuyQty > 0 ? Math.floor(stockQuantity / offerBuyQty) : 0;
+    //   let maxBundlesFromFree = offerFreeQty > 0 ? Math.floor(freeStockQuantity / offerFreeQty) : 0;
+
+    //   let maxBundles = Math.min(maxBundlesFromMain, maxBundlesFromFree);
+    //   let remainingBundles = maxBundles - cartCount;
+
+    //   return Math.max(0, remainingBundles);
+    // },
+
+
   },
   watch: {
     product(newValue) {

@@ -20,13 +20,23 @@
                 )
               }}</span>
             </div>
-            <div class="limited-stock-section" v-if="isLimitedStock() && product.PRODUCT_IS_NO_STOCK">
+            <div class="limited-stock-section" v-if="isLimitedStock()">
               <div class="button-part">
                 <button>{{ $t("limited-stock") }}</button>
               </div>
-              <div class="rem-quantity">
+              <div class="rem-quantity"
+               v-if="product.OFFER_TYPE !== OFFER_TYPES.BUNDLE_DISCOUNT && !product.PRODUCT_IS_NO_STOCK && product.PRODUCT_IS_LIMITED_STOCK"
+                                >
                 {{ $t("remaining-quantity") }}: {{ product.STOCK_QUANTITY }}
               </div>
+
+               <!-- this is for bundle offer  -->
+                  <div class="rem-quantity" 
+                  v-if="product.PRODUCT_IS_LIMITED_STOCK && !product.PRODUCT_IS_NO_STOCK && product.OFFER_TYPE === OFFER_TYPES.BUNDLE_DISCOUNT">
+                    {{ $t("remaining-quantity") }} {{ calculateRemaining(product) }}
+              </div>
+    
+
             </div>
             <div class="pre-order-btn action-btn" v-if="product.PRODUCT_IS_PRE_ORDER_ITEM">
               <button class="blue">{{ $t("pre-order") }}</button>
@@ -264,6 +274,38 @@ export default {
     },
   },
   methods: {
+
+
+
+  calculateRemaining(item) {
+    let offerBuyQty = item.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY;
+    let offerFreeQty = item.OFFER_PRODUCT_FREE_PRODUCT_QUANTITY;
+    let originalStockQuantity = Number(item.ORIGINAL_PRODUCT_STOCK_QUANTITY);
+    let originalFreeStockQuantity = Number(item.ORIGINAL_FREE_PRODUCT_STOCK_QUANTITY);
+    let cartCount = Number(item.CART_COUNT);
+
+    let maxBundlesFromMain = offerBuyQty > 0 ? Math.floor(originalStockQuantity / offerBuyQty) : 0;
+    let maxBundlesFromFree = offerFreeQty > 0 ? Math.floor(originalFreeStockQuantity / offerFreeQty) : 0;
+
+    let maxBundles = Math.min(maxBundlesFromMain, maxBundlesFromFree);
+    let remainingBundles = maxBundles - cartCount;
+
+    return Math.max(0, remainingBundles);
+  },
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     ...mapActions("pharmacy", ["setCart", "clearCart", 'addCartProduct']),
     showDescription(description) {
       return !((this.getAppLanguage() === APP_LANGUAGES.ENGLISH && !description.answer_en) || (this.getAppLanguage() === APP_LANGUAGES.ARABIC && !description.answer_ar))
@@ -360,6 +402,7 @@ export default {
     isOutOfStock() {
       // return this.product.PRODUCT_IS_NO_STOCK && !this.product.PRODUCT_IS_PRE_ORDER_ITEM;
       return this.product.PRODUCT_IS_NO_STOCK || this.product.IS_NO_STOCK && !this.product.PRODUCT_IS_PRE_ORDER_ITEM;
+       
     },
 
 
@@ -528,7 +571,9 @@ export default {
       return this.product.OFFER_ID && this.product.OFFER_TYPE === OFFER_TYPES.BUNDLE_DISCOUNT
     },
     areBuyAndFreeProductsSame() {
-      return this.product.BUY_PRODUCT_ID === this.product.FREE_PRODUCT_ID
+      console.log(this.product.OFFER_PRODUCT_BUY_PRODUCT_ID === this.product.OFFER_PRODUCT_FREE_PRODUCT_ID);
+      console.log(this.product.OFFER_PRODUCT_BUY_PRODUCT_ID, this.product.OFFER_PRODUCT_FREE_PRODUCT_ID);
+      return this.product.OFFER_PRODUCT_BUY_PRODUCT_ID === this.product.OFFER_PRODUCT_FREE_PRODUCT_ID
     },
     isOfferProduct() {
       return this.product.OFFER_TYPE && this.product.OFFER_ID;
@@ -542,6 +587,18 @@ export default {
         const status = resp.data.status;
         if (status) {
           this.product = { ...resp.data.data, ...this.product };
+
+          // THIS IS FOR STOCK VALUES FOR SETTING ORIGNAL STOCK VALUES
+          // Set original stock values here
+      if (!this.product.ORIGINAL_PRODUCT_STOCK_QUANTITY) {
+        this.product.ORIGINAL_PRODUCT_STOCK_QUANTITY = Number(this.product.STOCK_QUANTITY);
+      }
+      if (!this.product.ORIGINAL_FREE_PRODUCT_STOCK_QUANTITY) {
+        this.product.ORIGINAL_FREE_PRODUCT_STOCK_QUANTITY = Number(this.product.FREE_PRODUCT_STOCK_QUANTITY);
+      }
+
+
+
           if (this.isBundleOffer()) {
             this.product.IMAGES = [this.product.OFFER_PRODUCT_IMAGE];
             this.product.VIEWPRODUCT_MEDICINE_NAME = this.product.OFFER_PRODUCT_TITLE;
@@ -740,33 +797,9 @@ export default {
   computed: {
 
 
-
-    //  offerTitle() {
-    //   if (this.product.OFFER_TYPE === OFFER_TYPES.FLAT_DISCOUNT) {
-    //     if (this.product.OFFER_DISCOUNT_TYPE === 'percentage') {
-    //       return `${this.product.OFFER_DISCOUNT_VALUE}% ${this.$t('off')}`;
-    //     } else {
-    //       return `<img src="${require('../../assets/images/pharmacy/Riyal_red.svg')}" alt="SAR" class="currency-icon" /> 
-    //       ${this.formatProductPrice(this.product.OFFER_DISCOUNT_VALUE)} ${this.$t('off')}`;
-    //     }
-    //   } else if (this.product.OFFER_TYPE === OFFER_TYPES.BUNDLE_DISCOUNT) {
-    //     let tag = `<img src="${require('../../assets/images/pharmacy/Riyal_red.svg')}" alt="SAR" class="currency-icon" /> ${this.product.OFFER_DISCOUNT_VALUE}`;
-    //     if (this.product.OFFER_DISCOUNT_TYPE === 'percentage') {
-    //       tag = `${this.product.OFFER_DISCOUNT_VALUE}%`;
-    //     }
-    //     tag += ` ${this.$t('offOnSecondPc')}`;
-    //     return tag;
-    //     // return this.$t('bundleOffer')
-    //   } else if (this.product.OFFER_TYPE === OFFER_TYPES.VALUE_BASED_DISCOUNT) {
-    //     return this.$t('specialOffer')
-    //   } else {
-    //     const result = (this.product.OFFER_TYPE || '').replace(/BUY_(\d+)_GET_(\d+)/, (_, x, y) => `${x} + ${y} ${this.$t('free')}`);
-    //     return result;
-    //   }
-    // },
-
-
-
+  OFFER_TYPES() {
+    return OFFER_TYPES;
+  },
 
 
 
