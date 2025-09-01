@@ -62,6 +62,11 @@
                       <button class="btn btn-primary make-appointment mt-3" @click="navigateToConsent(appointment)">
                         {{ $t("messageCareTeam.startChat") }}
                       </button>
+                      <!-- start PROM Button -->
+                      <button class="btn btn-secondary make-appointment mt-3" @click="navigateToProm(appointment)">
+                        {{ $t("messageCareTeam.startProm") }}
+                      </button>
+                      <!-- end PROM Button -->
                     </div>
                   </div>
                 </div>
@@ -106,6 +111,7 @@ export default {
   },
   methods: {
     ...mapActions("chat", ["setSelectedMessageTeam"]),
+    ...mapActions("appointment", ["setSelectedAppointment"]),
     fetchChatUsers() {
       const query = `?mrn_number=${this.getUserInfo.mrn_number}`;
       appointmentService.getAppointmentChats(query).then(
@@ -132,11 +138,15 @@ export default {
     navigateToConsent(appointment) {
       this.setSelectedMessageTeam(appointment);
       // && appointment.thread.consent_text
-      if (appointment.thread && appointment.thread.consent_text ) {
+      if (appointment.thread && appointment.thread.consent_text) {
         this.$router.push({ name: "Message Care Team Chat" });
       } else {
         this.$router.push({ name: "Message Care Team Consent" });
       }
+    },
+    navigateToProm(appointment) {
+      this.setSelectedAppointment(appointment);
+      this.$router.push({ name: "Message Care Team Prom" });
     },
   },
 };

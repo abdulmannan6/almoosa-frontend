@@ -123,7 +123,8 @@ export const apiPath = {
         checkinAppointment: getApiObject("post", "appointments/check-in", "v2"),
         sesionFeedback: getApiObject("post", "tele-consultation/feedback"),
         appointmentChats: (query) => getApiObject("get", "chat/inpatient-eligibility" + query, "v2"),
-
+        fetchSurvey: (query) => getApiObject("get", "surveys/active" + query),
+        submit: getApiObject("post", "surveys/submit"),
         initiateChat: getApiObject("post", "chat/initiate"),
         uploadAttachment: getApiObject("post", "chat/upload"),
     },

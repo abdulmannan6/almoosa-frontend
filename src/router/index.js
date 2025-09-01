@@ -59,6 +59,7 @@ import messageModule from "../pages/message-care-team";
 import messageUser from "../pages/message-care-team/user";
 import messageConsent from "../pages/message-care-team/consent";
 import messageChat from "../pages/message-care-team/chat";
+import promSurvey from "../pages/message-care-team/prom";
 
 import radiologyReportModule from "../pages/radiology-reports";
 import radiologyReportDoctors from "../pages/radiology-reports/doctor-list";
@@ -598,6 +599,14 @@ const routes = [
               title: "Message Care Team - Chat | Almoosa Health Group",
             },
           },
+          {
+            path: "prom-survey",
+            name: "Message Care Team Prom",
+            component: promSurvey,
+            meta: {
+              title: "Message Care Team - Prom Survey | Almoosa Health Group",
+            },
+          }
         ],
       },
       {
