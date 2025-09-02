@@ -127,6 +127,7 @@ export const apiPath = {
         submit: getApiObject("post", "surveys/submit"),
         initiateChat: getApiObject("post", "chat/initiate"),
         uploadAttachment: getApiObject("post", "chat/upload"),
+        responses: (query) => getApiObject("get", "surveys/responses" + query),
     },
 
     promotions: {

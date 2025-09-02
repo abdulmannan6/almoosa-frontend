@@ -684,7 +684,20 @@
     "dischargeInstruction": "Discharge Instruction Report",
     "dischargeSummaryNATitle": "Discharge Summary",
     "dischargeSummaryNAText": "Discharge Summary is not uploaded right now. Please try again later",
-    "attendanceCorrectionAvailable": "Attendance Correction Availability"
+    "attendanceCorrectionAvailable": "Attendance Correction Availability",
+    "prom": "PROM"
+  },
+  "prom": {
+    "title": "PROM",
+    "list": "PROM List",
+    "details": "PROM Details",
+    "viewDetails": "View Details",
+    "appointmentSession": "Appointment Session",
+    "episode": "Episode",
+    "questionnaire": "Questionnaire",
+    "noQuestionnaire": "No Questionnaire Available",
+    "addNewProm": "Add New PROM",
+    "tapToAddNewProm": "Tap to Add New PROM"
   },
   "myMedication": {
     "title": "Medications",
@@ -981,5 +994,6 @@
   "areYouSureSubmit": "Are you sure you want to submit?",
   "questionNo": "Question No.",
   "allowedRange": "Number must be between allowed range",
-  "allowedCharactersRange": "No. of characters must be between allowed range"
+  "allowedCharactersRange": "No. of characters must be between allowed range",
+  "surveyResponseDetails": "Survey Response Details"
 }

@@ -49,7 +49,8 @@ export const appointmentService = {
   getIntiateChat,
   uploadAttachment,
   fetchSurvey,
-  submitSurvey
+  submitSurvey,
+  fetchSurveyResponses
 }
 
 function getUpcomingAppointemnts(id) {
@@ -455,5 +456,12 @@ function submitSurvey(data) {
     method: apiPath.appointment.submit.method,
     url: apiPath.appointment.submit.url,
     data
+  })
+}
+
+function fetchSurveyResponses(query) {
+  return axios({
+    method: apiPath.appointment.responses(query).method,
+    url: apiPath.appointment.responses(query).url,
   })
 }

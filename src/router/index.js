@@ -13,7 +13,6 @@ import GuestUserModule from "../components/guest-user";
 import Profile from "../pages/user/user-profile";
 import myReviews from "../pages/user/my-reviews.vue";
 
-
 import Dashboard from "../pages/dashboard";
 import Iframe from "../pages/iframe";
 import Feedback from "../pages/feedback";
@@ -33,9 +32,9 @@ import findSpecialist from "../pages/appointment/find-specialist";
 import doctorList from "../pages/appointment/doctor-list";
 // import onSpotConsultation from "../pages/onspot-consultation/onspot-consultation";
 
-import myOnspotModule from "../pages/onspot-consultation"
-import OnSpotConsultation from "../pages/onspot-consultation/onspot-consultation"
-import ZoomNativeConnect from "../pages/onspot-consultation/zoom-connect-native"
+import myOnspotModule from "../pages/onspot-consultation";
+import OnSpotConsultation from "../pages/onspot-consultation/onspot-consultation";
+import ZoomNativeConnect from "../pages/onspot-consultation/zoom-connect-native";
 
 import doctorDetails from "../pages/appointment/doctor-details";
 import selectPaymentMethod from "../pages/appointment/select-payment-method";
@@ -91,7 +90,6 @@ import eegReportDoctors from "../pages/eeg-reports/doctor-list";
 import eegReportReports from "../pages/eeg-reports/report-list";
 import eegReportDetails from "../pages/eeg-reports/report-detail";
 
-
 import patientWalkin from "../pages/queue-system/patient-walkin";
 import checkinDepartments from "../pages/queue-system/checkin-departments";
 import queueDoctors from "../pages/queue-system/queue-doctors";
@@ -102,11 +100,11 @@ import healthEducationModule from "../pages/health-education";
 import healthEducationList from "../pages/health-education/health-education-list";
 import healthEducationDetails from "../pages/health-education/health-education-details";
 
-import servicesPackagesModule from '../pages/services-packages'
-import servicesPackagesList from '../pages/services-packages/services-packages-list'
-import servicesPackagesDetails from '../pages/services-packages/services-packages-details'
-import servicesPackagesDetailsBooked from '../pages/services-packages/services-packages-book-details'
-import servicesPackagesDetailsTerms from '../pages/services-packages/services-packages-details-terms'
+import servicesPackagesModule from "../pages/services-packages";
+import servicesPackagesList from "../pages/services-packages/services-packages-list";
+import servicesPackagesDetails from "../pages/services-packages/services-packages-details";
+import servicesPackagesDetailsBooked from "../pages/services-packages/services-packages-book-details";
+import servicesPackagesDetailsTerms from "../pages/services-packages/services-packages-details-terms";
 
 import insuranceModule from "../pages/insurance";
 import insuranceMyMedical from "../pages/insurance/my-medical-insurance";
@@ -115,6 +113,9 @@ import addNewInsurance from "../pages/insurance/add-new-insurance";
 import myTimelineModule from "../pages/my-timeline";
 import myTimelineList from "../pages/my-timeline/timeline-list";
 import myTimelineDetails from "../pages/my-timeline/timeline-details";
+import promList from "../pages/my-timeline/prom-list";
+import promDetails from "../pages/my-timeline/prom-details";
+import addProm from "../pages/my-timeline/add-prom";
 
 import myMedicationModule from "../pages/my-medication";
 import myMedicationSessionList from "../pages/my-medication/medication-session-list";
@@ -131,7 +132,7 @@ import LoginDashboard from "../pages/authentication/login_dashboard";
 
 import CriticalCare from "../pages/critical-care";
 import InPatients from "../pages/in-patients";
-import DischargePatients from "../pages/discharge-patients.vue";
+import DischargePatients from "../pages/discharge-patients";
 import Ovr from "../pages/ovr";
 
 import TermsAndCondition from "../pages/authentication/terms-and-condition";
@@ -254,27 +255,31 @@ const routes = [
         },
       },
       {
-        path: 'on-spot-consultation',
+        path: "on-spot-consultation",
         component: myOnspotModule,
         children: [
-          { path: '', name: "OnSpot Consultation", redirect: { name: 'OnSpot Lobby' } },
-         {
+          {
+            path: "",
+            name: "OnSpot Consultation",
+            redirect: { name: "OnSpot Lobby" },
+          },
+          {
             path: "lobby",
-            name: 'OnSpot Lobby',
+            name: "OnSpot Lobby",
             component: OnSpotConsultation,
             meta: {
-              title: 'OnSpot Consultation | Almoosa Specialist Hospital',
+              title: "OnSpot Consultation | Almoosa Specialist Hospital",
             },
           },
           {
             path: "connect",
-            name: 'Connect Native Zoom',
+            name: "Connect Native Zoom",
             component: ZoomNativeConnect,
             meta: {
-              title: 'Connect | Almoosa Specialist Hospital',
+              title: "Connect | Almoosa Specialist Hospital",
             },
           },
-        ]
+        ],
       },
       {
         path: "webview",
@@ -599,14 +604,6 @@ const routes = [
               title: "Message Care Team - Chat | Almoosa Health Group",
             },
           },
-          {
-            path: "prom-survey",
-            name: "Message Care Team Prom",
-            component: promSurvey,
-            meta: {
-              title: "Message Care Team - Prom Survey | Almoosa Health Group",
-            },
-          }
         ],
       },
       {
@@ -658,7 +655,8 @@ const routes = [
             name: "Echocardiogram Report Doctors",
             component: echocardiogramReportDoctors,
             meta: {
-              title: "Echocardiogram Report - Select Doctor | Almoosa Health Group",
+              title:
+                "Echocardiogram Report - Select Doctor | Almoosa Health Group",
             },
           },
           {
@@ -679,7 +677,7 @@ const routes = [
           },
         ],
       },
-            {
+      {
         path: "cathlab-report",
         component: cathlabReportModule,
         children: [
@@ -714,7 +712,7 @@ const routes = [
           },
         ],
       },
-                  {
+      {
         path: "ecg-report",
         component: ecgReportModule,
         children: [
@@ -784,7 +782,7 @@ const routes = [
           },
         ],
       },
-            {
+      {
         path: "sleep-report",
         component: sleepReportModule,
         children: [
@@ -900,7 +898,7 @@ const routes = [
           },
           {
             path: "details/available",
-            name: 'Services Packages Details',
+            name: "Services Packages Details",
             component: servicesPackagesDetails,
             meta: {
               title: "Services Packages Details | Almoosa Health Group",
@@ -909,11 +907,11 @@ const routes = [
           },
           {
             path: "details/booked",
-            name: 'Services Packages Details Booked',
+            name: "Services Packages Details Booked",
             component: servicesPackagesDetailsBooked,
             meta: {
-              title: 'Services Packages Details | Almoosa Health Group',
-              public: true
+              title: "Services Packages Details | Almoosa Health Group",
+              public: true,
             },
           },
           {
@@ -972,11 +970,43 @@ const routes = [
             },
           },
           {
+            path: "prom-list",
+            name: "PROM List",
+            component: promList,
+            meta: {
+              title: "PROM List | Almoosa Health Group",
+            },
+          },
+          {
+            path: "prom-details",
+            name: "PROM Details",
+            component: promDetails,
+            meta: {
+              title: "PROM Details | Almoosa Health Group", 
+            },
+          },
+          {
+            path: "add-prom",
+            name: "Add PROM",
+            component: addProm,
+            meta: {
+              title: "Add PROM | Almoosa Health Group",
+            },
+          },
+          {
             path: "details",
             name: "My Timeline Details",
             component: myTimelineDetails,
             meta: {
               title: "My Timeline Details | Almoosa Health Group",
+            },
+          },
+          {
+            path: "prom-survey",
+            name: "Message Care Team Prom",
+            component: promSurvey,
+            meta: {
+              title: "Message Care Team - Prom Survey | Almoosa Health Group",
             },
           },
         ],
@@ -1079,7 +1109,7 @@ const routes = [
               title: "Detail Medical | Almoosa Health Group",
             },
           },
-        ]
+        ],
       },
       {
         path: "see-all-notifications",
@@ -1134,7 +1164,7 @@ const routes = [
               title: "Ticket List | Almoosa Health Group",
             },
           },
-        ]
+        ],
       },
       {
         path: "notifications-settings",

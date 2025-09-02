@@ -679,7 +679,17 @@
     "patientEducation": "التثقيف الطبي",
     "dischargeSummaryNATitle": "ملخص الخروج",
     "dischargeSummaryNAText": "لم يتم تحميل ملخص الخروج الآن. يرجى المحاولة مرة أخرى لاحقًا",
-    "attendanceCorrectionAvailable": "إتاحة تصحيح الحضور"
+    "attendanceCorrectionAvailable": "إتاحة تصحيح الحضور",
+    "prom": "العروض الترويجية"
+  },
+    "prom": {
+    "title": "العروض الترويجية",
+    "list": "قائمة العروض الترويجية",
+    "details": "تفاصيل العرض الترويجي",
+    "viewDetails": "عرض التفاصيل",
+    "tapToAddNewProm": "انقر لإضافة عرض ترويجي جديد",
+    "questionnaire": "الاستبيان",
+    "noQuestionnaire": "لا يوجد استبيان متاح في الوقت الحالي"
   },
   "myMedication": {
     "title": "الأدوية",
@@ -972,5 +982,6 @@
   "areYouSureSubmit": "هل أنت متأكد أنك تريد الإرسال؟",
   "questionNo": "سؤال رقم",
   "allowedRange": "يجب أن يكون الرقم ضمن النطاق المسموح",
-  "allowedCharactersRange": "يجب أن يكون عدد الأحرف ضمن النطاق المسموح"
+  "allowedCharactersRange": "يجب أن يكون عدد الأحرف ضمن النطاق المسموح",
+  "surveyResponseDetails": "تفاصيل استجابة الاستبيان"
 }

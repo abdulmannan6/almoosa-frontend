@@ -6,20 +6,13 @@
         <i class="fa fa-search" aria-hidden="true"></i>
       </div>
       <div class="search-input">
-        <b-form-input
-          :placeholder="$t('criticalCare.search')"
-          id="type-search"
-          type="search"
-          v-model="searchQuery"
-        ></b-form-input>
+        <b-form-input :placeholder="$t('criticalCare.search')" id="type-search" type="search"
+          v-model="searchQuery"></b-form-input>
       </div>
     </div>
     <b-card header-tag="div" no-body class="ash-card simple transparent">
       <b-card-body class="py-0 px-3 mt-4">
-        <div
-          class="appointment-list"
-          :class="{ noData: !filteredPatients || !filteredPatients.length }"
-        >
+        <div class="appointment-list" :class="{ noData: !filteredPatients || !filteredPatients.length }">
           <div class="loading no-data" v-if="filteredPatients == null">
             {{ $t("loading") }}
           </div>
@@ -27,11 +20,8 @@
             {{ $t("noData") }}
           </div>
           <template v-else>
-            <div
-              class="appointment-list-item"
-              v-for="appointment in filteredPatients"
-              :key="'upcoming-appointment-id' + appointment.id"
-            >
+            <div class="appointment-list-item" v-for="appointment in filteredPatients"
+              :key="'upcoming-appointment-id' + appointment.id">
               <div class="appointment-card default">
                 <div class="doctor-avatar">
                   <img :src="getImageUrl(appointment.photo)" alt="" />
@@ -43,17 +33,14 @@
                       appointment.patient.id
                         ? getFullName(appointment.patient)
                         : appointment.patient_name
-                        ? appointment[getLocaleKey("patient_name", "")]
-                        : "N/A"
+                          ? appointment[getLocaleKey("patient_name", "")]
+                          : "N/A"
                     }}
                   </div>
                   <div class="appointment-status">
                     {{ appointment[getLocaleKey("department")] }}
                   </div>
-                  <div
-                    class="doctor-speciality"
-                    v-if="appointment.discharge_date"
-                  >
+                  <div class="doctor-speciality" v-if="appointment.discharge_date">
                     {{
                       $t("dischargeDate") +
                       translateNumber(
@@ -62,10 +49,7 @@
                     }}
                   </div>
 
-                  <div
-                    class="doctor-speciality text-muted"
-                    v-if="appointment.admission_date"
-                  >
+                  <div class="doctor-speciality text-muted" v-if="appointment.admission_date">
                     {{
                       $t("admittedDate") +
                       formatDateTime(appointment.admission_date)
@@ -90,12 +74,14 @@
                         </template>
                       </div>
                     </div>
-                    <button
-                      class="btn btn-primary make-appointment mt-3"
-                      @click="navigateToChat(appointment)"
-                    >
-                      {{ $t("messageCareTeam.startChat") }}
-                    </button>
+                    <div class="btn-container d-flex justify-content-start">
+                      <button class="btn btn-primary make-appointment mt-3" @click="navigateToChat(appointment)">
+                        {{ $t("messageCareTeam.startChat") }}
+                      </button>
+                      <button class="btn btn-secondary make-appointment mt-3" @click="navigateToProm(appointment)">
+                        {{ $t("myTimeline.prom") }}
+                      </button>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -160,8 +146,8 @@ export default {
           if (!this.isAPIAborted(error))
             this.failureToast(
               error.response &&
-                error.response.data &&
-                error.response.data.message
+              error.response.data &&
+              error.response.data.message
             );
         }
       );
@@ -211,6 +197,10 @@ export default {
 </script>
 
 <style lang="scss" scoped>
+
+.btn-container {
+  gap: 1rem;
+}
 .appointment-time-span {
   display: flex;
   gap: 0;

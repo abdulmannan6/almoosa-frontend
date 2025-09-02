@@ -308,8 +308,6 @@ export default {
       };
 
       console.log("Submitting PROM responses...", payload);
-      // 🔥 confirmation modal before submission
-      return
       this.confirmIconModal(
         this.$t("areYouSureSubmit"), // <-- add this key in your i18n
         " ",
