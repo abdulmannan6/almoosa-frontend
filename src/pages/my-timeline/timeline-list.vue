@@ -43,7 +43,8 @@
                   <button class="btn btn-primary make-appointment" @click="viewDetails(timeline)">
                     {{ $t("myTimeline.viewDetails") }}
                   </button>
-                  <button class="btn btn-secondary make-appointment" @click="viewList(timeline)">
+                  <button v-if="timeline.episode_status === 'IP'" class="btn btn-secondary make-appointment"
+                    @click="viewList(timeline)">
                     {{ $t("myTimeline.prom") }}
                   </button>
                 </div>
@@ -112,7 +113,7 @@ export default {
     },
     viewList(appointment) {
 
-      if (appointment.is_prom_eligible == 1 && appointment.episode_status === "IP") {
+      if (appointment.is_prom_eligible == 1) {
         this.setSelectedAppointment(appointment);
         this.navigateTo("PROM List");
       }

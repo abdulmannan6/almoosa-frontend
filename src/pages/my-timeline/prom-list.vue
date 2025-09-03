@@ -25,12 +25,9 @@
 
                                             {{ response.survey[getLocaleKey("title")] || $t("noData") }}
                                         </div>
-                                        <div class="doctor-speciality">
-                                            {{ (response.reference_type || "N/A") }}
-                                        </div>
 
                                         <div class="doctor-speciality">
-                                            {{ translateNumber(response.reference_id || "N/A") }}
+                                            {{ formatDateTime(response.updated_at || "N/A") }}
                                         </div>
                                         <div class="start-call-button">
                                             <button class="btn btn-secondary ml-3" @click="viewDetails(response)">
