@@ -70,10 +70,8 @@ export default {
             this.backRoute();
             return;
         }
-        // console the prvious route
-        console.log("Previous route:", previousRoute.name);
-        console.log("Selected appointment is", this.getSelectedAppointment);
         this.getSurveyResponses();
+        this.checkRoute();
     },
     computed: {
         ...mapGetters("appointment", ["getSelectedAppointment"]),
@@ -84,16 +82,31 @@ export default {
 
         backRoute() {
             if (this.isDoctor) {
-                if (previousRoute.name === "InPatients") {
+                if (localStorage.getItem("route") === "InPatients") {
                     return ("InPatients");
                 }
-                else if (previousRoute.name === "Discharge Patients") {
+                else if (localStorage.getItem("route") === "Discharge Patients") {
                     return "Discharge Patients";
                 } else {
                     return "";
                 }
             }
             return "My Timeline List";
+        },
+        checkRoute() {
+            if (this.isDoctor) {
+                if (previousRoute.name === "InPatients") {
+                    localStorage.setItem("route", "InPatients");
+                }
+                else if (previousRoute.name === "Discharge Patients") {
+                    localStorage.setItem("route", "Discharge Patients");
+                } else {
+                    console.log("No specific previous route");
+                }
+            }
+            else {
+                localStorage.setItem("route", "My Timeline List");
+            }
         },
         getSurveyResponses() {
             if (this.getSelectedAppointment) {
@@ -125,12 +138,10 @@ export default {
 
         addPROM() {
             this.setSelectedAppointment(this.getSelectedAppointment);
-            console.log("Navigating to Add PROM", this.getSelectedAppointment);
             this.navigateTo("Add PROM");
         },
 
         viewDetails(response) {
-            console.log("Survey response details:", response);
             this.setSelectedTimeline(response);
             this.navigateTo("PROM Details");
         },

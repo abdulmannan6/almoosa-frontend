@@ -122,21 +122,20 @@ export default {
   methods: {
 
     backRoute() {
-      if (this.isDoctor) {
-        if (previousRoute.name === "InPatients") {
-          return ("InPatients");
-        }
-        else if (previousRoute.name === "Discharge Patients") {
-          return "Discharge Patients";
-        } else {
-          return "default";
-        }
-      }
-      return "My Timeline List";
+      // if (this.isDoctor) {
+      //   if (previousRoute.name === "InPatients") {
+      //     return ("InPatients");
+      //   }
+      //   else if (previousRoute.name === "Discharge Patients") {
+      //     return "Discharge Patients";
+      //   } else {
+      //     return "";
+      //   }
+      // }
+      return "PROM List";
     },
     initializeData() {
       this.responseDetails = this.getSelectedTimeline;
-      console.log("Selected Response Details is", this.responseDetails);
 
       if (this.responseDetails && this.responseDetails.answers) {
         this.responseDetails.answers.forEach((ans) => {

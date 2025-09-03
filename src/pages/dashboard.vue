@@ -328,7 +328,12 @@
 
 <script>
 import { mapActions, mapGetters } from "vuex";
-import { appointmentService, userService, patientService, systemConfigService  } from "../services";
+import {
+  appointmentService,
+  userService,
+  patientService,
+  systemConfigService,
+} from "../services";
 import { swiper, swiperSlide } from "vue-awesome-swiper";
 import queueSystemModal from "../pages/queue-system/queue-system-modal.vue";
 import "swiper/dist/css/swiper.css";
@@ -526,6 +531,11 @@ export default {
     this.fetchBanner();
     this.fetchBanners();
     this.setBookingSpeciality(null);
+    if (localStorage.getItem("route")) {
+      localStorage.removeItem("route");
+    } else {
+      console.log("No route found in localStorage");
+    }
   },
   computed: {
     ...mapGetters("user", ["getUserInfo", "getMainBanner"]),
