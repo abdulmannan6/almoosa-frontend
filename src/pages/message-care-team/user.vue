@@ -63,9 +63,9 @@
                         {{ $t("messageCareTeam.startChat") }}
                       </button>
                       <!-- start PROM Button -->
-                      <button class="btn btn-secondary make-appointment mt-3" @click="navigateToProm(appointment)">
+                      <!-- <button class="btn btn-secondary make-appointment mt-3" @click="navigateToProm(appointment)">
                         {{ $t("messageCareTeam.startProm") }}
-                      </button>
+                      </button> -->
                       <!-- end PROM Button -->
                     </div>
                   </div>
@@ -144,10 +144,10 @@ export default {
         this.$router.push({ name: "Message Care Team Consent" });
       }
     },
-    navigateToProm(appointment) {
-      this.setSelectedAppointment(appointment);
-      this.$router.push({ name: "Message Care Team Prom" });
-    },
+    // navigateToProm(appointment) {
+    //   this.setSelectedAppointment(appointment);
+    //   this.$router.push({ name: "Message Care Team Prom" });
+    // },
   },
 };
 </script>
