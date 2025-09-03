@@ -129,6 +129,7 @@ export default {
       "setSelectedPatientChat",
       "setSelectedMessageTeamRoom",
     ]),
+    ...mapActions("appointment", ["setSelectedAppointment"]),
     fetchAppointments() {
       this.patientList = null;
       patientService.fetchDischargePatients().then(
@@ -191,6 +192,10 @@ export default {
       this.setSelectedPatient(appointment);
 
       await this.initiateChat(appointment);
+    },
+        navigateToProm(appointment) {
+      this.setSelectedAppointment(appointment);
+      this.$router.push({ name: "PROM List" });
     },
   },
 };

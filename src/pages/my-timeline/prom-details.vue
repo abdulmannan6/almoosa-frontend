@@ -36,14 +36,16 @@
                         v-model="responses[ans.id]"
                         :value="ans.response_language === 'ar' ? opt.option_text_ar : opt.option_text"
                         class="pe-none checkbox-options">
-                        {{ ans.response_language === 'ar' ? opt.option_text_ar : opt.option_text }}
+                        {{ opt[getLocaleKey
+                          ("option_text", "")
+                        ] }}
                       </b-form-checkbox>
                     </div>
 
                     <!-- Radio -->
                     <div v-else-if="ans.question_type === 'radio'" class="radio-box">
                       <b-form-radio-group v-model="responses[ans.id]" :options="ans.options.map(opt => ({
-                        text: ans.response_language === 'ar' ? opt.option_text_ar : opt.option_text,
+                        text: opt[getLocaleKey('option_text', '')],
                         value: ans.response_language === 'ar' ? opt.option_text_ar : opt.option_text
                       }))" class="pe-none radio-options" />
                     </div>

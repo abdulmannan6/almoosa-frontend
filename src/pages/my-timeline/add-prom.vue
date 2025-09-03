@@ -161,13 +161,28 @@ export default {
     this.fetchSurvey();
   },
   methods: {
+    // getRange(question) {
+    //   if (question.type === "range") {
+    //     return {
+    //       value: this.responses[question.id] || question.min_length,
+    //       range: [
+    //         { label: String(question.min_length) },
+    //         { label: String(question.max_length) },
+    //       ],
+    //     };
+    //   }
+    //   return { value: null, range: [] };
+    // },
     getRange(question) {
       if (question.type === "range") {
+        const min = question.min_length != null ? question.min_length : 0;
+        const max = question.max_length != null ? question.max_length : 100; // fallback if needed
+
         return {
-          value: this.responses[question.id] || question.min_length,
+          value: this.responses[question.id] || min,
           range: [
-            { label: String(question.min_length) },
-            { label: String(question.max_length) },
+            { label: String(min) },
+            { label: String(max) },
           ],
         };
       }
@@ -185,7 +200,10 @@ export default {
               if (q.type === "checkbox") {
                 this.$set(this.responses, q.id, []);
               } else if (q.type === "range") {
-                this.$set(this.responses, q.id, q.min_length);
+                // this.$set(this.responses, q.id, q.min_length);
+                //New 2 lines added below
+                const min = q.min_length != null ? q.min_length : 0;
+                this.$set(this.responses, q.id, min);
               } else {
                 this.$set(this.responses, q.id, "");
               }
@@ -309,7 +327,7 @@ export default {
       };
 
       console.log("Submitting PROM responses...", payload);
-      
+
       this.confirmIconModal(
         this.$t("areYouSureSubmit"), // <-- add this key in your i18n
         " ",
