@@ -97,7 +97,7 @@ export default {
         },
         getSurveyResponses() {
             if (this.getSelectedAppointment) {
-                const query = `?user_id=${this.isDoctor ? this.getSelectedAppointment.mrn_number : this.getSelectedAppointment.mrno}&reference_id=${this.isDoctor ? this.getSelectedAppointment.visit_no : this.getSelectedAppointment.visit_no}&reference_type=INPATIENT_VISIT`;
+                const query = `?user_id=${this.isDoctor ? this.getSelectedAppointment.mrn_number : this.getSelectedAppointment.mrno}&reference_id=${this.isDoctor ? this.getSelectedAppointment.visit_no : this.getSelectedAppointment.visit_no}&reference_type=IN_PATIENT_VISIT`;
 
                 appointmentService.fetchSurveyResponses(query).then(
                     (response) => {

@@ -319,7 +319,7 @@ export default {
       const payload = {
         survey_id: this.survey.id,
         response_language: this.$i18n.locale, // language from vue-i18n
-        reference_type: "INPATIENT_VISIT",
+        reference_type: "IN_PATIENT_VISIT",
         reference_id: this.getSelectedAppointment.visit_no,
         user_id: this.getSelectedAppointment ? this.getSelectedAppointment.mrno : this.getUserInfo.id,
         doctor_id: this.getSelectedAppointment ? this.getSelectedAppointment.doctor_id : null,
