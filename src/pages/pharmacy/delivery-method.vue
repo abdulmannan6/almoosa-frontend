@@ -1318,7 +1318,10 @@ export default {
     },
     isPayingByWalletFullAmount() {
       return this.order.paymentSubType === 'full'
-    }
+    },
+       isProductOutOfStock(product) {
+      return product.PRODUCT_IS_NO_STOCK || product.IS_NO_STOCK;
+    },
   },
   mounted() {
     this.getPharmacySchedule();
@@ -1550,6 +1553,9 @@ export default {
         return product;
       })
     },
+
+    
+
     summaryItems() {
       let totalAmountExcelVat = 0;
       let totalVatAmount = 0;
