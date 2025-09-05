@@ -1351,14 +1351,19 @@ export default {
         return product;
       })
     },
-    summaryItems() {
+
+      summaryItems() {
       let totalAmountExcelVat = 0;
       let totalVatAmount = 0;
       let couponDiscount = 0;
       this.cartProducts.forEach((product) => {
-        let { TOTAL_PRICE_AFTER_DISCOUNT = 0, STOCK_VAT_AMOUNT = 0 } = product;
+            // ager product ki field product_out_of_stock tru hai to un product ko summary me add na kare
+        if (!this.isProductOutOfStock(product)){
+   let { TOTAL_PRICE_AFTER_DISCOUNT = 0, STOCK_VAT_AMOUNT = 0 } = product;
         totalAmountExcelVat = totalAmountExcelVat + TOTAL_PRICE_AFTER_DISCOUNT - +STOCK_VAT_AMOUNT;
         totalVatAmount += STOCK_VAT_AMOUNT;
+        } 
+     
       });
       this.paymentSummary.subTotalExcelVat.amount = totalAmountExcelVat;
       this.paymentSummary.subTotalInclVat.amount =
@@ -1389,6 +1394,45 @@ export default {
       array.pop();
       return array;
     },
+    // summaryItems() {
+    //   let totalAmountExcelVat = 0;
+    //   let totalVatAmount = 0;
+    //   let couponDiscount = 0;
+    //   this.cartProducts.forEach((product) => {
+      
+    //     let { TOTAL_PRICE_AFTER_DISCOUNT = 0, STOCK_VAT_AMOUNT = 0 } = product;
+    //     totalAmountExcelVat = totalAmountExcelVat + TOTAL_PRICE_AFTER_DISCOUNT - +STOCK_VAT_AMOUNT;
+    //     totalVatAmount += STOCK_VAT_AMOUNT;
+    //   });
+    //   this.paymentSummary.subTotalExcelVat.amount = totalAmountExcelVat;
+    //   this.paymentSummary.subTotalInclVat.amount =
+    //     totalVatAmount + totalAmountExcelVat;
+    //   this.paymentSummary.totalVat.amount = totalVatAmount;
+    //   this.paymentSummary.totalAmount.amount =
+    //     totalVatAmount + totalAmountExcelVat;
+    //   this.totalAmountWithoutCoupon = this.paymentSummary.totalAmount.amount;
+    //   if (this.isCouponApplied()) {
+    //     if (this.order.couponDetail.TYPE === "percentage") {
+    //       couponDiscount = (this.paymentSummary.totalAmount.amount * this.voucherCashback) / 100;
+    //     } else {
+    //       couponDiscount = this.voucherCashback;
+    //     }
+    //   } else {
+    //     couponDiscount = 0;
+    //   }
+
+    //   this.paymentSummary.totalAmount.amount -= couponDiscount;
+    //   this.paymentSummary.couponDiscount.amount = couponDiscount;
+
+    //   let array = [];
+
+    //   array = Object.entries(this.paymentSummary).map(([key, value]) => ({
+    //     title: key,
+    //     amount: value.amount,
+    //   }));
+    //   array.pop();
+    //   return array;
+    // },
     isPrescriptionRequired() {
       return this.cartProducts.some((i) =>
         this.isProductPrescriptionRequired(i)

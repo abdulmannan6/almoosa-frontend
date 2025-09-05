@@ -1555,9 +1555,18 @@ export default {
       let totalVatAmount = 0;
       let couponDiscount = 0;
       this.cartProducts.forEach((product) => {
-        let { TOTAL_PRICE_AFTER_DISCOUNT = 0, STOCK_VAT_AMOUNT = 0 } = product;
-        totalAmountExcelVat += TOTAL_PRICE_AFTER_DISCOUNT - +STOCK_VAT_AMOUNT;
+
+              // ager product ki field product_out_of_stock tru hai to un product ko summary me add na kare
+        if (!this.isProductOutOfStock(product)){
+   let { TOTAL_PRICE_AFTER_DISCOUNT = 0, STOCK_VAT_AMOUNT = 0 } = product;
+        totalAmountExcelVat = totalAmountExcelVat + TOTAL_PRICE_AFTER_DISCOUNT - +STOCK_VAT_AMOUNT;
         totalVatAmount += STOCK_VAT_AMOUNT;
+        } 
+
+
+        // let { TOTAL_PRICE_AFTER_DISCOUNT = 0, STOCK_VAT_AMOUNT = 0 } = product;
+        // totalAmountExcelVat += TOTAL_PRICE_AFTER_DISCOUNT - +STOCK_VAT_AMOUNT;
+        // totalVatAmount += STOCK_VAT_AMOUNT;
       });
       this.paymentSummary.subTotalExcelVat.amount = totalAmountExcelVat;
       this.paymentSummary.subTotalInclVat.amount =
