@@ -177,7 +177,7 @@ export default {
         if (!this.canIncreaseProductQuantity()) {
           this.product.PRODUCT_IS_NO_STOCK = 1;
         }
-        this.product.CART_COUNT = this.product.COMBO_CART_COUNT || 0;
+        this.product.CART_COUNT = this.product.COMBO_CART_COUNT || this.product.CART_COUNT || 0;
         const { OFFER_PRODUCT_BUY_PRODUCT_QUANTITY, OFFER_PRODUCT_FREE_PRODUCT_QUANTITY, STOCK_SELLING_PRICE, FREE_PRODUCT_STOCK_SELLING_PRICE } = this.product;
         let buyProductAmount = OFFER_PRODUCT_BUY_PRODUCT_QUANTITY * STOCK_SELLING_PRICE;
         let freeProductDiscountedAmount = OFFER_PRODUCT_FREE_PRODUCT_QUANTITY * FREE_PRODUCT_STOCK_SELLING_PRICE;
