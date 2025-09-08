@@ -11,8 +11,9 @@ export default function setup({ dispatch }) {
     let requestsPending = 0;
     const req = {
         pending: (config) => {
+            if (!config) config = {};
             requestsPending++;
-            pendingRequests.push(config.url);
+            if (config.url) pendingRequests.push(config.url);
             if (!isPreventLoadingAPI(config.url)) {
                 dispatch(`user/setLoading`, true);
             }
