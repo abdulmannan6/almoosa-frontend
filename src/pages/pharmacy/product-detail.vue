@@ -1,0 +1,1329 @@
+<template>
+  <div class="product-detail-main" v-if="product">
+    <div class="product-info-section">
+      <div class="product-detail">
+        <div class="product-image-section">
+          <div class="product-image">
+            <img :src="currentProdImage
+              ? getPharmacyImageUrl(currentProdImage)
+              : require('../../assets/images/pharmacy/product-placeholder.png')
+              " alt="" />
+          </div>
+        </div>
+        <div class="product-information">
+          <div class="info-wrapper">
+            <div class="product-title">
+              <span>{{
+                getLangSpecifiedString(
+                  product.VIEWPRODUCT_MEDICINE_NAME,
+                  product.VIEWPRODUCT_ARABIC_NAME
+                )
+              }}</span>
+            </div>
+            <div class="limited-stock-section" v-if="isLimitedStock()">
+              <div class="button-part">
+                <button>{{ $t("limited-stock") }}</button>
+              </div>
+              <div class="rem-quantity" v-if="isLimitedStock() && !isBundleOffer()">
+                {{ $t("remaining-quantity") }}: {{ product.STOCK_QUANTITY }}
+              </div>
+              <div class="rem-quantity" v-if="isLimitedStock() && isBundleOffer()">
+                {{ $t("remaining-quantity") }} {{ getRemainingBundles }}
+              </div>
+
+
+            </div>
+            <div class="pre-order-btn action-btn" v-if="product.PRODUCT_IS_PRE_ORDER_ITEM">
+              <button class="blue">{{ $t("pre-order") }}</button>
+            </div>
+            <div class="notify-availability" v-if="isOutOfStock()">
+              <div class="btn-wrapper">
+                <button :class="{ notify: product.NOTIFY_WHEN_AVAILABLE }" @click="toggleNotifyAvailability()">
+                  {{ $t("notify-when-available") }}
+                </button>
+              </div>
+            </div>
+            <div class="btn-group w200">
+              <div class="iconed-button generic-button">
+                <div class="icon">
+                  <img src="../../assets/images/pharmacy/paracetamol.svg" alt="" />
+                </div>
+                <div class="btn-title">
+                  {{ product.VIEWPRODUCT_GENERIC_NAME }}
+                </div>
+              </div>
+            </div>
+            <div class="offer-section" v-if="product.OFFER_TYPE && product.OFFER_ID">
+              <div class="offer-icon">
+                <img src="../../assets/images/pharmacy/offer-icon.svg">
+              </div>
+              <div class="offer-detail" v-html="offerTitle()" :class="{ link: canGoToOffer() }"
+                @click="goToOfferDetail"></div>
+            </div>
+            <div class="brand-info" v-if="showBrand()">
+              <span class="brand-title"> {{ $t("brand") }}: </span>
+              <span class="brand-name">
+                {{
+                  getLangSpecifiedString(
+                    product.PRODUCT_BRAND_NAME_EN,
+                    product.PRODUCT_BRAND_NAME_AR
+                  )
+                }}
+              </span>
+            </div>
+
+            <div class="price-info" v-if="!isOutOfStock()">
+              <div class="price">
+                <span dir="ltr"><img src="../../assets/images/pharmacy/riyal-green.svg" /> {{
+                  formatProductPrice(priceWithDiscount) }}</span>
+              </div>
+              <div class="price obselete" v-if="priceWithoutDiscount !== priceWithDiscount">
+                {{ formatProductPrice(priceWithoutDiscount) }}
+              </div>
+            </div>
+            <div class="btn-group w200" v-if="!isOutOfStock()">
+              <div class="quantify-box" v-if="!product.PRODUCT_IS_PRE_ORDER_ITEM && product.CART_COUNT">
+                <div class="operator-icon" @click="increaseProductQuantity()">
+                  <img src="../../assets/images/pharmacy/plus-operator.svg" alt="" />
+                </div>
+                <div class="quantity">
+                  <span>{{ product.CART_COUNT }}</span>
+                </div>
+                <div class="operator-icon" @click="decreaseProductQuantity()"
+                  :class="{ disabled: !canDecreaseProductQuantity() }">
+                  <img src="../../assets/images/pharmacy/minus-operator.svg" alt="" />
+                </div>
+              </div>
+              <div class="action-btn" v-if="!product.PRODUCT_IS_PRE_ORDER_ITEM">
+                <button @click="increaseProductQuantity()">
+                  {{ $t("add-to-cart") }}
+                </button>
+              </div>
+              <div class="action-btn">
+                <button @click="handleBuyNow">{{ $t("buy-now") }}</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="relevant-images">
+        <div class="particular-image" v-for="(image, index) of product.IMAGES ? product.IMAGES : []" :key="index"
+          :class="{ active: image === currentProdImage }" @click="setCurrentProdImage(image)">
+          <div class="image-container">
+            <img :src="getPharmacyImageUrl(image)" />
+          </div>
+        </div>
+      </div>
+
+      <div class="description-section" v-if="displayableDescriptions.length">
+        <div class="description-header">
+          <div class="heading">
+            <span>{{ $t("description") }}</span>
+          </div>
+        </div>
+        <div class="description-wrapper">
+          <template v-for="(description, index) of descriptions">
+            <div class="particular-description" v-if="showDescription(description)">
+              <div class="question-part" @click="toggleAnswerDescription(index)">
+                <div class="q-left">
+                  <div class="question-text w500">
+                    <span>{{ $t(description.question) }}</span>
+                  </div>
+                </div>
+                <div class="q-right">
+                  <div class="arrow-icon" :class="{ opened: description.isOpened }">
+                    <img src="../../assets/images/pharmacy/down-arrow.svg" alt="" />
+                  </div>
+                </div>
+              </div>
+              <div class="answer-part" :ref="`description_${index}`" :class="{ opened: description.isOpened }">
+                <div class="w200" v-html="getLangSpecifiedString(
+                  description.answer_en || $t('noContentFound'),
+                  description.answer_ar || $t('noContentFound')
+                )"></div>
+              </div>
+            </div>
+          </template>
+        </div>
+      </div>
+
+      <div class="product-section" v-if="relatedProducts.length || isLoading">
+        <div class="section-header">
+          <div class="header-left">
+            <span v-if="isOfMedicationsCategory()">
+              {{ $t('related-products') }}
+            </span>
+            <span v-else>
+              {{ $t("similar-products") }}
+            </span>
+          </div>
+        </div>
+
+        <div class="products-wrapper" :class="{ short: relatedProducts.length < 5 }" v-if="relatedProducts.length">
+          <div class="particular-product" v-for="(product, index) of relatedProducts" :key="index">
+            <ProductCard :product="product" />
+          </div>
+        </div>
+
+        <div class="products-wrapper" v-else-if="isLoading">
+          <div class="particular-product" v-for="product of shimmerProducts" :key="product">
+            <ShimmerProductCard />
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</template>
+
+<script>
+import ProductCard from "../../components/pharmacy/product-card.vue";
+import { mapActions } from "vuex";
+import { EPharmacyService, userService } from "../../services";
+import { APP_LANGUAGES, OFFER_TYPES } from "../../constants/epharmacy";
+import ShimmerProductCard from "../../components/pharmacy/shimmer-product-card.vue";
+
+export default {
+  components: {
+    ProductCard,
+    ShimmerProductCard
+  },
+  data() {
+    return {
+      descriptions: [
+        {
+          question: "productDescription",
+          isOpened: false,
+          answer_ar: "",
+          answer_en: "",
+        },
+        {
+          question: "productBenefits",
+          isOpened: false,
+          answer_ar: "",
+          answer_en: "",
+        },
+        {
+          question: "howToUse",
+          isOpened: false,
+          answer_ar: "",
+          answer_en: "",
+        },
+        {
+          question: "cautionAndWarnings",
+          isOpened: false,
+          answer_ar: "",
+          answer_en: "",
+        },
+      ],
+      offerId: false,
+      relatedProducts: [],
+      currentProdImage: "",
+      productId: null,
+      product: {},
+      isLoading: false,
+      shimmerProducts: [1, 2, 3, 4, 5, 6]
+    };
+  },
+  watch: {
+    "$route.query"(query) {
+      this.product = {};
+      this.productId = query.id;
+      this.getProductDetail();
+      this.getRelatedProducts();
+      if (userService.isAuthenticatedUser()) this.viewProductDetail();
+    },
+  },
+  methods: {
+    ...mapActions("pharmacy", ["setCart", "clearCart", 'addCartProduct']),
+    showDescription(description) {
+      return !((this.getAppLanguage() === APP_LANGUAGES.ENGLISH && !description.answer_en) || (this.getAppLanguage() === APP_LANGUAGES.ARABIC && !description.answer_ar))
+    },
+    goToFreeProductDetail() {
+      const id = this.product.FREE_PRODUCT_ID;
+      this.$router.push({
+        name: 'Product Detail',
+        query: { id }
+      })
+    },
+    isCriteriaMetForSpecialOffer() {
+      let purchaseAmount = 0;
+      let minSpendAmount = 0;
+      this.cartProducts.forEach((p) => {
+        if (p.OFFER_ID === product.OFFER_ID) {
+          purchaseAmount += p.TOTAL_PRICE_WITHOUT_DISCOUNT;
+          minSpendAmount = p.OFFER_MIN_SPEND_AMOUNT;
+        }
+      });
+
+      return purchaseAmount >= minSpendAmount;
+    },
+    showOfferMessage() {
+      return this.product.REQUIRED_MORE_FOR_OFFER
+    },
+    offerTitle() {
+      if (this.product.OFFER_TYPE === OFFER_TYPES.FLAT_DISCOUNT) {
+        if (this.product.OFFER_DISCOUNT_TYPE === 'percentage') {
+          return `${this.product.OFFER_DISCOUNT_VALUE}% ${this.$t('off')}`;
+        } else {
+          return `<img src="${require('../../assets/images/pharmacy/Riyal_red.svg')}" alt="SAR" class="currency-icon" /> 
+          ${this.formatProductPrice(this.product.OFFER_DISCOUNT_VALUE)} ${this.$t('off')}`;
+        }
+      } else if (this.product.OFFER_TYPE === OFFER_TYPES.BUNDLE_DISCOUNT) {
+        let tag = `<img src="${require('../../assets/images/pharmacy/Riyal_red.svg')}" alt="SAR" class="currency-icon" /> ${this.product.OFFER_DISCOUNT_VALUE}`;
+        if (this.product.OFFER_DISCOUNT_TYPE === 'percentage') {
+          tag = `${this.product.OFFER_DISCOUNT_VALUE}%`;
+        }
+        tag += ` ${this.$t('offOnSecondPc')}`;
+        return tag;
+        // return this.$t('bundleOffer')
+      } else if (this.product.OFFER_TYPE === OFFER_TYPES.VALUE_BASED_DISCOUNT) {
+        return this.$t('specialOffer')
+      } else {
+        const result = (this.product.OFFER_TYPE || '').replace(/BUY_(\d+)_GET_(\d+)/, (_, x, y) => `${x} + ${y} ${this.$t('free')}`);
+        return result;
+      }
+    },
+    canGoToOffer() {
+      return this.product.OFFER_TYPE === OFFER_TYPES.VALUE_BASED_DISCOUNT
+    },
+    goToOfferDetail() {
+      if (this.canGoToOffer()) {
+        const offer = {};
+        for (let key in this.product) {
+          if (key.startsWith('OFFER_')) {
+            offer[key.replace('OFFER_', '')] = this.product[key];
+          }
+        }
+        this.$router.push({ name: 'Offer Detail', query: { offer: JSON.stringify(offer) } });
+      }
+    },
+    toggleAnswerDescription(index) {
+      if (!this.descriptions[index].isOpened) {
+        const height = this.$refs[`description_${index}`][0].scrollHeight;
+        this.$refs[`description_${index}`][0].style.maxHeight = `${height + 50
+          }px`;
+        this.$refs[`description_${index}`][0].style.overflowY = 'auto';
+      } else {
+        this.$refs[`description_${index}`][0].style.overflowY = 'hidden';
+        this.$refs[`description_${index}`][0].style.maxHeight = 0;
+      }
+
+      this.descriptions[index].isOpened = !this.descriptions[index].isOpened;
+    },
+    showBrand() {
+      return this.product.PRODUCT_BRAND_NAME_EN || this.product.PRODUCT_BRAND_NAME_AR
+    },
+    handleBuyNow() {
+      if (this.product.PRODUCT_IS_PRE_ORDER_ITEM) {
+        this.goToCartPage(this.product.PRODUCT_ID);
+      } else {
+        this.increaseProductQuantity(true, true);
+      }
+    },
+    isLimitedStock() {
+      return this.product.PRODUCT_IS_LIMITED_STOCK && !+this.product.PRODUCT_IS_NO_STOCK;
+    },
+    isOutOfStock() {
+      return (+this.product.PRODUCT_IS_NO_STOCK || +this.product.FREE_PRODUCT_IS_NO_STOCK) && !this.product.PRODUCT_IS_PRE_ORDER_ITEM;
+    },
+    goToCartPage(productId) {
+      const query = {};
+      if (productId) {
+        query["productId"] = productId;
+      }
+      this.$router.push({ name: "Add To Cart", query });
+    },
+    toggleNotifyAvailability() {
+      if (this.isUserAuthenticated) {
+        this.product.NOTIFY_WHEN_AVAILABLE =
+          this.product.NOTIFY_WHEN_AVAILABLE == 1 ? 0 : 1;
+        this.notifyWhenAvailable();
+      } else {
+        this.toggleAuthDialog();
+      }
+    },
+    notifyWhenAvailable() {
+      if (this.isUserAuthenticated) {
+        EPharmacyService.notifyWhenAvailable(this.product.PRODUCT_ID).then(
+          (resp) => {
+            const { status = false, message = "" } = resp.data;
+            if (status) {
+              this.successToast(message);
+            }
+          }
+        );
+      } else {
+        this.toggleAuthDialog();
+      }
+    },
+    isBundleOffer() {
+      return this.product.OFFER_ID && this.product.OFFER_TYPE === OFFER_TYPES.BUNDLE_DISCOUNT
+    },
+    setCurrentProdImage(image) {
+      this.currentProdImage = image;
+    },
+    decreaseQuantity() {
+      this.product.CART_COUNT--;
+      if (this.isBundleOffer()) {
+        let buyQuantityToDecrease = +this.product.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY;
+        let freeQuantityToDecrease = +this.product.OFFER_PRODUCT_FREE_PRODUCT_QUANTITY;
+        if (this.areBuyAndFreeProductsSame()) {
+          const collectiveQuantity = buyQuantityToDecrease + freeQuantityToDecrease;
+          buyQuantityToDecrease = freeQuantityToDecrease = collectiveQuantity;
+        }
+        this.product.STOCK_QUANTITY += buyQuantityToDecrease;
+        this.product.FREE_PRODUCT_STOCK_QUANTITY += freeQuantityToDecrease;
+      } else {
+        this.product.STOCK_QUANTITY++;
+      }
+      // this.onComponentMounted();
+    },
+    increaseQuantity() {
+      this.product.CART_COUNT++;
+      if (this.isBundleOffer()) {
+        let buyQuantityToDecrease = this.product.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY;
+        let freeQuantityToDecrease = this.product.OFFER_PRODUCT_FREE_PRODUCT_QUANTITY;
+        if (this.areBuyAndFreeProductsSame()) {
+          const collectiveQuantity = buyQuantityToDecrease + freeQuantityToDecrease;
+          buyQuantityToDecrease = freeQuantityToDecrease = collectiveQuantity;
+        }
+        this.product.STOCK_QUANTITY -= buyQuantityToDecrease;
+        this.product.FREE_PRODUCT_STOCK_QUANTITY -= freeQuantityToDecrease;
+      } else {
+        this.product.STOCK_QUANTITY--;
+      }
+      // this.onComponentMounted();
+    },
+    canIncreaseProductQuantity() {
+      if (this.isBundleOffer()) {
+        if (this.areBuyAndFreeProductsSame()) {
+          return +this.product.STOCK_QUANTITY >= (this.product.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY + this.product.OFFER_PRODUCT_FREE_PRODUCT_QUANTITY)
+        } else {
+          return (+this.product.STOCK_QUANTITY >= this.product.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY) && (this.product.FREE_PRODUCT_STOCK_QUANTITY >= this.product.OFFER_PRODUCT_FREE_PRODUCT_QUANTITY);
+        }
+      } else {
+        return (+this.product.STOCK_QUANTITY || 0) > 0;
+      }
+    },
+    increaseProductQuantity(shouldNavigate = false, shouldLoad = false) {
+      if (this.canIncreaseProductQuantity()) {
+        if (shouldLoad) this.setLoadingState(true);
+        this.increaseQuantity();
+        const { PRODUCT_ID } = this.product;
+        const body = { PRODUCT_ID, QUANTITY: this.product.CART_COUNT };
+        EPharmacyService.addToCart(body).then((resp) => {
+          const { status = false, data = {} } = resp.data;
+          const { GUEST_ID, CART, count = 0 } = data;
+          if (!status) {
+            this.decreaseQuantity();
+          } else {
+            this.setCart(count);
+            this.product.CART_ID = CART.ID;
+            const product = {
+              CART_ID: CART.ID,
+              CART_QUANTITY: CART.QUANTITY,
+              STOCK_SELLING_PRICE: CART.ORIGINAL_PRICE,
+              OFFER_ID: CART.OFFER ? CART.OFFER.ID : null,
+              PRODUCT_ID: CART.PRODUCT.ID
+            }
+            this.addCartProduct(product);
+            if (GUEST_ID) {
+              userService.setGuestId(GUEST_ID);
+            }
+            if (shouldNavigate) {
+              this.goToCartPage();
+            }
+          }
+        }).catch(() => {
+          this.decreaseQuantity();
+        }).finally(() => this.setLoadingState(false))
+      } else {
+        this.warningToast(this.$t("productStockFull"));
+      }
+    },
+    canDecreaseProductQuantity() {
+      return this.product.CART_COUNT > 1;
+    },
+    decreaseProductQuantity(shouldNavigate = false) {
+      if (this.canDecreaseProductQuantity(this.product)) {
+        this.decreaseQuantity();
+        const { PRODUCT_ID } = this.product;
+        const body = { PRODUCT_ID, QUANTITY: this.product.CART_COUNT };
+        EPharmacyService.addToCart(body).then((resp) => {
+          const { status = false, data = {} } = resp.data;
+          const { GUEST_ID, CART, count = 0 } = data;
+          if (!status) {
+            this.increaseQuantity();
+          } else {
+            this.setCart(count);
+            this.product.CART_ID = CART.ID;
+            const product = {
+              CART_ID: CART.ID,
+              CART_QUANTITY: CART.QUANTITY,
+              STOCK_SELLING_PRICE: CART.ORIGINAL_PRICE,
+              OFFER_ID: CART.OFFER ? CART.OFFER.ID : null,
+              PRODUCT_ID: CART.PRODUCT.ID
+            }
+            this.addCartProduct(product);
+            if (GUEST_ID) {
+              userService.setGuestId(GUEST_ID);
+            }
+            if (shouldNavigate) {
+              this.goToCartPage();
+            }
+          }
+        }).catch(() => {
+          this.increaseQuantity();
+        })
+      }
+    },
+    isBuyXGetXOffer() {
+      return this.product.OFFER_TYPE.match(/^BUY_(\d+)_GET_(\d+)$/)
+    },
+    isBundleOffer() {
+      return this.product.OFFER_ID && this.product.OFFER_TYPE === OFFER_TYPES.BUNDLE_DISCOUNT
+    },
+    areBuyAndFreeProductsSame() {
+      return this.product.OFFER_PRODUCT_BUY_PRODUCT_ID === this.product.OFFER_PRODUCT_FREE_PRODUCT_ID
+    },
+    isOfferProduct() {
+      return this.product.OFFER_TYPE && this.product.OFFER_ID;
+    },
+    isOfMedicationsCategory() {
+      return this.product.CATEGORIES && this.product.CATEGORIES.some(c => c.NAME_EN.toLowerCase() === 'medications')
+    },
+    getProductDetail() {
+      const query = this.offerId ? `?offerId=${this.offerId}` : "";
+      EPharmacyService.getProductById(this.productId, query).then((resp) => {
+        const status = resp.data.status;
+        if (status) {
+          this.product = { ...resp.data.data, ...this.product };
+          if (this.isBundleOffer()) {
+            this.product.IMAGES = [this.product.OFFER_PRODUCT_IMAGE];
+            this.product.VIEWPRODUCT_MEDICINE_NAME = this.product.OFFER_PRODUCT_TITLE;
+            this.product.VIEWPRODUCT_ARABIC_NAME = this.product.OFFER_PRODUCT_TITLE_AR;
+            if (!this.canIncreaseProductQuantity()) {
+              this.product.PRODUCT_IS_NO_STOCK = 1;
+            }
+          }
+          this.onComponentMounted();
+          this.currentProdImage = this.product.IMAGES[0];
+          this.descriptions[0].answer_en = (this.product.PRODUCT_DESCRIPTION_EN || '') + (this.product.FREE_PRODUCT_DESCRIPTION_EN ? `${this.product.PRODUCT_DESCRIPTION_EN ? '<br/>' : ''}${this.product.FREE_PRODUCT_DESCRIPTION_EN}` : "");
+          this.descriptions[0].answer_ar = (this.product.PRODUCT_DESCRIPTION_AR || '') + (this.product.FREE_PRODUCT_DESCRIPTION_AR ? `${this.product.PRODUCT_DESCRIPTION_AR ? '<br/>' : ''}${this.product.FREE_PRODUCT_DESCRIPTION_AR}` : "");
+
+          this.descriptions[2].answer_en = (this.product.PRODUCT_USES_EN || '') + (this.product.FREE_PRODUCT_USES_EN ? `${this.product.PRODUCT_USES_EN ? '<br/>' : ''}${this.product.FREE_PRODUCT_USES_EN}` : "");
+          this.descriptions[2].answer_ar = (this.product.PRODUCT_USES_AR || '') + (this.product.FREE_PRODUCT_USES_AR ? `${this.product.PRODUCT_USES_AR ? '<br/>' : ''}${this.product.FREE_PRODUCT_USES_AR}` : "");
+
+          this.descriptions[1].answer_en = (this.product.PRODUCT_BENEFITS_EN || '') + (this.product.FREE_PRODUCT_BENEFITS_EN ? `${this.product.PRODUCT_BENEFITS_EN ? '<br/>' : ''}${this.product.FREE_PRODUCT_BENEFITS_EN}` : "");
+          this.descriptions[1].answer_ar = (this.product.PRODUCT_BENEFITS_AR || '') + (this.product.FREE_PRODUCT_BENEFITS_AR ? `${this.product.PRODUCT_BENEFITS_AR ? '<br/>' : ''}${this.product.FREE_PRODUCT_BENEFITS_AR}` : "");
+
+          this.descriptions[3].answer_ar = (this.product.PRODUCT_WARNINGS_AR || '') + (this.product.FREE_PRODUCT_WARNINGS_AR ? `${this.product.PRODUCT_WARNINGS_AR ? '<br/>' : ''}${this.product.FREE_PRODUCT_WARNINGS_AR}` : "");
+          this.descriptions[3].answer_en = (this.product.PRODUCT_WARNINGS_EN || '') + (this.product.FREE_PRODUCT_WARNINGS_EN ? `${this.product.PRODUCT_WARNINGS_EN ? '<br/>' : ''}${this.product.FREE_PRODUCT_WARNINGS_EN}` : "");
+        }
+      });
+    },
+    viewProductDetail() {
+      const body = { PRODUCT_ID: +this.productId }
+      EPharmacyService.viewProductDetail(body).then((resp) => {
+        const { status = false } = resp.data || {};
+      })
+    },
+    getRelatedProducts() {
+      this.isLoading = true;
+      this.relatedProducts = [];
+      EPharmacyService.getRelatedProducts(this.productId).then((resp) => {
+        const status = resp.data.status;
+        if (status) {
+          this.relatedProducts = resp.data.data.items;
+        }
+      }).finally(() => {
+        this.isLoading = false;
+      })
+    },
+    isPreOrderItem() {
+      return this.product.PRODUCT_IS_PRE_ORDER_ITEM
+    },
+    onComponentMounted() {
+      if (this.isBundleOffer()) {
+        this.product.CART_ID = this.product.CART_ID || this.product.COMBO_CART_ID;
+      }
+      if (this.isPreOrderItem()) {
+        this.product.STOCK_SELLING_PRICE = this.product.STOCK_SELLING_PRICE ? this.product.STOCK_SELLING_PRICE : (this.product.PRODUCT_PRICE || 0)
+        this.product.PRODUCT_IS_NO_STOCK = 0;
+        this.product.PRODUCT_IS_LIMITED_STOCK = 0;
+      }
+      this.product.ORIGINAL_PRODUCT_STOCK_QUANTITY = this.product.STOCK_QUANTITY;
+      this.product.ORIGINAL_FREE_PRODUCT_STOCK_QUANTITY = this.product.FREE_PRODUCT_STOCK_QUANTITY;
+      if (!this.isBundleOffer()) this.product.STOCK_QUANTITY -= this.product.CART_COUNT || 0
+      const price = this.product.STOCK_SELLING_PRICE || 0;
+      this.product['PRICE_WITHOUT_DISCOUNT'] = price;
+      this.product['PRICE_WITH_DISCOUNT'] = price;
+      if (this.isOfferProduct()) {
+        if (this.product.OFFER_TYPE === OFFER_TYPES.FLAT_DISCOUNT) {
+          if (this.product.OFFER_DISCOUNT_TYPE === 'percentage') {
+            this.product['PRICE_WITH_DISCOUNT'] -= (this.product.OFFER_DISCOUNT_VALUE / 100) * price;
+          } else {
+            this.product['PRICE_WITH_DISCOUNT'] -= this.product.OFFER_DISCOUNT_VALUE || 0;
+          }
+        }
+      }
+
+      if (this.isBundleOffer()) {
+        this.product.CART_COUNT = this.product.CART_COUNT || this.product.COMBO_CART_COUNT || 0;
+        const { OFFER_PRODUCT_BUY_PRODUCT_QUANTITY, OFFER_PRODUCT_FREE_PRODUCT_QUANTITY, STOCK_SELLING_PRICE, FREE_PRODUCT_STOCK_SELLING_PRICE } = this.product;
+        let buyProductAmount = OFFER_PRODUCT_BUY_PRODUCT_QUANTITY * STOCK_SELLING_PRICE;
+        let freeProductDiscountedAmount = OFFER_PRODUCT_FREE_PRODUCT_QUANTITY * FREE_PRODUCT_STOCK_SELLING_PRICE;
+        let freeProductWithoutDiscountAmount = freeProductDiscountedAmount;
+        if (this.product.OFFER_DISCOUNT_TYPE === 'percentage') {
+          freeProductDiscountedAmount -= ((this.product.OFFER_DISCOUNT_VALUE / 100) * freeProductDiscountedAmount);
+        } else {
+          freeProductDiscountedAmount -= ((this.product.OFFER_DISCOUNT_VALUE || 0) * OFFER_PRODUCT_FREE_PRODUCT_QUANTITY);
+        }
+
+        freeProductDiscountedAmount = freeProductDiscountedAmount >= 0 ? freeProductDiscountedAmount : 0
+
+        this.product.PRICE_WITHOUT_DISCOUNT = buyProductAmount + freeProductWithoutDiscountAmount;
+        this.product.PRICE_WITH_DISCOUNT = buyProductAmount + freeProductDiscountedAmount;
+
+        for (let i = 0; i < this.product.CART_COUNT; i++) {
+          let buyQuantityToDecrease = this.product.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY;
+          let freeQuantityToDecrease = this.product.OFFER_PRODUCT_FREE_PRODUCT_QUANTITY;
+          if (this.areBuyAndFreeProductsSame()) {
+            const collectiveQuantity = buyQuantityToDecrease + freeQuantityToDecrease;
+            buyQuantityToDecrease = freeQuantityToDecrease = collectiveQuantity;
+          }
+          this.product.STOCK_QUANTITY -= buyQuantityToDecrease;
+          this.product.FREE_PRODUCT_STOCK_QUANTITY -= freeQuantityToDecrease;
+        }
+      }
+      if (this.product.PRICE_WITHOUT_DISCOUNT < 0) this.product.PRICE_WITHOUT_DISCOUNT = 0
+
+      if (this.product.PRICE_WITH_DISCOUNT < 0) this.product.PRICE_WITH_DISCOUNT = 0
+      this.prevSavedQuantity = this.product.CART_COUNT || 0;
+
+      if (this.isBundleOffer()) {
+        this.product.PRODUCT_IS_NO_STOCK = this.product.PRODUCT_IS_NO_STOCK || this.product.FREE_PRODUCT_IS_NO_STOCK;
+      }
+    },
+  },
+  computed: {
+    productsData() {
+      return this.product.status === "pre-order"
+        ? this.pre_order_products
+        : this.products;
+    },
+    priceWithDiscount() {
+      return (this.product.PRICE_WITH_DISCOUNT || 0) * (this.product.CART_COUNT || 1)
+    },
+    priceWithoutDiscount() {
+      return (this.product.PRICE_WITHOUT_DISCOUNT || 0) * (this.product.CART_COUNT || 1)
+    },
+    getRemainingBundles() {
+      let buyProductQuantity = this.product.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY;
+      let freeProductQuantity = this.product.OFFER_PRODUCT_FREE_PRODUCT_QUANTITY;
+      let buyStockQuantity = this.product.STOCK_QUANTITY;
+      let freeStockQuantity = this.product.FREE_PRODUCT_STOCK_QUANTITY;
+      let count = 0;
+      if (this.areBuyAndFreeProductsSame()) {
+        while (true) {
+          if (buyStockQuantity >= (buyProductQuantity + freeProductQuantity)) {
+            const collectiveQuantity = buyProductQuantity + freeProductQuantity;
+            buyProductQuantity -= collectiveQuantity;
+            freeStockQuantity -= collectiveQuantity;
+            count++;
+          } else {
+            break;
+          }
+        }
+      } else {
+        while (true) {
+          if ((buyStockQuantity >= buyProductQuantity) && (freeStockQuantity >= freeProductQuantity)) {
+            buyStockQuantity -= buyProductQuantity;
+            freeStockQuantity -= freeProductQuantity;
+            count++;
+          } else {
+            break;
+          }
+        }
+      }
+      return count;
+    },
+    displayableDescriptions() {
+      return this.descriptions.filter((description) => {
+        if (this.getAppLanguage() === APP_LANGUAGES.ENGLISH && !description.answer_en) {
+          return false;
+        } else if (this.getAppLanguage() === APP_LANGUAGES.ARABIC && !description.answer_ar) {
+          return false;
+        } else {
+          return true;
+        }
+      })
+    },
+    getProductPrice() {
+      let price = this.product.STOCK_SELLING_PRICE;
+      let priceWithoutDiscount = this.product.STOCK_SELLING_PRICE;
+      if (this.product.CART_COUNT) {
+        price = this.product.CART_COUNT * this.product.STOCK_SELLING_PRICE;
+        priceWithoutDiscount = price;
+        if (this.isOfferProduct()) {
+          if (this.isBuyXGetXOffer()) {
+            const offerPair = this.product.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY + this.product.OFFER_PRODUCT_FREE_PRODUCT_QUANTITY;
+            const currentBoughtOffers = Math.floor(this.product.CART_COUNT / offerPair);
+            const freeProductsCount = currentBoughtOffers * this.product.OFFER_PRODUCT_FREE_PRODUCT_QUANTITY;
+            const price = (this.product.CART_COUNT - freeProductsCount) * this.product.STOCK_SELLING_PRICE;
+            // if (this.product.STOCK_VAT_PERCENTAGE) {
+            //   price += (this.product.STOCK_VAT_PERCENTAGE / 100) * price;
+            // }
+          } else if (this.product.OFFER_TYPE === OFFER_TYPES.FLAT_DISCOUNT) {
+            if (this.product.OFFER_DISCOUNT_TYPE === "percentage") {
+              price -= (+this.product.OFFER_DISCOUNT_VALUE / 100) * price;
+            } else {
+              price -= +this.product.OFFER_DISCOUNT_VALUE * this.product.CART_COUNT;
+            }
+            if (price < 0) {
+              price = 0;
+            }
+          }
+        }
+      }
+
+      return `${this.formatProductPrice(price)}`;
+    },
+  },
+  mounted() {
+    this.productId = this.$route.query.id;
+    this.offerId = this.$route.query.offerId;
+    const { OFFER_PRODUCT_BUY_PRODUCT_QUANTITY, FREE_PRODUCT_IS_NO_STOCK } = this.$route.query;
+    if (OFFER_PRODUCT_BUY_PRODUCT_QUANTITY) {
+      this.product = { OFFER_PRODUCT_BUY_PRODUCT_QUANTITY, FREE_PRODUCT_IS_NO_STOCK };
+    }
+    this.getProductDetail();
+    this.getRelatedProducts();
+    if (userService.isAuthenticatedUser()) this.viewProductDetail();
+  },
+};
+</script>
+
+<style lang="scss" scoped>
+.product-detail-main {
+  width: var(--standard-width) !important;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2em;
+
+  .offer-message {
+    font-size: 14px;
+    font-weight: 400;
+    color: #DB2D2D;
+
+    span {
+      display: flex;
+      gap: 7px;
+
+      &.link {
+        text-decoration: underline;
+        cursor: pointer;
+      }
+    }
+  }
+
+  .offer-section {
+    height: 25px;
+    display: flex;
+    gap: .5em;
+    align-items: center;
+    padding: 0 1em;
+    margin-top: -1em;
+
+    img {
+      width: 25px;
+      height: 25px;
+
+      img {
+        width: 100%;
+        height: 100%;
+      }
+    }
+
+    .offer-detail {
+      font-size: 16px;
+      font-weight: 400;
+      color: #DB2D2D;
+      cursor: pointer;
+
+      &.link {
+        text-transform: uppercase;
+        text-decoration: underline;
+      }
+    }
+  }
+
+
+  .offer-detail-main {
+    display: flex;
+    gap: 0.5em;
+    align-items: center;
+
+    .offer-detail {
+      font-size: 16px;
+      font-weight: 400;
+      color: #DB2D2D;
+      cursor: pointer;
+
+      &.link {
+        text-transform: uppercase;
+        text-decoration: underline;
+      }
+    }
+  }
+
+
+
+  .product-info-section {
+    padding-top: 3em;
+    display: flex;
+    flex-direction: column;
+    gap: 1em;
+
+    .product-detail {
+      width: 100%;
+      display: flex;
+      gap: 3em;
+
+      @media screen and (max-width: 1200px) {
+        flex-direction: column;
+        gap: 0.5em;
+      }
+
+      .product-image-section {
+        width: 50%;
+        height: 510px;
+        border: 1px solid #e2e8f0;
+        border-radius: 22px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+
+        @media screen and (max-width: 1200px) {
+          width: 100%;
+        }
+
+        @media screen and (max-width: 700px) {
+          height: auto;
+        }
+
+        .product-image {
+          width: 85%;
+
+          @media screen and (max-width: 1200px) {
+            width: 100%;
+          }
+
+          img {
+            width: 100%;
+            max-height: 400px;
+            object-fit: contain;
+          }
+        }
+      }
+    }
+
+    .product-information {
+      width: 50%;
+
+      @media screen and (max-width: 1200px) {
+        width: 100%;
+      }
+
+      .info-wrapper {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        gap: 1.5em;
+
+        .product-title {
+          color: var(--theme-secondary);
+          font-size: 40px;
+          font-weight: 400;
+          word-wrap: break-word;
+          text-transform: uppercase;
+
+          @media screen and (max-width: 1200px) {
+            font-size: 24px;
+          }
+        }
+
+        .limited-stock-section {
+          display: flex;
+          align-items: center;
+          gap: 1em;
+
+          @media screen and (max-width:500px) {
+            flex-direction: column;
+            align-items: center;
+          }
+
+          .button-part {
+            @media screen and (max-width:500px) {
+              width: 100%;
+            }
+
+            button {
+              width: 180px;
+              height: 50px;
+              border-radius: 200px;
+              background: #ff6b02;
+              color: white;
+              font-size: 16px;
+              font-weight: 400;
+              text-transform: uppercase;
+              border: none;
+              outline: none;
+
+              @media screen and (max-width:500px) {
+                width: 100%;
+              }
+            }
+          }
+
+          .rem-quantity {
+            font-size: 20px;
+            font-weight: 400;
+            text-transform: uppercase;
+            color: #ff6b02;
+          }
+        }
+      }
+
+      .notify-availability {
+        .btn-wrapper {
+          @media screen and (max-width: 635px) {
+            width: 100%;
+          }
+
+          button {
+            height: 48px;
+            padding: 0 1em;
+            border: 1px solid var(--theme-default);
+            border-radius: 200px;
+            font-size: 14px;
+            font-weight: 400;
+            color: var(--theme-default);
+            background: transparent;
+            outline: none;
+
+            &.notify {
+              background: var(--theme-default);
+              color: white;
+            }
+
+            @media screen and (max-width: 635px) {
+              width: 100%;
+            }
+          }
+        }
+      }
+
+      .btn-group {
+        width: 100%;
+        display: flex;
+        gap: 1em;
+
+        @media screen and (max-width: 635px) {
+          flex-direction: column;
+          gap: 0.5em;
+          width: 100%;
+          align-items: center;
+          justify-content: center;
+        }
+
+        .iconed-button {
+          height: 50px;
+          display: flex;
+          gap: 0.5em;
+          align-items: center;
+          border-radius: 200px;
+          padding: 0 1em;
+          background: var(--theme-secondary);
+
+          &.generic-button {
+            min-height: 50px !important;
+            height: unset !important;
+            padding: .5em 1em !important;
+          }
+
+          @media screen and (max-width: 635px) {
+            width: 100%;
+            align-items: center;
+            justify-content: center;
+          }
+
+          &.green {
+            background: var(--theme-default);
+          }
+
+          .btn-title {
+            font-size: 16px;
+            font-weight: 400;
+            color: white;
+          }
+        }
+      }
+
+      .brand-info {
+        display: flex;
+        gap: 2em;
+        align-items: center;
+
+        span {
+          font-size: 24px;
+          font-weight: 400;
+          color: #ff6b02;
+          text-transform: uppercase;
+
+          @media screen and (max-width: 635px) {
+            font-size: 18px;
+          }
+
+          &.brand-name {
+            color: var(--theme-default);
+          }
+        }
+      }
+
+      .price-info {
+        display: flex;
+        gap: 1em;
+
+        .price {
+          font-size: 40px;
+          font-weight: 400;
+          color: var(--theme-default);
+          margin-top: -0.5em;
+
+          &.obselete {
+            text-decoration: line-through;
+            color: #6B7280;
+          }
+
+          span {
+            direction: ltr !important;
+
+            img {
+              width: 24px;
+              height: 25px;
+            }
+          }
+
+
+          @media screen and (max-width: 635px) {
+            font-size: 24px;
+          }
+        }
+      }
+
+      .quantify-box {
+        padding: 0 1.5em;
+        height: 52px;
+        border: 1px solid var(--theme-default);
+        display: flex;
+        gap: 2em;
+        align-items: center;
+        border-radius: 200px;
+
+        @media screen and (max-width: 635px) {
+          width: 100%;
+          align-items: center;
+          justify-content: space-between;
+        }
+
+        .quantity {
+          width: 15px;
+          font-size: 18px;
+          font-weight: 700;
+          color: #1c1c27;
+        }
+
+        .operator-icon {
+          cursor: pointer;
+
+          &.disabled {
+            cursor: no-drop;
+            opacity: .5;
+          }
+        }
+      }
+
+      .action-btn {
+        &.pre-order-btn {
+          button {
+            text-transform: uppercase;
+          }
+        }
+
+        @media screen and (max-width: 635px) {
+          width: 100%;
+          align-items: center;
+          justify-content: center;
+        }
+
+        button {
+          width: 210px;
+          height: 52px;
+          font-size: 17px;
+          font-weight: 400;
+          color: white;
+          text-transform: capitalize;
+          border-radius: 200px;
+          background: var(--theme-default);
+          border: none;
+          outline: none;
+
+          @media screen and (max-width: 635px) {
+            height: 42px;
+            width: 100%;
+            align-items: center;
+            justify-content: center;
+          }
+
+          &.blue {
+            background: var(--theme-secondary);
+            font-size: 17px;
+            font-weight: 700;
+          }
+        }
+      }
+    }
+
+    .relevant-images {
+      width: 100%;
+      display: flex;
+      gap: 1em;
+      flex-wrap: wrap;
+
+      @media screen and (max-width: 405px) {
+        align-items: center;
+        justify-content: center;
+      }
+
+      .particular-image {
+        width: 110px;
+        height: 110px;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+
+        @media screen and (max-width: 405px) {
+          width: 80%;
+        }
+
+        &.active {
+          border: 2px solid var(--theme-default);
+        }
+
+        .image-container {
+          width: 70%;
+          height: 50px;
+
+          @media screen and (max-width: 405px) {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+          }
+
+          img {
+            width: 70px;
+            max-height: 100%;
+            object-fit: cover;
+          }
+        }
+      }
+    }
+  }
+
+  .description-section {
+    display: flex;
+    flex-direction: column;
+    gap: 1em;
+
+    .description-header {
+      width: 100%;
+      border-bottom: 3px solid var(--theme-default);
+      padding-block-end: 1em;
+
+      .heading span {
+        font-size: 32px;
+        font-weight: 400;
+        color: var(--theme-default);
+      }
+    }
+
+    .description-wrapper {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      /* gap: .5em; */
+
+      .particular-description {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        gap: 1em;
+
+        .question-part,
+        .answer-part {
+          width: 100%;
+          border-radius: 10px;
+          padding-inline: 1rem;
+          padding-block: 1rem;
+
+          .q-left {
+            .question-text {
+              font-size: 16px;
+              font-weight: 400;
+              color: var(--theme-secondary);
+            }
+          }
+        }
+
+        .question-part {
+          display: flex;
+          gap: 1em;
+          justify-content: space-between;
+          align-items: center;
+          cursor: pointer;
+          border: 1px solid #e2e8f0;
+
+          .arrow-icon {
+
+            /* transition: rotate 1s; */
+            &.opened {
+              rotate: 180deg;
+            }
+          }
+        }
+
+        .answer-part {
+          max-height: 0;
+          font-size: 16px;
+          font-weight: 400;
+          color: var(--theme-secondary);
+          transition: all 0.5s;
+          overflow-y: hidden;
+          padding: 0;
+          border: 1px solid transparent;
+
+          &.opened {
+            opacity: 1;
+            padding-inline: 2em;
+            padding-block: 1em;
+            border: 1px solid #e2e8f0;
+            margin-bottom: 1em;
+          }
+
+          ul {
+            padding-inline-start: 1.5em;
+
+            li {
+              list-style-type: none;
+              position: relative;
+              font-size: 16px;
+              font-weight: 400;
+            }
+
+            li::before {
+              content: "\2022";
+              font-size: 16px;
+              color: var(--theme-secondary);
+              position: absolute;
+              left: -1em;
+            }
+          }
+        }
+      }
+    }
+  }
+
+  .product-section {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 1em;
+    padding-top: 2em;
+
+    .section-header {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+
+      .header-left {
+        span {
+          font-size: 20px;
+          color: var(--theme-secondary);
+          font-weight: 600;
+        }
+      }
+    }
+
+
+    .products-wrapper {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 1em;
+
+      @media screen and(max-width:447px) {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+      }
+
+      //                 display: flex;
+      //                 justify-content:start;
+      //                 gap: 10px;
+      //                 flex-wrap: wrap;
+      //                 // display: grid;
+      //                 // grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      //                 // gap: 1em;
+      //                 @media screen and(max-width:444px){
+      //             display: flex;
+      //         justify-content: center;
+      //         flex-wrap: wrap;
+      // }
+
+      &.short {
+        display: flex;
+        gap: 1em;
+        flex-wrap: wrap;
+
+        /* .particular-product {
+                    width: 180px;
+                } */
+      }
+    }
+
+    //  this is previous code 
+    // .products-wrapper {
+    //   width: 100%;
+    //   display: grid;
+    //   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    //   gap: 1em;
+
+    //   &.short {
+    //     display: flex;
+    //     gap: 1em;
+
+    //     .particular-product {
+    //       width: 180px;
+    //     }
+    //   }
+    // }
+  }
+}
+</style>

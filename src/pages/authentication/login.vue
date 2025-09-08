@@ -260,7 +260,12 @@ export default {
               userService.storeLoginInfo(data.user, data.access_token);
               this.setUserInfo(data.user);
             }
-            this.navigateTo("OTP");
+            const query = this.$route.query;
+            if(Object.keys(query || {}).length){
+              this.$router.push({name: 'OTP', query})
+            }else{
+              this.navigateTo("OTP");
+            }
           } else {
             this.failureToast(response.data.message);
           }

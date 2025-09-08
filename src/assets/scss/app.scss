@@ -8,3 +8,31 @@
 @import '~vue-slider-component/lib/theme/default.scss';
 @import '~sweetalert2/src/sweetalert2';
 @import 'custom.scss';
+
+
+
+.page-wrapper .page-header {
+      @media screen and (max-width:920px){
+           position:static !important ;
+           display: flex !important;
+           align-items: center;
+           justify-content: center;
+           padding-inline: 1rem;
+           gap: 10px ;
+      }
+
+    //   .header-wrapper{
+    //     @media screen and (max-width:920px){
+    //         // position:static !important ;
+    //         display: flex !important;
+    //         align-items: center;
+    //         justify-content: center;
+    //         flex-direction: column;
+    //         padding-inline: 1rem;
+    //         gap: 10px ;
+    //    }
+    //    @media screen and (max-width:415px){
+    //     padding-inline: 1px;
+    // }
+    //   }
+  }

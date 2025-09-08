@@ -3,8 +3,7 @@
     <template v-if="isDoctor">
       <div class="consultation-section page-body-container">
         <div class="consultation-section--blocks no-sub-title gap-modifier">
-          <div
-            class="consultation-section--blocks--single large secondary custom-secondary custom-width"
+          <div class="consultation-section--blocks--single large secondary custom-secondary custom-width"
             @click="navigateTo('Upcoming Appointment', { method: 'online' })"
           >
             <div class="title">
@@ -21,10 +20,8 @@
               <calendar-fill-svg />
             </div>
           </div>
-          <div
-            class="consultation-section--blocks--single large primary custom-primary custom-width"
-            @click="navigateTo('InPatients')"
-          >
+          <div class="consultation-section--blocks--single large primary custom-primary custom-width"
+            @click="navigateTo('InPatients')">
             <div class="title">
               {{ $t("modules.View Inpatients") }}
               <div class="sub-title">
@@ -71,10 +68,8 @@
               <shield-svg />
             </div>
           </div>
-          <div
-            class="consultation-section--blocks--single large tertiary custom-tertiary custom-width"
-            @click="navigateTo('Ovr')"
-          >
+          <div class="consultation-section--blocks--single large tertiary custom-tertiary custom-width"
+            @click="navigateTo('Ovr')">
             <div class="title">
               {{ $t("modules.Ovr") }}
               <div class="sub-title">
@@ -109,11 +104,8 @@
           <b-card header-tag="div" no-body class="ash-card card-wizard">
             <b-card-body class="py-0 px-3">
               <div class="appointment-list">
-                <div
-                  class="appointment-list-item"
-                  v-for="appointment in todayAppointments"
-                  :key="'upcoming-appointment-id' + appointment.id"
-                >
+                <div class="appointment-list-item" v-for="appointment in todayAppointments"
+                  :key="'upcoming-appointment-id' + appointment.id">
                   <div class="appointment-time">
                     <div class="appointment-time-day">
                       {{ getDate(appointment.booked_date) }}
@@ -139,7 +131,7 @@
                           {{
                             appointment.start_time
                               ? getTimeFromDate(appointment.start_time, true) +
-                                " - "
+                              " - "
                               : ""
                           }}
                           {{
@@ -154,17 +146,13 @@
                           )
                         }}
                       </div>
-                      <button
-                        class="btn btn-primary start-call-button"
-                        v-if="
-                          appointment.type &&
-                          appointment.status &&
-                          appointment.is_appt_billed &&
-                          appointment.type.toLowerCase() == 'virtual' &&
-                          appointment.status.toLowerCase() == 'paid'
-                        "
-                        @click="makeCall(appointment)"
-                      >
+                      <button class="btn btn-primary start-call-button" v-if="
+                        appointment.type &&
+                        appointment.status &&
+                        appointment.is_appt_billed &&
+                        appointment.type.toLowerCase() == 'virtual' &&
+                        appointment.status.toLowerCase() == 'paid'
+                      " @click="makeCall(appointment)">
                         {{ $t("startCall") }}
                       </button>
                     </div>
@@ -183,14 +171,10 @@
             <swiper class="swiper" :options="swiperOption" :slides-per-view="1">
               <swiper-slide v-for="slide in banners" :key="'slide-' + slide.id">
                 <div class="carousel-item active">
-                  <div
-                    class="login-dashboard-slide"
-                    :style="
-                      '--background-image-url:url(' +
-                      getImageUrl(slide.image) +
-                      ')'
-                    "
-                  >
+                  <div class="login-dashboard-slide" :style="'--background-image-url:url(' +
+                    getImageUrl(slide.image) +
+                    ')'
+                    ">
                     <div class="login-dashboard-slide--content">
                       <pre>{{ slide[getLocaleKey("text")] }}</pre>
                     </div>
@@ -202,16 +186,21 @@
           </div>
         </div>
         <div class="consultation-section standard-width">
-          <div
-            class="consultation-section--blocks three no-sub-title justify-content-center"
-            :class="{ one: getUserInfo.isDependent }"
-          >
-            <div
-              class="consultation-section--blocks--single large primary flex-column-reverse"
-              @click="findASpecialist('onsite')"
-            >
+          <div class="consultation-section--blocks three no-sub-title justify-content-center"
+            :class="{ one: getUserInfo.isDependent }">
+            <div class="consultation-section--blocks--single large secondary flex-column-reverse"
+              @click="navigateTo('Pharmacy Dashboard')">
               <div class="title">
-                {{ $t("modules.On-site Consultations") }}
+                {{ $t("epharmacy") }}
+              </div>
+              <div class="icon circle-shape">
+                <pharmacy-svg />
+              </div>
+            </div>
+            <div class="consultation-section--blocks--single large primary flex-column-reverse"
+              @click="handleOpenConsultDialog">
+              <div class="title">
+                {{ $t("modules.Consultation") }}
                 <div class="sub-title">
                   {{
                     $t(
@@ -224,14 +213,12 @@
                 <on-site-svg />
               </div>
             </div>
-            <div
-              class="consultation-section--blocks--single large secondary flex-column-reverse"
-              @click="findASpecialist('online')"
-            >
-              <!-- <div class="new-badge">
+            <!-- <div class="consultation-section--blocks--single large secondary flex-column-reverse"
+              @click="findASpecialist('online')"> -->
+            <!-- <div class="new-badge">
                 <new-badge-svg />
               </div> -->
-              <div class="title">
+            <!-- <div class="title">
                 {{ $t("modules.Remote Consultations") }}
                 <div class="sub-title">
                   {{
@@ -244,11 +231,9 @@
               <div class="icon circle-shape">
                 <remote-consultation-svg />
               </div>
-            </div>
-            <div
-              class="consultation-section--blocks--single large tertiary flex-column-reverse"
-              @click="onSpotConsultation()"
-            >
+            </div> -->
+            <div class="consultation-section--blocks--single large tertiary flex-column-reverse"
+              @click="onSpotConsultation()">
               <div class="title custom-color">
                 {{ $t("modules.RRT Consultations") }}
                 <div class="sub-title">
@@ -301,12 +286,10 @@
               :class="{ uniques: item.unique }"
               :key="'dashboard-item-' + index"
               @click="
-                item.link === 'Message Care Team'
-                  ? checkUserEligibility()
-                  : item.link === 'queue-system'
-                  ? handleQueueSystemClick()
-                  : item.link
-                  ? navigateTo(item.link, item.param, item.external)
+                item.link === 'Message Care Team' ? checkUserEligibility()
+                  : item.link === 'queue-system' ? handleQueueSystemClick()
+                  : item.link === 'remote-consultations' ? findASpecialist('online')
+                  : item.link ? navigateTo(item.link, item.param, item.external)
                   : navigateTo('Coming Soon')
               "
             >
@@ -323,6 +306,9 @@
       </div>
     </template>
     <queue-system-modal />
+    <template v-if="openConsultDialog">
+      <ConsultDoctor @close="handleCloseConsultDialog" />
+    </template>
   </div>
 </template>
 
@@ -337,11 +323,13 @@ import {
 import { swiper, swiperSlide } from "vue-awesome-swiper";
 import queueSystemModal from "../pages/queue-system/queue-system-modal.vue";
 import "swiper/dist/css/swiper.css";
+import ConsultDoctor from "../components/pharmacy/dialogs/consult-doctor.vue";
 export default {
   components: {
     swiper,
     swiperSlide,
     "queue-system-modal": queueSystemModal,
+    ConsultDoctor
   },
   data() {
     return {
@@ -431,6 +419,11 @@ export default {
           link: "Medical File",
           unique: true,
         },
+        // {
+        //   text: "Remote Consultations",
+        //   icon: "remote-consultation-svg",
+        //   link: "remote-consultations"
+        // },
 
         {
           text: "Health Education",
@@ -500,6 +493,11 @@ export default {
           icon: "portal-svg",
           link: "Employee Portal",
         },
+        // {
+        //   text: "Al Moosa Pharmacy",
+        //   icon: "pharmacy-svg",
+        //   link: "Pharmacy Dashboard",
+        // },
       ],
       todayAppointments: null,
       swiperOption: {
@@ -516,6 +514,7 @@ export default {
       showButtons: true,
       showSlider: false,
       ticketData: null,
+      openConsultDialog: false
     };
   },
   mounted() {
@@ -550,6 +549,12 @@ export default {
       "setBookingSpeciality",
       "setTicketData",
     ]),
+    handleOpenConsultDialog() {
+      this.openConsultDialog = true;
+    },
+    handleCloseConsultDialog() {
+      this.openConsultDialog = false;
+    },
     ...mapActions("user", ["setMainBanner"]),
     fetchBanner() {
       if (!this.getMainBanner) {
@@ -569,8 +574,8 @@ export default {
             if (!this.isAPIAborted(error))
               this.failureToast(
                 error.response &&
-                  error.response.data &&
-                  error.response.data.message
+                error.response.data &&
+                error.response.data.message
               );
             console.error(error);
           }
@@ -592,8 +597,8 @@ export default {
             if (!this.isAPIAborted(error))
               this.failureToast(
                 error.response &&
-                  error.response.data &&
-                  error.response.data.message
+                error.response.data &&
+                error.response.data.message
               );
             console.error(error);
           }
@@ -707,8 +712,8 @@ export default {
           if (!this.isAPIAborted(error))
             this.failureToast(
               error.response &&
-                error.response.data &&
-                error.response.data.message
+              error.response.data &&
+              error.response.data.message
             );
         }
       );
@@ -881,7 +886,7 @@ export default {
   color: #dc3545 !important;
 }
 
-.png-sizing > img {
+.png-sizing>img {
   height: 4rem;
 }
 </style>

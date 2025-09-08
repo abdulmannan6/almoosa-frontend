@@ -1,7 +1,5 @@
 <template>
-  <div
-    class="ticket-list-container standard-width page-body-container login-form"
-  >
+  <div class="ticket-list-container standard-width page-body-container login-form">
     <back-navigation :title="$t('queueSystem.list')" backLink="default" />
 
     <div class="row">
@@ -20,11 +18,7 @@
     </div>
     <div class="row">
       <div class="col-sm-12">
-        <b-card
-          header-tag="div"
-          no-body
-          class="ash-card card-wizard simple transparent"
-        >
+        <b-card header-tag="div" no-body class="ash-card card-wizard simple transparent">
           <b-card-body class="py-0 px-3 mt-4">
             <div class="loading no-data" v-if="ticketList == null">
               {{ $t("loading") }}
@@ -33,11 +27,8 @@
               {{ $t("noData") }}
             </div>
             <div class="appointment-list" v-else>
-              <div
-                class="appointment-list-item"
-                v-for="(ticket, index) in ticketList"
-                :key="'upcoming-appointment-id' + index + ticket.id"
-              >
+              <div class="appointment-list-item" v-for="(ticket, index) in ticketList"
+                :key="'upcoming-appointment-id' + index + ticket.id">
                 <div class="appointment-time">
                   <div class="appointment-time-day">
                     {{ getDate(ticket.created_at) }}
@@ -67,16 +58,10 @@
                       </div>
                     </div>
                     <div class="view-btn">
-                      <button
-                        class="btn btn-primary make-appointment"
-                        @click="makeClickedCheckin(ticket)"
-                      >
+                      <button class="btn btn-primary make-appointment" @click="makeClickedCheckin(ticket)">
                         {{ $t("queueSystem.checkin") }}
                       </button>
-                      <button
-                        class="btn btn-secondary make-appointment"
-                        @click="getStatus(ticket)"
-                      >
+                      <button class="btn btn-secondary make-appointment" @click="getStatus(ticket)">
                         {{ $t("queueSystem.viewDetails") }}
                       </button>
                     </div>
@@ -89,12 +74,8 @@
       </div>
     </div>
     <queue-system-modal />
-    <ticket-status-modal
-  v-if="selectedTicketStatus && ticketData"
-  :status="selectedTicketStatus"
-  :ticket="ticketData"
-  @close="closeTicketStatusModal"
-/>
+    <ticket-status-modal v-if="selectedTicketStatus && ticketData" :status="selectedTicketStatus" :ticket="ticketData"
+      @close="closeTicketStatusModal" />
   </div>
 </template>
 
@@ -118,13 +99,13 @@ export default {
     };
   },
   mounted() {
-    
+
     this.getTicket();
     this.$root.$on("refresh-ticket-list", this.getTicket);
   },
   beforeDestroy() {
     this.$root.$off("refresh-ticket-list", this.getTicket);
-    this.clearPollingStatus(); 
+    this.clearPollingStatus();
   },
   computed: {
     ...mapGetters("appointment", [
@@ -161,46 +142,45 @@ export default {
           if (!this.isAPIAborted(error))
             this.failureToast(
               error.response &&
-                error.response.data &&
-                error.response.data.message
+              error.response.data &&
+              error.response.data.message
             );
         }
       );
     },
     async getStatus(ticket) {
-  let data = {
-    token: ticket.token,
-  };
-  await appointmentService.getStatusV1(data).then(
-    (response) => {
-      if (response.data.status) {
-        this.selectedTicketStatus = response.data.data;
-        this.ticketData = ticket;
-        this.setTicketData(ticket);
-        this.$nextTick(() => {
-          this.openTicketStatusModal();
-          this.startPollingStatus(ticket);
-        });
-      } else {
-        this.failureToast(response.data.message);
-      }
+      let data = {
+        token: ticket.token,
+      };
+      await appointmentService.getStatusV1(data).then(
+        (response) => {
+          if (response.data.status) {
+            this.selectedTicketStatus = response.data.data;
+            this.ticketData = ticket;
+            this.setTicketData(ticket);
+            this.$nextTick(() => {
+              this.openTicketStatusModal();
+              this.startPollingStatus(ticket);
+            });
+          } else {
+            this.failureToast(response.data.message);
+          }
+        },
+        (error) => {
+          if (!this.isAPIAborted(error)) {
+            this.failureToast(
+              error.response && error.response.data && error.response.data.message
+            );
+          }
+        }
+      );
     },
-    (error) => {
-      if (!this.isAPIAborted(error)) {
-        this.failureToast(
-          error.response && error.response.data && error.response.data.message
-        );
-      }
-    }
-  );
-},
     startPollingStatus(ticket) {
       this.clearPollingStatus();
 
       this.statusInterval = setInterval(() => {
-        console.log("Polling ticket status...");
         this.getStatus(ticket);
-      }, 60000); 
+      }, 60000);
     },
     clearPollingStatus() {
       if (this.statusInterval) {
@@ -209,13 +189,12 @@ export default {
       }
     },
     closeTicketStatusModal() {
-      this.clearPollingStatus(); 
-      this.selectedTicketStatus = null; 
+      this.clearPollingStatus();
+      this.selectedTicketStatus = null;
     },
 
     makeClickedCheckin(ticket) {
       this.setTicketData(ticket);
-      console.log("getting ticket data", this.getTicketData);
       this.navigateTo("Checkin Departments");
     },
     openQueueSystemModal() {
@@ -237,7 +216,7 @@ export default {
     gap: 0.5rem;
   }
 
-  .add-new-ticket > .icon {
+  .add-new-ticket>.icon {
     cursor: pointer;
   }
 
@@ -255,23 +234,27 @@ export default {
     margin-top: 0.5rem;
     display: flex;
     gap: 0.5rem;
+
     @media (max-width: 768px) {
-      & > button {
+      &>button {
         flex: 1;
       }
     }
   }
+
   .icon {
     width: 3rem;
     aspect-ratio: 1;
+
     img {
       width: 100%;
     }
   }
 
-  .bar-code > img {
+  .bar-code>img {
     width: 8rem !important;
     height: 3rem !important;
+
     @media (min-width: 992px) {
       width: 12rem !important;
       height: 4rem !important;
@@ -284,6 +267,7 @@ export default {
     gap: 0.5rem;
     cursor: pointer;
   }
+
   .token-container {
     display: flex;
     gap: 1rem;

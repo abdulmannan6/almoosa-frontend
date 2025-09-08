@@ -10,17 +10,9 @@
     <div class="login-form">
       <div class="row">
         <div class="col-md-12" @keydown.enter="doVerify">
-          <v-otp-input
-            ref="otpInput"
-            :class="'otp-filled s' + otp.length"
-            input-classes="otp-input"
-            separator=""
-            :num-inputs="4"
-            :should-auto-focus="true"
-            :is-input-num="true"
-            input-type="number"
-            @on-change="handleOnChange"
-          />
+          <v-otp-input ref="otpInput" :class="'otp-filled s' + otp.length" input-classes="otp-input" separator=""
+            :num-inputs="4" :should-auto-focus="true" :is-input-num="true" input-type="number"
+            @on-change="handleOnChange" />
         </div>
       </div>
       <div class="row">
@@ -97,7 +89,14 @@ export default {
       this.setAuthState(null);
     },
     async proceedToDashboard() {
-      this.navigateTo("default");
+      const query = this.$route.query;
+      const routeToNavigate = query.routeToNavigate;
+      if (routeToNavigate) {
+        delete query.routeToNavigate
+        this.$router.push({ name: routeToNavigate, query });
+      } else {
+        this.navigateTo("default");
+      }
     },
     processData() {
       this.phone = this.getOtp.phone_number;
@@ -194,8 +193,8 @@ export default {
           if (!this.isAPIAborted(error))
             this.failureToast(
               error.response &&
-                error.response.data &&
-                error.response.data.message
+              error.response.data &&
+              error.response.data.message
             );
         }
       );
@@ -208,19 +207,23 @@ export default {
 .login-form {
   padding-top: 2rem;
 }
+
 .heading {
   text-transform: uppercase;
   font-size: 2.938rem;
   color: var(--theme-secondary);
   margin-bottom: 1rem;
 }
+
 .sub-heading {
   font-size: 1.625rem;
   line-height: 3.75rem;
 }
+
 .button-group {
   margin-top: 3.875rem;
 }
+
 .sign-up-link {
   margin-top: 6.813rem;
 }
@@ -229,6 +232,7 @@ export default {
   color: red;
   display: flex;
   gap: 1rem;
+
   :deep div {
     input {
       background-image: url(../../components/svgIcons/otp.svg);
@@ -261,6 +265,7 @@ export default {
       }
     }
   }
+
   &.s1 {
     :deep div:nth-child(-n + 1) {
       input {
@@ -268,6 +273,7 @@ export default {
       }
     }
   }
+
   &.s2 {
     :deep div:nth-child(-n + 2) {
       input {
@@ -275,6 +281,7 @@ export default {
       }
     }
   }
+
   &.s3 {
     :deep div:nth-child(-n + 3) {
       input {
@@ -282,6 +289,7 @@ export default {
       }
     }
   }
+
   &.s4 {
     :deep div:nth-child(-n + 4) {
       input {

@@ -20,6 +20,7 @@ import systemConfig from './modules/system-config'
 import symptoms from './modules/symptoms'
 import medicalReports from './modules/medical-reports'
 import chat from './modules/chat'
+import pharmacy from './modules/pharmacy'
 
 Vue.use(Vuex);
 
@@ -45,6 +46,7 @@ export const store = new Vuex.Store({
     systemConfig,
     symptoms,
     medicalReports,
+    pharmacy,
     echocardiogramReport,
     cathlabReport,
     ecgReport,
