@@ -41,7 +41,21 @@ export const userService = {
     markAllAsRead,
     fetchNotificationSettings,
     updateNotificationSettings,
-    redeemLoyaltyPoints
+    redeemLoyaltyPoints,
+    clearCart,
+    getCartCount,
+    setCart,
+    setTempOrderData,
+    removeTempOrderData,
+    getTempOrderData,
+    setDeliveryAddress,
+    removeDeliveryAddress,
+    getDeliveryAddress,
+    removeGuestId,
+    setGuestId,
+    getGuestId,
+    getUnreadMessage,
+    markAsRead
 };
 
 import axios from "axios";
@@ -56,6 +70,9 @@ const preferredLayout = 'user-layout';
 const userRole = 'userRole';
 
 const paymentToBeBook = 'booking'
+const tempOrderDataKey = 'tempOrderData';
+const deliveryAddressKey = 'deliveryAddress';
+const guestIdKey = 'guestId'
 
 let userDataStorage = sessionStorage;
 
@@ -73,6 +90,8 @@ function storeLoginInfo(user, token, rememberMe = false) {
     if (rememberMe) {
         userDataStorage = localStorage;
     }
+
+    console.log("this is the userdatastorage", userDataStorage.setItem(userInfo, JSON.stringify(user)))
     // store user details and jwt token in local storage to keep user logged in between page refreshes
     userDataStorage.setItem(userInfo, JSON.stringify(user));
     userDataStorage.setItem(jwtTokenKey, token);
@@ -83,6 +102,42 @@ function removeLoginInfo() {
     sessionStorage.removeItem(jwtTokenKey);
     localStorage.removeItem(userInfo);
     localStorage.removeItem(jwtTokenKey);
+}
+
+function setGuestId(id) {
+    userDataStorage.setItem(guestIdKey, id);
+}
+
+function removeGuestId() {
+    userDataStorage.removeItem(guestIdKey);
+}
+
+function getGuestId() {
+    return userDataStorage.getItem(guestIdKey);
+}
+
+function setTempOrderData(key, value) {
+    const tempDataModel = {
+        prescriptions: [],
+        coupon: null,
+        wallet_amount: 0,
+    }
+    const tempData = getTempOrderData() ? getTempOrderData() : tempDataModel;
+    tempData[key] = value;
+    userDataStorage.setItem(tempOrderDataKey, JSON.stringify(tempData));
+}
+
+function removeTempOrderData() {
+    userDataStorage.removeItem(tempOrderDataKey);
+}
+
+function getTempOrderData() {
+    const tempData = userDataStorage.getItem(tempOrderDataKey);
+    if (tempData) {
+        return JSON.parse(tempData)
+    } else {
+        return null;
+    }
 }
 
 function currentUser() {
@@ -99,6 +154,16 @@ function storeGuardianInfo(user) {
 }
 function removeGuardianInfo() {
     localStorage.removeItem(guardianInfo);
+}
+function setCart(payload) {
+    userDataStorage.setItem('cartCount', payload);
+}
+function clearCart() {
+    userDataStorage.removeItem('cartCount');
+}
+function getCartCount() {
+    const count = userDataStorage.getItem('cartCount');
+    return count ? count : 0;
 }
 function getToken() {
     return userDataStorage.getItem(jwtTokenKey);
@@ -293,4 +358,30 @@ function redeemLoyaltyPoints(data) {
         url: apiPath.user.redeemLoyaltyPoints.url,
         data,
     })
+}
+
+function setDeliveryAddress(address) {
+    userDataStorage.setItem(deliveryAddressKey, JSON.stringify(address));
+}
+
+function removeDeliveryAddress() {
+    userDataStorage.removeItem(deliveryAddressKey);
+}
+
+function getDeliveryAddress() {
+    const address = userDataStorage.getItem(deliveryAddressKey);
+    return address ? JSON.parse(address) : null;
+}
+
+function getUnreadMessage(query) {
+    return axios({
+        method: apiPath.ePharmacy.getUnreadMessage(query).method,
+        url: apiPath.ePharmacy.getUnreadMessage(query).url,
+    });
+}
+function markAsRead(query) {
+    return axios({
+        method: apiPath.ePharmacy.markAsRead(query).method,
+        url: apiPath.ePharmacy.markAsRead(query).url,
+    });
 }

@@ -1,6 +1,7 @@
 import { mapActions, mapGetters } from 'vuex';
 import { appointmentService, userService } from '../services';
 import { axios } from '../services/axios';
+import { APP_LANGUAGES } from '../constants/epharmacy';
 
 export default {
     data() {
@@ -8,12 +9,13 @@ export default {
             restartEnabled: false,
             checkRoleFromUser: false,
             browserTimezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-            isWebView: false,
+            isWebView: false
         }
     },
     computed: {
         ...mapGetters("user", ["getUserRole", "getUserInfo", "getIsGuest", "getLoading"]),
         ...mapGetters("appointment", ["getSelectedAppointment"]),
+        ...mapGetters("pharmacy", ["openAuthDialog", 'showCustomLoader']),
         isDoctor() {
             let roleLS = this.getLSRole();
             let roleS = this.getUserRole;
@@ -50,6 +52,9 @@ export default {
 
             return isElligible;
         },
+        isUserAuthenticated() {
+            return userService.isAuthenticatedUser();
+        },
     },
     mounted() {
         this.moment.locale(this.$i18n.locale)
@@ -65,6 +70,7 @@ export default {
     },
     methods: {
         ...mapActions("appointment", ["setSelectedAppointment"]),
+        ...mapActions("pharmacy", ["setOpenAuthDialog", 'setShowCustomLoader']),
         checkWebView() {
             this.isWebView = this.$route.meta.webview;
         },
@@ -74,6 +80,22 @@ export default {
             } else {
                 return (this.checkRoleFromUser ? userService.getUserRole() : userService.getRole())
             }
+        },
+        formatProductPrice(num) {
+            try {
+                const numberToReturn = (num ? +num : 0).toFixed(2);
+                return numberToReturn
+            } catch (error) {
+                return 0;
+            }
+        },
+        toggleAuthDialog(routeToNavigate) {
+            const query = { ...this.$route.query };
+            if (routeToNavigate) {
+                query['routeToNavigate'] = routeToNavigate;
+                this.$router.push({ name: this.$route.name, query })
+            }
+            this.setOpenAuthDialog(!this.openAuthDialog);
         },
         getImageUrl(profile) {
             let path = '/profile.png'
@@ -97,6 +119,14 @@ export default {
             else if (profile.profile_photo_url)
                 path = getPathFromUrl(profile.profile_photo_url)
             return path
+        },
+        getPharmacyImageUrl(url) {
+            let path = url;
+            if (typeof url === 'string' && !url.includes('http')) {
+                path = encodeURI(process.env.VUE_APP_SERVER + url);
+            }
+
+            return path;
         },
         getLocaleKey: function (key, enLocale = "", arLocale = "_ar", wordCase = "camel") {
             let postKey = this.$i18n.locale == "ar" ? arLocale : enLocale;
@@ -152,12 +182,12 @@ export default {
 
         confirmModal(title, confirmText, cancelText) {
             return this.$swal({
-                text: title || this.$t('areYouSure'),
+                text: this.$t(title) || this.$t('areYouSure'),
                 type: 'question',
                 showCancelButton: true,
-                confirmButtonText: confirmText || this.$t("ok"),
+                confirmButtonText: this.$t(confirmText) || this.$t("ok"),
                 confirmButtonColor: "#4466f2",
-                cancelButtonText: cancelText || this.$t("cancel"),
+                cancelButtonText: this.$t(cancelText) || this.$t("cancel"),
                 cancelButtonColor: "#4466f2",
             });
         },
@@ -202,7 +232,7 @@ export default {
             });
         },
         ratingIconModal(title, text, icon, confirmText, cancelText, doctorRatingPayload) {
-            if(this.isDoctor) {
+            if (this.isDoctor) {
                 this.navigateTo('default');
                 return;
             }
@@ -308,6 +338,7 @@ export default {
                 text: text || this.$t('changesDone'),
                 confirmButtonText: confirmText,
                 confirmButtonColor: "#4466f2",
+                showConfirmButton: true, // ✅ Ensure confirm button exists
                 imageUrl: imagePath,
                 customClass: {
                     container: 'swal-custom-icon-top-padding',
@@ -353,6 +384,14 @@ export default {
                 theme: "bubble",
                 position: "top-right",
                 type: "success",
+                duration: 5000,
+            });
+        },
+        warningToast(message) {
+            this.$toasted.show(message || this.$t("success"), {
+                theme: "bubble",
+                position: "top-right",
+                type: "warning",
                 duration: 5000,
             });
         },
@@ -437,6 +476,11 @@ export default {
                 return date.format("DD MMM");
             }
         },
+        isDateTimeInFuture(dateInput, timeInput) {
+            const combinedDateTime = new Date(`${dateInput}T${timeInput}`);
+            const now = new Date();
+            return combinedDateTime > now;
+        },
         getYear(dateString, utc = true) {
             let date = this.moment(dateString);
             if (utc) {
@@ -450,6 +494,30 @@ export default {
         },
         getTimeFromDate(date, includeAmPm = false) {
             return this.moment(date).utc().format("hh:mm" + (includeAmPm ? " A" : ""));
+        },
+        to12HourFormat(time24) {
+            const [hourStr, minuteStr] = time24.split(':');
+            let hour = parseInt(hourStr, 10);
+            const minutes = minuteStr;
+            const ampm = hour >= 12 ? 'PM' : 'AM';
+
+            hour = hour % 12;
+            hour = hour ? hour : 12; // 0 => 12
+
+            return `${hour}:${minutes} ${ampm}`;
+        },
+        to24HourFormat(timeStr) {
+            const [time, modifier] = timeStr.split(' ');
+            let [hours, minutes] = time.split(':').map(Number);
+
+            if (modifier === 'PM' && hours < 12) {
+                hours += 12;
+            }
+            if (modifier === 'AM' && hours === 12) {
+                hours = 0;
+            }
+
+            return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
         },
         getTimeWithSecondsFromDate(date, includeAmPm = false) {
             let format = "hh:mm:ss";
@@ -513,8 +581,17 @@ export default {
         removeDateTime(date) {
             return this.dateFormatter(date, "YYYY-MM-DD", false, "en")
         },
+        formatTime(date) {
+            return this.dateFormatter(date, 'hh:mm A', false, 'en');
+        },
         formatDate(date) {
             return this.dateFormatter(date, "DD-MM-YYYY", false, "en")
+        },
+        getDateFromFormattedString(date, dateFormat = 'YYYY-MM-DD hh:mm A', format = 'DD/MM/YYYY') {
+            return this.moment(date, dateFormat).format(format)
+        },
+        getTimeFromFormattedString(date, dateFormat = 'YYYY-MM-DD hh:mm A', format = 'hh:mm A') {
+            return this.moment(date, dateFormat).format(format)
         },
         getLongMonthDayFromDate(date) {
             return this.dateFormatter(date, 'MMMM, D dddd')
@@ -778,6 +855,20 @@ export default {
                 userService.removeFCMToken();
             }
         },
+        getLangSpecifiedString(engStr, arStr) {
+            if (typeof engStr === 'string') {
+                return document.dir === 'ltr' ? engStr : arStr;
+            } else {
+                return ''
+            }
+        },
+        formatToDateOnly(dateString) {
+            const date = new Date(dateString);
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0'); // months are 0-indexed
+            const day = String(date.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        },
         isAllowedToPay(appointment_time) {
             let now = this.moment().utcOffset(0, true);
             let appointmentTime = this.moment(appointment_time).utc();
@@ -803,11 +894,11 @@ export default {
             let speciality = "N/A";
             if (appointment.app_speciality) {
                 speciality = appointment.app_speciality[this.getLocaleKey("title")];
-                if(appointment.location)
+                if (appointment.location)
                     speciality = `${speciality} (${appointment.location[this.getLocaleKey("title")]})`;
             } else if (appointment.doctor && appointment.doctor.default_speciality) {
                 speciality = appointment.doctor.default_speciality[this.getLocaleKey("title")];
-                if(appointment.location)
+                if (appointment.location)
                     speciality = `${speciality} (${appointment.location[this.getLocaleKey("title")]})`;
             } else if (appointment.department) {
                 speciality = appointment[this.getLocaleKey("department")];
@@ -815,5 +906,14 @@ export default {
 
             return speciality;
         },
+        triggerMarkAsReadListener(isSupport = false) {
+            window.dispatchEvent(new CustomEvent('mark-as-read', { detail: { isSupport } }));
+        },
+        getAppLanguage() {
+            return document.dir === 'ltr' ? APP_LANGUAGES.ENGLISH : APP_LANGUAGES.ARABIC;
+        },
+        toggleCustomLoader() {
+            this.setShowCustomLoader(!this.showCustomLoader);
+        }
     },
 }

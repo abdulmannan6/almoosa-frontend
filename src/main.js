@@ -30,6 +30,15 @@ import socket from './plugins/socket';
 socket.install(Vue)
 
 import VueAnalytics from 'vue-analytics';
+import VueCarousel from 'vue-carousel';
+import * as VueGoogleMaps from "vue2-google-maps";
+
+Vue.use(VueGoogleMaps, {
+  load: {
+    key: process.env.VUE_APP_GOOGLE_PLACES_API_KEY,
+    libraries: "places",
+  },
+});
 
 // Configuration VueAnalytics
 Vue.use(VueAnalytics, {
@@ -51,6 +60,7 @@ Vue.component('ash-datepicker', ASHDatePicker)
 Vue.component('ash-timepicker', ASHTimePicker)
 Vue.component('date-picker', DatePicker)
 Vue.component('multiselect', Multiselect)
+Vue.use(VueCarousel)
 
 // Multi Language Add
 import en from './locales/en.json';
@@ -99,3 +109,14 @@ new Vue({
   store,
   render: h => h(App)
 }).$mount('#app')
+
+if ('serviceWorker' in navigator && navigator.serviceWorker) {
+  navigator.serviceWorker.addEventListener('message', (event) => {
+    if (event.data && event.data.type === 'NAVIGATE') {
+      const targetUrl = event.data.url;
+      if (targetUrl) {
+        window.location.href = targetUrl
+      }
+    }
+  });
+}

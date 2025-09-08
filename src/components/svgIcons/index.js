@@ -20,7 +20,7 @@ import doctorLaptop from './modules/doctor-laptop'
 import remoteConsultation from './modules/remote-consultation.vue'
 import onSite from './modules/on-site.vue'
 import onSpot from './modules/on-spot.vue'
-import ovrModule  from './modules/ovr-module.vue'
+import ovrModule from './modules/ovr-module.vue'
 import medicalFile from './modules/medical-file.vue'
 import homeHealthcare from './modules/home-healthcare.vue'
 import doctor from './modules/doctor'
@@ -57,6 +57,13 @@ import shieldBgSvg from './shield-bg-svg.vue'
 import pillBgSvg from './pill-bg-svg.vue'
 import switchProfileSvg from './switch-profile-svg.vue'
 import feedbackSvg from './/modules/feedback.vue'
+import pharmacySvg from './/modules/pharmacy.vue'
+import beautySvg from './categories/beauty.vue';
+import healthcareSvg from './categories/healthcare.vue';
+import personalCareSvg from './categories/personal-care.vue';
+import pregnantSvg from './categories/pregnant.vue';
+import teatmentAndMedicineSvg from './categories/treatment-and-medicine.vue';
+import vitaminsSvg from './categories/vitamins.vue';
 import portalSvg from './portal-svg.vue'
 
 Vue.component('new-badge-svg', newBadgeSvg)
@@ -94,7 +101,7 @@ Vue.component('lab-svg', lab)
 Vue.component('echo-svg', echo)
 Vue.component('cath-svg', cath)
 Vue.component('ecg-svg', ecg)
-Vue.component('eeg-svg',eeg)
+Vue.component('eeg-svg', eeg)
 Vue.component('sleep-svg', sleep)
 Vue.component('laptop-svg', laptop)
 Vue.component('medical-jar-svg', medicalJar)
@@ -116,4 +123,11 @@ Vue.component('shield-bg-svg', shieldBgSvg)
 Vue.component('pill-bg-svg', pillBgSvg)
 Vue.component('switch-profile-svg', switchProfileSvg)
 Vue.component('feedback-svg', feedbackSvg)
+Vue.component('pharmacy-svg', pharmacySvg)
+Vue.component('beauty-svg', beautySvg)
+Vue.component('healthcare-svg', healthcareSvg)
+Vue.component('personal-care-svg', personalCareSvg)
+Vue.component('pregnant-svg', pregnantSvg)
+Vue.component('treatment-and-medicine-svg', teatmentAndMedicineSvg)
+Vue.component('vitamins-svg', vitaminsSvg)
 Vue.component('portal-svg', portalSvg)

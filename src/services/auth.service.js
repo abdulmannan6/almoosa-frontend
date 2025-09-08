@@ -14,8 +14,10 @@ export const authService = {
     changePassword,
     getNationalities,
     getNationalitiesV1,
-    getDepartments
-}
+    getDepartments,
+    riderLogin,
+    forgetpassword
+} 
 
 
 function login(payload) {
@@ -38,6 +40,19 @@ function login(payload) {
     return axios({
         method: loginVia.method,
         url: loginVia.url,
+        data
+    })
+}
+function riderLogin(payload) {
+    let data = {
+        "username": payload.username,
+        "password": payload.password,
+        "field_name": "email_address",
+        "is_admin": true
+    }
+    return axios({
+        method: apiPath.login.rider.method,
+        url: apiPath.login.rider.url,
         data
     })
 }
@@ -87,6 +102,16 @@ function verifyOtp(data) {
     return axios({
         method: apiPath.loginOtp.verify.method,
         url: apiPath.loginOtp.verify.url,
+        data
+    })
+}
+
+
+
+function forgetpassword(data) {
+    return axios({
+        method: apiPath.login.forgetpassword.method,
+        url: apiPath.login.forgetpassword.url,
         data
     })
 }

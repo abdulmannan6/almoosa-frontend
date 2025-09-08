@@ -2135,6 +2135,13 @@
         margin-top: var(--header-height);
         // margin-left: 280px;
         // animation: pagebody 1000ms ease-in-out;
+
+           @media (max-width: 950px) {
+             margin-top: 7rem;
+             }
+           @media (max-width: 920px) {
+            margin-top: 1rem;
+            }
       }
     }
 

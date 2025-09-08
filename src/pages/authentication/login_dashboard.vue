@@ -69,6 +69,11 @@ export default {
           icon: "heart-checkup-svg",
           link: "Find A Specialist Guest",
         },
+        {
+          text: "epharmacy",
+          icon: "pharmacy-svg",
+          link: "Pharmacy Dashboard",
+        },
       ],
     };
   },
