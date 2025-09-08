@@ -133,6 +133,12 @@ export const apiPath = {
         getCheckinDepartments: getApiObject("get", "patient-queue/departments/checkin"),
         checkinAppointment: getApiObject("post", "appointments/check-in", "v2"),
         sesionFeedback: getApiObject("post", "tele-consultation/feedback"),
+        appointmentChats: (query) => getApiObject("get", "chat/inpatient-eligibility" + query, "v2"),
+        fetchSurvey: (query) => getApiObject("get", "surveys/active" + query),
+        submit: getApiObject("post", "surveys/submit"),
+        initiateChat: getApiObject("post", "chat/initiate"),
+        uploadAttachment: getApiObject("post", "chat/upload"),
+        responses: (query) => getApiObject("get", "surveys/responses" + query),
     },
 
     promotions: {
@@ -188,7 +194,9 @@ export const apiPath = {
 
     patient: {
         criticalCare: (query) => getApiObject("get", "reports/highcare" + query, "v2"),
-        inPatients: (id) => getApiObject("get", "users/inpatient?doctor_id=" + id, "v2"),
+        inPatients: (id) => getApiObject("get", "chat/doctor/inpatient?doctor_id=" + id, "v2"),
+        dischargePatients : getApiObject("get", "chat/doctor/followup-patients", "v2"),
+        patientEligibility: (query) => getApiObject("get", "chat/is-eligible-for-chat" + query, "v2"),
     },
 
     insurance: {
@@ -228,6 +236,7 @@ export const apiPath = {
 
     cmsPages: {
         fetch: (query) => getApiObject("get", "cms-content" + query),
+        fetchNew: (query) => getApiObject("get", "cms-content/fetch" + query),
         cmsContentFields: (id) => getApiObject("get", "cms-content-fields/" + id),
         agreedTerms: getApiObject("post", "agreed-terms"),
     },

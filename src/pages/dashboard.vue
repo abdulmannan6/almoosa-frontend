@@ -2,9 +2,10 @@
   <div class="main-dashboard-container" :class="{ 'standard-width': isDoctor }">
     <template v-if="isDoctor">
       <div class="consultation-section page-body-container">
-        <div class="consultation-section--blocks no-sub-title">
+        <div class="consultation-section--blocks no-sub-title gap-modifier">
           <div class="consultation-section--blocks--single large secondary custom-secondary custom-width"
-            @click="navigateTo('Upcoming Appointment', { method: 'online' })">
+            @click="navigateTo('Upcoming Appointment', { method: 'online' })"
+          >
             <div class="title">
               {{ $t("modules.View Appointments") }}
               <div class="sub-title">
@@ -33,8 +34,26 @@
               <hospital-svg />
             </div>
           </div>
-          <div class="consultation-section--blocks--single large tertiary custom-tertiary custom-width"
-            @click="navigateTo('Critical Results')">
+          <div
+            class="consultation-section--blocks--single large secondary custom-secondary custom-width"
+            @click="navigateTo('Discharge Patients')"
+          >
+            <div class="title">
+              {{ $t("modules.View Discharge Patients") }}
+              <div class="sub-title">
+                {{
+                  $t("modules.description.View your all discharge patients data here")
+                }}
+              </div>
+            </div>
+            <div class="icon small-icon">
+              <discharge-svg />
+            </div>
+          </div>
+          <div
+            class="consultation-section--blocks--single large tertiary custom-tertiary custom-width"
+            @click="navigateTo('Critical Results')"
+          >
             <div class="title">
               {{ $t("modules.Critical Results") }}
               <div class="sub-title">
@@ -261,15 +280,19 @@
         </div>
         <div class="consultation-section--blocks">
           <template v-for="(item, index) in dashboardItems">
-            <div v-if="!(getUserInfo.isDependent ^ item.dependentComponents)"
-              class="consultation-section--blocks--single" :class="{ uniques: item.unique }"
-              :key="'dashboard-item-' + index" @click="
-                item.link === 'queue-system' // Check if the item is the 'Queue System'
-                  ? handleQueueSystemClick()
-                  : item.link === 'remote-consultations' ? findASpecialist('online') : item.link ?
-                    navigateTo(item.link, item.param, item.external) // Existing navigation logic
-                    : navigateTo('Coming Soon')
-                ">
+            <div
+              v-if="!(getUserInfo.isDependent ^ item.dependentComponents)"
+              class="consultation-section--blocks--single"
+              :class="{ uniques: item.unique }"
+              :key="'dashboard-item-' + index"
+              @click="
+                item.link === 'Message Care Team' ? checkUserEligibility()
+                  : item.link === 'queue-system' ? handleQueueSystemClick()
+                  : item.link === 'remote-consultations' ? findASpecialist('online')
+                  : item.link ? navigateTo(item.link, item.param, item.external)
+                  : navigateTo('Coming Soon')
+              "
+            >
               <div v-if="item.unique" class="new-badge">
                 <new-badge-svg />
               </div>
@@ -291,7 +314,12 @@
 
 <script>
 import { mapActions, mapGetters } from "vuex";
-import { appointmentService, userService } from "../services";
+import {
+  appointmentService,
+  userService,
+  patientService,
+  systemConfigService,
+} from "../services";
 import { swiper, swiperSlide } from "vue-awesome-swiper";
 import queueSystemModal from "../pages/queue-system/queue-system-modal.vue";
 import "swiper/dist/css/swiper.css";
@@ -328,6 +356,12 @@ export default {
           text: "Lab Works",
           icon: "lab-svg",
           link: "Lab Works",
+          dependentComponents: true,
+        },
+        {
+          text: "Mesage Care Team",
+          icon: "message-svg",
+          link: "Message Care Team",
           dependentComponents: true,
         },
         {
@@ -496,6 +530,11 @@ export default {
     this.fetchBanner();
     this.fetchBanners();
     this.setBookingSpeciality(null);
+    if (localStorage.getItem("route")) {
+      localStorage.removeItem("route");
+    } else {
+      console.log("No route found in localStorage");
+    }
   },
   computed: {
     ...mapGetters("user", ["getUserInfo", "getMainBanner"]),
@@ -604,6 +643,55 @@ export default {
       this.setTeleConsultation(teleConsultation.data.data);
       this.navigateTo("Connect Zoom Native");
     },
+    async checkUserEligibility() {
+      console.log("Checking user eligibility for chat");
+      const mrn = this.getUserInfo.mrn_number;
+      try {
+        const query = `?mrn_number=${mrn}`;
+        const response = await patientService.fetchPatientEligibility(query);
+
+        if (response.data.status) {
+          this.$router.push({ name: "Message Care Team Consent" });
+        } else if (response.data.status === false) {
+          this.fetchChatConfig();
+        } else {
+          this.failureToast(response.data.message);
+          return false;
+        }
+      } catch (error) {
+        if (!this.isAPIAborted(error)) {
+          this.failureToast(
+            error.response && error.response.data && error.response.data.message
+          );
+        }
+        return false;
+      }
+    },
+    fetchChatConfig() {
+      systemConfigService.fetchConfig("?title=IN_APP_COMMUNICATION").then(
+        (response) => {
+          if (response.data.status) {
+            let data = response.data.data.items;
+            let config = JSON.parse(data[0].value);
+            if (this.$i18n.locale === "ar") {
+              this.failureToast(config.ineligibility_message_ar);
+            } else {
+              this.failureToast(config.ineligibility_message);
+            }
+          } else {
+            this.failureToast(response.data.messsage);
+          }
+        },
+        (error) => {
+          if (!this.isAPIAborted(error))
+            this.failureToast(
+              error.response &&
+                error.response.data &&
+                error.response.data.message
+            );
+        }
+      );
+    },
     handleQueueSystemClick() {
       appointmentService.getTicketV1().then(
         (response) => {
@@ -635,6 +723,10 @@ export default {
 </script>
 
 <style lang="scss" scoped>
+.gap-modifier {
+  gap: 2.625rem;
+}
+
 .main-dashboard-container {
   .ash-card {
     background: transparent;

@@ -98,37 +98,40 @@
       .chat-msg-box {
         padding: 20px;
         overflow-y: auto;
-        height: 560px;
+        height: 400px;
         margin-bottom: 80px;
         .chat-user-img{
           margin-top: -35px;
         }
         .message-data {
-          margin-bottom: 10px;
+          // margin-bottom: 10px;
         }
         .message-data-time {
           letter-spacing: 1px;
           font-size: 12px;
-          color: $semi-dark;
+          // color: $semi-dark;
+          color: #fff;
         }
         .message {
-          color: $dark-color;
-          padding: 20px;
+          color: #fff;
+          padding: 10px 30px;
           line-height: 1.9;
           letter-spacing: 1px;
           font-size: 14px;
           margin-bottom: 30px;
-          width: 50%;
+          // width: 50%;
           position: relative;
         }
         .my-message {
-          border: 1px solid $light-color;
-          border-radius: 10px;
+          // border: 1px solid $light-color;
+          background-color: #1c3342;
+          border-radius: 20px;
+          width: fit-content;
           border-top-left-radius: 0;
         }
         .other-message {
-          background-color: $light ;
-          border-radius: 10px;
+          background-color: #55b047;
+          border-radius: 20px;
           border-top-right-radius: 0;
         }
       }
@@ -152,7 +155,7 @@
             height: 50px;
             border: 2px solid var(--theme-default);
             padding-left: 18px;
-            font-size: 12px;
+            font-size: 14px;
             letter-spacing: 1px;
           }
           i{
@@ -166,7 +169,8 @@
           .btn{
             font-size: 16px;
             font-weight: 500;
-            padding: 0.74rem 1.75rem;
+            height: -webkit-fill-available;
+            // padding: 0.74rem 1.75rem;
             border-radius: 0 5px 5px 0; 
           }
         }

@@ -263,6 +263,7 @@
     "Schedule Booking": "جدولة حجز",
     "Check Symptoms": "فاحص الاعراض",
     "My Profile": "ملفي\nالشخصي",
+    "Mesage Care Team": "تواصل مع فريق رعايتك",
     "Medical File": "الملف\nالطبي",
     "View Family Member": "أفراد\nعائلتك",
     "Upcoming Appointment": "موعدك\nالقادم",
@@ -287,24 +288,37 @@
     "Find Specialist": "ابحث عن طبيبك",
     "Home HealthCare": "الرعاية الصحية المنزلية",
     "View Appointments": "عرض المواعيد",
-    "View Inpatients": "عرض في المرضى",
+    "View Inpatients": "عرض المرضى في التنويم",
     "Critical Results": "النتائج الهامة",
     "Ovr": "OVR System",
     "Feedback": "ملاحظـــــــــاتك",
     "Al Moosa Pharmacy": "صيدلية الموسى",
     "Employee Portal": "منصة الموظفين",
+    "Message Care Team": "تواصل مع فريق رعايتك",
     "next": "التالي",
     "back": "خلف",
     "Contact Us": "تواصل معنا",
     "home": "اذهب إلى المنزل",
+    "View Discharge Patients": "عرض مرضى المتابعة",
     "epharmacy": "الصيدلية الإلكترونية",
     "description": {
       "Discover the best doctors in Almoosa Health Group": "اكتشف أفضل الأطباء في مجموعة الموسى الصحية",
       "View your complete upcoming appointments": "عرض كامل المواعيد القادمة الخاصة بك",
       "View your all inpatients data here": "عرض جميع بيانات المرضى الداخليين الخاصة بك هنا",
       "View your all critical outpatients data here": "جميع بيانات المرضى الخارجيين الهامة هنا",
-      "View your all ovr patients data here": "عرض جميع بيانات مرضى أوف آر الخاصة بك هنا"
+      "View your all ovr patients data here": "عرض جميع بيانات مرضى أوف آر الخاصة بك هنا",
+      "View your all discharge patients data here": "عرض جميع بيانات المرضى المتعافين الخاصة بك هنا"
     }
+  },
+  "dischargePatients": {
+    "title": "مرضى المتابعة",
+    "subTitle": "عرض المرضى المتعافين",
+    "searchPlaceholder": "ابحث عن المريض",
+    "noData": "لا يوجد مرضى متعافين",
+    "patientId": "معرف المريض",
+    "admissionDate": "تاريخ الدخول",
+    "dischargeDate": "تاريخ الخروج",
+    "patientName": "اسم المريض"
   },
   "upcomingAppointment": {
     "heading": "المواعيد القادمة",
@@ -521,21 +535,21 @@
     "appointmentSession": "جلسة التعيين",
     "search": "ابحث عن التقارير"
   },
-    "echocardiogramReport": {
+  "echocardiogramReport": {
     "title": "تخطيط صدى القلب",
     "viewDetails": "عرض التفاصيل",
     "reports": "تقارير المعمل",
     "appointmentSession": "جلسة التعيين",
     "search": "ابحث عن التقارير"
   },
-    "cathlabReport": {
+  "cathlabReport": {
     "title": "تقارير القسطرة القلبية",
     "viewDetails": "عرض التفاصيل",
     "reports": "تقارير المعمل",
     "appointmentSession": "جلسة التعيين",
     "search": "ابحث عن التقارير"
   },
-    "ecgReport": {
+  "ecgReport": {
     "title": "تخطيط كهربية القلب",
     "viewDetails": "عرض التفاصيل",
     "reports": "تقارير المعمل",
@@ -669,7 +683,17 @@
     "patientEducation": "التثقيف الطبي",
     "dischargeSummaryNATitle": "ملخص الخروج",
     "dischargeSummaryNAText": "لم يتم تحميل ملخص الخروج الآن. يرجى المحاولة مرة أخرى لاحقًا",
-    "attendanceCorrectionAvailable": "إتاحة تصحيح الحضور"
+    "attendanceCorrectionAvailable": "إتاحة تصحيح الحضور",
+    "prom": "استبيان النتائج الصحية"
+  },
+  "prom": {
+    "title": "استبيان النتائج الصحية",
+    "list": "استبيان النتائج الصحية",
+    "details": "تفاصيل العرض الترويجي",
+    "viewDetails": "عرض التفاصيل",
+    "tapToAddNewProm": "إضافة استبيان جديد",
+    "questionnaire": "الاستبيان",
+    "noQuestionnaire": "لا يوجد استبيان متاح في الوقت الحالي"
   },
   "myMedication": {
     "title": "الأدوية",
@@ -808,6 +832,27 @@
     "preferredLanguage": "اختر اللغة المفضلة:",
     "selectLanguage": "اختر اللغة أولاً"
   },
+  "messageCareTeam": {
+    "title": "تواصل مع فريق رعايتك",
+    "sendMessage": "إرسال رسالة",
+    "messagePlaceholder": "اكتب رسالتك هنا",
+    "send": "إرسال",
+    "noMessages": "لا توجد رسائل",
+    "messages": "الرسائل",
+    "messageSent": "تم إرسال الرسالة بنجاح",
+    "messageError": "حدث خطأ أثناء إرسال الرسالة",
+    "typeMessage": "اكتب رسالتك هنا",
+    "search": "ابحث عن الرسائل",
+    "chatRoom": "غرفة المحادثة",
+    "policyAcceptance": "يرجى قبول سياسة المحادثة",
+    "startChat": "ابدأ المحادثة",
+    "closeThread": "إغلاق المحادثة",
+    "closeMessage": "المحادثة مغلقة حاليا!",
+    "urgentText": "للاستفسارات غير الطارئة و غير العاجلة فقط",
+    "notExist": "هذا المريض لا يمتلك حسابًا نشطًا على بوابة ASH. لا يمكن بدء المحادثة حتى يتم تسجيل المريض",
+    "startProm": "ابدأ استبيان قياس نتائج المريض",
+    "promSurvey": "استبيان النتائج الصحية"
+  },
   "noData": "لا يوجد بيانات",
   "noRadiologyReport": "لا توجد تقارير أشعة لعرضها!",
   "noLabReports": "لا توجد تقارير مختبر لعرضها!",
@@ -924,6 +969,25 @@
   "medicalFile": "الملف الطبي",
   "reportId": "رقم التقرير:",
   "hospitalName": "اسم المستشفى",
+  "encounterId": "رقم اللقاء",
+  "doctorId": "رقم الطبيب",
+  "visitNo": "رقم الزيارة",
+  "reopenThreadWarning": "هل أنت متأكد أنك تريد إعادة فتح هذه المحادثة؟",
+  "reopenThread": "إعادة فتح المحادثة",
+  "closeThreadWarning": "هل أنت متأكد أنك تريد إغلاق هذه المحادثة؟",
+  "closeThread": "إغلاق المحادثة",
+  "dischargeDate": "تاريخ الخروج: ",
+  "admittedDate": "تاريخ التنويم: ",
+  "question": "سؤال",
+  "outOf": "من أصل",
+  "next": "التالي",
+  "submitSuccess": "تم الإرسال بنجاح",
+  "fillQuestionNo": "يرجى الإجابة على السؤال رقم",
+  "areYouSureSubmit": "هل أنت متأكد أنك تريد الإرسال؟",
+  "questionNo": "سؤال رقم",
+  "allowedRange": "يجب أن يكون الرقم ضمن النطاق المسموح",
+  "allowedCharactersRange": "يجب أن يكون عدد الأحرف ضمن النطاق المسموح",
+  "surveyResponseDetails": "تفاصيل استجابة الاستبيان",
   "enteryourmessage": "أدخل رسالتك هنا.....",
   "yourOrderHasBeenDeliveredAt": "تم تسليم طلبك في",
   "search-for-products": "ابحث عن المنتجات",

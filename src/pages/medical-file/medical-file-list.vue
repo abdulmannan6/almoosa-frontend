@@ -20,7 +20,9 @@
                 v-b-toggle="'accordion-9999'"
                 class="btn btn-tertiary"
                 @click="
-                  item.link
+                  item.isMessageCareTeam
+                    ? checkUserEligibility()
+                    : item.link
                     ? navigateTo(item.link, item.param, item.external)
                     : navigateTo('Coming Soon')
                 "
@@ -37,6 +39,8 @@
 </template>
 
 <script>
+import { patientService, systemConfigService } from "../../services";
+
 export default {
   data() {
     return {
@@ -108,8 +112,64 @@ export default {
           link: "Medical Insurance",
           guardianComponents: true,
         },
+        {
+          text: "Message Care Team",
+          icon: "health-shield-svg",
+          isMessageCareTeam: true,
+          guardianComponents: true,
+        },
       ],
     };
+  },
+  methods: {
+    async checkUserEligibility() {
+      const mrn = this.getUserInfo.mrn_number;
+      try {
+        const query = `?mrn_number=${mrn}`;
+        const response = await patientService.fetchPatientEligibility(query);
+
+        if (response.data.status) {
+          this.$router.push({ name: "Message Care Team Consent" });
+        } else if (response.data.status === false) {
+          this.fetchChatConfig();
+        } else {
+          this.failureToast(response.data.message);
+          return false;
+        }
+      } catch (error) {
+        if (!this.isAPIAborted(error)) {
+          this.failureToast(
+            error.response && error.response.data && error.response.data.message
+          );
+        }
+        return false;
+      }
+    },
+    fetchChatConfig() {
+      systemConfigService.fetchConfig("?title=IN_APP_COMMUNICATION").then(
+        (response) => {
+          if (response.data.status) {
+            let data = response.data.data.items;
+            let config = JSON.parse(data[0].value);
+            if (this.$i18n.locale === "ar") {
+              this.failureToast(config.ineligibility_message_ar);
+            } else {
+              this.failureToast(config.ineligibility_message);
+            }
+          } else {
+            this.failureToast(response.data.messsage);
+          }
+        },
+        (error) => {
+          if (!this.isAPIAborted(error))
+            this.failureToast(
+              error.response &&
+                error.response.data &&
+                error.response.data.message
+            );
+        }
+      );
+    },
   },
 };
 </script>
@@ -140,6 +200,7 @@ export default {
         border-radius: 12px;
         font-family: "DiodrumArabicSemiBold";
         cursor: default;
+
         > div {
           display: flex;
           align-items: center;

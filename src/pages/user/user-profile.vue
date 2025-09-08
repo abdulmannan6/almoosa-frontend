@@ -203,7 +203,8 @@
                   {{ $t("profile.activeProblem") }}
                 </div>
                 <div class="profile-info-card-detail-value">
-                  Caries of dentine
+                  <!-- Caries of dentine -->
+                   Not Added Yet
                 </div>
               </div>
               <div class="profile-info-card-option"></div>

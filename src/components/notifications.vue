@@ -192,21 +192,58 @@ export default {
       this.$router.push({ name: "Notifications Settings" });
     },
   },
+  // mounted() {
+  //   navigator.serviceWorker.addEventListener("message", (event) => {
+  //     let notification =
+  //       event.data && event.data.data && event.data.data.metadata;
+  //     if (!notification || temp) {
+  //       return;
+  //     }
+  //     notification = JSON.parse(notification);
+  //     let currentDateTime = this.getDateTimeWithoutTimezone();
+  //     this.notifications.unshift({
+  //       ...notification,
+  //       created_at: currentDateTime,
+  //     });
+  //     this.unread++;
+  //   });
+  //   this.fetchNotifications();
+  // },
   mounted() {
+    if ("Notification" in window) {
+      Notification.requestPermission().then((perm) => {
+        console.log("Notification permission:", perm);
+      });
+    }
+
     navigator.serviceWorker.addEventListener("message", (event) => {
+      console.log("Page Name: ", this.$route.name);
       let notification =
         event.data && event.data.data && event.data.data.metadata;
-      if (!notification) {
-        return;
+
+      // ✅ Only run notification logic if not on chat page
+      if (this.$route.name !== "Message Care Team Chat") {
+        console.log("Notification received:", notification);
+        if (Notification.permission === "granted") {
+          new Notification(event.data.notification.title || "-", {
+            body: event.data.notification.body || "-",
+          });
+        }
+
+        notification = JSON.parse(notification);
+        let temp = notification.temp || false;
+        if (!notification || temp) return;
+
+        let currentDateTime = this.getDateTimeWithoutTimezone();
+
+        this.notifications.unshift({
+          ...notification,
+          created_at: currentDateTime,
+        });
+        this.unread++;
       }
-      notification = JSON.parse(notification);
-      let currentDateTime = this.getDateTimeWithoutTimezone();
-      this.notifications.unshift({
-        ...notification,
-        created_at: currentDateTime,
-      });
-      this.unread++;
     });
+
     this.fetchNotifications();
   },
 };
@@ -222,6 +259,7 @@ export default {
   pointer-events: none;
   cursor: not-allowed;
 }
+
 .fa-icons-p {
   display: flex;
   gap: 8px;

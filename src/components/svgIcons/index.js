@@ -40,12 +40,14 @@ import medicalJar from './modules/medical-jar'
 import promotions from './modules/promotions'
 import symptom from './modules/symptom'
 import timeline from './modules/timeline'
+import message from './modules/message'
 import userReport from './modules/user-report'
 import userTag from './modules/user-tag'
 import dashboardSvg from './modules/dashboard-svg.vue'
 import heartReport from './modules/heart-report-svg.vue'
 import calendarFill from './modules/calendar-fill.vue'
 import hospital from './modules/hospital.vue'
+import dischargeSvg from './modules/discharge.vue'
 import shield from './modules/shield.vue'
 import walletSvg from './payment-method/wallet-svg.vue'
 import appleSvg from './payment-method/apple-svg.vue'
@@ -108,10 +110,12 @@ Vue.component('medical-jar-svg', medicalJar)
 Vue.component('promotions-svg', promotions)
 Vue.component('symptom-svg', symptom)
 Vue.component('timeline-svg', timeline)
+Vue.component('message-svg', message)
 Vue.component('user-report-svg', userReport)
 Vue.component('user-tag-svg', userTag)
 Vue.component('calendar-fill-svg', calendarFill)
 Vue.component('hospital-svg', hospital)
+Vue.component('discharge-svg', dischargeSvg)
 Vue.component('shield-svg', shield)
 Vue.component('wallet-svg', walletSvg)
 Vue.component('apple-svg', appleSvg)
