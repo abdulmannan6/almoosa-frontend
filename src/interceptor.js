@@ -86,6 +86,7 @@ function isPharmacyModule() {
 }
 
 function isPreventLoadingAPI(url) {
+    if (!url) return false;
     const path = url.split('?')[0];
     const apis = [
         /\/api\/v[1-3]\/tickets\/(\d+)\/messages$/,
@@ -118,6 +119,7 @@ function isPreventLoadingAPI(url) {
 }
 
 function getCustomErrorMsg(url) {
+    if (!url) return null;
     const path = url.split('?')[0];
     const apis = [
         {
