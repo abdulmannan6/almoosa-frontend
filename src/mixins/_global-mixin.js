@@ -74,6 +74,11 @@ export default {
         checkWebView() {
             this.isWebView = this.$route.meta.webview;
         },
+
+         //  getting device offset
+     getDeviceOffset() {
+      return -new Date().getTimezoneOffset();
+    },
         getLSRole() {
             if (!userService.isAuthenticatedUser()) {
                 return userService.getRole();
@@ -566,6 +571,12 @@ export default {
             let date = this.moment().format(format) + utcTimezone;
             return date;
         },
+
+
+        // THIS IS ONLY FOR TIME FORMATTING IN UTC
+        formatTimeOnlyUTC(time) {
+  return this.moment(time, "HH:mm").utc().format("HH:mm");
+},
         dateFormatter(date, format = 'MMMM Do YYYY, h:mm A', utc = false, locale, tz = this.browserTimezone) {
             if (utc) {
                 return this.moment(date).tz(tz).locale(locale || this.currentAppLang).utc().format(format);

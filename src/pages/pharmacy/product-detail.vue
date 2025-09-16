@@ -548,8 +548,24 @@ export default {
       if (this.isBundleOffer()) {
         this.product.CART_ID = this.product.CART_ID || this.product.COMBO_CART_ID;
       }
+      // if (this.isPreOrderItem()) {
+      //   this.product.STOCK_SELLING_PRICE = this.product.STOCK_SELLING_PRICE ? this.product.STOCK_SELLING_PRICE : (this.product.PRODUCT_PRICE || 0)
+      //   this.product.PRODUCT_IS_NO_STOCK = 0;
+      //   this.product.PRODUCT_IS_LIMITED_STOCK = 0;
+      // }
+
+      // UPDATED LOGIC AS PER DISCUSSION ON 20-06-2024
       if (this.isPreOrderItem()) {
-        this.product.STOCK_SELLING_PRICE = this.product.STOCK_SELLING_PRICE ? this.product.STOCK_SELLING_PRICE : (this.product.PRODUCT_PRICE || 0)
+        let price = 0;
+        if ((this.product.STOCK_SELLING_PRICE || 0) > 0) {
+          price = this.product.STOCK_SELLING_PRICE;
+        } else if ((this.product.VIEWPRODUCT_CHARGE || 0) > 0) {
+          price = this.product.VIEWPRODUCT_CHARGE;
+        } else {
+          price = this.product.PRODUCT_PRICE || 0;
+        }
+
+        this.product.STOCK_SELLING_PRICE = price;
         this.product.PRODUCT_IS_NO_STOCK = 0;
         this.product.PRODUCT_IS_LIMITED_STOCK = 0;
       }
