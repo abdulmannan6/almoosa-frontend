@@ -738,7 +738,7 @@ export default {
             } else {
                 if (fullName && user.role_id == 4) {
                     const dr = this.$t('dr');
-                    if (!fullName.includes(dr))
+                    if (!fullName.includes(dr) && user.show_prefix != 0)
                         fullName = dr + " " + fullName.trim();
                 }
             }

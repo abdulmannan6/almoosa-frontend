@@ -115,8 +115,7 @@
                         <div class="doctor-name">
                           {{
                             getFullName(
-                              appointment[isDoctor ? "patient" : "doctor"],
-                              isDoctor ? "" : $t("dr")
+                              appointment[isDoctor ? "patient" : "doctor"]
                             )
                           }}
                         </div>
@@ -247,8 +246,7 @@
                         <div class="doctor-name">
                           {{
                             getFullName(
-                              appointment[isDoctor ? "patient" : "doctor"],
-                              isDoctor ? "" : $t("dr")
+                              appointment[isDoctor ? "patient" : "doctor"]
                             )
                           }}
                         </div>
@@ -540,7 +538,7 @@ export default {
         (now >= checkinStart && now <= checkinEnd) ||
         (formattedNow >= formattedCheckinStart &&
           formattedNow <= formattedCheckinEnd)
-        ) {
+      ) {
         // console.log(" Check-in is ALLOWED! Proceeding...");
 
         let payload = {
