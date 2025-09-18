@@ -11,6 +11,7 @@ export default {
         userRole: "patient",
         notification: [],
         userInfo: null,
+        userLink: null,
         isGuest: true,
         mainBanner: null
     },
@@ -48,6 +49,9 @@ export default {
         },
         setMainBanner({ commit }, data) {
             commit('SET_MAIN_BANNER', data)
+        },
+        setUserLink({ commit }, data) {
+            commit('SET_USER_LINK', data)
         },
     },
     mutations: {
@@ -94,6 +98,9 @@ export default {
         SET_MAIN_BANNER(state, mainBanner) {
             state.mainBanner = mainBanner
         },
+        SET_USER_LINK(state, userLink) {
+            state.userLink = userLink
+        },
     },
     getters: {
         getLoading: (state) => state.loading,
@@ -105,5 +112,6 @@ export default {
         getUserInfo: (state) => state.userInfo,
         getIsGuest: (state) => state.isGuest,
         getMainBanner: (state) => state.mainBanner,
+        getUserLink: (state) => state.userLink,
     }
 };

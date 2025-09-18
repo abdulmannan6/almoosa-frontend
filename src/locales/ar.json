@@ -295,6 +295,7 @@
     "Al Moosa Pharmacy": "صيدلية الموسى",
     "Employee Portal": "منصة الموظفين",
     "Message Care Team": "تواصل مع فريق رعايتك",
+    "Baby Cam": "كاميرا الطفل",
     "next": "التالي",
     "back": "خلف",
     "Contact Us": "تواصل معنا",
@@ -1488,5 +1489,6 @@
   "orderModeRequire": "وضع الطلب مطلوب",
   "epharmacy": "الصيدلية الإلكترونية",
   "searchTicketById": "البحث عن التذكرة بواسطة المعرف/الموضوع",
-  "related-products": "منتجات ذات صلة"
+  "related-products": "منتجات ذات صلة",
+  "chooseType": "اختر نوع الاستشارة"
 }

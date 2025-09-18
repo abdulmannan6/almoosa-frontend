@@ -296,6 +296,7 @@
     "Al Moosa Pharmacy": "Al Moosa Pharmacy",
     "Employee Portal": "Employee Portal",
     "Message Care Team": "Message Care Team",
+    "Baby Cam": "Baby Cam",
     "next": "Next",
     "back": "Back",
     "home": "Go To Home",
@@ -1398,5 +1399,6 @@
 "orderModeRequire": "ORDER MODE is Required",
 "epharmacy": "E-Pharmacy",
 "searchTicketById": "Search ticket By ID/Subject",
-"related-products": "Related Products"
+"related-products": "Related Products",
+"chooseType": "Choose Consultation Type"
 }

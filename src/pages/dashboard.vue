@@ -5,7 +5,7 @@
         <div class="consultation-section--blocks no-sub-title gap-modifier">
           <div class="consultation-section--blocks--single large secondary custom-secondary custom-width"
             @click="navigateTo('Upcoming Appointment', { method: 'online' })"
-          >
+            >
             <div class="title">
               {{ $t("modules.View Appointments") }}
               <div class="sub-title">
@@ -34,10 +34,10 @@
               <hospital-svg />
             </div>
           </div>
-          <div
-            class="consultation-section--blocks--single large secondary custom-secondary custom-width"
+          <div 
+          class="consultation-section--blocks--single large secondary custom-secondary custom-width"
             @click="navigateTo('Discharge Patients')"
-          >
+            >
             <div class="title">
               {{ $t("modules.View Discharge Patients") }}
               <div class="sub-title">
@@ -50,10 +50,10 @@
               <discharge-svg />
             </div>
           </div>
-          <div
-            class="consultation-section--blocks--single large tertiary custom-tertiary custom-width"
+          <div 
+          class="consultation-section--blocks--single large tertiary custom-tertiary custom-width"
             @click="navigateTo('Critical Results')"
-          >
+            >
             <div class="title">
               {{ $t("modules.Critical Results") }}
               <div class="sub-title">
@@ -198,7 +198,7 @@
               </div>
             </div>
             <div class="consultation-section--blocks--single large primary flex-column-reverse"
-              @click="handleOpenConsultDialog">
+              @click="handleOpenConsultDialog()">
               <div class="title">
                 {{ $t("modules.Consultation") }}
                 <div class="sub-title">
@@ -280,19 +280,11 @@
         </div>
         <div class="consultation-section--blocks">
           <template v-for="(item, index) in dashboardItems">
-            <div
-              v-if="!(getUserInfo.isDependent ^ item.dependentComponents)"
-              class="consultation-section--blocks--single"
-              :class="{ uniques: item.unique }"
-              :key="'dashboard-item-' + index"
-              @click="
-                item.link === 'Message Care Team' ? checkUserEligibility()
-                  : item.link === 'queue-system' ? handleQueueSystemClick()
-                  : item.link === 'remote-consultations' ? findASpecialist('online')
-                  : item.link ? navigateTo(item.link, item.param, item.external)
-                  : navigateTo('Coming Soon')
-              "
-            >
+            <div 
+            v-if="shouldShowItem(item)" class="consultation-section--blocks--single"
+              :class="{ uniques: item.unique }" 
+              :key="'dashboard-item-' + index" 
+              @click="handleItemClick(item)">
               <div v-if="item.unique" class="new-badge">
                 <new-badge-svg />
               </div>
@@ -493,6 +485,13 @@ export default {
           icon: "portal-svg",
           link: "Employee Portal",
         },
+        {
+          text: "Baby Cam",
+          icon: "baby-cam-svg",
+          link: "Baby Cam",
+          dependentComponents: true,
+          show: false,
+        },
         // {
         //   text: "Al Moosa Pharmacy",
         //   icon: "pharmacy-svg",
@@ -514,6 +513,7 @@ export default {
       showButtons: true,
       showSlider: false,
       ticketData: null,
+      babyCamConfig: null,
       openConsultDialog: false
     };
   },
@@ -535,6 +535,12 @@ export default {
     } else {
       console.log("No route found in localStorage");
     }
+    this.fetchBabyCamConfig();
+    if (localStorage.getItem("route")) {
+      localStorage.removeItem("route");
+    } else {
+      console.log("No route found in localStorage");
+    }
   },
   computed: {
     ...mapGetters("user", ["getUserInfo", "getMainBanner"]),
@@ -549,13 +555,39 @@ export default {
       "setBookingSpeciality",
       "setTicketData",
     ]),
+    shouldShowItem(item) {
+      if (item.link === "Baby Cam") {
+        return item.show;
+      }
+      return !(this.getUserInfo.isDependent ^ item.dependentComponents) &&
+        item.show !== false;
+    },
+    handleItemClick(item) {
+      switch (item.link) {
+        case "Message Care Team":
+          this.checkUserEligibility();
+          break;
+        case "queue-system":
+          this.handleQueueSystemClick();
+          break;
+        case "remote-consultations":
+          this.findASpecialist("online");
+          break;
+        default:
+          this.navigateTo(
+            item.link || "Coming Soon",
+            item.param,
+            item.external
+          );
+      }
+    },
     handleOpenConsultDialog() {
       this.openConsultDialog = true;
     },
     handleCloseConsultDialog() {
       this.openConsultDialog = false;
     },
-    ...mapActions("user", ["setMainBanner"]),
+    ...mapActions("user", ["setMainBanner", "setUserLink"]),
     fetchBanner() {
       if (!this.getMainBanner) {
         let query = "?type=MAIN";
@@ -606,7 +638,6 @@ export default {
       }
     },
     openQueueSystemModal() {
-      console.log("Opening the Modal");
       this.$bvModal.show("queueSystemCustomModal");
     },
     hideQueueSystemModal() {
@@ -686,8 +717,8 @@ export default {
           if (!this.isAPIAborted(error))
             this.failureToast(
               error.response &&
-                error.response.data &&
-                error.response.data.message
+              error.response.data &&
+              error.response.data.message
             );
         }
       );
@@ -717,6 +748,53 @@ export default {
             );
         }
       );
+    },
+    fetchBabyCamConfig() {
+      systemConfigService.fetchConfig("?title=BABY_CAM").then(
+        (response) => {
+          if (response.data.status) {
+            let data = response.data.data.items;
+            if (data.length) {
+              this.babyCamConfig = JSON.parse(data[0].value);
+
+              this.toggleBabyCamVisibility();
+            }
+          } else {
+            this.failureToast(response.data.message);
+          }
+        },
+        (error) => {
+          this.openQueueSystemModal();
+          if (!this.isAPIAborted(error))
+            this.failureToast(
+              error.response &&
+              error.response.data &&
+              error.response.data.message
+            );
+        }
+      );
+    },
+    toggleBabyCamVisibility() {
+      if (!this.babyCamConfig) return;
+
+      const { is_active, gender, link } = this.babyCamConfig;
+
+      const userGender = this.getUserInfo.gender;
+
+      const babyCamItem = this.dashboardItems.find(
+        (item) => item.link === "Baby Cam"
+      );
+
+      if (babyCamItem) {
+        if (is_active && (gender === "Both" || gender === userGender)) {
+          const url = link.replace("{patient_id}", this.getUserInfo.mrn_number);
+          console.log("url is:", url)
+          this.setUserLink(url);
+          babyCamItem.show = true;
+        } else {
+          babyCamItem.show = false;
+        }
+      }
     },
   },
 };
