@@ -43,7 +43,7 @@
             />
           </div>
           <div class="doctor-name">
-            {{ getFullName(doctor, $t("dr")) }}
+            {{ getFullName(doctor) }}
           </div>
           <div class="doctor-speciality">
             {{

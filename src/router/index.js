@@ -12,6 +12,7 @@ import GuestUserModule from "../components/guest-user";
 
 import Profile from "../pages/user/user-profile";
 import myReviews from "../pages/user/my-reviews.vue";
+import babyCam from "../pages/user/baby-cam";
 
 import Dashboard from "../pages/dashboard";
 import Iframe from "../pages/iframe";
@@ -256,6 +257,14 @@ const routes = [
         component: Profile,
         meta: {
           title: "View Profile | Almoosa Health Group",
+        },
+      },
+      {
+        path: "baby-cam",
+        component: babyCam,
+        name: "Baby Cam",
+        meta: {
+          title: "Baby Cam | Almoosa Health Group",
         },
       },
       {
@@ -527,6 +536,7 @@ const routes = [
               title: "Employee Portal | Almoosa Health Group",
             },
           },
+
           {
             path: "connect/zoom",
             component: ZoomConnect,

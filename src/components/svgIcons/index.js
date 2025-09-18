@@ -67,6 +67,7 @@ import pregnantSvg from './categories/pregnant.vue';
 import teatmentAndMedicineSvg from './categories/treatment-and-medicine.vue';
 import vitaminsSvg from './categories/vitamins.vue';
 import portalSvg from './portal-svg.vue'
+import babyCamSvg from './baby-cam.vue'
 
 Vue.component('new-badge-svg', newBadgeSvg)
 Vue.component('username-svg', usernameSvg)
@@ -135,3 +136,5 @@ Vue.component('pregnant-svg', pregnantSvg)
 Vue.component('treatment-and-medicine-svg', teatmentAndMedicineSvg)
 Vue.component('vitamins-svg', vitaminsSvg)
 Vue.component('portal-svg', portalSvg)
+Vue.component('baby-cam-svg', babyCamSvg)
+

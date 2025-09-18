@@ -457,6 +457,7 @@ export default {
     isSlotSelected(slot) {
       return slot.end === this.order.time;
     },
+    
     getOrderSlots(type = this.subDeliveryType) {
       EPharmacyService.getOrderSlots(type).then((resp) => {
         const { status = false, data = {} } = resp.data || {};
@@ -824,13 +825,16 @@ export default {
     isUserPayingByWallet() {
       return this.order.paymentSubType === 'full' || this.order.paymentSubType === 'partial';
     },
-    createOrder() {
+
+     createOrder() {
       const body = {
         ...this.order,
         delivery_method: this.deliveryType,
         order_mode: this.subDeliveryType,
         total_distance: !Number.isFinite(this.myDistanceFromPharmacy) ? 0 : this.myDistanceFromPharmacy,
+        offset:this.getDeviceOffset()
       };
+      console.log("offset of body", body.offset);
       if (
         this.order.customWalletAmount &&
         this.order.payment_method === "wallet"
@@ -885,6 +889,70 @@ export default {
         }
       });
     },
+
+
+
+    // createOrder() {
+    //   const body = {
+    //     ...this.order,
+    //     delivery_method: this.deliveryType,
+    //     order_mode: this.subDeliveryType,
+    //     total_distance: !Number.isFinite(this.myDistanceFromPharmacy) ? 0 : this.myDistanceFromPharmacy,
+    //   };
+    //   if (
+    //     this.order.customWalletAmount &&
+    //     this.order.payment_method === "wallet"
+    //   ) {
+    //     body.wallet_amount = this.order.wallet_amount;
+    //   }
+    //   if (body.couponDetail) {
+    //     body["coupon_code"] = body.couponDetail.COUPON_CODE;
+    //     delete body.couponDetail;
+    //   }
+    //   if (
+    //     body.order_mode === "fast_delivery" ||
+    //     body.order_mode === "pickup_now"
+    //   ) {
+    //     delete body.time;
+    //     delete body.date;
+    //   } else {
+    //     body.time += `:00`;
+    //   }
+    //   const formData = new FormData();
+    //   for (let key in body) {
+    //     if (body[key]) {
+    //       if (Array.isArray(body[key])) {
+    //         body[key].map((i) => formData.append(key, i));
+    //       } else {
+    //         formData.append(key, body[key]);
+    //       }
+    //     }
+    //   }
+    //   EPharmacyService.createOrder(formData).then((resp) => {
+    //     const { status } = resp.data;
+    //     if (status) {
+    //       const { checkout_url } = resp.data.data;
+    //       this.clearCart();
+    //       this.clearCartProducts();
+    //       this.removeOrderData();
+    //       if (checkout_url) {
+    //         const query = {
+    //           deliveryType: this.deliveryType,
+    //           subDeliveryType: this.subDeliveryType,
+    //           time: this.order.time,
+    //           date: this.order.date,
+    //           payment_method: this.payment_method,
+    //           wallet_amount: this.order.customWalletAmount,
+    //           paymentSubType: this.order.paymentSubType,
+    //         };
+    //         this.$router.push({ name: "Delivery Method", query });
+    //         window.location.href = checkout_url;
+    //       } else {
+    //         this.$router.push({ name: "Pharmacy Payment Success" });
+    //       }
+    //     }
+    //   });
+    // },
     isAnyProductOutOfStock() {
       return this.cartProducts.some(
         (p) => p.PRODUCT_IS_NO_STOCK || p.IS_NO_STOCK

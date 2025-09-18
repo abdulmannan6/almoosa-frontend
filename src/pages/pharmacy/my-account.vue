@@ -202,11 +202,13 @@
                         <div class="bottom-section w200">
                             <div class="reason w200" v-if="order.CANCELLATION_REASON">
                                 <span>{{ "Cancellation Reason" }}</span>
-                                <p>{{ order.CANCELLATION_REASON }}</p>
+                                <p>{{ order.CANCELLATION_REASON.replace(/-/g, ' ') }}</p>
                             </div>
                             <div class="reason w200" v-if="order.CANCELLATION_MESSAGE">
                                 <span>{{ "Cancellation Message" }}</span>
-                                <p>{{ order.CANCELLATION_MESSAGE }}</p>
+                                <p>{{ order.CANCELLATION_MESSAGE.replace(/-/g, ' ') }}</p>
+
+                                <!-- <p>{{ order.CANCELLATION_MESSAGE }}</p> -->
                             </div>
                         </div>
                     </div>

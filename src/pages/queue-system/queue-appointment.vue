@@ -60,8 +60,7 @@
                     <div class="doctor-name">
                       {{
                         getFullName(
-                          appointment[isDoctor ? "patient" : "doctor"],
-                          isDoctor ? "" : $t("dr")
+                          appointment[isDoctor ? "patient" : "doctor"]
                         )
                       }}
                     </div>

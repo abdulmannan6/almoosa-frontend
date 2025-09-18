@@ -35,7 +35,7 @@
         </div>
         <div>
           <div class="heading">
-            {{ getFullName(this.getBookingDoctor, $t("dr")) }}
+            {{ getFullName(this.getBookingDoctor) }}
           </div>
           <div class="sub-heading">
             {{ $t("doctorList.doctorIsAvailableOnFollowingDates") }}

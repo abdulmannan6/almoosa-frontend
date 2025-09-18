@@ -43,12 +43,7 @@
                   }}
                 </div>
                 <div class="appointment-detail--value">
-                  {{
-                    getFullName(
-                      details[isDoctor ? "patient" : "doctor"],
-                      isDoctor ? "" : $t("dr")
-                    )
-                  }}
+                  {{ getFullName(details[isDoctor ? "patient" : "doctor"]) }}
                 </div>
               </div>
               <template v-if="isDoctor">

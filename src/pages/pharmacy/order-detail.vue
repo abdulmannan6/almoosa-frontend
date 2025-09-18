@@ -536,7 +536,7 @@
                     </div>
 
                     <div class="cancel-btn" v-if="canCancelOrder()">
-                        <button @click="cancelOrder()" v-if="orderStatus == 'active'">{{ $t('cancelOrder') }}</button>
+                        <button @click="cancelOrder()" v-if="orderStatus == 'active' || orderStatus=='preOrder'">{{ $t('cancelOrder') }}</button>
                     </div>
                 </template>
 
