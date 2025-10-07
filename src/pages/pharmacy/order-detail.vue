@@ -194,7 +194,7 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="input-field" v-else-if="order.REJECTION_DATE">
+                        <div class="input-field" v-else-if="order.REJECTION_DATE && orderStatus === 'rejected' ">
                             <label for="">{{ $t('orderRejectionDateTime') }}</label>
                             <div class="field-part">
                                 <div class="input">{{ order.REJECTION_DATE }}
@@ -295,7 +295,7 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="input-field" v-else-if="order.REJECTION_DATE">
+                        <div class="input-field" v-else-if="order.REJECTION_DATE && orderStatus === 'rejected'">
                             <label for="">{{ $t('orderRejectionDateTime') }}</label>
                             <div class="field-part">
                                 <div class="input">{{ order.REJECTION_DATE }}
@@ -467,7 +467,7 @@
                                     </div>
                                 </div>
                             </div>
-                            <div class="input-field" v-else-if="order.REJECTION_DATE">
+                            <div class="input-field" v-else-if="order.REJECTION_DATE && orderStatus === 'rejected'">
                                 <label for="">{{ $t('orderRejectionDateTime') }}</label>
                                 <div class="field-part">
                                     <div class="input">{{ order.REJECTION_DATE }}
