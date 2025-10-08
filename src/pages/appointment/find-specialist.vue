@@ -498,12 +498,20 @@ export default {
       this.setBookingStartTime(null);
       this.setBookingEndTime(null);
       this.setBookingAmount(100);
+      // console.log("after setting speciality is", this.getBookingSpeciality);
       // console.log(
       //   "gong to doctor details timeslots page",
       //   this.getBookingDoctor
       // );
       // this.isBookingFlow = true;
-      this.navigateTo("Doctor Details");
+      // ✅ Guest-aware navigation to Doctor Details
+      // ✅ Navigate to Doctor Details using Vuex state, no query param
+      const routeName = this.getIsGuest
+        ? "Doctor Details Guest"
+        : "Doctor Details";
+      if (this.$route.name !== routeName) {
+        this.$router.push({ name: routeName }).catch(() => {});
+      }
 
       // this.navigateTo(
       //   (this.isBookingFlow ? "Doctor Details" : "Specialist Details") +
@@ -542,9 +550,15 @@ export default {
       this.setBookingSubSpeciality(this.selectedSubSpeciality);
       this.setBookingDate(this.selectedDate);
       if (this.getIsGuest) {
-        this.navigateTo("Doctor List Guest");
+        const routeName = "Doctor List Guest";
+        if (this.$route.name !== routeName) {
+          this.$router.push({ name: routeName }).catch(() => {});
+        }
       } else {
-        this.navigateTo("Doctor List");
+        const routeName = "Doctor List";
+        if (this.$route.name !== routeName) {
+          this.$router.push({ name: routeName }).catch(() => {});
+        }
       }
     },
   },

@@ -18,7 +18,9 @@
                 <div class="doctor-details-card-header-right-info-speciality">
                   {{
                     isBookingFlow || getIsReschedule
-                      ? getBookingSelectedSpeciality[getLocaleKey("title")]
+                      ? getBookingSelectedSpeciality
+                        ? getBookingSelectedSpeciality[getLocaleKey("title")]
+                        : "N/A"
                       : parseDoctorSpeciality(doctor)
                   }}
                 </div>
@@ -223,7 +225,7 @@
                             {{ $t("doctorList.selectDate") }}
                           </div>
                           <div class="no-data" v-else-if="timeslots == null">
-                            {{ this.$t("loading") }}
+                            {{ this.$t("doctorDetail.timeslot.noData") }}
                           </div>
                           <template v-else-if="timeslots.length">
                             <div
@@ -245,9 +247,11 @@
                               {{ getTimeFromDate(timeslot.end_time, true) }}
                             </div>
                           </template>
-                          <div class="no-data" v-else>
-                            {{ this.$t("doctorDetail.timeslot.noData") }}
-                          </div>
+                          <template v-else>
+                            <div class="no-data">
+                              {{ this.$t("loading") }}
+                            </div>
+                          </template>
                         </div>
                       </div>
                     </div>
@@ -421,8 +425,8 @@
     </div>
     <review-modal />
     <select-appointment-type-modal
-      :doctorId="getBookingDoctor.id"
-      :clinicId="doctorClinic.id"
+      :doctorId="getBookingDoctor ? getBookingDoctor.id : null"
+      :clinicId="doctorClinic ? doctorClinic.id : null"
       :appointmentType="getBookingMethod"
       @select="selectBookingType"
       @close="hideSelectAppointmentTypeModal"
@@ -511,6 +515,10 @@ export default {
         }
       }
     },
+    // 🔹 React if query param changes dynamically (optional)
+    "$route.query.doctor_id"(newVal) {
+      if (newVal) this.initializeDoctorFromQuery(newVal);
+    },
   },
   components: {
     swiper,
@@ -519,34 +527,45 @@ export default {
     "select-appointment-type-modal": SelectAppointmentTypeModal,
   },
   mounted() {
-    // console.log("Previous Route:", previousRoute.name || "No previous route");
-    // console.log("Current Route:", this.$route.name);
-    // console.log("Booking Date is:", this.getBookingDate);
-    if (previousRoute.name == "Find Specialist") {
-      this.isNewBookingFlow = true;
-    }
-    // console.log("NEW BOOKING FLOW:", this.isNewBookingFlow);
-    this.setSelectedDoctorRating({});
-    if (!this.getBookingDoctor) {
-      this.navigateTo("Doctor List");
-    }
-    this.isBookingFlow = ["Doctor Details", "Doctor Details Guest"].includes(
-      this.$route.name
-    );
+    // console.log("Booking Speciality", this.getBookingSelectedSpeciality);
+    const doctorIdFromQuery = this.$route.query.doctor_id;
 
-    if (this.getIsReschedule) {
-      this.selectedClinic = {
-        id: this.getSelectedAppointment.location_id,
-      };
-    }
+    if (doctorIdFromQuery) {
+      // 🔹 New flow: doctor_id passed via query param
+      // console.log("Doctor ID from query:", doctorIdFromQuery);
+      this.initializeDoctorFromQuery(doctorIdFromQuery);
+    } else {
+      // 🔹 Existing flow
+      if (previousRoute.name == "Find Specialist") {
+        this.isNewBookingFlow = true;
+      }
+      // console.log("NEW BOOKING FLOW:", this.isNewBookingFlow);
+      this.setSelectedDoctorRating({});
+      if (!this.getBookingDoctor) {
+        this.navigateTo("Doctor List");
+      }
+      this.isBookingFlow = ["Doctor Details", "Doctor Details Guest"].includes(
+        this.$route.name
+      );
 
-    this.initializeData();
-    // this.fetchCalendarAvaiability(this.getMonthAndYear(this.selectedDate));
-  if (this.getBookingDate) {
-    this.selectedDate = this.getBookingDate; // This will also trigger the watcher
-    const dateParts = this.getMonthAndYear(this.getBookingDate);
-    this.fetchCalendarAvaiability(dateParts);
-  }
+      if (this.getIsReschedule) {
+        this.selectedClinic = {
+          id: this.getSelectedAppointment.location_id,
+        };
+      }
+
+      this.initializeData();
+      // this.fetchCalendarAvaiability(this.getMonthAndYear(this.selectedDate));
+      if (this.getBookingDate) {
+        this.selectedDate = this.getBookingDate; // This will also trigger the watcher
+        const dateParts = this.getMonthAndYear(this.getBookingDate);
+        this.fetchCalendarAvaiability(dateParts);
+      }
+      if (previousRoute.name === "Appointment Detail") {
+        this.selectedDate = this.removeDateTimeUtc(this.selectedDate);
+        this.fetchTimeslots();
+      }
+    }
   },
   methods: {
     ...mapActions("appointment", [
@@ -563,9 +582,74 @@ export default {
       "setBookingDoctor",
       "setSelectedDoctorRating",
     ]),
+    ...mapActions("user", ["updateUserInfo"]),
+
+    // 🔹 New method for query-based flow
+    async initializeDoctorFromQuery(doctorId) {
+      console.log("Initializing doctor from query:", doctorId);
+      if (!doctorId) {
+        this.failureToast("Doctor ID is missing in the query parameters.");
+        this.navigateTo("Find Specialist");
+        return;
+      }
+
+      try {
+        this.setLoadingState(true);
+        const res = await userService.getProfileById(doctorId);
+        const response = res.data;
+
+        if (response.status) {
+          const profile = response.data.items[0];
+
+          if (profile) {
+            const rating = profile.rating === null ? 0 : profile.rating;
+            const clinicId = profile.clinics
+              ? profile.clinics[0]
+                ? profile.clinics[0].id
+                : null
+              : null;
+
+            const doctor = {
+              ...profile,
+              id: doctorId,
+              profile_photo_url: profile.profile_photo_url,
+              speciality: profile.speciality,
+              speciality_ar: profile.speciality_ar,
+              rating,
+            };
+
+            // Set doctor in Vuex + local
+            this.setBookingDoctor(doctor);
+            this.doctor = doctor;
+
+            if (clinicId) {
+              this.doctorClinic = { id: clinicId };
+            }
+
+            // Continue initialization flow
+            this.initializeData();
+          } else {
+            this.failureToast("Doctor not found.");
+            this.navigateTo("Find Specialist");
+          }
+        } else {
+          this.failureToast(response.message);
+        }
+      } catch (error) {
+        console.error("Error fetching doctor by ID:", error);
+        if (!this.isAPIAborted(error)) {
+          this.failureToast(
+            error.response.data.message || "Failed to fetch doctor details."
+          );
+        }
+      } finally {
+        this.setLoadingState(false);
+      }
+    },
+
     async fetchCalendarAvaiability(dateParts) {
       this.setLoadingState(true);
-      const doctorId = this.getBookingDoctor.id;
+      const doctorId = this.getBookingDoctor ? this.getBookingDoctor.id : null;
       const appointmentType = this.getBookingMethod.toUpperCase();
       const locationId = this.selectedClinic ? this.selectedClinic.id : null;
       const month = dateParts.month;
@@ -589,16 +673,23 @@ export default {
     hideSelectAppointmentTypeModal() {
       this.$bvModal.hide("selectAppointmentTypeCustomModal");
     },
+    navigateToFindSpecialist(type = null) {
+      const routeName = this.getIsGuest
+        ? "Find Specialist Guest"
+        : "Find Specialist";
+
+      if (this.$route.name !== routeName) {
+        const params = type ? { method: type } : {};
+        this.$router.push({ name: routeName, params }).catch(() => {});
+      }
+    },
     selectBookingType(type) {
       this.setBookingMethod(type);
       this.setBookingDoctor(this.getBookingDoctor);
-      // console.log("booking type is", this.getBookingMethod);
-      // console.log("Booking Doctor is", this.getBookingDoctor);
-      this.navigateTo("Find Specialist", { method: type });
-      // this.navigateTo(
-      //   (this.isBookingFlow ? "Doctor Details" : "Specialist Details") +
-      //     (this.getIsGuest ? " Guest" : "")
-      // );
+
+      // Guest-aware navigation
+      this.navigateToFindSpecialist(type);
+      // console.log("Current Route:", this.$route.name);
     },
     ...mapActions("user", ["updateUserInfo"]),
     initializeData() {
@@ -611,7 +702,11 @@ export default {
             let profile = response.data.items[0];
             if (profile) {
               const rating = profile.rating === null ? 0 : profile.rating;
-              const clinicId = profile.clinics[0].id;
+              const clinicId = profile.clinics
+                ? profile.clinics[0]
+                  ? profile.clinics[0].id
+                  : null
+                : null;
               // console.log("Clinic id of Profile is:", clinicId);
               this.doctor = {
                 ...profile,
@@ -769,6 +864,14 @@ export default {
       this.setBookingEndTime(this.selectedTimeSlot.end_time);
       if (this.getIsGuest) {
         this.navigateTo("Login");
+        localStorage.setItem(
+          "guestSelectedSpeciality",
+          JSON.stringify(this.getBookingSelectedSpeciality)
+        );
+        // console.log(
+        //   "Selected Speciality stored in localStorage:",
+        //   localStorage.getItem("guestSelectedSpeciality")
+        // );
         localStorage.setItem("url", "Doctor Details");
       } else if (this.getIsReschedule) {
         this.rescheduleAppointment();
@@ -848,18 +951,33 @@ export default {
       }
     },
     createAppointment() {
+      // console.log("Creating appointment with:", {
+      //   method: this.getBookingMethod,
+      //   user: this.getUserInfo,
+      //   timeslot: this.getBookingTimeslot,
+      //   speciality: this.getBookingSelectedSpeciality
+      //     ? this.getBookingSelectedSpeciality
+      //     : localStorage.getItem("guestSelectedSpeciality")
+      //     ? JSON.parse(localStorage.getItem("guestSelectedSpeciality"))
+      //     : null,
+      // });
       appointmentService
         .createAppointment(
           this.getBookingMethod,
           this.getUserInfo,
           this.getBookingTimeslot,
           this.getBookingSelectedSpeciality
+            ? this.getBookingSelectedSpeciality
+            : localStorage.getItem("guestSelectedSpeciality")
+            ? JSON.parse(localStorage.getItem("guestSelectedSpeciality"))
+            : null
         )
         .then(
           (res) => {
             let response = res.data;
             if (response.status) {
               this.saveAppointment(response);
+              localStorage.removeItem("guestSelectedSpeciality");
             } else {
               this.failureToast(response.message);
             }

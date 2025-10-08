@@ -592,6 +592,9 @@ export default {
         removeDateTime(date) {
             return this.dateFormatter(date, "YYYY-MM-DD", false, "en")
         },
+        removeDateTimeUtc(date) {
+            return this.dateFormatter(date, "YYYY-MM-DD", true, "en")
+        },
         formatTime(date) {
             return this.dateFormatter(date, 'hh:mm A', false, 'en');
         },
@@ -634,14 +637,12 @@ export default {
             return this.moment().diff(date, 'years')
         },
         getMonthAndYear(dateString) {
-            // Parse the date string with Moment.js
-            const date = this.moment(dateString);
+        const date = this.moment.utc(dateString);
 
-            // Get the month and year from the parsed date
-            const month = date.format('MM'); // Full month name (e.g., 'August')
-            const year = date.format('YYYY');  // 4-digit year (e.g., '2024')
+        const month = date.format('M'); 
+        const year = date.format('YYYY');
 
-            return { month, year };
+        return { month, year };
         },
         translateNumber(num) {
             let strNum = num + '';
