@@ -225,7 +225,7 @@
                             {{ $t("doctorList.selectDate") }}
                           </div>
                           <div class="no-data" v-else-if="timeslots == null">
-                            {{ this.$t("loading") }}
+                            {{ this.$t("doctorDetail.timeslot.noData") }}
                           </div>
                           <template v-else-if="timeslots.length">
                             <div
@@ -247,9 +247,11 @@
                               {{ getTimeFromDate(timeslot.end_time, true) }}
                             </div>
                           </template>
-                          <div class="no-data" v-else>
-                            {{ this.$t("doctorDetail.timeslot.noData") }}
-                          </div>
+                          <template v-else>
+                            <div class="no-data">
+                              {{ this.$t("loading") }}
+                            </div>
+                          </template>
                         </div>
                       </div>
                     </div>

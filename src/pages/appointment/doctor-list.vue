@@ -74,12 +74,12 @@
       </div>
     </div>
     <div class="doctor-card-container">
-      <div class="no-data" v-if="filteredDoctors == null">
+      <div class="no-data" v-if="filteredDoctors === null">
         {{ $t("loading") }}
       </div>
       <template v-else-if="!filteredDoctors.length">
         <div class="no-data">
-          {{ $t(!searchDoctorQuery ? "noRecord" : "doctorList.noData") }}
+          {{ $t(searchDoctorQuery ? "noRecord" : "doctorList.noData") }}
         </div>
       </template>
       <template v-else>
@@ -137,7 +137,7 @@ export default {
   data() {
     return {
       searchDoctorQuery: "",
-      filteredDoctors: null,
+      filteredDoctors: [],
       isBookingFlow: false,
       currentPage: 1,
       loadingMore: false,
