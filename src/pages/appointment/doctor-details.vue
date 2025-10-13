@@ -20,8 +20,8 @@
                     isBookingFlow || getIsReschedule
                       ? getBookingSelectedSpeciality
                         ? getBookingSelectedSpeciality[getLocaleKey("title")]
-                        : "N/A"
-                      : parseDoctorSpeciality(doctor)
+                        : parseDoctorSpeciality(doctor)
+                      : parseDoctorSpeciality(doctor) || "N/A"
                   }}
                 </div>
                 <div class="doctor-rating">
@@ -528,12 +528,24 @@ export default {
   },
   mounted() {
     // console.log("Booking Speciality", this.getBookingSelectedSpeciality);
-    const doctorIdFromQuery = this.$route.query.doctor_id;
+    let doctorIdFromQuery = this.$route.query.doctor_id;
 
     if (doctorIdFromQuery) {
-      // 🔹 New flow: doctor_id passed via query param
-      // console.log("Doctor ID from query:", doctorIdFromQuery);
-      this.initializeDoctorFromQuery(doctorIdFromQuery);
+      doctorIdFromQuery = parseInt(doctorIdFromQuery);
+
+      const mappedDoctorId = this.getMappedDoctorId(doctorIdFromQuery);
+
+      if (mappedDoctorId !== doctorIdFromQuery) {
+        this.$router.replace({
+          name: this.$route.name,
+          query: { ...this.$route.query, doctor_id: mappedDoctorId.toString() },
+        });
+        console.log(
+          `Redirected to mapped doctor_id: ${mappedDoctorId} (from ${doctorIdFromQuery})`
+        );
+      }
+
+      this.initializeDoctorFromQuery(mappedDoctorId);
     } else {
       // 🔹 Existing flow
       if (previousRoute.name == "Find Specialist") {
@@ -584,7 +596,13 @@ export default {
     ]),
     ...mapActions("user", ["updateUserInfo"]),
 
-    // 🔹 New method for query-based flow
+    getMappedDoctorId(originalId) {
+      const idMap = {
+        13015: 15955,
+      };
+      return idMap[originalId] || originalId;
+    },
+
     async initializeDoctorFromQuery(doctorId) {
       console.log("Initializing doctor from query:", doctorId);
       if (!doctorId) {
