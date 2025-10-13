@@ -520,6 +520,10 @@ export default {
       this.registerFormState.card_id = form.card_id != null;
       this.registerFormState.nationality = !!form.nationality;
 
+      const phoneMin = constants.validation.phone.min;
+      const phoneMax = constants.validation.phone.max;
+      const phoneLength = form.phone_number ? form.phone_number.length : 0;
+
       if (!this.registerFormState.userId) {
         if (this.userId == "")
           this.failureToast(
@@ -555,11 +559,22 @@ export default {
       } else if (this.registerFormState.email_address == false) {
         this.failureToast(this.$t("register.emailValid"));
       } else if (this.registerFormState.phone_number == false) {
-        if (!this.registerForm.phone_number)
+        if (!form.phone_number)
           this.failureToast(this.$t("register.phoneRequired"));
-        else if (this.registerForm.phone_number.length !== 10)
-          this.failureToast(this.$t("register.phoneLength", { length: 10 }));
-        else this.failureToast(this.$t("register.phoneValid"));
+        else if (phoneLength < phoneMin || phoneLength > phoneMax) {
+          // Dynamic "between min and max" message
+          const textToPrepend =
+            this.$t("between") +
+            " " +
+            this.translateNumber(phoneMin) +
+            " " +
+            this.$t("and") +
+            " " +
+            this.translateNumber(phoneMax);
+          this.failureToast(
+            this.$t("register.phoneLength", { length: textToPrepend })
+          );
+        } else this.failureToast(this.$t("register.phoneValid"));
       } else if (!this.registerFormState.gender) {
         this.failureToast(this.$t("register.genderRequired"));
       } else if (!this.registerFormState.dob) {
@@ -574,6 +589,7 @@ export default {
 
       return !Object.values(this.registerFormState).includes(false);
     },
+
     doRegister() {
       this.formSubmitted = true;
       if (!this.selectedOption) {

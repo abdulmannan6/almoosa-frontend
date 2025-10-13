@@ -184,7 +184,11 @@ export default {
       if (!!this.registerForm.email_address)
         this.registerFormState.email_address = this.validEmailAddress;
       else this.registerFormState.email_address = null;
-      this.registerFormState.phone_number = this.validPhoneNumber;
+      const phoneMin = constants.validation.phone.min;
+      const phoneMax = constants.validation.phone.max;
+      const phoneLength = this.registerForm.phone_number.length || 0;
+      this.registerFormState.phone_number =
+        phoneLength >= phoneMin && phoneLength <= phoneMax;
       this.registerFormState.userId =
         this.userId != "" &&
         this.userId.length >= this.selectedItem.minLength &&
@@ -195,7 +199,7 @@ export default {
             this.$t("register." + this.selectedItem.error + "Required")
           );
         else {
-          let isRange =
+          const isRange =
             this.selectedItem.minLength != this.selectedItem.maxLength;
           let textToPrepend = "";
           if (isRange) {
@@ -220,9 +224,19 @@ export default {
       } else if (this.registerFormState.phone_number == false) {
         if (!this.registerForm.phone_number)
           this.failureToast(this.$t("register.phoneRequired"));
-        else if (this.registerForm.phone_number.length !== 10)
-          this.failureToast(this.$t("register.phoneLength", { length: 10 }));
-        else this.failureToast(this.$t("register.phoneValid"));
+        else if (phoneLength < phoneMin || phoneLength > phoneMax) {
+          const textToPrepend =
+            this.$t("between") +
+            " " +
+            this.translateNumber(phoneMin) +
+            " " +
+            this.$t("and") +
+            " " +
+            this.translateNumber(phoneMax);
+          this.failureToast(
+            this.$t("register.phoneLength", { length: textToPrepend })
+          );
+        } else this.failureToast(this.$t("register.phoneValid"));
       } else if (this.registerFormState.email_address == false)
         this.failureToast(this.$t("register.emailValid"));
       return !Object.values(this.registerFormState).includes(false);

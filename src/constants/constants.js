@@ -10,7 +10,11 @@ export default {
     validation: {
         iqama: {
             min: 8,
-            max: 15
+            max: 20
+        },
+        phone: {
+            min: 10,
+            max: 20
         },
         saudi: {
             min: 10,
