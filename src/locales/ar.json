@@ -1136,7 +1136,7 @@
   "purchase-Now": "اشترِ الآن",
   "special-offer": "عرض خاص",
   "add": "أضف",
-  "cashback-rewarded-to-you": "تمت مكافأتك بـ {cashback} كاش باك",
+  "cashback-rewarded-to-you": "لقد حصلت للتو على خصم قدره {cashback}",
   "Subtotal (Excel. VAT)": "المجموع الأجمالي (بدون ضريبة)",
   "Subtotal (Incl. VAT)": "المجموع الأجمالي (شامل الضريبة)",
   "Total VAT": "إجمالي الضريبة",
@@ -1225,7 +1225,7 @@
   "authRequired": "يتطلب تسجيل الدخول",
   "noContentFound": "لا يوجد محتوى",
   "authRequiredForThisFeature": "يجب تسجيل الدخول لاستخدام هذه الميزة",
-  "behindForFreeDelivery": "متبقي للحصول على التوصيل المجاني. أضف المزيد أو اختر طريقة التوصيل.",
+  "behindForFreeDelivery":"للحصول على توصيل مجاني، أضف المزيد من المنتجات لتحصل على شحن مجاني",
   "enteryourName": "أدخل اسمك",
   "enteryourPhonenumber": "أدخل رقم هاتفك",
   "enteryourEmail": "أدخل بريدك الإلكتروني",
@@ -1490,5 +1490,12 @@
   "epharmacy": "الصيدلية الإلكترونية",
   "searchTicketById": "البحث عن التذكرة بواسطة المعرف/الموضوع",
   "related-products": "منتجات ذات صلة",
-  "chooseType": "اختر نوع الاستشارة"
+  "chooseType": "اختر نوع الاستشارة",
+  "pharmacyIsClosedToday": "الصيدلية مغلقة اليوم. خدمات الاستلام والتوصيل غير متاحة.",
+  "regularPickupNotAvailable": "خدمة الاستلام العادي غير متاحة حالياً. يرجى اختيار خيار استلام أو توصيل آخر.",
+  "pickupNowTimeExceeded": "خدمة الاستلام الفوري غير متاحة لأن الوقت المحدد قريب جدًا من وقت إغلاق الصيدلية.",
+  "pickupNowNotAvailable": "خدمة الاستلام الفوري غير متاحة حالياً. يرجى اختيار خيار استلام أو توصيل آخر.",
+  "normalDeliveryNotAvailable": "خدمة التوصيل العادي غير متاحة حالياً. يرجى اختيار خيار توصيل أو استلام آخر.",
+  "fastDeliveryNotAvailable": "خدمة التوصيل السريع غير متاحة حالياً. يرجى اختيار خيار توصيل أو استلام آخر.",
+  "fastDeliveryTimeExceeded": "التوصيل السريع غير متاح لأن الوقت المحدد قريب جدًا من وقت إغلاق الصيدلية."
 }

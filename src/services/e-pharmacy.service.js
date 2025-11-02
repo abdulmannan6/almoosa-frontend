@@ -50,7 +50,11 @@ export const EPharmacyService = {
   getOrderPolicies,
   getUserOrderById,
   getOrderSlots,
-  viewProductDetail
+  viewProductDetail,
+  fireViewCartEvent,
+  fireAddShippingInfoEvent,
+  fireBeginCartEvent,
+  fireAddPaymentInfoEvent
 }
 
 
@@ -404,5 +408,37 @@ function getUserOrderById(orderId) {
   return axios({
     method: apiPath.ePharmacy.getUserOrderById(orderId).method,
     url: apiPath.ePharmacy.getUserOrderById(orderId).url,
+  });
+}
+
+function fireViewCartEvent(data) {
+  return axios({
+    method: apiPath.ePharmacy.fireViewCartEvent().method,
+    url: apiPath.ePharmacy.fireViewCartEvent().url,
+    data
+  });
+}
+
+function fireBeginCartEvent(data) {
+  return axios({
+    method: apiPath.ePharmacy.fireBeginCartEvent().method,
+    url: apiPath.ePharmacy.fireBeginCartEvent().url,
+    data
+  });
+}
+
+function fireAddShippingInfoEvent(data) {
+  return axios({
+    method: apiPath.ePharmacy.fireAddShippingInfoEvent().method,
+    url: apiPath.ePharmacy.fireAddShippingInfoEvent().url,
+    data
+  });
+}
+
+function fireAddPaymentInfoEvent(data) {
+  return axios({
+    method: apiPath.ePharmacy.fireAddPaymentInfoEvent().method,
+    url: apiPath.ePharmacy.fireAddPaymentInfoEvent().url,
+    data
   });
 }

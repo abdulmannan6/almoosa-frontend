@@ -194,7 +194,7 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="input-field" v-else-if="order.REJECTION_DATE && orderStatus === 'rejected' ">
+                        <div class="input-field" v-else-if="order.REJECTION_DATE && orderStatus === 'rejected'">
                             <label for="">{{ $t('orderRejectionDateTime') }}</label>
                             <div class="field-part">
                                 <div class="input">{{ order.REJECTION_DATE }}
@@ -536,7 +536,9 @@
                     </div>
 
                     <div class="cancel-btn" v-if="canCancelOrder()">
-                        <button @click="cancelOrder()" v-if="orderStatus == 'active' || orderStatus=='preOrder'">{{ $t('cancelOrder') }}</button>
+                        <button @click="cancelOrder()" v-if="orderStatus == 'active' || orderStatus == 'preOrder'">{{
+                            $t('cancelOrder')
+                        }}</button>
                     </div>
                 </template>
 
@@ -710,7 +712,7 @@ export default {
                 { title: 'Total VAT', amount: 0 },
                 { title: 'Coupon Discount', amount: 0 },
                 { title: 'shippingCharges', amount: 0 },
-                { title: 'fastDeliveryCharges', amount: 0 },
+                // { title: 'fastDeliveryCharges', amount: 0 },
             ],
             cancelReason: '',
             cancelDescription: '',
@@ -1058,6 +1060,9 @@ export default {
             ]
             return statuses.includes(this.order.ORDER_MODE);
         },
+        isFastDeliveryOrder() {
+            return this.order.ORDER_MODE === ORDER_MODES.FAST_DELIVERY
+        },
         unsubscribeMessageLitener() {
             if (this.messageListener) {
                 window.removeEventListener('foreground-message', this.messageListener);
@@ -1098,17 +1103,17 @@ export default {
             summaryItems[2].amount = this.order.VAT_AMOUNT
             summaryItems[3].amount = this.order.COUPON_DISCOUNT
             summaryItems[4].amount = this.order.SHIPPING_CHARGES
-            summaryItems[5].amount = this.order.FAST_SHIPPING_CHARGES;
+            // summaryItems[5].amount = this.order.FAST_SHIPPING_CHARGES;
 
-            if (this.isDeliveryOrder()) {
-                if (this.order.TOTAL_DISTANCE > this.order.DELIVERY_BASE_DISTANCE) {
-                    let deliveryAmount = this.order.SHIPPING_CHARGES;
-                    const rem = this.order.TOTAL_DISTANCE - this.order.DELIVERY_BASE_DISTANCE;
-                    const div = Math.ceil(rem / this.order.DELIVERY_EXTRA_DISTANCE_RATE);
-                    deliveryAmount += div * this.order.DELIVERY_EXTRA_AMOUNT;
-                    summaryItems[4].amount = deliveryAmount;
-                }
-            }
+            // if (this.isDeliveryOrder()) {
+            //     if (this.order.TOTAL_DISTANCE > this.order.DELIVERY_BASE_DISTANCE) {
+            //         let deliveryAmount = this.order.SHIPPING_CHARGES;
+            //         const rem = this.order.TOTAL_DISTANCE - this.order.DELIVERY_BASE_DISTANCE;
+            //         const div = Math.ceil(rem / this.order.DELIVERY_EXTRA_DISTANCE_RATE);
+            //         deliveryAmount += div * this.order.DELIVERY_EXTRA_AMOUNT;
+            //         summaryItems[4].amount = deliveryAmount;
+            //     }
+            // }
             if (!this.order.FAST_SHIPPING_CHARGES) summaryItems.splice(5, 1)
 
             summaryItems.map(i => {
