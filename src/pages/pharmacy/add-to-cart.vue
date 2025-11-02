@@ -24,7 +24,8 @@
             <div class="upper-section">
               <div class="product-detail">
                 <div class="product-image" @click="goToProductDetail(product)">
-                  <template v-if="product.IMAGE || product.OFFER_PRODUCT_IMAGE || (product.IMAGES && product.IMAGES.length)">
+                  <template
+                    v-if="product.IMAGE || product.OFFER_PRODUCT_IMAGE || (product.IMAGES && product.IMAGES.length)">
                     <img :src="getProductImage(product)" alt="" />
                   </template>
                   <template v-else>
@@ -77,7 +78,8 @@
                       <span v-if="isDiscountedProduct(product)">
                         <!-- {{ $t("SAR") }} -->
                         <div class="img">
-                          <img class="currency" src="../../assets/images/pharmacy/Riyal_red.svg" alt="" v-if="isOfferAppliedOnProduct(product)">
+                          <img class="currency" src="../../assets/images/pharmacy/Riyal_red.svg" alt=""
+                            v-if="isOfferAppliedOnProduct(product)">
                           <img class="currency" src="../../assets/images/pharmacy/Riyal_black.svg" alt="" v-else>
                         </div>
                         {{ formatProductPrice(product.TOTAL_PRICE_AFTER_DISCOUNT) }}
@@ -521,7 +523,6 @@ export default {
     };
   },
   mounted() {
-
     this.getCmsSettings();
     if (userService.isAuthenticatedUser()) this.getUserWalletAmount();
     this.productId = this.$route.query.productId;
@@ -545,12 +546,75 @@ export default {
       "addCartProduct",
       "removeCartProduct",
     ]),
+    fireBeginCartEvent() {
+      setTimeout(() => {
+        if (userService.isAuthenticatedUser() && this.products.length) {
+          let totalAmount = 0;
+          const items = this.cartProducts.map((item) => {
+            const quantity = item.CART_COUNT;
+            const productPrice = this.isBundleOffer(item) ? ((item.STOCK_SELLING_PRICE * item.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY) + (item.FREE_PRODUCT_STOCK_SELLING_PRICE * item.OFFER_PRODUCT_FREE_PRODUCT_QUANTITY)) : (item.STOCK_SELLING_PRICE || item.VIEWPRODUCT_CHARGE || item.PRODUCT_PRICE);
+            const price = +this.formatProductPrice(productPrice * quantity);
+            totalAmount += price;
+            return {
+              item_id: item.PRODUCT_ID.toString() || "",
+              name: item.OFFER_PRODUCT_TITLE || item.VIEWPRODUCT_MEDICINE_NAME || "",
+              item_category: item.VIEWPRODUCT_ERP_CATEGORY_NAME || '',
+              quantity,
+              price: productPrice
+            }
+          });
+
+          const body = {
+            currency: "SAR",
+            value: +this.formatProductPrice(totalAmount),
+            items,
+          };
+
+          EPharmacyService.fireBeginCartEvent(body)
+            .then((resp) => {
+              const { status } = resp.data || {};
+            })
+        }
+      }, 1000);
+    },
+    fireViewCartEvent() {
+      setTimeout(() => {
+        if (userService.isAuthenticatedUser() && this.products.length) {
+          let totalAmount = 0;
+          const items = this.cartProducts.map((item) => {
+            const quantity = item.CART_COUNT;
+            const productPrice = this.isBundleOffer(item) ? ((item.STOCK_SELLING_PRICE * item.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY) + (item.FREE_PRODUCT_STOCK_SELLING_PRICE * item.OFFER_PRODUCT_FREE_PRODUCT_QUANTITY)) : (item.STOCK_SELLING_PRICE || item.VIEWPRODUCT_CHARGE || item.PRODUCT_PRICE);
+            const price = +this.formatProductPrice(productPrice * quantity);
+            totalAmount += price;
+            return {
+              item_id: item.PRODUCT_ID.toString() || "",
+              name: item.OFFER_PRODUCT_TITLE || item.VIEWPRODUCT_MEDICINE_NAME || "",
+              item_category: item.VIEWPRODUCT_ERP_CATEGORY_NAME || '',
+              quantity,
+              price: productPrice
+            }
+          });
+
+          const body = {
+            currency: "SAR",
+            value: +this.formatProductPrice(totalAmount),
+            items,
+          };
+
+          EPharmacyService.fireViewCartEvent(body)
+            .then((resp) => {
+              const { status } = resp.data || {};
+            })
+        }
+      }, 1000);
+    },
+
     getProductImage(product) {
-     
-  // Agar pre-order item hai aur uski IMAGES array available hai
-  if (this.isPreOrderItem(product) && product.IMAGES && product.IMAGES.length > 0) {
-    return this.getPharmacyImageUrl(product.IMAGES[0]);
-  }
+
+      // Agar pre-order item hai aur uski IMAGES array available hai
+      if (this.isPreOrderItem(product) && product.IMAGES && product.IMAGES.length > 0) {
+        return this.getPharmacyImageUrl(product.IMAGES[0]);
+      }
       if (this.isBundleOffer(product)) {
         return product.OFFER_PRODUCT_IMAGE
           ? this.getPharmacyImageUrl(product.OFFER_PRODUCT_IMAGE)
@@ -560,7 +624,7 @@ export default {
           ? this.getPharmacyImageUrl(product.IMAGE)
           : require('../../assets/images/pharmacy/product-placeholder.png')
       }
-     
+
     },
     openSpecialOfferPopup() {
       this.openSpecialOfferDialogue = !this.openSpecialOfferDialogue;
@@ -856,6 +920,7 @@ export default {
             if (GUEST_ID) {
               userService.setGuestId(GUEST_ID);
             }
+            this.fireBeginCartEvent();
           }
         }).catch(() => {
           this.increaseQuantity(product);
@@ -936,6 +1001,7 @@ export default {
             if (GUEST_ID) {
               userService.setGuestId(GUEST_ID);
             }
+            this.fireBeginCartEvent();
           }
         }).catch(() => {
           this.decreaseQuantity(product);
@@ -947,10 +1013,42 @@ export default {
     goBack() {
       this.$router.back();
     },
+    fireAddPaymentInfoEvent() {
+      setTimeout(() => {
+        if (userService.isAuthenticatedUser() && this.products.length) {
+          let totalAmount = 0;
+          const items = this.cartProducts.map((item) => {
+            const quantity = item.CART_COUNT;
+            const productPrice = this.isBundleOffer(item) ? ((item.STOCK_SELLING_PRICE * item.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY) + (item.FREE_PRODUCT_STOCK_SELLING_PRICE * item.OFFER_PRODUCT_FREE_PRODUCT_QUANTITY)) : (item.STOCK_SELLING_PRICE || item.VIEWPRODUCT_CHARGE || item.PRODUCT_PRICE);
+            const price = +this.formatProductPrice(productPrice * quantity);
+            totalAmount += price;
+            return {
+              item_id: item.PRODUCT_ID.toString() || "",
+              name: item.OFFER_PRODUCT_TITLE || item.VIEWPRODUCT_MEDICINE_NAME || "",
+              item_category: item.VIEWPRODUCT_ERP_CATEGORY_NAME || '',
+              quantity,
+              price: productPrice
+            }
+          });
+
+          const body = {
+            value: +this.formatProductPrice(totalAmount),
+            items,
+            payment_type: 'wallet'
+          };
+
+          EPharmacyService.fireAddPaymentInfoEvent(body)
+            .then((resp) => {
+              const { status } = resp.data || {};
+            })
+        }
+      }, 1000);
+    },
     onChangePaymentType(paymentType) {
       this.order.paymentType = paymentType;
       if (paymentType === 'wallet') {
         this.order.paymentSubType = 'full';
+        this.fireAddPaymentInfoEvent();
       } else {
         this.order.paymentSubType = "";
         this.order.customWalletAmount = 0;
@@ -961,6 +1059,9 @@ export default {
     onChangePaymentSubType(paymentSubType) {
       this.order = { ...this.order, paymentSubType, customWalletAmount: 0 };
       this.setOrderData(this.order);
+      if (paymentSubType === 'full') {
+        this.fireAddPaymentInfoEvent();
+      }
     },
     isAnyProductOutOfStock() {
       return this.cartProducts.some(
@@ -1009,6 +1110,8 @@ export default {
             }
             return product;
           });
+          this.fireViewCartEvent();
+          this.fireBeginCartEvent();
           if (!this.products.length) {
             this.showModal();
             this.clearCart();
@@ -1064,6 +1167,7 @@ export default {
             this.successToast(this.$t("itemRemovedFromCart"));
             this.setCart(data.count);
             if (!this.products.length) this.navigateTo('Pharmacy Dashboard');
+            this.fireBeginCartEvent();
           } else {
             this.produts = productsBeforeRemoving
           }
@@ -1212,20 +1316,20 @@ export default {
   computed: {
     ...mapGetters("pharmacy", ["orderData"]),
 
-       cartProducts() {
+    cartProducts() {
       return this.products.map((product) => {
 
 
-  // ✅ Pre-order price priority fix
-  if (product.PRODUCT_IS_PRE_ORDER_ITEM) {
-  const viewCharge = Number(product.VIEWPRODUCT_CHARGE) || 0;
-  const prodPrice = Number(product.PRODUCT_PRICE) || 0;
-  const stockPrice = Number(product.STOCK_SELLING_PRICE) || 0;
+        // ✅ Pre-order price priority fix
+        if (product.PRODUCT_IS_PRE_ORDER_ITEM) {
+          const viewCharge = Number(product.VIEWPRODUCT_CHARGE) || 0;
+          const prodPrice = Number(product.PRODUCT_PRICE) || 0;
+          const stockPrice = Number(product.STOCK_SELLING_PRICE) || 0;
 
-  product.STOCK_SELLING_PRICE = viewCharge > 0 
-    ? viewCharge 
-    : (prodPrice > 0 ? prodPrice : stockPrice);
-}
+          product.STOCK_SELLING_PRICE = viewCharge > 0
+            ? viewCharge
+            : (prodPrice > 0 ? prodPrice : stockPrice);
+        }
         const {
           OFFER_DISCOUNT_VALUE = 0,
           OFFER_DISCOUNT_TYPE = "flat",
@@ -1517,18 +1621,18 @@ export default {
     //   })
     // },
 
-      summaryItems() {
+    summaryItems() {
       let totalAmountExcelVat = 0;
       let totalVatAmount = 0;
       let couponDiscount = 0;
       this.cartProducts.forEach((product) => {
-            // ager product ki field product_out_of_stock tru hai to un product ko summary me add na kare
-        if (!this.isProductOutOfStock(product)){
-   let { TOTAL_PRICE_AFTER_DISCOUNT = 0, STOCK_VAT_AMOUNT = 0 } = product;
-        totalAmountExcelVat = totalAmountExcelVat + TOTAL_PRICE_AFTER_DISCOUNT - +STOCK_VAT_AMOUNT;
-        totalVatAmount += STOCK_VAT_AMOUNT;
-        } 
-     
+        // ager product ki field product_out_of_stock tru hai to un product ko summary me add na kare
+        if (!this.isProductOutOfStock(product)) {
+          let { TOTAL_PRICE_AFTER_DISCOUNT = 0, STOCK_VAT_AMOUNT = 0 } = product;
+          totalAmountExcelVat = totalAmountExcelVat + TOTAL_PRICE_AFTER_DISCOUNT - +STOCK_VAT_AMOUNT;
+          totalVatAmount += STOCK_VAT_AMOUNT;
+        }
+
       });
       this.paymentSummary.subTotalExcelVat.amount = totalAmountExcelVat;
       this.paymentSummary.subTotalInclVat.amount =
@@ -1564,7 +1668,7 @@ export default {
     //   let totalVatAmount = 0;
     //   let couponDiscount = 0;
     //   this.cartProducts.forEach((product) => {
-      
+
     //     let { TOTAL_PRICE_AFTER_DISCOUNT = 0, STOCK_VAT_AMOUNT = 0 } = product;
     //     totalAmountExcelVat = totalAmountExcelVat + TOTAL_PRICE_AFTER_DISCOUNT - +STOCK_VAT_AMOUNT;
     //     totalVatAmount += STOCK_VAT_AMOUNT;

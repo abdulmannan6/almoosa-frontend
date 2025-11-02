@@ -1234,7 +1234,7 @@
   "authRequired": "Authentication Required",
   "noContentFound": "No Content Found",
   "authRequiredForThisFeature": "Authentication is required for using this feature",
-  "behindForFreeDelivery": "behind for free delivery. Add more items, to get free Shipping or go for Delivery Method.",
+  "behindForFreeDelivery": "behind for free delivery. Add more items to get free Shipping.",
   "enteryourName": "Enter your Name",
   "enteryourPhonenumber": "Enter your Phone number",
   "enteryourEmail": "Enter your Email",
@@ -1400,5 +1400,12 @@
 "epharmacy": "E-Pharmacy",
 "searchTicketById": "Search ticket By ID/Subject",
 "related-products": "Related Products",
-"chooseType": "Choose Consultation Type"
+"chooseType": "Choose Consultation Type",
+"pharmacyIsClosedToday": "The pharmacy is closed today. Pickup and Delivery services are unavailable.",
+"regularPickupNotAvailable": "Regular Pickup is currently unavailable. Please choose another pickup or delivery option.",
+"pickupNowTimeExceeded": "Pickup Now is not available because the selected time is too close to the pharmacy closing time.",
+"pickupNowNotAvailable": "Pickup Now is currently unavailable. Please choose another pickup or delivery option.",
+"normalDeliveryNotAvailable": "Normal Delivery is currently unavailable. Please choose another delivery or pickup option.",
+"fastDeliveryNotAvailable": "Fast Delivery is currently unavailable. Please choose another delivery or pickup option.",
+"fastDeliveryTimeExceeded": "Fast Delivery is not available because the selected time is too close to the pharmacy closing time."
 }

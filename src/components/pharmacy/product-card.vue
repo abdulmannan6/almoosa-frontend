@@ -40,7 +40,7 @@
       <div class="remaining-quantity">
         <span v-if="
           product.PRODUCT_IS_LIMITED_STOCK && !product.PRODUCT_IS_NO_STOCK && !isBundleOffer()
-        ">{{ $t("remaining-quantity") }} {{ product.STOCK_QUANTITY }}</span>
+        ">{{ $t("remaining-quantity") }} {{ parseInt(product.STOCK_QUANTITY) }}</span>
 
         <div class="remaining-bundles"
           v-if="product.PRODUCT_IS_LIMITED_STOCK && !product.PRODUCT_IS_NO_STOCK && isBundleOffer()">

@@ -9,7 +9,9 @@
                     {{ $t('youHaveGotFreeDelivery') }}
                 </div>
                 <div class="description w200" v-else>
-                    {{ $t('youAre') }} <span class="w500">{{ $t('sar') }} {{ formatProductPrice(+amount -
+                    {{ $t('youAre') }} <span class="w500">
+                  <img src="../../../assets/images/pharmacy/riyal-green.svg" alt=""> 
+                        {{ formatProductPrice(+amount -
                         +currentAmount) }}</span>
                     {{ $t('behindForFreeDelivery') }}
                 </div>

@@ -195,7 +195,7 @@ export const apiPath = {
     patient: {
         criticalCare: (query) => getApiObject("get", "reports/highcare" + query, "v2"),
         inPatients: (id) => getApiObject("get", "chat/doctor/inpatient?doctor_id=" + id, "v2"),
-        dischargePatients : getApiObject("get", "chat/doctor/followup-patients", "v2"),
+        dischargePatients: getApiObject("get", "chat/doctor/followup-patients", "v2"),
         patientEligibility: (query) => getApiObject("get", "chat/is-eligible-for-chat" + query, "v2"),
     },
 
@@ -316,6 +316,10 @@ export const apiPath = {
         getOrderPolicies: (query) => getApiObject('get', 'order-policy' + query),
         getUserOrderById: (orderId) => getApiObject('get', `orders/${orderId}/get-one`),
         getOrderSlots: (type) => getApiObject('get', `orders/${type}/slots`),
-        viewProductDetail: () => getApiObject('post', `viewed`)
+        viewProductDetail: () => getApiObject('post', `viewed`),
+        fireViewCartEvent: () => getApiObject('post', `journify/track/view_cart`),
+        fireBeginCartEvent: () => getApiObject('post', `journify/track/begin_checkout`),
+        fireAddShippingInfoEvent: () => getApiObject('post', `journify/track/add_shipping_info`),
+        fireAddPaymentInfoEvent: () => getApiObject('post', `journify/track/add_payment_info`)
     }
 }
