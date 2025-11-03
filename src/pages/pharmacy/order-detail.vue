@@ -13,7 +13,7 @@
                 <span v-if="showCancelForm">{{ $t('cancel-your-order') }}</span>
                 <!-- <span v-else>{{ $t(order.STATUS + '') }}</span> -->
                 <span v-else-if="(orderStatus == 'active' || orderStatus == 'completed')">{{ $t(`${orderStatus}-order`)
-                    }}</span>
+                }}</span>
                 <span v-else class="danger">{{ $t(`${orderStatus}-order`) }}</span>
             </div>
             <div></div>
@@ -125,7 +125,7 @@
                             <div class="product-desc">
                                 <div class="product-title w300">
                                     <span>{{ getLangSpecifiedString(product.PRODUCT_NAME_EN, product.PRODUCT_NAME_AR)
-                                    }}</span>
+                                        }}</span>
                                 </div>
                                 <template v-if="isOfferProduct(product)">
                                     <div class="offer-detail" v-html="getOfferTag(product)"
@@ -141,7 +141,7 @@
                                         formatProductPrice(product.TOTAL_PRICE) }}</span>
                                     <template v-if="hasSomeDiscount(product)">
                                         <span class="obselete"> {{ formatProductPrice(product.ACTUAL_TOTAL_PRICE)
-                                        }}</span>
+                                            }}</span>
                                     </template>
                                 </div>
                             </div>
@@ -194,7 +194,7 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="input-field" v-else-if="order.REJECTION_DATE && orderStatus === 'rejected' ">
+                        <div class="input-field" v-else-if="order.REJECTION_DATE && orderStatus === 'rejected'">
                             <label for="">{{ $t('orderRejectionDateTime') }}</label>
                             <div class="field-part">
                                 <div class="input">{{ order.REJECTION_DATE }}
@@ -481,6 +481,14 @@
                                     </div>
                                 </div>
                             </div>
+                            <div class="input-field" v-if="order.SPECIAL_INSTRUCTIONS">
+                                <label for="">{{ $t('specialInstructions') }}</label>
+                                <div class="field-part">
+                                    <textarea  class="text-area"
+                                        v-model="order.SPECIAL_INSTRUCTIONS"></textarea>
+                                </div>
+                            </div>
+
                         </div>
                         <div class="payment-summary">
                             <div class="heading">
@@ -536,7 +544,9 @@
                     </div>
 
                     <div class="cancel-btn" v-if="canCancelOrder()">
-                        <button @click="cancelOrder()" v-if="orderStatus == 'active' || orderStatus=='preOrder'">{{ $t('cancelOrder') }}</button>
+                        <button @click="cancelOrder()" v-if="orderStatus == 'active' || orderStatus == 'preOrder'">{{
+                            $t('cancelOrder')
+                            }}</button>
                     </div>
                 </template>
 
@@ -2016,6 +2026,17 @@ export default {
                             font-weight: 400;
                             display: flex;
                             align-items: center;
+                        }
+                         .text-area {
+                            width: 100%;
+                            height: auto;
+                            color: #1C1C27;
+                            font-size: 16px;
+                            font-weight: 400;
+                            border: none;
+                            outline: none;
+                            resize: none;
+                            background: transparent;
                         }
                     }
                 }
