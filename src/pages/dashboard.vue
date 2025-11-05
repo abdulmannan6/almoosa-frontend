@@ -764,7 +764,7 @@ export default {
           }
         },
         (error) => {
-          this.openQueueSystemModal();
+          // this.openQueueSystemModal();
           if (!this.isAPIAborted(error))
             this.failureToast(
               error.response &&
