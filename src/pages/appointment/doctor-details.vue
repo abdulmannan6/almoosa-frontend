@@ -16,13 +16,14 @@
                   {{ getFullName(doctor) }}
                 </div>
                 <div class="doctor-details-card-header-right-info-speciality">
-                  {{
+                  {{ doctor.default_speciality[getLocaleKey("title")] }}
+                  <!-- {{
                     isBookingFlow || getIsReschedule
                       ? getBookingSelectedSpeciality
                         ? getBookingSelectedSpeciality[getLocaleKey("title")]
                         : parseDoctorSpeciality(doctor)
                       : parseDoctorSpeciality(doctor) || "N/A"
-                  }}
+                  }} -->
                 </div>
                 <div class="doctor-rating">
                   <div class="star-container">
@@ -294,7 +295,7 @@
                         {{ $t("doctorDetail.expertise") }}:
                       </div>
                       <template v-if="doctor[getLocaleKey('expertise')]">
-                        <div
+                        <!-- <div
                           class="hospital-address"
                           v-for="(expertise, eindex) in doctor[
                             getLocaleKey('expertise')
@@ -302,7 +303,8 @@
                           :key="'expertise-' + eindex + '-' + expertise.trim()"
                         >
                           {{ expertise }}
-                        </div>
+                        </div> -->
+                        <div class="expertise-text" v-html="formatExpertise(doctor[getLocaleKey('expertise')])"></div>
                       </template>
                       <template v-else>
                         <div class="hospital-address no-data pt-0">
@@ -460,7 +462,7 @@ export default {
       isNewBookingFlow: false,
       clinics: [],
       selectedClinic: {},
-      doctorClinic:{},
+      doctorClinic: {},
       availabilityDates: [],
       swiperOption: {
         direction: "vertical",
@@ -601,6 +603,10 @@ export default {
         13015: 15955,
       };
       return idMap[originalId] || originalId;
+    },
+    formatExpertise(text) {
+      if (!text) return "";
+      return text.replace(/\n/g, "<br>");
     },
 
     async initializeDoctorFromQuery(doctorId) {
@@ -1073,6 +1079,11 @@ export default {
 <style lang="scss" scoped>
 .doctor-rating :deep(.vue-star-rating-rating-text) {
   display: none !important;
+}
+
+.expertise-text {
+  font-family: DiodrumArabicMedium;
+  font-size: 1.25rem;
 }
 
 .doctor-rating {
