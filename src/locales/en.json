@@ -690,7 +690,8 @@
     "dischargeSummaryNATitle": "Discharge Summary",
     "dischargeSummaryNAText": "Discharge Summary is not uploaded right now. Please try again later",
     "attendanceCorrectionAvailable": "Attendance Correction Availability",
-    "prom": "PROM"
+    "prom": "PROM",
+    "myInvoice": "Visit Invoice"
   },
   "prom": {
     "title": "PROM",
@@ -826,7 +827,7 @@
     "doctorName": "Doctor Name",
     "speciality": "Speciality",
     "issuedDate": "Issued Date",
-    "submitted": "Your request has been successfully submitted",
+    "submitted": "Your request has been submitted",
     "reportId": "Report ID",
     "areYouSure": "Are you sure you want to request a report?",
     "requestStatus": "Request Status",

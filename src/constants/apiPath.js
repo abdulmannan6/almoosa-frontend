@@ -149,6 +149,7 @@ export const apiPath = {
 
     timeline: {
         sessions: (id) => getApiObject("get", "timelines?mrn_number=" + id, "v2"),
+        invoiceUrl: (id) => getApiObject("get", "timelines/invoice-list?encounter_id=" + id, "v2"),
         details: (mrn, id) => getApiObject("get", "timelines/details?mrn_number=" + mrn + "&id=" + id, "v2"),
     },
 
@@ -169,7 +170,7 @@ export const apiPath = {
         // renderReport: (lang, type, query) => getApiObject("get", `medical-reports/render/${lang}/${type}` + query),
         reportsWithLabAppointments: (id, type) => getApiObject("get", "medical-reports/" + type + "?report_id=" + id),
         renderNewReport: (id, type) => getApiObject("get", "medical-reports/fetch/" + type + "?report_id=" + id),
-
+        getConfig: getApiObject("get", "medical-reports/config"),
     },
 
     user: {

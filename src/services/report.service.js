@@ -1,12 +1,14 @@
 import { axios } from "./axios";
 import { apiPath } from "../constants/apiPath";
+import { get } from "core-js/core/dict";
 
 export const reportService = {
     getAppointmentsWithReports,
     getReportsWithAppointments,
     getReportUrl,
     getReportsWithLabAppointments,
-    getrenderNewReport
+    getrenderNewReport,
+    getConfig,
 }
 
 function getAppointmentsWithReports(id, type) {
@@ -42,5 +44,12 @@ function getrenderNewReport(id, type) {
     return axios({
         method: apiPath.reports.renderNewReport(id, type).method,
         url: apiPath.reports.renderNewReport(id, type).url,
+    })
+}
+
+function getConfig() {
+    return axios({
+        method: apiPath.reports.getConfig.method,
+        url: apiPath.reports.getConfig.url,
     })
 }

@@ -685,7 +685,8 @@
     "dischargeSummaryNATitle": "ملخص الخروج",
     "dischargeSummaryNAText": "لم يتم تحميل ملخص الخروج الآن. يرجى المحاولة مرة أخرى لاحقًا",
     "attendanceCorrectionAvailable": "إتاحة تصحيح الحضور",
-    "prom": "استبيان النتائج الصحية"
+    "prom": "استبيان النتائج الصحية",
+    "myInvoice": "فاتورة الزيارة"
   },
   "prom": {
     "title": "استبيان النتائج الصحية",
@@ -817,7 +818,7 @@
     "newReportRequest": "طلب تقرير جديد",
     "doctorName": "اسم الدكتور",
     "speciality": "تخصص",
-    "submitted": "تم تقديم طلبك بنجاح",
+    "submitted": " لقد تم تقديم طلبك",
     "issuedDate": "تاريخ الإصدار",
     "reportId": "معرّف التقرير",
     "areYouSure": "هل أنت متأكد أنك تريد طلب تقرير؟",
