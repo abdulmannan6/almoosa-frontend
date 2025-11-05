@@ -1497,5 +1497,15 @@
   "pickupNowNotAvailable": "خدمة الاستلام الفوري غير متاحة حالياً. يرجى اختيار خيار استلام أو توصيل آخر.",
   "normalDeliveryNotAvailable": "خدمة التوصيل العادي غير متاحة حالياً. يرجى اختيار خيار توصيل أو استلام آخر.",
   "fastDeliveryNotAvailable": "خدمة التوصيل السريع غير متاحة حالياً. يرجى اختيار خيار توصيل أو استلام آخر.",
-  "fastDeliveryTimeExceeded": "التوصيل السريع غير متاح لأن الوقت المحدد قريب جدًا من وقت إغلاق الصيدلية."
+  "fastDeliveryTimeExceeded": "التوصيل السريع غير متاح لأن الوقت المحدد قريب جدًا من وقت إغلاق الصيدلية.",
+    "selectMethodTitle": "اختر طريقة الشحن",
+    "methodNote": "قد يختلف توفر المنتجات حسب الموقع",
+    "homeDelivery": "التوصيل إلى المنزل",
+    "storePickup": "الاستلام من المتجر",
+    "selectDeliveryAddress": "اختر عنوان التوصيل",
+    "selectBranchOptional": "اختر الفرع (اختياري)",
+    "selectBranchHelper": "اختر فرعًا لاستلام طلبك",
+    "addNewAddress": "+ إضافة عنوان جديد",
+    "confirm": "تأكيد",
+    "continue": "متابعة"
 }

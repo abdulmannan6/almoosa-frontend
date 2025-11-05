@@ -1407,5 +1407,16 @@
 "pickupNowNotAvailable": "Pickup Now is currently unavailable. Please choose another pickup or delivery option.",
 "normalDeliveryNotAvailable": "Normal Delivery is currently unavailable. Please choose another delivery or pickup option.",
 "fastDeliveryNotAvailable": "Fast Delivery is currently unavailable. Please choose another delivery or pickup option.",
-"fastDeliveryTimeExceeded": "Fast Delivery is not available because the selected time is too close to the pharmacy closing time."
+"fastDeliveryTimeExceeded": "Fast Delivery is not available because the selected time is too close to the pharmacy closing time.",
+   "selectMethodTitle": "Select your Shipping method",
+    "methodNote": "Product availability may differ based on location",
+    "homeDelivery": "Home Delivery",
+    "storePickup": "Store PickUp",
+    "selectDeliveryAddress": "Select Delivery Address",
+    "selectBranchOptional": "Select Branch (Optional)",
+    "selectBranchHelper": "Choose a branch to pick up your order",
+    "addNewAddress": "+ Add New Address",
+    "confirm": "Confirm",
+    "continue": "Continue"
+
 }

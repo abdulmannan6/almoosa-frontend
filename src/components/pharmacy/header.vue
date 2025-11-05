@@ -10,6 +10,13 @@
       </div>
     </div>
 
+    <div class="before-search">
+      <div class="shipping-trigger" @click="toggleShippingDialog(true)">
+        <span class="loc-icon" aria-hidden="true"></span>
+        <span class="label">Home AL-KHOBAR Asharqia</span>
+        <span class="chev" aria-hidden="true"></span>
+      </div>
+    </div>
     <div class="middle-section">
       <div class="search-field-wrapper">
         <div class="icon cp" @click="handleSearch">
@@ -130,6 +137,16 @@
         </div>
       </div>
     </div>
+    <!-- Shipping dialog must stay inside the single root element (Vue 2) -->
+    <selecting-shipping-method
+      v-if="openShippingDialog"
+      @close="toggleShippingDialog(false)"
+      @confirm="onShippingConfirm"
+      @add-address="onAddAddress"
+      @select-method="onSelectMethod"
+      @select-address="onSelectAddress"
+      @select-branch="onSelectBranch"
+    />
   </div>
 </template>
 
@@ -367,10 +384,15 @@ import { mapActions, mapGetters } from "vuex";
 import { EPharmacyService, userService } from "../../services";
 import Notifications from "../notifications";
 import ChangePasswordModal from "../../pages/change-password-modal.vue";
+import SelectingShippingMethod from "./dialogs/selecting-shipping-method.vue";
 export default {
   name: "Search",
   data() {
     return {
+
+      // this is for shipping method dialog
+      openShippingDialog: false,
+      
       terms: "",
       searchOpen: false,
       searchResult: false,
@@ -398,6 +420,7 @@ export default {
   components: {
     Notifications,
     ChangePasswordModal,
+    SelectingShippingMethod
   },
   computed: {
     ...mapGetters("pharmacy", ['cartCount', 'supportUnreadCount', 'orderChatUnreadCount']),
@@ -406,6 +429,20 @@ export default {
     }
   },
   methods: {
+     toggleShippingDialog(val) { 
+      this.openShippingDialog = (typeof val === 'boolean') ? val : !this.openShippingDialog
+    },
+       onShippingConfirm(payload) {
+      // payload: { method: 'home'|'store', value: string }
+      // Example: persist selection then close
+      // if (payload.method === 'home') userService.setDeliveryAddress(payload.value);
+      this.openShippingDialog = false;
+    },
+    onAddAddress() { /* open add-address flow */ },
+    onSelectMethod(m) { /* optional */ },
+    onSelectAddress(a) { /* optional */ },
+    onSelectBranch(b) { /* optional */ },
+
     ...mapActions("pharmacy", ["setSupportUnreadCount", 'setOrderChatUnreadCount']),
     getSupportChatUnreadCount() {
       userService.getUnreadMessage('').then((response) => {
@@ -794,13 +831,49 @@ export default {
   align-items: center;
 }
 
+.before-search {
+  display: flex;
+  align-items: center;
+  margin-right: 12px;
+
+  .shipping-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    color: #ffffff;
+    font-weight: 600;
+
+    .loc-icon {
+      width: 16px; height: 16px; display: inline-block;
+      color: #6ab654; background-color: currentColor;
+      -webkit-mask-image: url('~@/assets/images/shipping-images/location.svg.svg');
+      mask-image: url('~@/assets/images/shipping-images/location.svg.svg');
+      -webkit-mask-repeat: no-repeat; -webkit-mask-position: center; -webkit-mask-size: contain;
+      mask-repeat: no-repeat; mask-position: center; mask-size: contain;
+    }
+
+    .label { color: #ffffff; }
+
+    .chev {
+      width: 12px; height: 12px; display: inline-block;
+      color: #6ab654; background-color: currentColor;
+      -webkit-mask-image: url('~@/assets/images/pharmacy/chevron_backward.svg');
+      mask-image: url('~@/assets/images/pharmacy/chevron_backward.svg');
+      -webkit-mask-repeat: no-repeat; -webkit-mask-position: center; -webkit-mask-size: contain;
+      mask-repeat: no-repeat; mask-position: center; mask-size: contain;
+      transform: rotate(-90deg);
+    }
+  }
+}
+
 .middle-section {
   @media screen and (max-width:915px) {
     width: 100%;
   }
 
   .search-field-wrapper {
-    width: 620px;
+    width: 320px;
     height: 56px;
     padding: 0 1em;
     background: #1C1C27;
