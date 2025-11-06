@@ -173,6 +173,9 @@ import ProductsSearch from "../pages/pharmacy/products-search.vue";
 import OfferDetail from '../pages/pharmacy/offer-detail.vue';
 import OrderChat from '../pages/pharmacy/order-chat.vue';
 
+// phase 2 components 
+import SelectLocationMap from '../pages/pharmacy/select-loction-map.vue';
+
 
 Vue.use(Router);
 
@@ -1710,6 +1713,16 @@ const routes = [
           title: 'Preorder Chat | Almoosa Health Group'
         }
       },
+      {
+        path: 'select-location-map',
+        component: SelectLocationMap,
+        name: 'Select Location Map',
+        meta: {
+          public: false,
+          title: 'Select Location Map | Almoosa Health Group'
+        }
+      },
+    
     ]
   },
   {

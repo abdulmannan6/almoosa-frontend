@@ -30,7 +30,6 @@
           <span v-if="selectedMethod === 'home'">{{ $t('selectDeliveryAddress') }}</span>
           <span v-else class="with-tip">
             {{ $t('selectBranchOptional') }}
-            <!-- <span class="tip" :title="$t('selectBranchHelper')">i</span> -->
           </span>
         </div>
 
@@ -48,9 +47,8 @@
             </span>
           </button>
 
-          <button v-if="selectedMethod === 'home'" type="button" class="option add-new" @click="$emit('add-address')">
-            <span class="left">
-              <span class="plus">+</span>
+          <button v-if="selectedMethod === 'home'" type="button" class="option add-new" @click="goToAddAddress()">
+            <span class="left" >
               <span class="text">{{ $t('addNewAddress') }}</span>
             </span>
           </button>
@@ -90,6 +88,7 @@ export default {
     };
   },
   computed: {
+   
     activeList() {
       return this.selectedMethod === 'home' ? this.addresses : this.branches;
     },
@@ -98,6 +97,10 @@ export default {
     },
   },
   methods: {
+     goToAddAddress() {
+      this.$router.push({ name: 'Select Location Map' });
+      this.$emit('close');
+    },
     selectMethod(m) {
       this.selectedMethod = m;
       this.$emit('select-method', m);
@@ -358,14 +361,14 @@ $soft: #f4f6f8;
           }
 
           &.add-new {
-            border-style: dashed;
+            border-style: dotted;
             background: $soft;
 
             .plus {
               width: 20px;
               height: 20px;
               border-radius: 50%;
-              border: 1px solid #cbd5e1;
+              border: 1px solid #D1D5DC;
               display: inline-flex;
               align-items: center;
               justify-content: center;

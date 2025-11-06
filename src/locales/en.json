@@ -1417,6 +1417,15 @@
     "selectBranchHelper": "Choose a branch to pick up your order",
     "addNewAddress": "+ Add New Address",
     "confirm": "Confirm",
-    "continue": "Continue"
-
+    "continue": "Continue",
+    "addShippingAddress": "Add Shipping Address",
+    "searchLocation": "Search Location",
+    "searchOrMovePin": "Search or move pin to change the location",
+    "addressType": "Address type",
+    "home": "Home",
+    "work": "Work",
+    "other": "Other",
+    "enterTheAddressType": "Enter the address type",
+    "address": "Address",
+    "confirmLocation": "Confirm Location"
 }
