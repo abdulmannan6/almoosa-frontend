@@ -1722,6 +1722,15 @@ const routes = [
           title: 'Select Location Map | Almoosa Health Group'
         }
       },
+       {
+        path: 'map-order',
+        component: MapOrder,
+        name: 'Map Order',
+        meta: {
+          public: false,
+          title: 'Select Location Map | Almoosa Health Group'
+        }
+      },
     
     ]
   },
@@ -1757,6 +1766,7 @@ import MyAccount from "../pages/pharmacy/my-account.vue";
 import OrderDetail from "../pages/pharmacy/order-detail.vue";
 import UserRegister from "../pages/authentication/user-register.vue";
 import ReturnPolicy from "../pages/pharmacy/return-policy.vue";
+import MapOrder from "../pages/pharmacy/map-order.vue";
 
 router.beforeEach((to, from, next) => {
   previousRoute = from;

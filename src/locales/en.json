@@ -1427,5 +1427,12 @@
     "other": "Other",
     "enterTheAddressType": "Enter the address type",
     "address": "Address",
-    "confirmLocation": "Confirm Location"
+    "confirmLocation": "Confirm Location",
+  "selectBranch": "Select Branch",
+  "available": "Available",
+  "partiallyAvailable": "Partially Available",
+  "selectPickupStore": "Select Pickup store",
+  "choosePharmacyFromListOrMap": "Choose a pharmacy from the list below or from the map",
+  "nearestToYou": "Nearest to you",
+  "viewProducts": "View Products"
 }

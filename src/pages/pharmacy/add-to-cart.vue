@@ -429,6 +429,8 @@
               </button>
             </div>
           </template>
+                 <!-- this is dummy button for just showing scrreen and nothing  to do with orignal work  and flow -->
+               <button @click="goToSeeOrderLocation()">goto order with map and status</button>
         </div>
       </div>
     </div>
@@ -538,6 +540,14 @@ export default {
     }
   },
   methods: {
+  //  phase 2 work 
+  goToSeeOrderLocation(){
+    this.$router.push({ name: "Map Order" });
+  }
+,
+
+
+
     ...mapActions("pharmacy", [
       "removeOrderData",
       "setOrderData",

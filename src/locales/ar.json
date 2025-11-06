@@ -1511,5 +1511,12 @@
   "other": "آخر",
   "enterTheAddressType": "أدخل نوع العنوان",
   "address": "العنوان",
-  "confirmLocation": "تأكيد الموقع"
+  "confirmLocation": "تأكيد الموقع",
+  "selectBranch": "اختر الفرع",
+  "available": "متوفر",
+  "partiallyAvailable": "متوفر جزئياً",
+  "selectPickupStore": "اختر متجر الاستلام",
+  "choosePharmacyFromListOrMap": "اختر صيدلية من القائمة أدناه أو من الخريطة",
+  "nearestToYou": "الأقرب إليك",
+  "viewProducts": "عرض المنتجات"
 }
