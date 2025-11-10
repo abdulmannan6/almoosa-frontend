@@ -1434,5 +1434,6 @@
   "selectPickupStore": "Select Pickup store",
   "choosePharmacyFromListOrMap": "Choose a pharmacy from the list below or from the map",
   "nearestToYou": "Nearest to you",
-  "viewProducts": "View Products"
+  "viewProducts": "View Products",
+  "hideProducts": "Hide Products"
 }

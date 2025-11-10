@@ -11,18 +11,20 @@
 
         <div class="panel">
             <div class="panel-header">
-                <button class="back-btn" @click="$router.back()"></button>
-                <span>{{ $t('selectBranch') || 'Select Branch' }}</span>
+                <button class="back-btn" @click="$router.back()">
+                    <span class="icon-dark" aria-hidden="true"></span>
+                </button>
+                <span>{{ $t('selectBranch')  }}</span>
             </div>
 
             <div class="legend">
-                <div class="pill available"><span class="dot"></span>{{ $t('available') || 'Available' }}</div>
-                <div class="pill partial"><span class="dot"></span>{{ $t('partiallyAvailable') || 'Partially Available' }}</div>
-                <div class="pill out"><span class="dot"></span>{{ $t('outOfStock') || 'Out of stock' }}</div>
+                <div class="pill available"><span class="dot"></span>{{ $t('available')  }}</div>
+                <div class="pill partial"><span class="dot"></span>{{ $t('partiallyAvailable') }}</div>
+                <div class="pill out"><span class="dot"></span>{{ $t('outOfStock')  }}</div>
             </div>
 
-            <div class="section-title">{{ $t('selectPickupStore') || 'Select Pickup store' }}</div>
-            <div class="section-sub">{{ $t('choosePharmacyFromListOrMap') || 'Choose a pharmacy from the list below or from the map' }}</div>
+            <div class="section-title">{{ $t('selectPickupStore') }}</div>
+            <div class="section-sub">{{ $t('choosePharmacyFromListOrMap')  }}</div>
 
             <div class="store-list">
                 <label v-for="store in branches" :key="store.id" class="store-card"
@@ -30,11 +32,9 @@
                     <div class="store-top">
                         <input class="sr-only" type="radio" name="branch" :value="store.id"
                             v-model="selectedBranchId" />
-                        <div class="select-dot" :class="{ active: selectedBranchId === store.id }">
-                            <span class="tick" v-if="selectedBranchId === store.id">✓</span>
-                        </div>
+                        <div class="select-dot" :class="{ active: selectedBranchId === store.id }"></div>
                         <div class="distance">{{ store.distance }} km</div>
-                        <div v-if="store.nearest" class="nearest">{{ $t('nearestToYou') || 'Nearest to you' }}</div>
+                        <div v-if="store.nearest" class="nearest">{{ $t('nearestToYou')  }}</div>
                         <div class="status" :class="store.status">
                             <span class="dot"></span>
                             <span>{{ statusLabel(store.status) }}</span>
@@ -43,14 +43,49 @@
                     <div class="store-name">{{ store.name }}</div>
                     <div class="store-meta">
                         <!-- <img class="clock" src="../../assets/images/pharmacy/clock" alt="" /> -->
-                        <span>{{ store.timings }}</span>
-                        <span class="days">{{ store.days }}</span>
+                        <div class="left-side">
+                            <span>{{ store.timings }}</span>
+                            <span class="days">{{ store.days }}</span>
+                        </div>
+
+                        <div class="actions">
+                            <button type="button" class="view-products" @click.stop="toggleProducts(store.id)">
+                                {{ isExpanded(store.id) ? ($t('hideProducts')) : ($t('viewProducts')) }}
+                                <span class="caret">{{ isExpanded(store.id) ? '▴' : '▾' }}</span>
+                            </button>
+                        </div>
                     </div>
-                    <div class="actions">
-                        <button type="button" class="view-products">
-                            {{ $t('viewProducts') || 'View Products' }}
-                            <span class="caret">▾</span>
-                        </button>
+
+
+                    <div class="product-list" v-if="isExpanded(store.id)">
+                        <div class="product-item" v-for="(p, idx) in getProductsForStore(store.id)" :key="p.id">
+                            <div class="pi-left">
+                                <div class="pi-img">
+                                    <img :src="p.image" alt="" />
+                                </div>
+                                <div class="pi-info">
+                                    <div class="pi-title w200">{{ p.title }}</div>
+                                    <div class="pi-tags">
+                                        <span class="presc-req" v-if="p.presc">{{ $t('prescriptionNeeded')  }}</span>
+                                    </div>
+                                    <div class="pi-qty">
+                                        <div class="operator" :class="{ disabled: p.qty <= 1 }"
+                                            @click.stop="decQty(store.id, idx)">−</div>
+                                        <div class="quantity"><span>{{ p.qty }}</span></div>
+                                        <div class="operator" @click.stop="incQty(store.id, idx)">+</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="pi-right">
+                                <div class="pi-delete" @click.stop="removeProduct(store.id, idx)">
+                                    <img src="../../assets/images/pharmacy/delete-icon.svg" alt="delete" />
+                                </div>
+                                <div class="pi-price" dir="ltr">
+                                    <img class="currency" src="../../assets/images/pharmacy/riyal-green.svg" alt="" />
+                                    <span>{{ formatPrice(p.price) }}</span>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </label>
             </div>
@@ -88,6 +123,17 @@ export default {
                 { id: 3, distance: 2.62, nearest: false, status: 'out', name: 'Al Yahya District - Dhahran Rd - Before Jarir Bookstore - Hofuf', timings: '7:00 A.M - 3:00 A.M', days: 'Mon - Fri' },
             ],
             selectedBranchId: 1,
+            expanded: {},
+            storeProducts: {
+                1: [
+                    { id: 'p1', title: 'Blood Pressure Monitor Arm Wide Cuff N85', price: 157.96, qty: 3, image: require('../../assets/images/pharmacy/product-placeholder.png'), presc: false },
+                    { id: 'p2', title: 'Rennie Fast & Effective ...', price: 17.20, qty: 5, image: require('../../assets/images/pharmacy/product-placeholder.png'), presc: true },
+                ],
+                2: [
+                    { id: 'p3', title: 'Generic Product A', price: 45.00, qty: 1, image: require('../../assets/images/pharmacy/product-placeholder.png'), presc: false },
+                ],
+                3: []
+            }
         }
     },
     mounted() {
@@ -165,6 +211,30 @@ export default {
             if (status === 'partial') return this.$t('partiallyAvailable') || 'Partially Available'
             return this.$t('outOfStock') || 'Out of Stock'
         },
+        toggleProducts(id) {
+            this.$set(this.expanded, id, !this.expanded[id]);
+        },
+        isExpanded(id) {
+            return !!this.expanded[id];
+        },
+        getProductsForStore(id) {
+            return this.storeProducts[id] || [];
+        },
+        incQty(storeId, idx) {
+            const list = this.getProductsForStore(storeId);
+            if (list[idx]) list[idx].qty++;
+        },
+        decQty(storeId, idx) {
+            const list = this.getProductsForStore(storeId);
+            if (list[idx] && list[idx].qty > 1) list[idx].qty--;
+        },
+        removeProduct(storeId, idx) {
+            const list = this.getProductsForStore(storeId);
+            if (list[idx]) list.splice(idx, 1);
+        },
+        formatPrice(val) {
+            return (+val).toFixed(2);
+        }
     },
 }
 </script>
@@ -207,6 +277,24 @@ export default {
             gap: 175px;
             font-weight: 600;
             margin-bottom: 12px;
+
+            .back-btn {
+                background: transparent;
+                border: 0;
+                padding: 0;
+                display: inline-flex;
+                align-items: center;
+
+                .icon-dark {
+                    width: 9px;
+                    height: 16px;
+                    display: inline-block;
+                    background-color: #1C1C27;
+                    -webkit-mask: url('../../assets/images/pharmacy/chevron_backward.svg') no-repeat center / contain;
+                    mask: url('../../assets/images/pharmacy/chevron_backward.svg') no-repeat center / contain;
+                }
+
+            }
         }
 
         .legend {
@@ -218,7 +306,7 @@ export default {
             margin-bottom: 12px;
             padding: 8px 12px;
             background: #f8fafc;
-            border: 1px solid #e5e7eb;
+            border-bottom: 1px solid #e5e7eb;
             border-radius: 12px;
             box-shadow: 0 1px 0 rgba(0, 0, 0, 0.03);
 
@@ -241,7 +329,7 @@ export default {
                 }
 
                 &.partial .dot {
-                    background: #f59e0b;
+                    background: #FFC107;
                 }
 
                 &.out .dot {
@@ -251,7 +339,8 @@ export default {
         }
 
         .section-title {
-            font-weight: 700;
+            font-size: 16px;
+            font-weight: 400;
             color: #0f172a;
             margin-bottom: 4px;
         }
@@ -323,10 +412,10 @@ export default {
             background: #fff;
             box-shadow: 0 1px 2px rgba(0, 0, 0, .04);
 
-            &.selected {
-                border-color: rgba(34, 197, 94, 0.45);
-                box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.08);
-            }
+            // &.selected {
+            //     // border-color: rgba(34, 197, 94, 0.45);
+            //     box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.08);
+            // }
         }
 
         .store-top {
@@ -356,12 +445,28 @@ export default {
                 align-items: center;
                 justify-content: center;
                 background: #fff;
+                position: relative;
+                cursor: pointer;
             }
 
             .select-dot.active {
-                background: #16a34a;
-                border-color: #16a34a;
+                background: #6AB654;
+                border-color: #6AB654;
                 color: #fff;
+            }
+
+            .select-dot.active::after {
+                content: '';
+                position: absolute;
+                width: 13px;
+                height: 6px;
+                border: 2px solid #fff;
+                border-top: 0;
+                border-right: 0;
+                -webkit-transform: rotate(-45deg);
+                transform: rotate(-52deg);
+                top: 7px;
+                left: 6px;
             }
 
             .tick {
@@ -377,9 +482,9 @@ export default {
 
             .nearest {
                 margin-left: 6px;
-                font-size: 12px;
-                color: #16a34a;
-                font-weight: 700;
+                font-size: 14px;
+                color: #6A7282;
+                font-weight: 400;
             }
 
             .status {
@@ -410,8 +515,8 @@ export default {
             }
 
             .status.partial {
-                color: #92400e;
-                border: 2px solid #f59e0b;
+                color: #FFC107;
+                border: 2px solid #FFC107;
             }
 
             .status.partial .dot {
@@ -439,19 +544,24 @@ export default {
         .store-meta {
             display: flex;
             align-items: center;
+            justify-content: space-between;
             gap: 8px;
             color: #64748b;
             font-size: 12px;
+
+            .left-side {
+                .store-meta .days {
+                    margin-left: 8px;
+                }
+
+                .clock {
+                    width: 16px;
+                    height: 16px;
+                }
+
+            }
         }
 
-        .store-meta .days {
-            margin-left: 8px;
-        }
-
-        .clock {
-            width: 16px;
-            height: 16px;
-        }
 
         .actions {
             display: flex;
@@ -463,7 +573,7 @@ export default {
             background: #6AB654;
             color: #fff;
             border: 0;
-            border-radius: 8px;
+            border-radius: 2px;
             padding: 6px 10px;
             font-weight: 400;
             display: inline-flex;
@@ -474,6 +584,131 @@ export default {
 
         .view-products .caret {
             opacity: .9;
+        }
+
+        /* Product list under each store */
+        .product-list {
+            margin-top: 10px;
+            padding-top: 8px;
+            border-top: 1px dashed #e2e8f0;
+            display: grid;
+            gap: 10px;
+        }
+
+        .product-item {
+            display: flex;
+            align-items: stretch;
+            gap: 10px;
+        }
+
+        .product-item+.product-item {
+            padding-top: 10px;
+            border-top: 1px solid #f1f5f9;
+        }
+
+        .pi-left {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex: 1;
+        }
+
+        .pi-img {
+            width: 64px;
+            height: 64px;
+            border-radius: 8px;
+            overflow: hidden;
+            background: #f8fafc;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .pi-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .pi-info {
+            display: grid;
+            gap: 6px;
+        }
+
+        .pi-title {
+            font-size: 14px;
+            color: #0f172a;
+        }
+
+        .pi-tags .presc-req {
+            color: #6AB654;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .pi-qty {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .pi-qty .operator {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: #fff;
+            border: 1px solid #6AB654;
+            color: #6AB654;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-weight: 700;
+        }
+
+        .pi-qty .operator.disabled {
+            border-color: #cbd5e1;
+            color: #94a3b8;
+            pointer-events: none;
+        }
+
+        .pi-qty .quantity {
+            min-width: 28px;
+            text-align: center;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        .pi-right {
+            margin-left: auto;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            justify-content: space-between;
+        }
+
+        .pi-price {
+            color: #6AB654;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+
+            span {
+                font-size: 16px;
+                margin-bottom: 8px;
+            }
+        }
+
+        .pi-price .currency {
+            width: 14px;
+            height: 14px;
+        }
+
+        .pi-delete img {
+            width: 20px;
+            height: 20px;
         }
 
         .confirm {

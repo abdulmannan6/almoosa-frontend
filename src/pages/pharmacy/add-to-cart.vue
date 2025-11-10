@@ -422,6 +422,8 @@
               <button @click="goToDeliveryMethod()" class="w500">
                 {{ $t("selectShippingMethod") }}
               </button>
+                     <!-- this is dummy button for just showing scrreen and nothing  to do with orignal work  and flow -->
+               <button class="delivery-method-btn" style="margin-top:10px;"  @click="goToSeeOrderLocation()">goto order with map and status</button>
             </div>
             <div class="delivery-method-btn" v-else>
               <button @click="handleCheckout()" class="w500">
@@ -429,8 +431,7 @@
               </button>
             </div>
           </template>
-                 <!-- this is dummy button for just showing scrreen and nothing  to do with orignal work  and flow -->
-               <button @click="goToSeeOrderLocation()">goto order with map and status</button>
+          
         </div>
       </div>
     </div>

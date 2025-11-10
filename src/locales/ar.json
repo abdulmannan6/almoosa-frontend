@@ -1518,5 +1518,6 @@
   "selectPickupStore": "اختر متجر الاستلام",
   "choosePharmacyFromListOrMap": "اختر صيدلية من القائمة أدناه أو من الخريطة",
   "nearestToYou": "الأقرب إليك",
-  "viewProducts": "عرض المنتجات"
+  "viewProducts": "عرض المنتجات",
+  "hideProducts": "إخفاء المنتجات"
 }

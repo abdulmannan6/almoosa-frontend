@@ -18,9 +18,9 @@
     <div class="panel">
       <div class="panel-header">
         <button class="back-btn" @click="$router.back()">
-          <!-- <img src="../../assets/images/pharmacy/left-arrow.svg" alt="" /> -->
+          <span class="icon-dark" aria-hidden="true"></span>
         </button>
-        <span>{{ $t('addShippingAddress') || 'Add Shipping Address' }}</span>
+        <span>{{ $t('addShippingAddress')  }}</span>
       </div>
 
       <div class="field search">
@@ -31,7 +31,7 @@
           ref="autocomplete"
         >
           <img src="../../assets/images/header/white-search.svg" />
-          <input :placeholder="$t('searchLocation') || 'Search Location'" />
+          <input :placeholder="$t('searchLocation') " />
         </GmapAutocomplete>
         <button class="loc-btn" @click="useMyLocation">
                  <img src="../../assets/images/pharmacy/gps.svg" alt="" />
@@ -41,30 +41,30 @@
 
       <div class="hint">
         <img src="../../assets/images/pharmacy/green-location.svg" alt="" />
-        <span>{{ $t('searchOrMovePin') || 'Search or move pin to change the location' }}</span>
+        <span>{{ $t('searchOrMovePin') }}</span>
       </div>
 
       <div class="address-type">
-        <div class="title">{{ $t('addressType') || 'Address type' }}</div>
+        <div class="title">{{ $t('addressType') }}</div>
         <div class="types radio-content">
-          <label class="pill">
+          <label class="pill" :class="{ active: addressType === 'home' }">
             <input type="radio" value="home" v-model="addressType" />
-            <span>{{ $t('home') || 'Home' }}</span>
+            <span>{{ $t('home')}}</span>
           </label>
-          <label class="pill">
+          <label class="pill" :class="{ active: addressType === 'work' }">
             <input type="radio" value="work" v-model="addressType" />
-            <span>{{ $t('work') || 'Work' }}</span>
+            <span>{{ $t('work') }}</span>
           </label>
-          <label class="pill">
+          <label class="pill" :class="{ active: addressType === 'other' }">
             <input type="radio" value="other" v-model="addressType" />
-            <span>{{ $t('other') || 'Other' }}</span>
+            <span>{{ $t('other') }}</span>
           </label>
         </div>
       </div>
 
       <div class="field">
         <input
-          :placeholder="$t('enterTheAddressType') || 'Enter the address type'"
+          :placeholder="$t('enterTheAddressType')"
           v-model="otherType"
           :disabled="addressType !== 'other'"
         />
@@ -72,14 +72,14 @@
 
       <div class="field">
         <input
-          :placeholder="$t('address') || $t('profile.address') || 'Address'"
+          :placeholder="$t('address') || $t('profile.address')"
           v-model="addressText"
           disabled
         />
       </div>
 
       <button class="confirm" @click="confirmLocation">
-        {{ $t('confirmLocation') || 'Confirm Location' }}
+        {{ $t('confirmLocation')}}
       </button>
     </div>
   </div>
@@ -212,9 +212,14 @@ export default {
     .panel-header {
       display: flex;
       align-items: center;
-      gap: 8px;
+      justify-content: start;
+
+      gap: 85px;
       font-weight: 600;
       margin-bottom: 12px;
+      span{
+        font-size: 16px;
+      }
     }
 
     .back-btn {
@@ -223,6 +228,15 @@ export default {
       padding: 0;
       display: inline-flex;
       align-items: center;
+      .icon-dark {
+        width: 9px;
+         height: 16px;
+        display: inline-block;
+        background-color: #1C1C27;
+        -webkit-mask: url('../../assets/images/pharmacy/chevron_backward.svg') no-repeat center / contain;
+        mask: url('../../assets/images/pharmacy/chevron_backward.svg') no-repeat center / contain;
+      }
+
     }
 
     .field {
@@ -274,8 +288,9 @@ export default {
 
     .address-type {
       .title {
-        font-size: 12px;
-        color: #334155;
+        font-size: 16px;
+        color: #090909;
+        font-weight: 400;
         margin-bottom: 8px;
       }
 
@@ -292,14 +307,39 @@ export default {
             align-items: center;
             gap: 6px;
             padding: 8px 12px;
+            background-color: #FFFFFF;
             border: 1px solid #cbd5e1;
-            border-radius: 999px;
+            border-radius: 10px;
             cursor: pointer;
             user-select: none;
+            width:103px;
 
-            input { accent-color: #16a34a; }
-            span { font-size: 14px; font-weight: 400; }
+            input[type='radio'] {
+              appearance: none;
+              width: 16px;
+              height: 16px;
+              border: 2px solid #cbd5e1;
+              border-radius: 50%;
+              display: inline-grid;
+              place-content: center;
+              background: #fff;
+            }
+            input[type='radio']::before {
+              content: '';
+              width: 8px;
+              height: 8px;
+              border-radius: 50%;
+              transform: scale(0);
+              transition: transform 0.12s ease-in-out;
+              background-color: #6AB654;
+            }
+            input[type='radio']:checked { border-color: #6AB654; }
+            input[type='radio']:checked::before { transform: scale(1); }
+            span { font-size: 14px; font-weight: 400;margin-top:-2px }
           }
+          .pill.active { border-color: #6AB654;            border: 1px solid #6AB654;
+ }
+          .pill.active span { color: #6AB654; }
         }
       }
     }

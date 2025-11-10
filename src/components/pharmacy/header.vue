@@ -858,6 +858,7 @@ export default {
     .chev {
       width: 12px; height: 12px; display: inline-block;
       color: #6ab654; background-color: currentColor;
+          margin-top: 8px;
       -webkit-mask-image: url('~@/assets/images/pharmacy/chevron_backward.svg');
       mask-image: url('~@/assets/images/pharmacy/chevron_backward.svg');
       -webkit-mask-repeat: no-repeat; -webkit-mask-position: center; -webkit-mask-size: contain;
