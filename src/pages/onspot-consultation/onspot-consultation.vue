@@ -177,7 +177,8 @@ export default {
     },
     withdrawRequest() {
       if (this.$socket) {
-        this.$socket.emit("remove-request-consultation");
+        this.$socket.disconnect();
+        // this.$socket.emit("remove-request-consultation");
       }
       this.removeSocketListners();
     },
