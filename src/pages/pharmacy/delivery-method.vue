@@ -43,7 +43,9 @@
               </div>
               <div class="description w200">
                 <span>{{ $t("if-total-amount-gte-to") }}</span>
-                <span class="amount w500">{{ $t("SAR") }} {{ freeDeliveryAmount }}</span>
+                <span class="amount w500">
+                  <img src="../../assets/images/pharmacy/riyal-green.svg" alt="">
+                  {{ freeDeliveryAmount }}</span>
                 <span>{{ $t("then-shopping-is-free") }}</span>
               </div>
             </div>
@@ -82,7 +84,9 @@
                   fastDeliveryDetail.VALUE_AR
                 )
                   "></span>
-                <span class="amount w500">{{ $t("SAR") }} {{ fastDeliveryCharges.VALUE_NUMERIC }}</span>
+                <span class="amount w500">
+                  <img src="../../assets/images/pharmacy/riyal-green.svg" alt="">
+                  {{ fastDeliveryCharges.VALUE_NUMERIC }}</span>
                 <span>{{ $t("will be apply") }}</span>
               </div>
             </div>
@@ -562,14 +566,14 @@ export default {
         !this.pharmacySchedule.length ||
         !Object.keys(this.orderTimeSettings).length || (!this.pickupNowDetail || !this.pickupNowDetail.STATUS)
       )
-        return false;
+        return null;
       const now = new Date();
       const dayIndex = now.getDay();
       const day = this.pharmacySchedule[dayIndex];
       const openingTimeStr = day.OPENING_TIME;
       const closingTimeStr = day.CLOSING_TIME;
       if (day.IS_CLOSE) {
-        return false;
+        return 0;
       } else {
         const minTime = this.orderTimeSettings.pickupNowMinTime.value;
         const minTimeUnit = this.orderTimeSettings.pickupNowMinTime.unit;
@@ -587,13 +591,15 @@ export default {
       }
     },
     isNormalDeliveryAllowed() {
-      return Object.keys(this.homeDeliveryDetail).length && this.homeDeliveryDetail.STATUS
+      const isAllowed = Object.keys(this.homeDeliveryDetail).length && this.homeDeliveryDetail.STATUS;
+      return isAllowed || null;
     },
     isRegularPickupAllowed() {
-      return Object.keys(this.regularPickupDetail).length && this.regularPickupDetail.STATUS
+      const isAllowed = Object.keys(this.regularPickupDetail).length && this.regularPickupDetail.STATUS
+      return isAllowed || null;
     },
     isFastDeliveryAllowed() {
-      if (!this.pharmacySchedule.length || !Object.keys(this.orderTimeSettings).length || (!this.fastDeliveryDetail || !this.fastDeliveryDetail.STATUS)) return false;
+      if (!this.pharmacySchedule.length || !Object.keys(this.orderTimeSettings).length || (!this.fastDeliveryDetail || !this.fastDeliveryDetail.STATUS)) return null;
       const now = new Date();
       const dayIndex = now.getDay();
       const day = this.pharmacySchedule[dayIndex];
@@ -601,7 +607,7 @@ export default {
       const closingTimeStr = day.CLOSING_TIME;
       let isTodayClose = this.pharmacySchedule.length ? day.IS_CLOSE : false;
       if (isTodayClose) {
-        return false;
+        return 0;
       } else {
         const minTime = this.orderTimeSettings.fastDeliveryMinTime.value;
         const minTimeUnit = this.orderTimeSettings.fastDeliveryMinTime.unit;
@@ -630,9 +636,11 @@ export default {
       if (deliveryType === 'pickup' && this.isRegularPickupAllowed()) {
         this.subDeliveryType = 'regular_pickup';
         this.resetDateTime();
+        this.fireAddShippingInfoEvent();
       } else if (deliveryType !== 'pickup' && this.isNormalDeliveryAllowed()) {
         this.subDeliveryType = 'normal_delivery';
         this.resetDateTime();
+        this.fireAddShippingInfoEvent();
       } else {
         this.subDeliveryType = ''
       }
@@ -645,19 +653,80 @@ export default {
       // this.getOrderSlots();
       // this.slotsToRender = [];
     },
+    isPharmacyCloseToday(isAllowed) {
+      return isAllowed === 0
+    },
+    isOrderModeDisabled(isAllowed) {
+      return isAllowed === null;
+    },
+    isDeliveryTimeExceeded(isAllowed) {
+      return isAllowed === false;
+    },
     onSubDeliveryTypeChange(subDeliveryType) {
       const { title } = subDeliveryType;
-      if (
-        ((title === "pickup-now" && !this.isPickupNowAllowed()) ||
-          (title === "fast-delivery" && !this.isFastDeliveryAllowed()) || (title === 'normal-delivery' && !this.isNormalDeliveryAllowed()) || (title === 'regular-pickup' && !this.isRegularPickupAllowed()))
-      ) {
-        this.warningToast(this.$t('currentlyServiceNotAvailable'));
-        return;
+      if (title === 'pickup-now') {
+        const isPickupNowAllowed = this.isPickupNowAllowed();
+        if (!isPickupNowAllowed) {
+          if (this.isPharmacyCloseToday(isPickupNowAllowed)) {
+            this.warningToast(this.$t('pharmacyIsClosedToday'));
+          } else if (this.isOrderModeDisabled(isPickupNowAllowed)) {
+            this.warningToast(this.$t('pickupNowNotAvailable'));
+          } else if (this.isDeliveryTimeExceeded(isPickupNowAllowed)) {
+            this.warningToast(this.$t('pickupNowTimeExceeded'));
+          }
+
+          return;
+        }
       }
+
+      if (title === 'fast-delivery') {
+        const isFastDeliveryAllowed = this.isFastDeliveryAllowed();
+        console.log(isFastDeliveryAllowed, 'isFast allowed');
+        if (!isFastDeliveryAllowed) {
+          console.log(this.isPharmacyCloseToday(isFastDeliveryAllowed), 'this.isPharmacyCloseToday(isFastDeliveryAllowed)')
+          if (this.isPharmacyCloseToday(isFastDeliveryAllowed)) {
+            this.warningToast(this.$t('pharmacyIsClosedToday'));
+          } else if (this.isOrderModeDisabled(isFastDeliveryAllowed)) {
+            this.warningToast(this.$t('fastDeliveryNotAvailable'));
+          } else if (this.isDeliveryTimeExceeded(isFastDeliveryAllowed)) {
+            this.warningToast(this.$t('fastDeliveryTimeExceeded'));
+          }
+
+          return;
+        }
+      }
+
+      if (title === 'normal-delivery') {
+        const isNormalDeliveryAllowed = this.isNormalDeliveryAllowed();
+        if (!isNormalDeliveryAllowed) {
+          if (this.isOrderModeDisabled(isNormalDeliveryAllowed)) {
+            this.warningToast(this.$t('normalDeliveryNotAvailable'));
+          }
+          return;
+        }
+      }
+
+      if (title === 'regular-pickup') {
+        const isRegularPickupAllowed = this.isRegularPickupAllowed();
+        if (!isRegularPickupAllowed) {
+          if (this.isOrderModeDisabled(isRegularPickupAllowed)) {
+            this.warningToast(this.$t('regularPickupNotAvailable'));
+          }
+          return;
+        }
+      }
+      // if (
+      //   ((title === "pickup-now" && !this.isPickupNowAllowed()) ||
+      //     (title === "fast-delivery" && !this.isFastDeliveryAllowed()) || (title === 'normal-delivery' && !this.isNormalDeliveryAllowed()) || (title === 'regular-pickup' && !this.isRegularPickupAllowed()))
+      // ) {
+      //   this.warningToast(this.$t('currentlyServiceNotAvailable'));
+      //   return;
+      // }
       this.subDeliveryType = subDeliveryType.value;
       this.order.time = "";
       this.order.date = "";
       this.selectedDate = '';
+      this.fireAddShippingInfoEvent();
     },
     disableClosedDays(date) {
       const allowedDates = Object.keys(this.availableSlots);
@@ -674,10 +743,44 @@ export default {
         date: this.order.date,
         payment_method: this.payment_method,
       };
+      this.fireAddShippingInfoEvent();
       this.$router.push({ name: "My Account", query });
     },
     onChangeAcceptPolicy(event) {
       this.acceptPolicy = event.target.checked;
+    },
+    isBundleOffer(product) {
+      return product.OFFER_ID && product.OFFER_TYPE === OFFER_TYPES.BUNDLE_DISCOUNT
+    },
+    fireAddShippingInfoEvent() {
+      if (userService.isAuthenticatedUser() && this.cartProducts.length && this.subDeliveryType) {
+        let totalAmount = 0;
+        const items = this.cartProducts.map((item) => {
+          const quantity = item.CART_COUNT;
+          const productPrice = this.isBundleOffer(item) ? ((item.STOCK_SELLING_PRICE * item.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY) + (item.FREE_PRODUCT_STOCK_SELLING_PRICE * item.OFFER_PRODUCT_FREE_PRODUCT_QUANTITY)) : (item.STOCK_SELLING_PRICE || item.VIEWPRODUCT_CHARGE || item.PRODUCT_PRICE);
+          const price = +this.formatProductPrice(productPrice * quantity);
+          totalAmount += price;
+          return {
+            item_id: item.PRODUCT_ID.toString() || "",
+            name: item.OFFER_PRODUCT_TITLE || item.VIEWPRODUCT_MEDICINE_NAME || "",
+            item_category: item.VIEWPRODUCT_ERP_CATEGORY_NAME || '',
+            quantity,
+            price: productPrice
+          }
+        });
+
+        const body = {
+          currency: "SAR",
+          value: +this.formatProductPrice(totalAmount),
+          items,
+          coupon: this.order.couponDetail ? this.order.couponDetail.COUPON_CODE : '',
+          shipping_tier: this.subDeliveryType || ''
+        };
+
+        EPharmacyService.fireAddShippingInfoEvent(body).then((resp) => {
+          const { status = false } = resp.data || {};
+        })
+      }
     },
     getMyDistanceFromPharmacy() {
       const body = {
@@ -832,6 +935,10 @@ export default {
             this.showModal();
             this.clearCart();
           }
+
+          setTimeout(() => {
+            this.fireAddShippingInfoEvent();
+          }, 1000);
         } else {
           this.showModal();
         }
@@ -1686,7 +1793,7 @@ export default {
       if (this.deliveryType == "home_delivery" && this.currentDeliveryAddress) {
         if (!this.isMyDistanceMoreThanMaxDistance) {
           if (!this.isEligibleForFreeDelivery()) {
-            let deliveryAmount = this.deliverySettings.baseCost;
+            let deliveryAmount = this.subDeliveryType == "fast_delivery" ? this.deliverySettings.fastShippingCharges : this.deliverySettings.baseCost;
             if (
               this.myDistanceFromPharmacy > this.deliverySettings.baseDistance
             ) {
@@ -1701,14 +1808,14 @@ export default {
             paymentSummary.deliveryCharges.amount = deliveryAmount;
             // paymentSummary.deliveryCharges.amount = deliveryAmount + this.deliverySettings.shippingCharges;
           }
-          if (this.subDeliveryType == "fast_delivery") {
-            paymentSummary.fastDeliveryCharges.amount =
-              this.deliverySettings.fastShippingCharges;
-            paymentSummary.totalAmount.amount +=
-              paymentSummary.fastDeliveryCharges.amount;
-          } else {
-            delete paymentSummary.fastDeliveryCharges;
-          }
+          // if (this.subDeliveryType == "fast_delivery") {
+          //   paymentSummary.fastDeliveryCharges.amount =
+          //     this.deliverySettings.fastShippingCharges;
+          //   paymentSummary.totalAmount.amount +=
+          //     paymentSummary.fastDeliveryCharges.amount;
+          // } else {
+          delete paymentSummary.fastDeliveryCharges;
+          // }
           paymentSummary.totalAmount.amount +=
             paymentSummary.deliveryCharges.amount;
         } else {

@@ -38,7 +38,13 @@ Vue.use(VueGoogleMaps, {
     key: process.env.VUE_APP_GOOGLE_PLACES_API_KEY,
     libraries: "places",
   },
+  installComponents: true,
 });
+
+// Explicit registration to ensure availability in all contexts
+Vue.component('GmapMap', VueGoogleMaps.Map)
+Vue.component('GmapMarker', VueGoogleMaps.Marker)
+Vue.component('GmapAutocomplete', VueGoogleMaps.Autocomplete)
 
 // Configuration VueAnalytics
 Vue.use(VueAnalytics, {

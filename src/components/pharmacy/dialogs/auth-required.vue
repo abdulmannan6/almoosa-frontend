@@ -5,7 +5,7 @@
                 <div class="header-section">
                     <div class="heading">
                         <span>{{ $t('authRequired') }}</span>
-                    </div>
+                    </div> 
                 </div>
                 <form>
                     <div class="message">

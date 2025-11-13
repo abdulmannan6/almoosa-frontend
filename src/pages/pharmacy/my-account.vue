@@ -128,7 +128,7 @@
                                             <div class="heading">
                                                 <span>{{ $t('orderCreatedDateTime') }}</span>
                                             </div>
-                                            <div class="schedule-text w200">{{ order.CREATED_AT }}</div>
+                                            <div class="schedule-text w200">{{ order.ORDER_DATE }}</div>
                                         </div>
                                     </div>
                                     <div class="particular-schedule"
@@ -640,6 +640,7 @@ export default {
                     this.totalRows = total_records;
                     this.orders = items.map((order) => {
                         order.CREATED_AT = this.formatDateTime(order.CREATED_AT, false);
+                        order.ORDER_DATE = this.formatDateTime(order.ORDER_DATE, false);
                         if (order.SCHEDULE_DATE) order.SCHEDULE_DATE = this.formatDateTime(order.SCHEDULE_DATE, false);
                         if (order.CANCELLATION_DATE) order.CANCELLATION_DATE = this.formatDateTime(order.CANCELLATION_DATE, false);
                         if (order.COMPLETED_DATE) order.COMPLETED_DATE = this.formatDateTime(order.COMPLETED_DATE, false);
