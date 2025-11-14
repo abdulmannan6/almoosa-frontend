@@ -62,7 +62,7 @@
         </div>
       </div>
 
-      <div class="field">
+      <div class="field" v-if="addressType ==='other'">
         <input
           :placeholder="$t('enterTheAddressType')"
           v-model="otherType"
@@ -70,13 +70,13 @@
         />
       </div>
 
-      <div class="field">
+      <!-- <div class="field">
         <input
           :placeholder="$t('address') || $t('profile.address')"
           v-model="addressText"
           disabled
         />
-      </div>
+      </div> -->
 
       <button class="confirm" @click="confirmLocation">
         {{ $t('confirmLocation')}}
@@ -87,6 +87,7 @@
 
 <script>
 import * as VueGoogleMaps from 'vue2-google-maps'
+import { EPharmacyService } from '../../services'
 
 export default {
   name: 'select-location-map',
@@ -161,20 +162,67 @@ export default {
         const lng = geometry.location.lng()
         this.center = { lat, lng }
         this.marker.position = { lat, lng }
+        this.marker.details = target
         this.addressText = target.formatted_address || this.addressText
+      }
+    },
+    getComponent(components, type) {
+      const comp = (components || []).find(c => (c.types || []).includes(type))
+      return (comp && comp.long_name) || ''
+    },
+    buildAddressPayload() {
+      const position = this.marker.position || {}
+      const place = this.marker.details || {}
+      const comps = place.address_components || []
+
+      const city = this.getComponent(comps, 'locality')
+        || this.getComponent(comps, 'administrative_area_level_2')
+        || this.getComponent(comps, 'sublocality')
+        || ''
+
+      const state = this.getComponent(comps, 'administrative_area_level_1') || ''
+      const country = this.getComponent(comps, 'country') || ''
+      const route = this.getComponent(comps, 'route') || ''
+      const streetNumber = this.getComponent(comps, 'street_number') || ''
+      // Build street with multiple fallbacks when route is missing
+      let street = [route, streetNumber].filter(Boolean).join(' ').trim()
+      if (!street) {
+        const premise = this.getComponent(comps, 'premise')
+        const subpremise = this.getComponent(comps, 'subpremise')
+        const neighborhood = this.getComponent(comps, 'neighborhood')
+        const sublocality = this.getComponent(comps, 'sublocality')
+        const adminLevel3 = this.getComponent(comps, 'administrative_area_level_3')
+        const firstLine = (place.formatted_address || this.addressText || '').split(',')[0]
+        street = [premise, subpremise, neighborhood, sublocality, adminLevel3, firstLine]
+          .find(Boolean) || ''
+      }
+
+      const addressName = this.addressType === 'other'
+        ? (this.otherType || city || 'Address')
+        : (this.addressType.charAt(0).toUpperCase() + this.addressType.slice(1))
+
+      return {
+        ADDRESS: place.formatted_address || this.addressText || '',
+        ADDRESS_NAME: addressName,
+        CITY: city,
+        COUNTRY: country,
+        LATITUDE: position.lat,
+        LONGITUDE: position.lng,
+        STATE: state,
+        STREET: street || route || '',
       }
     },
     confirmLocation() {
       if (!this.marker.position) return
-      const payload = {
-        address: this.addressText,
-        lat: this.marker.position.lat,
-        lng: this.marker.position.lng,
-        type: this.addressType === 'other' ? (this.otherType || 'other') : this.addressType,
-        place: this.marker.details,
-      }
-      this.$emit('confirm', payload)
-      this.$router.back()
+      const payload = this.buildAddressPayload()
+      EPharmacyService.createUserAddress(payload).then((resp) => {
+        const { status } = resp.data || {}
+        if (status) {
+          this.successToast && this.successToast(this.$t('addressCreatedSuccessfully'))
+          this.$emit('confirm', payload)
+          this.$router.back()
+        }
+      })
     },
   },
 }

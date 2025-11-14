@@ -25,20 +25,32 @@
         </button>
       </div>
 
-      <div class="list-section">
+      <div v-if="!isUserAuthenticated" class="auth-cta">
+        <button class="cta" type="button" @click="goToSignIn">
+          {{ $t('signInToViewBranches') }}
+        </button>
+      </div>
+
+      <div class="list-section" v-if="isUserAuthenticated">
         <div class="list-section__header">
           <span v-if="selectedMethod === 'home'">{{ $t('selectDeliveryAddress') }}</span>
           <span v-else class="with-tip">
             {{ $t('selectBranchOptional') }}
+            <span v-if="branches.length < 1" style="color: crimson;">{{ $t('noBranchesInCurrentLocation') }}</span>
           </span>
         </div>
 
         <div class="options">
-          <button v-for="(item, idx) in activeList" :key="idx" type="button" class="option"
+          <button v-for="(item, idx) in activeList" :key="selectedMethod === 'home' ? (item.ID || idx) : idx" type="button" class="option"
             :class="{ selected: idx === activeIndex }" @click="selectItem(idx)">
             <span class="left">
               <span class="pin" aria-hidden="true"></span>
-              <span class="text">{{ item }}</span>
+              <span class="text" v-if="selectedMethod === 'home'">
+                {{ item.ADDRESS_NAME }} - {{ item.ADDRESS }}
+              </span>
+              <span class="text" v-else>
+                {{ $i18n && $i18n.locale === 'ar' ? (item.NAME_AR || item.NAME_EN) : (item.NAME_EN || item.NAME_AR) }}
+              </span>
             </span>
             <span class="check" aria-hidden="true">
               <svg viewBox="0 0 24 24">
@@ -53,9 +65,18 @@
             </span>
           </button>
         </div>
+
+        <!-- Store pickup: loading/error helpers for geolocation -->
+        <!-- <div v-if="selectedMethod === 'store' && fetchingBranches" class="info-text" aria-live="polite">
+          Loading nearby branches...
+        </div>
+        <div v-if="selectedMethod === 'store' && locationError" class="info-text">
+          <div class="mb8">{{ locationError }}</div>
+          <button class="cta" type="button" @click="getLocation">Retry location</button>
+        </div> -->
       </div>
 
-      <div class="dialog__footer">
+      <div class="dialog__footer" v-if="isUserAuthenticated">
         <button class="cta" type="button" @click="confirm">
           {{ selectedMethod === 'store' ? $t('continue') : $t('confirm') }}
         </button>
@@ -65,30 +86,28 @@
 </template>
 
 <script>
+import { EPharmacyService, userService } from '../../../services';
 export default {
   name: 'SelectingShippingMethod',
   emits: ['close', 'confirm', 'add-address', 'select-method', 'select-address', 'select-branch'],
   data() {
     return {
       selectedMethod: 'home',
-      addresses: [
-        'Area 36-787 Mazen 9',
-        'Downtown - Building 42',
-        'Al Manara Street 15',
-        'Green Valley - Villa 8',
-      ],
-      branches: [
-        'Area 36-787 Mazen 9',
-        'Downtown - Building 42',
-        'Al Manara Street 15',
-        'Green Valley - Villa 8',
-      ],
+      addresses: [],
+      branches: [],
       selectedAddressIndex: 0,
       selectedBranchIndex: 0,
+      selectedDeliveryAddress: null,
+      lat: null,
+      long: null,
+      fetchingBranches: false,
+      locationError: null,
     };
   },
   computed: {
-   
+    isUserAuthenticated() {
+      return userService.isAuthenticatedUser();
+    },
     activeList() {
       return this.selectedMethod === 'home' ? this.addresses : this.branches;
     },
@@ -96,7 +115,99 @@ export default {
       return this.selectedMethod === 'home' ? this.selectedAddressIndex : this.selectedBranchIndex;
     },
   },
+  watch: {
+    isUserAuthenticated(val) {
+      if (val && this.selectedMethod === 'home' && (!this.addresses || this.addresses.length === 0)) {
+        this.getUserAddresses();
+      }
+    }
+  },
+  mounted() {
+    if (this.isUserAuthenticated && this.selectedMethod === 'home') {
+      this.getUserAddresses();
+    }
+    // Initialize from stored delivery address if any
+    this.selectedDeliveryAddress = userService.getDeliveryAddress();
+  },
   methods: {
+    getUserAddresses() {
+      EPharmacyService.getUserAddresses().then((resp) => {
+        const { status } = resp.data || {};
+        if (status) {
+          const { items = [] } = resp.data.data || {};
+          this.addresses = items;
+          // If a delivery address is already stored, preselect it
+          if (this.selectedDeliveryAddress) {
+            const idx = this.addresses.findIndex(a => a.ID === this.selectedDeliveryAddress.ID);
+            if (idx !== -1) {
+              this.selectedAddressIndex = idx;
+            }
+          }
+        }
+      })
+    },
+
+    // this is method for getting branches when i click on store
+    // use current geolocation ONLY
+    getBranches() {
+      this.locationError = null;
+      if (this.lat && this.long) {
+        this.fetchBranchesByCoords(this.lat, this.long);
+        return;
+      }
+      if (navigator && navigator.geolocation) {
+        this.getLocation();
+      }
+    },
+    getLocation() {
+      if (!navigator || !navigator.geolocation) return;
+      this.fetchingBranches = true;
+      navigator.geolocation.getCurrentPosition(
+        ({ coords }) => {
+          this.lat = coords.latitude;
+          this.long = coords.longitude;
+          this.fetchBranchesByCoords(this.lat, this.long);
+        },
+        (err) => {
+          this.fetchingBranches = false;
+          this.locationError = (err && err.message) ? err.message : 'Location permission denied or unavailable';
+        },
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+      );
+    },
+    fetchBranchesByCoords(lat, longVal) {
+      const query = new URLSearchParams({ lat, long: longVal }).toString();
+      this.fetchingBranches = true;
+      EPharmacyService.getBranches(query)
+        .then((resp) => {
+          const { status } = resp.data || {};
+          if (status) {
+            const { items = [] } = resp.data.data || {};
+            this.branches = items;
+          }
+        })
+        .catch(() => {
+          this.locationError = 'Failed to load branches';
+        })
+        .finally(() => {
+          this.fetchingBranches = false;
+        })
+    },
+    selectItem(idx) {
+      if (this.selectedMethod === 'home') {
+        this.selectedAddressIndex = idx;
+        const addr = this.addresses[idx];
+        this.selectedDeliveryAddress = addr;
+        this.$emit('select-address', addr);
+      } else {
+        this.selectedBranchIndex = idx;
+        this.$emit('select-branch', this.branches[idx]);
+      }
+    },
+    goToSignIn() {
+      this.$router.push({ name: 'Login' });
+      this.$emit('close');
+    },
      goToAddAddress() {
       this.$router.push({ name: 'Select Location Map' });
       this.$emit('close');
@@ -104,21 +215,23 @@ export default {
     selectMethod(m) {
       this.selectedMethod = m;
       this.$emit('select-method', m);
-    },
-    selectItem(idx) {
-      if (this.selectedMethod === 'home') {
-        this.selectedAddressIndex = idx;
-        this.$emit('select-address', this.addresses[idx]);
-      } else {
-        this.selectedBranchIndex = idx;
-        this.$emit('select-branch', this.branches[idx]);
+      if (m === 'home' && this.isUserAuthenticated && (!this.addresses || this.addresses.length === 0)) {
+        this.getUserAddresses();
+      }
+      if (m === 'store') {
+        this.getBranches();
       }
     },
+    
     confirm() {
       const payload = {
         method: this.selectedMethod,
         value: this.selectedMethod === 'home' ? this.addresses[this.selectedAddressIndex] : this.branches[this.selectedBranchIndex],
       };
+      // Persist selected delivery address like my-account behavior
+      if (payload.method === 'home' && payload.value) {
+        userService.setDeliveryAddress(payload.value);
+      }
       this.$emit('confirm', payload);
     },
   },
@@ -147,7 +260,9 @@ $soft: #f4f6f8;
     border-radius: 20px;
     overflow: hidden;
     box-shadow: 0 10px 30px rgba(0, 0, 0, .15);
-
+   .auth-cta{
+    margin: 1rem;
+   }
     &__header {
       display: flex;
       align-items: flex-start;
@@ -275,6 +390,9 @@ $soft: #f4f6f8;
 
         .with-tip {
           position: relative;
+          display: flex;
+          flex-direction: column;
+          gap: 10px;
         }
 
         .tip {

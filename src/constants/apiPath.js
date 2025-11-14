@@ -320,6 +320,7 @@ export const apiPath = {
         fireViewCartEvent: () => getApiObject('post', `journify/track/view_cart`),
         fireBeginCartEvent: () => getApiObject('post', `journify/track/begin_checkout`),
         fireAddShippingInfoEvent: () => getApiObject('post', `journify/track/add_shipping_info`),
-        fireAddPaymentInfoEvent: () => getApiObject('post', `journify/track/add_payment_info`)
+        fireAddPaymentInfoEvent: () => getApiObject('post', `journify/track/add_payment_info`),
+        getBranches: (params) => getApiObject('get', `branches/nearby?`+ params),
     }
 }

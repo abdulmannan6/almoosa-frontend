@@ -13,7 +13,7 @@
     <div class="before-search">
       <div class="shipping-trigger" @click="toggleShippingDialog(true)">
         <span class="loc-icon" aria-hidden="true"></span>
-        <span class="label">Home AL-KHOBAR Asharqia</span>
+        <span class="label">{{ shippingLabel }}</span>
         <span class="chev" aria-hidden="true"></span>
       </div>
     </div>
@@ -414,7 +414,8 @@ export default {
       showMyAccountDialog: false,
       showNotificationsDialog: false,
       searchFieldPlaceholder: 'search-for-products',
-      search: ''
+      search: '',
+      currentDeliveryAddress: null
     };
   },
   components: {
@@ -426,6 +427,12 @@ export default {
     ...mapGetters("pharmacy", ['cartCount', 'supportUnreadCount', 'orderChatUnreadCount']),
     hasToken() {
       return !!userService.getToken();
+    },
+    shippingLabel() {
+      if (this.currentDeliveryAddress && this.currentDeliveryAddress.ADDRESS_NAME) {
+        return this.currentDeliveryAddress.ADDRESS_NAME;
+      }
+      return this.$t('homeDelivery');
     }
   },
   methods: {
@@ -435,7 +442,10 @@ export default {
        onShippingConfirm(payload) {
       // payload: { method: 'home'|'store', value: string }
       // Example: persist selection then close
-      // if (payload.method === 'home') userService.setDeliveryAddress(payload.value);
+      if (payload && payload.method === 'home') {
+        this.currentDeliveryAddress = payload.value;
+        userService.setDeliveryAddress(payload.value);
+      }
       this.openShippingDialog = false;
     },
     onAddAddress() { /* open add-address flow */ },
@@ -789,6 +799,7 @@ export default {
     if (search) {
       this.search = search;
     }
+    this.currentDeliveryAddress = userService.getDeliveryAddress();
   },
   beforeDestroy() {
     this.unsubscribeMessageLitener();

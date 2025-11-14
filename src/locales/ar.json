@@ -1297,7 +1297,7 @@
   "enterCity": "أدخل المدينة",
   "enterState": "أدخل الولاية",
   "enterCountry": "أدخل الدولة",
-  "addressMustBeWithinRadius": "يجب أن يكون العنوان ضمن نطاق {radius} كم من الصيدلية",
+  "addressMustBeWithinRadius": "عنوانك الحالي خارج نطاق التوصيل. يجب أن يكون العنوان ضمن نطاق {radius} كيلومتر من الصيدلية.",
   "deliveryCharges": "رسوم التوصيل",
   "fastDeliveryCharges": "+ رسوم التوصيل السريع",
   "offerExpired": "انتهى العرض",
@@ -1498,10 +1498,11 @@
   "normalDeliveryNotAvailable": "خدمة التوصيل العادي غير متاحة حالياً. يرجى اختيار خيار توصيل أو استلام آخر.",
   "fastDeliveryNotAvailable": "خدمة التوصيل السريع غير متاحة حالياً. يرجى اختيار خيار توصيل أو استلام آخر.",
   "fastDeliveryTimeExceeded": "التوصيل السريع غير متاح لأن الوقت المحدد قريب جدًا من وقت إغلاق الصيدلية.",
-    "selectMethodTitle": "اختر طريقة الشحن",
-    "methodNote": "قد يختلف توفر المنتجات حسب الموقع",
-    "storePickup": "الاستلام من المتجر",
-
+  "selectMethodTitle": "اختر طريقة الشحن",
+  "methodNote": "قد يختلف توفر المنتجات حسب الموقع",
+  "storePickup": "الاستلام من المتجر",
+  "signInToViewBranches": "سجّل الدخول لعرض الفروع",
+  "noBranchesInCurrentLocation": "لا توجد فروع متاحة في موقعك الحالي",
   "addShippingAddress": "إضافة عنوان الشحن",
   "searchLocation": "ابحث عن موقع",
   "searchOrMovePin": "ابحث أو حرّك الدبوس لتغيير الموقع",
@@ -1521,3 +1522,5 @@
   "viewProducts": "عرض المنتجات",
   "hideProducts": "إخفاء المنتجات"
 }
+
+
