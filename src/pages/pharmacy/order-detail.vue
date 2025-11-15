@@ -13,7 +13,7 @@
                 <span v-if="showCancelForm">{{ $t('cancel-your-order') }}</span>
                 <!-- <span v-else>{{ $t(order.STATUS + '') }}</span> -->
                 <span v-else-if="(orderStatus == 'active' || orderStatus == 'completed')">{{ $t(`${orderStatus}-order`)
-                }}</span>
+                    }}</span>
                 <span v-else class="danger">{{ $t(`${orderStatus}-order`) }}</span>
             </div>
             <div></div>
@@ -125,7 +125,7 @@
                             <div class="product-desc">
                                 <div class="product-title w300">
                                     <span>{{ getLangSpecifiedString(product.PRODUCT_NAME_EN, product.PRODUCT_NAME_AR)
-                                        }}</span>
+                                    }}</span>
                                 </div>
                                 <template v-if="isOfferProduct(product)">
                                     <div class="offer-detail" v-html="getOfferTag(product)"
@@ -141,15 +141,26 @@
                                         formatProductPrice(product.TOTAL_PRICE) }}</span>
                                     <template v-if="hasSomeDiscount(product)">
                                         <span class="obselete"> {{ formatProductPrice(product.ACTUAL_TOTAL_PRICE)
-                                            }}</span>
+                                        }}</span>
                                     </template>
                                 </div>
                             </div>
                         </div>
 
+                        <!-- <div class="product-quantity">
+                            <span>{{product.PREVIOUS_QUANTITY}} {{ product.QUANTITY }}x</span>
+                        </div> -->
                         <div class="product-quantity">
-                            <span>{{ product.QUANTITY }}x</span>
+                            <span v-if="product.PREVIOUS_QUANTITY && product.PREVIOUS_QUANTITY !== product.QUANTITY"
+                                style="text-decoration-line: line-through; color: lightgray; margin-right: 6px;">
+                                {{ Math.floor(product.PREVIOUS_QUANTITY) }}x
+                            </span>
+
+                            <span>
+                                {{ Math.floor(product.QUANTITY) }}x
+                            </span>
                         </div>
+
                     </div>
                 </div>
                 <template v-if="showCancelForm">
@@ -484,8 +495,8 @@
                             <div class="input-field" v-if="order.SPECIAL_INSTRUCTIONS">
                                 <label for="">{{ $t('specialInstructions') }}</label>
                                 <div class="field-part">
-                                    <textarea  class="text-area"
-                                        v-model="order.SPECIAL_INSTRUCTIONS"></textarea>
+                                    <textarea class="text-area" v-model="order.SPECIAL_INSTRUCTIONS"
+                                        disabled></textarea>
                                 </div>
                             </div>
 
@@ -2030,7 +2041,8 @@ export default {
                             display: flex;
                             align-items: center;
                         }
-                         .text-area {
+
+                        .text-area {
                             width: 100%;
                             height: auto;
                             color: #1C1C27;
