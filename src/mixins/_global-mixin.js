@@ -15,7 +15,7 @@ export default {
     computed: {
         ...mapGetters("user", ["getUserRole", "getUserInfo", "getIsGuest", "getLoading"]),
         ...mapGetters("appointment", ["getSelectedAppointment"]),
-        ...mapGetters("pharmacy", ["openAuthDialog", 'showCustomLoader']),
+        ...mapGetters("pharmacy", ["openAuthDialog", 'showCustomLoader', 'openOrderModeDialog']),
         isDoctor() {
             let roleLS = this.getLSRole();
             let roleS = this.getUserRole;
@@ -70,15 +70,15 @@ export default {
     },
     methods: {
         ...mapActions("appointment", ["setSelectedAppointment"]),
-        ...mapActions("pharmacy", ["setOpenAuthDialog", 'setShowCustomLoader']),
+        ...mapActions("pharmacy", ["setOpenAuthDialog", 'setShowCustomLoader', 'setOpenOrderModeDialog']),
         checkWebView() {
             this.isWebView = this.$route.meta.webview;
         },
 
-         //  getting device offset
-     getDeviceOffset() {
-      return -new Date().getTimezoneOffset();
-    },
+        //  getting device offset
+        getDeviceOffset() {
+            return -new Date().getTimezoneOffset();
+        },
         getLSRole() {
             if (!userService.isAuthenticatedUser()) {
                 return userService.getRole();
@@ -575,8 +575,8 @@ export default {
 
         // THIS IS ONLY FOR TIME FORMATTING IN UTC
         formatTimeOnlyUTC(time) {
-  return this.moment(time, "HH:mm").utc().format("HH:mm");
-},
+            return this.moment(time, "HH:mm").utc().format("HH:mm");
+        },
         dateFormatter(date, format = 'MMMM Do YYYY, h:mm A', utc = false, locale, tz = this.browserTimezone) {
             if (utc) {
                 return this.moment(date).tz(tz).locale(locale || this.currentAppLang).utc().format(format);
@@ -637,12 +637,12 @@ export default {
             return this.moment().diff(date, 'years')
         },
         getMonthAndYear(dateString) {
-        const date = this.moment.utc(dateString);
+            const date = this.moment.utc(dateString);
 
-        const month = date.format('M'); 
-        const year = date.format('YYYY');
+            const month = date.format('M');
+            const year = date.format('YYYY');
 
-        return { month, year };
+            return { month, year };
         },
         translateNumber(num) {
             let strNum = num + '';
@@ -926,6 +926,17 @@ export default {
         },
         toggleCustomLoader() {
             this.setShowCustomLoader(!this.showCustomLoader);
-        }
+        },
+        toggleOrderModeDialog() {
+            if(!this.openOrderModeDialog){
+                if(userService.isAuthenticatedUser()){
+                    this.setOpenOrderModeDialog(!this.openOrderModeDialog);
+                }else{
+                    this.setOpenAuthDialog(!this.openAuthDialog);
+                }
+            }else{
+                this.setOpenOrderModeDialog(!this.openOrderModeDialog);
+            }
+        },
     },
 }

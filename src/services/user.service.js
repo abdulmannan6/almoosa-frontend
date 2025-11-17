@@ -55,7 +55,16 @@ export const userService = {
     setGuestId,
     getGuestId,
     getUnreadMessage,
-    markAsRead
+    markAsRead,
+    setOrderMode,
+    getOrderMode,
+    removeOrderMode,
+    setDeliveryBranch,
+    removeDeliveryBranch,
+    getDeliveryBranch,
+    getUserLocation,
+    setUserLocation,
+    removeUserLocation
 };
 
 import axios from "axios";
@@ -73,6 +82,9 @@ const paymentToBeBook = 'booking'
 const tempOrderDataKey = 'tempOrderData';
 const deliveryAddressKey = 'deliveryAddress';
 const guestIdKey = 'guestId'
+const orderModeKey = 'orderMode';
+const deliveryBranchKey = 'branchAddress';
+const userLocation = 'userLocation';
 
 let userDataStorage = sessionStorage;
 
@@ -371,6 +383,42 @@ function removeDeliveryAddress() {
 function getDeliveryAddress() {
     const address = userDataStorage.getItem(deliveryAddressKey);
     return address ? JSON.parse(address) : null;
+}
+function setOrderMode(orderMode) {
+    userDataStorage.setItem(orderModeKey, orderMode);
+}
+
+function removeOrderMode() {
+    userDataStorage.removeItem(orderModeKey);
+}
+
+function getOrderMode() {
+    const orderMode = userDataStorage.getItem(orderModeKey);
+    return orderMode
+}
+function setDeliveryBranch(address) {
+    userDataStorage.setItem(deliveryBranchKey, JSON.stringify(address));
+}
+
+function removeDeliveryBranch() {
+    userDataStorage.removeItem(deliveryBranchKey);
+}
+
+function getDeliveryBranch() {
+    const branchAddress = userDataStorage.getItem(deliveryBranchKey);
+    return branchAddress ? JSON.parse(branchAddress) : branchAddress;
+}
+function setUserLocation(location) {
+    userDataStorage.setItem(userLocation, JSON.stringify(location));
+}
+
+function removeUserLocation() {
+    userDataStorage.removeItem(userLocation);
+}
+
+function getUserLocation() {
+    const userLocation = userDataStorage.getItem(userLocation);
+    return userLocation ? JSON.parse(userLocation) : userLocation;
 }
 
 function getUnreadMessage(query) {

@@ -6,20 +6,20 @@
           <h3>{{ $t('selectMethodTitle') }}</h3>
           <span class="notes">{{ $t('methodNote') }}</span>
         </div>
-        <button class="icon-btn" @click="$emit('close')" aria-label="close">
+        <button class="icon-btn" aria-label="close" @click="toggleOrderModeDialog">
           <span class="close-icon" aria-hidden="true"></span>
         </button>
       </div>
 
       <div class="method-grid">
-        <button type="button" class="method-card" :class="{ selected: selectedMethod === 'home' }"
-          @click="selectMethod('home')">
+        <button type="button" class="method-card" :class="{ selected: selectedMode === deliveryTypes.HOME_DELIVERY }"
+          @click="onSelectMode(deliveryTypes.HOME_DELIVERY)">
           <span class="icon home" aria-hidden="true"></span>
           <span class="label">{{ $t('homeDelivery') }}</span>
         </button>
 
-        <button type="button" class="method-card" :class="{ selected: selectedMethod === 'store' }"
-          @click="selectMethod('store')">
+        <button type="button" class="method-card" :class="{ selected: selectedMode === deliveryTypes.PICKUP }"
+          @click="onSelectMode(deliveryTypes.PICKUP)">
           <span class="icon store" aria-hidden="true"></span>
           <span class="label">{{ $t('storePickup') }}</span>
         </button>
@@ -33,23 +33,20 @@
 
       <div class="list-section" v-if="isUserAuthenticated">
         <div class="list-section__header">
-          <span v-if="selectedMethod === 'home'">{{ $t('selectDeliveryAddress') }}</span>
+          <span v-if="selectedMode === deliveryTypes.HOME_DELIVERY">{{ $t('selectDeliveryAddress') }}</span>
           <span v-else class="with-tip">
             {{ $t('selectBranchOptional') }}
-            <span v-if="branches.length < 1" style="color: crimson;">{{ $t('noBranchesInCurrentLocation') }}</span>
+            <span v-if="!branches.length" style="color: crimson;">{{ $t('noBranchesInCurrentLocation') }}</span>
           </span>
         </div>
 
-        <div class="options">
-          <button v-for="(item, idx) in activeList" :key="selectedMethod === 'home' ? (item.ID || idx) : idx" type="button" class="option"
-            :class="{ selected: idx === activeIndex }" @click="selectItem(idx)">
+        <div class="options" v-if="selectedMode === deliveryTypes.HOME_DELIVERY">
+          <button v-for="(item, index) in addresses" :key="index" type="button" class="option"
+            :class="{ selected: selectedAddress == item.ID }" @click="onSelectAddress(item)">
             <span class="left">
               <span class="pin" aria-hidden="true"></span>
-              <span class="text" v-if="selectedMethod === 'home'">
+              <span class="text" v-if="selectedMode === deliveryTypes.HOME_DELIVERY">
                 {{ item.ADDRESS_NAME }} - {{ item.ADDRESS }}
-              </span>
-              <span class="text" v-else>
-                {{ $i18n && $i18n.locale === 'ar' ? (item.NAME_AR || item.NAME_EN) : (item.NAME_EN || item.NAME_AR) }}
               </span>
             </span>
             <span class="check" aria-hidden="true">
@@ -59,26 +56,33 @@
             </span>
           </button>
 
-          <button v-if="selectedMethod === 'home'" type="button" class="option add-new" @click="goToAddAddress()">
-            <span class="left" >
+          <button type="button" class="option add-new" @click="goToAddAddress()">
+            <span class="left">
               <span class="text">{{ $t('addNewAddress') }}</span>
             </span>
           </button>
         </div>
-
-        <!-- Store pickup: loading/error helpers for geolocation -->
-        <!-- <div v-if="selectedMethod === 'store' && fetchingBranches" class="info-text" aria-live="polite">
-          Loading nearby branches...
+        <div class="options" v-else>
+          <button v-for="(item, index) in branches" :key="index" type="button" class="option"
+            :class="{ selected: selectedMode == item.ID }" @click="onSelectBranch(item)">
+            <span class="left">
+              <span class="pin" aria-hidden="true"></span>
+              <span class="text">
+                {{ getLangSpecifiedString(item.NAME_EN, item.NAME_AR) }}
+              </span>
+            </span>
+            <span class="check" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <path d="M20 6L9 17l-5-5" fill="none" stroke="currentColor" stroke-width="2" />
+              </svg>
+            </span>
+          </button>
         </div>
-        <div v-if="selectedMethod === 'store' && locationError" class="info-text">
-          <div class="mb8">{{ locationError }}</div>
-          <button class="cta" type="button" @click="getLocation">Retry location</button>
-        </div> -->
       </div>
 
       <div class="dialog__footer" v-if="isUserAuthenticated">
-        <button class="cta" type="button" @click="confirm">
-          {{ selectedMethod === 'store' ? $t('continue') : $t('confirm') }}
+        <button class="cta" type="button" :disabled="!isValidForm()" @click="onSubmit">
+          {{ selectedMode === deliveryTypes.PICKUP ? $t('continue') : $t('confirm') }}
         </button>
       </div>
     </div>
@@ -86,154 +90,158 @@
 </template>
 
 <script>
+import { DELIVERY_TYPES } from '../../../constants/epharmacy';
 import { EPharmacyService, userService } from '../../../services';
+import { mapActions } from "vuex";
 export default {
   name: 'SelectingShippingMethod',
-  emits: ['close', 'confirm', 'add-address', 'select-method', 'select-address', 'select-branch'],
   data() {
     return {
-      selectedMethod: 'home',
+      selectedMode: DELIVERY_TYPES.HOME_DELIVERY,
       addresses: [],
       branches: [],
-      selectedAddressIndex: 0,
-      selectedBranchIndex: 0,
-      selectedDeliveryAddress: null,
-      lat: null,
-      long: null,
-      fetchingBranches: false,
-      locationError: null,
+      selectedAddress: null,
+      selectedBranch: null,
+      userLocation: {
+        lat: 0,
+        long: 0
+      },
+      isLoading: false,
     };
   },
-  computed: {
-    isUserAuthenticated() {
-      return userService.isAuthenticatedUser();
-    },
-    activeList() {
-      return this.selectedMethod === 'home' ? this.addresses : this.branches;
-    },
-    activeIndex() {
-      return this.selectedMethod === 'home' ? this.selectedAddressIndex : this.selectedBranchIndex;
-    },
-  },
-  watch: {
-    isUserAuthenticated(val) {
-      if (val && this.selectedMethod === 'home' && (!this.addresses || this.addresses.length === 0)) {
-        this.getUserAddresses();
-      }
-    }
-  },
-  mounted() {
-    if (this.isUserAuthenticated && this.selectedMethod === 'home') {
-      this.getUserAddresses();
-    }
-    // Initialize from stored delivery address if any
-    this.selectedDeliveryAddress = userService.getDeliveryAddress();
-  },
   methods: {
+    ...mapActions("pharmacy", [
+      "setDeliveryAddress",
+      "removeDeliveryAddress",
+      "setDeliveryBranch",
+      "removeDeliveryBranch",
+      "setOrderMode",
+      "removeOrderMode",
+      'setUserLocation'
+    ]),
     getUserAddresses() {
+      this.isLoading = true;
       EPharmacyService.getUserAddresses().then((resp) => {
         const { status } = resp.data || {};
         if (status) {
           const { items = [] } = resp.data.data || {};
           this.addresses = items;
-          // If a delivery address is already stored, preselect it
-          if (this.selectedDeliveryAddress) {
-            const idx = this.addresses.findIndex(a => a.ID === this.selectedDeliveryAddress.ID);
-            if (idx !== -1) {
-              this.selectedAddressIndex = idx;
-            }
-          }
         }
+      }).finally(() => {
+        this.isLoading = false;
       })
     },
-
-    // this is method for getting branches when i click on store
-    // use current geolocation ONLY
     getBranches() {
-      this.locationError = null;
-      if (this.lat && this.long) {
-        this.fetchBranchesByCoords(this.lat, this.long);
-        return;
-      }
-      if (navigator && navigator.geolocation) {
+      if(this.userLocation.lat && this.userLocation.long){
+        this.fetchBranchesByCoords();
+      }else if (navigator && navigator.geolocation) {
         this.getLocation();
       }
     },
     getLocation() {
       if (!navigator || !navigator.geolocation) return;
-      this.fetchingBranches = true;
       navigator.geolocation.getCurrentPosition(
         ({ coords }) => {
-          this.lat = coords.latitude;
-          this.long = coords.longitude;
-          this.fetchBranchesByCoords(this.lat, this.long);
+          const { latitude, longitude} = coords;
+          this.userLocation.lat = latitude;
+          this.userLocation.long = longitude;
+          this.fetchBranchesByCoords();
         },
         (err) => {
-          this.fetchingBranches = false;
-          this.locationError = (err && err.message) ? err.message : 'Location permission denied or unavailable';
+          console.log(err, 'error');
+          this.warningToast('pharmacist.permissionNotGranted');
         },
         { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
       );
     },
-    fetchBranchesByCoords(lat, longVal) {
-      const query = new URLSearchParams({ lat, long: longVal }).toString();
-      this.fetchingBranches = true;
+    fetchBranchesByCoords() {
+      const { lat, long } = this.userLocation;
+      const query = new URLSearchParams({ lat, long }).toString();
+      this.isLoading = true
       EPharmacyService.getBranches(query)
         .then((resp) => {
-          const { status } = resp.data || {};
+          const { status, data = {} } = resp.data || {};
           if (status) {
-            const { items = [] } = resp.data.data || {};
+            const { items = [] } = data || {};
             this.branches = items;
           }
+        }).finally(() => {
+          this.isLoading = false;
         })
-        .catch(() => {
-          this.locationError = 'Failed to load branches';
-        })
-        .finally(() => {
-          this.fetchingBranches = false;
-        })
-    },
-    selectItem(idx) {
-      if (this.selectedMethod === 'home') {
-        this.selectedAddressIndex = idx;
-        const addr = this.addresses[idx];
-        this.selectedDeliveryAddress = addr;
-        this.$emit('select-address', addr);
-      } else {
-        this.selectedBranchIndex = idx;
-        this.$emit('select-branch', this.branches[idx]);
-      }
     },
     goToSignIn() {
       this.$router.push({ name: 'Login' });
       this.$emit('close');
     },
-     goToAddAddress() {
+    goToAddAddress() {
       this.$router.push({ name: 'Select Location Map' });
       this.$emit('close');
     },
-    selectMethod(m) {
-      this.selectedMethod = m;
-      this.$emit('select-method', m);
-      if (m === 'home' && this.isUserAuthenticated && (!this.addresses || this.addresses.length === 0)) {
-        this.getUserAddresses();
+    onSelectMode(mode) {
+      this.selectedMode = mode;
+      if (this.selectedMode === DELIVERY_TYPES.HOME_DELIVERY) {
+        if (!this.addresses.length) this.getUserAddresses();
+        this.userLocation = {lat: 0, long: 0};
+        this.selectedBranch = null;
+      } else {
+        if (!this.branches.length) this.getBranches();
+        this.selectedAddress = null;
       }
-      if (m === 'store') {
+    },
+    onSelectAddress(address) {
+      const { ID } = address;
+      this.selectedAddress = ID;
+    },
+    onSelectBranch(branch) {
+      const { ID } = branch;
+      this.selectedBranch = ID;
+    },
+    onSubmit(){
+      if(this.isValidForm()){
+        if(this.selectedMode == DELIVERY_TYPES.HOME_DELIVERY){
+          const address = this.addresses.find(a => a.ID == this.selectedAddress);
+          console.log(address, 'address');
+          this.setDeliveryAddress(address);
+        }else{
+          const { lat, long } = this.userLocation;
+          const branch = this.branches.find(b => b.ID == this.selectedBranch);
+          if(branch) this.setDeliveryBranch(branch);
+          if(lat && long) this.setUserLocation(this.userLocation);
+        }
+
+        this.setOrderMode(this.selectedMode);
+        this.toggleOrderModeDialog();
+      }
+    },
+    isValidForm(){
+      if(this.selectedMode === DELIVERY_TYPES.HOME_DELIVERY){
+        return !!this.selectedAddress;
+      }else{
+        return true;
+      }
+    }
+  },
+  computed: {
+    isUserAuthenticated() {
+      return userService.isAuthenticatedUser();
+    },
+    deliveryTypes() {
+      return DELIVERY_TYPES
+    }
+  },
+  mounted() {
+    if (this.isUserAuthenticated) {
+      const selectedMode = userService.getOrderMode();
+      const deliveryAddress = userService.getDeliveryAddress();
+      if (selectedMode) this.selectedMode = selectedMode;
+      if (this.selectedMode === DELIVERY_TYPES.HOME_DELIVERY) {
+        if(deliveryAddress) this.selectedAddress = deliveryAddress.ID;
+        this.getUserAddresses();
+      } else {
+        if(deliveryAddress) this.selectedBranch = deliveryAddress.ID;
         this.getBranches();
       }
-    },
-    
-    confirm() {
-      const payload = {
-        method: this.selectedMethod,
-        value: this.selectedMethod === 'home' ? this.addresses[this.selectedAddressIndex] : this.branches[this.selectedBranchIndex],
-      };
-      // Persist selected delivery address like my-account behavior
-      if (payload.method === 'home' && payload.value) {
-        userService.setDeliveryAddress(payload.value);
-      }
-      this.$emit('confirm', payload);
-    },
+    }
   },
 };
 </script>
@@ -256,13 +264,16 @@ $soft: #f4f6f8;
 
   .dialog {
     width: 420px;
+    height: 80vh;
     background: #fff;
     border-radius: 20px;
-    overflow: hidden;
+    overflow: auto;
     box-shadow: 0 10px 30px rgba(0, 0, 0, .15);
-   .auth-cta{
-    margin: 1rem;
-   }
+
+    .auth-cta {
+      margin: 1rem;
+    }
+
     &__header {
       display: flex;
       align-items: flex-start;
@@ -272,6 +283,7 @@ $soft: #f4f6f8;
       .title-area {
         display: flex;
         flex-direction: column;
+
         h3 {
           font-size: 18px;
           color: #111;
@@ -299,18 +311,25 @@ $soft: #f4f6f8;
         justify-content: center;
 
         .close-icon {
-          width: 18px; 
+          width: 18px;
           height: 18px;
           display: inline-block;
-          color: #99A1AF; /* base */
+          color: #99A1AF;
+          /* base */
           background-color: currentColor;
           -webkit-mask-image: url('~@/assets/images/header/white-cross.svg');
           mask-image: url('~@/assets/images/header/white-cross.svg');
-          -webkit-mask-repeat: no-repeat; -webkit-mask-position: center; -webkit-mask-size: contain;
-          mask-repeat: no-repeat; mask-position: center; mask-size: contain;
+          -webkit-mask-repeat: no-repeat;
+          -webkit-mask-position: center;
+          -webkit-mask-size: contain;
+          mask-repeat: no-repeat;
+          mask-position: center;
+          mask-size: contain;
         }
 
-        &:hover .close-icon { color: #64748b; }
+        &:hover .close-icon {
+          color: #64748b;
+        }
       }
     }
 
@@ -517,6 +536,10 @@ $soft: #f4f6f8;
       color: #fff;
       font-size: 15px;
       cursor: pointer;
+
+      &:disabled{
+        background: gray;
+      }
     }
   }
 }

@@ -11,7 +11,7 @@
     </div>
 
     <div class="before-search">
-      <div class="shipping-trigger" @click="toggleShippingDialog(true)">
+      <div class="shipping-trigger" @click="toggleOrderModeDialog()">
         <span class="loc-icon" aria-hidden="true"></span>
         <span class="label">{{ shippingLabel }}</span>
         <span class="chev" aria-hidden="true"></span>
@@ -137,16 +137,9 @@
         </div>
       </div>
     </div>
-    <!-- Shipping dialog must stay inside the single root element (Vue 2) -->
-    <selecting-shipping-method
-      v-if="openShippingDialog"
-      @close="toggleShippingDialog(false)"
-      @confirm="onShippingConfirm"
-      @add-address="onAddAddress"
-      @select-method="onSelectMethod"
-      @select-address="onSelectAddress"
-      @select-branch="onSelectBranch"
-    />
+    <template v-if="openOrderModeDialog">
+      <selecting-shipping-method />
+    </template>
   </div>
 </template>
 
@@ -385,14 +378,12 @@ import { EPharmacyService, userService } from "../../services";
 import Notifications from "../notifications";
 import ChangePasswordModal from "../../pages/change-password-modal.vue";
 import SelectingShippingMethod from "./dialogs/selecting-shipping-method.vue";
+import { DELIVERY_TYPES } from "../../constants/epharmacy";
 export default {
   name: "Search",
   data() {
     return {
-
-      // this is for shipping method dialog
       openShippingDialog: false,
-      
       terms: "",
       searchOpen: false,
       searchResult: false,
@@ -415,7 +406,6 @@ export default {
       showNotificationsDialog: false,
       searchFieldPlaceholder: 'search-for-products',
       search: '',
-      currentDeliveryAddress: null
     };
   },
   components: {
@@ -424,35 +414,28 @@ export default {
     SelectingShippingMethod
   },
   computed: {
-    ...mapGetters("pharmacy", ['cartCount', 'supportUnreadCount', 'orderChatUnreadCount']),
+    ...mapGetters("pharmacy", ['cartCount', 'supportUnreadCount', 'orderChatUnreadCount', 'orderMode', 'openOrderModeDialog', 'deliveryAddress', 'deliveryBranch']),
     hasToken() {
       return !!userService.getToken();
     },
     shippingLabel() {
-      if (this.currentDeliveryAddress && this.currentDeliveryAddress.ADDRESS_NAME) {
-        return this.currentDeliveryAddress.ADDRESS_NAME;
+      if(this.orderMode == DELIVERY_TYPES.HOME_DELIVERY){
+        if(this.deliveryAddress){
+          return this.deliveryAddress.ADDRESS.slice(0, 12) + '...';
+        }else{
+          return this.$t('homeDelivery');
+        }
+      }else if(this.orderMode === DELIVERY_TYPES.PICKUP) {
+        if(this.deliveryBranch){
+          return this.deliveryBranch.NAME_EN.slice(0, 12) + '...'
+        }else{
+          return this.$t('storePickup');
+        }
       }
-      return this.$t('homeDelivery');
+      return this.$t('homeDelivery')
     }
   },
   methods: {
-     toggleShippingDialog(val) { 
-      this.openShippingDialog = (typeof val === 'boolean') ? val : !this.openShippingDialog
-    },
-       onShippingConfirm(payload) {
-      // payload: { method: 'home'|'store', value: string }
-      // Example: persist selection then close
-      if (payload && payload.method === 'home') {
-        this.currentDeliveryAddress = payload.value;
-        userService.setDeliveryAddress(payload.value);
-      }
-      this.openShippingDialog = false;
-    },
-    onAddAddress() { /* open add-address flow */ },
-    onSelectMethod(m) { /* optional */ },
-    onSelectAddress(a) { /* optional */ },
-    onSelectBranch(b) { /* optional */ },
-
     ...mapActions("pharmacy", ["setSupportUnreadCount", 'setOrderChatUnreadCount']),
     getSupportChatUnreadCount() {
       userService.getUnreadMessage('').then((response) => {
@@ -856,24 +839,40 @@ export default {
     font-weight: 600;
 
     .loc-icon {
-      width: 16px; height: 16px; display: inline-block;
-      color: #6ab654; background-color: currentColor;
+      width: 16px;
+      height: 16px;
+      display: inline-block;
+      color: #6ab654;
+      background-color: currentColor;
       -webkit-mask-image: url('~@/assets/images/shipping-images/location.svg.svg');
       mask-image: url('~@/assets/images/shipping-images/location.svg.svg');
-      -webkit-mask-repeat: no-repeat; -webkit-mask-position: center; -webkit-mask-size: contain;
-      mask-repeat: no-repeat; mask-position: center; mask-size: contain;
+      -webkit-mask-repeat: no-repeat;
+      -webkit-mask-position: center;
+      -webkit-mask-size: contain;
+      mask-repeat: no-repeat;
+      mask-position: center;
+      mask-size: contain;
     }
 
-    .label { color: #ffffff; }
+    .label {
+      color: #ffffff;
+    }
 
     .chev {
-      width: 12px; height: 12px; display: inline-block;
-      color: #6ab654; background-color: currentColor;
-          margin-top: 8px;
+      width: 12px;
+      height: 12px;
+      display: inline-block;
+      color: #6ab654;
+      background-color: currentColor;
+      margin-top: 8px;
       -webkit-mask-image: url('~@/assets/images/pharmacy/chevron_backward.svg');
       mask-image: url('~@/assets/images/pharmacy/chevron_backward.svg');
-      -webkit-mask-repeat: no-repeat; -webkit-mask-position: center; -webkit-mask-size: contain;
-      mask-repeat: no-repeat; mask-position: center; mask-size: contain;
+      -webkit-mask-repeat: no-repeat;
+      -webkit-mask-position: center;
+      -webkit-mask-size: contain;
+      mask-repeat: no-repeat;
+      mask-position: center;
+      mask-size: contain;
       transform: rotate(-90deg);
     }
   }

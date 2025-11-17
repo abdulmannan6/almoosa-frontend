@@ -117,7 +117,9 @@ function isPreventLoadingAPI(url) {
         /\/api\/v\d+\/journify\/track\/begin_checkout$/,
         /\/api\/v\d+\/journify\/track\/view_cart$/,
         /\/api\/v\d+\/journify\/track\/add_shipping_info$/,
-        /\/api\/v\d+\/journify\/track\/add_payment_info$/
+        /\/api\/v\d+\/journify\/track\/add_payment_info$/,
+        /\/api\/v\d+\/user-address$/,
+        /\/api\/v\d+\/branches\/nearby$/
     ];
     return apis.some(api => path.match(api));
 }
