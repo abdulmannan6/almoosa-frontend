@@ -20,7 +20,7 @@
         </div>
         <Footer />
         <template v-if="openAuthDialog">
-          <AuthRequired />
+          <SelectingShippingMethod />
         </template>
       </div>
       <TapTop />
@@ -36,7 +36,7 @@ import Sidebar from "../sidebar.vue";
 import Footer from "../footer";
 import TapTop from "../taptop";
 import { userService } from "../../services";
-import AuthRequired from "./dialogs/auth-required.vue";
+import SelectingShippingMethod from "./dialogs/selecting-shipping-method.vue";
 import LineLoader from "./line-loader.vue";
 
 export default {
@@ -46,7 +46,7 @@ export default {
     Sidebar,
     Footer,
     TapTop,
-    AuthRequired,
+    SelectingShippingMethod,
     LineLoader
   },
   data() {
@@ -77,21 +77,27 @@ export default {
     ...mapGetters("user", ["getUserInfo", 'getLoading']),
     layoutobject: {
       get: function () {
-        return JSON.parse(
-          JSON.stringify(
-            layoutClasses.find(
-              (item) => Object.keys(item).pop() === this.layout.settings.layout
-            )
-          )
-        )[this.layout.settings.layout];
+        const foundLayout = layoutClasses.find(
+          (item) => Object.keys(item).pop() === this.layout.settings.layout
+        );
+        if (foundLayout) {
+          return JSON.parse(
+            JSON.stringify(foundLayout)
+          )[this.layout.settings.layout];
+        }
+        return 'compact-wrapper'; // Fallback
       },
       set: function () {
         this.layoutobj = layoutClasses.find(
           (item) => Object.keys(item).pop() === this.layout.settings.layout
         );
-        this.layoutobj = JSON.parse(JSON.stringify(this.layoutobj))[
-          this.layout.settings.layout
-        ];
+        if (this.layoutobj) {
+          this.layoutobj = JSON.parse(JSON.stringify(this.layoutobj))[
+            this.layout.settings.layout
+          ];
+        } else {
+          this.layoutobj = 'compact-wrapper'; // Fallback
+        }
         return this.layoutobj;
       },
     },
@@ -135,9 +141,14 @@ export default {
     this.layoutobj = layoutClasses.find(
       (item) => Object.keys(item).pop() === this.layout.settings.layout
     );
-    this.layoutobj = JSON.parse(JSON.stringify(this.layoutobj))[
-      this.layout.settings.layout
-    ];
+    if (this.layoutobj) {
+      this.layoutobj = JSON.parse(JSON.stringify(this.layoutobj))[
+        this.layout.settings.layout
+      ];
+    } else {
+      // Fallback to default layout if not found
+      this.layoutobj = 'compact-wrapper';
+    }
     this.$store.dispatch("menu/setNavLinkActive", { path: this.$route.path });
     this.checkTermsAndConditions();
   },
@@ -189,19 +200,27 @@ export default {
           this.layout.settings.layout === "Singapore") ||
         (window.innerWidth < 991 && this.layout.settings.layout === "Barcelona")
       ) {
-        const newlayout = JSON.parse(
-          JSON.stringify(this.layoutobj).replace(
-            "horizontal-wrapper",
-            "compact-wrapper"
-          )
-        );
-        this.layoutobj = JSON.parse(JSON.stringify(newlayout))[
-          this.layout.settings.layout
-        ];
+        if (this.layoutobj) {
+          const newlayout = JSON.parse(
+            JSON.stringify(this.layoutobj).replace(
+              "horizontal-wrapper",
+              "compact-wrapper"
+            )
+          );
+          this.layoutobj = JSON.parse(JSON.stringify(newlayout))[
+            this.layout.settings.layout
+          ];
+        } else {
+          this.layoutobj = 'compact-wrapper';
+        }
       } else {
-        this.layoutobj = JSON.parse(JSON.stringify(this.layoutobj))[
-          this.layout.settings.layout
-        ];
+        if (this.layoutobj) {
+          this.layoutobj = JSON.parse(JSON.stringify(this.layoutobj))[
+            this.layout.settings.layout
+          ];
+        } else {
+          this.layoutobj = 'compact-wrapper';
+        }
       }
     },
     // sidebar_toggle(value) {

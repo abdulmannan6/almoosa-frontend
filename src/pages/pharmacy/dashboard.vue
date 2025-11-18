@@ -204,7 +204,7 @@ import "swiper/dist/css/swiper.css";
 import { EPharmacyService, userService } from '../../services';
 import { Carousel, Slide } from 'vue-carousel';
 import ConsultDoctor from '../../components/pharmacy/dialogs/consult-doctor.vue';
-import { mapActions, mapGetters } from 'vuex';
+import { mapActions, mapGetters, mapState } from 'vuex';
 export default {
     name: 'pharmacy-dashboard',
     components: {
@@ -454,6 +454,16 @@ export default {
         console.log(this.homeBrands, 'home brands');
         console.log(this.homeCategories, 'home categories');
         console.log(this.offers, 'this.offers');
+        
+        // Check if shipping method is selected, if not show the dialog
+        const orderMode = userService.getOrderMode();
+        const deliveryAddress = userService.getDeliveryAddress();
+        const deliveryBranch = userService.getDeliveryBranch();
+        
+        if (!orderMode || (orderMode === 'HOME_DELIVERY' && !deliveryAddress) || (orderMode === 'PICKUP' && !deliveryBranch)) {
+            this.setOpenAuthDialog(true);
+        }
+        
         if (this.homeSymptoms && this.homeSymptoms.length) {
             this.symptoms = [...this.homeSymptoms];
             this.getSymptoms(true);
@@ -492,6 +502,7 @@ export default {
 
     computed: {
         ...mapGetters('pharmacy', ['homeProducts', 'homeBrands', 'homeSymptoms', 'homeCategories', 'homeBanners']),
+        ...mapState('pharmacy', ['openAuthDialog']),
         isRTL() {
             return this.$i18n.locale === 'ar';
         }

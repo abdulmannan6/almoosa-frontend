@@ -1437,5 +1437,6 @@
   "choosePharmacyFromListOrMap": "Choose a pharmacy from the list below or from the map",
   "nearestToYou": "Nearest to you",
   "viewProducts": "View Products",
-  "hideProducts": "Hide Products"
+  "hideProducts": "Hide Products",
+  "signinToViewAddress": "Sign in to view Addresses"
 }

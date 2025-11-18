@@ -13,7 +13,8 @@
     <div class="before-search">
       <div class="shipping-trigger" @click="toggleOrderModeDialog()">
         <span class="loc-icon" aria-hidden="true"></span>
-        <span class="label">{{ shippingLabel }}</span>
+        <span class="label" v-if="!isAuthenticatedUser()">{{ $t('selectShippingMethod') }}</span>
+        <span class="label" v-if="isAuthenticatedUser()">{{ shippingLabel }}</span>
         <span class="chev" aria-hidden="true"></span>
       </div>
     </div>

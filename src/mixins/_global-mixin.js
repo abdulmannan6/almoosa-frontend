@@ -928,15 +928,7 @@ export default {
             this.setShowCustomLoader(!this.showCustomLoader);
         },
         toggleOrderModeDialog() {
-            if(!this.openOrderModeDialog){
-                if(userService.isAuthenticatedUser()){
-                    this.setOpenOrderModeDialog(!this.openOrderModeDialog);
-                }else{
-                    this.setOpenAuthDialog(!this.openAuthDialog);
-                }
-            }else{
-                this.setOpenOrderModeDialog(!this.openOrderModeDialog);
-            }
+            this.setOpenAuthDialog(!this.openAuthDialog);
         },
     },
 }

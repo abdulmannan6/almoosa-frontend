@@ -1,12 +1,12 @@
 <template>
   <div class="shipping-overlay">
-    <div class="dialog">
+    <div class="dialog" :class="{ 'dialog-height': !isUserAuthenticated }">
       <div class="dialog__header">
         <div class="title-area">
           <h3>{{ $t('selectMethodTitle') }}</h3>
           <span class="notes">{{ $t('methodNote') }}</span>
         </div>
-        <button class="icon-btn" aria-label="close" @click="toggleOrderModeDialog">
+        <button class="icon-btn" aria-label="close" @click="handleCloseDialog">
           <span class="close-icon" aria-hidden="true"></span>
         </button>
       </div>
@@ -25,13 +25,18 @@
         </button>
       </div>
 
-      <div v-if="!isUserAuthenticated" class="auth-cta">
+      <div v-if="!isUserAuthenticated && selectedMode === deliveryTypes.PICKUP" class="auth-cta">
         <button class="cta" type="button" @click="goToSignIn">
           {{ $t('signInToViewBranches') }}
         </button>
       </div>
+       <div v-if="!isUserAuthenticated && selectedMode === deliveryTypes.HOME_DELIVERY" class="auth-cta">
+        <button class="cta" type="button" @click="goToSignIn">
+          {{ $t('signinToViewAddress') }}
+        </button>
+      </div>
 
-      <div class="list-section" v-if="!isLoading">
+      <div class="list-section" v-if="isUserAuthenticated && !isLoading ">
         <div class="list-section__header">
           <span v-if="selectedMode === deliveryTypes.HOME_DELIVERY">{{ $t('selectDeliveryAddress') }}</span>
           <span v-else class="with-tip">
@@ -184,11 +189,11 @@ export default {
     onSelectMode(mode) {
       this.selectedMode = mode;
       if (this.selectedMode === DELIVERY_TYPES.HOME_DELIVERY) {
-        if (!this.addresses.length) this.getUserAddresses();
+        if (!this.addresses.length && this.isUserAuthenticated) this.getUserAddresses();
         this.userLocation = { lat: 0, long: 0 };
         this.selectedBranch = null;
       } else {
-        if (!this.branches.length) this.getBranches();
+        if (!this.branches.length && this.isUserAuthenticated) this.getBranches();
         this.selectedAddress = null;
       }
     },
@@ -199,6 +204,22 @@ export default {
     onSelectBranch(branch) {
       const { ID } = branch;
       this.selectedBranch = ID;
+    },
+    handleCloseDialog() {
+      // Check if user has made valid selections
+      const orderMode = userService.getOrderMode();
+      const deliveryAddress = userService.getDeliveryAddress();
+      const deliveryBranch = userService.getDeliveryBranch();
+      
+      // Allow closing only if shipping method is properly configured
+      if (orderMode && 
+          ((orderMode === 'HOME_DELIVERY' && deliveryAddress) || 
+           (orderMode === 'PICKUP' && deliveryBranch))) {
+        this.toggleOrderModeDialog();
+      } else {
+        // Show warning that selection is mandatory
+        this.warningToast('shippingMethodRequired');
+      }
     },
     onSubmit() {
       if (this.isValidForm()) {
@@ -309,6 +330,9 @@ $soft: #f4f6f8;
     border-radius: 20px;
     overflow: auto;
     box-shadow: 0 10px 30px rgba(0, 0, 0, .15);
+        &.dialog-height {
+       height: 270px;
+        }
 
     .auth-cta {
       margin: 1rem;

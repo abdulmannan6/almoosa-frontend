@@ -66,6 +66,13 @@ export default {
         setShowCustomLoader({ commit }, data) {
             commit('SET_SHOW_CUSTOM_LOADER', data);
         },
+        setLoadingState({ commit }, data) {
+            commit('SET_SHOW_CUSTOM_LOADER', data);
+        },
+        toggleCustomLoader({ commit }) {
+            const currentState = this.state.pharmacy.showCustomLoader;
+            commit('SET_SHOW_CUSTOM_LOADER', !currentState);
+        },
         setHomeSymptoms({ commit }, data) {
             commit('SET_HOME_SYMPTOMS', data);
         },

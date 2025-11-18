@@ -1520,7 +1520,9 @@
   "choosePharmacyFromListOrMap": "اختر صيدلية من القائمة أدناه أو من الخريطة",
   "nearestToYou": "الأقرب إليك",
   "viewProducts": "عرض المنتجات",
-  "hideProducts": "إخفاء المنتجات"
+  "hideProducts": "إخفاء المنتجات",
+  "signinToViewAddress": "سجّل الدخول لعرض العناوين"
+
 }
 
 
