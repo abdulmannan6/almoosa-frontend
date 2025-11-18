@@ -31,7 +31,7 @@
         </button>
       </div>
 
-      <div class="list-section" v-if="isUserAuthenticated">
+      <div class="list-section" v-if="!isLoading">
         <div class="list-section__header">
           <span v-if="selectedMode === deliveryTypes.HOME_DELIVERY">{{ $t('selectDeliveryAddress') }}</span>
           <span v-else class="with-tip">
@@ -64,7 +64,7 @@
         </div>
         <div class="options" v-else>
           <button v-for="(item, index) in branches" :key="index" type="button" class="option"
-            :class="{ selected: selectedMode == item.ID }" @click="onSelectBranch(item)">
+            :class="{ selected: selectedBranch == item.ID }" @click="onSelectBranch(item)">
             <span class="left">
               <span class="pin" aria-hidden="true"></span>
               <span class="text">
@@ -78,6 +78,10 @@
             </span>
           </button>
         </div>
+      </div>
+
+      <div class="loader-section" v-if="isLoading">
+        <span class="loader"></span>
       </div>
 
       <div class="dialog__footer" v-if="isUserAuthenticated">
@@ -132,9 +136,9 @@ export default {
       })
     },
     getBranches() {
-      if(this.userLocation.lat && this.userLocation.long){
+      if (this.userLocation.lat && this.userLocation.long) {
         this.fetchBranchesByCoords();
-      }else if (navigator && navigator.geolocation) {
+      } else if (navigator && navigator.geolocation) {
         this.getLocation();
       }
     },
@@ -142,7 +146,7 @@ export default {
       if (!navigator || !navigator.geolocation) return;
       navigator.geolocation.getCurrentPosition(
         ({ coords }) => {
-          const { latitude, longitude} = coords;
+          const { latitude, longitude } = coords;
           this.userLocation.lat = latitude;
           this.userLocation.long = longitude;
           this.fetchBranchesByCoords();
@@ -181,7 +185,7 @@ export default {
       this.selectedMode = mode;
       if (this.selectedMode === DELIVERY_TYPES.HOME_DELIVERY) {
         if (!this.addresses.length) this.getUserAddresses();
-        this.userLocation = {lat: 0, long: 0};
+        this.userLocation = { lat: 0, long: 0 };
         this.selectedBranch = null;
       } else {
         if (!this.branches.length) this.getBranches();
@@ -196,27 +200,26 @@ export default {
       const { ID } = branch;
       this.selectedBranch = ID;
     },
-    onSubmit(){
-      if(this.isValidForm()){
-        if(this.selectedMode == DELIVERY_TYPES.HOME_DELIVERY){
+    onSubmit() {
+      if (this.isValidForm()) {
+        if (this.selectedMode == DELIVERY_TYPES.HOME_DELIVERY) {
           const address = this.addresses.find(a => a.ID == this.selectedAddress);
-          console.log(address, 'address');
           this.setDeliveryAddress(address);
-        }else{
+        } else {
           const { lat, long } = this.userLocation;
           const branch = this.branches.find(b => b.ID == this.selectedBranch);
-          if(branch) this.setDeliveryBranch(branch);
-          if(lat && long) this.setUserLocation(this.userLocation);
+          if (branch) this.setDeliveryBranch(branch);
+          if (lat && long) this.setUserLocation(this.userLocation);
         }
 
         this.setOrderMode(this.selectedMode);
         this.toggleOrderModeDialog();
       }
     },
-    isValidForm(){
-      if(this.selectedMode === DELIVERY_TYPES.HOME_DELIVERY){
+    isValidForm() {
+      if (this.selectedMode === DELIVERY_TYPES.HOME_DELIVERY) {
         return !!this.selectedAddress;
-      }else{
+      } else {
         return true;
       }
     }
@@ -235,10 +238,10 @@ export default {
       const deliveryAddress = userService.getDeliveryAddress();
       if (selectedMode) this.selectedMode = selectedMode;
       if (this.selectedMode === DELIVERY_TYPES.HOME_DELIVERY) {
-        if(deliveryAddress) this.selectedAddress = deliveryAddress.ID;
+        if (deliveryAddress) this.selectedAddress = deliveryAddress.ID;
         this.getUserAddresses();
       } else {
-        if(deliveryAddress) this.selectedBranch = deliveryAddress.ID;
+        if (deliveryAddress) this.selectedBranch = deliveryAddress.ID;
         this.getBranches();
       }
     }
@@ -251,6 +254,35 @@ $green: #6ab654;
 $ink: #2b4e66;
 $border: #e6eaee;
 $soft: #f4f6f8;
+
+  .loader-section {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding-top: 1em;
+
+    .loader {
+      width: 40px;
+      height: 40px;
+      border: 5px solid #6ab654;
+      border-bottom-color: transparent;
+      border-radius: 50%;
+      display: inline-block;
+      box-sizing: border-box;
+      animation: rotation 1s linear infinite;
+    }
+
+    @keyframes rotation {
+      0% {
+        transform: rotate(0deg);
+      }
+
+      100% {
+        transform: rotate(360deg);
+      }
+    }
+  }
 
 .shipping-overlay {
   position: fixed;
@@ -537,7 +569,7 @@ $soft: #f4f6f8;
       font-size: 15px;
       cursor: pointer;
 
-      &:disabled{
+      &:disabled {
         background: gray;
       }
     }
