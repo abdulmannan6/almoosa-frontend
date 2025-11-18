@@ -233,7 +233,9 @@ export default {
         }
     },
     methods: {
-        ...mapActions('pharmacy', ['setHomeProducts', 'setHomeBrands', 'setHomeSymptoms', 'setHomeCategories', 'setHomeBanners']),
+        ...mapActions('pharmacy', ['setHomeProducts', 'setHomeBrands', 'setHomeSymptoms', 'setHomeCategories', 'setHomeBanners', 'setLoadingState']),
+        ...mapActions('user', ['toggleAuthDialog']),
+        ...mapActions('pharmacy', ['toggleCustomLoader']),
         goToBrandsListing() {
             this.navigateTo('Brands Listing');
         },
@@ -265,9 +267,31 @@ export default {
         },
         getHomePageListing(preventLoader = false) {
             let query = '';
+            // Get order type and location from user service local storage
+            const orderMode = userService.getOrderMode();
+            const deliveryAddress = userService.getDeliveryAddress();
+            const userLocation = userService.getUserLocation();
+            // console.log("this is deliery address", deliveryAddress);
+            // console.log("this is deliery address", deliveryAddress.LONGITUDE);
+            // Build query parameters
+            const queryParams = [];
+            if (orderMode) {
+                queryParams.push(`orderType=${orderMode}`);
+            }
+            if (deliveryAddress && deliveryAddress.LATITUDE && deliveryAddress.LONGITUDE) {
+                queryParams.push(`lat=${deliveryAddress.LATITUDE}`);
+                queryParams.push(`long=${deliveryAddress.LONGITUDE}`);
+            }
+            if (queryParams.length > 0) {
+                query += '?' + queryParams.join('&');
+            }
             if (!preventLoader) {
                 this.setLoadingState(true);
-                query += '?keepLoading=true'
+                if (query) {
+                    query += '&keepLoading=true';
+                } else {
+                    query = '?keepLoading=true';
+                }
             } else {
                 this.toggleCustomLoader();
             }
@@ -286,6 +310,31 @@ export default {
                 }
             })
         },
+
+
+        //      getHomePageListing(preventLoader = false) {
+        //     let query = '';
+        //     if (!preventLoader) {
+        //         this.setLoadingState(true);
+        //         query += '?keepLoading=true'
+        //     } else {
+        //         this.toggleCustomLoader();
+        //     }
+        //     EPharmacyService.homePageListing(query).then((resp) => {
+        //         const { status = false, data = {} } = resp.data;
+        //         if (status) {
+        //             this.productSections = [];
+        //             this.productSections = data.items;
+        //             this.setHomeProducts(data.items);
+        //         }
+        //     }).finally(() => {
+        //         if (!preventLoader) {
+        //             this.setLoadingState(false)
+        //         } else {
+        //             this.toggleCustomLoader();
+        //         }
+        //     })
+        // },
         getBrands(preventLoader = false) {
             let query = `?page=1&perPage=7&status=1`;
             if (!preventLoader) query += '&keepLoading=true';
@@ -385,8 +434,20 @@ export default {
                     this.startSlider();
                 }
             });
-        }
-
+        },
+        handleLocationUpdate() {
+            // Refresh homepage listing when location is updated
+            this.getHomePageListing(true);
+        },
+        navigateTo(routeName) {
+            this.$router.push({ name: routeName });
+        },
+        getLangSpecifiedString(english, arabic) {
+            if (this.$i18n.locale === 'ar') {
+                return arabic || english;
+            }
+            return english || arabic;
+        },
     },
     mounted() {
         console.log(this.homeSymptoms, 'home symptoms');
@@ -425,6 +486,8 @@ export default {
         } else {
             this.getHomePageListing();
         }
+        // Listen for location updates from shipping method dialog
+        this.$root.$on('location-updated', this.handleLocationUpdate);
     },
 
     computed: {
@@ -436,6 +499,8 @@ export default {
 
     beforeDestroy() {
         clearInterval(this.intervalId);
+        // Clean up event listener
+        this.$root.$off('location-updated', this.handleLocationUpdate);
     },
 }
 </script>

@@ -168,7 +168,7 @@
 <script>
 import { mapGetters } from 'vuex';
 import ProductCard from '../../components/pharmacy/product-card.vue';
-import { EPharmacyService } from '../../services';
+import { EPharmacyService, userService } from '../../services';
 
 export default {
     name: 'categorized-products',
@@ -197,7 +197,32 @@ export default {
                 this.products = [];
             }
             this.isLoading = true;
-            const query = `?search=${this.search.trim()}&searchBy=VIEWPRODUCT.NAME&page=${this.filters.page}&perPage=${this.filters.limit}`;
+            
+            // Get order type and location from user service
+            const orderMode = userService.getOrderMode();
+            const deliveryAddress = userService.getDeliveryAddress();
+            
+            // Build query parameters
+            const queryParams = [
+                `search=${this.search.trim()}`,
+                'searchBy=VIEWPRODUCT.NAME',
+                `page=${this.filters.page}`,
+                `perPage=${this.filters.limit}`
+            ];
+            
+            // Add order type if available
+            if (orderMode) {
+                queryParams.push(`orderType=${orderMode}`);
+            }
+            
+            // Add location if available
+            if (deliveryAddress && deliveryAddress.LATITUDE && deliveryAddress.LONGITUDE) {
+                queryParams.push(`lat=${deliveryAddress.LATITUDE}`);
+                queryParams.push(`long=${deliveryAddress.LONGITUDE}`);
+            }
+            
+            const query = '?' + queryParams.join('&');
+            
             EPharmacyService.getProducts(query)
                 .then((resp) => {
                     const { status = false, data = {} } = resp.data || {};

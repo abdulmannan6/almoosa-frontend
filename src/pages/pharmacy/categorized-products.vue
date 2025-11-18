@@ -41,7 +41,7 @@
 
 <script>
 import ProductCard from '../../components/pharmacy/product-card.vue';
-import { EPharmacyService } from '../../services';
+import { EPharmacyService, userService } from '../../services';
 
 export default {
     name: 'categorized-products',
@@ -90,7 +90,32 @@ export default {
                 }).catch(() => this.isLoading = false)
         },
         getQuery() {
-            return `?${this.type === 'symptom' ? `reliefIds=${this.id}` : this.type === 'category' ? `categoryIds=${this.id}` : this.type === 'brand' ? `brandId=${this.id}` : `homeTitleId=${this.id}`}&perPage=${this.filters.limit}&page=${this.filters.page}`;
+            // Get order type and location from user service
+            const orderMode = userService.getOrderMode();
+            const deliveryAddress = userService.getDeliveryAddress();
+            
+            // Build base query parameters
+            const queryParams = [
+                this.type === 'symptom' ? `reliefIds=${this.id}` : 
+                this.type === 'category' ? `categoryIds=${this.id}` : 
+                this.type === 'brand' ? `brandId=${this.id}` : 
+                `homeTitleId=${this.id}`,
+                `perPage=${this.filters.limit}`,
+                `page=${this.filters.page}`
+            ];
+            
+            // Add order type if available
+            if (orderMode) {
+                queryParams.push(`orderType=${orderMode}`);
+            }
+            
+            // Add location if available
+            if (deliveryAddress && deliveryAddress.LATITUDE && deliveryAddress.LONGITUDE) {
+                queryParams.push(`lat=${deliveryAddress.LATITUDE}`);
+                queryParams.push(`long=${deliveryAddress.LONGITUDE}`);
+            }
+            
+            return '?' + queryParams.join('&');
         }
     }
 }

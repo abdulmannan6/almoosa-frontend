@@ -417,8 +417,8 @@ function removeUserLocation() {
 }
 
 function getUserLocation() {
-    const userLocation = userDataStorage.getItem(userLocation);
-    return userLocation ? JSON.parse(userLocation) : userLocation;
+    const location = userDataStorage.getItem(userLocation);
+    return location ? JSON.parse(location) : location;
 }
 
 function getUnreadMessage(query) {

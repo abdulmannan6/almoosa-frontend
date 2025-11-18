@@ -205,6 +205,11 @@ export default {
         if (this.selectedMode == DELIVERY_TYPES.HOME_DELIVERY) {
           const address = this.addresses.find(a => a.ID == this.selectedAddress);
           this.setDeliveryAddress(address);
+          // Use address coordinates immediately for faster dashboard update
+          if (address && address.LATITUDE && address.LONGITUDE) {
+            const location = { lat: address.LATITUDE, long: address.LONGITUDE };
+            this.setUserLocation(location);
+          }
         } else {
           const { lat, long } = this.userLocation;
           const branch = this.branches.find(b => b.ID == this.selectedBranch);
@@ -214,6 +219,9 @@ export default {
 
         this.setOrderMode(this.selectedMode);
         this.toggleOrderModeDialog();
+        
+        // Emit global event to refresh dashboard
+        this.$root.$emit('location-updated');
       }
     },
     isValidForm() {

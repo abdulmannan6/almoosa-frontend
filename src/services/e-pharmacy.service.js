@@ -129,10 +129,10 @@ function getProductById(id, query = '') {
   })
 }
 
-function getRelatedProducts(id) {
+function getRelatedProducts(id, query = '') {
   return axios({
-    method: apiPath.ePharmacy.getRelatedProducts(id).method,
-    url: apiPath.ePharmacy.getRelatedProducts(id).url
+    method: apiPath.ePharmacy.getRelatedProducts(id, query).method,
+    url: apiPath.ePharmacy.getRelatedProducts(id, query).url
   })
 }
 

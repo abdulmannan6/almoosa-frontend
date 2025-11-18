@@ -494,7 +494,30 @@ export default {
       return this.product.CATEGORIES && this.product.CATEGORIES.some(c => c.NAME_EN.toLowerCase() === 'medications')
     },
     getProductDetail() {
-      const query = this.offerId ? `?offerId=${this.offerId}` : "";
+      // Get order type and location from user service
+      const orderMode = userService.getOrderMode();
+      const deliveryAddress = userService.getDeliveryAddress();
+      
+      // Build query parameters
+      const queryParams = [];
+      
+      // Add order type if available
+      if (orderMode) {
+        queryParams.push(`orderType=${orderMode}`);
+      }
+      
+      // Add location if available
+      if (deliveryAddress && deliveryAddress.LATITUDE && deliveryAddress.LONGITUDE) {
+        queryParams.push(`lat=${deliveryAddress.LATITUDE}`);
+        queryParams.push(`long=${deliveryAddress.LONGITUDE}`);
+      }
+      
+      // Add offerId if available
+      if (this.offerId) {
+        queryParams.push(`offerId=${this.offerId}`);
+      }
+      
+      const query = queryParams.length > 0 ? '?' + queryParams.join('&') : "";
       EPharmacyService.getProductById(this.productId, query).then((resp) => {
         const status = resp.data.status;
         if (status) {
@@ -532,7 +555,28 @@ export default {
     getRelatedProducts() {
       this.isLoading = true;
       this.relatedProducts = [];
-      EPharmacyService.getRelatedProducts(this.productId).then((resp) => {
+      
+      // Get order type and location from user service
+      const orderMode = userService.getOrderMode();
+      const deliveryAddress = userService.getDeliveryAddress();
+      
+      // Build query parameters
+      const queryParams = [];
+      
+      // Add order type if available
+      if (orderMode) {
+        queryParams.push(`orderType=${orderMode}`);
+      }
+      
+      // Add location if available
+      if (deliveryAddress && deliveryAddress.LATITUDE && deliveryAddress.LONGITUDE) {
+        queryParams.push(`lat=${deliveryAddress.LATITUDE}`);
+        queryParams.push(`long=${deliveryAddress.LONGITUDE}`);
+      }
+      
+      const query = queryParams.length > 0 ? '?' + queryParams.join('&') : '';
+      
+      EPharmacyService.getRelatedProducts(this.productId, query).then((resp) => {
         const status = resp.data.status;
         if (status) {
           this.relatedProducts = resp.data.data.items;

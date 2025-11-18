@@ -722,7 +722,38 @@ export default {
       this.currentPaymentMethod = paymentMethod;
     },
     getProductById() {
-      EPharmacyService.getProductById(this.productId).then((resp) => {
+        // Get order type and location from user service
+      const orderMode = userService.getOrderMode();
+      const deliveryAddress = userService.getDeliveryAddress();
+      const userLocation = userService.getUserLocation();
+      
+      // Build query parameters
+      const queryParams = [];
+      
+      // Add order type if available
+      if (orderMode) {
+        queryParams.push(`orderType=${orderMode}`);
+      }
+      
+      // Add delivery address location if available
+      if (deliveryAddress && deliveryAddress.LATITUDE && deliveryAddress.LONGITUDE) {
+        queryParams.push(`lat=${deliveryAddress.LATITUDE}`);
+        queryParams.push(`long=${deliveryAddress.LONGITUDE}`);
+      }
+      
+      // Add user location if available
+      if (userLocation && userLocation.lat && userLocation.long) {
+        queryParams.push(`userLat=${userLocation.lat}`);
+        queryParams.push(`userLong=${userLocation.long}`);
+      }
+      
+      // Add offerId if available
+      if (this.offerId) {
+        queryParams.push(`offerId=${this.offerId}`);
+      }
+      
+      const query = queryParams.length > 0 ? `?${queryParams.join('&')}` : "";
+      EPharmacyService.getProductById(this.productId, query).then((resp) => {
         const { status } = resp.data;
         if (status) {
           const product = { ...resp.data.data, CART_COUNT: 1 };

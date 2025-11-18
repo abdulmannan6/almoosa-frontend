@@ -138,7 +138,7 @@
       </div>
     </div>
     <template v-if="openOrderModeDialog">
-      <selecting-shipping-method />
+      <selecting-shipping-method @location-updated="onLocationUpdated" />
     </template>
   </div>
 </template>
@@ -464,6 +464,15 @@ export default {
     async checkUserLanguage() {
       if (this.getUserInfo.app_language != this.currentAppLang) {
         await userService.changeLanguage(this.currentAppLang);
+      }
+    },
+    onLocationUpdated() {
+      // Find and refresh the dashboard component
+      const dashboard = this.$parent || this.$root.$children.find(child => child.$options.name === 'pharmacy-dashboard');
+      if (dashboard && dashboard.getHomePageListing) {
+        this.$nextTick(() => {
+          dashboard.getHomePageListing(true);
+        });
       }
     },
     setSearchFieldPlaceholder() {
