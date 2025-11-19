@@ -266,33 +266,6 @@ export default {
         goToOffersListing() {
             this.navigateTo('Offers Listing')
         },
-        getPersonalizeQuery() {
-            let query = '';
-            const orderMode = userService.getOrderMode();
-            const userLocation = userService.getUserLocation();
-            const deliveryAddress = userService.getDeliveryAddress();
-            const deliveryBranch = userService.getDeliveryBranch();
-            if (orderMode) {
-                if (orderMode === DELIVERY_TYPES.HOME_DELIVERY) {
-                    query = `?orderType=delivery`;
-                    if (deliveryAddress) {
-                        const { LATITUDE: lat, LONGITUDE: long } = deliveryAddress || {};
-                        if (lat && long) query += `&lat=${lat}&long=${long}`;
-                    }
-                } else if (orderMode === DELIVERY_TYPES.PICKUP) {
-                    query = `?orderType=${orderMode}`;
-                    if (deliveryBranch && deliveryBranch.ID) {
-                        query += `&branchId=${deliveryBranch.ID}`;
-                    }
-                    const { lat = 0, long = 0 } = userLocation || {};
-                    if (lat && long) {
-                        query += `&lat=${lat}&long=${long}`;
-                    }
-                }
-            }
-
-            return query;
-        },
         getHomePageListing(preventLoader = false) {
             let query = this.getPersonalizeQuery();
             if (!preventLoader) {

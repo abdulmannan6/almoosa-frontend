@@ -1,7 +1,7 @@
 import { mapActions, mapGetters } from 'vuex';
 import { appointmentService, userService } from '../services';
 import { axios } from '../services/axios';
-import { APP_LANGUAGES } from '../constants/epharmacy';
+import { APP_LANGUAGES, DELIVERY_TYPES } from '../constants/epharmacy';
 
 export default {
     data() {
@@ -928,7 +928,34 @@ export default {
             this.setShowCustomLoader(!this.showCustomLoader);
         },
         toggleOrderModeDialog() {
-            this.setOpenAuthDialog(!this.openAuthDialog);
+            this.setOpenOrderModeDialog(!this.openOrderModeDialog);
+        },
+        getPersonalizeQuery() {
+            let query = '';
+            const orderMode = userService.getOrderMode();
+            const userLocation = userService.getUserLocation();
+            const deliveryAddress = userService.getDeliveryAddress();
+            const deliveryBranch = userService.getDeliveryBranch();
+            if (orderMode) {
+                if (orderMode === DELIVERY_TYPES.HOME_DELIVERY) {
+                    query = `?orderType=delivery`;
+                    if (deliveryAddress) {
+                        const { LATITUDE: lat, LONGITUDE: long } = deliveryAddress || {};
+                        if (lat && long) query += `&lat=${lat}&long=${long}`;
+                    }
+                } else if (orderMode === DELIVERY_TYPES.PICKUP) {
+                    query = `?orderType=${orderMode}`;
+                    if (deliveryBranch && deliveryBranch.ID) {
+                        query += `&branchIds=${deliveryBranch.ID}`;
+                    }
+                    const { lat = 0, long = 0 } = userLocation || {};
+                    if (lat && long) {
+                        query += `&lat=${lat}&long=${long}`;
+                    }
+                }
+            }
+
+            return query;
         },
     },
 }
