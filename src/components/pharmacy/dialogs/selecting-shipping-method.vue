@@ -11,6 +11,22 @@
         </button>
       </div>
 
+      <!-- Branch Change Confirmation Popup -->
+      <div v-if="showBranchChangeConfirmation" class="confirmation-popup">
+        <div class="confirmation-content">
+          <h4>{{ $t('branchChangeConfirmation') }}</h4>
+          <p>{{ $t('branchChangeMessage') }}</p>
+          <div class="confirmation-buttons">
+            <button class="btn btn-secondary" @click="handleStayWithCurrentBranch">
+              {{ $t('cancel') }}
+            </button>
+            <button class="btn btn-primary" @click="handleConfirmBranchChange">
+              {{ $t('change') }}
+            </button>
+          </div>
+        </div>
+      </div>
+
       <div class="method-grid">
         <button type="button" class="method-card" :class="{ selected: selectedMode === deliveryTypes.HOME_DELIVERY }"
           @click="onSelectMode(deliveryTypes.HOME_DELIVERY)">
@@ -116,6 +132,8 @@ export default {
         long: 0
       },
       isLoading: false,
+      showBranchChangeConfirmation: false,
+      pendingBranchChange: null,
     };
   },
   methods: {
@@ -126,7 +144,8 @@ export default {
       "removeDeliveryBranch",
       "setOrderMode",
       "removeOrderMode",
-      'setUserLocation'
+      'setUserLocation',
+      'clearCart'
     ]),
     getUserAddresses() {
       this.isLoading = true;
@@ -158,7 +177,7 @@ export default {
         },
         (err) => {
           console.log(err, 'error');
-          this.warningToast('pharmacist.permissionNotGranted');
+          this.warningToast('permissionNotGranted');
         },
         { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
       );
@@ -203,7 +222,31 @@ export default {
     },
     onSelectBranch(branch) {
       const { ID } = branch;
-      this.selectedBranch = ID;
+      
+      // Check if user is changing from an already selected branch
+      // Only show confirmation if there's a current branch AND it's different from the selected one
+      if (this.selectedBranch && this.selectedBranch !== ID) {
+        // Show confirmation popup
+        this.pendingBranchChange = branch;
+        this.showBranchChangeConfirmation = true;
+      } else {
+        // First time selection or same branch - no confirmation needed
+        this.selectedBranch = ID;
+      }
+    },
+    handleStayWithCurrentBranch() {
+      // Hide popup and keep current branch
+      this.showBranchChangeConfirmation = false;
+      this.pendingBranchChange = null;
+    },
+    handleConfirmBranchChange() {
+      // Clear cart and change branch
+      this.clearCart();
+      if (this.pendingBranchChange) {
+        this.selectedBranch = this.pendingBranchChange.ID;
+      }
+      this.showBranchChangeConfirmation = false;
+      this.pendingBranchChange = null;
     },
     handleCloseDialog() {
       // Check if user has made valid selections
@@ -213,12 +256,12 @@ export default {
       
       // Allow closing only if shipping method is properly configured
       if (orderMode && 
-          ((orderMode === 'HOME_DELIVERY' && deliveryAddress) || 
-           (orderMode === 'PICKUP' && deliveryBranch))) {
+          ((orderMode === DELIVERY_TYPES.HOME_DELIVERY && deliveryAddress) || 
+           (orderMode === DELIVERY_TYPES.PICKUP && deliveryBranch))) {
         this.toggleOrderModeDialog();
       } else {
         // Show warning that selection is mandatory
-        this.warningToast('shippingMethodRequired');
+        this.warningToast('selectShippingMethod');
       }
     },
     onSubmit() {
@@ -265,12 +308,13 @@ export default {
     if (this.isUserAuthenticated) {
       const selectedMode = userService.getOrderMode();
       const deliveryAddress = userService.getDeliveryAddress();
+      const deliveryBranch = userService.getDeliveryBranch();
       if (selectedMode) this.selectedMode = selectedMode;
       if (this.selectedMode === DELIVERY_TYPES.HOME_DELIVERY) {
         if (deliveryAddress) this.selectedAddress = deliveryAddress.ID;
         this.getUserAddresses();
       } else {
-        if (deliveryAddress) this.selectedBranch = deliveryAddress.ID;
+        if (deliveryBranch) this.selectedBranch = deliveryBranch.ID;
         this.getBranches();
       }
     }
@@ -611,6 +655,79 @@ $soft: #f4f6f8;
 @media (max-width: 480px) {
   .shipping-overlay .dialog {
     width: 94vw;
+  }
+}
+
+/* Confirmation Popup Styles */
+.confirmation-popup {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1001;
+  border-radius: 20px;
+
+  .confirmation-content {
+    background: white;
+    padding: 24px;
+    border-radius: 14px;
+    width: 332px;
+    height: 191px;
+
+    h4 {
+      margin: 0 0 18px 0;
+      font-size: 18px;
+      font-weight: 400;
+      color: #0A0A0A;
+    }
+
+    p {
+      margin: 0 0 24px 0;
+      font-size: 12px;
+      color: #1C1C27;
+      font-weight: 400;
+      line-height: 1.4;
+    }
+
+    .confirmation-buttons {
+      display: flex;
+      gap: 30px;
+      justify-content: start;
+
+      .btn {
+    width: 120px;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 400;
+    cursor: pointer;
+    transition: all 0.2s;
+
+        &.btn-secondary {
+          background:white !important;
+          border: 1px solid #6AB654 !important;
+          color: #6AB654 !important;
+
+          &:hover {
+            background: #e5e7eb;
+          }
+        }
+
+        &.btn-primary {
+          background: $green;
+          color: white;
+
+          &:hover {
+            background: darken($green, 10%);
+          }
+        }
+      }
+    }
   }
 }
 </style>

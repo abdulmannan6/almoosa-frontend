@@ -418,12 +418,14 @@
           )
             " v-if="isDescriptionAvailable(presRequiredText)"></div>
           <template v-if="this.products.length">
-            <div class="delivery-method-btn" v-if="!productId">
-              <button @click="goToDeliveryMethod()" class="w500">
+            <div class="delivery-method-btn" v-if="!productId ">
+              <button 
+              v-if="!isCheckBracnhSelectedForPickup()"
+              @click="goToDeliveryMethod()" class="w500">
                 {{ $t("selectShippingMethod") }}
               </button>
                      <!-- this is dummy button for just showing scrreen and nothing  to do with orignal work  and flow -->
-               <button class="delivery-method-btn" style="margin-top:10px;"  @click="goToSeeOrderLocation()">goto order with map and status</button>
+               <button class="delivery-method-btn" style="margin-top:10px;" v-if="isCheckBracnhSelectedForPickup()"  @click="goToSeeOrderLocation()">Select Branch</button>
             </div>
             <div class="delivery-method-btn" v-else>
               <button @click="handleCheckout()" class="w500">
@@ -454,7 +456,7 @@
 import freeShipping from "../../components/pharmacy/dialogs/free-shopping.vue";
 import SpecialOfferDialogue from "../../components/pharmacy/dialogs/special-offer-dialogue.vue";
 import imagePreview from "../../components/pharmacy/image-preview.vue";
-import { OFFER_TYPES } from "../../constants/epharmacy";
+import { OFFER_TYPES,DELIVERY_TYPES } from "../../constants/epharmacy";
 import { EPharmacyService, userService } from "../../services";
 import { mapActions, mapGetters } from "vuex";
 
@@ -544,10 +546,13 @@ export default {
   //  phase 2 work 
   goToSeeOrderLocation(){
     this.$router.push({ name: "Map Order" });
-  }
-,
-
-
+  },
+    //check if mode is pickup and user select branch or not
+      isCheckBracnhSelectedForPickup() {
+        const orderMode = userService.getOrderMode();
+        const selectedBranch = userService.getDeliveryBranch();
+        return orderMode === DELIVERY_TYPES.PICKUP && !selectedBranch.ID;
+      },
 
     ...mapActions("pharmacy", [
       "removeOrderData",
