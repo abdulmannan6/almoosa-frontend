@@ -205,6 +205,7 @@ import { EPharmacyService, userService } from '../../services';
 import { Carousel, Slide } from 'vue-carousel';
 import ConsultDoctor from '../../components/pharmacy/dialogs/consult-doctor.vue';
 import { mapActions, mapGetters, mapState } from 'vuex';
+import { DELIVERY_TYPES } from '../../constants/epharmacy';
 export default {
     name: 'pharmacy-dashboard',
     components: {
@@ -265,26 +266,35 @@ export default {
         goToOffersListing() {
             this.navigateTo('Offers Listing')
         },
-        getHomePageListing(preventLoader = false) {
+        getPersonalizeQuery() {
             let query = '';
-            // Get order type and location from user service local storage
             const orderMode = userService.getOrderMode();
-            const deliveryAddress = userService.getDeliveryAddress();
             const userLocation = userService.getUserLocation();
-            // console.log("this is deliery address", deliveryAddress);
-            // console.log("this is deliery address", deliveryAddress.LONGITUDE);
-            // Build query parameters
-            const queryParams = [];
+            const deliveryAddress = userService.getDeliveryAddress();
+            const deliveryBranch = userService.getDeliveryBranch();
             if (orderMode) {
-                queryParams.push(`orderType=${orderMode}`);
+                if (orderMode === DELIVERY_TYPES.HOME_DELIVERY) {
+                    query = `?orderType=delivery`;
+                    if (deliveryAddress) {
+                        const { LATITUDE: lat, LONGITUDE: long } = deliveryAddress || {};
+                        if (lat && long) query += `&lat=${lat}&long=${long}`;
+                    }
+                } else if (orderMode === DELIVERY_TYPES.PICKUP) {
+                    query = `?orderType=${orderMode}`;
+                    if (deliveryBranch && deliveryBranch.ID) {
+                        query += `&branchId=${deliveryBranch.ID}`;
+                    }
+                    const { lat = 0, long = 0 } = userLocation || {};
+                    if (lat && long) {
+                        query += `&lat=${lat}&long=${long}`;
+                    }
+                }
             }
-            if (deliveryAddress && deliveryAddress.LATITUDE && deliveryAddress.LONGITUDE) {
-                queryParams.push(`lat=${deliveryAddress.LATITUDE}`);
-                queryParams.push(`long=${deliveryAddress.LONGITUDE}`);
-            }
-            if (queryParams.length > 0) {
-                query += '?' + queryParams.join('&');
-            }
+
+            return query;
+        },
+        getHomePageListing(preventLoader = false) {
+            let query = this.getPersonalizeQuery();
             if (!preventLoader) {
                 this.setLoadingState(true);
                 if (query) {
@@ -310,31 +320,6 @@ export default {
                 }
             })
         },
-
-
-        //      getHomePageListing(preventLoader = false) {
-        //     let query = '';
-        //     if (!preventLoader) {
-        //         this.setLoadingState(true);
-        //         query += '?keepLoading=true'
-        //     } else {
-        //         this.toggleCustomLoader();
-        //     }
-        //     EPharmacyService.homePageListing(query).then((resp) => {
-        //         const { status = false, data = {} } = resp.data;
-        //         if (status) {
-        //             this.productSections = [];
-        //             this.productSections = data.items;
-        //             this.setHomeProducts(data.items);
-        //         }
-        //     }).finally(() => {
-        //         if (!preventLoader) {
-        //             this.setLoadingState(false)
-        //         } else {
-        //             this.toggleCustomLoader();
-        //         }
-        //     })
-        // },
         getBrands(preventLoader = false) {
             let query = `?page=1&perPage=7&status=1`;
             if (!preventLoader) query += '&keepLoading=true';
@@ -369,8 +354,11 @@ export default {
         },
         getAnnouncements(preventLoader = false) {
             return new Promise((resolve) => {
-                let query = '';
-                if (!preventLoader) query += '&keepLoading=true';
+                let query = this.getPersonalizeQuery();
+                if (!preventLoader){
+                    query += query ? '&keepLoading=true' : '?keepLoading=true';
+                }
+                query += `&status=1`
                 EPharmacyService.getAnnouncements(query).then((resp) => {
                     const status = resp.data.status;
                     if (status) {
@@ -386,7 +374,8 @@ export default {
         },
         getOffers(preventLoader = false) {
             return new Promise((resolve) => {
-                let query = `?page=1&perPage=8`;
+                let query = this.getPersonalizeQuery();
+                query += query ? `&page=1&perPage=8` : `?page=1&perPage=8`;
                 if (!preventLoader) query += '&keepLoading=true';
                 EPharmacyService.getOffers(query).then((resp) => {
                     const status = resp.data.status;
@@ -435,39 +424,15 @@ export default {
                 }
             });
         },
-        handleLocationUpdate() {
-            // Refresh homepage listing when location is updated
-            this.getHomePageListing(true);
-        },
-        navigateTo(routeName) {
-            this.$router.push({ name: routeName });
-        },
-        getLangSpecifiedString(english, arabic) {
-            if (this.$i18n.locale === 'ar') {
-                return arabic || english;
-            }
-            return english || arabic;
-        },
+        refreshHomePage() {
+            this.getBannersData();
+            this.getHomePageListing();
+        }
     },
     mounted() {
-        console.log(this.homeSymptoms, 'home symptoms');
-        console.log(this.homeBrands, 'home brands');
-        console.log(this.homeCategories, 'home categories');
-        console.log(this.offers, 'this.offers');
-        
-        // Check if shipping method is selected, if not show the dialog
-        const orderMode = userService.getOrderMode();
-        const deliveryAddress = userService.getDeliveryAddress();
-        const deliveryBranch = userService.getDeliveryBranch();
-        
-        if (!orderMode || (orderMode === 'HOME_DELIVERY' && !deliveryAddress) || (orderMode === 'PICKUP' && !deliveryBranch)) {
-            this.setOpenAuthDialog(true);
-        }
-        
         if (this.homeSymptoms && this.homeSymptoms.length) {
             this.symptoms = [...this.homeSymptoms];
             this.getSymptoms(true);
-            console.log('setting loading state', this.getLoading);
             this.setLoadingState(false);
         } else {
             this.getSymptoms();
@@ -496,22 +461,23 @@ export default {
         } else {
             this.getHomePageListing();
         }
-        // Listen for location updates from shipping method dialog
-        this.$root.$on('location-updated', this.handleLocationUpdate);
     },
 
     computed: {
-        ...mapGetters('pharmacy', ['homeProducts', 'homeBrands', 'homeSymptoms', 'homeCategories', 'homeBanners']),
+        ...mapGetters('pharmacy', ['homeProducts', 'homeBrands', 'homeSymptoms', 'homeCategories', 'homeBanners', 'orderMode', 'userLocation', 'deliveryBranch', 'deliveryAddress']),
         ...mapState('pharmacy', ['openAuthDialog']),
         isRTL() {
             return this.$i18n.locale === 'ar';
+        },
+        refreshGroup(){
+            console.log(this.userLocation, 'this.user location')
+            return [this.orderMode, this.userLocation, this.deliveryBranch, this.deliveryAddress];
         }
     },
-
-    beforeDestroy() {
-        clearInterval(this.intervalId);
-        // Clean up event listener
-        this.$root.$off('location-updated', this.handleLocationUpdate);
+    watch: {
+        refreshGroup() {
+            this.refreshHomePage();
+        }
     },
 }
 </script>
