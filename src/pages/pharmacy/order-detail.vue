@@ -147,9 +147,20 @@
                             </div>
                         </div>
 
+                        <!-- <div class="product-quantity">
+                            <span>{{product.PREVIOUS_QUANTITY}} {{ product.QUANTITY }}x</span>
+                        </div> -->
                         <div class="product-quantity">
-                            <span>{{ product.QUANTITY }}x</span>
+                            <span v-if="product.PREVIOUS_QUANTITY && product.PREVIOUS_QUANTITY !== product.QUANTITY"
+                                style="text-decoration-line: line-through; color: lightgray; margin-right: 6px;">
+                                {{ Math.floor(product.PREVIOUS_QUANTITY) }}x
+                            </span>
+
+                            <span>
+                                {{ Math.floor(product.QUANTITY) }}x
+                            </span>
                         </div>
+
                     </div>
                 </div>
                 <template v-if="showCancelForm">
@@ -481,6 +492,14 @@
                                     </div>
                                 </div>
                             </div>
+                            <div class="input-field" v-if="order.SPECIAL_INSTRUCTIONS">
+                                <label for="">{{ $t('specialInstructions') }}</label>
+                                <div class="field-part">
+                                    <textarea class="text-area" v-model="order.SPECIAL_INSTRUCTIONS"
+                                        disabled></textarea>
+                                </div>
+                            </div>
+
                         </div>
                         <div class="payment-summary">
                             <div class="heading">
@@ -2021,6 +2040,18 @@ export default {
                             font-weight: 400;
                             display: flex;
                             align-items: center;
+                        }
+
+                        .text-area {
+                            width: 100%;
+                            height: auto;
+                            color: #1C1C27;
+                            font-size: 16px;
+                            font-weight: 400;
+                            border: none;
+                            outline: none;
+                            resize: none;
+                            background: transparent;
                         }
                     }
                 }

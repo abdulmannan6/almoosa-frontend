@@ -162,6 +162,20 @@
             )">
             </div>
           </div> -->
+          <div class="option-category">
+            <div class="heading">
+              <span>{{ $t("special-instructions (optional)") }}</span>
+            </div>
+            <div class="options-wrapper w200">
+              <div class=" textarea-option">
+                <div class="radio-field">
+                  <textarea v-model="special_instructions"
+                    :placeholder="$t('enter-your-special-instructions (optional)')"></textarea>
+                </div>
+              </div>
+            </div>
+          </div>
+
         </div>
       </div>
 
@@ -224,7 +238,7 @@
               </div>
               <span class="change-text" v-if="currentDeliveryAddress">{{
                 $t("change")
-              }}</span>
+                }}</span>
               <span class="change-text" v-else>{{ $t("add") }}</span>
             </div>
           </div>
@@ -274,7 +288,7 @@
           <div class="text-part w200">
             <span>{{
               $t("I acknowledge that I have reviewed and accept the")
-            }}</span>
+              }}</span>
             <span class="return-policy" @click="goToReturnPolicy()">
               {{ $t("return-policy") }}
             </span>
@@ -344,6 +358,7 @@ export default {
       },
       products: [],
       acceptPolicy: false,
+      special_instructions: "",
       pharmacyAddress: {
         lat: 0,
         lng: 0,
@@ -941,7 +956,11 @@ export default {
         total_distance: !Number.isFinite(this.myDistanceFromPharmacy) ? 0 : this.myDistanceFromPharmacy,
         offset: this.getDeviceOffset()
       };
+      body.special_instructions = this.special_instructions;
       console.log("offset of body", body.offset);
+      console.log("Order notes:", body.special_instructions);
+
+
       if (
         this.order.customWalletAmount &&
         this.order.payment_method === "wallet"
@@ -1981,6 +2000,13 @@ export default {
                   height: 20px;
                   accent-color: var(--theme-default-accent-color);
                 }
+
+                textarea {
+                  width: 20px;
+                  height: 20px;
+                  accent-color: var(--theme-default-accent-color);
+                }
+
               }
 
               .option-title {
@@ -1990,6 +2016,43 @@ export default {
                 padding-bottom: 0.5em;
               }
             }
+
+            .textarea-option {
+              width: 100%;
+              height: auto;
+              border-radius: 10px;
+              display: flex;
+              align-items: flex-start;
+
+              .radio-field {
+                width: 100%;
+
+                textarea {
+                  width: 100%;
+                  min-height: 100px;
+                  resize: vertical;
+                  border: 1px solid #e2e8f0;
+                  border-radius: 8px;
+                  padding: 0.75em 1em;
+                  font-size: 15px;
+                  color: #1c1c27;
+                  outline: none;
+                  background: #fff;
+                  transition: all 0.3s ease;
+                  border-color: var(--theme-default);
+
+                  &:focus {
+                    border-color: var(--theme-default);
+                    box-shadow: 0 0 0 2px rgba(106, 182, 84, 0.2);
+                  }
+
+                  &::placeholder {
+                    color: #a0aec0;
+                  }
+                }
+              }
+            }
+
           }
         }
 
