@@ -91,6 +91,31 @@
             </div>
           </div>
         </div>
+        <div class="consultation-section standard-width large">
+          <div class="consultation-section--blocks">
+            <div
+              v-for="module in filteredModules"
+              :key="'module-' + module.id"
+              class="consultation-section--blocks--single"
+              :class="{
+                'parent-active':
+                  module.children &&
+                  module.children.length &&
+                  openParentId === module.id,
+              }"
+              @click="toggleParent(module)"
+            >
+              <div class="title">{{ module.title }}</div>
+              <div class="icon icon-width">
+                <img
+                  v-if="module.icon"
+                  :src="module.icon"
+                  class="dashboard-icon"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
       <div class="today-appointment-section">
         <div class="loading no-data" v-if="todayAppointments == null">
@@ -322,7 +347,64 @@
               </div>
             </div>
           </template>
+
+          <!-- Parent Modules -->
+          <div
+            v-for="module in filteredModules"
+            :key="'module-' + module.id"
+            class="consultation-section--blocks--single"
+            :class="{
+              'parent-active':
+                module.children &&
+                module.children.length &&
+                openParentId === module.id,
+            }"
+            @click="toggleParent(module)"
+          >
+            <div class="title">{{ module.title }}</div>
+            <div class="icon icon-width">
+              <img
+                v-if="module.icon"
+                :src="module.icon"
+                class="dashboard-icon"
+              />
+            </div>
+          </div>
         </div>
+
+        <!-- Render children outside the parent -->
+        <!-- <div
+          v-if="openParentId && getOpenParentChildren.length"
+          class="flex mt-3 "
+        >
+          <hr />
+          <div class="sub-module-title">
+            <i class="fa fa-solid fa-folder"></i>
+            {{
+              $t(
+                "modules.submodules"
+              )
+            }}
+          </div>
+
+          <div class="children-section consultation-section--blocks mt-2">
+            <div
+              v-for="child in getOpenParentChildren"
+              :key="'child-' + child.id"
+              class="consultation-section--blocks--single child-module"
+              @click="onChildClick(child)"
+            >
+              <div class="title">{{ child.title }}</div>
+              <div class="icon icon-width">
+                <img
+                  v-if="child.icon"
+                  :src="child.icon"
+                  class="dashboard-icon"
+                />
+              </div>
+            </div>
+          </div>
+        </div> -->
       </div>
     </template>
     <queue-system-modal />
@@ -543,9 +625,12 @@ export default {
       ticketData: null,
       babyCamConfig: null,
       openConsultDialog: false,
+      modulesList: [], 
+      openParentId: null, 
     };
   },
   mounted() {
+    this.fetchModules();
     if (localStorage.getItem("url")) {
       this.navigateTo(localStorage.getItem("url"), {
         method: this.getBookingMethod,
@@ -574,6 +659,27 @@ export default {
   computed: {
     ...mapGetters("user", ["getUserInfo", "getMainBanner"]),
     ...mapGetters("appointment", ["getBookingMethod", "getTicketData"]),
+    getOpenParentChildren() {
+      const parent = this.modulesList.find((m) => m.id === this.openParentId);
+      return parent && parent.children ? parent.children : [];
+    },
+    filteredModules() {
+      return this.modulesList.filter((module) => {
+        if (!module.is_visible) return false; 
+
+        if (this.isDoctor) {
+          return (
+            module.portal_type === "DOCTOR" ||
+            module.portal_type === "BOTH"
+          );
+        } else {
+          return (
+            module.portal_type === "PATIENT" ||
+            module.portal_type === "BOTH"
+          );
+        }
+      });
+    },
   },
   methods: {
     ...mapActions("appointment", [
@@ -592,6 +698,64 @@ export default {
         !(this.getUserInfo.isDependent ^ item.dependentComponents) &&
         item.show !== false
       );
+    },
+    fetchModules() {
+      systemConfigService.fetchModule().then(
+        (response) => {
+          if (response.data.status) {
+            let data = response.data.data.items;
+            this.modulesList = this.parseModules(data);
+          } else {
+            this.failureToast(response.data.messsage);
+          }
+        },
+        (error) => {
+          if (!this.isAPIAborted(error))
+            this.failureToast(
+              error.response &&
+                error.response.data &&
+                error.response.data.message
+            );
+        }
+      );
+    },
+    parseModules(data) {
+      return data
+        .filter((m) => m.is_visible)
+        .map((module) => ({
+          id: module.id,
+          title: this.$i18n.locale === "ar" ? module.name_ar : module.name,
+          url: module.url,
+          portal_type: module.portal_type,
+          is_visible: module.is_visible,
+          icon: module.icon.path ? this.getImageUrl(module.icon) : null,
+          children:
+            module.children.map((child) => ({
+              id: child.id,
+              title: this.$i18n.locale === "ar" ? child.name_ar : child.name,
+              url: child.url,
+              is_visible: child.is_visible,
+              icon: child.icon.path ? this.getImageUrl(child.icon) : null,
+            })) || [],
+        }));
+    },
+    toggleParent(module) {
+      if (module.children && module.children.length) {
+        this.setSubModules(module.children);
+
+        console.log(module);
+        this.$router.push({ name: "Sub Module" });
+      } else {
+        this.loadIframe(module.url);
+      }
+    },
+    onChildClick(child) {
+      this.loadIframe(child.url);
+    },
+
+    loadIframe(url) {
+      this.setUserLink(url);
+      this.$router.push({ name: "Module Iframe" });
     },
     handleItemClick(item) {
       switch (item.link) {
@@ -618,7 +782,7 @@ export default {
     handleCloseConsultDialog() {
       this.openConsultDialog = false;
     },
-    ...mapActions("user", ["setMainBanner", "setUserLink"]),
+    ...mapActions("user", ["setMainBanner", "setUserLink", "setSubModules"]),
     fetchBanner() {
       if (!this.getMainBanner) {
         let query = "?type=MAIN";
@@ -747,7 +911,6 @@ export default {
       this.navigateTo("Connect Zoom Native");
     },
     async checkUserEligibility() {
-      console.log("Checking user eligibility for chat");
       const mrn = this.getUserInfo.mrn_number;
       try {
         const query = `?mrn_number=${mrn}`;
@@ -860,7 +1023,6 @@ export default {
       if (babyCamItem) {
         if (is_active && (gender === "Both" || gender === userGender)) {
           const url = link.replace("{patient_id}", this.getUserInfo.mrn_number);
-          console.log("url is:", url)
           this.setUserLink(url);
           babyCamItem.show = true;
         } else {
@@ -1036,7 +1198,26 @@ export default {
   color: #dc3545 !important;
 }
 
-.png-sizing>img {
+.png-sizing > img {
   height: 4rem;
+}
+
+.parent-active {
+  background-color: #eff4ff;
+  transition: background-color 0.3s;
+}
+
+.icon-width > img {
+  width: 80px;
+}
+
+.sub-module-title {
+  color: #2b4366;
+  font-size: 1.5rem;
+}
+
+.submodule-container {
+  flex-wrap: wrap;
+  flex-direction: column;
 }
 </style>

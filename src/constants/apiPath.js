@@ -249,6 +249,7 @@ export const apiPath = {
     },
 
     systemConfig: {
+        fetch: getApiObject("get", "dynamic-modules"),
         fetchSystemConfig: (query) => getApiObject("get", "system-settings" + query),
         encryptMrn: (mrn) => getApiObject("get", "encrypt/" + mrn),
         fetchQueueConfig: (query) => getApiObject("get", "system-settings" + query),

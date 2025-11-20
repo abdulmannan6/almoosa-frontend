@@ -13,6 +13,8 @@ import GuestUserModule from "../components/guest-user";
 import Profile from "../pages/user/user-profile";
 import myReviews from "../pages/user/my-reviews.vue";
 import babyCam from "../pages/user/baby-cam";
+import moduleIframe from "../pages/user/module-iframe";
+import subModule from "../pages/user/sub-module.vue";
 
 import Dashboard from "../pages/dashboard";
 import Iframe from "../pages/iframe";
@@ -265,6 +267,22 @@ const routes = [
         name: "Baby Cam",
         meta: {
           title: "Baby Cam | Almoosa Health Group",
+        },
+      },
+      {
+        path: "module-iframe",
+        component: moduleIframe,
+        name: "Module Iframe",
+        meta: {
+          title: "Module Iframe | Almoosa Health Group",
+        },
+      },
+      {
+        path: "submodules",
+        component: subModule,
+        name: "Sub Module",
+        meta: {
+          title: "Sub Module | Almoosa Health Group",
         },
       },
       {
