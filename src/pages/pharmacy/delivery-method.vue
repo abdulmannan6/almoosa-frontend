@@ -238,7 +238,7 @@
               </div>
               <span class="change-text" v-if="currentDeliveryAddress">{{
                 $t("change")
-                }}</span>
+              }}</span>
               <span class="change-text" v-else>{{ $t("add") }}</span>
             </div>
           </div>
@@ -288,7 +288,7 @@
           <div class="text-part w200">
             <span>{{
               $t("I acknowledge that I have reviewed and accept the")
-              }}</span>
+            }}</span>
             <span class="return-policy" @click="goToReturnPolicy()">
               {{ $t("return-policy") }}
             </span>
@@ -418,6 +418,11 @@ export default {
           icon: require("../../assets/images/pharmacy/credit-debit.svg"),
           name: "credit/debitCard",
           value: "hyperpay",
+        },
+        {
+          icon: require("../../assets/images/pharmacy/cash-on-delivery.png"),
+          name: "cashOnDelivery",
+          value: "cod",
         },
       ],
       deliveryType: "pickup",
@@ -1864,12 +1869,19 @@ export default {
       const partialCase = this.isUserPayingByWallet() && this.order.paymentSubType === 'partial' && +this.paymentSummary.totalAmount.amount > +this.order.customWalletAmount;
       const fullCase = this.isUserPayingByWallet() && this.order.paymentSubType === 'full' && +this.paymentSummary.totalAmount.amount > +this.userWalletAmount;
       const canShow = !this.isUserPayingByWallet() || (partialCase || fullCase);
+      // if (canShow) {
+      //   if (this.order.payment_method !== 'hyperpay' && this.order.payment_method !== 'tamara') {
+      //     this.order.payment_method = 'hyperpay';
+      //   }
+      // } else {
+      //   this.order.payment_method = 'wallet';
+      // }
       if (canShow) {
-        if (this.order.payment_method !== 'hyperpay' && this.order.payment_method !== 'tamara') {
-          this.order.payment_method = 'hyperpay';
+        if (!["hyperpay", "tamara", "cod"].includes(this.order.payment_method)) {
+          this.order.payment_method = "hyperpay";
         }
       } else {
-        this.order.payment_method = 'wallet';
+        this.order.payment_method = "wallet";
       }
       return canShow;
     }

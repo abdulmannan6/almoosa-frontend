@@ -630,7 +630,8 @@
     "amountPayable": "المبلغ المستحق الدفع",
     "payIn": "دفع في",
     "installments": "أقساط",
-    "taramaValidation": "تمارا تقيد المدفوعات التي تزيد عن 2000 ريال سعودي"
+    "taramaValidation": "تمارا تقيد المدفوعات التي تزيد عن 2000 ريال سعودي",
+    "cashOnDelivery":"نقدا عند التسليم"
   },
   "rating": {
     "title": "قيم طبيبنا",
