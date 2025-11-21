@@ -930,6 +930,33 @@ export default {
         toggleOrderModeDialog() {
             this.setOpenOrderModeDialog(!this.openOrderModeDialog);
         },
+        // getPersonalizeQuery() {
+        //     let query = '';
+        //     const orderMode = userService.getOrderMode();
+        //     const userLocation = userService.getUserLocation();
+        //     const deliveryAddress = userService.getDeliveryAddress();
+        //     const deliveryBranch = userService.getDeliveryBranch();
+        //     if (orderMode) {
+        //         if (orderMode === DELIVERY_TYPES.HOME_DELIVERY) {
+        //             query = `?orderType=delivery`;
+        //             if (deliveryAddress) {
+        //                 const { LATITUDE: lat, LONGITUDE: long } = deliveryAddress || {};
+        //                 if (lat && long) query += `&lat=${lat}&long=${long}`;
+        //             }
+        //         } else if (orderMode === DELIVERY_TYPES.PICKUP) {
+        //             query = `?orderType=${orderMode}`;
+        //             if (deliveryBranch && deliveryBranch.ID) {
+        //                 query += `&branchIds=${deliveryBranch.ID}`;
+        //             }
+        //             const { lat = 0, long = 0 } = userLocation || {};
+        //             if (lat && long) {
+        //                 query += `&lat=${lat}&long=${long}`;
+        //             }
+        //         }
+        //     }
+
+        //     return query;
+        // },
         getPersonalizeQuery() {
             let query = '';
             const orderMode = userService.getOrderMode();
@@ -938,13 +965,19 @@ export default {
             const deliveryBranch = userService.getDeliveryBranch();
             if (orderMode) {
                 if (orderMode === DELIVERY_TYPES.HOME_DELIVERY) {
-                    query = `?orderType=delivery`;
+                    query = `?orderType=delivery&getCartInfo=1`;
                     if (deliveryAddress) {
-                        const { LATITUDE: lat, LONGITUDE: long } = deliveryAddress || {};
+                        const {
+                            LATITUDE: lat,
+                            LONGITUDE: long,
+                            IS_CENTRALIZED: isCentralized = 0
+                        } = deliveryAddress || {};
+                        const centralizedFlag = Number(isCentralized) || 0;
+                        query += `&isCentralized=${centralizedFlag}`;
                         if (lat && long) query += `&lat=${lat}&long=${long}`;
                     }
                 } else if (orderMode === DELIVERY_TYPES.PICKUP) {
-                    query = `?orderType=${orderMode}`;
+                    query = `?orderType=${orderMode}&getCartInfo=1`;
                     if (deliveryBranch && deliveryBranch.ID) {
                         query += `&branchIds=${deliveryBranch.ID}`;
                     }

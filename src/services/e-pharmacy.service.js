@@ -56,6 +56,7 @@ export const EPharmacyService = {
   fireBeginCartEvent,
   fireAddPaymentInfoEvent,
   getBranches,
+  getBranchesCart
 }
 
 
@@ -450,3 +451,11 @@ function getBranches(query = '') {
     url: apiPath.ePharmacy.getBranches(query).url,
   });
 }
+
+function getBranchesCart(data) {
+  return axios({
+    method: apiPath.ePharmacy.getBranchesCart(data).method,
+    url: apiPath.ePharmacy.getBranchesCart(data).url,
+  })
+}
+

@@ -264,11 +264,16 @@ export default {
         this.warningToast('selectShippingMethod');
       }
     },
-    onSubmit() {
+    async onSubmit() {
       if (this.isValidForm()) {
         if (this.selectedMode == DELIVERY_TYPES.HOME_DELIVERY) {
           const address = this.addresses.find(a => a.ID == this.selectedAddress);
-          this.setDeliveryAddress(address);
+          const isCentralized = await this.fetchCentralizedStatus(address);
+          const updatedAddress = {
+            ...address,
+            IS_CENTRALIZED: typeof isCentralized === 'number' ? isCentralized : 0,
+          };
+          this.setDeliveryAddress(updatedAddress);
         } else {
           const { lat, long } = this.userLocation;
           console.log(this.userLocation, 'this.user location')
@@ -279,7 +284,39 @@ export default {
 
         this.setOrderMode(this.selectedMode);
         this.toggleOrderModeDialog();
+        if (this.$route.name !== 'Add To Cart') {
+          this.$router.push({ name: 'Add To Cart' });
+        }
       }
+    },
+    async fetchCentralizedStatus(address) {
+      if (!address || !address.LATITUDE || !address.LONGITUDE) {
+        return null;
+      }
+
+      const query = new URLSearchParams({
+        lat: address.LATITUDE,
+        long: address.LONGITUDE,
+      }).toString();
+
+      try {
+        const response = await EPharmacyService.getBranches(query);
+        const { status, data = {} } = response.data || {};
+        if (status) {
+          const { items = [] } = data;
+          const centralizedBranch = items.find(
+            (item) => Number(item.IS_CENTRALIZED) === 1
+          );
+
+          if (centralizedBranch) {
+            return Number(centralizedBranch.IS_CENTRALIZED);
+          }
+        }
+      } catch (error) {
+        console.error('Error while fetching centralized branch', error);
+      }
+
+      return null;
     },
     isValidForm() {
       if (this.selectedMode === DELIVERY_TYPES.HOME_DELIVERY) {

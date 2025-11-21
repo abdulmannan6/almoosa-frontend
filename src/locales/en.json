@@ -1440,5 +1440,6 @@
 "viewProducts": "View Products",
 "hideProducts": "Hide Products",
 "signinToViewAddress": "Sign in to view Addresses",
-"cashOnDelivery":"Cash on Delivery"
+"cashOnDelivery":"Cash on Delivery",
+"confirmLocation": "Confirm Location"
 }

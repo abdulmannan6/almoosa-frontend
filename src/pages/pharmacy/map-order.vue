@@ -14,17 +14,17 @@
                 <button class="back-btn" @click="$router.back()">
                     <span class="icon-dark" aria-hidden="true"></span>
                 </button>
-                <span>{{ $t('selectBranch')  }}</span>
+                <span>{{ $t('selectBranch') }}</span>
             </div>
 
             <div class="legend">
-                <div class="pill available"><span class="dot"></span>{{ $t('available')  }}</div>
+                <div class="pill available"><span class="dot"></span>{{ $t('available') }}</div>
                 <div class="pill partial"><span class="dot"></span>{{ $t('partiallyAvailable') }}</div>
-                <div class="pill out"><span class="dot"></span>{{ $t('outOfStock')  }}</div>
+                <div class="pill out"><span class="dot"></span>{{ $t('outOfStock') }}</div>
             </div>
 
             <div class="section-title">{{ $t('selectPickupStore') }}</div>
-            <div class="section-sub">{{ $t('choosePharmacyFromListOrMap')  }}</div>
+            <div class="section-sub">{{ $t('choosePharmacyFromListOrMap') }}</div>
 
             <div class="store-list">
                 <label v-for="store in branches" :key="store.id" class="store-card"
@@ -34,11 +34,16 @@
                             v-model="selectedBranchId" />
                         <div class="select-dot" :class="{ active: selectedBranchId === store.id }"></div>
                         <div class="distance">{{ store.distance }} km</div>
-                        <div v-if="store.nearest" class="nearest">{{ $t('nearestToYou')  }}</div>
-                        <div class="status" :class="store.status">
+                        <div v-if="store.nearest" class="nearest">{{ $t('nearestToYou') }}</div>
+                        <!-- <div class="status" :class="store.status">
                             <span class="dot"></span>
                             <span>{{ statusLabel(store.status) }}</span>
+                        </div> -->
+                        <div class="status" :class="store.status">
+                            <span class="dot"></span>
+                            <span>{{ store.statusLabel }}</span>
                         </div>
+
                     </div>
                     <div class="store-name">{{ store.name }}</div>
                     <div class="store-meta">
@@ -66,7 +71,7 @@
                                 <div class="pi-info">
                                     <div class="pi-title w200">{{ p.title }}</div>
                                     <div class="pi-tags">
-                                        <span class="presc-req" v-if="p.presc">{{ $t('prescriptionNeeded')  }}</span>
+                                        <span class="presc-req" v-if="p.presc">{{ $t('prescriptionNeeded') }}</span>
                                     </div>
                                     <div class="pi-qty">
                                         <div class="operator" :class="{ disabled: p.qty <= 1 }"
@@ -99,6 +104,10 @@
 
 <script>
 import * as VueGoogleMaps from 'vue2-google-maps'
+import { EPharmacyService } from '../../services/e-pharmacy.service'
+import { userService } from '../../services'
+import { mapActions } from 'vuex'
+import { DELIVERY_TYPES } from '../../constants/epharmacy'
 
 export default {
     name: 'map-order',
@@ -117,23 +126,12 @@ export default {
             addressType: 'other',
             otherType: '',
             autocompleteOptions: { fields: ['formatted_address', 'geometry', 'address_components'] },
-            branches: [
-                { id: 1, distance: 0.62, nearest: true, status: 'partial', name: 'Al Yahya District - Dhahran Rd - Before Jarir Bookstore - Hofuf', timings: '7:00 A.M - 3:00 A.M', days: 'Mon - Fri' },
-                { id: 2, distance: 3.62, nearest: false, status: 'available', name: 'Al Yahya District - Dhahran Rd - Before Jarir Bookstore - Hofuf', timings: '7:00 A.M - 3:00 A.M', days: 'Mon - Fri' },
-                { id: 3, distance: 2.62, nearest: false, status: 'out', name: 'Al Yahya District - Dhahran Rd - Before Jarir Bookstore - Hofuf', timings: '7:00 A.M - 3:00 A.M', days: 'Mon - Fri' },
-            ],
-            selectedBranchId: 1,
+            branches: [],
+            selectedBranchId: null,
             expanded: {},
-            storeProducts: {
-                1: [
-                    { id: 'p1', title: 'Blood Pressure Monitor Arm Wide Cuff N85', price: 157.96, qty: 3, image: require('../../assets/images/pharmacy/product-placeholder.png'), presc: false },
-                    { id: 'p2', title: 'Rennie Fast & Effective ...', price: 17.20, qty: 5, image: require('../../assets/images/pharmacy/product-placeholder.png'), presc: true },
-                ],
-                2: [
-                    { id: 'p3', title: 'Generic Product A', price: 45.00, qty: 1, image: require('../../assets/images/pharmacy/product-placeholder.png'), presc: false },
-                ],
-                3: []
-            }
+            storeProducts: {},
+            isLoading: false,
+            userLocation: { lat: null, long: null },
         }
     },
     mounted() {
@@ -151,6 +149,15 @@ export default {
         }
     },
     methods: {
+        ...mapActions("pharmacy", [
+            "setCart",
+            "addCartProduct",
+            "removeCartProduct",
+            "setDeliveryBranch",
+            "setOrderMode",
+            "setUserLocation"
+        ]),
+
         tryGetUserLocation() {
             if (navigator.geolocation) {
                 navigator.geolocation.getCurrentPosition((pos) => {
@@ -158,10 +165,16 @@ export default {
                     const lng = pos.coords.longitude
                     this.center = { lat, lng }
                     this.marker.position = { lat, lng }
+                    this.userLocation = { lat, long: lng }
                     this.reverseGeocode(lat, lng)
+                    this.fetchBranchesByCoords()
                 })
             }
         },
+        // getProductsForStore(storeId) {
+        //     return this.products.filter(p => p.storeId === storeId);
+        // },
+
         useMyLocation() {
             this.tryGetUserLocation()
         },
@@ -170,7 +183,9 @@ export default {
             const lng = e.latLng.lng()
             this.marker.position = { lat, lng }
             this.center = { lat, lng }
+            this.userLocation = { lat, long: lng }
             this.reverseGeocode(lat, lng)
+            this.fetchBranchesByCoords()
         },
         reverseGeocode(lat, lng) {
             if (!this.geocoder) return
@@ -190,11 +205,19 @@ export default {
                 const lng = geometry.location.lng()
                 this.center = { lat, lng }
                 this.marker.position = { lat, lng }
+                this.userLocation = { lat, long: lng }
                 this.addressText = target.formatted_address || this.addressText
+                this.fetchBranchesByCoords()
             }
         },
         confirmLocation() {
-            if (!this.marker.position) return
+            if (!this.marker.position || !this.selectedBranchId) {
+                if (this.$toast && typeof this.$toast.warning === 'function') {
+                    this.$toast.warning(this.$t('selectPickupStore') || 'Select a branch first');
+                }
+                return;
+            }
+
             const payload = {
                 address: this.addressText,
                 lat: this.marker.position.lat,
@@ -203,8 +226,20 @@ export default {
                 place: this.marker.details,
                 branchId: this.selectedBranchId,
             }
+
+            const selectedBranch = this.branches.find(branch => branch.id === this.selectedBranchId);
+            if (selectedBranch) {
+                const branchPayload = selectedBranch.raw || selectedBranch;
+                this.setDeliveryBranch(branchPayload);
+                this.setOrderMode(DELIVERY_TYPES.PICKUP);
+            }
+
+            if (this.userLocation.lat && this.userLocation.long) {
+                this.setUserLocation(this.userLocation);
+            }
+
             this.$emit('confirm', payload)
-            this.$router.back()
+            this.$router.push({ name: 'Add To Cart' })
         },
         statusLabel(status) {
             if (status === 'available') return this.$t('available') || 'Available'
@@ -213,6 +248,7 @@ export default {
         },
         toggleProducts(id) {
             this.$set(this.expanded, id, !this.expanded[id]);
+            this.fetchBranchesCart(id)
         },
         isExpanded(id) {
             return !!this.expanded[id];
@@ -220,21 +256,291 @@ export default {
         getProductsForStore(id) {
             return this.storeProducts[id] || [];
         },
-        incQty(storeId, idx) {
-            const list = this.getProductsForStore(storeId);
-            if (list[idx]) list[idx].qty++;
-        },
-        decQty(storeId, idx) {
-            const list = this.getProductsForStore(storeId);
-            if (list[idx] && list[idx].qty > 1) list[idx].qty--;
-        },
+        // incQty(storeId, idx) {
+        //     const list = this.getProductsForStore(storeId);
+        //     if (list[idx]) list[idx].qty++;
+        // },
+        // decQty(storeId, idx) {
+        //     const list = this.getProductsForStore(storeId);
+        //     if (list[idx] && list[idx].qty > 1) list[idx].qty--;
+        // },
         removeProduct(storeId, idx) {
             const list = this.getProductsForStore(storeId);
-            if (list[idx]) list.splice(idx, 1);
+            const p = list[idx];
+            if (!p) return;
+
+            // Get CART_ID if available (might need to store it in product mapping)
+            const cartId = p.CART_ID || p.id; // Adjust based on your data structure
+
+            // Optimistic removal
+            list.splice(idx, 1);
+
+            // If product has CART_ID, remove via API
+            if (p.CART_ID) {
+                EPharmacyService.removeFromCart(p.CART_ID)
+                    .then((resp) => {
+                        const { status = false, data = {} } = resp.data || {};
+                        if (status) {
+                            this.removeCartProduct(p.CART_ID);
+                            if (this.$toast && typeof this.$toast.success === 'function') {
+                                this.$toast.success(this.$t("itemRemovedFromCart") || "Item removed from cart");
+                            }
+                            this.setCart(data.count || 0);
+                            // Refresh the cart data for this store
+                            this.fetchBranchesCart(storeId);
+                        } else {
+                            // rollback - add product back
+                            list.splice(idx, 0, p);
+                        }
+                    })
+                    .catch(() => {
+                        // rollback - add product back
+                        list.splice(idx, 0, p);
+                    });
+            }
         },
         formatPrice(val) {
             return (+val).toFixed(2);
-        }
+        },
+        mapCartStatus(cartStatus) {
+            if (!cartStatus) return { class: 'available', label: 'Available' };
+
+            const s = cartStatus.toLowerCase();
+
+            if (s === 'available')
+                return { class: 'available', label: 'Available' };
+
+            if (s === 'partial')
+                return { class: 'partial', label: 'Partially Available' };
+
+            if (s === 'out of stock')
+                return { class: 'out', label: 'Out of Stock' };
+
+            return { class: 'available', label: 'Available' };
+        },
+
+        fetchBranchesByCoords() {
+            const queryParams = this.getPersonalizeQuery();
+            this.isLoading = true;
+            EPharmacyService.getBranches(queryParams)
+                .then((resp) => {
+                    const { status, data = {} } = resp.data || {};
+                    if (status) {
+                        const { items = [] } = data || {};
+                        const sortedItems = [...(items || [])].sort((a, b) => {
+                            const parsedA = typeof a.DISTANCE_KM === 'number' ? a.DISTANCE_KM : Number(a.DISTANCE_KM);
+                            const parsedB = typeof b.DISTANCE_KM === 'number' ? b.DISTANCE_KM : Number(b.DISTANCE_KM);
+                            const distA = Number.isFinite(parsedA) ? parsedA : Number.MAX_VALUE;
+                            const distB = Number.isFinite(parsedB) ? parsedB : Number.MAX_VALUE;
+                            return distA - distB;
+                        });
+                        console.log(sortedItems, 'sortedItems');
+                        const normalized = sortedItems.map((branch, idx) => {
+                            const statusObj = this.mapCartStatus(branch.CART_STATUS);
+
+                            return {
+                                id: branch.ID,
+                                name: branch.NAME_EN || branch.NAME_AR || '',
+                                distance: branch.DISTANCE_KM !== undefined
+                                    ? Number(branch.DISTANCE_KM).toFixed(2)
+                                    : '0.00',
+                                nearest: idx === 0,
+
+                                // 👇 Correct status results
+                                status: statusObj.class,
+                                statusLabel: statusObj.label,
+
+                                lat: branch.LAT,
+                                lng: branch.LNG,
+                                raw: branch,
+                            };
+                        });
+
+                        this.branches = normalized;
+                        if (normalized.length && !this.selectedBranchId) {
+                            this.selectedBranchId = normalized[0].id;
+                        }
+                    } else {
+                        this.branches = [];
+                    }
+                })
+                .catch(() => {
+                    this.branches = [];
+                })
+                .finally(() => {
+                    this.isLoading = false;
+                });
+        },
+
+        fetchBranchesCart(id) {
+            EPharmacyService.getBranchesCart(id)
+                .then((resp) => {
+                    const { status, data = {} } = resp.data || {};
+                    if (status) {
+                        const { items = [] } = data || {};
+
+                        const mapped = items.map(item => ({
+                            id: item.PRODUCT_ID,
+                            CART_ID: item.CART_ID, // Add this
+                            image: item.IMAGE || require('../../assets/images/pharmacy/product-placeholder.png'),
+                            title: item.VIEWPRODUCT_MEDICINE_NAME,
+                            presc: item.PRODUCT_PRESCRIPTION_REQUIRED == 1,
+                            qty: item.CART_QUANTITY || 1,
+                            price: item.VIEWPRODUCT_CHARGE,
+                            STOCK_QUANTITY: item.STOCK_QUANTITY,
+                            FREE_PRODUCT_STOCK_QUANTITY: item.FREE_PRODUCT_STOCK_QUANTITY,
+                            isBundle: item.IS_BUNDLE,
+                            buyQty: item.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY,
+                            freeQty: item.OFFER_PRODUCT_FREE_PRODUCT_QUANTITY,
+                            sameBuyAndFree: item.SAME_BUY_FREE === true,
+                        }));
+                        this.$set(this.storeProducts, id, mapped);
+
+                        console.log("Mapped Products for store:", id, mapped);
+                    }
+                })
+        },
+        incQty(storeId, idx) {
+            const list = this.getProductsForStore(storeId);
+            const p = list[idx];
+            if (!p) return;
+
+            // Optimistic Update
+            this.increaseQuantityLocal(p);
+
+            const body = { PRODUCT_ID: p.id, QUANTITY: p.qty };
+
+            EPharmacyService.addToCart(body)
+                .then(resp => {
+                    const { status, data } = resp.data || {};
+                    if (!status) {
+                        // rollback
+                        this.decreaseQuantityLocal(p);
+                        return;
+                    }
+
+                    const { CART, count, GUEST_ID } = data;
+
+                    // update global cart
+                    this.setCart(count);
+
+                    // optional save single cart item
+                    this.addCartProduct({
+                        CART_ID: CART.ID,
+                        CART_QUANTITY: CART.QUANTITY,
+                        STOCK_SELLING_PRICE: CART.ORIGINAL_PRICE,
+                        OFFER_ID: CART.OFFER ? CART.OFFER.ID : null,
+                        PRODUCT_ID: CART.PRODUCT.ID
+                    });
+
+                    if (GUEST_ID) userService.setGuestId(GUEST_ID);
+
+                    // Refresh the cart data for this store
+                    this.fetchBranchesCart(storeId);
+                })
+                .catch(() => {
+                    // rollback on fail
+                    this.decreaseQuantityLocal(p);
+                });
+        },
+
+        decQty(storeId, idx) {
+            const list = this.getProductsForStore(storeId);
+            const p = list[idx];
+            if (!p || p.qty <= 1) return;
+
+            // Optimistic update
+            this.decreaseQuantityLocal(p);
+
+            const body = { PRODUCT_ID: p.id, QUANTITY: p.qty };
+
+            EPharmacyService.addToCart(body)
+                .then(resp => {
+                    const { status, data } = resp.data || {};
+                    if (!status) {
+                        // rollback
+                        this.increaseQuantityLocal(p);
+                        return;
+                    }
+
+                    const { CART, count, GUEST_ID } = data;
+                    this.setCart(count);
+
+                    this.addCartProduct({
+                        CART_ID: CART.ID,
+                        CART_QUANTITY: CART.QUANTITY,
+                        STOCK_SELLING_PRICE: CART.ORIGINAL_PRICE,
+                        OFFER_ID: CART.OFFER ? CART.OFFER.ID : null,
+                        PRODUCT_ID: CART.PRODUCT.ID
+                    });
+
+                    if (GUEST_ID) userService.setGuestId(GUEST_ID);
+
+                    // Refresh the cart data for this store
+                    this.fetchBranchesCart(storeId);
+                })
+                .catch(() => {
+                    this.increaseQuantityLocal(p);
+                });
+        },
+
+        // Helper methods for quantity management
+        isBundleOffer(product) {
+            return product.isBundle === true;
+        },
+
+        areBuyAndFreeProductsSame(product) {
+            return product.sameBuyAndFree === true;
+        },
+
+        canIncreaseProductQuantity(product) {
+            if (this.isBundleOffer(product)) {
+                const buyQty = product.buyQty || 0;
+                const freeQty = product.freeQty || 0;
+                if (this.areBuyAndFreeProductsSame(product)) {
+                    return (product.STOCK_QUANTITY || 0) >= (buyQty + freeQty);
+                } else {
+                    return (
+                        (product.STOCK_QUANTITY || 0) >= buyQty &&
+                        (product.FREE_PRODUCT_STOCK_QUANTITY || 0) >= freeQty
+                    );
+                }
+            } else {
+                return (product.STOCK_QUANTITY || 0) > 0;
+            }
+        },
+
+        increaseQuantityLocal(product) {
+            product.qty++;
+            if (this.isBundleOffer(product)) {
+                let buyQuantityToDecrease = product.buyQty || 0;
+                let freeQuantityToDecrease = product.freeQty || 0;
+                if (this.areBuyAndFreeProductsSame(product)) {
+                    const collectiveQuantity = buyQuantityToDecrease + freeQuantityToDecrease;
+                    buyQuantityToDecrease = freeQuantityToDecrease = collectiveQuantity;
+                }
+                product.STOCK_QUANTITY = (product.STOCK_QUANTITY || 0) - buyQuantityToDecrease;
+                product.FREE_PRODUCT_STOCK_QUANTITY = (product.FREE_PRODUCT_STOCK_QUANTITY || 0) - freeQuantityToDecrease;
+            } else {
+                product.STOCK_QUANTITY = (product.STOCK_QUANTITY || 0) - 1;
+            }
+        },
+
+        decreaseQuantityLocal(product) {
+            product.qty--;
+            if (this.isBundleOffer(product)) {
+                let buyQuantityToIncrease = product.buyQty || 0;
+                let freeQuantityToIncrease = product.freeQty || 0;
+                if (this.areBuyAndFreeProductsSame(product)) {
+                    const collectiveQuantity = buyQuantityToIncrease + freeQuantityToIncrease;
+                    buyQuantityToIncrease = freeQuantityToIncrease = collectiveQuantity;
+                }
+                product.STOCK_QUANTITY = (product.STOCK_QUANTITY || 0) + buyQuantityToIncrease;
+                product.FREE_PRODUCT_STOCK_QUANTITY = (product.FREE_PRODUCT_STOCK_QUANTITY || 0) + freeQuantityToIncrease;
+            } else {
+                product.STOCK_QUANTITY = (product.STOCK_QUANTITY || 0) + 1;
+            }
+        },
     },
 }
 </script>

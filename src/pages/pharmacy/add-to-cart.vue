@@ -362,7 +362,7 @@
             </div>
           </div>
 
-          <div class="presc-side-info">
+          <div class="presc-side-info" v-if="showFreeDeliveryBanner">
             <div class="info-icon">
               <img src="../../assets/images/pharmacy/info-green-icon.svg" alt="" />
             </div>
@@ -525,10 +525,12 @@ export default {
       userWalletAmount: 0,
       productStatus: "",
       currentPaymentMethod: "hyperpay",
+      cmsSettingsKey: null,
+      pendingCmsKey: null,
     };
   },
   mounted() {
-    this.getCmsSettings();
+    this.loadCmsSettingsIfEligible();
     if (userService.isAuthenticatedUser()) this.getUserWalletAmount();
     this.productId = this.$route.query.productId;
     if (this.productId) {
@@ -544,14 +546,15 @@ export default {
   },
   methods: {
   //  phase 2 work 
-  goToSeeOrderLocation(){
+    goToSeeOrderLocation(){
     this.$router.push({ name: "Map Order" });
   },
     //check if mode is pickup and user select branch or not
-      isCheckBracnhSelectedForPickup() {
+    isCheckBracnhSelectedForPickup() {
         const orderMode = userService.getOrderMode();
         const selectedBranch = userService.getDeliveryBranch();
-        return orderMode === DELIVERY_TYPES.PICKUP && !selectedBranch.ID;
+        const hasBranch = selectedBranch && selectedBranch.ID;
+        return orderMode === DELIVERY_TYPES.PICKUP && !hasBranch;
       },
 
     ...mapActions("pharmacy", [
@@ -981,7 +984,7 @@ export default {
       );
     },
     getCmsSettings() {
-      EPharmacyService.getCmsSettings().then((resp) => {
+      return EPharmacyService.getCmsSettings().then((resp) => {
         const { status } = resp.data;
         if (status) {
           const { items } = resp.data.data;
@@ -999,6 +1002,31 @@ export default {
           this.freeDeliveryAmount = freeDelivery.VALUE_NUMERIC;
         }
       });
+    },
+    computeCmsSettingsKey() {
+      const orderMode = userService.getOrderMode();
+      if (!orderMode) return null;
+      if (orderMode === DELIVERY_TYPES.PICKUP) {
+        const selectedBranch = userService.getDeliveryBranch();
+        if (!selectedBranch || !selectedBranch.ID) {
+          return null;
+        }
+        return `${orderMode}-${selectedBranch.ID}`;
+      }
+      return orderMode;
+    },
+    loadCmsSettingsIfEligible() {
+      const key = this.computeCmsSettingsKey();
+      if (!key) return;
+      if (this.cmsSettingsKey === key || this.pendingCmsKey === key) return;
+      this.pendingCmsKey = key;
+      this.getCmsSettings()
+        .then(() => {
+          this.cmsSettingsKey = key;
+        })
+        .finally(() => {
+          this.pendingCmsKey = null;
+        });
     },
     canDecreaseProductQuantity(product) {
       return product.CART_COUNT > 1;
@@ -1361,7 +1389,15 @@ export default {
     }
   },
   computed: {
-    ...mapGetters("pharmacy", ["orderData"]),
+    ...mapGetters("pharmacy", ["orderData", "orderMode", "deliveryBranch"]),
+
+    showFreeDeliveryBanner() {
+      if (this.orderMode === DELIVERY_TYPES.PICKUP) {
+        const branch = this.deliveryBranch || userService.getDeliveryBranch();
+        return !!(branch && (branch.ID || branch.id));
+      }
+      return true;
+    },
 
     cartProducts() {
       return this.products.map((product) => {
@@ -1765,7 +1801,7 @@ export default {
   },
   watch: {
     $route() {
-      this.getCmsSettings();
+      this.loadCmsSettingsIfEligible();
       this.productId = this.$route.query.productId;
       if (this.productId) {
         this.getProductById();
