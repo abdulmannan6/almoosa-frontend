@@ -1530,7 +1530,9 @@
   "nearestToYou": "الأقرب إليك",
   "viewProducts": "عرض المنتجات",
   "hideProducts": "إخفاء المنتجات",
-  "signinToViewAddress": "سجّل الدخول لعرض العناوين"
+  "signinToViewAddress": "سجّل الدخول لعرض العناوين",
+  "thisOfferAvailableAt":"هذا العرض متاح في",
+  "thisOfferNotAvailableAtAnyBranch":"هذا العرض غير متوفر في أي فرع"
 
 }
 

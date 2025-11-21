@@ -5,6 +5,18 @@
                 <span>{{ getLangSpecifiedString(offer.TITLE, offer.TITLE_AR) }}</span>
             </div>
         </div>
+
+        <!-- Valid Branches Section -->
+        <div class="valid-branches-section" v-if="validBranches && validBranches.length > 0">
+            <div class="branches-info"> 
+                <span class="info-text">{{ $t('thisOfferAvailableAt') || 'This offer is available at:' }}</span>
+            </div>
+            <div class="branches-list">
+                <span v-for="(branch, index) in validBranches" :key="branch.id" class="branch-name">
+                    {{ branch.name }}<span v-if="index < validBranches.length - 1">, </span>
+                </span>
+            </div>
+        </div>
         <div class="product-section">
             <div class="section-header" v-if="!isSpecialOffer()">
                 <div class="header-left">
@@ -52,7 +64,8 @@ export default {
         return {
             products: [],
             offer: {},
-            freeProduct: {}
+            freeProduct: {},
+            validBranches: []
         }
     },
     methods: {
@@ -65,6 +78,12 @@ export default {
                     if (status) {
                         const products = resp.data.data.items;
                         this.products = products;
+                        
+                        // Store valid branches from response
+                        if (resp.data.data.validBranches) {
+                            this.validBranches = resp.data.data.validBranches;
+                        }
+                        
                         if (this.isSpecialOffer()) {
                             const product = this.products[0];
                             this.freeProduct = {};
@@ -223,6 +242,49 @@ export default {
             &.link {
                 text-decoration: underline;
                 cursor: pointer;
+            }
+        }
+    }
+
+    .valid-branches-section {
+        width: 100%;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 1em 1.5em;
+        display: flex;
+        flex-direction: column;
+        gap: 0.5em;
+
+        &.no-branches {
+            background: #fef2f2;
+            border-color: #fecaca;
+        }
+
+        .branches-info {
+            display: flex;
+            align-items: center;
+            gap: 0.5em;
+            font-size: 16px;
+            font-weight: 600;
+            color: #1E445C;
+
+            .info-icon {
+                font-size: 18px;
+            }
+
+            .info-text {
+                color: #1E445C;
+            }
+        }
+
+        .branches-list {
+            font-size: 15px;
+            color: #64748b;
+
+            .branch-name {
+                font-weight: 500;
+                color: #6AB654;
             }
         }
     }
