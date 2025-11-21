@@ -57,7 +57,9 @@ export default {
     },
     methods: {
         getOfferProducts() {
-            EPharmacyService.getOfferProducts(this.offer.ID)
+            let query = this.getPersonalizeQuery();
+
+            EPharmacyService.getOfferProducts(this.offer.ID, query)
                 .then((resp) => {
                     const status = resp.data.status;
                     if (status) {

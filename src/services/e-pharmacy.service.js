@@ -299,10 +299,10 @@ function getOrderChatUnreadCount() {
   })
 }
 
-function getOfferProducts(id) {
+function getOfferProducts(id, query = '') {
   return axios({
-    method: apiPath.ePharmacy.getOfferProducts(id).method,
-    url: apiPath.ePharmacy.getOfferProducts(id).url,
+    method: apiPath.ePharmacy.getOfferProducts(id, query).method,
+    url: apiPath.ePharmacy.getOfferProducts(id, query).url,
   })
 }
 

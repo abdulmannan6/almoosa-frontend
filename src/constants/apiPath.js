@@ -300,7 +300,7 @@ export const apiPath = {
         sendTicketMessage: (id) => getApiObject('post', 'tickets/' + id + '/message'),
         getOffers: (query) => getApiObject('get', 'offers/active' + query),
         getOfferById: (offerId) => getApiObject('get', 'offers/' + offerId),
-        getOfferProducts: (offerId) => getApiObject('get', 'offers/' + offerId + '/products'),
+        getOfferProducts: (offerId, query = '') => getApiObject('get', 'offers/' + offerId + '/products' + query),
         getUserWalletAmount: () => getApiObject('get', 'payment/wallet', 'v2'),
         getAnnouncements: (query) => getApiObject('get', 'announcements' + query),
         getMyDistanceFromPharmacy: () => getApiObject('post', 'location/calculate-distance'),
