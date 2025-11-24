@@ -983,7 +983,7 @@
   "visitNo": "Visit No:",
   "closeThread": "Close Thread",
   "closeThreadWarning": "Would you like to close this thread?",
-  "confirm": "Yes, Close",
+  "confirm": "Confirm",
   "reopenThreadWarning": "Would you like to reopen this thread?",
   "reopenThread": "Reopen Thread",
   "reopenThreadSuccess": "Thread Reopened Successfully",
@@ -1443,5 +1443,6 @@
 "cashOnDelivery":"Cash on Delivery",
 "confirmLocation": "Confirm Location",
 "thisOfferAvailableAt":"This offer is valid for the following branches.",
-"thisOfferNotAvailableAtAnyBranch":"This Offer Not Available At Any Branch"
+"thisOfferNotAvailableAtAnyBranch":"This Offer Not Available At Any Branch",
+"noCentralizedBranchFound": "No Delivery branch found in your given address"
 }

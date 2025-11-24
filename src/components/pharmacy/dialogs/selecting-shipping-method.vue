@@ -6,25 +6,9 @@
           <h3>{{ $t('selectMethodTitle') }}</h3>
           <span class="notes">{{ $t('methodNote') }}</span>
         </div>
-        <button class="icon-btn" aria-label="close" @click="handleCloseDialog">
+        <button class="icon-btn" aria-label="close" @click="handleCloseDialog" v-if="!isLoading && !isSubmissionLoading">
           <span class="close-icon" aria-hidden="true"></span>
         </button>
-      </div>
-
-      <!-- Branch Change Confirmation Popup -->
-      <div v-if="showBranchChangeConfirmation" class="confirmation-popup">
-        <div class="confirmation-content">
-          <h4>{{ $t('branchChangeConfirmation') }}</h4>
-          <p>{{ $t('branchChangeMessage') }}</p>
-          <div class="confirmation-buttons">
-            <button class="btn btn-secondary" @click="handleStayWithCurrentBranch">
-              {{ $t('cancel') }}
-            </button>
-            <button class="btn btn-primary" @click="handleConfirmBranchChange">
-              {{ $t('change') }}
-            </button>
-          </div>
-        </div>
       </div>
 
       <div class="method-grid">
@@ -40,19 +24,13 @@
           <span class="label">{{ $t('storePickup') }}</span>
         </button>
       </div>
-
-      <div v-if="!isUserAuthenticated && selectedMode === deliveryTypes.PICKUP" class="auth-cta">
-        <button class="cta" type="button" @click="goToSignIn">
-          {{ $t('signInToViewBranches') }}
-        </button>
-      </div>
-       <div v-if="!isUserAuthenticated && selectedMode === deliveryTypes.HOME_DELIVERY" class="auth-cta">
+      <div v-if="!isUserAuthenticated && selectedMode === deliveryTypes.HOME_DELIVERY" class="auth-cta">
         <button class="cta" type="button" @click="goToSignIn">
           {{ $t('signinToViewAddress') }}
         </button>
       </div>
 
-      <div class="list-section" v-if="isUserAuthenticated && !isLoading ">
+      <div class="list-section" v-if="isUserAuthenticated && !isLoading">
         <div class="list-section__header">
           <span v-if="selectedMode === deliveryTypes.HOME_DELIVERY">{{ $t('selectDeliveryAddress') }}</span>
           <span v-else class="with-tip">
@@ -105,10 +83,13 @@
         <span class="loader"></span>
       </div>
 
-      <div class="dialog__footer" v-if="isUserAuthenticated">
-        <button class="cta" type="button" :disabled="!isValidForm()" @click="onSubmit">
-          {{ selectedMode === deliveryTypes.PICKUP ? $t('continue') : $t('confirm') }}
+      <div class="dialog__footer">
+        <button class="cta" type="button" :disabled="!isValidForm()" @click="onSubmit" v-if="showConfirmBtn()">
+          {{ $t('confirm') }}
         </button>
+        <div class="loader-section" v-if="isSubmissionLoading">
+          <span class="loader"></span>
+        </div>
       </div>
     </div>
   </div>
@@ -132,8 +113,7 @@ export default {
         long: 0
       },
       isLoading: false,
-      showBranchChangeConfirmation: false,
-      pendingBranchChange: null,
+      isSubmissionLoading: false
     };
   },
   methods: {
@@ -184,7 +164,7 @@ export default {
     },
     fetchBranchesByCoords() {
       const { lat, long } = this.userLocation;
-      const query = new URLSearchParams({ lat, long }).toString();
+      const query = `?lat=${lat}&long=${long}`;
       this.isLoading = true
       EPharmacyService.getBranches(query)
         .then((resp) => {
@@ -222,101 +202,60 @@ export default {
     },
     onSelectBranch(branch) {
       const { ID } = branch;
-      
-      // Check if user is changing from an already selected branch
-      // Only show confirmation if there's a current branch AND it's different from the selected one
-      if (this.selectedBranch && this.selectedBranch !== ID) {
-        // Show confirmation popup
-        this.pendingBranchChange = branch;
-        this.showBranchChangeConfirmation = true;
-      } else {
-        // First time selection or same branch - no confirmation needed
-        this.selectedBranch = ID;
-      }
-    },
-    handleStayWithCurrentBranch() {
-      // Hide popup and keep current branch
-      this.showBranchChangeConfirmation = false;
-      this.pendingBranchChange = null;
-    },
-    handleConfirmBranchChange() {
-      // Clear cart and change branch
-      this.clearCart();
-      if (this.pendingBranchChange) {
-        this.selectedBranch = this.pendingBranchChange.ID;
-      }
-      this.showBranchChangeConfirmation = false;
-      this.pendingBranchChange = null;
+      this.selectedBranch = ID;
     },
     handleCloseDialog() {
-      // Check if user has made valid selections
-      const orderMode = userService.getOrderMode();
-      const deliveryAddress = userService.getDeliveryAddress();
-      const deliveryBranch = userService.getDeliveryBranch();
-      
-      // Allow closing only if shipping method is properly configured
-      if (orderMode && 
-          ((orderMode === DELIVERY_TYPES.HOME_DELIVERY && deliveryAddress) || 
-           (orderMode === DELIVERY_TYPES.PICKUP && deliveryBranch))) {
+      const isShippingInfoValid = this.isShippingInfoValid();
+      if (isShippingInfoValid) {
         this.toggleOrderModeDialog();
       } else {
-        // Show warning that selection is mandatory
-        this.warningToast('selectShippingMethod');
+        this.navigateBack();
       }
     },
     async onSubmit() {
       if (this.isValidForm()) {
         if (this.selectedMode == DELIVERY_TYPES.HOME_DELIVERY) {
           const address = this.addresses.find(a => a.ID == this.selectedAddress);
-          const isCentralized = await this.fetchCentralizedStatus(address);
-          const updatedAddress = {
-            ...address,
-            IS_CENTRALIZED: typeof isCentralized === 'number' ? isCentralized : 0,
-          };
-          this.setDeliveryAddress(updatedAddress);
+          const centralizedBranch = await this.getCentralizedBranches(address);
+          if (centralizedBranch) {
+            this.setDeliveryAddress(address);
+            this.setDeliveryBranch(centralizedBranch);
+            this.setOrderMode(this.selectedMode);
+            this.toggleOrderModeDialog();
+          } else {
+            this.warningToast(this.$t('noCentralizedBranchFound'));
+          }
         } else {
           const { lat, long } = this.userLocation;
-          console.log(this.userLocation, 'this.user location')
           if (lat && long) this.setUserLocation(this.userLocation);
           const branch = this.branches.find(b => b.ID == this.selectedBranch);
           if (branch) this.setDeliveryBranch(branch);
+          this.setOrderMode(this.selectedMode);
+          this.toggleOrderModeDialog();
         }
 
-        this.setOrderMode(this.selectedMode);
-        this.toggleOrderModeDialog();
-        if (this.$route.name !== 'Add To Cart') {
-          this.$router.push({ name: 'Add To Cart' });
-        }
       }
     },
-    async fetchCentralizedStatus(address) {
-      if (!address || !address.LATITUDE || !address.LONGITUDE) {
-        return null;
-      }
-
-      const query = new URLSearchParams({
-        lat: address.LATITUDE,
-        long: address.LONGITUDE,
-      }).toString();
-
+    async getCentralizedBranches(address) {
       try {
+        this.isSubmissionLoading = true;
+        const { LATITUDE: lat, LONGITUDE: long } = address;
+        let query = `?lat=${lat}&long=${long}&isCentralized=1`;
         const response = await EPharmacyService.getBranches(query);
-        const { status, data = {} } = response.data || {};
+        const { status = false, data = {} } = response.data || {};
         if (status) {
-          const { items = [] } = data;
-          const centralizedBranch = items.find(
-            (item) => Number(item.IS_CENTRALIZED) === 1
-          );
-
-          if (centralizedBranch) {
-            return Number(centralizedBranch.IS_CENTRALIZED);
-          }
+          const { items = [] } = data || {};
+          const centralizedBranch = items.find(i => i.IS_CENTRALIZED);
+          return centralizedBranch;
+        } else {
+          return null;
         }
       } catch (error) {
-        console.error('Error while fetching centralized branch', error);
+        console.log(error, 'error fetching centralized branch');
+        return null;
+      } finally {
+        this.isSubmissionLoading = false;
       }
-
-      return null;
     },
     isValidForm() {
       if (this.selectedMode === DELIVERY_TYPES.HOME_DELIVERY) {
@@ -324,6 +263,9 @@ export default {
       } else {
         return true;
       }
+    },
+    showConfirmBtn() {
+      return (this.isUserAuthenticated || this.selectedMode === DELIVERY_TYPES.PICKUP) && !this.isSubmissionLoading;
     }
   },
   computed: {
@@ -358,34 +300,34 @@ $ink: #2b4e66;
 $border: #e6eaee;
 $soft: #f4f6f8;
 
-  .loader-section {
-    width: 100%;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    padding-top: 1em;
+.loader-section {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding-top: 1em;
 
-    .loader {
-      width: 40px;
-      height: 40px;
-      border: 5px solid #6ab654;
-      border-bottom-color: transparent;
-      border-radius: 50%;
-      display: inline-block;
-      box-sizing: border-box;
-      animation: rotation 1s linear infinite;
+  .loader {
+    width: 40px;
+    height: 40px;
+    border: 5px solid #6ab654;
+    border-bottom-color: transparent;
+    border-radius: 50%;
+    display: inline-block;
+    box-sizing: border-box;
+    animation: rotation 1s linear infinite;
+  }
+
+  @keyframes rotation {
+    0% {
+      transform: rotate(0deg);
     }
 
-    @keyframes rotation {
-      0% {
-        transform: rotate(0deg);
-      }
-
-      100% {
-        transform: rotate(360deg);
-      }
+    100% {
+      transform: rotate(360deg);
     }
   }
+}
 
 .shipping-overlay {
   position: fixed;
@@ -404,9 +346,10 @@ $soft: #f4f6f8;
     border-radius: 20px;
     overflow: auto;
     box-shadow: 0 10px 30px rgba(0, 0, 0, .15);
-        &.dialog-height {
-       height: 270px;
-        }
+
+    &.dialog-height {
+      height: 270px;
+    }
 
     .auth-cta {
       margin: 1rem;
@@ -730,16 +673,16 @@ $soft: #f4f6f8;
       justify-content: start;
 
       .btn {
-    width: 120px;
-    border: none;
-    border-radius: 8px;
-    font-size: 14px;
-    font-weight: 400;
-    cursor: pointer;
-    transition: all 0.2s;
+        width: 120px;
+        border: none;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 400;
+        cursor: pointer;
+        transition: all 0.2s;
 
         &.btn-secondary {
-          background:white !important;
+          background: white !important;
           border: 1px solid #6AB654 !important;
           color: #6AB654 !important;
 

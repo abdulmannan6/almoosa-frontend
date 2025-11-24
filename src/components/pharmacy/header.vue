@@ -433,7 +433,7 @@ export default {
           return this.$t('storePickup');
         }
       }
-      return this.$t('homeDelivery')
+      return this.$t('selectShippingMethod')
     }
   },
   methods: {
@@ -792,7 +792,6 @@ export default {
     if (search) {
       this.search = search;
     }
-    this.currentDeliveryAddress = userService.getDeliveryAddress();
   },
   beforeDestroy() {
     this.unsubscribeMessageLitener();

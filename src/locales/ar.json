@@ -1532,8 +1532,7 @@
   "hideProducts": "إخفاء المنتجات",
   "signinToViewAddress": "سجّل الدخول لعرض العناوين",
   "thisOfferAvailableAt":"هذا العرض متاح في",
-  "thisOfferNotAvailableAtAnyBranch":"هذا العرض غير متوفر في أي فرع"
-
+  "thisOfferNotAvailableAtAnyBranch":"هذا العرض غير متوفر في أي فرع",
+  "noCentralizedBranchFound": "لم يتم العثور على فرع توصيل في العنوان الذي أدخلته",
+  "confirm": "يتأكد"
 }
-
-

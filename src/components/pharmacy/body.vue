@@ -158,6 +158,8 @@ export default {
       this.layoutType = currentLayout;
     }
     this.updateLayout();
+    const isShippingInfoValid = this.isShippingInfoValid();
+    if(!isShippingInfoValid) this.toggleOrderModeDialog();
   },
   methods: {
     async updateLayout(layoutType) {
