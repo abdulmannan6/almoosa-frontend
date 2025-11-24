@@ -1443,5 +1443,6 @@
 "cashOnDelivery":"Cash on Delivery",
 "confirmLocation": "Confirm Location",
 "thisOfferAvailableAt":"This offer is valid for the following branches.",
-"thisOfferNotAvailableAtAnyBranch":"This Offer Not Available At Any Branch"
+"thisOfferNotAvailableAtAnyBranch":"This Offer Not Available At Any Branch",
+"specialInstructions": "Special Instructions"
 }
