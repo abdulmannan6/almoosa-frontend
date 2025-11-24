@@ -20,6 +20,9 @@
         </div>
         <Footer />
         <template v-if="openAuthDialog">
+          <AuthRequired />
+        </template>
+        <template v-if="openOrderModeDialog">
           <SelectingShippingMethod />
         </template>
       </div>
@@ -38,6 +41,7 @@ import TapTop from "../taptop";
 import { userService } from "../../services";
 import SelectingShippingMethod from "./dialogs/selecting-shipping-method.vue";
 import LineLoader from "./line-loader.vue";
+import AuthRequired from "./dialogs/auth-required.vue";
 
 export default {
   name: "pharmacy-body",
@@ -47,7 +51,8 @@ export default {
     Footer,
     TapTop,
     SelectingShippingMethod,
-    LineLoader
+    LineLoader,
+    AuthRequired
   },
   data() {
     return {
@@ -159,6 +164,7 @@ export default {
     }
     this.updateLayout();
     const isShippingInfoValid = this.isShippingInfoValid();
+    console.log(isShippingInfoValid, 'is shipping valud')
     if(!isShippingInfoValid) this.toggleOrderModeDialog();
   },
   methods: {

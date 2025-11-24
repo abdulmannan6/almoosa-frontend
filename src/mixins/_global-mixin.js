@@ -963,7 +963,7 @@ export default {
             const deliveryBranch = userService.getDeliveryBranch();
             return orderMode &&
                 ((orderMode === DELIVERY_TYPES.HOME_DELIVERY && deliveryAddress) ||
-                    (orderMode === DELIVERY_TYPES.PICKUP && deliveryBranch))
+                    (orderMode === DELIVERY_TYPES.PICKUP))
         }
     },
 }

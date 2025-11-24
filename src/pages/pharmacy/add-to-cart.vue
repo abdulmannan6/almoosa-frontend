@@ -418,14 +418,12 @@
           )
             " v-if="isDescriptionAvailable(presRequiredText)"></div>
           <template v-if="this.products.length">
-            <div class="delivery-method-btn" v-if="!productId ">
-              <button 
-              v-if="!isCheckBracnhSelectedForPickup()"
-              @click="goToDeliveryMethod()" class="w500">
+            <div class="delivery-method-btn" v-if="!productId">
+              <button v-if="!showSelectBranchBtn()" @click="goToDeliveryMethod()" class="w500">
                 {{ $t("selectShippingMethod") }}
               </button>
-                     <!-- this is dummy button for just showing scrreen and nothing  to do with orignal work  and flow -->
-               <button class="delivery-method-btn" style="margin-top:10px;" v-if="isCheckBracnhSelectedForPickup()"  @click="goToSeeOrderLocation()">Select Branch</button>
+              <button class="delivery-method-btn" style="margin-top:10px;" v-if="showSelectBranchBtn()"
+                @click="goToSeeOrderLocation">{{ $t('selectBranch') }}</button>
             </div>
             <div class="delivery-method-btn" v-else>
               <button @click="handleCheckout()" class="w500">
@@ -433,7 +431,7 @@
               </button>
             </div>
           </template>
-          
+
         </div>
       </div>
     </div>
@@ -456,7 +454,7 @@
 import freeShipping from "../../components/pharmacy/dialogs/free-shopping.vue";
 import SpecialOfferDialogue from "../../components/pharmacy/dialogs/special-offer-dialogue.vue";
 import imagePreview from "../../components/pharmacy/image-preview.vue";
-import { OFFER_TYPES,DELIVERY_TYPES } from "../../constants/epharmacy";
+import { OFFER_TYPES, DELIVERY_TYPES } from "../../constants/epharmacy";
 import { EPharmacyService, userService } from "../../services";
 import { mapActions, mapGetters } from "vuex";
 
@@ -530,32 +528,51 @@ export default {
     };
   },
   mounted() {
-    this.loadCmsSettingsIfEligible();
     if (userService.isAuthenticatedUser()) this.getUserWalletAmount();
     this.productId = this.$route.query.productId;
-    if (this.productId) {
-      this.getProductById();
-    } else {
-      this.getCart();
-      if (this.orderData) {
-        const { prescriptions = [] } = this.orderData || {};
-        this.order = { ...this.orderData, paymentType: this.orderData.paymentSubType ? 'wallet' : '' };
-        this.prescriptions = prescriptions.map((f) => URL.createObjectURL(f));
-      }
-    }
+    this.onPageLoad();
+    // if (this.productId) {
+    //   this.getProductById();
+    // } else {
+    //   this.getCart();
+    //   if (this.orderData) {
+    //     const { prescriptions = [] } = this.orderData || {};
+    //     this.order = { ...this.orderData, paymentType: this.orderData.paymentSubType ? 'wallet' : '' };
+    //     this.prescriptions = prescriptions.map((f) => URL.createObjectURL(f));
+    //   }
+    // }
   },
   methods: {
-  //  phase 2 work 
-    goToSeeOrderLocation(){
-    this.$router.push({ name: "Map Order" });
-  },
-    //check if mode is pickup and user select branch or not
-    isCheckBracnhSelectedForPickup() {
-        const orderMode = userService.getOrderMode();
-        const selectedBranch = userService.getDeliveryBranch();
-        const hasBranch = selectedBranch && selectedBranch.ID;
-        return orderMode === DELIVERY_TYPES.PICKUP && !hasBranch;
-      },
+    goToSeeOrderLocation() {
+      if (userService.isAuthenticatedUser()) {
+        this.$router.push({ name: "Map Order" });
+      } else {
+        this.toggleAuthDialog();
+      }
+    },
+    onPageLoad() {
+      if (this.productId) {
+        this.getProductById();
+      } else {
+        this.getCart();
+        if (this.orderData) {
+          const { prescriptions = [] } = this.orderData || {};
+          this.order = { ...this.orderData, paymentType: this.orderData.paymentSubType ? 'wallet' : '' };
+          this.prescriptions = prescriptions.map((f) => URL.createObjectURL(f));
+        }
+      }
+
+      const branch = userService.getDeliveryBranch();
+      if(branch){
+        this.getCmsSettings(branch.ID);
+      }
+    },
+    showSelectBranchBtn() {
+      const orderMode = userService.getOrderMode();
+      const selectedBranch = userService.getDeliveryBranch();
+      const hasBranch = selectedBranch && selectedBranch.ID;
+      return orderMode === DELIVERY_TYPES.PICKUP && !hasBranch;
+    },
 
     ...mapActions("pharmacy", [
       "removeOrderData",
@@ -629,8 +646,6 @@ export default {
     },
 
     getProductImage(product) {
-
-      // Agar pre-order item hai aur uski IMAGES array available hai
       if (this.isPreOrderItem(product) && product.IMAGES && product.IMAGES.length > 0) {
         return this.getPharmacyImageUrl(product.IMAGES[0]);
       }
@@ -730,36 +745,36 @@ export default {
       this.currentPaymentMethod = paymentMethod;
     },
     getProductById() {
-        // Get order type and location from user service
+      // Get order type and location from user service
       const orderMode = userService.getOrderMode();
       const deliveryAddress = userService.getDeliveryAddress();
       const userLocation = userService.getUserLocation();
-      
+
       // Build query parameters
       const queryParams = [];
-      
+
       // Add order type if available
       if (orderMode) {
         queryParams.push(`orderType=${orderMode}`);
       }
-      
+
       // Add delivery address location if available
       if (deliveryAddress && deliveryAddress.LATITUDE && deliveryAddress.LONGITUDE) {
         queryParams.push(`lat=${deliveryAddress.LATITUDE}`);
         queryParams.push(`long=${deliveryAddress.LONGITUDE}`);
       }
-      
+
       // Add user location if available
       if (userLocation && userLocation.lat && userLocation.long) {
         queryParams.push(`userLat=${userLocation.lat}`);
         queryParams.push(`userLong=${userLocation.long}`);
       }
-      
+
       // Add offerId if available
       if (this.offerId) {
         queryParams.push(`offerId=${this.offerId}`);
       }
-      
+
       const query = queryParams.length > 0 ? `?${queryParams.join('&')}` : "";
       EPharmacyService.getProductById(this.productId, query).then((resp) => {
         const { status } = resp.data;
@@ -983,8 +998,9 @@ export default {
         product.TOTAL_PRICE_AFTER_DISCOUNT
       );
     },
-    getCmsSettings() {
-      return EPharmacyService.getCmsSettings().then((resp) => {
+    getCmsSettings(branchId) {
+      const query = `?branchId=${branchId}`;
+      EPharmacyService.getCmsSettings(query).then((resp) => {
         const { status } = resp.data;
         if (status) {
           const { items } = resp.data.data;
@@ -1014,19 +1030,6 @@ export default {
         return `${orderMode}-${selectedBranch.ID}`;
       }
       return orderMode;
-    },
-    loadCmsSettingsIfEligible() {
-      const key = this.computeCmsSettingsKey();
-      if (!key) return;
-      if (this.cmsSettingsKey === key || this.pendingCmsKey === key) return;
-      this.pendingCmsKey = key;
-      this.getCmsSettings()
-        .then(() => {
-          this.cmsSettingsKey = key;
-        })
-        .finally(() => {
-          this.pendingCmsKey = null;
-        });
     },
     canDecreaseProductQuantity(product) {
       return product.CART_COUNT > 1;
@@ -1384,8 +1387,6 @@ export default {
       });
 
       return purchaseAmount >= minSpendAmount;
-      // const groupedProducts = this.cartProducts.filter(p => p.OFFER_ID === product.OFFER_ID);
-      // return groupedProducts.some(p => !p.REQUIRED_MORE_FOR_OFFER);
     }
   },
   computed: {
@@ -1798,22 +1799,28 @@ export default {
       cashback = DISCOUNT;
       return cashback;
     },
+    refreshGroup() {
+      return [this.orderMode, this.userLocation, this.deliveryBranch, this.deliveryAddress];
+    }
   },
   watch: {
     $route() {
-      this.loadCmsSettingsIfEligible();
       this.productId = this.$route.query.productId;
-      if (this.productId) {
-        this.getProductById();
-      } else {
-        this.getCart();
-        if (this.orderData) {
-          const { prescriptions = [] } = this.orderData || {};
-          this.order = { ...this.orderData };
-          this.prescriptions = prescriptions.map((f) => URL.createObjectURL(f));
-        }
-      }
+      this.onPageLoad();
+      // if (this.productId) {
+      //   this.getProductById();
+      // } else {
+      //   this.getCart();
+      //   if (this.orderData) {
+      //     const { prescriptions = [] } = this.orderData || {};
+      //     this.order = { ...this.orderData };
+      //     this.prescriptions = prescriptions.map((f) => URL.createObjectURL(f));
+      //   }
+      // }
     },
+    refreshGroup() {
+      this.onPageLoad();
+    }
   },
 };
 </script>

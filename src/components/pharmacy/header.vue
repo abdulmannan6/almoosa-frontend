@@ -13,8 +13,7 @@
     <div class="before-search">
       <div class="shipping-trigger" @click="toggleOrderModeDialog()">
         <span class="loc-icon" aria-hidden="true"></span>
-        <span class="label" v-if="!isAuthenticatedUser()">{{ $t('selectShippingMethod') }}</span>
-        <span class="label" v-if="isAuthenticatedUser()">{{ shippingLabel }}</span>
+        <span class="label">{{ shippingLabel }}</span>
         <span class="chev" aria-hidden="true"></span>
       </div>
     </div>
@@ -420,6 +419,7 @@ export default {
       return !!userService.getToken();
     },
     shippingLabel() {
+      console.log(this.orderMode, 'this.orderMode')
       if(this.orderMode == DELIVERY_TYPES.HOME_DELIVERY){
         if(this.deliveryAddress){
           return this.deliveryAddress.ADDRESS.slice(0, 12) + '...';

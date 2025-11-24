@@ -30,10 +30,10 @@
         </button>
       </div>
 
-      <div class="list-section" v-if="isUserAuthenticated && !isLoading">
+      <div class="list-section" v-if="!isLoading">
         <div class="list-section__header">
-          <span v-if="selectedMode === deliveryTypes.HOME_DELIVERY">{{ $t('selectDeliveryAddress') }}</span>
-          <span v-else class="with-tip">
+          <span v-if="selectedMode === deliveryTypes.HOME_DELIVERY && isUserAuthenticated">{{ $t('selectDeliveryAddress') }}</span>
+          <span v-else-if="selectedMode === deliveryTypes.PICKUP" class="with-tip">
             {{ $t('selectBranchOptional') }}
             <span v-if="!branches.length" style="color: crimson;">{{ $t('noBranchesInCurrentLocation') }}</span>
           </span>
@@ -55,7 +55,7 @@
             </span>
           </button>
 
-          <button type="button" class="option add-new" @click="goToAddAddress()">
+          <button type="button" class="option add-new" @click="goToAddAddress()" v-if="isUserAuthenticated">
             <span class="left">
               <span class="text">{{ $t('addNewAddress') }}</span>
             </span>
@@ -192,17 +192,25 @@ export default {
         this.userLocation = { lat: 0, long: 0 };
         this.selectedBranch = null;
       } else {
-        if (!this.branches.length && this.isUserAuthenticated) this.getBranches();
+        if (!this.branches.length) this.getBranches();
         this.selectedAddress = null;
       }
     },
     onSelectAddress(address) {
       const { ID } = address;
-      this.selectedAddress = ID;
+      if(this.selectedAddress == ID){
+        this.selectedAddress = null;
+      }else{
+        this.selectedAddress = ID;
+      }
     },
     onSelectBranch(branch) {
       const { ID } = branch;
-      this.selectedBranch = ID;
+      if(this.selectedBranch == ID){
+        this.selectedBranch = null;
+      }else{
+        this.selectedBranch = ID;
+      }
     },
     handleCloseDialog() {
       const isShippingInfoValid = this.isShippingInfoValid();
@@ -229,7 +237,11 @@ export default {
           const { lat, long } = this.userLocation;
           if (lat && long) this.setUserLocation(this.userLocation);
           const branch = this.branches.find(b => b.ID == this.selectedBranch);
-          if (branch) this.setDeliveryBranch(branch);
+          if (branch){
+            this.setDeliveryBranch(branch);
+          }else{
+            this.removeDeliveryBranch();
+          }
           this.setOrderMode(this.selectedMode);
           this.toggleOrderModeDialog();
         }
@@ -277,19 +289,17 @@ export default {
     }
   },
   mounted() {
-    if (this.isUserAuthenticated) {
       const selectedMode = userService.getOrderMode();
       const deliveryAddress = userService.getDeliveryAddress();
       const deliveryBranch = userService.getDeliveryBranch();
       if (selectedMode) this.selectedMode = selectedMode;
       if (this.selectedMode === DELIVERY_TYPES.HOME_DELIVERY) {
         if (deliveryAddress) this.selectedAddress = deliveryAddress.ID;
-        this.getUserAddresses();
+        if(this.isUserAuthenticated) this.getUserAddresses();
       } else {
         if (deliveryBranch) this.selectedBranch = deliveryBranch.ID;
         this.getBranches();
       }
-    }
   },
 };
 </script>
