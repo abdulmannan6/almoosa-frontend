@@ -1452,5 +1452,7 @@
 "pleaseSelectOrderMode": "Please select order mode",
 "selectDeliveryMethod": "Select Delivery Method",
 "selectPickupMethod": "Select Pickup Method",
-"specialInstructions": "Special Instructions"
+"specialInstructions": "Special Instructions",
+"pleaseSelectDeliveryAddress": "Please select delivery address",
+"pleaseSelectPickupBranch": "Please select pickup branch"
 }

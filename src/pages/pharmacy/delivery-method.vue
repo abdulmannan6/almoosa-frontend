@@ -1534,69 +1534,79 @@ export default {
       this.deliveryType = orderMode;
     },
     onPageLoad() {
-      this.populateOrderMode();
-      this.resetDateTime(false);
-      this.getPharmacySchedule();
-      this.getUserWalletAmount();
-      const orderDataToSaveFromQuery = {};
-      const query = this.$route.query;
-      this.productStatus = query.productStatus;
-      if (query.deliveryType) {
-        this.deliveryType = query.deliveryType;
-        orderDataToSaveFromQuery.deliveryType = this.deliveryType;
-      }
-      if (query.subDeliveryType) {
-        this.subDeliveryType = query.subDeliveryType;
-        orderDataToSaveFromQuery.subDeliveryType = this.subDeliveryType;
-      }
-      // if (query.time) {
-      //   this.order.time = query.time;
-      // }
-      // if (query.date) {
-      //   this.order.date = query.date;
-      //   this.selectedDate = new Date(this.order.date);
-      //   // this.getAvailableSlots();
-      // }
-      if (query.payment_method) {
-        this.payment_method = query.payment_method;
-        orderDataToSaveFromQuery.payment_method = this.payment_method;
-      }
-      if (query.wallet_amount) {
-        this.order.wallet_amount = +query.wallet_amount;
-        orderDataToSaveFromQuery.customWalletAmount = this.order.wallet_amount;
-      }
-      if (query.paymentSubType) {
-        orderDataToSaveFromQuery.paymentSubType = query.paymentSubType;
-      }
-      if (Object.keys(orderDataToSaveFromQuery).length) {
-        this.acceptPolicy = true;
-        this.setOrderData({ ...this.orderData, ...orderDataToSaveFromQuery });
-      }
-      this.currentDeliveryAddress = userService.getDeliveryAddress();
-      this.getCmsSettings();
-      this.getCart();
-      if (this.orderData) {
-        const { prescriptions = [] } = this.orderData || {};
-        if (this.orderData.paymentSubType) {
-          if (this.orderData.paymentSubType === "full") {
-            this.order.payment_method = "wallet";
+      const branch = userService.getDeliveryBranch();
+      if(branch){
+        this.populateOrderMode();
+        this.resetDateTime(false);
+        this.getPharmacySchedule();
+        this.getUserWalletAmount();
+        const orderDataToSaveFromQuery = {};
+        const query = this.$route.query;
+        this.productStatus = query.productStatus;
+        if (query.deliveryType) {
+          this.deliveryType = query.deliveryType;
+          orderDataToSaveFromQuery.deliveryType = this.deliveryType;
+        }
+        if (query.subDeliveryType) {
+          this.subDeliveryType = query.subDeliveryType;
+          orderDataToSaveFromQuery.subDeliveryType = this.subDeliveryType;
+        }
+        // if (query.time) {
+        //   this.order.time = query.time;
+        // }
+        // if (query.date) {
+        //   this.order.date = query.date;
+        //   this.selectedDate = new Date(this.order.date);
+        //   // this.getAvailableSlots();
+        // }
+        if (query.payment_method) {
+          this.payment_method = query.payment_method;
+          orderDataToSaveFromQuery.payment_method = this.payment_method;
+        }
+        if (query.wallet_amount) {
+          this.order.wallet_amount = +query.wallet_amount;
+          orderDataToSaveFromQuery.customWalletAmount = this.order.wallet_amount;
+        }
+        if (query.paymentSubType) {
+          orderDataToSaveFromQuery.paymentSubType = query.paymentSubType;
+        }
+        if (Object.keys(orderDataToSaveFromQuery).length) {
+          this.acceptPolicy = true;
+          this.setOrderData({ ...this.orderData, ...orderDataToSaveFromQuery });
+        }
+        this.currentDeliveryAddress = userService.getDeliveryAddress();
+        this.getCmsSettings();
+        this.getCart();
+        if (this.orderData) {
+          const { prescriptions = [] } = this.orderData || {};
+          if (this.orderData.paymentSubType) {
+            if (this.orderData.paymentSubType === "full") {
+              this.order.payment_method = "wallet";
+            }
+            this.order.wallet_amount = this.orderData.customWalletAmount;
           }
-          this.order.wallet_amount = this.orderData.customWalletAmount;
+          this.order = {
+            ...this.order,
+            ...this.orderData,
+            wallet_amount: this.order.wallet_amount,
+          };
+          if (this.currentDeliveryAddress) {
+            this.order.address_id = this.currentDeliveryAddress.ID;
+          }
+          this.prescriptions = prescriptions.map((f) => URL.createObjectURL(f));
+        } else {
+          this.$router.back();
         }
-        this.order = {
-          ...this.order,
-          ...this.orderData,
-          wallet_amount: this.order.wallet_amount,
-        };
-        if (this.currentDeliveryAddress) {
-          this.order.address_id = this.currentDeliveryAddress.ID;
+  
+        this.getOrderSlots();
+      }else{
+        const orderMode = userService.getOrderMode();
+        if(orderMode === DELIVERY_TYPES.HOME_DELIVERY){
+          this.warningToast(this.$t('pleaseSelectDeliveryAddress'));
+        }else{
+          this.warningToast(this.$t('pleaseSelectPickupBranch'));
         }
-        this.prescriptions = prescriptions.map((f) => URL.createObjectURL(f));
-      } else {
-        this.$router.back();
       }
-
-      this.getOrderSlots();
     }
   },
   mounted() {
