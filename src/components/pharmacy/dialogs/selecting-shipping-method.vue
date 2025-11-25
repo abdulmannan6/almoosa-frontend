@@ -55,7 +55,7 @@
             </span>
           </button>
 
-          <button type="button" class="option add-new" @click="goToAddAddress()" v-if="isUserAuthenticated">
+          <button type="button" class="option add-new" @click="goToAddAddress()">
             <span class="left">
               <span class="text">{{ $t('addNewAddress') }}</span>
             </span>
@@ -182,8 +182,12 @@ export default {
       this.$emit('close');
     },
     goToAddAddress() {
-      this.$router.push({ name: ROUTE_NAMES.SELECT_LOCATION_MAP });
-      this.toggleOrderModeDialog();
+      if(this.isUserAuthenticated){
+        this.navigateTo(ROUTE_NAMES.SELECT_LOCATION_MAP);
+        this.toggleOrderModeDialog();
+      }else{
+        this.toggleAuthDialog();
+      }
     },
     onSelectMode(mode) {
       this.selectedMode = mode;

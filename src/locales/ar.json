@@ -1539,5 +1539,6 @@
   "partially-available": "متوفر جزئيًا",
   "pleaseSelectBranch": "يرجى اختيار الفرع",
   "selectedBranchOutOfStock": "الفرع المحدد يعاني من نقص في المخزون",
-  "pleaseSelectOrderMode": "يرجى اختيار وضع الطلب"
+  "pleaseSelectOrderMode": "يرجى اختيار وضع الطلب",
+  "selectBranchOptional": "اختر الفرع (اختياري)"
 }

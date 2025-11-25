@@ -104,5 +104,6 @@ export const CUSTOM_EVENTS = {
 
 export const ROUTE_NAMES = {
     ADD_TO_CART: 'Add To Cart',
-    SELECT_LOCATION_MAP: 'Select Location Map'
+    SELECT_LOCATION_MAP: 'Select Location Map',
+    MAP_ORDER: "Map Order"
 }

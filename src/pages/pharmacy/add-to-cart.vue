@@ -420,7 +420,7 @@
           <template v-if="this.products.length">
             <div class="delivery-method-btn" v-if="!productId">
               <button v-if="!showSelectBranchBtn()" @click="goToDeliveryMethod()" class="w500">
-                {{ $t("selectShippingMethod") }}
+                {{ deliveryMethodBtnText }}
               </button>
               <button class="delivery-method-btn" style="margin-top:10px;" v-if="showSelectBranchBtn()"
                 @click="goToSeeOrderLocation">{{ $t('selectBranch') }}</button>
@@ -454,7 +454,7 @@
 import freeShipping from "../../components/pharmacy/dialogs/free-shopping.vue";
 import SpecialOfferDialogue from "../../components/pharmacy/dialogs/special-offer-dialogue.vue";
 import imagePreview from "../../components/pharmacy/image-preview.vue";
-import { OFFER_TYPES, DELIVERY_TYPES } from "../../constants/epharmacy";
+import { OFFER_TYPES, DELIVERY_TYPES, ROUTE_NAMES } from "../../constants/epharmacy";
 import { EPharmacyService, userService } from "../../services";
 import { mapActions, mapGetters } from "vuex";
 
@@ -525,6 +525,7 @@ export default {
       currentPaymentMethod: "hyperpay",
       cmsSettingsKey: null,
       pendingCmsKey: null,
+      orderMode: userService.getOrderMode()
     };
   },
   mounted() {
@@ -544,11 +545,7 @@ export default {
   },
   methods: {
     goToSeeOrderLocation() {
-      if (userService.isAuthenticatedUser()) {
-        this.$router.push({ name: "Map Order" });
-      } else {
-        this.toggleAuthDialog();
-      }
+      this.$router.push({ name: ROUTE_NAMES.MAP_ORDER });
     },
     onPageLoad() {
       if (this.productId) {
@@ -1404,6 +1401,9 @@ export default {
         return !!(branch && (branch.ID || branch.id));
       }
       return true;
+    },
+    deliveryMethodBtnText(){
+      return this.orderMode === DELIVERY_TYPES.HOME_DELIVERY ? this.$t('selectDeliveryMethod'): this.$t('selectPickupMethod');
     },
 
     cartProducts() {

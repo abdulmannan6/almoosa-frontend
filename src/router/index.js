@@ -1727,7 +1727,7 @@ const routes = [
         component: MapOrder,
         name: 'Map Order',
         meta: {
-          public: false,
+          public: true,
           title: 'Select Location Map | Almoosa Health Group'
         }
       },

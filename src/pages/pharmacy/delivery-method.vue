@@ -7,7 +7,7 @@
             <div class="heading">
               <span>{{ $t("choose-your-preffered-option") }}</span>
             </div>
-            <div class="options-wrapper w200">
+            <!-- <div class="options-wrapper w200">
               <div class="particular-option" :class="{ active: deliveryType === 'pickup' }"
                 @click="onDeliveryTypeChange('pickup')">
                 <div class="radio-field">
@@ -26,7 +26,7 @@
                   <span>{{ $t("home-delivery") }}</span>
                 </div>
               </div>
-            </div>
+            </div> -->
             <div class="side-info pickup" v-if="deliveryType === 'pickup' && isDescriptionAvailable(pickupAddress)">
               <div class="info-icon">
                 <img src="../../assets/images/pharmacy/info-green-icon.svg" alt="" />
