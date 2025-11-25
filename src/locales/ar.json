@@ -1536,5 +1536,8 @@
   "noCentralizedBranchFound": "لم يتم العثور على فرع توصيل في العنوان الذي أدخلته",
   "confirm": "يتأكد",
   "out-of-stock": "غير متوفر",
-  "partially-available": "متوفر جزئيًا"
+  "partially-available": "متوفر جزئيًا",
+  "pleaseSelectBranch": "يرجى اختيار الفرع",
+  "selectedBranchOutOfStock": "الفرع المحدد يعاني من نقص في المخزون",
+  "pleaseSelectOrderMode": "يرجى اختيار وضع الطلب"
 }

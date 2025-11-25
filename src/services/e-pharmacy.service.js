@@ -87,10 +87,10 @@ function getCategories(query = '') {
   })
 }
 
-function getOrderSlots(type) {
+function getOrderSlots(type, query) {
   return axios({
-    method: apiPath.ePharmacy.getOrderSlots(type).method,
-    url: apiPath.ePharmacy.getOrderSlots(type).url,
+    method: apiPath.ePharmacy.getOrderSlots(type, query).method,
+    url: apiPath.ePharmacy.getOrderSlots(type, query).url,
   })
 }
 
@@ -108,10 +108,10 @@ function getBrands(query = '') {
   })
 }
 
-function getPharmacySchedule() {
+function getPharmacySchedule(query) {
   return axios({
-    method: apiPath.ePharmacy.getPharmacySchedule().method,
-    url: apiPath.ePharmacy.getPharmacySchedule().url,
+    method: apiPath.ePharmacy.getPharmacySchedule(query).method,
+    url: apiPath.ePharmacy.getPharmacySchedule(query).url,
   })
 }
 
@@ -190,10 +190,10 @@ function clearCart() {
   })
 }
 
-function getCart() {
+function getCart(query = '') {
   return axios({
-    method: apiPath.ePharmacy.getCart().method,
-    url: apiPath.ePharmacy.getCart().url
+    method: apiPath.ePharmacy.getCart(query).method,
+    url: apiPath.ePharmacy.getCart(query).url
   })
 }
 

@@ -26,18 +26,19 @@
             <div class="section-title">{{ $t('selectPickupStore') }}</div>
             <div class="section-sub">{{ $t('choosePharmacyFromListOrMap') }}</div>
 
-            <div class="store-list">
+            <div class="store-list" v-if="branches.length">
                 <label v-for="(branch) in branches" :key="branch.id" class="store-card"
                     :class="{ selected: isBranchSelected(branch.id) }">
                     <div class="store-top">
-                        <input class="sr-only" type="radio" name="branch" :value="branch.id"
-                            v-model="selectedBranchId" />
+                        <input class="sr-only" type="radio" name="branch" :value="branch.id" @change="onSelectBranch" v-model="selectedBranchId" />
                         <div class="select-dot" :class="{ active: isBranchSelected(branch.id) }"></div>
                         <div class="distance">{{ branch.distance }} km</div>
                         <div v-if="branch.nearest" class="nearest">{{ $t('nearestToYou') }}</div>
-                        <div class="status" :class="isBranchSelected(branch.id) ? selectedBranchStatus.class : branch.status">
+                        <div class="status"
+                            :class="isBranchSelected(branch.id) ? selectedBranchStatus.class : branch.status">
                             <span class="dot"></span>
-                            <span>{{ isBranchSelected(branch.id) ? $t(selectedBranchStatus.label): $t(branch.statusLabel) }}</span>
+                            <span>{{ isBranchSelected(branch.id) ? $t(selectedBranchStatus.label) :
+                                $t(branch.statusLabel) }}</span>
                         </div>
 
                     </div>
@@ -242,7 +243,7 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="loader-section" v-if="!isLoading && !products.length">
+                        <div class="loader-section" v-else-if="!isLoading && !products.length">
                             <div class="loader"></div>
                         </div>
                     </div>
@@ -251,8 +252,12 @@
                 </label>
             </div>
 
-            <button class="confirm" @click="confirmLocation">
-                {{ $t('confirmLocation') || 'Confirm Location' }}
+            <div class="loader-section" v-else-if="isLoading && !branches.length">
+                <div class="loader"></div>
+            </div>
+
+            <button class="confirm" @click="onSubmit" :disabled="!selectedBranchId">
+                {{ $t('confirmLocation') }}
             </button>
         </div>
     </div>
@@ -263,7 +268,7 @@ import * as VueGoogleMaps from 'vue2-google-maps'
 import { EPharmacyService } from '../../services/e-pharmacy.service'
 import { userService } from '../../services'
 import { mapActions } from 'vuex'
-import { DELIVERY_TYPES, OFFER_TYPES } from '../../constants/epharmacy'
+import { DELIVERY_TYPES, OFFER_TYPES, ROUTE_NAMES } from '../../constants/epharmacy'
 
 export default {
     name: 'map-order',
@@ -302,6 +307,19 @@ export default {
             "setOrderMode",
             "setUserLocation"
         ]),
+        onSelectBranch(event){
+            const { checked, value } = event.target;
+            if(checked){
+                this.unExpandAllBranches();
+                this.getCartByBranchId(+value);
+            }
+        },
+        unExpandAllBranches() {
+            this.branches = [...this.branches.map((branch) => {
+                branch.expanded = false;
+                return branch;
+            })];
+        },
         isCriteriaMetForSpecialOffer(product) {
             let purchaseAmount = 0;
             let minSpendAmount = 0;
@@ -502,7 +520,7 @@ export default {
                 (p) => p.PRODUCT_IS_NO_STOCK || p.IS_NO_STOCK);
         },
 
-        areAllProductsOutOfStock(){
+        areAllProductsOutOfStock() {
             return this.cartProducts.length && this.cartProducts.every((p) => p.PRODUCT_IS_NO_STOCK || p.IS_NO_STOCK)
         },
 
@@ -539,41 +557,14 @@ export default {
                 }
             })
         },
-        confirmLocation() {
-            if (!this.marker.position || !this.selectedBranchId) {
-                if (this.$toast && typeof this.$toast.warning === 'function') {
-                    this.$toast.warning(this.$t('selectPickupStore') || 'Select a branch first');
-                }
-                return;
+        onSubmit() {
+            if (this.selectedBranchId) {
+                const selectedBranch = this.branches.find(b => b.id == this.selectedBranchId);
+                this.setDeliveryBranch(selectedBranch);
+                this.navigateTo(ROUTE_NAMES.ADD_TO_CART);
+            } else {
+                this.warningToast(this.$t('pleaseSelectBranch'))
             }
-
-            const payload = {
-                address: this.addressText,
-                lat: this.marker.position.lat,
-                lng: this.marker.position.lng,
-                type: this.addressType === 'other' ? (this.otherType || 'other') : this.addressType,
-                place: this.marker.details,
-                branchId: this.selectedBranchId,
-            }
-
-            const selectedBranch = this.branches.find(branch => branch.id === this.selectedBranchId);
-            if (selectedBranch) {
-                const branchPayload = selectedBranch.raw || selectedBranch;
-                this.setDeliveryBranch(branchPayload);
-                this.setOrderMode(DELIVERY_TYPES.PICKUP);
-            }
-
-            if (this.userLocation.lat && this.userLocation.long) {
-                this.setUserLocation(this.userLocation);
-            }
-
-            this.$emit('confirm', payload)
-            this.$router.push({ name: 'Add To Cart' })
-        },
-        statusLabel(status) {
-            if (status === 'available') return this.$t('available') || 'Available'
-            if (status === 'partial') return this.$t('partiallyAvailable') || 'Partially Available'
-            return this.$t('outOfStock') || 'Out of Stock'
         },
         canIncreaseProductQuantity(product) {
             if (this.isBundleOffer(product)) {
@@ -587,7 +578,6 @@ export default {
             }
         },
         toggleExpand(branch) {
-            console.log(branch, 'branch we have got here')
             const { expanded = false } = branch;
             this.branches = [...this.branches.map((store) => {
                 if (store.id == branch.id) {
@@ -598,10 +588,6 @@ export default {
 
                 return store;
             })]
-            if (!expanded && this.currentCartBranchId != this.selectedBranchId) {
-                console.log(branch.id, 'branch when referenced here');
-                this.getCartByBranchId(branch.id);
-            }
         },
         getProductsForStore(id) {
             return this.storeProducts[id] || [];
@@ -645,6 +631,7 @@ export default {
             return (+val).toFixed(2);
         },
         getBranchStatus(cartStatus) {
+            console.log(cartStatus, 'cart status')
             return {
                 label: cartStatus.replaceAll(' ', '-'),
                 class: cartStatus.split(' ')[0],
@@ -669,8 +656,7 @@ export default {
                             return distA - distB;
                         });
                         const branches = sortedBranches.map((branch, idx) => {
-                            const statusObj = this.getBranchStatus(branch.CART_STATUS);
-                            console.log(statusObj, 'stauts obj');
+                            const statusObj = this.getBranchStatus(branch.CART_STATUS || 'available');
 
                             return {
                                 id: branch.ID,
@@ -686,11 +672,19 @@ export default {
                                 lat: branch.LAT,
                                 lng: branch.LNG,
                                 raw: branch,
+                                ...branch
                             };
                         });
-                        
+
                         this.branches = branches;
-                        console.log(this.branches, 'this.branches')
+                        const currentBranch = userService.getDeliveryBranch();
+                        if(currentBranch){
+                            const foundBranch = this.branches.find(b => b.id == currentBranch.id);
+                            if(foundBranch){
+                                this.selectedBranchId = foundBranch.id;
+                                this.getCartByBranchId(this.selectedBranchId);
+                            }
+                        }
                     }
                 }).finally(() => {
                     this.isLoading = false;
@@ -698,6 +692,7 @@ export default {
         },
 
         getCartByBranchId(branchId) {
+            this.products = []
             EPharmacyService.getBranchesCart(branchId)
                 .then((resp) => {
                     const { status, data = null } = resp.data;
@@ -1015,12 +1010,12 @@ export default {
                 return product;
             })
         },
-        selectedBranchStatus(){
-            if(this.areAllProductsOutOfStock()){
+        selectedBranchStatus() {
+            if (this.areAllProductsOutOfStock()) {
                 return this.getBranchStatus('out-of-stock');
-            }else if(this.isAnyProductOutOfStock()){
+            } else if (this.isAnyProductOutOfStock()) {
                 return this.getBranchStatus('partial');
-            }else{
+            } else {
                 return this.getBranchStatus('available');
             }
         }
@@ -1047,6 +1042,35 @@ export default {
     position: relative;
     width: 100%;
     height: 100vh;
+
+    .loader-section {
+        width: 100%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding-top: 1em;
+
+        .loader {
+            width: 40px;
+            height: 40px;
+            border: 5px solid #6ab654;
+            border-bottom-color: transparent;
+            border-radius: 50%;
+            display: inline-block;
+            box-sizing: border-box;
+            animation: rotation 1s linear infinite;
+        }
+
+        @keyframes rotation {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+    }
 
     .products-listing {
         width: 100%;
@@ -1114,74 +1138,6 @@ export default {
                         height: 16px;
                         margin-top: .5em;
                         margin-right: -.3em;
-                    }
-                }
-
-                .loader-section {
-                    width: 29px;
-                    height: 29px;
-                    background: #6AB654;
-                    border-radius: 50%;
-                    display: flex;
-                    align-items: center;
-                    justify-content: center;
-
-                    .loader {
-                        width: 20px;
-                        aspect-ratio: 1;
-                        border-radius: 50%;
-                        border: 2px solid white;
-                        animation:
-                            l20-1 0.8s infinite linear alternate,
-                            l20-2 1.6s infinite linear;
-                    }
-
-                    @keyframes l20-1 {
-                        0% {
-                            clip-path: polygon(50% 50%, 0 0, 50% 0%, 50% 0%, 50% 0%, 50% 0%, 50% 0%)
-                        }
-
-                        12.5% {
-                            clip-path: polygon(50% 50%, 0 0, 50% 0%, 100% 0%, 100% 0%, 100% 0%, 100% 0%)
-                        }
-
-                        25% {
-                            clip-path: polygon(50% 50%, 0 0, 50% 0%, 100% 0%, 100% 100%, 100% 100%, 100% 100%)
-                        }
-
-                        50% {
-                            clip-path: polygon(50% 50%, 0 0, 50% 0%, 100% 0%, 100% 100%, 50% 100%, 0% 100%)
-                        }
-
-                        62.5% {
-                            clip-path: polygon(50% 50%, 100% 0, 100% 0%, 100% 0%, 100% 100%, 50% 100%, 0% 100%)
-                        }
-
-                        75% {
-                            clip-path: polygon(50% 50%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 50% 100%, 0% 100%)
-                        }
-
-                        100% {
-                            clip-path: polygon(50% 50%, 50% 100%, 50% 100%, 50% 100%, 50% 100%, 50% 100%, 0% 100%)
-                        }
-                    }
-
-                    @keyframes l20-2 {
-                        0% {
-                            transform: scaleY(1) rotate(0deg)
-                        }
-
-                        49.99% {
-                            transform: scaleY(1) rotate(135deg)
-                        }
-
-                        50% {
-                            transform: scaleY(-1) rotate(0deg)
-                        }
-
-                        100% {
-                            transform: scaleY(-1) rotate(-135deg)
-                        }
                     }
                 }
             }

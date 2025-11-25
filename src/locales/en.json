@@ -1446,5 +1446,8 @@
 "thisOfferNotAvailableAtAnyBranch":"This Offer Not Available At Any Branch",
 "noCentralizedBranchFound": "No Delivery branch found in your given address",
 "out-of-stock": "Out of Stock",
-"partially-available": "Partially Available"
+"partially-available": "Partially Available",
+"pleaseSelectBranch": "Please select branch",
+"selectedBranchOutOfStock": "Selected branch fells short of stock",
+"pleaseSelectOrderMode": "Please select order mode"
 }

@@ -101,3 +101,7 @@ export const APP_LANGUAGES = {
 export const CUSTOM_EVENTS = {
     RESET_CANCELLATION: 'reset-cancellation',
 }
+
+export const ROUTE_NAMES = {
+    ADD_TO_CART: 'Add To Cart',
+}

@@ -414,26 +414,28 @@ export default {
     SelectingShippingMethod
   },
   computed: {
-    ...mapGetters("pharmacy", ['cartCount', 'supportUnreadCount', 'orderChatUnreadCount', 'orderMode', 'openOrderModeDialog', 'deliveryAddress', 'deliveryBranch']),
+    ...mapGetters("pharmacy", ['cartCount', 'supportUnreadCount', 'orderChatUnreadCount', 'orderMode', 'openOrderModeDialog', 'deliveryAddress', 'deliveryBranch', 'userLocation']),
     hasToken() {
       return !!userService.getToken();
     },
     shippingLabel() {
-      console.log(this.orderMode, 'this.orderMode')
-      if(this.orderMode == DELIVERY_TYPES.HOME_DELIVERY){
-        if(this.deliveryAddress){
+      if (this.orderMode == DELIVERY_TYPES.HOME_DELIVERY) {
+        if (this.deliveryAddress) {
           return this.deliveryAddress.ADDRESS.slice(0, 12) + '...';
-        }else{
+        } else {
           return this.$t('homeDelivery');
         }
-      }else if(this.orderMode === DELIVERY_TYPES.PICKUP) {
-        if(this.deliveryBranch){
+      } else if (this.orderMode === DELIVERY_TYPES.PICKUP) {
+        if (this.deliveryBranch) {
           return this.deliveryBranch.NAME_EN.slice(0, 12) + '...'
-        }else{
+        } else {
           return this.$t('storePickup');
         }
       }
       return this.$t('selectShippingMethod')
+    },
+    refreshGroup() {
+      return [this.orderMode, this.userLocation, this.deliveryBranch, this.deliveryAddress];
     }
   },
   methods: {
@@ -807,6 +809,9 @@ export default {
       this.currentRouteName = route.name;
       this.setSearchFieldPlaceholder();
     },
+    refreshGroup() {
+      this.$forceUpdate();
+    }
   },
 };
 </script>

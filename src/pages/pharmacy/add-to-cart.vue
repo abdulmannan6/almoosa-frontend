@@ -1156,7 +1156,12 @@ export default {
       this.imageToPreview = imageToPreview;
     },
     getCart() {
-      EPharmacyService.getCart().then((resp) => {
+      const branch = userService.getDeliveryBranch();
+      let query = '';
+      if(branch && branch.ID){
+        query = `?branchId=${branch.ID}`;
+      }
+      EPharmacyService.getCart(query).then((resp) => {
         this.freeProductLoading = false;
         const { status, data = null } = resp.data;
         if (status && data) {
@@ -1200,6 +1205,7 @@ export default {
       }).catch(() => {
         this.freeProductLoading = false;
         this.products = [];
+        this.navigateBack();
       })
     },
     isFreeProduct(product) {
