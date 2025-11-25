@@ -1396,7 +1396,7 @@ export default {
     }
   },
   computed: {
-    ...mapGetters("pharmacy", ["orderData", "orderMode", "deliveryBranch"]),
+    ...mapGetters("pharmacy", ["orderData", 'orderMode', 'userLocation', 'deliveryBranch', 'deliveryAddress']),
 
     showFreeDeliveryBanner() {
       if (this.orderMode === DELIVERY_TYPES.PICKUP) {

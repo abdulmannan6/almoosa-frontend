@@ -635,7 +635,7 @@ export default {
       this.order.time = "";
       this.selectedDate = '';
       this.order.date = "";
-      if(fetchSlots) this.getOrderSlots();
+      if (fetchSlots) this.getOrderSlots();
       this.slotsToRender = [];
     },
     onDeliveryTypeChange(deliveryType) {
@@ -1529,7 +1529,7 @@ export default {
     isProductOutOfStock(product) {
       return product.PRODUCT_IS_NO_STOCK || product.IS_NO_STOCK;
     },
-    populateOrderMode(){
+    populateOrderMode() {
       const orderMode = userService.getOrderMode();
       this.deliveryType = orderMode;
     },
@@ -1610,7 +1610,7 @@ export default {
     }
   },
   computed: {
-    ...mapGetters("pharmacy", ["orderData"]),
+    ...mapGetters("pharmacy", ["orderData", 'orderMode', 'userLocation', 'deliveryBranch', 'deliveryAddress']),
     subDeliveryTypes() {
       return this.deliveryType === "pickup"
         ? [...this.pickupSubOptions]
@@ -1776,9 +1776,6 @@ export default {
         return product;
       })
     },
-
-
-
     summaryItems() {
       let totalAmountExcelVat = 0;
       let totalVatAmount = 0;
@@ -1908,8 +1905,16 @@ export default {
         this.order.payment_method = "wallet";
       }
       return canShow;
+    },
+    refreshGroup() {
+      return [this.orderMode, this.userLocation, this.deliveryBranch, this.deliveryAddress];
     }
   },
+  watch: {
+    refreshGroup() {
+      this.onPageLoad();
+    }
+  }
 };
 </script>
 

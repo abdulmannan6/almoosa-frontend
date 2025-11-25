@@ -96,7 +96,7 @@
 </template>
 
 <script>
-import { DELIVERY_TYPES } from '../../../constants/epharmacy';
+import { DELIVERY_TYPES, ROUTE_NAMES } from '../../../constants/epharmacy';
 import { EPharmacyService, userService } from '../../../services';
 import { mapActions } from "vuex";
 export default {
@@ -182,8 +182,8 @@ export default {
       this.$emit('close');
     },
     goToAddAddress() {
-      this.$router.push({ name: 'Select Location Map' });
-      this.$emit('close');
+      this.$router.push({ name: ROUTE_NAMES.SELECT_LOCATION_MAP });
+      this.toggleOrderModeDialog();
     },
     onSelectMode(mode) {
       this.selectedMode = mode;
