@@ -1540,5 +1540,7 @@
   "pleaseSelectBranch": "يرجى اختيار الفرع",
   "selectedBranchOutOfStock": "الفرع المحدد يعاني من نقص في المخزون",
   "pleaseSelectOrderMode": "يرجى اختيار وضع الطلب",
-  "selectBranchOptional": "اختر الفرع (اختياري)"
+  "selectBranchOptional": "اختر الفرع (اختياري)",
+  "selectDeliveryMethod": "اختر طريقة التوصيل",
+  "selectPickupMethod": "اختر طريقة الاستلام"
 }

@@ -6,7 +6,8 @@
           <h3>{{ $t('selectMethodTitle') }}</h3>
           <span class="notes">{{ $t('methodNote') }}</span>
         </div>
-        <button class="icon-btn" aria-label="close" @click="handleCloseDialog" v-if="!isLoading && !isSubmissionLoading">
+        <button class="icon-btn" aria-label="close" @click="handleCloseDialog"
+          v-if="!isLoading && !isSubmissionLoading">
           <span class="close-icon" aria-hidden="true"></span>
         </button>
       </div>
@@ -24,7 +25,12 @@
           <span class="label">{{ $t('storePickup') }}</span>
         </button>
       </div>
-      <div v-if="!isUserAuthenticated && selectedMode === deliveryTypes.HOME_DELIVERY" class="auth-cta">
+      <div v-if="!isUserAuthenticated && selectedMode === deliveryTypes.HOME_DELIVERY" class="options auth-cta">
+        <button type="button" class="option add-new" @click="goToAddAddress()">
+          <span class="left">
+            <span class="text">{{ $t('addNewAddress') }}</span>
+          </span>
+        </button>
         <button class="cta" type="button" @click="goToSignIn">
           {{ $t('signinToViewAddress') }}
         </button>
@@ -32,7 +38,8 @@
 
       <div class="list-section" v-if="!isLoading">
         <div class="list-section__header">
-          <span v-if="selectedMode === deliveryTypes.HOME_DELIVERY && isUserAuthenticated">{{ $t('selectDeliveryAddress') }}</span>
+          <span v-if="selectedMode === deliveryTypes.HOME_DELIVERY && isUserAuthenticated">{{
+            $t('selectDeliveryAddress') }}</span>
           <span v-else-if="selectedMode === deliveryTypes.PICKUP" class="with-tip">
             {{ $t('selectBranchOptional') }}
             <span v-if="!branches.length" style="color: crimson;">{{ $t('noBranchesInCurrentLocation') }}</span>
@@ -52,12 +59,6 @@
               <svg viewBox="0 0 24 24">
                 <path d="M20 6L9 17l-5-5" fill="none" stroke="currentColor" stroke-width="2" />
               </svg>
-            </span>
-          </button>
-
-          <button type="button" class="option add-new" @click="goToAddAddress()">
-            <span class="left">
-              <span class="text">{{ $t('addNewAddress') }}</span>
             </span>
           </button>
         </div>
@@ -182,10 +183,10 @@ export default {
       this.$emit('close');
     },
     goToAddAddress() {
-      if(this.isUserAuthenticated){
+      if (this.isUserAuthenticated) {
         this.navigateTo(ROUTE_NAMES.SELECT_LOCATION_MAP);
         this.toggleOrderModeDialog();
-      }else{
+      } else {
         this.toggleAuthDialog();
       }
     },
@@ -202,17 +203,17 @@ export default {
     },
     onSelectAddress(address) {
       const { ID } = address;
-      if(this.selectedAddress == ID){
+      if (this.selectedAddress == ID) {
         this.selectedAddress = null;
-      }else{
+      } else {
         this.selectedAddress = ID;
       }
     },
     onSelectBranch(branch) {
       const { ID } = branch;
-      if(this.selectedBranch == ID){
+      if (this.selectedBranch == ID) {
         this.selectedBranch = null;
-      }else{
+      } else {
         this.selectedBranch = ID;
       }
     },
@@ -241,9 +242,9 @@ export default {
           const { lat, long } = this.userLocation;
           if (lat && long) this.setUserLocation(this.userLocation);
           const branch = this.branches.find(b => b.ID == this.selectedBranch);
-          if (branch){
+          if (branch) {
             this.setDeliveryBranch(branch);
-          }else{
+          } else {
             this.removeDeliveryBranch();
           }
           this.setOrderMode(this.selectedMode);
@@ -293,17 +294,17 @@ export default {
     }
   },
   mounted() {
-      const selectedMode = userService.getOrderMode();
-      const deliveryAddress = userService.getDeliveryAddress();
-      const deliveryBranch = userService.getDeliveryBranch();
-      if (selectedMode) this.selectedMode = selectedMode;
-      if (this.selectedMode === DELIVERY_TYPES.HOME_DELIVERY) {
-        if (deliveryAddress) this.selectedAddress = deliveryAddress.ID;
-        if(this.isUserAuthenticated) this.getUserAddresses();
-      } else {
-        if (deliveryBranch) this.selectedBranch = deliveryBranch.ID;
-        this.getBranches();
-      }
+    const selectedMode = userService.getOrderMode();
+    const deliveryAddress = userService.getDeliveryAddress();
+    const deliveryBranch = userService.getDeliveryBranch();
+    if (selectedMode) this.selectedMode = selectedMode;
+    if (this.selectedMode === DELIVERY_TYPES.HOME_DELIVERY) {
+      if (deliveryAddress) this.selectedAddress = deliveryAddress.ID;
+      if (this.isUserAuthenticated) this.getUserAddresses();
+    } else {
+      if (deliveryBranch) this.selectedBranch = deliveryBranch.ID;
+      this.getBranches();
+    }
   },
 };
 </script>
@@ -343,6 +344,97 @@ $soft: #f4f6f8;
   }
 }
 
+.options {
+  display: grid;
+  gap: 10px;
+
+  .option {
+    width: 100%;
+    background: #fff;
+    border: 2px solid $border;
+    border-radius: 12px;
+    min-height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 12px;
+    cursor: pointer;
+
+    .left {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pin {
+      width: 20px;
+      height: 20px;
+      display: inline-flex;
+      color: #9ca3af;
+      background-color: currentColor;
+      -webkit-mask-image: url('~@/assets/images/shipping-images/location.svg.svg');
+      mask-image: url('~@/assets/images/shipping-images/location.svg.svg');
+      -webkit-mask-repeat: no-repeat;
+      -webkit-mask-position: center;
+      -webkit-mask-size: contain;
+      mask-repeat: no-repeat;
+      mask-position: center;
+      mask-size: contain;
+    }
+
+    .text {
+      color: #1f2937;
+      font-size: 14px;
+    }
+
+    .check {
+      color: $green;
+      opacity: 0;
+      width: 20px;
+      height: 20px;
+    }
+
+    .check svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    &.selected {
+      border-color: $green;
+      background: rgba($green, 0.06);
+
+      .pin {
+        color: $green;
+      }
+
+      .check {
+        opacity: 1;
+      }
+    }
+
+    &.add-new {
+      border-style: dotted;
+      background: $soft;
+
+      .plus {
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        border: 1px solid #D1D5DC;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+        color: #64748b;
+      }
+
+      .text {
+        color: #374151;
+      }
+    }
+  }
+}
+
 .shipping-overlay {
   position: fixed;
   inset: 0;
@@ -360,10 +452,6 @@ $soft: #f4f6f8;
     border-radius: 20px;
     overflow: auto;
     box-shadow: 0 10px 30px rgba(0, 0, 0, .15);
-
-    &.dialog-height {
-      height: 270px;
-    }
 
     .auth-cta {
       margin: 1rem;
@@ -521,97 +609,6 @@ $soft: #f4f6f8;
           color: #64748b;
           font-size: 11px;
           cursor: default;
-        }
-      }
-
-      .options {
-        display: grid;
-        gap: 10px;
-
-        .option {
-          width: 100%;
-          background: #fff;
-          border: 2px solid $border;
-          border-radius: 12px;
-          min-height: 52px;
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          padding: 10px 12px;
-          cursor: pointer;
-
-          .left {
-            display: inline-flex;
-            align-items: center;
-            gap: 10px;
-          }
-
-          .pin {
-            width: 20px;
-            height: 20px;
-            display: inline-flex;
-            color: #9ca3af;
-            background-color: currentColor;
-            -webkit-mask-image: url('~@/assets/images/shipping-images/location.svg.svg');
-            mask-image: url('~@/assets/images/shipping-images/location.svg.svg');
-            -webkit-mask-repeat: no-repeat;
-            -webkit-mask-position: center;
-            -webkit-mask-size: contain;
-            mask-repeat: no-repeat;
-            mask-position: center;
-            mask-size: contain;
-          }
-
-          .text {
-            color: #1f2937;
-            font-size: 14px;
-          }
-
-          .check {
-            color: $green;
-            opacity: 0;
-            width: 20px;
-            height: 20px;
-          }
-
-          .check svg {
-            width: 100%;
-            height: 100%;
-          }
-
-          &.selected {
-            border-color: $green;
-            background: rgba($green, 0.06);
-
-            .pin {
-              color: $green;
-            }
-
-            .check {
-              opacity: 1;
-            }
-          }
-
-          &.add-new {
-            border-style: dotted;
-            background: $soft;
-
-            .plus {
-              width: 20px;
-              height: 20px;
-              border-radius: 50%;
-              border: 1px solid #D1D5DC;
-              display: inline-flex;
-              align-items: center;
-              justify-content: center;
-              font-size: 14px;
-              color: #64748b;
-            }
-
-            .text {
-              color: #374151;
-            }
-          }
         }
       }
     }

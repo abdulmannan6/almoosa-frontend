@@ -1449,5 +1449,7 @@
 "partially-available": "Partially Available",
 "pleaseSelectBranch": "Please select branch",
 "selectedBranchOutOfStock": "Selected branch fells short of stock",
-"pleaseSelectOrderMode": "Please select order mode"
+"pleaseSelectOrderMode": "Please select order mode",
+"selectDeliveryMethod": "Select Delivery Method",
+"selectPickupMethod": "Select Pickup Method"
 }
