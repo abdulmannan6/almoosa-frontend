@@ -223,6 +223,7 @@ export default {
         this.toggleOrderModeDialog();
       } else {
         this.navigateBack();
+        this.toggleOrderModeDialog();
       }
     },
     async onSubmit() {

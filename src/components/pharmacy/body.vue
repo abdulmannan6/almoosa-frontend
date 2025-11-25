@@ -81,7 +81,7 @@ export default {
       activeoverlay: (state) => state.menu.activeoverlay,
     }),
     ...mapGetters("user", ["getUserInfo", 'getLoading']),
-    ...mapGetters("pharmacy", ['orderMode', 'userLocation', 'deliveryBranch', 'deliveryAddress']),
+    ...mapGetters("pharmacy", ['orderMode', 'userLocation', 'deliveryBranch', 'deliveryAddress', 'openOrderModeDialog']),
     layoutobject: {
       get: function () {
         const foundLayout = layoutClasses.find(
