@@ -43,6 +43,7 @@
     "enterResetPasswordId": "أدخل البريد الإلكتروني / رقم الهاتف",
     "sendCode": "أرسل الرمز",
     "codeSentMessage": "تم ارسال كود مكون من ٤ أرقام  على رقم جوالك",
+    "registerdPhone&Email": "رقم الهاتف أو البريد الإلكتروني المسجل",
     "verify": "للتأكيد",
     "didntReceiveACode": "لم تستلم الكود?",
     "resend": "إعادة إرسال",

@@ -54,7 +54,7 @@
                 </div>
                 <div
                   class="title secondary-title"
-                  v-html="$t('modules.' + item.text)"
+                  v-html="$sanitize($t('modules.' + item.text))"
                 ></div>
                 <div class="icon">
                   <component :is="item.icon" />

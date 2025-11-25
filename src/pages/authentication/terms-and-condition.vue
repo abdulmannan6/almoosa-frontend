@@ -9,7 +9,7 @@
       </div>
       <div
         class="cmsText"
-        v-html="termsAndConditionCMS[getLocaleKey('long_text')]"
+        v-html="$sanitize(termsAndConditionCMS[getLocaleKey('long_text')])"
       ></div>
     </template>
     <template v-else>
@@ -216,7 +216,7 @@ export default {
         }
       );
     },
-    
+
     logout() {
       this.$root.$refs.appointmentModule &&
         this.$root.$refs.appointmentModule.destroyObjects();

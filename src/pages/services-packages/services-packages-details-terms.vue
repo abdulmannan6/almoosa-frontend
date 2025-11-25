@@ -230,7 +230,7 @@ export default {
           this.username || this.getFullName(this.getUserInfo)
         );
       }
-      return html;
+      return this.$sanitize(html);
     },
     getTitle(index) {
       return "termsAndConditions.sections.section" + index + ".title";
