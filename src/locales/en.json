@@ -43,6 +43,7 @@
     "enterResetPasswordId": "Enter Email/Phone Number",
     "sendCode": "Send Code",
     "codeSentMessage": "A 4 digit code has been sent to",
+    "registerdPhone&Email": "Registered Phone Number or Email Address",
     "verify": "Verify",
     "didntReceiveACode": "Didn't receive a code?",
     "resend": "Resend",

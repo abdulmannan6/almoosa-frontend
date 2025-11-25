@@ -294,7 +294,7 @@ export default {
           "</div>";
         this.successIconListModal(
           this.$t("bookAppointment.modal.confirmed"),
-          html
+          this.$sanitize(html)
         ).then(async (res) => {
           if (res.value) {
             this.navigateTo("Upcoming Appointment");

@@ -519,7 +519,7 @@ export default {
         customClass: {
           container: "swal-custom-icon-top-padding",
         },
-        html: `
+        html: this.$sanitize(`
               <div class="delivery-request-form-heading">
                 <h6><strong>${deliveryMessageTemplate} </strong></h6>
               </div>
@@ -529,7 +529,7 @@ export default {
                 )}</label>
                 <input id="delivery-request-request-address" class="swal2-input">
               </div>
-            `,
+            `),
         focusConfirm: false,
         preConfirm: () => {
           let address = document.getElementById(

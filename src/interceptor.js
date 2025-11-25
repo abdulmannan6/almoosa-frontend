@@ -33,10 +33,23 @@ export default function setup({ dispatch }) {
             }
         }
     };
-    axios.interceptors.request.use(function (config) {
+    axios.interceptors.request.use(async (config) => {
         req.pending(config);
-        const token = userService.getToken();
+        const storedToken = userService.getToken();
         const guestId = userService.getGuestId();
+        let token = null;
+        if (storedToken) {
+            const [rawToken, storedFingerprint] = storedToken.split(':');
+            const currentFingerprint = await userService.getBrowserFingerprint();
+            if (storedFingerprint === currentFingerprint) {
+                token = rawToken;
+            } else {
+                userService.removeLoginInfo();
+                userService.removeGuardianInfo();
+                router.push({ name: "Login Dashboard" });
+                return Promise.reject(new Error('Session invalidated.'));
+            }
+        }
         config.signal = controller.signal;
         config.cancelToken = source.token;
         config.headers['Accept-Language'] = userService.getStoredLang();
@@ -47,25 +60,30 @@ export default function setup({ dispatch }) {
             config.headers.Authorization = `Bearer ${token}`;
         }
         if (process.env.NODE_ENV !== "production") {
-            config.headers['bypass-tunnel-reminder'] = true
+            config.headers['bypass-tunnel-reminder'] = true;
         }
         return config;
     }, function (err) {
         req.done(err.config);
         return Promise.reject(err);
     });
-    axios.interceptors.response.use(function (response) {
-        req.done(response.config);
-        checkAccess(response);
-        return response;
-    }, function (error) {
-        req.done(error.config);
-        checkAccess(error.response);
-        return Promise.reject(error);
-    })
+
+    axios.interceptors.response.use(
+        (response) => {
+            req.done();
+            checkAccess(response);
+            return response;
+        },
+        (error) => {
+            req.done();
+            checkAccess(error.response);
+            return Promise.reject(error);
+        }
+    );
 }
+
 function checkAccess(response) {
-    if (response && response.status == 401 && !router.currentRoute.path.includes('auth')) {
+    if (response && response.status === 401 && !router.currentRoute.path.includes('auth')) {
         userService.removeLoginInfo();
         userService.removeGuardianInfo();
         userService.removeDeliveryAddress();

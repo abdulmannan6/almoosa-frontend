@@ -239,78 +239,78 @@ export default {
       const fcm_token = userService.getFCMToken();
       if (fcm_token) payload.fcm_token = fcm_token;
       if (this.getUserRole.includes("doc")) {
-        this.doDoctorLogin(payload);
+        await this.doDoctorLogin(payload);
       } else {
-        this.doPatientLogin(payload);
+        await this.doPatientLogin(payload);
       }
     },
     doPatientLogin(payload) {
-      authService.login(payload).then(
-        (response) => {
+      authService
+        .login(payload)
+        .then((response) => {
           if (response.data.status) {
             let data = response.data.data;
             if (payload.type == constants.loginByOTP) {
-              if (process.env.NODE_ENV != "production") this.setOtp(data);
+              if (process.env.NODE_ENV != "production") {
+                this.setOtp(data);
+              }
               this.setUserId({
                 [this.selectedItem.method]: this.username,
               });
               this.setAuthState(constants.auth.loginOtp);
-            } else {
+            }
+            else {
               this.setAuthState(constants.auth.login);
               userService.storeLoginInfo(data.user, data.access_token);
               this.setUserInfo(data.user);
             }
             const query = this.$route.query;
-            if(Object.keys(query || {}).length){
-              this.$router.push({name: 'OTP', query})
-            }else{
+            if (Object.keys(query || {}).length) {
+              this.$router.push({ name: "OTP", query });
+            } else {
               this.navigateTo("OTP");
             }
-          } else {
+          }
+          else {
             this.failureToast(response.data.message);
           }
-        },
-        (err) => {
-          this.failureToast(err.response && err.response.data.message);
-        }
-      );
+        })
+        .catch((error) => {
+          this.failureToast(error.response.data.message);
+        });
     },
-    doDoctorLogin(payload) {
-      localStorage.removeItem("url");
-      this.$root.$refs.appointmentModule &&
-        this.$root.$refs.appointmentModule.destroyObjects(true);
-      authService.loginDoctor(payload).then(
-        (response) => {
-          if (response.data.status) {
-            let data = response.data.data;
-            if (data.access_token) {
-              if (data.user && data.user.id) {
-                userService.storeLoginInfo(
-                  data.user,
-                  data.access_token,
-                  this.rememberMe
-                );
-                this.setUserInfo(data.user);
-                this.navigateTo("default");
-              } else {
-                this.failureToast();
-              }
+    async doDoctorLogin(payload) {
+      try {
+        localStorage.removeItem("url");
+        this.$root.$refs.appointmentModule &&
+          this.$root.$refs.appointmentModule.destroyObjects();
+        const response = await authService.loginDoctor(payload);
+        if (response.data.status) {
+          const data = response.data.data;
+          if (data.access_token) {
+            if (data.user.id) {
+              await userService.storeLoginInfo(
+                data.user,
+                data.access_token,
+                this.rememberMe
+              ); // Wait for storage
+              this.setUserInfo(data.user);
+              this.navigateTo("default");
             } else {
-              this.failureToast(
-                error.response &&
-                  error.response.data &&
-                  error.response.data.message
-              );
+              this.failureToast();
             }
           } else {
             this.failureToast(response.data.message);
           }
-        },
-        (error) => {
-          if (!this.isAPIAborted(error))
-            this.failureToast(error.response && error.response.data.message);
+        } else {
+          this.failureToast(response.data.message);
         }
-      );
+      } catch (error) {
+        console.log(error);
+        if (!this.isAPIAborted(error)) {
+          this.failureToast(error.response && error.response.data.message);
+        }
+      }
     },
     itemSelected(selectedId) {
       this.selectedItem = this.loginOptions.find((x) => x.value == selectedId);

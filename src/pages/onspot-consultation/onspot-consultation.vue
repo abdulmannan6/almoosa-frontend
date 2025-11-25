@@ -101,7 +101,7 @@ export default {
           this.username || this.getFullName(this.getUserInfo)
         );
       }
-      return html;
+      return this.$sanitize(html);
     },
     getCmsPage(type) {
       cmsPagesService.fetchCmsPages("?type=" + type).then(
