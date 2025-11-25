@@ -28,16 +28,16 @@
 
             <div class="store-list">
                 <label v-for="(branch) in branches" :key="branch.id" class="store-card"
-                    :class="{ selected: selectedBranchId === branch.id }">
+                    :class="{ selected: isBranchSelected(branch.id) }">
                     <div class="store-top">
                         <input class="sr-only" type="radio" name="branch" :value="branch.id"
                             v-model="selectedBranchId" />
-                        <div class="select-dot" :class="{ active: selectedBranchId === branch.id }"></div>
+                        <div class="select-dot" :class="{ active: isBranchSelected(branch.id) }"></div>
                         <div class="distance">{{ branch.distance }} km</div>
                         <div v-if="branch.nearest" class="nearest">{{ $t('nearestToYou') }}</div>
-                        <div class="status" :class="branch.status">
+                        <div class="status" :class="isBranchSelected(branch.id) ? selectedBranchStatus.class : branch.status">
                             <span class="dot"></span>
-                            <span>{{ branch.statusLabel }}</span>
+                            <span>{{ isBranchSelected(branch.id) ? $t(selectedBranchStatus.label): $t(branch.statusLabel) }}</span>
                         </div>
 
                     </div>
@@ -313,6 +313,10 @@ export default {
             });
 
             return purchaseAmount >= minSpendAmount;
+        },
+
+        isBranchSelected(branchId) {
+            return this.selectedBranchId == branchId;
         },
 
         isOfferedProduct(product) {
@@ -640,25 +644,15 @@ export default {
         formatPrice(val) {
             return (+val).toFixed(2);
         },
-        mapCartStatus(cartStatus) {
-            if (!cartStatus) return { class: 'available', label: 'Available' };
-
-            const s = cartStatus.toLowerCase();
-
-            if (s === 'available')
-                return { class: 'available', label: 'Available' };
-
-            if (s === 'partial')
-                return { class: 'partial', label: 'Partially Available' };
-
-            if (s === 'out of stock')
-                return { class: 'out', label: 'Out of Stock' };
-
-            return { class: 'available', label: 'Available' };
+        getBranchStatus(cartStatus) {
+            return {
+                label: cartStatus.replaceAll(' ', '-'),
+                class: cartStatus.split(' ')[0],
+            }
         },
 
         fetchBranchesByCoords() {
-            const query = `?lat=${this.userLocation.lat}&long=${this.userLocation.long}`;
+            const query = `?lat=${this.userLocation.lat}&long=${this.userLocation.long}&getCartInfo=1`;
             this.isLoading = true;
             this.branches = [];
             this.selectedBranchId = null;
@@ -675,7 +669,8 @@ export default {
                             return distA - distB;
                         });
                         const branches = sortedBranches.map((branch, idx) => {
-                            const statusObj = this.mapCartStatus(branch.CART_STATUS);
+                            const statusObj = this.getBranchStatus(branch.CART_STATUS);
+                            console.log(statusObj, 'stauts obj');
 
                             return {
                                 id: branch.ID,
@@ -693,10 +688,9 @@ export default {
                                 raw: branch,
                             };
                         });
-
-                        console.log(branches, 'branches')
-
+                        
                         this.branches = branches;
+                        console.log(this.branches, 'this.branches')
                     }
                 }).finally(() => {
                     this.isLoading = false;
@@ -869,9 +863,6 @@ export default {
     computed: {
         cartProducts() {
             return this.products.map((product) => {
-
-
-                // ✅ Pre-order price priority fix
                 if (product.PRODUCT_IS_PRE_ORDER_ITEM) {
                     const viewCharge = Number(product.VIEWPRODUCT_CHARGE) || 0;
                     const prodPrice = Number(product.PRODUCT_PRICE) || 0;
@@ -1024,6 +1015,15 @@ export default {
                 return product;
             })
         },
+        selectedBranchStatus(){
+            if(this.areAllProductsOutOfStock()){
+                return this.getBranchStatus('out-of-stock');
+            }else if(this.isAnyProductOutOfStock()){
+                return this.getBranchStatus('partial');
+            }else{
+                return this.getBranchStatus('available');
+            }
+        }
     },
     mounted() {
         if (this.$gmapApiPromiseLazy) {

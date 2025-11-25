@@ -1444,5 +1444,7 @@
 "confirmLocation": "Confirm Location",
 "thisOfferAvailableAt":"This offer is valid for the following branches.",
 "thisOfferNotAvailableAtAnyBranch":"This Offer Not Available At Any Branch",
-"noCentralizedBranchFound": "No Delivery branch found in your given address"
+"noCentralizedBranchFound": "No Delivery branch found in your given address",
+"out-of-stock": "Out of Stock",
+"partially-available": "Partially Available"
 }
