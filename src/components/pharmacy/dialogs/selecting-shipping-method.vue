@@ -158,7 +158,7 @@ export default {
         },
         (err) => {
           console.log(err, 'error');
-          this.warningToast('permissionNotGranted');
+          this.warningToast(this.$t('permissionNotGranted'));
         },
         { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
       );
