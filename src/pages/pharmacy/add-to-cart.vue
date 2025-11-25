@@ -1162,7 +1162,7 @@ export default {
       const branch = userService.getDeliveryBranch();
       let query = '';
       if (branch && branch.ID) {
-        query = `?branchId=${branch.ID}`;
+        query = `?branchIds=${branch.ID}`;
       }
       this.isLoading = true;
       EPharmacyService.getCart(query).then((resp) => {

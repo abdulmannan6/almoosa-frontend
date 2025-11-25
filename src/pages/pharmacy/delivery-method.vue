@@ -4,9 +4,9 @@
       <div class="cart-left" v-if="productStatus !== 'pre-order'">
         <div class="delivery-method-section">
           <div class="option-category">
-            <div class="heading">
+            <!-- <div class="heading">
               <span>{{ $t("choose-your-preffered-option") }}</span>
-            </div>
+            </div> -->
             <!-- <div class="options-wrapper w200">
               <div class="particular-option" :class="{ active: deliveryType === 'pickup' }"
                 @click="onDeliveryTypeChange('pickup')">
@@ -227,7 +227,7 @@
           </div>
         </div>
 
-        <div class="delivery-address-section" v-if="deliveryType === 'home_delivery'">
+        <!-- <div class="delivery-address-section" v-if="deliveryType === 'home_delivery'">
           <div class="delivery-address-header">
             <div class="heading">
               <span>{{ $t("address") }}</span>
@@ -251,7 +251,7 @@
               {{ currentDeliveryAddress.ADDRESS }}
             </div>
           </div>
-        </div>
+        </div> -->
 
         <!-- this is the payement summery from the add to cart section  -->
         <div class="payment-summary">
@@ -930,7 +930,7 @@ export default {
     },
     getCart() {
       const branch = userService.getDeliveryBranch();
-      let query = `?branchId=${branch.ID}`;
+      let query = `?branchIds=${branch.ID}`;
       EPharmacyService.getCart(query).then((resp) => {
         const { status, data = null } = resp.data;
         if (status && data) {
