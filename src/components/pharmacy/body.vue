@@ -243,6 +243,11 @@ export default {
       }
     }
   },
+  beforeDestroy(){
+    if(this.openOrderModeDialog){
+      this.toggleOrderModeDialog();
+    }
+  }
 };
 </script>
 
