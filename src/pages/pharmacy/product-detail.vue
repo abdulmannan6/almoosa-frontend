@@ -44,7 +44,7 @@
               </div>
             </div>
             <div class="btn-group w200">
-              <div class="iconed-button generic-button">
+              <div class="iconed-button generic-button" v-if="product.VIEWPRODUCT_GENERIC_NAME !== 'Consumable'">
                 <div class="icon">
                   <img src="../../assets/images/pharmacy/paracetamol.svg" alt="" />
                 </div>
@@ -115,7 +115,7 @@
         </div>
       </div>
 
-      <div class="description-section" v-if="displayableDescriptions.length">
+      <div class="description-section" v-if="displayableDescriptions && displayableDescriptions.length">
         <div class="description-header">
           <div class="heading">
             <span>{{ $t("description") }}</span>
@@ -147,29 +147,61 @@
         </div>
       </div>
 
-      <div class="product-section" v-if="relatedProducts.length || isLoading">
+      <div class="product-section"
+        v-if="(relatedProducts && relatedProducts.length) || (similarProducts && similarProducts.length) || isLoading">
         <div class="section-header">
-          <div class="header-left">
-            <span v-if="isOfMedicationsCategory()">
+          <!-- <div class="header-left">
+            <span v-if="!isOfMedicationsCategory()">
               {{ $t('related-products') }}
             </span>
-            <span v-else>
-              {{ $t("similar-products") }}
+          </div> -->
+        </div>
+
+        <div >
+          <div class="header-left" v-if="similarProducts.length">
+            <span>{{ $t('similar-products') }}</span>
+          </div>
+          <div class="products-wrapper" :class="{ short: similarProducts && similarProducts.length < 5 }"
+            v-if="similarProducts && similarProducts.length">
+            <div class="particular-product" v-for="(product, index) in similarProducts"
+              :key="product.PRODUCT_ID || index">
+              <ProductCard :product="product" />
+            </div>
+          </div>
+          <div class="header-left" v-if="relatedProducts && relatedProducts.length">
+            <span>
+              {{ $t('related-products') }}
             </span>
           </div>
-        </div>
-
-        <div class="products-wrapper" :class="{ short: relatedProducts.length < 5 }" v-if="relatedProducts.length">
-          <div class="particular-product" v-for="(product, index) of relatedProducts" :key="index">
-            <ProductCard :product="product" />
+          <div class="products-wrapper" :class="{ short: relatedProducts && relatedProducts.length < 5 }"
+            v-if="relatedProducts && relatedProducts.length">
+            <div class="particular-product" v-for="(product, index) of relatedProducts"
+              :key="product.PRODUCT_ID || index">
+              <ProductCard :product="product" />
+            </div>
+          </div>
+          <div class="products-wrapper" v-if="isLoading && !(similarProducts && similarProducts.length)">
+            <div class="particular-product" v-for="product of shimmerProducts" :key="product">
+              <ShimmerProductCard />
+            </div>
           </div>
         </div>
 
-        <div class="products-wrapper" v-else-if="isLoading">
-          <div class="particular-product" v-for="product of shimmerProducts" :key="product">
-            <ShimmerProductCard />
+        <!-- <div v-else>
+          <div class="products-wrapper" :class="{ short: relatedProducts && relatedProducts.length < 5 }"
+            v-if="relatedProducts && relatedProducts.length">
+            <div class="particular-product" v-for="(product, index) of relatedProducts"
+              :key="product.PRODUCT_ID || index">
+              <ProductCard :product="product" />
+            </div>
           </div>
-        </div>
+
+          <div class="products-wrapper" v-else-if="isLoading">
+            <div class="particular-product" v-for="product of shimmerProducts" :key="product">
+              <ShimmerProductCard />
+            </div>
+          </div>
+        </div> -->
       </div>
 
     </div>
@@ -222,6 +254,7 @@ export default {
       productId: null,
       product: {},
       isLoading: false,
+      similarProducts: [],
       shimmerProducts: [1, 2, 3, 4, 5, 6]
     };
   },
@@ -491,7 +524,8 @@ export default {
       return this.product.OFFER_TYPE && this.product.OFFER_ID;
     },
     isOfMedicationsCategory() {
-      return this.product.CATEGORIES && this.product.CATEGORIES.some(c => c.NAME_EN.toLowerCase() === 'medications')
+      // return this.product.CATEGORIES && this.product.CATEGORIES.some(c => c.NAME_EN.toLowerCase() === 'medications')
+      return this.product.CATEGORIES && this.product.CATEGORIES.some(c => c.NAME_EN.trim() === 'Medicine')
     },
     getProductDetail() {
       const query = this.offerId ? `?offerId=${this.offerId}` : "";
@@ -529,18 +563,67 @@ export default {
         const { status = false } = resp.data || {};
       })
     },
+
     getRelatedProducts() {
       this.isLoading = true;
-      this.relatedProducts = [];
-      EPharmacyService.getRelatedProducts(this.productId).then((resp) => {
-        const status = resp.data.status;
-        if (status) {
-          this.relatedProducts = resp.data.data.items;
-        }
-      }).finally(() => {
-        this.isLoading = false;
-      })
+
+      EPharmacyService.getRelatedProducts(this.productId)
+        .then((resp) => {
+          const payload = resp.data.data || {};
+          this.relatedProducts = Array.isArray(payload.related) ? payload.related : [];
+          this.similarProducts = Array.isArray(payload.similar) ? payload.similar : [];
+        })
+        .finally(() => {
+          this.isLoading = false;
+        });
     },
+
+    // getRelatedProducts() {
+    //   this.isLoading = true;
+    //   this.relatedProducts = [];
+    //   this.similarProducts = [];
+    //   EPharmacyService.getRelatedProducts(this.productId).then((resp) => {
+    //     const status = resp && resp.data && resp.data.status;
+    //     if (status) {
+    //       const payload = (resp.data && resp.data.data) ? resp.data.data : {};
+    //          const {related,similar}=payload
+    //          console.log('related producst  in araray ',related);  
+    //          console.log('similalr products in api calling ',similar);  
+    //          this.relatedProducts=Array.isArray(related)?related:[]
+    //          this.similarProducts=Array.isArray(similar)?similar:[]
+
+    //       // // Support legacy `items`
+    //       // if (Array.isArray(payload.items)) {
+    //       //   this.relatedProducts = payload.items;
+    //       // }
+
+    //       // // const possibleRelatedKeys = ['related', 'relative', 'related_items', 'relative_items', 'relatedProducts', 'relativeProducts', 'relatedProductsList', 'relativeProductsList'];
+    //       // // const possibleSimilarKeys = ['similar', 'similar_items', 'similarProducts', 'similarProductsList'];
+    //       //    const possibleRelatedKeys = ['related'];
+    //       // const possibleSimilarKeys = ['similar'];
+
+    //       // for (const k of possibleRelatedKeys) {
+    //       //   if (Array.isArray(payload[k])) {
+    //       //     this.relatedProducts = payload[k];
+    //       //     break;
+    //       //   }
+    //       // }
+    //       // for (const k of possibleSimilarKeys) {
+    //       //   if (Array.isArray(payload[k])) {
+    //       //     this.similarProducts = payload[k];
+    //       //     break;
+    //       //   }
+    //       // }
+
+    //       // if ((Array.isArray(payload.related) || Array.isArray(payload.relative)) && Array.isArray(payload.similar)) {
+    //       //   this.relatedProducts = payload.related || payload.relative;
+    //       //   this.similarProducts = payload.similar;
+    //       // }
+    //     }
+    //   }).finally(() => {
+    //     this.isLoading = false;
+    //   })
+    // },
     isPreOrderItem() {
       return this.product.PRODUCT_IS_PRE_ORDER_ITEM
     },
@@ -728,6 +811,16 @@ export default {
   display: flex;
   flex-direction: column;
   gap: 2em;
+
+  .header-left {
+    margin-bottom: 1rem;
+
+    span {
+      font-size: 20px;
+      color: var(--theme-secondary);
+      font-weight: 600;
+    }
+  }
 
   .offer-message {
     font-size: 14px;
