@@ -162,7 +162,7 @@
             )">
             </div>
           </div> -->
-          <div class="option-category">
+          <!-- <div class="option-category">
             <div class="heading">
               <span>{{ $t("special-instructions (optional)") }}</span>
             </div>
@@ -174,7 +174,7 @@
                 </div>
               </div>
             </div>
-          </div>
+          </div> -->
 
         </div>
       </div>
@@ -419,11 +419,11 @@ export default {
           name: "credit/debitCard",
           value: "hyperpay",
         },
-        {
-          icon: require("../../assets/images/pharmacy/cash-on-delivery.png"),
-          name: "cashOnDelivery",
-          value: "cod",
-        },
+        // {
+        //   icon: require("../../assets/images/pharmacy/cash-on-delivery.png"),
+        //   name: "cashOnDelivery",
+        //   value: "cod",
+        // },
       ],
       deliveryType: "pickup",
       subDeliveryType: "regular_pickup",
@@ -967,9 +967,9 @@ export default {
         offset: this.getDeviceOffset(),
         branchId: branch.ID
       };
-      body.special_instructions = this.special_instructions;
-      console.log("offset of body", body.offset);
-      console.log("Order notes:", body.special_instructions);
+      // body.special_instructions = this.special_instructions;
+      // console.log("offset of body", body.offset);
+      // console.log("Order notes:", body.special_instructions);
 
 
       if (
