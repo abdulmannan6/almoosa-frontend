@@ -203,11 +203,7 @@ export default {
     },
     onSelectAddress(address) {
       const { ID } = address;
-      if (this.selectedAddress == ID) {
-        this.selectedAddress = null;
-      } else {
         this.selectedAddress = ID;
-      }
     },
     onSelectBranch(branch) {
       const { ID } = branch;
