@@ -244,40 +244,42 @@ export default {
         await this.doPatientLogin(payload);
       }
     },
-    doPatientLogin(payload) {
-      authService
-        .login(payload)
-        .then((response) => {
-          if (response.data.status) {
-            let data = response.data.data;
-            if (payload.type == constants.loginByOTP) {
-              if (process.env.NODE_ENV != "production") {
-                this.setOtp(data);
-              }
-              this.setUserId({
-                [this.selectedItem.method]: this.username,
-              });
-              this.setAuthState(constants.auth.loginOtp);
-            }
-            else {
-              this.setAuthState(constants.auth.login);
-              userService.storeLoginInfo(data.user, data.access_token);
-              this.setUserInfo(data.user);
-            }
-            const query = this.$route.query;
-            if (Object.keys(query || {}).length) {
-              this.$router.push({ name: "OTP", query });
-            } else {
-              this.navigateTo("OTP");
-            }
+    async doPatientLogin(payload) {
+      try {
+        const response = await authService.login(payload);
+
+        if (!response.data.status) {
+          this.failureToast(response.data.message);
+          return;
+        }
+
+        const data = response.data.data;
+
+        if (payload.type === constants.loginByOTP) {
+          if (process.env.NODE_ENV !== "production") {
+            this.setOtp(data);
           }
-          else {
-            this.failureToast(response.data.message);
-          }
-        })
-        .catch((error) => {
-          this.failureToast(error.response.data.message);
-        });
+          this.setUserId({
+            [this.selectedItem.method]: this.username,
+          });
+          this.setAuthState(constants.auth.loginOtp);
+        } else {
+          this.setAuthState(constants.auth.login);
+          await userService.storeLoginInfo(data.user, data.access_token);
+          this.setUserInfo(data.user);
+        }
+
+        const query = this.$route.query;
+        if (Object.keys(query || {}).length) {
+          this.$router.push({ name: "OTP", query });
+        } else {
+          this.navigateTo("OTP");
+        }
+      } catch (error) {
+        const message =
+          error.response && error.response.data && error.response.data.message;
+        this.failureToast(message || "Login failed");
+      }
     },
     async doDoctorLogin(payload) {
       try {
