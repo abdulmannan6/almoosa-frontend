@@ -1547,5 +1547,7 @@
   "pleaseSelectPickupBranch": "يرجى اختيار فرع الاستلام",
   "getDirections": "احصل على الاتجاهات",
   "allowLocAccessToGetDirections": "يرجى السماح بالوصول إلى الموقع للحصول على الاتجاهات",
-  "allowLocAccessToGetBranches": "يرجى السماح بالوصول إلى الموقع لعرض الفروع"
+  "allowLocAccessToGetBranches": "يرجى السماح بالوصول إلى الموقع لعرض الفروع",
+  "deliveryNotAvailableInYourArea": "التوصيل غير متاح في منطقتك",
+  "pleaseSelectBranch": "يرجى اختيار الفرع"
 }

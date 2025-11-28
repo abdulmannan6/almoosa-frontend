@@ -39,9 +39,9 @@
                             <button @click="getDirections(branch)">{{ $t('getDirections') }}</button>
                         </div>
                         <div class="status"
-                            :class="isBranchSelected(branch.id) ? selectedBranchStatus.class : branch.status">
+                            :class="showLocalBranchStatus(branch.id) ? selectedBranchStatus.class : branch.status">
                             <span class="dot"></span>
-                            <span>{{ isBranchSelected(branch.id) ? $t(selectedBranchStatus.label) :
+                            <span>{{ showLocalBranchStatus(branch.id) ? $t(selectedBranchStatus.label) :
                                 $t(branch.statusLabel) }}</span>
                         </div>
 
@@ -49,11 +49,11 @@
                     <div class="store-name">{{ branch.name }}</div>
                     <div class="store-meta">
                         <div class="left-side">
-                            <span>{{ branch.timings }}</span>
-                            <span class="days">{{ branch.days }}</span>
+                            <span class="city-name">{{ getLangSpecifiedString(branch.CITY.NAME_EN, branch.CITY.NAME_AR) }}</span>
+                            <!-- <span class="days">{{ branch.days }}</span> -->
                         </div>
 
-                        <div class="actions" v-if="branch.id == selectedBranchId">
+                        <div class="actions" v-if="showExpandBtn(branch.id)">
                             <button type="button" class="view-products" @click="toggleExpand(branch)">
                                 {{ branch.expanded ? ($t('hideProducts')) : ($t('viewProducts')) }}
                                 <span class="caret">{{ branch.expanded ? '▴' : '▾' }}</span>
@@ -272,7 +272,7 @@ import * as VueGoogleMaps from 'vue2-google-maps'
 import { EPharmacyService } from '../../services/e-pharmacy.service'
 import { userService } from '../../services'
 import { mapActions } from 'vuex'
-import { DELIVERY_TYPES, OFFER_TYPES, ROUTE_NAMES } from '../../constants/epharmacy'
+import { DELIVERY_TYPES, OFFER_TYPES, ROUTE_NAMES, BRANCH_STOCK_STATUSES } from '../../constants/epharmacy'
 
 export default {
     name: 'map-order',
@@ -318,6 +318,10 @@ export default {
                 this.getCartByBranchId(+value);
             }
         },
+        showExpandBtn(branchId){
+            const orderMode = userService.getOrderMode();
+            return branchId == this.selectedBranchId && orderMode !== DELIVERY_TYPES.HOME_DELIVERY;
+        },
         getDirections(branch) {
             const { LAT, LNG } = branch;
             const origin = `${this.userLocation.lat},${this.userLocation.long}`;
@@ -333,6 +337,9 @@ export default {
                 branch.expanded = false;
                 return branch;
             })];
+        },
+        showLocalBranchStatus(branchId){
+            return this.isBranchSelected(branchId) && this.products.length;
         },
         isCriteriaMetForSpecialOffer(product) {
             let purchaseAmount = 0;
@@ -1030,11 +1037,11 @@ export default {
         },
         selectedBranchStatus() {
             if (this.areAllProductsOutOfStock()) {
-                return this.getBranchStatus('out of stock');
+                return this.getBranchStatus(BRANCH_STOCK_STATUSES.OUT_OF_STOCK);
             } else if (this.isAnyProductOutOfStock()) {
-                return this.getBranchStatus('partial');
+                return this.getBranchStatus(BRANCH_STOCK_STATUSES.PARTIALLY_AVAILABLE);
             } else {
-                return this.getBranchStatus('available');
+                return this.getBranchStatus(BRANCH_STOCK_STATUSES.AVAILABLE);
             }
         }
     },
@@ -1452,7 +1459,7 @@ export default {
                     background: #16a34a;
                 }
 
-                &.partial .dot {
+                &.partially .dot {
                     background: #FFC107;
                 }
 
@@ -1638,12 +1645,12 @@ export default {
                 background: #16a34a;
             }
 
-            .status.partial {
+            .status.partially {
                 color: #FFC107;
                 border: 2px solid #FFC107;
             }
 
-            .status.partial .dot {
+            .status.partially .dot {
                 background: #f59e0b;
             }
 
@@ -1674,6 +1681,9 @@ export default {
             font-size: 12px;
 
             .left-side {
+                .city-name{
+                    color: #6AB654;
+                }
                 .store-meta .days {
                     margin-left: 8px;
                 }

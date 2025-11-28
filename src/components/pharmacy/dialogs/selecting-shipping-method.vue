@@ -55,11 +55,11 @@
                 {{ item.ADDRESS_NAME }} - {{ item.ADDRESS }}
               </span>
             </span>
-            <span class="check" aria-hidden="true">
+            <!-- <span class="check" aria-hidden="true">
               <svg viewBox="0 0 24 24">
                 <path d="M20 6L9 17l-5-5" fill="none" stroke="currentColor" stroke-width="2" />
               </svg>
-            </span>
+            </span> -->
           </button>
         </div>
         <div class="options" v-else>
@@ -184,7 +184,7 @@ export default {
           const { status, data = {} } = resp.data || {};
           if (status) {
             const { items = [] } = data || {};
-            this.branches = items.map(i => ({...i, DISTANCE_KM: i.DISTANCE_KM.toFixed(2)}));
+            this.branches = items.map(i => ({ ...i, DISTANCE_KM: i.DISTANCE_KM.toFixed(2) }));
           }
         }).finally(() => {
           this.isLoading = false;
@@ -215,7 +215,7 @@ export default {
     },
     onSelectAddress(address) {
       const { ID } = address;
-        this.selectedAddress = ID;
+      this.selectedAddress = ID;
     },
     onSelectBranch(branch) {
       const { ID } = branch;
@@ -239,12 +239,14 @@ export default {
           const address = this.addresses.find(a => a.ID == this.selectedAddress);
           const centralizedBranch = await this.getCentralizedBranches(address);
           if (centralizedBranch) {
+            if (typeof centralizedBranch !== 'number') {
+              this.setDeliveryBranch(centralizedBranch);
+            }
             this.setDeliveryAddress(address);
-            this.setDeliveryBranch(centralizedBranch);
             this.setOrderMode(this.selectedMode);
             this.toggleOrderModeDialog();
           } else {
-            this.warningToast(this.$t('noCentralizedBranchFound'));
+            this.warningToast(this.$t('deliveryNotAvailableInYourArea'));
           }
         } else {
           const { lat, long } = this.userLocation;
@@ -270,10 +272,20 @@ export default {
         const { status = false, data = {} } = response.data || {};
         if (status) {
           const { items = [] } = data || {};
-          const centralizedBranch = items.find(i => i.IS_CENTRALIZED);
-          return centralizedBranch;
-        } else {
-          return null;
+          if (items.length) {
+            if (items.length == 1) {
+              const branch = items[0];
+              if (branch.IS_CENTRALIZED) {
+                return branch;
+              } else {
+                return null;
+              }
+            } else {
+              return items.length;
+            }
+          } else {
+            return null;
+          }
         }
       } catch (error) {
         console.log(error, 'error fetching centralized branch');
@@ -367,29 +379,30 @@ $soft: #f4f6f8;
     padding: 10px 12px;
     cursor: pointer;
 
-    .upper-section{
+    .upper-section {
       width: 100%;
       display: flex;
       justify-content: space-between;
 
-      .right-section{
-        .distance{
+      .right-section {
+        .distance {
           font-size: 12px;
         }
       }
     }
 
-    .lower-section{
+    .lower-section {
       display: flex;
       justify-content: flex-start;
       padding-left: 1.8rem;
-      .text{
+
+      .text {
         color: #6AB654;
       }
     }
 
     .left {
-      display:flex;
+      display: flex;
       align-items: center;
       gap: 10px;
     }

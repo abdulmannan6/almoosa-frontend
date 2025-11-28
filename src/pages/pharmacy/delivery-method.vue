@@ -1254,12 +1254,7 @@ export default {
           this.warningToast(this.$t('orderModeRequire'));
         }
       } else {
-        const orderMode = userService.getOrderMode();
-        if (orderMode === DELIVERY_TYPES.HOME_DELIVERY) {
-          this.warningToast(this.$t('pleaseSelectDeliveryAddress'));
-        } else {
-          this.warningToast(this.$t('pleaseSelectPickupBranch'));
-        }
+        this.warningToast(this.$t('pleaseSelectBranch'));
       }
     },
     isWalletDataAvailable() {
@@ -1622,8 +1617,12 @@ export default {
   mounted() {
     const orderMode = userService.getOrderMode();
     const branch = userService.getDeliveryBranch();
-    if (orderMode && branch) {
-      this.onPageLoad();
+    if (orderMode) {
+      if(branch){
+        this.onPageLoad();
+      }else{
+        this.warningToast(this.$t('pleaseSelectBranch'));
+      }
     } else {
       this.warningToast(this.$t('pleaseSelectOrderMode'));
       this.navigateBack();

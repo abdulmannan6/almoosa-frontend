@@ -571,10 +571,8 @@ export default {
       }
     },
     showSelectBranchBtn() {
-      const orderMode = userService.getOrderMode();
-      const selectedBranch = userService.getDeliveryBranch();
-      const hasBranch = selectedBranch && selectedBranch.ID;
-      return orderMode === DELIVERY_TYPES.PICKUP && !hasBranch;
+      const branch = userService.getDeliveryBranch();
+      return !branch;
     },
 
     ...mapActions("pharmacy", [
@@ -1410,7 +1408,8 @@ export default {
       return true;
     },
     deliveryMethodBtnText() {
-      return this.orderMode === DELIVERY_TYPES.HOME_DELIVERY ? this.$t('selectDeliveryMethod') : this.$t('selectPickupMethod');
+      const orderMode = userService.getOrderMode();
+      return orderMode === DELIVERY_TYPES.HOME_DELIVERY ? this.$t('selectDeliveryMethod') : this.$t('selectPickupMethod');
     },
 
     cartProducts() {
@@ -1832,6 +1831,7 @@ export default {
       // }
     },
     refreshGroup() {
+      this.$forceUpdate();
       this.onPageLoad();
     }
   },

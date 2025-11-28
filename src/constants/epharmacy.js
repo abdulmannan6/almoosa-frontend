@@ -107,3 +107,9 @@ export const ROUTE_NAMES = {
     SELECT_LOCATION_MAP: 'Select Location Map',
     MAP_ORDER: "Map Order"
 }
+
+export const BRANCH_STOCK_STATUSES = {
+    OUT_OF_STOCK: 'out of stock',
+    PARTIALLY_AVAILABLE: 'partially available',
+    AVAILABLE: 'available'
+}
