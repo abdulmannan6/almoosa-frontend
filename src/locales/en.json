@@ -1454,5 +1454,8 @@
 "selectPickupMethod": "Select Pickup Method",
 "specialInstructions": "Special Instructions",
 "pleaseSelectDeliveryAddress": "Please select delivery address",
-"pleaseSelectPickupBranch": "Please select pickup branch"
+"pleaseSelectPickupBranch": "Please select pickup branch",
+"getDirections": "Get Directions",
+"allowLocAccessToGetDirections": "Please allow location access to get directions",
+"allowLocAccessToGetBranches": "Please allow location access to get branches"
 }

@@ -1544,5 +1544,8 @@
   "selectDeliveryMethod": "اختر طريقة التوصيل",
   "selectPickupMethod": "اختر طريقة الاستلام",
   "pleaseSelectDeliveryAddress": "يرجى اختيار عنوان التوصيل",
-  "pleaseSelectPickupBranch": "يرجى اختيار فرع الاستلام"
+  "pleaseSelectPickupBranch": "يرجى اختيار فرع الاستلام",
+  "getDirections": "احصل على الاتجاهات",
+  "allowLocAccessToGetDirections": "يرجى السماح بالوصول إلى الموقع للحصول على الاتجاهات",
+  "allowLocAccessToGetBranches": "يرجى السماح بالوصول إلى الموقع لعرض الفروع"
 }

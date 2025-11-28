@@ -30,10 +30,14 @@
                 <label v-for="(branch) in branches" :key="branch.id" class="store-card"
                     :class="{ selected: isBranchSelected(branch.id) }">
                     <div class="store-top">
-                        <input class="sr-only" type="radio" name="branch" :value="branch.id" @change="onSelectBranch" v-model="selectedBranchId" />
+                        <input class="sr-only" type="radio" name="branch" :value="branch.id" @change="onSelectBranch"
+                            v-model="selectedBranchId" />
                         <div class="select-dot" :class="{ active: isBranchSelected(branch.id) }"></div>
                         <div class="distance">{{ branch.distance }} km</div>
                         <div v-if="branch.nearest" class="nearest">{{ $t('nearestToYou') }}</div>
+                        <div class="direction-btn">
+                            <button @click="getDirections(branch)">{{ $t('getDirections') }}</button>
+                        </div>
                         <div class="status"
                             :class="isBranchSelected(branch.id) ? selectedBranchStatus.class : branch.status">
                             <span class="dot"></span>
@@ -232,7 +236,7 @@
                                                 </span>
                                                 <div class="add-btn" v-if="!freeProductLoading">
                                                     <button @click="addDiscountProductToCart(product)">{{ $t('add')
-                                                    }}</button>
+                                                        }}</button>
                                                 </div>
                                                 <div class="loader-section" v-else>
                                                     <div class="loader"></div>
@@ -307,12 +311,22 @@ export default {
             "setOrderMode",
             "setUserLocation"
         ]),
-        onSelectBranch(event){
+        onSelectBranch(event) {
             const { checked, value } = event.target;
-            if(checked){
+            if (checked) {
                 this.unExpandAllBranches();
                 this.getCartByBranchId(+value);
             }
+        },
+        getDirections(branch) {
+            const { LAT, LNG } = branch;
+            const origin = `${this.userLocation.lat},${this.userLocation.long}`;
+            const destination = `${LAT},${LNG}`;
+            const url = `https://www.google.com/maps/dir/?api=1&origin=${this.doesUserLocationExist() ? origin : 'Current+Location'}&destination=${destination}&travelmode=driving`
+            window.open(url, '_blank');
+        },
+        doesUserLocationExist() {
+            return this.userLocation.lat && this.userLocation.long;
         },
         unExpandAllBranches() {
             this.branches = [...this.branches.map((branch) => {
@@ -527,13 +541,17 @@ export default {
         tryGetUserLocation() {
             if (navigator.geolocation) {
                 navigator.geolocation.getCurrentPosition((pos) => {
+                    console.log('got current position', pos);
                     const lat = pos.coords.latitude
                     const lng = pos.coords.longitude
                     this.center = { lat, lng }
                     this.marker.position = { lat, lng }
                     this.userLocation = { lat, long: lng }
                     this.reverseGeocode(lat, lng)
-                    this.fetchBranchesByCoords()
+                    this.getBranches()
+                }, () => {
+                    console.log('came in error phase')
+                    this.warningToast(this.$t('allowLocAccessToGetBranches'));
                 })
             }
         },
@@ -546,7 +564,7 @@ export default {
             this.marker.position = { lat, lng }
             this.userLocation = { lat, long: lng }
             this.reverseGeocode(lat, lng)
-            this.fetchBranchesByCoords()
+            this.getBranches()
         },
         reverseGeocode(lat, lng) {
             if (!this.geocoder) return
@@ -638,7 +656,7 @@ export default {
             }
         },
 
-        fetchBranchesByCoords() {
+        getBranches() {
             const query = `?lat=${this.userLocation.lat}&long=${this.userLocation.long}&getCartInfo=1`;
             this.isLoading = true;
             this.branches = [];
@@ -678,9 +696,9 @@ export default {
 
                         this.branches = branches;
                         const currentBranch = userService.getDeliveryBranch();
-                        if(currentBranch){
+                        if (currentBranch) {
                             const foundBranch = this.branches.find(b => b.id == currentBranch.id);
-                            if(foundBranch){
+                            if (foundBranch) {
                                 this.selectedBranchId = foundBranch.id;
                                 this.getCartByBranchId(this.selectedBranchId);
                             }
@@ -1012,7 +1030,7 @@ export default {
         },
         selectedBranchStatus() {
             if (this.areAllProductsOutOfStock()) {
-                return this.getBranchStatus('out-of-stock');
+                return this.getBranchStatus('out of stock');
             } else if (this.isAnyProductOutOfStock()) {
                 return this.getBranchStatus('partial');
             } else {
@@ -1042,6 +1060,17 @@ export default {
     position: relative;
     width: 100%;
     height: 100vh;
+
+    .direction-btn {
+        button {
+            border: 1px solid #6AB654;
+            border-radius: 200px;
+            padding: .5em 1em;
+            color: #6ab654;
+            background: transparent;
+            font-size: 10px;
+        }
+    }
 
     .loader-section {
         width: 100%;

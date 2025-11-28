@@ -65,17 +65,29 @@
         <div class="options" v-else>
           <button v-for="(item, index) in branches" :key="index" type="button" class="option"
             :class="{ selected: selectedBranch == item.ID }" @click="onSelectBranch(item)">
-            <span class="left">
-              <span class="pin" aria-hidden="true"></span>
-              <span class="text">
-                {{ getLangSpecifiedString(item.NAME_EN, item.NAME_AR) }}
+            <div class="upper-section">
+              <span class="left">
+                <span class="pin" aria-hidden="true"></span>
+                <span class="text">
+                  {{ getLangSpecifiedString(item.NAME_EN, item.NAME_AR) }}
+                </span>
               </span>
-            </span>
-            <span class="check" aria-hidden="true">
+              <span class="right">
+                <div class="distance">
+                  {{ item.DISTANCE_KM }} {{ $t('km') }}
+                </div>
+              </span>
+            </div>
+            <div class="lower-section">
+              <span class="text">
+                {{ getLangSpecifiedString(item.CITY.NAME_EN, item.CITY.NAME_AR) }}
+              </span>
+            </div>
+            <!-- <span class="check" aria-hidden="true">
               <svg viewBox="0 0 24 24">
                 <path d="M20 6L9 17l-5-5" fill="none" stroke="currentColor" stroke-width="2" />
               </svg>
-            </span>
+            </span> -->
           </button>
         </div>
       </div>
@@ -172,7 +184,7 @@ export default {
           const { status, data = {} } = resp.data || {};
           if (status) {
             const { items = [] } = data || {};
-            this.branches = items;
+            this.branches = items.map(i => ({...i, DISTANCE_KM: i.DISTANCE_KM.toFixed(2)}));
           }
         }).finally(() => {
           this.isLoading = false;
@@ -351,13 +363,33 @@ $soft: #f4f6f8;
     border-radius: 12px;
     min-height: 52px;
     display: flex;
-    align-items: center;
-    justify-content: space-between;
+    flex-direction: column;
     padding: 10px 12px;
     cursor: pointer;
 
+    .upper-section{
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+
+      .right-section{
+        .distance{
+          font-size: 12px;
+        }
+      }
+    }
+
+    .lower-section{
+      display: flex;
+      justify-content: flex-start;
+      padding-left: 1.8rem;
+      .text{
+        color: #6AB654;
+      }
+    }
+
     .left {
-      display: inline-flex;
+      display:flex;
       align-items: center;
       gap: 10px;
     }
