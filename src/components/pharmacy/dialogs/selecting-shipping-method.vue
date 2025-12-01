@@ -126,7 +126,8 @@ export default {
         long: 0
       },
       isLoading: false,
-      isSubmissionLoading: false
+      isSubmissionLoading: false,
+      pickupDistanceLimit: 0
     };
   },
   methods: {
@@ -183,8 +184,9 @@ export default {
         .then((resp) => {
           const { status, data = {} } = resp.data || {};
           if (status) {
-            const { items = [] } = data || {};
+            const { branches: items = [], pickup_distance = 0 } = data || {};
             this.branches = items.map(i => ({ ...i, DISTANCE_KM: i.DISTANCE_KM.toFixed(2) }));
+            this.pickupDistanceLimit = pickup_distance;
           }
         }).finally(() => {
           this.isLoading = false;
@@ -233,6 +235,9 @@ export default {
         this.navigateBack();
       }
     },
+    isPickupBranchWithinRange(branch) {
+      return this.pickupDistanceLimit >= branch.DISTANCE_KM;
+    },
     async onSubmit() {
       if (this.isValidForm()) {
         if (this.selectedMode == DELIVERY_TYPES.HOME_DELIVERY) {
@@ -253,12 +258,24 @@ export default {
           if (lat && long) this.setUserLocation(this.userLocation);
           const branch = this.branches.find(b => b.ID == this.selectedBranch);
           if (branch) {
-            this.setDeliveryBranch(branch);
+            if (this.isPickupBranchWithinRange(branch)) {
+              this.setDeliveryBranch(branch);
+              this.setOrderMode(this.selectedMode);
+              this.toggleOrderModeDialog();
+            } else {
+              const title = this.$t('pickupDistanceLimitWarning', {distance: this.pickupDistanceLimit});
+              this.confirmModal(title, this.$t('yes'), this.$t('no')).then((confirm) => {
+                if (confirm.value) {
+                  this.setDeliveryBranch(branch);
+                  this.setOrderMode(this.selectedMode);
+                  this.toggleOrderModeDialog();
+                }
+              })
+            }
           } else {
             this.removeDeliveryBranch();
+            this.toggleOrderModeDialog();
           }
-          this.setOrderMode(this.selectedMode);
-          this.toggleOrderModeDialog();
         }
 
       }
@@ -271,7 +288,8 @@ export default {
         const response = await EPharmacyService.getBranches(query);
         const { status = false, data = {} } = response.data || {};
         if (status) {
-          const { items = [] } = data || {};
+          const { branches: items = [], pickup_distance = 0 } = data || {};
+          this.pickupDistanceLimit = pickup_distance;
           if (items.length) {
             if (items.length == 1) {
               const branch = items[0];

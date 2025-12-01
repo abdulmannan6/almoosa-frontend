@@ -1459,5 +1459,5 @@
 "allowLocAccessToGetDirections": "Please allow location access to get directions",
 "allowLocAccessToGetBranches": "Please allow location access to get branches",
 "deliveryNotAvailableInYourArea": "Delivery is not available in your area",
-"pleaseSelectBranch": "Please select branch"
+"pickupDistanceLimitWarning": "Pickup distance is more than {distance} KM. Are you sure you want to continue?"
 }

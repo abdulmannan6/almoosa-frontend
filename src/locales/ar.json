@@ -1549,5 +1549,5 @@
   "allowLocAccessToGetDirections": "يرجى السماح بالوصول إلى الموقع للحصول على الاتجاهات",
   "allowLocAccessToGetBranches": "يرجى السماح بالوصول إلى الموقع لعرض الفروع",
   "deliveryNotAvailableInYourArea": "التوصيل غير متاح في منطقتك",
-  "pleaseSelectBranch": "يرجى اختيار الفرع"
+  "pickupDistanceWarning": "مسافة الاستلام أكبر من {distance} KM. هل أنت متأكد أنك تريد المتابعة؟"
 }

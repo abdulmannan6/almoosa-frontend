@@ -5,14 +5,9 @@
                 <GmapMap :center="center" :zoom="zoom" map-type-id="roadmap" :options="{ fullscreenControl: false }"
                     style="display:block; width: 100%; height: 100%">
                     <template v-if="branchMarkers.length">
-                        <GmapMarker
-                        v-for="(marker, index) of branchMarkers"
-                        :key="index"
-                        :position="{ lat: marker.lat, lng: marker.lng }"
-                        :icon="marker.icon" :clickable="true"
-                        :draggable="false"
-                        @click="onClickMarker(marker)"
-                        />
+                        <GmapMarker v-for="(marker, index) of branchMarkers" :key="index"
+                            :position="{ lat: marker.lat, lng: marker.lng }" :icon="marker.icon" :clickable="true"
+                            :draggable="false" @click="onClickMarker(marker)" />
                         <GmapInfoWindow v-if="selectedMarker"
                             :position="{ lat: selectedMarker.lat, lng: selectedMarker.lng }" :opened="true"
                             @closeclick="selectedMarker = null">
@@ -24,7 +19,8 @@
                                     {{ getLangSpecifiedString(selectedMarker.NAME_EN, selectedMarker.NAME_AR) }}
                                 </span>
                                 <span class="city">
-                                    {{ getLangSpecifiedString(selectedMarker.CITY.NAME_EN, selectedMarker.CITY.NAME_AR) }}
+                                    {{ getLangSpecifiedString(selectedMarker.CITY.NAME_EN, selectedMarker.CITY.NAME_AR)
+                                    }}
                                 </span>
                             </div>
                         </GmapInfoWindow>
@@ -113,7 +109,8 @@
                                                 }}</span>
                                             </div>
                                             <span class="product-stock" v-if="showProductQuantity(product)">
-                                                {{ $t('quantity') }}: {{ product.CART_COUNT }} / {{ product.STOCK_QUANTITY
+                                                {{ $t('quantity') }}: {{ product.CART_COUNT }} / {{
+                                                    product.STOCK_QUANTITY
                                                 }}
                                             </span>
                                             <div class="offer-detail" v-if="isOfferedProduct(product)">
@@ -329,7 +326,8 @@ export default {
             currentCartBranchId: null,
             products: [],
             productId: null,
-            selectedMarker: null
+            selectedMarker: null,
+            pickupDistanceLimit: 0
         }
     },
     methods: {
@@ -341,6 +339,9 @@ export default {
             "setOrderMode",
             "setUserLocation"
         ]),
+        isPickupBranchWithinRange(branch) {
+            return this.pickupDistanceLimit >= branch.DISTANCE_KM;
+        },
         onSelectBranch(event) {
             const { checked, value } = event.target;
             if (checked) {
@@ -348,7 +349,7 @@ export default {
                 this.getCartByBranchId(+value);
             }
         },
-        onClickMarker(marker){
+        onClickMarker(marker) {
             this.selectedMarker = marker;
         },
         showProductQuantity(product) {
@@ -614,11 +615,22 @@ export default {
                 }
             })
         },
-        onSubmit() {
+        async onSubmit() {
             if (this.selectedBranchId) {
+                const orderMode = userService.getOrderMode();
                 const selectedBranch = this.branches.find(b => b.id == this.selectedBranchId);
-                this.setDeliveryBranch(selectedBranch);
-                this.navigateTo(ROUTE_NAMES.ADD_TO_CART);
+                if (orderMode === DELIVERY_TYPES.PICKUP && !this.isPickupBranchWithinRange(selectedBranch)) {
+                    const title = this.$t('pickupDistanceLimitWarning', { distance: this.pickupDistanceLimit });
+                    this.confirmModal(title, this.$t('yes'), this.$t('no')).then((resp) => {
+                        if (resp.value) {
+                            this.setDeliveryBranch(selectedBranch);
+                            this.navigateTo(ROUTE_NAMES.ADD_TO_CART);
+                        }
+                    })
+                } else {
+                    this.setDeliveryBranch(selectedBranch);
+                    this.navigateTo(ROUTE_NAMES.ADD_TO_CART);
+                }
             } else {
                 this.warningToast(this.$t('pleaseSelectBranch'))
             }
@@ -696,7 +708,9 @@ export default {
         },
 
         getBranches() {
-            const query = `?lat=${this.userLocation.lat}&long=${this.userLocation.long}&getCartInfo=1`;
+            let query = `?lat=${this.userLocation.lat}&long=${this.userLocation.long}&getCartInfo=1`;
+            const orderMode = userService.getOrderMode();
+            if (orderMode === DELIVERY_TYPES.HOME_DELIVERY) query += `&isCentralized=1`;
             this.isLoading = true;
             this.branches = [];
             this.selectedBranchId = null;
@@ -704,7 +718,8 @@ export default {
                 .then((resp) => {
                     const { status, data = {} } = resp.data || {};
                     if (status) {
-                        const { items = [] } = data || {};
+                        const { branches: items = [], pickup_distance = 0 } = data || {};
+                        this.pickupDistanceLimit = pickup_distance;
                         const sortedBranches = [...(items || [])].sort((a, b) => {
                             const parsedA = typeof a.DISTANCE_KM === 'number' ? a.DISTANCE_KM : Number(a.DISTANCE_KM);
                             const parsedB = typeof b.DISTANCE_KM === 'number' ? b.DISTANCE_KM : Number(b.DISTANCE_KM);
@@ -1132,24 +1147,24 @@ export default {
     width: 100%;
     height: 100vh;
 
-    .branch-detail{
+    .branch-detail {
         display: flex;
         flex-direction: column;
         gap: .5em;
 
-        .distance{
+        .distance {
             font-size: 18px;
             font-weight: 600;
             color: #0f172a;
         }
 
-        .branch-name{
+        .branch-name {
             font-size: 14px;
             font-weight: 600;
             color: #12374b;
         }
 
-        .city{
+        .city {
             font-size: 14px;
             color: #6AB654;
             font-weight: 500;
