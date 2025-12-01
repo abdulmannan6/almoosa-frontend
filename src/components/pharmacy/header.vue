@@ -13,8 +13,7 @@
     <div class="before-search">
       <div class="shipping-trigger" @click="toggleOrderModeDialog()">
         <span class="loc-icon" aria-hidden="true"></span>
-        <span class="label" v-if="!isAuthenticatedUser()">{{ $t('selectShippingMethod') }}</span>
-        <span class="label" v-if="isAuthenticatedUser()">{{ shippingLabel }}</span>
+        <span class="label">{{ shippingLabel }}</span>
         <span class="chev" aria-hidden="true"></span>
       </div>
     </div>
@@ -415,25 +414,28 @@ export default {
     SelectingShippingMethod
   },
   computed: {
-    ...mapGetters("pharmacy", ['cartCount', 'supportUnreadCount', 'orderChatUnreadCount', 'orderMode', 'openOrderModeDialog', 'deliveryAddress', 'deliveryBranch']),
+    ...mapGetters("pharmacy", ['cartCount', 'supportUnreadCount', 'orderChatUnreadCount', 'orderMode', 'openOrderModeDialog', 'deliveryAddress', 'deliveryBranch', 'userLocation']),
     hasToken() {
       return !!userService.getToken();
     },
     shippingLabel() {
-      if(this.orderMode == DELIVERY_TYPES.HOME_DELIVERY){
-        if(this.deliveryAddress){
+      if (this.orderMode == DELIVERY_TYPES.HOME_DELIVERY) {
+        if (this.deliveryAddress) {
           return this.deliveryAddress.ADDRESS.slice(0, 12) + '...';
-        }else{
+        } else {
           return this.$t('homeDelivery');
         }
-      }else if(this.orderMode === DELIVERY_TYPES.PICKUP) {
-        if(this.deliveryBranch){
+      } else if (this.orderMode === DELIVERY_TYPES.PICKUP) {
+        if (this.deliveryBranch) {
           return this.deliveryBranch.NAME_EN.slice(0, 12) + '...'
-        }else{
+        } else {
           return this.$t('storePickup');
         }
       }
-      return this.$t('homeDelivery')
+      return this.$t('selectShippingMethod')
+    },
+    refreshGroup() {
+      return [this.orderMode, this.userLocation, this.deliveryBranch, this.deliveryAddress];
     }
   },
   methods: {
@@ -792,7 +794,6 @@ export default {
     if (search) {
       this.search = search;
     }
-    this.currentDeliveryAddress = userService.getDeliveryAddress();
   },
   beforeDestroy() {
     this.unsubscribeMessageLitener();
@@ -808,6 +809,9 @@ export default {
       this.currentRouteName = route.name;
       this.setSearchFieldPlaceholder();
     },
+    refreshGroup() {
+      this.$forceUpdate();
+    }
   },
 };
 </script>

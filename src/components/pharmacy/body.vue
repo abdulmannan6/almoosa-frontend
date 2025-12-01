@@ -20,6 +20,9 @@
         </div>
         <Footer />
         <template v-if="openAuthDialog">
+          <AuthRequired />
+        </template>
+        <template v-if="openOrderModeDialog">
           <SelectingShippingMethod />
         </template>
       </div>
@@ -38,6 +41,8 @@ import TapTop from "../taptop";
 import { userService } from "../../services";
 import SelectingShippingMethod from "./dialogs/selecting-shipping-method.vue";
 import LineLoader from "./line-loader.vue";
+import AuthRequired from "./dialogs/auth-required.vue";
+import { ROUTE_NAMES } from "../../constants/epharmacy";
 
 export default {
   name: "pharmacy-body",
@@ -47,7 +52,8 @@ export default {
     Footer,
     TapTop,
     SelectingShippingMethod,
-    LineLoader
+    LineLoader,
+    AuthRequired
   },
   data() {
     return {
@@ -75,6 +81,7 @@ export default {
       activeoverlay: (state) => state.menu.activeoverlay,
     }),
     ...mapGetters("user", ["getUserInfo", 'getLoading']),
+    ...mapGetters("pharmacy", ['orderMode', 'userLocation', 'deliveryBranch', 'deliveryAddress', 'openOrderModeDialog']),
     layoutobject: {
       get: function () {
         const foundLayout = layoutClasses.find(
@@ -124,6 +131,7 @@ export default {
       this.setLayoutObject();
       this.$store.dispatch("menu/setNavLinkActive", { path: route.path });
       this.checkTermsAndConditions();
+      this.validateShippingInfo();
     },
     sidebar_toggle_var: function () {
       this.resized =
@@ -158,8 +166,10 @@ export default {
       this.layoutType = currentLayout;
     }
     this.updateLayout();
+    this.validateShippingInfo();
   },
   methods: {
+    ...mapActions("user", ["setUserInfo"]),
     async updateLayout(layoutType) {
       if (layoutType) this.layoutType = layoutType;
       this.$store.dispatch("layout/setLayoutType", this.layoutType);
@@ -182,9 +192,6 @@ export default {
       this.$store.dispatch("layout/setLayoutType", this.layoutType);
       this.$i18n.locale = this.layoutType == "rtl" ? "ar" : "en";
     },
-
-
-    ...mapActions("user", ["setUserInfo"]),
     checkTermsAndConditions() {
       let userInfo = userService.currentUser();
       this.setUserInfo(userInfo);
@@ -223,28 +230,24 @@ export default {
         }
       }
     },
-    // sidebar_toggle(value) {
-    //   this.sidebar_toggle_var = !value;
-    // },
-    // mobiletoggle_toggle(value) {
-    //   this.mobileheader_toggle_var = value;
-    // },
     handleResize() {
       this.$store.dispatch("menu/resizetoggle");
     },
-    // removeoverlay() {
-    //   this.$store.state.menu.activeoverlay = false;
-    //   if (window.innerWidth < 991) {
-    //     this.$store.state.menu.togglesidebar = false;
-    //   }
-    //   this.menuItems.filter((menuItem) => {
-    //     menuItem.active = false;
-    //   });
-    // },
     goToCategoryProducts(category) {
       this.$router.push({ name: 'Categorized Products', query: { ...category } })
+    },
+    validateShippingInfo(){
+      if(this.$route.name !== ROUTE_NAMES.SELECT_LOCATION_MAP){
+        const isShippingInfoValid = this.isShippingInfoValid();
+        if(!isShippingInfoValid) this.toggleOrderModeDialog();
+      }
     }
   },
+  beforeDestroy(){
+    if(this.openOrderModeDialog){
+      this.toggleOrderModeDialog();
+    }
+  }
 };
 </script>
 

@@ -6,25 +6,10 @@
           <h3>{{ $t('selectMethodTitle') }}</h3>
           <span class="notes">{{ $t('methodNote') }}</span>
         </div>
-        <button class="icon-btn" aria-label="close" @click="handleCloseDialog">
+        <button class="icon-btn" aria-label="close" @click="handleCloseDialog"
+          v-if="!isLoading && !isSubmissionLoading">
           <span class="close-icon" aria-hidden="true"></span>
         </button>
-      </div>
-
-      <!-- Branch Change Confirmation Popup -->
-      <div v-if="showBranchChangeConfirmation" class="confirmation-popup">
-        <div class="confirmation-content">
-          <h4>{{ $t('branchChangeConfirmation') }}</h4>
-          <p>{{ $t('branchChangeMessage') }}</p>
-          <div class="confirmation-buttons">
-            <button class="btn btn-secondary" @click="handleStayWithCurrentBranch">
-              {{ $t('cancel') }}
-            </button>
-            <button class="btn btn-primary" @click="handleConfirmBranchChange">
-              {{ $t('change') }}
-            </button>
-          </div>
-        </div>
       </div>
 
       <div class="method-grid">
@@ -40,22 +25,22 @@
           <span class="label">{{ $t('storePickup') }}</span>
         </button>
       </div>
-
-      <div v-if="!isUserAuthenticated && selectedMode === deliveryTypes.PICKUP" class="auth-cta">
-        <button class="cta" type="button" @click="goToSignIn">
-          {{ $t('signInToViewBranches') }}
+      <div v-if="selectedMode === deliveryTypes.HOME_DELIVERY" class="options auth-cta">
+        <button type="button" class="option add-new" @click="goToAddAddress()">
+          <span class="left">
+            <span class="text">{{ $t('addNewAddress') }}</span>
+          </span>
         </button>
-      </div>
-       <div v-if="!isUserAuthenticated && selectedMode === deliveryTypes.HOME_DELIVERY" class="auth-cta">
-        <button class="cta" type="button" @click="goToSignIn">
+        <button class="cta" type="button" @click="goToSignIn" v-if="!isUserAuthenticated">
           {{ $t('signinToViewAddress') }}
         </button>
       </div>
 
-      <div class="list-section" v-if="isUserAuthenticated && !isLoading ">
+      <div class="list-section" v-if="!isLoading">
         <div class="list-section__header">
-          <span v-if="selectedMode === deliveryTypes.HOME_DELIVERY">{{ $t('selectDeliveryAddress') }}</span>
-          <span v-else class="with-tip">
+          <span v-if="selectedMode === deliveryTypes.HOME_DELIVERY && isUserAuthenticated">{{
+            $t('selectDeliveryAddress') }}</span>
+          <span v-else-if="selectedMode === deliveryTypes.PICKUP" class="with-tip">
             {{ $t('selectBranchOptional') }}
             <span v-if="!branches.length" style="color: crimson;">{{ $t('noBranchesInCurrentLocation') }}</span>
           </span>
@@ -70,33 +55,39 @@
                 {{ item.ADDRESS_NAME }} - {{ item.ADDRESS }}
               </span>
             </span>
-            <span class="check" aria-hidden="true">
+            <!-- <span class="check" aria-hidden="true">
               <svg viewBox="0 0 24 24">
                 <path d="M20 6L9 17l-5-5" fill="none" stroke="currentColor" stroke-width="2" />
               </svg>
-            </span>
-          </button>
-
-          <button type="button" class="option add-new" @click="goToAddAddress()">
-            <span class="left">
-              <span class="text">{{ $t('addNewAddress') }}</span>
-            </span>
+            </span> -->
           </button>
         </div>
         <div class="options" v-else>
           <button v-for="(item, index) in branches" :key="index" type="button" class="option"
             :class="{ selected: selectedBranch == item.ID }" @click="onSelectBranch(item)">
-            <span class="left">
-              <span class="pin" aria-hidden="true"></span>
-              <span class="text">
-                {{ getLangSpecifiedString(item.NAME_EN, item.NAME_AR) }}
+            <div class="upper-section">
+              <span class="left">
+                <span class="pin" aria-hidden="true"></span>
+                <span class="text">
+                  {{ getLangSpecifiedString(item.NAME_EN, item.NAME_AR) }}
+                </span>
               </span>
-            </span>
-            <span class="check" aria-hidden="true">
+              <span class="right">
+                <div class="distance">
+                  {{ item.DISTANCE_KM }} {{ $t('km') }}
+                </div>
+              </span>
+            </div>
+            <div class="lower-section">
+              <span class="text">
+                {{ getLangSpecifiedString(item.CITY.NAME_EN, item.CITY.NAME_AR) }}
+              </span>
+            </div>
+            <!-- <span class="check" aria-hidden="true">
               <svg viewBox="0 0 24 24">
                 <path d="M20 6L9 17l-5-5" fill="none" stroke="currentColor" stroke-width="2" />
               </svg>
-            </span>
+            </span> -->
           </button>
         </div>
       </div>
@@ -105,17 +96,20 @@
         <span class="loader"></span>
       </div>
 
-      <div class="dialog__footer" v-if="isUserAuthenticated">
-        <button class="cta" type="button" :disabled="!isValidForm()" @click="onSubmit">
-          {{ selectedMode === deliveryTypes.PICKUP ? $t('continue') : $t('confirm') }}
+      <div class="dialog__footer">
+        <button class="cta" type="button" :disabled="!isValidForm()" @click="onSubmit" v-if="showConfirmBtn()">
+          {{ $t('confirm') }}
         </button>
+        <div class="loader-section" v-if="isSubmissionLoading">
+          <span class="loader"></span>
+        </div>
       </div>
     </div>
   </div>
 </template>
 
 <script>
-import { DELIVERY_TYPES } from '../../../constants/epharmacy';
+import { DELIVERY_TYPES, ROUTE_NAMES } from '../../../constants/epharmacy';
 import { EPharmacyService, userService } from '../../../services';
 import { mapActions } from "vuex";
 export default {
@@ -132,8 +126,8 @@ export default {
         long: 0
       },
       isLoading: false,
-      showBranchChangeConfirmation: false,
-      pendingBranchChange: null,
+      isSubmissionLoading: false,
+      pickupDistanceLimit: 0
     };
   },
   methods: {
@@ -177,21 +171,22 @@ export default {
         },
         (err) => {
           console.log(err, 'error');
-          this.warningToast('permissionNotGranted');
+          this.warningToast(this.$t('permissionNotGranted'));
         },
         { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
       );
     },
     fetchBranchesByCoords() {
       const { lat, long } = this.userLocation;
-      const query = new URLSearchParams({ lat, long }).toString();
+      const query = `?lat=${lat}&long=${long}`;
       this.isLoading = true
       EPharmacyService.getBranches(query)
         .then((resp) => {
           const { status, data = {} } = resp.data || {};
           if (status) {
-            const { items = [] } = data || {};
-            this.branches = items;
+            const { branches: items = [], pickup_distance = 0 } = data || {};
+            this.branches = items.map(i => ({ ...i, DISTANCE_KM: i.DISTANCE_KM.toFixed(2) }));
+            this.pickupDistanceLimit = pickup_distance;
           }
         }).finally(() => {
           this.isLoading = false;
@@ -202,8 +197,12 @@ export default {
       this.$emit('close');
     },
     goToAddAddress() {
-      this.$router.push({ name: 'Select Location Map' });
-      this.$emit('close');
+      if (this.isUserAuthenticated) {
+        this.navigateTo(ROUTE_NAMES.SELECT_LOCATION_MAP);
+        this.toggleOrderModeDialog();
+      } else {
+        this.toggleAuthDialog();
+      }
     },
     onSelectMode(mode) {
       this.selectedMode = mode;
@@ -212,7 +211,7 @@ export default {
         this.userLocation = { lat: 0, long: 0 };
         this.selectedBranch = null;
       } else {
-        if (!this.branches.length && this.isUserAuthenticated) this.getBranches();
+        if (!this.branches.length) this.getBranches();
         this.selectedAddress = null;
       }
     },
@@ -222,101 +221,96 @@ export default {
     },
     onSelectBranch(branch) {
       const { ID } = branch;
-      
-      // Check if user is changing from an already selected branch
-      // Only show confirmation if there's a current branch AND it's different from the selected one
-      if (this.selectedBranch && this.selectedBranch !== ID) {
-        // Show confirmation popup
-        this.pendingBranchChange = branch;
-        this.showBranchChangeConfirmation = true;
+      if (this.selectedBranch == ID) {
+        this.selectedBranch = null;
       } else {
-        // First time selection or same branch - no confirmation needed
         this.selectedBranch = ID;
       }
     },
-    handleStayWithCurrentBranch() {
-      // Hide popup and keep current branch
-      this.showBranchChangeConfirmation = false;
-      this.pendingBranchChange = null;
-    },
-    handleConfirmBranchChange() {
-      // Clear cart and change branch
-      this.clearCart();
-      if (this.pendingBranchChange) {
-        this.selectedBranch = this.pendingBranchChange.ID;
-      }
-      this.showBranchChangeConfirmation = false;
-      this.pendingBranchChange = null;
-    },
     handleCloseDialog() {
-      // Check if user has made valid selections
-      const orderMode = userService.getOrderMode();
-      const deliveryAddress = userService.getDeliveryAddress();
-      const deliveryBranch = userService.getDeliveryBranch();
-      
-      // Allow closing only if shipping method is properly configured
-      if (orderMode && 
-          ((orderMode === DELIVERY_TYPES.HOME_DELIVERY && deliveryAddress) || 
-           (orderMode === DELIVERY_TYPES.PICKUP && deliveryBranch))) {
+      const isShippingInfoValid = this.isShippingInfoValid();
+      if (isShippingInfoValid) {
         this.toggleOrderModeDialog();
       } else {
-        // Show warning that selection is mandatory
-        this.warningToast('selectShippingMethod');
+        this.navigateBack();
       }
+    },
+    isPickupBranchWithinRange(branch) {
+      return this.pickupDistanceLimit >= branch.DISTANCE_KM;
     },
     async onSubmit() {
       if (this.isValidForm()) {
         if (this.selectedMode == DELIVERY_TYPES.HOME_DELIVERY) {
           const address = this.addresses.find(a => a.ID == this.selectedAddress);
-          const isCentralized = await this.fetchCentralizedStatus(address);
-          const updatedAddress = {
-            ...address,
-            IS_CENTRALIZED: typeof isCentralized === 'number' ? isCentralized : 0,
-          };
-          this.setDeliveryAddress(updatedAddress);
+          const centralizedBranch = await this.getCentralizedBranches(address);
+          if (centralizedBranch) {
+            if (typeof centralizedBranch !== 'number') {
+              this.setDeliveryBranch(centralizedBranch);
+            }
+            this.setDeliveryAddress(address);
+            this.setOrderMode(this.selectedMode);
+            this.toggleOrderModeDialog();
+          } else {
+            this.warningToast(this.$t('deliveryNotAvailableInYourArea'));
+          }
         } else {
           const { lat, long } = this.userLocation;
-          console.log(this.userLocation, 'this.user location')
           if (lat && long) this.setUserLocation(this.userLocation);
           const branch = this.branches.find(b => b.ID == this.selectedBranch);
-          if (branch) this.setDeliveryBranch(branch);
+          if (branch) {
+            if (this.isPickupBranchWithinRange(branch)) {
+              this.setDeliveryBranch(branch);
+              this.setOrderMode(this.selectedMode);
+              this.toggleOrderModeDialog();
+            } else {
+              const title = this.$t('pickupDistanceLimitWarning', {distance: this.pickupDistanceLimit});
+              this.confirmModal(title, this.$t('yes'), this.$t('no')).then((confirm) => {
+                if (confirm.value) {
+                  this.setDeliveryBranch(branch);
+                  this.setOrderMode(this.selectedMode);
+                  this.toggleOrderModeDialog();
+                }
+              })
+            }
+          } else {
+            this.removeDeliveryBranch();
+            this.toggleOrderModeDialog();
+          }
         }
 
-        this.setOrderMode(this.selectedMode);
-        this.toggleOrderModeDialog();
-        if (this.$route.name !== 'Add To Cart') {
-          this.$router.push({ name: 'Add To Cart' });
-        }
       }
     },
-    async fetchCentralizedStatus(address) {
-      if (!address || !address.LATITUDE || !address.LONGITUDE) {
-        return null;
-      }
-
-      const query = new URLSearchParams({
-        lat: address.LATITUDE,
-        long: address.LONGITUDE,
-      }).toString();
-
+    async getCentralizedBranches(address) {
       try {
+        this.isSubmissionLoading = true;
+        const { LATITUDE: lat, LONGITUDE: long } = address;
+        let query = `?lat=${lat}&long=${long}&isCentralized=1`;
         const response = await EPharmacyService.getBranches(query);
-        const { status, data = {} } = response.data || {};
+        const { status = false, data = {} } = response.data || {};
         if (status) {
-          const { items = [] } = data;
-          const centralizedBranch = items.find(
-            (item) => Number(item.IS_CENTRALIZED) === 1
-          );
-
-          if (centralizedBranch) {
-            return Number(centralizedBranch.IS_CENTRALIZED);
+          const { branches: items = [], pickup_distance = 0 } = data || {};
+          this.pickupDistanceLimit = pickup_distance;
+          if (items.length) {
+            if (items.length == 1) {
+              const branch = items[0];
+              if (branch.IS_CENTRALIZED) {
+                return branch;
+              } else {
+                return null;
+              }
+            } else {
+              return items.length;
+            }
+          } else {
+            return null;
           }
         }
       } catch (error) {
-        console.error('Error while fetching centralized branch', error);
+        console.log(error, 'error fetching centralized branch');
+        return null;
+      } finally {
+        this.isSubmissionLoading = false;
       }
-
-      return null;
     },
     isValidForm() {
       if (this.selectedMode === DELIVERY_TYPES.HOME_DELIVERY) {
@@ -324,6 +318,9 @@ export default {
       } else {
         return true;
       }
+    },
+    showConfirmBtn() {
+      return (this.isUserAuthenticated || this.selectedMode === DELIVERY_TYPES.PICKUP) && !this.isSubmissionLoading;
     }
   },
   computed: {
@@ -335,18 +332,16 @@ export default {
     }
   },
   mounted() {
-    if (this.isUserAuthenticated) {
-      const selectedMode = userService.getOrderMode();
-      const deliveryAddress = userService.getDeliveryAddress();
-      const deliveryBranch = userService.getDeliveryBranch();
-      if (selectedMode) this.selectedMode = selectedMode;
-      if (this.selectedMode === DELIVERY_TYPES.HOME_DELIVERY) {
-        if (deliveryAddress) this.selectedAddress = deliveryAddress.ID;
-        this.getUserAddresses();
-      } else {
-        if (deliveryBranch) this.selectedBranch = deliveryBranch.ID;
-        this.getBranches();
-      }
+    const selectedMode = userService.getOrderMode();
+    const deliveryAddress = userService.getDeliveryAddress();
+    const deliveryBranch = userService.getDeliveryBranch();
+    if (selectedMode) this.selectedMode = selectedMode;
+    if (this.selectedMode === DELIVERY_TYPES.HOME_DELIVERY) {
+      if (deliveryAddress) this.selectedAddress = deliveryAddress.ID;
+      if (this.isUserAuthenticated) this.getUserAddresses();
+    } else {
+      if (deliveryBranch) this.selectedBranch = deliveryBranch.ID;
+      this.getBranches();
     }
   },
 };
@@ -358,34 +353,146 @@ $ink: #2b4e66;
 $border: #e6eaee;
 $soft: #f4f6f8;
 
-  .loader-section {
-    width: 100%;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    padding-top: 1em;
+.loader-section {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding-top: 1em;
 
-    .loader {
-      width: 40px;
-      height: 40px;
-      border: 5px solid #6ab654;
-      border-bottom-color: transparent;
-      border-radius: 50%;
-      display: inline-block;
-      box-sizing: border-box;
-      animation: rotation 1s linear infinite;
+  .loader {
+    width: 40px;
+    height: 40px;
+    border: 5px solid #6ab654;
+    border-bottom-color: transparent;
+    border-radius: 50%;
+    display: inline-block;
+    box-sizing: border-box;
+    animation: rotation 1s linear infinite;
+  }
+
+  @keyframes rotation {
+    0% {
+      transform: rotate(0deg);
     }
 
-    @keyframes rotation {
-      0% {
-        transform: rotate(0deg);
+    100% {
+      transform: rotate(360deg);
+    }
+  }
+}
+
+.options {
+  display: grid;
+  gap: 10px;
+
+  .option {
+    width: 100%;
+    background: #fff;
+    border: 2px solid $border;
+    border-radius: 12px;
+    min-height: 52px;
+    display: flex;
+    flex-direction: column;
+    padding: 10px 12px;
+    cursor: pointer;
+
+    .upper-section {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+
+      .right-section {
+        .distance {
+          font-size: 12px;
+        }
+      }
+    }
+
+    .lower-section {
+      display: flex;
+      justify-content: flex-start;
+      padding-left: 1.8rem;
+
+      .text {
+        color: #6AB654;
+      }
+    }
+
+    .left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pin {
+      width: 20px;
+      height: 20px;
+      display: inline-flex;
+      color: #9ca3af;
+      background-color: currentColor;
+      -webkit-mask-image: url('~@/assets/images/shipping-images/location.svg.svg');
+      mask-image: url('~@/assets/images/shipping-images/location.svg.svg');
+      -webkit-mask-repeat: no-repeat;
+      -webkit-mask-position: center;
+      -webkit-mask-size: contain;
+      mask-repeat: no-repeat;
+      mask-position: center;
+      mask-size: contain;
+    }
+
+    .text {
+      color: #1f2937;
+      font-size: 14px;
+    }
+
+    .check {
+      color: $green;
+      opacity: 0;
+      width: 20px;
+      height: 20px;
+    }
+
+    .check svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    &.selected {
+      border-color: $green;
+      background: rgba($green, 0.06);
+
+      .pin {
+        color: $green;
       }
 
-      100% {
-        transform: rotate(360deg);
+      .check {
+        opacity: 1;
+      }
+    }
+
+    &.add-new {
+      border-style: dotted;
+      background: $soft;
+
+      .plus {
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        border: 1px solid #D1D5DC;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+        color: #64748b;
+      }
+
+      .text {
+        color: #374151;
       }
     }
   }
+}
 
 .shipping-overlay {
   position: fixed;
@@ -404,9 +511,6 @@ $soft: #f4f6f8;
     border-radius: 20px;
     overflow: auto;
     box-shadow: 0 10px 30px rgba(0, 0, 0, .15);
-        &.dialog-height {
-       height: 270px;
-        }
 
     .auth-cta {
       margin: 1rem;
@@ -566,97 +670,6 @@ $soft: #f4f6f8;
           cursor: default;
         }
       }
-
-      .options {
-        display: grid;
-        gap: 10px;
-
-        .option {
-          width: 100%;
-          background: #fff;
-          border: 2px solid $border;
-          border-radius: 12px;
-          min-height: 52px;
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          padding: 10px 12px;
-          cursor: pointer;
-
-          .left {
-            display: inline-flex;
-            align-items: center;
-            gap: 10px;
-          }
-
-          .pin {
-            width: 20px;
-            height: 20px;
-            display: inline-flex;
-            color: #9ca3af;
-            background-color: currentColor;
-            -webkit-mask-image: url('~@/assets/images/shipping-images/location.svg.svg');
-            mask-image: url('~@/assets/images/shipping-images/location.svg.svg');
-            -webkit-mask-repeat: no-repeat;
-            -webkit-mask-position: center;
-            -webkit-mask-size: contain;
-            mask-repeat: no-repeat;
-            mask-position: center;
-            mask-size: contain;
-          }
-
-          .text {
-            color: #1f2937;
-            font-size: 14px;
-          }
-
-          .check {
-            color: $green;
-            opacity: 0;
-            width: 20px;
-            height: 20px;
-          }
-
-          .check svg {
-            width: 100%;
-            height: 100%;
-          }
-
-          &.selected {
-            border-color: $green;
-            background: rgba($green, 0.06);
-
-            .pin {
-              color: $green;
-            }
-
-            .check {
-              opacity: 1;
-            }
-          }
-
-          &.add-new {
-            border-style: dotted;
-            background: $soft;
-
-            .plus {
-              width: 20px;
-              height: 20px;
-              border-radius: 50%;
-              border: 1px solid #D1D5DC;
-              display: inline-flex;
-              align-items: center;
-              justify-content: center;
-              font-size: 14px;
-              color: #64748b;
-            }
-
-            .text {
-              color: #374151;
-            }
-          }
-        }
-      }
     }
 
     &__footer {
@@ -730,16 +743,16 @@ $soft: #f4f6f8;
       justify-content: start;
 
       .btn {
-    width: 120px;
-    border: none;
-    border-radius: 8px;
-    font-size: 14px;
-    font-weight: 400;
-    cursor: pointer;
-    transition: all 0.2s;
+        width: 120px;
+        border: none;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 400;
+        cursor: pointer;
+        transition: all 0.2s;
 
         &.btn-secondary {
-          background:white !important;
+          background: white !important;
           border: 1px solid #6AB654 !important;
           color: #6AB654 !important;
 
