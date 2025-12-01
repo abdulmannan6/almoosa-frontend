@@ -3,16 +3,31 @@
         <div class="map-wrapper">
             <div class="map-canvas">
                 <GmapMap :center="center" :zoom="zoom" map-type-id="roadmap" :options="{ fullscreenControl: false }"
-                    style="display:block; width: 100%; height: 100%" @click="onPlaceChange">
+                    style="display:block; width: 100%; height: 100%">
                     <template v-if="branchMarkers.length">
-                    <GmapMarker
+                        <GmapMarker
                         v-for="(marker, index) of branchMarkers"
                         :key="index"
                         :position="{ lat: marker.lat, lng: marker.lng }"
-                        :icon="marker.icon"
-                        :clickable="true"
+                        :icon="marker.icon" :clickable="true"
                         :draggable="false"
-                    />
+                        @click="onClickMarker(marker)"
+                        />
+                        <GmapInfoWindow v-if="selectedMarker"
+                            :position="{ lat: selectedMarker.lat, lng: selectedMarker.lng }" :opened="true"
+                            @closeclick="selectedMarker = null">
+                            <div class="branch-detail">
+                                <span class="distance">
+                                    {{ selectedMarker.distance }} KM
+                                </span>
+                                <span class="branch-name">
+                                    {{ getLangSpecifiedString(selectedMarker.NAME_EN, selectedMarker.NAME_AR) }}
+                                </span>
+                                <span class="city">
+                                    {{ getLangSpecifiedString(selectedMarker.CITY.NAME_EN, selectedMarker.CITY.NAME_AR) }}
+                                </span>
+                            </div>
+                        </GmapInfoWindow>
                     </template>
                 </GmapMap>
             </div>
@@ -59,7 +74,7 @@
                     <div class="store-meta">
                         <div class="left-side">
                             <span class="city-name">{{ getLangSpecifiedString(branch.CITY.NAME_EN, branch.CITY.NAME_AR)
-                                }}</span>
+                            }}</span>
                             <!-- <span class="days">{{ branch.days }}</span> -->
                         </div>
 
@@ -97,6 +112,10 @@
                                                     )
                                                 }}</span>
                                             </div>
+                                            <span class="product-stock" v-if="showProductQuantity(product)">
+                                                {{ $t('quantity') }}: {{ product.CART_COUNT }} / {{ product.STOCK_QUANTITY
+                                                }}
+                                            </span>
                                             <div class="offer-detail" v-if="isOfferedProduct(product)">
                                                 <div class="img">
                                                     <img src="../../assets/images/pharmacy/offer-icon.svg">
@@ -246,7 +265,7 @@
                                                 </span>
                                                 <div class="add-btn" v-if="!freeProductLoading">
                                                     <button @click="addDiscountProductToCart(product)">{{ $t('add')
-                                                    }}</button>
+                                                        }}</button>
                                                 </div>
                                                 <div class="loader-section" v-else>
                                                     <div class="loader"></div>
@@ -290,6 +309,7 @@ export default {
         GmapMap: VueGoogleMaps.Map,
         GmapMarker: VueGoogleMaps.Marker,
         GmapAutocomplete: VueGoogleMaps.Autocomplete,
+        GmapInfoWindow: VueGoogleMaps.InfoWindow
     },
     data() {
         return {
@@ -308,7 +328,8 @@ export default {
             userLocation: { lat: null, long: null },
             currentCartBranchId: null,
             products: [],
-            productId: null
+            productId: null,
+            selectedMarker: null
         }
     },
     methods: {
@@ -326,6 +347,12 @@ export default {
                 this.unExpandAllBranches();
                 this.getCartByBranchId(+value);
             }
+        },
+        onClickMarker(marker){
+            this.selectedMarker = marker;
+        },
+        showProductQuantity(product) {
+            return (product.STOCK_QUANTITY || 0) > 0;
         },
         showExpandBtn(branchId) {
             const orderMode = userService.getOrderMode();
@@ -557,7 +584,6 @@ export default {
         tryGetUserLocation() {
             if (navigator.geolocation) {
                 navigator.geolocation.getCurrentPosition((pos) => {
-                    console.log('got current position', pos);
                     const lat = pos.coords.latitude
                     const lng = pos.coords.longitude
                     this.center = { lat, lng }
@@ -723,7 +749,8 @@ export default {
         },
 
         getCartByBranchId(branchId) {
-            this.products = []
+            this.products = [];
+            this.isLoading = true;
             EPharmacyService.getBranchesCart(branchId)
                 .then((resp) => {
                     const { status, data = null } = resp.data;
@@ -759,7 +786,7 @@ export default {
                             return product;
                         });
                     }
-                })
+                }).finally(() => this.isLoading = false)
         },
         isBundleOffer(product) {
             return product.OFFER_ID && product.OFFER_TYPE === OFFER_TYPES.BUNDLE_DISCOUNT
@@ -888,7 +915,7 @@ export default {
         getMarkerIcon(branch) {
             let icon = '';
             let color = '';
-            const branchStatus = (this.isBranchSelected(branch) && this.showLocalBranchStatus(branch.id)) ? this.selectedBranchStatus.status : branch.CART_STATUS;
+            const branchStatus = (this.isBranchSelected(branch.id) && this.showLocalBranchStatus(branch.id)) ? this.selectedBranchStatus.status : branch.CART_STATUS;
             if (branchStatus === BRANCH_STOCK_STATUSES.AVAILABLE) {
                 color = GMAP_MARKER_COLORS.GREEN;
             } else if (branchStatus === BRANCH_STOCK_STATUSES.OUT_OF_STOCK) {
@@ -1073,15 +1100,11 @@ export default {
                 return this.getBranchStatus(BRANCH_STOCK_STATUSES.AVAILABLE);
             }
         },
-        isSelectedBranch(branch) {
-            return branch.id == this.selectedBranchId;
-        },
         branchMarkers() {
             return this.branches.map((branch) => {
                 return {
-                    lat: branch.lat,
-                    lng: branch.lng,
-                    icon: this.getMarkerIcon(branch)
+                    ...branch,
+                    icon: this.getMarkerIcon(branch),
                 }
             })
         }
@@ -1108,6 +1131,30 @@ export default {
     position: relative;
     width: 100%;
     height: 100vh;
+
+    .branch-detail{
+        display: flex;
+        flex-direction: column;
+        gap: .5em;
+
+        .distance{
+            font-size: 18px;
+            font-weight: 600;
+            color: #0f172a;
+        }
+
+        .branch-name{
+            font-size: 14px;
+            font-weight: 600;
+            color: #12374b;
+        }
+
+        .city{
+            font-size: 14px;
+            color: #6AB654;
+            font-weight: 500;
+        }
+    }
 
     .direction-btn {
         button {
@@ -1256,6 +1303,11 @@ export default {
                         font-size: 14px;
                         font-weight: 400;
                         color: #1e445c;
+                    }
+
+                    .product-stock {
+                        color: #6AB654;
+                        font-size: 10px;
                     }
 
                     .offer-detail {
