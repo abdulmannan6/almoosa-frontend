@@ -276,7 +276,7 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="loader-section" v-else-if="!isLoading && !products.length">
+                        <div class="loader-section" v-else-if="isLoading && !products.length">
                             <div class="loader"></div>
                         </div>
                     </div>
