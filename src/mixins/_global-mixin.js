@@ -224,7 +224,7 @@ export default {
         htmlModal(html, title, confirmText, cancelText) {
             return this.$swal({
                 title: title || this.$t('service_and_packages_terms'),
-                html: html,
+                html: this.$sanitize(html),
                 showCancelButton: true,
                 confirmButtonText: confirmText || this.$t("accept"),
                 confirmButtonColor: "#4466f2",
@@ -265,7 +265,7 @@ export default {
                 customClass: {
                     container: 'swal-custom-icon-top-padding theme-action-button',
                 },
-                html: innerHTML,
+                html: this.$sanitize(innerHTML),
                 onBeforeOpen: () => {
                     const ratings = document.getElementsByClassName('star')
                     Object.values(ratings).forEach((rating, index) => {
@@ -354,7 +354,7 @@ export default {
             const imagePath = require("../assets/images/" + icon + ".svg")
             return this.$swal({
                 title: title || this.$t('changesDone'),
-                html: text || this.$t('changesDone'),
+                html: this.$sanitize(text) || this.$t('changesDone'),
                 confirmButtonText: confirmText,
                 confirmButtonColor: "#4466f2",
                 imageUrl: imagePath,

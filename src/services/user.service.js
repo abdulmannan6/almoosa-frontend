@@ -42,6 +42,7 @@ export const userService = {
     fetchNotificationSettings,
     updateNotificationSettings,
     redeemLoyaltyPoints,
+    getBrowserFingerprint,
     clearCart,
     getCartCount,
     setCart,
@@ -68,6 +69,7 @@ export const userService = {
 };
 
 import axios from "axios";
+import FingerprintJS from '@fingerprintjs/fingerprintjs';
 
 const jwtTokenKey = 'token';
 const userInfo = 'userInfo';
@@ -87,6 +89,7 @@ const deliveryBranchKey = 'branchAddress';
 const userLocation = 'userLocation';
 
 let userDataStorage = sessionStorage;
+let cachedFingerprint;
 
 function isAuthenticatedUser() {
     if (localStorage.getItem(jwtTokenKey)) {
@@ -98,15 +101,16 @@ function isAuthenticatedUser() {
     return !!userDataStorage.getItem(jwtTokenKey);
 }
 
-function storeLoginInfo(user, token, rememberMe = false) {
+async function storeLoginInfo(user, token, rememberMe = false) {
     if (rememberMe) {
         userDataStorage = localStorage;
     }
 
     console.log("this is the userdatastorage", userDataStorage.setItem(userInfo, JSON.stringify(user)))
-    // store user details and jwt token in local storage to keep user logged in between page refreshes
+    const fingerprint = await getBrowserFingerprint();
+    const securedToken = `${token}:${fingerprint}`;
     userDataStorage.setItem(userInfo, JSON.stringify(user));
-    userDataStorage.setItem(jwtTokenKey, token);
+    userDataStorage.setItem(jwtTokenKey, securedToken);
 }
 
 function removeLoginInfo() {
@@ -432,4 +436,13 @@ function markAsRead(query) {
         method: apiPath.ePharmacy.markAsRead(query).method,
         url: apiPath.ePharmacy.markAsRead(query).url,
     });
+}
+
+async function getBrowserFingerprint() {
+    if (!cachedFingerprint) {
+        const fp = await FingerprintJS.load();
+        const { visitorId } = await fp.get();
+        cachedFingerprint = visitorId;
+    }
+    return cachedFingerprint;
 }

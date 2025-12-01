@@ -27,6 +27,8 @@ import 'vue2-datepicker/locale/ar';
 import 'vue2-datepicker/locale/en';
 // import SocketPlugin from './plugins/socket';
 import socket from './plugins/socket';
+import DOMPurify from 'dompurify';
+
 socket.install(Vue)
 
 import VueAnalytics from 'vue-analytics';
@@ -57,6 +59,7 @@ Vue.use(VueAnalytics, {
 // Vue.use(SocketPlugin);
 
 Vue.prototype.moment = moment
+Vue.prototype.$sanitize = DOMPurify.sanitize;
 
 Vue.component("v-otp-input", OtpInput);
 Vue.component(PxCard.name, PxCard)

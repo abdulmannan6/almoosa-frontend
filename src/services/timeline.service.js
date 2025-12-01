@@ -3,7 +3,8 @@ import { apiPath } from "../constants/apiPath";
 
 export const timelineService = {
     fetchTimelineDetails,
-    fetchTimelineSessions
+    fetchTimelineSessions,
+    getInvoiceUrl
 }
 
 function fetchTimelineDetails(mrn, id) {
@@ -19,3 +20,11 @@ function fetchTimelineSessions(id) {
         url: apiPath.timeline.sessions(id).url
     })
 }
+
+function getInvoiceUrl(id) {
+    return axios({
+        method: apiPath.timeline.invoiceUrl(id).method,
+        url: apiPath.timeline.invoiceUrl(id).url
+    })
+}
+

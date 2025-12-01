@@ -188,7 +188,7 @@
 
 <script>
 import { mapGetters } from "vuex";
-import { medicalReportsService } from "../../services";
+import { medicalReportsService, reportService } from "../../services";
 import newRequestModal from "./new-request-modal.vue";
 export default {
   data() {
@@ -297,7 +297,32 @@ export default {
         });
     },
     openNewReportRequestModal() {
-      this.$bvModal.show("newRequestCustomModal");
+      reportService
+        .getConfig()
+        .then((response) => {
+          if (response.data.status) {
+            const { is_active } = response.data.data;
+            console.log("Language preference active:", is_active);
+
+            if (is_active) {
+              this.$bvModal.show("newRequestCustomModal");
+            } else {
+              this.selectedLanguage = null;
+              this.requestAReport();
+            }
+          } else {
+            this.failureToast(response.data.message);
+          }
+        })
+        .catch((error) => {
+          if (!this.isAPIAborted(error)) {
+            this.failureToast(
+              error.response &&
+                error.response.data &&
+                error.response.data.message
+            );
+          }
+        });
     },
 
     hideNewReportRequestModal() {

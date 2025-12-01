@@ -43,6 +43,7 @@
     "enterResetPasswordId": "أدخل البريد الإلكتروني / رقم الهاتف",
     "sendCode": "أرسل الرمز",
     "codeSentMessage": "تم ارسال كود مكون من ٤ أرقام  على رقم جوالك",
+    "registerdPhone&Email": "رقم الهاتف أو البريد الإلكتروني المسجل",
     "verify": "للتأكيد",
     "didntReceiveACode": "لم تستلم الكود?",
     "resend": "إعادة إرسال",
@@ -686,7 +687,8 @@
     "dischargeSummaryNATitle": "ملخص الخروج",
     "dischargeSummaryNAText": "لم يتم تحميل ملخص الخروج الآن. يرجى المحاولة مرة أخرى لاحقًا",
     "attendanceCorrectionAvailable": "إتاحة تصحيح الحضور",
-    "prom": "استبيان النتائج الصحية"
+    "prom": "استبيان النتائج الصحية",
+    "myInvoice": "فاتورة الزيارة"
   },
   "prom": {
     "title": "استبيان النتائج الصحية",
@@ -818,7 +820,7 @@
     "newReportRequest": "طلب تقرير جديد",
     "doctorName": "اسم الدكتور",
     "speciality": "تخصص",
-    "submitted": "تم تقديم طلبك بنجاح",
+    "submitted": " لقد تم تقديم طلبك",
     "issuedDate": "تاريخ الإصدار",
     "reportId": "معرّف التقرير",
     "areYouSure": "هل أنت متأكد أنك تريد طلب تقرير؟",
@@ -1228,7 +1230,7 @@
   "authRequired": "يتطلب تسجيل الدخول",
   "noContentFound": "لا يوجد محتوى",
   "authRequiredForThisFeature": "يجب تسجيل الدخول لاستخدام هذه الميزة",
-  "behindForFreeDelivery":"للحصول على توصيل مجاني، أضف المزيد من المنتجات لتحصل على شحن مجاني",
+  "behindForFreeDelivery": "للحصول على توصيل مجاني، أضف المزيد من المنتجات لتحصل على شحن مجاني",
   "enteryourName": "أدخل اسمك",
   "enteryourPhonenumber": "أدخل رقم هاتفك",
   "enteryourEmail": "أدخل بريدك الإلكتروني",

@@ -243,6 +243,24 @@
                 </a>
               </b-card-header>
             </b-card>
+            <b-card v-if="hasInvoice" no-body class="transparent mb-2">
+              <b-card-header
+                header-tag="header"
+                class="p-1 accordion-tab"
+                role="tab"
+              >
+                <a block class="btn btn-primary" @click="openInvoice()">
+                  {{ $t("myTimeline.myInvoice") }}
+                  <div>
+                    <img
+                      src="../../assets/images/active-problems.svg"
+                      alt=""
+                      class="icon-image sm"
+                    />
+                  </div>
+                </a>
+              </b-card-header>
+            </b-card>
           </template>
         </div>
         <div v-else class="no-data mt-5">
@@ -267,6 +285,8 @@ export default {
       dischargeInstructionAvailable: false,
       patientEducationAvailable: false,
       attendanceCorrectionAvailable: false,
+      invoiceUrl: null,
+      hasInvoice: false,
     };
   },
   computed: {
@@ -285,6 +305,7 @@ export default {
     this.checkEscortForm();
     this.checkDischargeInstruction();
     this.checkPatientEducation();
+    this.checkInvoiceUrl();
     // this.checkAttendanceCorrectionAvailability();
   },
   methods: {
@@ -415,6 +436,42 @@ export default {
         this.$t("myTimeline.dischargeSummaryNAText"),
         "m-info"
       );
+    },
+    checkInvoiceUrl() {
+      const id = this.getSelectedTimeline.id;
+      if (!id) return;
+
+      timelineService.getInvoiceUrl(id).then(
+        (response) => {
+          if (response.data.status) {
+            const items = response.data.data.items;
+            if (items && items.length && items[0].invoice_url) {
+              this.invoiceUrl = items[0].invoice_url;
+              this.hasInvoice = true; // show button only if URL exists
+            } else {
+              this.hasInvoice = false;
+            }
+          } else {
+            this.hasInvoice = false;
+          }
+        },
+        (error) => {
+          if (!this.isAPIAborted(error))
+            this.failureToast(
+              error.response &&
+                error.response.data &&
+                error.response.data.message
+            );
+        }
+      );
+    },
+    openInvoice() {
+      if (this.invoiceUrl) {
+        console.log("Opening Invoice URL:", this.invoiceUrl);
+        window.open(this.invoiceUrl, "_blank");
+      } else {
+        this.failureToast(this.$t("noData"));
+      }
     },
     fetchTimelineDetails() {
       timelineService

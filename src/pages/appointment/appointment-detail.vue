@@ -265,7 +265,7 @@ export default {
         "</ul>";
       this.successIconListModal(
         this.$t("appointmentDetail.instructionTitle"),
-        html,
+        this.$sanitize(html),
         "m-clipboard",
         this.$t("appointmentDetail.joinCall")
       ).then(async (res) => {

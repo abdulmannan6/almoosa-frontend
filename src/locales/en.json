@@ -43,6 +43,7 @@
     "enterResetPasswordId": "Enter Email/Phone Number",
     "sendCode": "Send Code",
     "codeSentMessage": "A 4 digit code has been sent to",
+    "registerdPhone&Email": "Registered Phone Number or Email Address",
     "verify": "Verify",
     "didntReceiveACode": "Didn't receive a code?",
     "resend": "Resend",
@@ -690,7 +691,8 @@
     "dischargeSummaryNATitle": "Discharge Summary",
     "dischargeSummaryNAText": "Discharge Summary is not uploaded right now. Please try again later",
     "attendanceCorrectionAvailable": "Attendance Correction Availability",
-    "prom": "PROM"
+    "prom": "PROM",
+    "myInvoice": "Visit Invoice"
   },
   "prom": {
     "title": "PROM",
@@ -826,7 +828,7 @@
     "doctorName": "Doctor Name",
     "speciality": "Speciality",
     "issuedDate": "Issued Date",
-    "submitted": "Your request has been successfully submitted",
+    "submitted": "Your request has been submitted",
     "reportId": "Report ID",
     "areYouSure": "Are you sure you want to request a report?",
     "requestStatus": "Request Status",
@@ -1459,5 +1461,6 @@
 "allowLocAccessToGetDirections": "Please allow location access to get directions",
 "allowLocAccessToGetBranches": "Please allow location access to get branches",
 "deliveryNotAvailableInYourArea": "Delivery is not available in your area",
-"pickupDistanceLimitWarning": "Pickup distance is more than {distance} KM. Are you sure you want to continue?"
+"pickupDistanceLimitWarning": "Pickup distance is more than {distance} KM. Are you sure you want to continue?",
+"preOrder-order": "Pre Order"
 }
