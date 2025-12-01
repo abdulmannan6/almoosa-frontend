@@ -28,7 +28,7 @@
 
             <div class="legend">
                 <div class="pill available"><span class="dot"></span>{{ $t('available') }}</div>
-                <div class="pill partial"><span class="dot"></span>{{ $t('partiallyAvailable') }}</div>
+                <div class="pill partially"><span class="dot"></span>{{ $t('partiallyAvailable') }}</div>
                 <div class="pill out"><span class="dot"></span>{{ $t('outOfStock') }}</div>
             </div>
 
@@ -1434,7 +1434,7 @@ export default {
         position: absolute;
         top: 16px;
         left: 16px;
-        width: 492px;
+        width: 540px;
         background: #fff;
         border-radius: 12px;
         box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
