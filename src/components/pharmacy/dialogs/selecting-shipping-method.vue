@@ -25,13 +25,13 @@
           <span class="label">{{ $t('storePickup') }}</span>
         </button>
       </div>
-      <div v-if="!isUserAuthenticated && selectedMode === deliveryTypes.HOME_DELIVERY" class="options auth-cta">
+      <div v-if="selectedMode === deliveryTypes.HOME_DELIVERY" class="options auth-cta">
         <button type="button" class="option add-new" @click="goToAddAddress()">
           <span class="left">
             <span class="text">{{ $t('addNewAddress') }}</span>
           </span>
         </button>
-        <button class="cta" type="button" @click="goToSignIn">
+        <button class="cta" type="button" @click="goToSignIn" v-if="!isUserAuthenticated">
           {{ $t('signinToViewAddress') }}
         </button>
       </div>
