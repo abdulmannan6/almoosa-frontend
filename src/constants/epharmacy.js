@@ -113,3 +113,9 @@ export const BRANCH_STOCK_STATUSES = {
     PARTIALLY_AVAILABLE: 'partially available',
     AVAILABLE: 'available'
 }
+
+export const GMAP_MARKER_COLORS = {
+    RED: 'red',
+    GREEN: 'green',
+    YELLOW: 'yellow'
+}

@@ -4,7 +4,16 @@
             <div class="map-canvas">
                 <GmapMap :center="center" :zoom="zoom" map-type-id="roadmap" :options="{ fullscreenControl: false }"
                     style="display:block; width: 100%; height: 100%" @click="onPlaceChange">
-                    <GmapMarker v-if="marker.position" :position="marker.position" />
+                    <template v-if="branchMarkers.length">
+                    <GmapMarker
+                        v-for="(marker, index) of branchMarkers"
+                        :key="index"
+                        :position="{ lat: marker.lat, lng: marker.lng }"
+                        :icon="marker.icon"
+                        :clickable="true"
+                        :draggable="false"
+                    />
+                    </template>
                 </GmapMap>
             </div>
         </div>
@@ -49,7 +58,8 @@
                     <div class="store-name">{{ branch.name }}</div>
                     <div class="store-meta">
                         <div class="left-side">
-                            <span class="city-name">{{ getLangSpecifiedString(branch.CITY.NAME_EN, branch.CITY.NAME_AR) }}</span>
+                            <span class="city-name">{{ getLangSpecifiedString(branch.CITY.NAME_EN, branch.CITY.NAME_AR)
+                                }}</span>
                             <!-- <span class="days">{{ branch.days }}</span> -->
                         </div>
 
@@ -236,7 +246,7 @@
                                                 </span>
                                                 <div class="add-btn" v-if="!freeProductLoading">
                                                     <button @click="addDiscountProductToCart(product)">{{ $t('add')
-                                                        }}</button>
+                                                    }}</button>
                                                 </div>
                                                 <div class="loader-section" v-else>
                                                     <div class="loader"></div>
@@ -272,7 +282,7 @@ import * as VueGoogleMaps from 'vue2-google-maps'
 import { EPharmacyService } from '../../services/e-pharmacy.service'
 import { userService } from '../../services'
 import { mapActions } from 'vuex'
-import { DELIVERY_TYPES, OFFER_TYPES, ROUTE_NAMES, BRANCH_STOCK_STATUSES } from '../../constants/epharmacy'
+import { DELIVERY_TYPES, OFFER_TYPES, ROUTE_NAMES, BRANCH_STOCK_STATUSES, GMAP_MARKER_COLORS } from '../../constants/epharmacy'
 
 export default {
     name: 'map-order',
@@ -285,7 +295,6 @@ export default {
         return {
             center: { lat: 24.7136, lng: 46.6753 },
             zoom: 13,
-            marker: { position: null, details: null },
             geocoder: null,
             addressText: '',
             addressType: 'other',
@@ -318,7 +327,7 @@ export default {
                 this.getCartByBranchId(+value);
             }
         },
-        showExpandBtn(branchId){
+        showExpandBtn(branchId) {
             const orderMode = userService.getOrderMode();
             return branchId == this.selectedBranchId && orderMode !== DELIVERY_TYPES.HOME_DELIVERY;
         },
@@ -338,7 +347,7 @@ export default {
                 return branch;
             })];
         },
-        showLocalBranchStatus(branchId){
+        showLocalBranchStatus(branchId) {
             return this.isBranchSelected(branchId) && this.products.length;
         },
         isCriteriaMetForSpecialOffer(product) {
@@ -552,7 +561,6 @@ export default {
                     const lat = pos.coords.latitude
                     const lng = pos.coords.longitude
                     this.center = { lat, lng }
-                    this.marker.position = { lat, lng }
                     this.userLocation = { lat, long: lng }
                     this.reverseGeocode(lat, lng)
                     this.getBranches()
@@ -568,7 +576,6 @@ export default {
         onPlaceChange(e) {
             const lat = e.latLng.lat()
             const lng = e.latLng.lng()
-            this.marker.position = { lat, lng }
             this.userLocation = { lat, long: lng }
             this.reverseGeocode(lat, lng)
             this.getBranches()
@@ -577,7 +584,6 @@ export default {
             if (!this.geocoder) return
             this.geocoder.geocode({ location: { lat, lng } }, (results, status) => {
                 if (status === 'OK' && results && results[0]) {
-                    this.marker.details = results[0]
                     this.addressText = results[0].formatted_address
                 }
             })
@@ -656,10 +662,10 @@ export default {
             return (+val).toFixed(2);
         },
         getBranchStatus(cartStatus) {
-            console.log(cartStatus, 'cart status')
             return {
                 label: cartStatus.replaceAll(' ', '-'),
                 class: cartStatus.split(' ')[0],
+                status: cartStatus
             }
         },
 
@@ -879,6 +885,29 @@ export default {
                 product.STOCK_QUANTITY = (product.STOCK_QUANTITY || 0) + 1;
             }
         },
+        getMarkerIcon(branch) {
+            let icon = '';
+            let color = '';
+            const branchStatus = (this.isBranchSelected(branch) && this.showLocalBranchStatus(branch.id)) ? this.selectedBranchStatus.status : branch.CART_STATUS;
+            if (branchStatus === BRANCH_STOCK_STATUSES.AVAILABLE) {
+                color = GMAP_MARKER_COLORS.GREEN;
+            } else if (branchStatus === BRANCH_STOCK_STATUSES.OUT_OF_STOCK) {
+                color = GMAP_MARKER_COLORS.RED;
+            } else {
+                color = GMAP_MARKER_COLORS.YELLOW;
+            }
+
+            icon = "data:image/svg+xml;charset=UTF-8," +
+                encodeURIComponent(`
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="${color}" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 2C8.14 2 5 5.14 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.86-3.14-7-7-7z"/>
+          </svg>`)
+
+            return {
+                url: icon,
+                scaledSize: new google.maps.Size(30, 30)
+            };
+        },
     },
     computed: {
         cartProducts() {
@@ -1043,6 +1072,18 @@ export default {
             } else {
                 return this.getBranchStatus(BRANCH_STOCK_STATUSES.AVAILABLE);
             }
+        },
+        isSelectedBranch(branch) {
+            return branch.id == this.selectedBranchId;
+        },
+        branchMarkers() {
+            return this.branches.map((branch) => {
+                return {
+                    lat: branch.lat,
+                    lng: branch.lng,
+                    icon: this.getMarkerIcon(branch)
+                }
+            })
         }
     },
     mounted() {
@@ -1681,9 +1722,10 @@ export default {
             font-size: 12px;
 
             .left-side {
-                .city-name{
+                .city-name {
                     color: #6AB654;
                 }
+
                 .store-meta .days {
                     margin-left: 8px;
                 }
