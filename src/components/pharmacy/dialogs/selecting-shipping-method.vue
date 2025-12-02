@@ -70,7 +70,7 @@
                 <span class="pin" aria-hidden="true"></span>
                 <span class="text">
                   {{ getLangSpecifiedString(item.NAME_EN, item.NAME_AR) }}
-                </span> b
+                </span>
               </span>
               <span class="right">
                 <div class="distance">
