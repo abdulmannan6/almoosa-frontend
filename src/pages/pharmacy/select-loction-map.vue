@@ -28,7 +28,9 @@
           class="search-input"
           :options="autocompleteOptions"
           @place_changed="onPlaceChanged"
+          @input="onInput"
           ref="autocomplete"
+          v-model="addressText"
         >
           <img src="../../assets/images/header/white-search.svg" />
           <input :placeholder="$t('searchLocation') " />
@@ -70,17 +72,17 @@
         />
       </div>
 
-      <!-- <div class="field">
-        <input
-          :placeholder="$t('address') || $t('profile.address')"
-          v-model="addressText"
-          disabled
-        />
-      </div> -->
+ 
 
-      <button class="confirm" @click="confirmLocation">
+      <!-- <button class="confirm" @click="confirmLocation">
         {{ $t('confirmLocation')}}
+      </button> -->
+          <button class="confirm" v-if="!isSubmissionLoading" @click="confirmLocation">
+        {{ $t('confirmLocation') }}
       </button>
+      <div class="loader-section" v-if="isSubmissionLoading">
+        <span class="loader"></span>
+      </div>
     </div>
   </div>
 </template>
@@ -98,11 +100,12 @@ export default {
   },
   data() {
     return {
+      isSubmissionLoading: false,
       center: { lat: 24.7136, lng: 46.6753 },
       zoom: 13,
       marker: { position: null, details: null },
       geocoder: null,
-      addressText: '',
+      addressText: 'Enter your address',
       addressType: 'other',
       otherType: '',
       autocompleteOptions: { fields: ['formatted_address', 'geometry', 'address_components'] },
@@ -123,6 +126,10 @@ export default {
     }
   },
   methods: {
+
+     onInput(e) {
+    this.addressText = e.target.value || '';
+  },
     tryGetUserLocation() {
       if (navigator.geolocation) {
         navigator.geolocation.getCurrentPosition((pos) => {
@@ -213,7 +220,12 @@ export default {
       }
     },
     confirmLocation() {
-      if (!this.marker.position) return
+      // if (!this.marker.position) return
+         if (!this.marker.position) {
+        this.isSubmissionLoading = false;
+        return;
+      }
+      this.isSubmissionLoading = true;
       const payload = this.buildAddressPayload()
       EPharmacyService.createUserAddress(payload).then((resp) => {
         const { status } = resp.data || {}
@@ -222,7 +234,9 @@ export default {
           this.$emit('confirm', payload)
           this.$router.back()
         }
-      })
+      }).finally(() => {
+          this.isSubmissionLoading = false;
+        });
     },
   },
 }
@@ -233,6 +247,36 @@ export default {
   position: relative;
   width: 100%;
   height: 100vh;
+
+
+   .loader-section {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding-top: 1em;
+
+    .loader {
+      width: 40px;
+      height: 40px;
+      border: 5px solid #6ab654;
+      border-bottom-color: transparent;
+      border-radius: 50%;
+      display: inline-block;
+      box-sizing: border-box;
+      animation: rotation 1s linear infinite;
+    }
+
+    @keyframes rotation {
+      0% {
+        transform: rotate(0deg);
+      }
+
+      100% {
+        transform: rotate(360deg);
+      }
+    }
+  }
 
   .map-wrapper {
     position: absolute;
@@ -413,3 +457,14 @@ export default {
   }
 }
 </style>
+
+
+
+
+     <!-- <div class="field">
+        <input
+          :placeholder="$t('address') || $t('profile.address')"
+          v-model="addressText"
+          disabled
+        />
+      </div> -->
