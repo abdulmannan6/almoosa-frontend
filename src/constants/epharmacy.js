@@ -106,7 +106,8 @@ export const ROUTE_NAMES = {
     ADD_TO_CART: 'Add To Cart',
     SELECT_LOCATION_MAP: 'Select Location Map',
     MAP_ORDER: "Map Order",
-    DELIVERY_METHOD: 'Delivery Method'
+    DELIVERY_METHOD: 'Delivery Method',
+    PHARMACY_DASHBOARD: 'Pharmacy Dashboard'
 }
 
 export const BRANCH_STOCK_STATUSES = {

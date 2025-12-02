@@ -43,7 +43,8 @@
                 <div class="pill out"><span class="dot"></span>{{ $t('outOfStock') }}</div>
             </div>
 
-            <div class="section-title">{{ isHomeDeliveryMode() ? $t('selectDeliveryStore') : $t('selectPickupStore') }}</div>
+            <div class="section-title">{{ isHomeDeliveryMode() ? $t('selectDeliveryStore') : $t('selectPickupStore') }}
+            </div>
             <div class="section-sub">{{ $t('choosePharmacyFromListOrMap') }}</div>
 
             <div class="store-list" v-if="branches.length">
@@ -70,7 +71,7 @@
                     <div class="store-meta">
                         <div class="left-side">
                             <span class="city-name">{{ getLangSpecifiedString(branch.CITY.NAME_EN, branch.CITY.NAME_AR)
-                            }}</span>
+                                }}</span>
                             <!-- <span class="days">{{ branch.days }}</span> -->
                         </div>
 
@@ -262,7 +263,7 @@
                                                 </span>
                                                 <div class="add-btn" v-if="!freeProductLoading">
                                                     <button @click="addDiscountProductToCart(product)">{{ $t('add')
-                                                        }}</button>
+                                                    }}</button>
                                                 </div>
                                                 <div class="loader-section" v-else>
                                                     <div class="loader"></div>
@@ -359,7 +360,7 @@ export default {
             const orderMode = userService.getOrderMode();
             return branchId == this.selectedBranchId && !this.isHomeDeliveryMode();
         },
-        isHomeDeliveryMode(){
+        isHomeDeliveryMode() {
             const orderMode = userService.getOrderMode();
             return orderMode === DELIVERY_TYPES.HOME_DELIVERY;
         },
@@ -934,13 +935,17 @@ export default {
         getMarkerIcon(branch) {
             let icon = '';
             let color = '';
-            const branchStatus = (this.isBranchSelected(branch.id) && this.showLocalBranchStatus(branch.id)) ? this.selectedBranchStatus.status : branch.CART_STATUS;
-            if (branchStatus === BRANCH_STOCK_STATUSES.AVAILABLE) {
+            if (this.isHomeDeliveryMode()) {
                 color = GMAP_MARKER_COLORS.GREEN;
-            } else if (branchStatus === BRANCH_STOCK_STATUSES.OUT_OF_STOCK) {
-                color = GMAP_MARKER_COLORS.RED;
             } else {
-                color = GMAP_MARKER_COLORS.YELLOW;
+                const branchStatus = (this.isBranchSelected(branch.id) && this.showLocalBranchStatus(branch.id)) ? this.selectedBranchStatus.status : branch.CART_STATUS;
+                if (branchStatus === BRANCH_STOCK_STATUSES.AVAILABLE) {
+                    color = GMAP_MARKER_COLORS.GREEN;
+                } else if (branchStatus === BRANCH_STOCK_STATUSES.OUT_OF_STOCK) {
+                    color = GMAP_MARKER_COLORS.RED;
+                } else {
+                    color = GMAP_MARKER_COLORS.YELLOW;
+                }
             }
 
             icon = "data:image/svg+xml;charset=UTF-8," +

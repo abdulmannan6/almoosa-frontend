@@ -11,10 +11,10 @@
     </div>
 
     <div class="before-search">
-      <div class="shipping-trigger" @click="toggleOrderModeDialog()">
+      <div class="shipping-trigger" @click="handleOpenOrderModeDialog">
         <span class="loc-icon" aria-hidden="true"></span>
         <span class="label">{{ shippingLabel }}</span>
-        <span class="chev" aria-hidden="true"></span>
+        <span class="chev" aria-hidden="true" v-if="canOpenOrderModeDialog()"></span>
       </div>
     </div>
     <div class="middle-section">
@@ -378,7 +378,7 @@ import { EPharmacyService, userService } from "../../services";
 import Notifications from "../notifications";
 import ChangePasswordModal from "../../pages/change-password-modal.vue";
 import SelectingShippingMethod from "./dialogs/selecting-shipping-method.vue";
-import { DELIVERY_TYPES } from "../../constants/epharmacy";
+import { DELIVERY_TYPES, ROUTE_NAMES } from "../../constants/epharmacy";
 export default {
   name: "Search",
   data() {
@@ -446,6 +446,19 @@ export default {
         count = parseInt(count, 10) || 0;
         this.setSupportUnreadCount(count);
       })
+    },
+    canOpenOrderModeDialog(){
+      const allowedRoutes = [
+        ROUTE_NAMES.ADD_TO_CART,
+        ROUTE_NAMES.PHARMACY_DASHBOARD,
+      ]
+
+      return allowedRoutes.includes(this.$route.name);
+    },
+    handleOpenOrderModeDialog(){
+      if(this.canOpenOrderModeDialog()){
+        this.toggleOrderModeDialog();
+      }
     },
     isAuthenticatedUser() {
       return userService.isAuthenticatedUser();

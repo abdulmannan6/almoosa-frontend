@@ -1,6 +1,6 @@
 <template>
   <div class="shipping-overlay">
-    <div class="dialog" :class="{ 'dialog-height': !isUserAuthenticated  && !addresses.length && !branches.length  }">
+    <div class="dialog" :class="{ 'short-dialog': keepDialogShort }">
       <div class="dialog__header">
         <div class="title-area">
           <h3>{{ $t('selectMethodTitle') }}</h3>
@@ -25,7 +25,12 @@
           <span class="label">{{ $t('storePickup') }}</span>
         </button>
       </div>
-      <div v-if="selectedMode === deliveryTypes.HOME_DELIVERY" class="options auth-cta">
+      <div v-if="(selectedMode === deliveryTypes.HOME_DELIVERY && !isLoading)" class="options auth-cta">
+        <button type="button" class="option add-new" @click="goToAddAddress()">
+          <span class="left">
+            <span class="text">{{ $t('addNewAddress') }}</span>
+          </span>
+        </button>
         <button class="cta" type="button" @click="goToSignIn" v-if="!isUserAuthenticated">
           {{ $t('signinToViewAddress') }}
         </button>
@@ -55,11 +60,6 @@
                 <path d="M20 6L9 17l-5-5" fill="none" stroke="currentColor" stroke-width="2" />
               </svg>
             </span> -->
-          </button>
-          <button type="button" class="option add-new" @click="goToAddAddress()">
-            <span class="left">
-              <span class="text">{{ $t('addNewAddress') }}</span>
-            </span>
           </button>
         </div>
         <div class="options" v-else>
@@ -246,7 +246,7 @@ export default {
           if (centralizedBranch) {
             if (typeof centralizedBranch !== 'number') {
               this.setDeliveryBranch(centralizedBranch);
-            }else{
+            } else {
               userService.removeDeliveryBranch();
             }
             this.setDeliveryAddress(address);
@@ -335,6 +335,13 @@ export default {
   computed: {
     isUserAuthenticated() {
       return userService.isAuthenticatedUser();
+    },
+    keepDialogShort(){
+      if(this.selectedMode === DELIVERY_TYPES.HOME_DELIVERY){
+        return !this.addresses.length;
+      }else{
+        return !this.branches.length;
+      }
     },
     deliveryTypes() {
       return DELIVERY_TYPES
@@ -520,8 +527,9 @@ $soft: #f4f6f8;
     border-radius: 20px;
     overflow: auto;
     box-shadow: 0 10px 30px rgba(0, 0, 0, .15);
-    &.dialog-height {
-      height: 37vh;
+
+    &.short-dialog {
+      height: 340px;
     }
 
     .auth-cta {
@@ -685,9 +693,9 @@ $soft: #f4f6f8;
     }
 
     &__footer {
-      border-top: 1px solid $border;
+      /* border-top: 1px solid $border; */
       padding: 14px 16px;
-      background: #fafafa;
+      /* background: #fafafa; */
     }
 
     .cta {
