@@ -1551,6 +1551,9 @@
   "allowLocAccessToGetDirections": "يرجى السماح بالوصول إلى الموقع للحصول على الاتجاهات",
   "allowLocAccessToGetBranches": "يرجى السماح بالوصول إلى الموقع لعرض الفروع",
   "deliveryNotAvailableInYourArea": "التوصيل غير متاح في منطقتك",
-  "pickupDistanceWarning": "مسافة الاستلام أكبر من {distance} KM. هل أنت متأكد أنك تريد المتابعة؟",
-  "selectDeliveryStore": "اختر متجر التوصيل"
+  "pickupDistanceLimitWarning": "الفرع الذي اخترته بعيد جدًا عن موقعك الحالي. هل أنت متأكد أنك تريد المتابعة؟",
+  "selectDeliveryStore": "اختر متجر التوصيل",
+  "branchesList": "قائمة الفروع",
+  "productAvailabilityDifferWarning": "هذا العرض متوفر في الفروع التالية.",
+  "seeBranches": "عرض الفروع"
 }

@@ -59,6 +59,11 @@
               </div>
               <div class="offer-detail" v-html="offerTitle()" :class="{ link: canGoToOffer() }"
                 @click="goToOfferDetail"></div>
+              <div class="branches-button">
+                <button @click="toggleBranchesDialog">
+                  {{ $t('seeBranches') }}
+                </button>
+              </div>
             </div>
             <div class="brand-info" v-if="showBrand()">
               <span class="brand-title"> {{ $t("brand") }}: </span>
@@ -157,7 +162,7 @@
           </div> -->
         </div>
 
-        <div >
+        <div>
           <div class="header-left" v-if="similarProducts.length">
             <span>{{ $t('similar-products') }}</span>
           </div>
@@ -187,21 +192,9 @@
           </div>
         </div>
 
-        <!-- <div v-else>
-          <div class="products-wrapper" :class="{ short: relatedProducts && relatedProducts.length < 5 }"
-            v-if="relatedProducts && relatedProducts.length">
-            <div class="particular-product" v-for="(product, index) of relatedProducts"
-              :key="product.PRODUCT_ID || index">
-              <ProductCard :product="product" />
-            </div>
-          </div>
-
-          <div class="products-wrapper" v-else-if="isLoading">
-            <div class="particular-product" v-for="product of shimmerProducts" :key="product">
-              <ShimmerProductCard />
-            </div>
-          </div>
-        </div> -->
+        <template v-if="showBranchesPopup">
+          <OfferBranches :branches="product.OFFER_BRANCHES" @onClose="toggleBranchesDialog"/>
+        </template>
       </div>
 
     </div>
@@ -214,11 +207,13 @@ import { mapActions } from "vuex";
 import { EPharmacyService, userService } from "../../services";
 import { APP_LANGUAGES, OFFER_TYPES } from "../../constants/epharmacy";
 import ShimmerProductCard from "../../components/pharmacy/shimmer-product-card.vue";
+import OfferBranches from "../../components/pharmacy/dialogs/offer-branches.vue";
 
 export default {
   components: {
     ProductCard,
-    ShimmerProductCard
+    ShimmerProductCard,
+    OfferBranches
   },
   data() {
     return {
@@ -255,17 +250,9 @@ export default {
       product: {},
       isLoading: false,
       similarProducts: [],
-      shimmerProducts: [1, 2, 3, 4, 5, 6]
+      shimmerProducts: [1, 2, 3, 4, 5, 6],
+      showBranchesPopup: false
     };
-  },
-  watch: {
-    "$route.query"(query) {
-      this.product = {};
-      this.productId = query.id;
-      this.getProductDetail();
-      this.getRelatedProducts();
-      if (userService.isAuthenticatedUser()) this.viewProductDetail();
-    },
   },
   methods: {
     ...mapActions("pharmacy", ["setCart", "clearCart", 'addCartProduct']),
@@ -278,6 +265,9 @@ export default {
         name: 'Product Detail',
         query: { id }
       })
+    },
+    toggleBranchesDialog(){
+      this.showBranchesPopup = !this.showBranchesPopup;
     },
     isCriteriaMetForSpecialOffer() {
       let purchaseAmount = 0;
@@ -531,26 +521,26 @@ export default {
       // Get order type and location from user service
       const orderMode = userService.getOrderMode();
       const deliveryAddress = userService.getDeliveryAddress();
-      
+
       // Build query parameters
       const queryParams = [];
-      
+
       // Add order type if available
       if (orderMode) {
         queryParams.push(`orderType=${orderMode}`);
       }
-      
+
       // Add location if available
       if (deliveryAddress && deliveryAddress.LATITUDE && deliveryAddress.LONGITUDE) {
         queryParams.push(`lat=${deliveryAddress.LATITUDE}`);
         queryParams.push(`long=${deliveryAddress.LONGITUDE}`);
       }
-      
+
       // Add offerId if available
       if (this.offerId) {
         queryParams.push(`offerId=${this.offerId}`);
       }
-      
+
       const query = queryParams.length > 0 ? '?' + queryParams.join('&') : "";
       EPharmacyService.getProductById(this.productId, query).then((resp) => {
         const status = resp.data.status;
@@ -813,6 +803,15 @@ export default {
       return `${this.formatProductPrice(price)}`;
     },
   },
+  watch: {
+    "$route.query"(query) {
+      this.product = {};
+      this.productId = query.id;
+      this.getProductDetail();
+      this.getRelatedProducts();
+      if (userService.isAuthenticatedUser()) this.viewProductDetail();
+    },
+  },
   mounted() {
     this.productId = this.$route.query.id;
     this.offerId = this.$route.query.offerId;
@@ -822,7 +821,7 @@ export default {
     }
     this.getProductDetail();
     this.getRelatedProducts();
-    if (userService.isAuthenticatedUser()) this.viewProductDetail();
+    // if (userService.isAuthenticatedUser()) this.viewProductDetail();
   },
 };
 </script>
@@ -834,6 +833,21 @@ export default {
   display: flex;
   flex-direction: column;
   gap: 2em;
+
+  .branches-button {
+    padding-left: 1.5rem;
+
+    button {
+      background: #6ab654;
+      color: white;
+      width: 90px;
+      height: 25px;
+      font-size: 10px;
+      border: none;
+      outline: none;
+      border-radius: 200px;
+    }
+  }
 
   .header-left {
     margin-bottom: 1rem;

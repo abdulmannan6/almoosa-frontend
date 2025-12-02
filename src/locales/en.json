@@ -1460,6 +1460,9 @@
 "allowLocAccessToGetDirections": "Please allow location access to get directions",
 "allowLocAccessToGetBranches": "Please allow location access to get branches",
 "deliveryNotAvailableInYourArea": "Delivery is not available in your area",
-"pickupDistanceLimitWarning": "Pickup distance is more than {distance} KM. Are you sure you want to continue?",
-"selectDeliveryStore": "Select Delivery store"
+"pickupDistanceLimitWarning": "The branch you selected is too far from your current location. Are you sure you want to continue?",
+"selectDeliveryStore": "Select Delivery store",
+"branchesList": "Branches List",
+"productAvailabilityDifferWarning": "This offer is available at the following branches.",
+"seeBranches": "See branches"
 }
