@@ -37,13 +37,13 @@
                 <span>{{ $t('selectBranch') }}</span>
             </div>
 
-            <div class="legend">
+            <div class="legend" v-if="!isHomeDeliveryMode()">
                 <div class="pill available"><span class="dot"></span>{{ $t('available') }}</div>
                 <div class="pill partially"><span class="dot"></span>{{ $t('partiallyAvailable') }}</div>
                 <div class="pill out"><span class="dot"></span>{{ $t('outOfStock') }}</div>
             </div>
 
-            <div class="section-title">{{ $t('selectPickupStore') }}</div>
+            <div class="section-title">{{ isHomeDeliveryMode() ? $t('selectDeliveryStore') : $t('selectPickupStore') }}</div>
             <div class="section-sub">{{ $t('choosePharmacyFromListOrMap') }}</div>
 
             <div class="store-list" v-if="branches.length">
@@ -55,10 +55,10 @@
                         <div class="select-dot" :class="{ active: isBranchSelected(branch.id) }"></div>
                         <div class="distance">{{ branch.distance }} km</div>
                         <div v-if="branch.nearest" class="nearest">{{ $t('nearestToYou') }}</div>
-                        <div class="direction-btn">
+                        <div class="direction-btn" v-if="!isHomeDeliveryMode()">
                             <button @click="getDirections(branch)">{{ $t('getDirections') }}</button>
                         </div>
-                        <div class="status"
+                        <div class="status" v-if="!isHomeDeliveryMode()"
                             :class="showLocalBranchStatus(branch.id) ? selectedBranchStatus.class : branch.status">
                             <span class="dot"></span>
                             <span>{{ showLocalBranchStatus(branch.id) ? $t(selectedBranchStatus.label) :
@@ -357,7 +357,11 @@ export default {
         },
         showExpandBtn(branchId) {
             const orderMode = userService.getOrderMode();
-            return branchId == this.selectedBranchId && orderMode !== DELIVERY_TYPES.HOME_DELIVERY;
+            return branchId == this.selectedBranchId && !this.isHomeDeliveryMode();
+        },
+        isHomeDeliveryMode(){
+            const orderMode = userService.getOrderMode();
+            return orderMode === DELIVERY_TYPES.HOME_DELIVERY;
         },
         getDirections(branch) {
             const { LAT, LNG } = branch;

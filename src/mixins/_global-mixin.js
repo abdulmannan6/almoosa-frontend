@@ -960,7 +960,6 @@ export default {
         isShippingInfoValid() {
             const orderMode = userService.getOrderMode();
             const deliveryAddress = userService.getDeliveryAddress();
-            const deliveryBranch = userService.getDeliveryBranch();
             return orderMode &&
                 ((orderMode === DELIVERY_TYPES.HOME_DELIVERY && deliveryAddress) ||
                     (orderMode === DELIVERY_TYPES.PICKUP))

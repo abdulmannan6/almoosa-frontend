@@ -237,7 +237,12 @@ export default {
       this.$router.push({ name: 'Categorized Products', query: { ...category } })
     },
     validateShippingInfo(){
-      if(this.$route.name !== ROUTE_NAMES.SELECT_LOCATION_MAP){
+      const notTriggerRoutes = [
+        ROUTE_NAMES.SELECT_LOCATION_MAP,
+        ROUTE_NAMES.ADD_TO_CART,
+        ROUTE_NAMES.DELIVERY_METHOD,
+      ]
+      if(!notTriggerRoutes.includes(this.$route.name)){
         const isShippingInfoValid = this.isShippingInfoValid();
         if(!isShippingInfoValid) this.toggleOrderModeDialog();
       }

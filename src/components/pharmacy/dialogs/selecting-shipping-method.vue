@@ -26,11 +26,6 @@
         </button>
       </div>
       <div v-if="selectedMode === deliveryTypes.HOME_DELIVERY" class="options auth-cta">
-        <button type="button" class="option add-new" @click="goToAddAddress()">
-          <span class="left">
-            <span class="text">{{ $t('addNewAddress') }}</span>
-          </span>
-        </button>
         <button class="cta" type="button" @click="goToSignIn" v-if="!isUserAuthenticated">
           {{ $t('signinToViewAddress') }}
         </button>
@@ -60,6 +55,11 @@
                 <path d="M20 6L9 17l-5-5" fill="none" stroke="currentColor" stroke-width="2" />
               </svg>
             </span> -->
+          </button>
+          <button type="button" class="option add-new" @click="goToAddAddress()">
+            <span class="left">
+              <span class="text">{{ $t('addNewAddress') }}</span>
+            </span>
           </button>
         </div>
         <div class="options" v-else>
@@ -263,7 +263,7 @@ export default {
               this.setOrderMode(this.selectedMode);
               this.toggleOrderModeDialog();
             } else {
-              const title = this.$t('pickupDistanceLimitWarning', {distance: this.pickupDistanceLimit});
+              const title = this.$t('pickupDistanceLimitWarning', { distance: this.pickupDistanceLimit });
               this.confirmModal(title, this.$t('yes'), this.$t('no')).then((confirm) => {
                 if (confirm.value) {
                   this.setDeliveryBranch(branch);
@@ -273,6 +273,7 @@ export default {
               })
             }
           } else {
+            this.setOrderMode(this.selectedMode);
             this.removeDeliveryBranch();
             this.toggleOrderModeDialog();
           }
@@ -288,11 +289,14 @@ export default {
         const response = await EPharmacyService.getBranches(query);
         const { status = false, data = {} } = response.data || {};
         if (status) {
-          const { branches: items = [], pickup_distance = 0 } = data || {};
-          this.pickupDistanceLimit = pickup_distance;
+          const { branches: items = [] } = data || {};
+          console.log(items, 'items');
+          // this.pickupDistanceLimit = pickup_distance;
           if (items.length) {
             if (items.length == 1) {
               const branch = items[0];
+              console.log(branch, 'branch');
+              console.log(items.length, 'got into 1');
               if (branch.IS_CENTRALIZED) {
                 return branch;
               } else {

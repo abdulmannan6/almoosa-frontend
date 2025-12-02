@@ -929,8 +929,12 @@ export default {
       return product.OFFER_TYPE.match(/^BUY_(\d+)_GET_(\d+)$/)
     },
     getCart() {
+      const orderMode = userService.getOrderMode();
       const branch = userService.getDeliveryBranch();
-      let query = `?branchIds=${branch.ID}`;
+      let query = '';
+      if(branch && orderMode === DELIVERY_TYPES.PICKUP){
+        query = `?branchIds=${branch.ID}`;
+      }
       EPharmacyService.getCart(query).then((resp) => {
         const { status, data = null } = resp.data;
         if (status && data) {

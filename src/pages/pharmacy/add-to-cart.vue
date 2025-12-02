@@ -530,7 +530,6 @@ export default {
       currentPaymentMethod: "hyperpay",
       cmsSettingsKey: null,
       pendingCmsKey: null,
-      orderMode: userService.getOrderMode(),
       isLoading: false
     };
   },
@@ -1157,9 +1156,10 @@ export default {
       this.imageToPreview = imageToPreview;
     },
     getCart() {
+      const orderMode = userService.getOrderMode();
       const branch = userService.getDeliveryBranch();
       let query = '';
-      if (branch && branch.ID) {
+      if (branch && orderMode === DELIVERY_TYPES.PICKUP) {
         query = `?branchIds=${branch.ID}`;
       }
       this.isLoading = true;
@@ -1401,7 +1401,8 @@ export default {
     ...mapGetters("pharmacy", ["orderData", 'orderMode', 'userLocation', 'deliveryBranch', 'deliveryAddress']),
 
     showFreeDeliveryBanner() {
-      if (this.orderMode === DELIVERY_TYPES.PICKUP) {
+      const orderMode = userService.getOrderMode();
+      if (orderMode === DELIVERY_TYPES.PICKUP) {
         const branch = this.deliveryBranch || userService.getDeliveryBranch();
         return !!(branch && (branch.ID || branch.id));
       }
