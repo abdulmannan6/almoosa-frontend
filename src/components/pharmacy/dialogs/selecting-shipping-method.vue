@@ -246,6 +246,8 @@ export default {
           if (centralizedBranch) {
             if (typeof centralizedBranch !== 'number') {
               this.setDeliveryBranch(centralizedBranch);
+            }else{
+              userService.removeDeliveryBranch();
             }
             this.setDeliveryAddress(address);
             this.setOrderMode(this.selectedMode);
@@ -262,6 +264,7 @@ export default {
               this.setDeliveryBranch(branch);
               this.setOrderMode(this.selectedMode);
               this.toggleOrderModeDialog();
+              userService.removeDeliveryAddress();
             } else {
               const title = this.$t('pickupDistanceLimitWarning', { distance: this.pickupDistanceLimit });
               this.confirmModal(title, this.$t('yes'), this.$t('no')).then((confirm) => {
@@ -269,6 +272,7 @@ export default {
                   this.setDeliveryBranch(branch);
                   this.setOrderMode(this.selectedMode);
                   this.toggleOrderModeDialog();
+                  userService.removeDeliveryAddress();
                 }
               })
             }
@@ -276,6 +280,7 @@ export default {
             this.setOrderMode(this.selectedMode);
             this.removeDeliveryBranch();
             this.toggleOrderModeDialog();
+            userService.removeDeliveryAddress();
           }
         }
 
