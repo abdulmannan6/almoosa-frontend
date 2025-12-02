@@ -1,6 +1,6 @@
 <template>
   <div class="shipping-overlay">
-    <div class="dialog" :class="{ 'dialog-height': !isUserAuthenticated }">
+    <div class="dialog" :class="{ 'dialog-height': !isUserAuthenticated  && !addresses.length && !branches.length  }">
       <div class="dialog__header">
         <div class="title-area">
           <h3>{{ $t('selectMethodTitle') }}</h3>
