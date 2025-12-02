@@ -713,9 +713,14 @@ export default {
         },
 
         getBranches() {
-            let query = `?lat=${this.userLocation.lat}&long=${this.userLocation.long}&getCartInfo=1`;
+            let query = `?getCartInfo=1`;
             const orderMode = userService.getOrderMode();
-            if (orderMode === DELIVERY_TYPES.HOME_DELIVERY) query += `&isCentralized=1`;
+            if (orderMode === DELIVERY_TYPES.HOME_DELIVERY) {
+                const {LATITUDE, LONGITUDE } = userService.getDeliveryAddress();
+                query += `&lat=${LATITUDE}&long=${LONGITUDE}&isCentralized=1`;
+            }else{
+                query += `&lat=${this.userLocation.lat}&long=${this.userLocation.long}`
+            }
             this.isLoading = true;
             this.branches = [];
             this.selectedBranchId = null;

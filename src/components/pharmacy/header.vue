@@ -137,9 +137,9 @@
         </div>
       </div>
     </div>
-    <template v-if="openOrderModeDialog">
+    <!-- <template v-if="openOrderModeDialog">
       <selecting-shipping-method @location-updated="onLocationUpdated" />
-    </template>
+    </template> -->
   </div>
 </template>
 
@@ -707,6 +707,9 @@ export default {
       this.removeUserInfo();
       this.removeFCMToken();
       userService.removeGuestId();
+      userService.removeDeliveryAddress();
+      userService.removeDeliveryBranch();
+      userService.removeOrderMode();
       this.clearCart();
       this.clearCartProducts();
       this.navigateTo({ name: "Login Dashboard" });

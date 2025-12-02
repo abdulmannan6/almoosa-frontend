@@ -25,16 +25,6 @@
           <span class="label">{{ $t('storePickup') }}</span>
         </button>
       </div>
-      <div v-if="(selectedMode === deliveryTypes.HOME_DELIVERY && !isLoading)" class="options auth-cta">
-        <button type="button" class="option add-new" @click="goToAddAddress()">
-          <span class="left">
-            <span class="text">{{ $t('addNewAddress') }}</span>
-          </span>
-        </button>
-        <button class="cta" type="button" @click="goToSignIn" v-if="!isUserAuthenticated">
-          {{ $t('signinToViewAddress') }}
-        </button>
-      </div>
 
       <div class="list-section" v-if="!isLoading">
         <div class="list-section__header">
@@ -90,6 +80,17 @@
             </span> -->
           </button>
         </div>
+      </div>
+
+      <div v-if="(selectedMode === deliveryTypes.HOME_DELIVERY && !isLoading)" class="options auth-cta">
+        <button type="button" class="option add-new" @click="goToAddAddress()">
+          <span class="left">
+            <span class="text">{{ $t('addNewAddress') }}</span>
+          </span>
+        </button>
+        <button class="cta" type="button" @click="goToSignIn" v-if="!isUserAuthenticated">
+          {{ $t('signinToViewAddress') }}
+        </button>
       </div>
 
       <div class="loader-section" v-if="isLoading">
@@ -208,7 +209,7 @@ export default {
       this.selectedMode = mode;
       if (this.selectedMode === DELIVERY_TYPES.HOME_DELIVERY) {
         if (!this.addresses.length && this.isUserAuthenticated) this.getUserAddresses();
-        this.userLocation = { lat: 0, long: 0 };
+        // this.userLocation = { lat: 0, long: 0 };
         this.selectedBranch = null;
       } else {
         if (!this.branches.length) this.getBranches();
@@ -336,10 +337,10 @@ export default {
     isUserAuthenticated() {
       return userService.isAuthenticatedUser();
     },
-    keepDialogShort(){
-      if(this.selectedMode === DELIVERY_TYPES.HOME_DELIVERY){
+    keepDialogShort() {
+      if (this.selectedMode === DELIVERY_TYPES.HOME_DELIVERY) {
         return !this.addresses.length;
-      }else{
+      } else {
         return !this.branches.length;
       }
     },
