@@ -70,7 +70,7 @@
                 <span class="pin" aria-hidden="true"></span>
                 <span class="text">
                   {{ getLangSpecifiedString(item.NAME_EN, item.NAME_AR) }}
-                </span>
+                </span> b
               </span>
               <span class="right">
                 <div class="distance">
@@ -520,6 +520,9 @@ $soft: #f4f6f8;
     border-radius: 20px;
     overflow: auto;
     box-shadow: 0 10px 30px rgba(0, 0, 0, .15);
+    &.dialog-height {
+      height: 37vh;
+    }
 
     .auth-cta {
       margin: 1rem;
