@@ -1640,9 +1640,10 @@ export default {
         : [...this.homeDeliverySubOptions];
     },
     isMyDistanceMoreThanMaxDistance() {
-      return (
-        this.myDistanceFromPharmacy > this.deliverySettings.maxAreaOfDelivery
-      );
+      // return (
+      //   this.myDistanceFromPharmacy > this.deliverySettings.maxAreaOfDelivery
+      // );
+      return false;
     },
     voucherCashback() {
       let cashback = 0;
