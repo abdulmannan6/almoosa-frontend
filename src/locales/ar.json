@@ -1555,5 +1555,9 @@
   "selectDeliveryStore": "اختر متجر التوصيل",
   "branchesList": "قائمة الفروع",
   "productAvailabilityDifferWarning": "هذا العرض متوفر في الفروع التالية.",
-  "seeBranches": "عرض الفروع"
+  "seeBranches": "عرض الفروع",
+  "supportComplaints":"الدعم والشكاوى",
+ "pharmacyChatSupport": "دعم دردشة الصيدلية",
+ "requestOrder":"طلب الطلب"
+
 }
