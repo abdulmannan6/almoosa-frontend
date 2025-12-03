@@ -4,7 +4,6 @@
       <span class="loader"></span>
     </div>
 
-    <!-- THIS IS SEARCH BAR WTTH SEARCH ICON  -->
     <div class="filters-container-upper">
       <div class="search-box1 full-width w500">
         <div class="search-icon" @click="handleSearch">
@@ -18,15 +17,19 @@
     </div>
 
     <div class="button-section">
-      <button @click="handleOpenCreateDialog()">{{ $t('createNewTicket') }}</button>
+      <div class="left-buttons">
+        <button class="buttons" :class="activeTab === 'complain' ? 'green-btn' : ''" @click="setActive('complain')">{{ $t('supportComplaints') }}</button>
+        <button class="buttons" :class="activeTab === 'order' ? 'green-btn' : ''" @click="setActive('order')">{{ $t('pharmacyChatSupport') }}</button>
+      </div>
+      <button v-if="activeTab === 'complain'" @click="handleOpenCreateDialog()">{{ $t('createNewTicket') }}</button>
+      <button v-if="activeTab === 'order'" @click="handleOpenCreateDialog()">{{ $t('requestOrder') }}</button>
     </div>
-
 
     <div class="table-section">
       <table>
         <tr class="light-gray">
           <th>{{ $t('ticketID') }} </th>
-          <th>{{ $t('subject') }}</th>
+          <th v-if="activeTab==='complain'">{{ $t('subject') }}</th>
           <th>{{ $t('status') }}</th>
           <th>{{ $t('lastUpdated') }} </th>
           <th>{{ $t('description') }}</th>
@@ -35,7 +38,7 @@
         <template v-for="(ticket, index) of tickets">
           <tr class="solid">
             <td>#{{ ticket.ID }}</td>
-            <td>{{ ticket.SUBJECT }}</td>
+            <td v-if="activeTab==='complain'">{{ ticket.SUBJECT }}</td>
 
             <td class="status-tile">
               <div :class="getStatusColor(ticket.STATUS)"></div>
@@ -130,7 +133,9 @@
         class="my-0 justify-content-end" v-if="getPerPageSelection" @change="onPageChange"></b-pagination>
     </div>
     <template v-if="showCreateDialog">
-      <CreateTicket @onClose="handleCloseTicketDialog($event)" />
+      <CreateTicket
+      :type="activeTab" 
+      @onClose="handleCloseTicketDialog($event)" />
     </template>
   </div>
 </template>
@@ -145,6 +150,9 @@ export default {
   components: { CreateTicket },
   data() {
     return {
+      activeTab: 'complain',
+
+
       initialLoading: true,
       expandedRows: [],
       searchQuery: "",
@@ -187,7 +195,11 @@ export default {
     }
   },
   methods: {
+    setActive(tab) {
+      this.activeTab = tab;
+      this.getSupportTickets(1, true);
 
+    },
     formatString(str) {
       return str
         .split('_')
@@ -295,7 +307,7 @@ export default {
     getSupportTickets(currentPage = 1, isInitial = false) {
       if (isInitial) this.initialLoading = true;
       this.currentPage = currentPage;
-      let query = `?page=${this.currentPage}&perPage=${this.getPerPageSelection}`;
+      let query = `?page=${this.currentPage}&perPage=${this.getPerPageSelection}&type=${this.activeTab}`;
       if (this.searchQuery) {
         query += `&search=${this.searchQuery}`;
       }
@@ -619,7 +631,34 @@ export default {
   .button-section {
     display: flex;
     align-items: center;
-    justify-content: end;
+    justify-content: space-between;
+    gap: 1em;
+
+    .left-buttons {
+      display: flex;
+      gap: .5em;
+
+      .buttons {
+        width: 210px;
+        height: 46px;
+        font-size: 16px;
+        font-weight: 400;
+        color: white;
+        border-radius: 37px;
+        background: #E8E8E8;
+        color: black;
+      
+        border: none;
+        outline: none;
+
+        &.green-btn {
+          background: #6AB654;
+          color: white;
+
+        }
+      }
+
+    }
 
     button {
       width: 160px;

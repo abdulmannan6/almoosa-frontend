@@ -1465,5 +1465,7 @@
 "branchesList": "Branches List",
 "productAvailabilityDifferWarning": "This offer is available at the following branches.",
 "seeBranches": "See branches",
-"noSlotsCurrentlyAvailable": "No slots are available at the selected time. Please choose the next available slot."
+"supportComplaints":"Support & Complaints",
+"pharmacyChatSupport": "Pharmacy Chat Support",
+"requestOrder":"Request Order"
 }

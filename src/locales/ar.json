@@ -1556,5 +1556,7 @@
   "branchesList": "قائمة الفروع",
   "productAvailabilityDifferWarning": "هذا العرض متوفر في الفروع التالية.",
   "seeBranches": "عرض الفروع",
-  "noSlotsCurrentlyAvailable": " لا توجد أوقات متاحة في الوقت المحدد. يرجى اختيار أقرب وقت متاح."
+  "supportComplaints":"الدعم والشكاوى",
+ "pharmacyChatSupport": "دعم دردشة الصيدلية",
+ "requestOrder":"طلب الطلب"
 }
