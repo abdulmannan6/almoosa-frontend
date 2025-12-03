@@ -1555,5 +1555,6 @@
   "selectDeliveryStore": "اختر متجر التوصيل",
   "branchesList": "قائمة الفروع",
   "productAvailabilityDifferWarning": "هذا العرض متوفر في الفروع التالية.",
-  "seeBranches": "عرض الفروع"
+  "seeBranches": "عرض الفروع",
+  "noSlotsCurrentlyAvailable": " لا توجد أوقات متاحة في الوقت المحدد. يرجى اختيار أقرب وقت متاح."
 }

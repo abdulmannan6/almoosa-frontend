@@ -71,7 +71,7 @@
                     <div class="store-meta">
                         <div class="left-side">
                             <span class="city-name">{{ getLangSpecifiedString(branch.CITY.NAME_EN, branch.CITY.NAME_AR)
-                                }}</span>
+                            }}</span>
                             <!-- <span class="days">{{ branch.days }}</span> -->
                         </div>
 
@@ -263,7 +263,7 @@
                                                 </span>
                                                 <div class="add-btn" v-if="!freeProductLoading">
                                                     <button @click="addDiscountProductToCart(product)">{{ $t('add')
-                                                    }}</button>
+                                                        }}</button>
                                                 </div>
                                                 <div class="loader-section" v-else>
                                                     <div class="loader"></div>
@@ -716,9 +716,9 @@ export default {
             let query = `?getCartInfo=1`;
             const orderMode = userService.getOrderMode();
             if (orderMode === DELIVERY_TYPES.HOME_DELIVERY) {
-                const {LATITUDE, LONGITUDE } = userService.getDeliveryAddress();
+                const { LATITUDE, LONGITUDE } = userService.getDeliveryAddress();
                 query += `&lat=${LATITUDE}&long=${LONGITUDE}&isCentralized=1`;
-            }else{
+            } else {
                 query += `&lat=${this.userLocation.lat}&long=${this.userLocation.long}`
             }
             this.isLoading = true;
@@ -812,6 +812,9 @@ export default {
                         });
                     }
                 }).finally(() => this.isLoading = false)
+        },
+        isPreOrderItem(product) {
+            return product.PRODUCT_IS_PRE_ORDER_ITEM
         },
         isBundleOffer(product) {
             return product.OFFER_ID && product.OFFER_TYPE === OFFER_TYPES.BUNDLE_DISCOUNT
