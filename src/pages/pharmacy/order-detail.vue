@@ -151,6 +151,9 @@
                             <span>{{product.PREVIOUS_QUANTITY}} {{ product.QUANTITY }}x</span>
                         </div> -->
                         <div class="product-quantity">
+                            <div class="review-btn" v-if="showReviewBtn">
+                                <button @click="handleOpenReviewDialog(product)">{{ isProductRatingAdded(product) ? $t('viewReview') : $t('writeAReview') }}</button>
+                            </div>
                             <span v-if="product.PREVIOUS_QUANTITY && product.PREVIOUS_QUANTITY !== product.QUANTITY"
                                 style="text-decoration-line: line-through; color: lightgray; margin-right: 6px;">
                                 {{ Math.floor(product.PREVIOUS_QUANTITY) }}x
@@ -570,18 +573,23 @@
             <ImagePreview :imageToPreviewFirst="imageToPreview" :images="imagesListToPreview"
                 @on-close="handleClosePreviewer" />
         </template>
+        <template v-if="showReviewDialog">
+            <ProductReview :product="productToReview" @onClose="handleCloseReviewDialog" />
+        </template>
     </div>
 </template>
 
 <script>
 import ConsultDoctor from "../../components/pharmacy/dialogs/consult-doctor.vue";
+import ProductReview from "../../components/pharmacy/dialogs/product-review.vue";
 import ImagePreview from "../../components/pharmacy/image-preview.vue";
 import { CHAT_TYPES, OFFER_TYPES, ORDER_MODES, ORDER_STATUSES } from "../../constants/epharmacy";
 import { EPharmacyService, userService } from "../../services";
 export default {
     components: {
         ConsultDoctor,
-        ImagePreview
+        ImagePreview,
+        ProductReview
     },
     name: 'order-detail',
     data() {
@@ -749,7 +757,9 @@ export default {
             ],
             totalAmount: 0,
             orderStatus: '',
-            showCancelForm: false
+            showCancelForm: false,
+            showReviewDialog: false,
+            productToReview: null
         }
     },
     methods: {
@@ -769,6 +779,22 @@ export default {
         },
         toggleConsultDoctorDialog() {
             this.openConsultDoctorDialog = !this.openConsultDoctorDialog;
+        },
+        handleCloseReviewDialog(review = null) {
+            if(review){
+                const index = this.order.ITEMS.findIndex(p => p.ID == this.productToReview.ID);
+                this.order.ITEMS[index].PRODUCT_RATINGS = review;
+                this.order = {...this.order};
+            }
+            this.showReviewDialog = false;
+            this.productToReview = null;
+        },
+        handleOpenReviewDialog(product){
+            this.productToReview = product;
+            this.showReviewDialog = true;
+        },
+        isProductRatingAdded(product){
+            return !!product.PRODUCT_RATINGS;
         },
         showOrderAddress() {
             return this.order.ADDRESS && this.isDeliveryOrder()
@@ -1141,6 +1167,9 @@ export default {
             })
 
             return summaryItems;
+        },
+        showReviewBtn(){
+            return this.order && this.order.STATUS === ORDER_STATUSES.DELIVERED;
         }
     },
     beforeDestroy() {
@@ -1633,6 +1662,22 @@ export default {
                         font-size: 20px;
                         font-weight: 400;
                         color: var(--theme-default);
+                        display: flex;
+
+                        .review-btn{
+                            padding-right: 1rem;
+                            button{
+                                width: 100px;
+                                height: 25px;
+                                border: 1px solid #6AB654;
+                                outline: none;
+                                background: transparent;
+                                color: #6AB654;
+                                font-size: 10px;
+                                font-weight: 400;
+                                border-radius: 200px;
+                            }
+                        }
                     }
                 }
 

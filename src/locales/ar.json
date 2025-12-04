@@ -1558,5 +1558,13 @@
   "seeBranches": "عرض الفروع",
   "supportComplaints":"الدعم والشكاوى",
  "pharmacyChatSupport": "دعم دردشة الصيدلية",
- "requestOrder":"طلب الطلب"
+ "requestOrder":"طلب الطلب",
+ "writeAReview": "اكتب مراجعة",
+ "shareYourExpWithThisProd": "شارك تجربتك مع هذا المنتج",
+ "tellUsWhatYouThinkAboutThisProduct": "أخبرنا برأيك حول هذا المنتج",
+ "writeReview": "اكتب مراجعة",
+ "yourReview": "مراجعتك",
+  "review": "مراجعة",
+  "viewReview": "عرض المراجعة",
+  "reviewAddedSuccessfully": "تمت إضافة المراجعة بنجاح"
 }
