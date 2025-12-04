@@ -799,7 +799,9 @@ export default {
       })
     },
     getCmsSettings() {
-      EPharmacyService.getCmsSettings().then((resp) => {
+      const branch = userService.getDeliveryBranch();
+      const query = `?branchId=${branch.ID}`;
+      EPharmacyService.getCmsSettings(query).then((resp) => {
         const { status } = resp.data;
         if (status) {
           const { items } = resp.data.data;
