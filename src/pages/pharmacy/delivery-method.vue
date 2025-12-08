@@ -671,15 +671,16 @@ export default {
     },
     onSubDeliveryTypeChange(subDeliveryType) {
       const { title } = subDeliveryType;
+      const message = 'noSlotsCurrentlyAvailable'
       if (title === 'pickup-now') {
         const isPickupNowAllowed = this.isPickupNowAllowed();
         if (!isPickupNowAllowed) {
           if (this.isPharmacyCloseToday(isPickupNowAllowed)) {
-            this.warningToast(this.$t('pharmacyIsClosedToday'));
+            this.warningToast(this.$t(message));
           } else if (this.isOrderModeDisabled(isPickupNowAllowed)) {
-            this.warningToast(this.$t('pickupNowNotAvailable'));
+            this.warningToast(this.$t(message));
           } else if (this.isDeliveryTimeExceeded(isPickupNowAllowed)) {
-            this.warningToast(this.$t('pickupNowTimeExceeded'));
+            this.warningToast(this.$t(message));
           }
 
           return;
@@ -688,15 +689,13 @@ export default {
 
       if (title === 'fast-delivery') {
         const isFastDeliveryAllowed = this.isFastDeliveryAllowed();
-        console.log(isFastDeliveryAllowed, 'isFast allowed');
         if (!isFastDeliveryAllowed) {
-          console.log(this.isPharmacyCloseToday(isFastDeliveryAllowed), 'this.isPharmacyCloseToday(isFastDeliveryAllowed)')
           if (this.isPharmacyCloseToday(isFastDeliveryAllowed)) {
-            this.warningToast(this.$t('pharmacyIsClosedToday'));
+            this.warningToast(this.$t(message));
           } else if (this.isOrderModeDisabled(isFastDeliveryAllowed)) {
-            this.warningToast(this.$t('fastDeliveryNotAvailable'));
+            this.warningToast(this.$t(message));
           } else if (this.isDeliveryTimeExceeded(isFastDeliveryAllowed)) {
-            this.warningToast(this.$t('fastDeliveryTimeExceeded'));
+            this.warningToast(this.$t(message));
           }
 
           return;
@@ -707,7 +706,7 @@ export default {
         const isNormalDeliveryAllowed = this.isNormalDeliveryAllowed();
         if (!isNormalDeliveryAllowed) {
           if (this.isOrderModeDisabled(isNormalDeliveryAllowed)) {
-            this.warningToast(this.$t('normalDeliveryNotAvailable'));
+            this.warningToast(this.$t(message));
           }
           return;
         }
@@ -717,18 +716,12 @@ export default {
         const isRegularPickupAllowed = this.isRegularPickupAllowed();
         if (!isRegularPickupAllowed) {
           if (this.isOrderModeDisabled(isRegularPickupAllowed)) {
-            this.warningToast(this.$t('regularPickupNotAvailable'));
+            this.warningToast(this.$t(message));
           }
           return;
         }
       }
-      // if (
-      //   ((title === "pickup-now" && !this.isPickupNowAllowed()) ||
-      //     (title === "fast-delivery" && !this.isFastDeliveryAllowed()) || (title === 'normal-delivery' && !this.isNormalDeliveryAllowed()) || (title === 'regular-pickup' && !this.isRegularPickupAllowed()))
-      // ) {
-      //   this.warningToast(this.$t('currentlyServiceNotAvailable'));
-      //   return;
-      // }
+      
       this.subDeliveryType = subDeliveryType.value;
       this.order.time = "";
       this.order.date = "";
@@ -806,7 +799,9 @@ export default {
       })
     },
     getCmsSettings() {
-      EPharmacyService.getCmsSettings().then((resp) => {
+      const branch = userService.getDeliveryBranch();
+      const query = `?branchId=${branch.ID}`;
+      EPharmacyService.getCmsSettings(query).then((resp) => {
         const { status } = resp.data;
         if (status) {
           const { items } = resp.data.data;
