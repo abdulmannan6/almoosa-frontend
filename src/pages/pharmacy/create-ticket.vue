@@ -5,8 +5,7 @@
                 <div class="header-section">
                     <div class="empty"></div>
                     <div class="heading">
-                        <span v-if="type === 'complain'" >{{ $t('createNewTicket') }}</span>
-                        <span v-if="type === 'order'">Create Order</span>
+                        <span>{{ $t('createNewTicket') }}</span>
                     </div>
                     <div class="close-icon" @click="onClose()">
                         <img src="../../assets/images/header/white-cross.svg" alt="">
@@ -15,7 +14,7 @@
 
                 <form @submit.prevent="onSubmit">
 
-                    <div class="input-field" v-if="type === 'complain'">
+                    <div class="input-field">
                         <label class="w200">{{ $t('subject') }}</label>
                         <div class="field-wrap">
                             <div class="field-2">
@@ -62,19 +61,12 @@ import { del } from 'vue';
 import { EPharmacyService } from '../../services';
 
 export default {
-    props: {
-        type: {
-            type: String,
-            default: 'complain' 
-        }
-    },
     data() {
         return {
             formData: {
                 SUBJECT: "",
                 MESSAGE: "",
                 ATTACHMENT: null,
-                TYPE:this.type
             },
         };
     },
@@ -95,9 +87,6 @@ export default {
         },
         onSubmit() {
             const formData = { ...this.formData };
-             if (this.type==='order'){
-                delete formData.SUBJECT;
-            }
             const body = new FormData();
             if (formData.ATTACHMENT) {
                 formData.FILES = [formData.ATTACHMENT];
@@ -110,7 +99,6 @@ export default {
                     body.append(key, formData[key])
                 }
             };
-           
             EPharmacyService.createSupportTicket(body).then((resp) => {
                 const { status = false } = resp.data || {};
                 if (status) {

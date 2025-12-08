@@ -1464,8 +1464,5 @@
 "selectDeliveryStore": "Select Delivery store",
 "branchesList": "Branches List",
 "productAvailabilityDifferWarning": "This offer is available at the following branches.",
-"seeBranches": "See branches",
-"supportComplaints":"Support & Complaints",
-"pharmacyChatSupport": "Pharmacy Chat Support",
-"requestOrder":"Request Order"
+"seeBranches": "See branches"
 }
