@@ -177,6 +177,14 @@
           </div> -->
 
         </div>
+        <div class="change-options">
+          <div class="particular-btn" v-if="showChangeBranchBtn" @click="goToChangeMode">
+            <button>{{ $t('changeBranch') }}</button>
+          </div>
+          <div class="particular-btn" v-else-if="showChangeAddressBtn" @click="goToChangeMode">
+            <button>{{ $t('changeAddress') }}</button>
+          </div>
+        </div>
       </div>
 
       <div class="cart-right" :class="productStatus">
@@ -311,7 +319,7 @@ import DatePicker from "vue2-datepicker";
 import "vue2-datepicker/index.css";
 import "vue2-datepicker/locale/ar";
 import "vue2-datepicker/locale/en";
-import { DELIVERY_TYPES, OFFER_TYPES, ORDER_MODES } from "../../constants/epharmacy";
+import { DELIVERY_TYPES, OFFER_TYPES, ORDER_MODES, ROUTE_ACTIONS, ROUTE_NAMES } from "../../constants/epharmacy";
 export default {
   name: "delivery-method",
   components: {
@@ -464,6 +472,10 @@ export default {
       }
 
       return canShow;
+    },
+    goToChangeMode(){
+      const query = {action: ROUTE_ACTIONS.OPEN_SHIPPING_DIALOG };
+      this.$router.push({name: ROUTE_NAMES.ADD_TO_CART, query})
     },
 
 
@@ -721,7 +733,7 @@ export default {
           return;
         }
       }
-      
+
       this.subDeliveryType = subDeliveryType.value;
       this.order.time = "";
       this.order.date = "";
@@ -924,12 +936,12 @@ export default {
       return product.OFFER_TYPE.match(/^BUY_(\d+)_GET_(\d+)$/)
     },
     getCart() {
-      const orderMode = userService.getOrderMode();
-      const branch = userService.getDeliveryBranch();
-      let query = '';
-      if(branch && orderMode === DELIVERY_TYPES.PICKUP){
-        query = `?branchIds=${branch.ID}`;
-      }
+      // const orderMode = userService.getOrderMode();
+      // const branch = userService.getDeliveryBranch();
+      let query = this.getPersonalizeQuery();
+      // if (branch && orderMode === DELIVERY_TYPES.PICKUP) {
+      //   query = `?branchIds=${branch.ID}`;
+      // }
       EPharmacyService.getCart(query).then((resp) => {
         const { status, data = null } = resp.data;
         if (status && data) {
@@ -1617,9 +1629,9 @@ export default {
     const orderMode = userService.getOrderMode();
     const branch = userService.getDeliveryBranch();
     if (orderMode) {
-      if(branch){
+      if (branch) {
         this.onPageLoad();
-      }else{
+      } else {
         this.warningToast(this.$t('pleaseSelectBranch'));
       }
     } else {
@@ -1927,7 +1939,15 @@ export default {
     },
     refreshGroup() {
       return [this.orderMode, this.userLocation, this.deliveryBranch, this.deliveryAddress];
-    }
+    },
+    showChangeBranchBtn() {
+      const orderMode = userService.getOrderMode();
+      return orderMode === DELIVERY_TYPES.PICKUP;
+    },
+    showChangeAddressBtn() {
+      const orderMode = userService.getOrderMode();
+      return orderMode === DELIVERY_TYPES.HOME_DELIVERY;
+    },
   },
   watch: {
     refreshGroup() {
@@ -1948,6 +1968,24 @@ export default {
 
   span.amount {
     direction: ltr !important;
+  }
+
+  .change-options {
+    width: 100%;
+
+    .particular-btn {
+      width: 100%;
+
+      button {
+        width: 100%;
+        height: 40px;
+        border: none;
+        outline: none;
+        color: white;
+        background: #6ab654;
+        border-radius: 5px;
+      }
+    }
   }
 
   .available-slots {

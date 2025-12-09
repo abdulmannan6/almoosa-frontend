@@ -6,10 +6,10 @@
           <h3>{{ $t('selectMethodTitle') }}</h3>
           <span class="notes">{{ $t('methodNote') }}</span>
         </div>
-        <button class="icon-btn" aria-label="close" @click="handleCloseDialog"
+        <!-- <button class="icon-btn" aria-label="close" @click="handleCloseDialog"
           v-if="!isLoading && !isSubmissionLoading">
           <span class="close-icon" aria-hidden="true"></span>
-        </button>
+        </button> -->
       </div>
 
       <div class="method-grid">

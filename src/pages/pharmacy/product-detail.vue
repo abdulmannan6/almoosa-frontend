@@ -61,7 +61,7 @@
                 @click="goToOfferDetail"></div>
               <div class="branches-button">
                 <button @click="toggleBranchesDialog">
-                  {{ $t('seeBranches') }}
+                  {{ $t('branchWithOffer') }}
                 </button>
               </div>
             </div>

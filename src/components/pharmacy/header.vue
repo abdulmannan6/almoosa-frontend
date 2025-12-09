@@ -530,7 +530,8 @@ export default {
       this.navigateTo('Add To Cart');
     },
     getCart() {
-      EPharmacyService.getCart().then((resp) => {
+      const query = this.getPersonalizeQuery();
+      EPharmacyService.getCart(query).then((resp) => {
         const { status, data = {} } = resp.data;
         if (status) {
           const { items: products = [] } = data || {};
@@ -827,6 +828,7 @@ export default {
     },
     refreshGroup() {
       this.$forceUpdate();
+      // this.getCart();
     }
   },
 };

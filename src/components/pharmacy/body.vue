@@ -42,7 +42,7 @@ import { userService } from "../../services";
 import SelectingShippingMethod from "./dialogs/selecting-shipping-method.vue";
 import LineLoader from "./line-loader.vue";
 import AuthRequired from "./dialogs/auth-required.vue";
-import { ROUTE_NAMES } from "../../constants/epharmacy";
+import { ROUTE_ACTIONS, ROUTE_NAMES } from "../../constants/epharmacy";
 
 export default {
   name: "pharmacy-body",
@@ -132,6 +132,7 @@ export default {
       this.$store.dispatch("menu/setNavLinkActive", { path: route.path });
       this.checkTermsAndConditions();
       this.validateShippingInfo();
+      this.handleRouteActions();
     },
     sidebar_toggle_var: function () {
       this.resized =
@@ -177,6 +178,12 @@ export default {
       userService.setSelectedLayout(this.layoutType);
       if (userService.isAuthenticatedUser())
         await userService.changeLanguage(this.$i18n.locale);
+    },
+    handleRouteActions(){
+      const {query} = this.$route;
+      if(query.action === ROUTE_ACTIONS.OPEN_SHIPPING_DIALOG){
+        if(!this.openOrderModeDialog) this.toggleOrderModeDialog();
+      }
     },
     runCustomLoader() {
       return this.showCustomLoader && !this.getLoading
