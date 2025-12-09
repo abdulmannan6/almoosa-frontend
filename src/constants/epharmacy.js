@@ -121,3 +121,7 @@ export const GMAP_MARKER_COLORS = {
     GREEN: 'green',
     YELLOW: 'yellow'
 }
+
+export const ROUTE_ACTIONS = {
+    OPEN_SHIPPING_DIALOG: 'OPEN_SHIPPING_DIALOG'
+}

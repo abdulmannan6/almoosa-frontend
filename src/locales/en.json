@@ -1464,5 +1464,8 @@
 "selectDeliveryStore": "Select Delivery store",
 "branchesList": "Branches List",
 "productAvailabilityDifferWarning": "This offer is available at the following branches.",
-"seeBranches": "See branches"
+"seeBranches": "See branches",
+"changeBranch": "Change Branch",
+"changeAddress": "Change Address",
+"branchWithOffer": "Branch with Offer"
 }

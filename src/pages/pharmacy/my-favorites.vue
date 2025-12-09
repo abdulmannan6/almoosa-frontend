@@ -176,7 +176,8 @@ export default {
         getMyFavoriteProducts(append = true) {
             if (append) this.filters.page++;
             else this.filters.page = 1;
-            const query = `?page=${this.filters.page}&perPage=${this.filters.limit}`;
+            let query = this.getPersonalizeQuery();
+            query += `&page=${this.filters.page}&perPage=${this.filters.limit}`;
             EPharmacyService.getFavoriteProducts(query)
                 .then((resp) => {
                     const status = resp.data.status;

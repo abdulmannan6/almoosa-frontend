@@ -1156,12 +1156,14 @@ export default {
       this.imageToPreview = imageToPreview;
     },
     getCart() {
-      const orderMode = userService.getOrderMode();
-      const branch = userService.getDeliveryBranch();
-      let query = '';
-      if (branch && orderMode === DELIVERY_TYPES.PICKUP) {
-        query = `?branchIds=${branch.ID}`;
-      }
+      // const orderMode = userService.getOrderMode();
+      // const branch = userService.getDeliveryBranch();
+      let query = this.getPersonalizeQuery();
+      // if (branch && orderMode === DELIVERY_TYPES.PICKUP) {
+      //   query = `?branchIds=${branch.ID}`;
+      // }else if(orderMode === DELIVERY){
+      //   query = this.getPersonalizeQuery();
+      // }
       this.isLoading = true;
       EPharmacyService.getCart(query).then((resp) => {
         this.freeProductLoading = false;

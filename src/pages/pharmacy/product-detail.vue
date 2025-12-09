@@ -61,7 +61,7 @@
                 @click="goToOfferDetail"></div>
               <div class="branches-button">
                 <button @click="toggleBranchesDialog">
-                  {{ $t('seeBranches') }}
+                  {{ $t('branchWithOffer') }}
                 </button>
               </div>
             </div>
@@ -518,30 +518,7 @@ export default {
       return this.product.CATEGORIES && this.product.CATEGORIES.some(c => c.NAME_EN.trim() === 'Medicine')
     },
     getProductDetail() {
-      // Get order type and location from user service
-      const orderMode = userService.getOrderMode();
-      const deliveryAddress = userService.getDeliveryAddress();
-
-      // Build query parameters
-      const queryParams = [];
-
-      // Add order type if available
-      if (orderMode) {
-        queryParams.push(`orderType=${orderMode}`);
-      }
-
-      // Add location if available
-      if (deliveryAddress && deliveryAddress.LATITUDE && deliveryAddress.LONGITUDE) {
-        queryParams.push(`lat=${deliveryAddress.LATITUDE}`);
-        queryParams.push(`long=${deliveryAddress.LONGITUDE}`);
-      }
-
-      // Add offerId if available
-      if (this.offerId) {
-        queryParams.push(`offerId=${this.offerId}`);
-      }
-
-      const query = queryParams.length > 0 ? '?' + queryParams.join('&') : "";
+      const query = this.getPersonalizeQuery();
       EPharmacyService.getProductById(this.productId, query).then((resp) => {
         const status = resp.data.status;
         if (status) {
@@ -840,7 +817,7 @@ export default {
     button {
       background: #6ab654;
       color: white;
-      width: 90px;
+      width: 100px;
       height: 25px;
       font-size: 10px;
       border: none;

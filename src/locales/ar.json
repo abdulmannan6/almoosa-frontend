@@ -1555,5 +1555,8 @@
   "selectDeliveryStore": "اختر متجر التوصيل",
   "branchesList": "قائمة الفروع",
   "productAvailabilityDifferWarning": "هذا العرض متوفر في الفروع التالية.",
-  "seeBranches": "عرض الفروع"
+  "seeBranches": "عرض الفروع",
+  "changeBranch": "تغيير الفرع",
+  "changeAddress": "تغيير العنوان",
+  "branchWithOffer": "الفروع التي يتوفر بها العرض"
 }

@@ -18,7 +18,7 @@
             <div class="content-section">
                 <div class="options">
                     <button v-for="(item, index) in branches" :key="index" type="button" class="option"
-                        :class="{ selected: selectedBranch == item.ID }" @click="onSelectBranch(item)">
+                        :class="{ selected: selectedBranchId == item.ID }" @click="onSelectBranch(item.ID)">
                         <div class="upper-section">
                             <span class="left">
                                 <span class="pin" aria-hidden="true"></span>
@@ -39,25 +39,68 @@
                         </div> -->
                     </button>
                 </div>
+                <button class="submit-button" type="button" :disabled="!isValidForm()" @click="onSubmit">
+                    {{ $t('confirm') }}
+                </button>
             </div>
         </div>
     </div>
 </template>
 
 <script>
+import { mapActions } from 'vuex';
+import { DELIVERY_TYPES } from '../../../constants/epharmacy';
+import { userService } from '../../../services';
+
 export default {
     props: {
         branches: { type: Array, default: [] }
     },
+    data() {
+        return {
+            selectedBranchId: null
+        }
+    },
     methods: {
+        ...mapActions("pharmacy", [
+            "setDeliveryBranch",
+            "removeDeliveryBranch",
+        ]),
         onClose() {
             this.$emit('onClose')
+        },
+        isValidForm() {
+            return !!this.selectedBranchId;
+        },
+        onSelectBranch(branchId) {
+            this.selectedBranchId = branchId;
+            console.log(branchId, 'this.branchId');
+        },
+        onSubmit() {
+            if (this.isValidForm()) {
+                const branch = this.branches.find(b => b.ID == this.selectedBranchId);
+                if (branch) this.setDeliveryBranch(branch);
+                this.onClose();
+            }
+        }
+    },
+    mounted() {
+        const orderMode = userService.getOrderMode();
+        const branch = userService.getDeliveryBranch();
+        if (orderMode === DELIVERY_TYPES.PICKUP && branch) {
+            const doesBranchExist = this.branches.find(b => b.ID == branch.ID)
+            if(doesBranchExist) this.selectedBranchId = branch.ID;
         }
     }
 }
 </script>
 
 <style lang="scss">
+$green: #6ab654;
+$ink: #2b4e66;
+$border: #e6eaee;
+$soft: #f4f6f8;
+
 .offer-branches-listing {
     position: fixed;
     inset: 0;
@@ -67,6 +110,21 @@ export default {
     justify-content: center;
     padding: 16px;
     z-index: 1000;
+
+    .submit-button {
+        width: 100%;
+        height: 40px;
+        border: none;
+        border-radius: 200px;
+        font-size: 14px;
+        font-weight: 400;
+        cursor: pointer;
+        transition: all 0.2s;
+        background: #6AB654 !important;
+        /* border: 1px solid #6AB654 !important; */
+        color: white !important;
+        margin-top: 1rem;
+    }
 
     .loader-section {
         width: 100%;
@@ -153,6 +211,7 @@ export default {
             width: 100%;
             padding: 0 1.5rem;
             overflow: auto;
+
             .options {
                 display: grid;
                 gap: 10px;
@@ -187,6 +246,19 @@ export default {
 
                         .text {
                             color: #6AB654;
+                        }
+                    }
+
+                    &.selected {
+                        border-color: $green;
+                        background: rgba($green, 0.06);
+
+                        .pin {
+                            color: $green;
+                        }
+
+                        .check {
+                            opacity: 1;
                         }
                     }
 
