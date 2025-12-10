@@ -114,6 +114,11 @@
                                                     product.STOCK_QUANTITY
                                                 }}
                                             </span>
+                                             <span class="product-stock-empty" v-if="!showProductQuantity(product)">
+                                                {{ $t('quantity') }}: {{ product.CART_COUNT }} / {{
+                                                    0
+                                                }}
+                                            </span>
                                             <div class="offer-detail" v-if="isOfferedProduct(product)">
                                                 <div class="img">
                                                     <img src="../../assets/images/pharmacy/offer-icon.svg">
@@ -1339,6 +1344,10 @@ export default {
 
                     .product-stock {
                         color: #6AB654;
+                        font-size: 10px;
+                    }
+                      .product-stock-empty {
+                        color: #DB2D2D;
                         font-size: 10px;
                     }
 
