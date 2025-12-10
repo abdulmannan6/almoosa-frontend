@@ -13,7 +13,7 @@
             </div>
             <div class="branches-list">
                 <span v-for="(branch, index) in validBranches" :key="branch.id" class="branch-name">
-                    {{ branch.name }}<span v-if="index < validBranches.length - 1">, </span>
+                    {{ getLangSpecifiedString(branch.NAME_EN,branch.NAME_AR) }}<span v-if="index < validBranches.length - 1">, </span>
                 </span>
             </div>
         </div>
