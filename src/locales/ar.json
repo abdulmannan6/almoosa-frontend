@@ -1558,5 +1558,10 @@
   "seeBranches": "عرض الفروع",
   "changeBranch": "تغيير الفرع",
   "changeAddress": "تغيير العنوان",
-  "branchWithOffer": "الفروع التي يتوفر بها العرض"
+  "branchWithOffer": "الفروع التي يتوفر بها العرض",
+  "selectedAddress": "العنوان المختار",
+  "selectedBranch": "الفرع المختار",
+  "changingBranch": "تغيير الفرع؟",
+  "currentBranch": "الفرع الحالي",
+  "newBranch": "الفرع الجديد"
 }

@@ -2,6 +2,19 @@
   <div class="delivery-method-main">
     <div class="cart-section">
       <div class="cart-left" v-if="productStatus !== 'pre-order'">
+        <div class="delivery-mode-section">
+          <div class="heading">
+            <span>{{ isOrderModePickup() ? $t('selectedBranch') : $t('selectedAddress') }}</span>
+          </div>
+          <div class="side-info w200">
+            <span>
+              {{ deliveryModeLabel }}
+            </span>
+            <span class="change-hiperlink" @click="goToChangeMode">
+              {{ isOrderModePickup() ? $t('changeBranch') : $t('changeAddress') }}
+            </span>
+          </div>
+        </div>
         <div class="delivery-method-section">
           <div class="option-category">
             <!-- <div class="heading">
@@ -27,7 +40,7 @@
                 </div>
               </div>
             </div> -->
-            <div class="side-info pickup" v-if="deliveryType === 'pickup' && isDescriptionAvailable(pickupAddress)">
+            <!-- <div class="side-info pickup" v-if="deliveryType === 'pickup' && isDescriptionAvailable(pickupAddress)">
               <div class="info-icon">
                 <img src="../../assets/images/pharmacy/info-green-icon.svg" alt="" />
               </div>
@@ -36,8 +49,8 @@
                 pickupAddress.VALUE_AR
               )
                 "></div>
-            </div>
-            <div class="side-info home-delivery" v-if="deliveryType === 'home_delivery'">
+            </div> -->
+            <!-- <div class="side-info home-delivery" v-if="deliveryType === 'home_delivery'">
               <div class="info-icon">
                 <img src="../../assets/images/pharmacy/info-green-icon.svg" alt="" />
               </div>
@@ -48,7 +61,7 @@
                   {{ freeDeliveryAmount }}</span>
                 <span>{{ $t("then-shopping-is-free") }}</span>
               </div>
-            </div>
+            </div> -->
           </div>
           <div class="option-category">
             <div class="heading">
@@ -72,7 +85,7 @@
               </div>
             </div>
 
-            <div class="side-info pickup" v-if="
+            <!-- <div class="side-info pickup" v-if="
               subDeliveryType === 'fast_delivery' && isDescriptionAvailable(fastDeliveryDetail)
             ">
               <div class="info-icon">
@@ -89,7 +102,7 @@
                   {{ fastDeliveryCharges.VALUE_NUMERIC }}</span>
                 <span>{{ $t("will be apply") }}</span>
               </div>
-            </div>
+            </div> -->
           </div>
           <div class="pickup-time-section" v-if="showDateTimeSection()">
             <div class="heading">
@@ -177,14 +190,14 @@
           </div> -->
 
         </div>
-        <div class="change-options">
+        <!-- <div class="change-options">
           <div class="particular-btn" v-if="showChangeBranchBtn" @click="goToChangeMode">
             <button>{{ $t('changeBranch') }}</button>
           </div>
           <div class="particular-btn" v-else-if="showChangeAddressBtn" @click="goToChangeMode">
             <button>{{ $t('changeAddress') }}</button>
           </div>
-        </div>
+        </div> -->
       </div>
 
       <div class="cart-right" :class="productStatus">
@@ -473,12 +486,14 @@ export default {
 
       return canShow;
     },
-    goToChangeMode(){
-      const query = {action: ROUTE_ACTIONS.OPEN_SHIPPING_DIALOG };
-      this.$router.push({name: ROUTE_NAMES.ADD_TO_CART, query})
+    goToChangeMode() {
+      const query = { action: ROUTE_ACTIONS.OPEN_SHIPPING_DIALOG };
+      this.$router.push({ name: ROUTE_NAMES.ADD_TO_CART, query })
     },
-
-
+    isOrderModePickup() {
+      const orderMode = userService.getOrderMode()
+      return orderMode === DELIVERY_TYPES.PICKUP;
+    },
     goToReturnPolicy() {
       this.$router.push({
         name: "Return Policy",
@@ -1646,6 +1661,15 @@ export default {
         ? [...this.pickupSubOptions]
         : [...this.homeDeliverySubOptions];
     },
+    deliveryModeLabel() {
+      if (this.isOrderModePickup()) {
+        const branch = userService.getDeliveryBranch();
+        return this.getLangSpecifiedString(branch.NAME_EN, branch.NAME_AR);
+      } else {
+        const address = userService.getDeliveryAddress();
+        return address.ADDRESS;
+      }
+    },
     isMyDistanceMoreThanMaxDistance() {
       // return (
       //   this.myDistanceFromPharmacy > this.deliverySettings.maxAreaOfDelivery
@@ -1966,6 +1990,64 @@ export default {
   gap: 2em;
   padding-top: 2em;
 
+  .side-info {
+    display: flex;
+    gap: 1em;
+    align-items: center;
+    padding: 0.5em 1em;
+    background: rgba(106, 182, 84, 0.2);
+    border: 1px solid var(--theme-default);
+    border-radius: 10px;
+
+    .description {
+      font-size: 14px;
+      font-weight: 400;
+      color: #1c1c27;
+
+      .amount {
+        color: var(--theme-default);
+        padding-inline: 0.3em;
+      }
+    }
+
+    .description /deep/ p {
+      margin-block-start: 0 !important;
+      margin-block-end: 0 !important;
+      margin: 0 !important;
+      font-size: inherit !important;
+      line-height: inherit !important;
+      letter-spacing: inherit !important;
+    }
+  }
+
+  .delivery-mode-section {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 1em;
+    .heading {
+      font-size: 20px;
+      font-weight: 400;
+      color: #1e445c;
+    }
+
+    .side-info{
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1em;
+      
+      .change-hiperlink{
+        color: #6ab654;
+        font-size: 14px;
+        font-weight: 400;
+        text-decoration: underline;
+        cursor: pointer;
+      }
+    }
+  }
+
   span.amount {
     direction: ltr !important;
   }
@@ -2039,7 +2121,7 @@ export default {
         width: 100%;
         display: flex;
         flex-direction: column;
-        gap: 2em;
+        /* gap: 2em; */
 
         .option-category {
           width: 100%;
@@ -2151,36 +2233,6 @@ export default {
               }
             }
 
-          }
-        }
-
-        .side-info {
-          display: flex;
-          gap: 1em;
-          align-items: center;
-          padding: 0.5em 1em;
-          background: rgba(106, 182, 84, 0.2);
-          border: 1px solid var(--theme-default);
-          border-radius: 10px;
-
-          .description {
-            font-size: 14px;
-            font-weight: 400;
-            color: #1c1c27;
-
-            .amount {
-              color: var(--theme-default);
-              padding-inline: 0.3em;
-            }
-          }
-
-          .description /deep/ p {
-            margin-block-start: 0 !important;
-            margin-block-end: 0 !important;
-            margin: 0 !important;
-            font-size: inherit !important;
-            line-height: inherit !important;
-            letter-spacing: inherit !important;
           }
         }
 

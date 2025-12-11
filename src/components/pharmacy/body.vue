@@ -251,6 +251,11 @@ export default {
         const isShippingInfoValid = this.isShippingInfoValid();
         if(!isShippingInfoValid) this.toggleOrderModeDialog();
       }
+    },
+    listenForPopState(){
+      window.addEventListener('popstate', (event) => {
+        console.log(event, 'eent')
+      })
     }
   },
   beforeDestroy(){

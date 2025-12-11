@@ -420,14 +420,14 @@ export default {
     },
     shippingLabel() {
       if (this.orderMode == DELIVERY_TYPES.HOME_DELIVERY) {
-        if (this.deliveryAddress) {
-          return this.deliveryAddress.ADDRESS.slice(0, 12) + '...';
-        } else {
+        // if (this.deliveryAddress) {
+        //   return this.deliveryAddress.ADDRESS.slice(0, 12) + '...';
+        // } else {
           return this.$t('homeDelivery');
-        }
+        // }
       } else if (this.orderMode === DELIVERY_TYPES.PICKUP) {
         if (this.deliveryBranch) {
-          return this.deliveryBranch.NAME_EN.slice(0, 12) + '...'
+          return this.deliveryBranch.NAME_EN.slice(0, 30) + '...'
         } else {
           return this.$t('storePickup');
         }

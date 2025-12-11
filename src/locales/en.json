@@ -1467,5 +1467,10 @@
 "seeBranches": "See branches",
 "changeBranch": "Change Branch",
 "changeAddress": "Change Address",
-"branchWithOffer": "Branch with Offer"
+"branchWithOffer": "Branch with Offer",
+"selectedAddress": "Selected Address",
+"selectedBranch": "Selected Branch",
+"changingBranch": "Changing Branch?",
+"currentBranch": "Current Branch",
+"newBranch": "New Branch"
 }
