@@ -34,6 +34,7 @@ socket.install(Vue)
 import VueAnalytics from 'vue-analytics';
 import VueCarousel from 'vue-carousel';
 import * as VueGoogleMaps from "vue2-google-maps";
+import StarRating from 'vue-star-rating'
 
 Vue.use(VueGoogleMaps, {
   load: {
@@ -70,6 +71,7 @@ Vue.component('ash-timepicker', ASHTimePicker)
 Vue.component('date-picker', DatePicker)
 Vue.component('multiselect', Multiselect)
 Vue.use(VueCarousel)
+Vue.component('star-rating', StarRating)
 
 // Multi Language Add
 import en from './locales/en.json';

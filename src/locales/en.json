@@ -1467,5 +1467,13 @@
 "seeBranches": "Branch with Offer",
 "supportComplaints":"Support & Complaints",
 "pharmacyChatSupport": "Pharmacy Chat Support",
-"requestOrder":"Request Order"
+"requestOrder":"Request Order",
+"writeAReview": "Write a Review",
+"shareYourExpWithThisProd": "Share your experience with this product",
+"tellUsWhatYouThinkAboutThisProduct": "Tell us what do you think about this product",
+"writeReview": "Write Review",
+"yourReview": "Your Review",
+"review": "Review",
+"viewReview": "View Review",
+"reviewAddedSuccessfully": "Review Added Successfully"
 }

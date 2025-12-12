@@ -1557,6 +1557,16 @@
   "productAvailabilityDifferWarning": "هذا العرض متوفر في الفروع التالية.",
   "seeBranches": "الفروع التي تتوفر بها العرض",
   "supportComplaints":"الدعم والشكاوى",
+ "pharmacyChatSupport": "دعم دردشة الصيدلية",
+ "requestOrder":"طلب الطلب",
+ "writeAReview": "اكتب مراجعة",
+ "shareYourExpWithThisProd": "شارك تجربتك مع هذا المنتج",
+ "tellUsWhatYouThinkAboutThisProduct": "أخبرنا برأيك حول هذا المنتج",
+ "writeReview": "اكتب مراجعة",
+ "yourReview": "مراجعتك",
+  "review": "مراجعة",
+  "viewReview": "عرض المراجعة",
+  "reviewAddedSuccessfully": "تمت إضافة المراجعة بنجاح",
   "pharmacyChatSupport": "دعم دردشة الصيدلية",
   "requestOrder":"طلب الطلب"
 }
