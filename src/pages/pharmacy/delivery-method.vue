@@ -466,6 +466,7 @@ export default {
       "setOrderData",
       "clearCartProducts",
       "removeOrderData",
+      'setMyCart'
     ]),
     showDateTimeSection() {
       let canShow = true;
@@ -961,6 +962,7 @@ export default {
         const { status, data = null } = resp.data;
         if (status && data) {
           let products = data.items;
+          this.setMyCart(products);
           this.products = products.map((product) => {
             product.CART_COUNT = product.CART_QUANTITY;
             product.STOCK_QUANTITY -= product.CART_COUNT;

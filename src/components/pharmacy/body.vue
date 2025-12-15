@@ -25,6 +25,9 @@
         <template v-if="openOrderModeDialog">
           <SelectingShippingMethod />
         </template>
+        <template v-if="openStockComparisonDialog">
+          <BranchesStockComparison />
+        </template>
       </div>
       <TapTop />
     </div>
@@ -43,6 +46,7 @@ import SelectingShippingMethod from "./dialogs/selecting-shipping-method.vue";
 import LineLoader from "./line-loader.vue";
 import AuthRequired from "./dialogs/auth-required.vue";
 import { ROUTE_ACTIONS, ROUTE_NAMES } from "../../constants/epharmacy";
+import BranchesStockComparison from "./dialogs/branches-stock-comparison.vue";
 
 export default {
   name: "pharmacy-body",
@@ -53,7 +57,8 @@ export default {
     TapTop,
     SelectingShippingMethod,
     LineLoader,
-    AuthRequired
+    AuthRequired,
+    BranchesStockComparison
   },
   data() {
     return {
@@ -81,7 +86,7 @@ export default {
       activeoverlay: (state) => state.menu.activeoverlay,
     }),
     ...mapGetters("user", ["getUserInfo", 'getLoading']),
-    ...mapGetters("pharmacy", ['orderMode', 'userLocation', 'deliveryBranch', 'deliveryAddress', 'openOrderModeDialog']),
+    ...mapGetters("pharmacy", ['orderMode', 'userLocation', 'deliveryBranch', 'deliveryAddress', 'openOrderModeDialog', 'openStockComparisonDialog']),
     layoutobject: {
       get: function () {
         const foundLayout = layoutClasses.find(

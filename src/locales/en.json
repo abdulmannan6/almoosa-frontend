@@ -1472,5 +1472,8 @@
 "selectedBranch": "Selected Branch",
 "changingBranch": "Changing Branch?",
 "currentBranch": "Current Branch",
-"newBranch": "New Branch"
+"newBranch": "New Branch",
+"cartPricesUpdationNote": "Cart prices will be updated to match the new branch",
+"keepCurrentBranch": "Keep Current Branch",
+"changeAnyway": "Change Anyway"
 }

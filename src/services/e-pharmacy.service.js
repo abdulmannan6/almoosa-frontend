@@ -452,10 +452,10 @@ function getBranches(query = '') {
   });
 }
 
-function getBranchesCart(data) {
+function getBranchesCart(branchId) {
   return axios({
-    method: apiPath.ePharmacy.getBranchesCart(data).method,
-    url: apiPath.ePharmacy.getBranchesCart(data).url,
+    method: apiPath.ePharmacy.getBranchesCart(branchId).method,
+    url: apiPath.ePharmacy.getBranchesCart(branchId).url,
   })
 }
 

@@ -581,6 +581,7 @@ export default {
       "clearCart",
       "addCartProduct",
       "removeCartProduct",
+      'setMyCart'
     ]),
     fireBeginCartEvent() {
       setTimeout(() => {
@@ -1170,6 +1171,7 @@ export default {
         const { status, data = null } = resp.data;
         if (status && data) {
           let products = data.items;
+          this.setMyCart(products);
           products.sort((a, b) => {
             const aId = a.OFFER_ID || -Infinity;
             const bId = b.OFFER_ID || -Infinity;

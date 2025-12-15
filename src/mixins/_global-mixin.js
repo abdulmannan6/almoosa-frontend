@@ -15,7 +15,7 @@ export default {
     computed: {
         ...mapGetters("user", ["getUserRole", "getUserInfo", "getIsGuest", "getLoading"]),
         ...mapGetters("appointment", ["getSelectedAppointment"]),
-        ...mapGetters("pharmacy", ["openAuthDialog", 'showCustomLoader', 'openOrderModeDialog']),
+        ...mapGetters("pharmacy", ["openAuthDialog", 'showCustomLoader', 'openOrderModeDialog', 'openStockComparisonDialog']),
         isDoctor() {
             let roleLS = this.getLSRole();
             let roleS = this.getUserRole;
@@ -929,6 +929,9 @@ export default {
         },
         toggleOrderModeDialog() {
             this.setOpenOrderModeDialog(!this.openOrderModeDialog);
+        },
+        toggleStockComparisonDialog() {
+            this.setOpenStockComparisonDialog(!this.openStockComparisonDialog);
         },
         getPersonalizeQuery() {
             let query = '';

@@ -1563,5 +1563,8 @@
   "selectedBranch": "الفرع المختار",
   "changingBranch": "تغيير الفرع؟",
   "currentBranch": "الفرع الحالي",
-  "newBranch": "الفرع الجديد"
+  "newBranch": "الفرع الجديد",
+  "cartPricesUpdationNote": "سيتم تحديث أسعار السلة لتتوافق مع الفرع الجديد",
+  "keepCurrentBranch": "الاحتفاظ بالفرع الحالي",
+  "changeAnyway": "التغيير على أي حال"
 }
