@@ -1467,5 +1467,7 @@
 "seeBranches": "See branches",
 "changeBranch": "Change Branch",
 "changeAddress": "Change Address",
-"branchWithOffer": "Branch with Offer"
+"branchWithOffer": "Branch with Offer",
+"applePay": "Apple Pay",
+"googlePay": "Google Pay"
 }

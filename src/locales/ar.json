@@ -1558,5 +1558,7 @@
   "seeBranches": "عرض الفروع",
   "changeBranch": "تغيير الفرع",
   "changeAddress": "تغيير العنوان",
-  "branchWithOffer": "الفروع التي يتوفر بها العرض"
+  "branchWithOffer": "الفروع التي يتوفر بها العرض",
+  "applePay": "آبل باي",
+  "googlePay": "جوجل باي"
 }
