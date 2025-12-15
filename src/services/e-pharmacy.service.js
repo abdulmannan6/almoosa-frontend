@@ -56,7 +56,8 @@ export const EPharmacyService = {
   fireBeginCartEvent,
   fireAddPaymentInfoEvent,
   getBranches,
-  getBranchesCart
+  getBranchesCart,
+  hyperpayPaymentVerify
 }
 
 
@@ -459,3 +460,10 @@ function getBranchesCart(data) {
   })
 }
 
+function hyperpayPaymentVerify(data) {
+  return axios({
+    method: apiPath.ePharmacy.hyperpayPaymentVerify().method,
+    url: apiPath.ePharmacy.hyperpayPaymentVerify().url,
+    data
+  });
+}

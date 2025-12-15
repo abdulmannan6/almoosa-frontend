@@ -424,16 +424,14 @@ export default {
           value: "tamara",
         },
         {
-          icon: "apple-svg",
+          icon: require("../../assets/images/pharmacy/apple-pay-logo.png"),
           name: "applePay",
           value: "applepay",
-          isComponent: true,
         },
         {
-          icon: "google-pay-svg",
+          icon: require("../../assets/images/pharmacy/google-pay-logo.png"),
           name: "googlePay",
           value: "googlepay",
-          isComponent: true,
         },
         {
           icon: require("../../assets/images/pharmacy/credit-debit.svg"),

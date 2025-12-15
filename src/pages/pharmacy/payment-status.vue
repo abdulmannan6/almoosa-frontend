@@ -9,7 +9,7 @@
 </template>
 
 <script>
-// import { EPharmacyService } from "../../services/e-pharmacy.service";
+import { EPharmacyService } from "../../services/e-pharmacy.service";
 
 export default {
   mounted() {
@@ -22,6 +22,10 @@ export default {
       const id = this.$route.query.id;
       console.log(resourcePath,'resourcePath');
       console.log(id,'id');      
+      const response = await EPharmacyService.hyperpayPaymentVerify({
+        resourcePath: resourcePath, 
+      });
+      console.log(response,'response');
       // Check payment status
       // if (resultCode) {
       //   // Success codes: 000.000.000, 000.100.110, 000.100.111, 000.100.112
