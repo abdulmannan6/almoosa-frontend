@@ -1034,45 +1034,20 @@ export default {
       EPharmacyService.createOrder(formData).then((resp) => {
         const { status } = resp.data;
         if (status) {
-          const { checkout_url, checkoutId, success_url, failure_url, cancelled_url } = resp.data.data;
+          const { session_id, success_url, failure_url, cancelled_url } = resp.data.data;
           this.clearCart();
           this.clearCartProducts();
           this.removeOrderData();
           
-          // Use payment widget if checkoutId is available or can be extracted from checkout_url
-          if (checkoutId || checkout_url) {
+          if (session_id) {
             const query = {
               deliveryType: this.deliveryType,
               subDeliveryType: this.subDeliveryType,
               payment_method: this.order.payment_method,
               wallet_amount: this.order.customWalletAmount,
               paymentSubType: this.order.paymentSubType,
+              session_id: session_id,
             };
-            
-            // Add checkoutId or checkout_url to query
-            if (checkoutId) {
-              query.checkoutId = checkoutId;
-            } else if (checkout_url) {
-              query.checkout_url = checkout_url;
-              
-              // Extract order_id from checkout_url's redirectUrl parameter
-              try {
-                const urlObj = new URL(checkout_url);
-                const redirectUrl = urlObj.searchParams.get('redirectUrl');
-                if (redirectUrl) {
-                  const decodedRedirectUrl = decodeURIComponent(redirectUrl);
-                  const redirectUrlObj = new URL(decodedRedirectUrl, checkout_url);
-                  const orderId = redirectUrlObj.searchParams.get('order_id');
-                  if (orderId) {
-                    query.order_id = orderId;
-                    // Store order_id in sessionStorage for payment-status page
-                    sessionStorage.setItem('pharmacy_payment_order_id', orderId);
-                  }
-                }
-              } catch (e) {
-                // Could not extract order_id
-              }
-            }
             
             // Add callback URLs if provided by backend
             if (success_url) query.success_url = success_url;

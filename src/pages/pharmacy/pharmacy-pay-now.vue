@@ -1,65 +1,51 @@
 <template>
   <div class="connect-container full-height-container d-flex iframe-loading">
-    <div v-if="checkoutId" class="payment-widget-container w-100">
-      <form
-        class="paymentWidgets"
-        :data-brands="brands"
-        :action="paymentStatusUrl"
-      ></form>
+    <div v-if="checkoutId && !isProcessingPayment" class="payment-widget-container w-100">
+      <form class="paymentWidgets" :data-brands="brands" :action="paymentStatusUrl"></form>
     </div>
     <div v-else class="loading-container d-flex align-items-center justify-content-center">
       <div class="spinner-border" role="status">
-        <span class="sr-only">Loading...</span>
+        <span class="sr-only">Processing payment...</span>
       </div>
     </div>
   </div>
 </template>
 
 <script>
+import { EPharmacyService } from "../../services/e-pharmacy.service";
+
 export default {
   data() {
     return {
       checkoutId: "",
       // brands: "VISA MASTER MADA",
       scriptLoaded: false,
+      isProcessingPayment: false,
     };
   },
   computed: {
     paymentStatusUrl() {
-      // HyperPay payment widget redirects to this URL after payment
-      // We use frontend payment-status page which will receive resultCode from HyperPay
-      // and redirect to appropriate success/failure page
       const baseUrl = window.location.origin;
-      const path = '/pharmacy/payment-status';
+      const path = this.$route.path;
       return `${baseUrl}${path}`;
     },
     brands() {
-      // Get payment method from query params
       const paymentMethod = this.$route.query.payment_method;
-      
-      // For Apple Pay, show only APPLEPAY
       if (paymentMethod === "applepay") {
         return "APPLEPAY";
       }
-      
-      // For Google Pay, show only GOOGLEPAY
       if (paymentMethod === "googlepay") {
         return "GOOGLEPAY";
       }
-      
-      // For credit/debit card (hyperpay), show all brands
       if (paymentMethod === "hyperpay") {
         return "VISA MASTER MADA";
       }
-      
-      // Default: show all brands
       return "VISA MASTER MADA APPLEPAY GOOGLEPAY";
     },
   },
   methods: {
     loadPaymentWidget() {
       if (!this.checkoutId || this.scriptLoaded) return;
-
       // Remove existing script if any
       const existingScript = document.querySelector(
         'script[src*="paymentWidgets.js"]'
@@ -72,7 +58,6 @@ export default {
       // Determine environment from checkoutId or use default
       // checkoutId format: XXXXXXXX.uat01-vm-tx04 (UAT) or XXXXXXXX.prod01-vm-tx04 (Production)
       let oppwaBaseUrl = "https://test.oppwa.com"; // Default to test
-      
       if (this.checkoutId) {
         // Check if it's production based on checkoutId format
         if (this.checkoutId.includes('.prod') || this.checkoutId.includes('prod')) {
@@ -81,12 +66,12 @@ export default {
           oppwaBaseUrl = "https://test.oppwa.com";
         }
       }
-      
+
       // Allow override via env variable
       if (process.env.VUE_APP_OPPWA_BASE_URL) {
         oppwaBaseUrl = process.env.VUE_APP_OPPWA_BASE_URL;
       }
-      
+
       const script = document.createElement("script");
       script.src = `${oppwaBaseUrl}/v1/paymentWidgets.js?checkoutId=${this.checkoutId}`;
       script.async = true;
@@ -100,59 +85,53 @@ export default {
       };
       document.body.appendChild(script);
     },
-    extractCheckoutIdFromUrl(url) {
-      if (!url) return null;
-      
-      try {
-        // Try to extract from standard OPPWA format: checkouts/{checkoutId}
-        let match = url.match(/checkouts\/([^\/\?]+)/);
-        if (match) {
-          return match[1];
-        }
-        
-        // Try to extract from custom backend format: ?id=checkoutId
-        try {
-          const urlObj = new URL(url);
-          const idParam = urlObj.searchParams.get('id');
-          if (idParam) {
-            return idParam;
-          }
-        } catch (e) {
-          // URL constructor failed, try regex
-        }
-        
-        // Try regex for id parameter
-        match = url.match(/[?&]id=([^&]+)/);
-        if (match) {
-          return decodeURIComponent(match[1]);
-        }
-      } catch (e) {
-        // Error extracting checkoutId
-      }
-      
-      return null;
-    },
+
     getCheckoutId() {
-      // Try to get checkoutId from query params first
-      const checkoutIdFromQuery = this.$route.query.checkoutId;
-      if (checkoutIdFromQuery) {
-        this.checkoutId = checkoutIdFromQuery;
-        this.loadPaymentWidget();
+      const resourcePath = this.$route.query.resourcePath;
+      if (resourcePath) {
+        this.processPaymentVerification(resourcePath);
         return;
       }
 
-      // Try to get checkoutId from checkout_url in query
-      const checkoutUrl = this.$route.query.checkout_url;
-      if (checkoutUrl) {
-        const extractedId = this.extractCheckoutIdFromUrl(checkoutUrl);
-        if (extractedId) {
-          this.checkoutId = extractedId;
-          this.loadPaymentWidget();
-          return;
-        }
+      const sessionId = this.$route.query.session_id;
+      if (sessionId) {
+        this.checkoutId = sessionId;
+        this.loadPaymentWidget();
+        return;
       }
       this.failureToast("Payment checkout ID not found");
       this.$router.push({ name: "Delivery Method" });
+    },
+    async processPaymentVerification(resourcePath) {
+      if (this.isProcessingPayment) return;
+      this.isProcessingPayment = true;
+      this.setLoadingState(true);
+      const response = await EPharmacyService.hyperpayPaymentVerify({
+        resourcePath: resourcePath,
+      });
+      
+      this.setLoadingState(false);
+      const status = response && response.data && response.data.data && response.data.data.status;
+      if (status) {
+        if (status === 'success') {
+          this.$router.push({ name: 'Pharmacy Payment Success' });
+          this.isProcessingPayment = false;
+        }
+      } else {
+        this.$router.push({ name: 'Pharmacy Payment Failure' });
+        this.isProcessingPayment = false;
+      }
+    }
+
+  },
+  watch: {
+    // Watch for route changes (when HyperPay redirects back with resourcePath/id)
+    '$route'(to, from) {
+      // Only process if route actually changed and we're not already processing
+      if (to.path === from.path && !this.isProcessingPayment) {
+        this.setLoadingState(true);
+        this.getCheckoutId();
+      }
     },
   },
   mounted() {
@@ -177,4 +156,3 @@ export default {
   width: 100%;
 }
 </style>
-
