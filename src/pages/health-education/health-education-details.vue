@@ -23,7 +23,7 @@
       </div>
       <div
         class="standard-width educational-content"
-        v-html="educationContent[getLocaleKey('long_text')]"
+        v-html="$sanitize(educationContent[getLocaleKey('long_text')])"
       ></div>
     </template>
   </div>

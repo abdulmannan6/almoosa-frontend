@@ -341,7 +341,10 @@
               <div v-if="item.unique" class="new-badge">
                 <new-badge-svg />
               </div>
-              <div class="title" v-html="$t('modules.' + item.text)"></div>
+              <div
+                class="title"
+                v-html="$sanitize($t('modules.' + item.text))"
+              ></div>
               <div class="icon">
                 <component :is="item.icon" />
               </div>

@@ -5,7 +5,7 @@
       {{ $t("login.codeSentMessage") }}
     </div>
     <div class="sub-heading font-primary w500">
-      {{ translateNumber(phone) }} {{ email ? "& " + email : "" }}
+      {{ $t("login.registerdPhone&Email") }}
     </div>
     <div class="login-form">
       <div class="row">
@@ -114,69 +114,77 @@ export default {
       }, 1000);
 
       if (process.env.NODE_ENV !== "production") {
-        let otp = ("" + this.getOtp.otp_code).split("").map((x) => x);
+        this.otp = this.getOtp.otp_code || "";
+        let otp = ("" + this.otp).split("").map((x) => x);
         this.$refs.otpInput.otp = [...otp];
-        this.otp = this.getOtp.otp_code;
       }
     },
     handleOnChange(e) {
       this.otp = e;
     },
-    doVerify() {
-      if (!this.otp || this.otp.length < 4) {
-        this.failureToast(this.$t("login.otpRequired"));
-        return;
+async doVerify() {
+  try {
+    if (!this.otp || this.otp.length < 4) {
+      this.failureToast(this.$t("login.otpRequired"));
+      return;
+    }
+    const payload = {
+      ...this.userId,
+      otp_code: this.otp,
+      reset_flag: !this.isResetPassword,
+    };
+
+    if (!this.isResetPassword) {
+      const fcmToken = userService.getFCMToken();
+      if (fcmToken) {
+        payload.fcm_token = fcmToken;
       }
-      if (!this.isResetPassword) {
-        this.userId["fcm_token"] = userService.getFCMToken();
-      }
-      authService
-        .verifyOtp({
-          ...this.userId,
-          otp_code: this.otp,
-          reset_flag: !this.isResetPassword,
-        })
-        .then(
-          (response) => {
-            if (response.data.status) {
-              this.setOtp({ otp_code: this.otp });
-              let data = response.data.data;
-              if (this.isResetPassword) {
-                this.setAuthState(constants.auth.forgotPassword);
-                this.setUserId(this.userId);
-                this.navigateTo("New Password");
-              } else {
-                if (this.getAuthState == constants.auth.register) {
-                  this.successIconModal(
-                    this.$t("register.modal.title"),
-                    this.$t("register.modal.text"),
-                    "m-check"
-                  );
-                  this.navigateTo("Login Dashboard");
-                } else {
-                  this.setAuthState(constants.auth.login);
-                  if (data.user && data.user.id) {
-                    userService.storeLoginInfo(data.user, data.access_token);
-                    this.setUserInfo(data.user);
-                    if (data.user.is_privacy_agreed) {
-                      this.proceedToDashboard();
-                    } else {
-                      this.navigateTo("Terms and Condition");
-                    }
-                  } else {
-                    this.failureToast();
-                  }
-                }
-              }
+    }
+
+    const response = await authService.verifyOtp(payload);
+    if (response.data.status) {
+      this.setOtp({ otp_code: this.otp });
+      const data = response.data.data;
+
+      if (this.isResetPassword) {
+        this.setAuthState(constants.auth.forgotPassword);
+        this.setUserId(this.userId);
+        this.navigateTo("New Password");
+      } else {
+        if (this.getAuthState == constants.auth.register) {
+          this.successIconModal(
+            this.$t("register.modal.title"),
+            this.$t("register.modal.text"),
+            "m-check"
+          );
+          this.navigateTo("Login Dashboard");
+        } else {
+          this.setAuthState(constants.auth.login);
+
+          if (data.user && data.user.id) {
+            await userService.storeLoginInfo(data.user, data.access_token);
+            this.setUserInfo(data.user);
+
+            if (data.user.is_privacy_agreed) {
+              this.proceedToDashboard();
             } else {
-              this.failureToast(response.data.message);
+              this.navigateTo("Terms and Condition");
             }
-          },
-          (error) => {
-            console.error(error);
+          } else {
+            this.failureToast(response.data.message);
           }
-        );
-    },
+        }
+      }
+    } else {
+      this.failureToast(response.data.message);
+    }
+  } catch (error) {
+    const errorMessage =
+      (error.response && error.response.data && error.response.data.message) ||
+      error.message;
+    this.failureToast(errorMessage);
+  }
+},
     resendOtp() {
       authService.resendOtp(this.userId).then(
         (response) => {
