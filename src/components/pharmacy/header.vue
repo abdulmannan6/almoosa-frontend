@@ -427,7 +427,7 @@ export default {
         // }
       } else if (this.orderMode === DELIVERY_TYPES.PICKUP) {
         if (this.deliveryBranch) {
-          return this.deliveryBranch.NAME_EN.slice(0, 30) + '...'
+          return this.getLangSpecifiedString(this.deliveryBranch.NAME_EN, this.deliveryBranch.NAME_AR).slice(0, 30) + '...'
         } else {
           return this.$t('storePickup');
         }

@@ -39,7 +39,7 @@
                         </div> -->
                     </button>
                 </div>
-                <button class="submit-button" type="button" :disabled="!isValidForm()" @click="onSubmit">
+                <button class="submit-button" type="button" :disabled="!isValidForm()" @click="onSubmit" v-if="isSelectedModePickup()">
                     {{ $t('confirm') }}
                 </button>
             </div>
@@ -72,9 +72,14 @@ export default {
         isValidForm() {
             return !!this.selectedBranchId;
         },
+        isSelectedModePickup(){
+            const orderMode = userService.getOrderMode();
+            return orderMode === DELIVERY_TYPES.PICKUP;
+        },
         onSelectBranch(branchId) {
-            this.selectedBranchId = branchId;
-            console.log(branchId, 'this.branchId');
+            if(this.isSelectedModePickup()){
+                this.selectedBranchId = branchId;
+            }
         },
         onSubmit() {
             if (this.isValidForm()) {

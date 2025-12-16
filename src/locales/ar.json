@@ -1566,5 +1566,6 @@
   "newBranch": "الفرع الجديد",
   "cartPricesUpdationNote": "سيتم تحديث أسعار السلة لتتوافق مع الفرع الجديد",
   "keepCurrentBranch": "الاحتفاظ بالفرع الحالي",
-  "changeAnyway": "التغيير على أي حال"
+  "changeAnyway": "التغيير على أي حال",
+  "addNewAddress": "+ إضافة عنوان جديد"
 }
