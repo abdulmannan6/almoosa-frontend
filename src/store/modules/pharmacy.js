@@ -384,7 +384,7 @@ export default {
             state.comparisonCarts = null;
         },
         SET_MY_CART(state, cart) {
-            state.myCart = cart;
+            state.myCart = JSON.parse(JSON.stringify(cart));
         },
         REMOVE_MY_CART(state) {
             state.myCart = [];

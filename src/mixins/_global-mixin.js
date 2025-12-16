@@ -70,7 +70,7 @@ export default {
     },
     methods: {
         ...mapActions("appointment", ["setSelectedAppointment"]),
-        ...mapActions("pharmacy", ["setOpenAuthDialog", 'setShowCustomLoader', 'setOpenOrderModeDialog']),
+        ...mapActions("pharmacy", ["setOpenAuthDialog", 'setShowCustomLoader', 'setOpenOrderModeDialog', 'setOpenStockComparisonDialog']),
         checkWebView() {
             this.isWebView = this.$route.meta.webview;
         },

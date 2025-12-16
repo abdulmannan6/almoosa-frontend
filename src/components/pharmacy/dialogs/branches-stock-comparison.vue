@@ -228,7 +228,8 @@ import { userService } from '../../../services';
 export default {
     data() {
         return {
-            carts: []
+            carts: [],
+            OFFER_TYPES: OFFER_TYPES
         }
     },
     methods: {
@@ -581,7 +582,7 @@ export default {
             });
         },
         onChangeBranch(){
-            const newCart = this.carts.find(i => !i.isCurrent);
+            const newCart = this.carts.find(c => !c.branch.isCurrent);
             this.setDeliveryBranch(newCart.branch);
             this.removeComparisonCarts();
             this.removeMyCart();
@@ -593,7 +594,6 @@ export default {
     },
     mounted() {
         const currentBranch = userService.getDeliveryBranch();
-        console.log(currentBranch.ID, 'current branchid');
         this.carts = this.comparisonCarts.map((cart) => {
             const simplifiedProducts = this.simplifyProducts(cart.products);
             cart.cartProducts = this.getCalcCartProducts(simplifiedProducts);
@@ -665,7 +665,7 @@ $soft: #f4f6f8;
     }
 
     .dialog {
-        width: 420px;
+        width: 500px;
         max-height: 90vh !important;
         background: #fff;
         border-radius: 20px;
@@ -774,7 +774,7 @@ $soft: #f4f6f8;
 
                             .particular-product {
                                 width: 100%;
-                                background: #e7e8e9;
+                                background: #F9FAFB;
                                 padding: .5em 1em;
                                 border-radius: 12px;
 

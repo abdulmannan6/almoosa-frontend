@@ -166,6 +166,7 @@ export default {
       if (!navigator || !navigator.geolocation) return;
       navigator.geolocation.getCurrentPosition(
         ({ coords }) => {
+          console.log(coords, 'coordinates')
           const { latitude, longitude } = coords;
           this.userLocation.lat = latitude;
           this.userLocation.long = longitude;
@@ -175,7 +176,7 @@ export default {
           console.log(err, 'error');
           this.warningToast(this.$t('permissionNotGranted'));
         },
-        { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+        { enableHighAccuracy: false, timeout: 30000, maximumAge: 60000 }
       );
     },
     fetchBranchesByCoords() {
@@ -255,8 +256,9 @@ export default {
       return (this.myCart || []).some(i => i.OFFER_ID);
     },
     shouldOpenComparisonDialog(newCart) {
+      console.log(this.myCart, 'this.myCat')
       let shouldOpen = false;
-      for (const [index, product] of myCart.entries()) {
+      for (const [index, product] of this.myCart.entries()) {
         const newCartProd = newCart[index];
         console.log(product, 'product[]');
         console.log(newCartProd, 'new cart prod');
@@ -293,7 +295,7 @@ export default {
             if (this.isPickupBranchWithinRange(branch)) {
               if (this.canDoComparison()) {
                 if (this.doesOfferExistInCurrentCart()) {
-                  this.isLoading = true;
+                  this.isSubmissionLoading = true;
                   EPharmacyService.getBranchesCart(+this.selectedBranch).then((resp) => {
                     const { status = false, data = {} } = resp.data || {};
                     if (status) {
@@ -314,7 +316,7 @@ export default {
                         userService.removeDeliveryAddress();
                       }
                     }
-                  }).finally(() => this.isLoading = false)
+                  }).finally(() => this.isSubmissionLoading = false)
                 } else {
                   this.setDeliveryBranch(branch);
                   this.setOrderMode(this.selectedMode);
