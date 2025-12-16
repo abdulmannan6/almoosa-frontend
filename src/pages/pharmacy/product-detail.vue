@@ -59,7 +59,7 @@
               </div>
               <div class="offer-detail" v-html="offerTitle()" :class="{ link: canGoToOffer() }"
                 @click="goToOfferDetail"></div>
-              <div class="branches-button">
+              <div class="branches-button" v-if="showBranchesBtn()">
                 <button @click="toggleBranchesDialog">
                   {{ $t('branchWithOffer') }}
                 </button>
@@ -205,7 +205,7 @@
 import ProductCard from "../../components/pharmacy/product-card.vue";
 import { mapActions } from "vuex";
 import { EPharmacyService, userService } from "../../services";
-import { APP_LANGUAGES, OFFER_TYPES } from "../../constants/epharmacy";
+import { APP_LANGUAGES, DELIVERY_TYPES, OFFER_TYPES } from "../../constants/epharmacy";
 import ShimmerProductCard from "../../components/pharmacy/shimmer-product-card.vue";
 import OfferBranches from "../../components/pharmacy/dialogs/offer-branches.vue";
 
@@ -283,6 +283,10 @@ export default {
     },
     showOfferMessage() {
       return this.product.REQUIRED_MORE_FOR_OFFER
+    },
+    showBranchesBtn(){
+      const orderMode = userService.getOrderMode();
+      return orderMode == DELIVERY_TYPES.PICKUP;
     },
     offerTitle() {
       if (this.product.OFFER_TYPE === OFFER_TYPES.FLAT_DISCOUNT) {
@@ -556,8 +560,8 @@ export default {
 
     getRelatedProducts() {
       this.isLoading = true;
-
-      EPharmacyService.getRelatedProducts(this.productId)
+      const query = this.getPersonalizeQuery();
+      EPharmacyService.getRelatedProducts(this.productId, query)
         .then((resp) => {
           const payload = resp.data.data || {};
           this.relatedProducts = Array.isArray(payload.related) ? payload.related : [];

@@ -39,7 +39,7 @@
                         </div> -->
                     </button>
                 </div>
-                <button class="submit-button" type="button" :disabled="!isValidForm()" @click="onSubmit" v-if="isSelectedModePickup()">
+                <button class="submit-button" type="button" :disabled="!isValidForm()" @click="onSubmit">
                     {{ $t('confirm') }}
                 </button>
             </div>
@@ -65,6 +65,7 @@ export default {
         ...mapActions("pharmacy", [
             "setDeliveryBranch",
             "removeDeliveryBranch",
+            'setOrderMode'
         ]),
         onClose() {
             this.$emit('onClose')
@@ -77,14 +78,18 @@ export default {
             return orderMode === DELIVERY_TYPES.PICKUP;
         },
         onSelectBranch(branchId) {
-            if(this.isSelectedModePickup()){
+            // if(this.isSelectedModePickup()){
                 this.selectedBranchId = branchId;
-            }
+            // }
         },
         onSubmit() {
             if (this.isValidForm()) {
                 const branch = this.branches.find(b => b.ID == this.selectedBranchId);
-                if (branch) this.setDeliveryBranch(branch);
+                if (branch) {
+                    this.setOrderMode(DELIVERY_TYPES.PICKUP);
+                    this.setDeliveryBranch(branch);
+
+                }
                 this.onClose();
             }
         }
