@@ -72,6 +72,7 @@
               <span class="text">
                 {{ getLangSpecifiedString(item.CITY.NAME_EN, item.CITY.NAME_AR) }}
               </span>
+              <span class="far-note" v-if="item.IS_FAR">{{ $t('thisBranchIsTooFarFromYourLocation') }}</span>
             </div>
             <!-- <span class="check" aria-hidden="true">
               <svg viewBox="0 0 24 24">
@@ -188,8 +189,8 @@ export default {
           const { status, data = {} } = resp.data || {};
           if (status) {
             const { branches: items = [], pickup_distance = 0 } = data || {};
-            this.branches = items.map(i => ({ ...i, DISTANCE_KM: i.DISTANCE_KM.toFixed(2) }));
             this.pickupDistanceLimit = pickup_distance;
+            this.branches = items.map(i => ({ ...i, DISTANCE_KM: i.DISTANCE_KM.toFixed(2), IS_FAR: !this.isPickupBranchWithinRange(i) }));
           }
         }).finally(() => {
           this.isLoading = false;
@@ -328,32 +329,11 @@ export default {
           if (lat && long) this.setUserLocation(this.userLocation);
           const branch = this.branches.find(b => b.ID == this.selectedBranch);
           if (branch) {
-            if (this.isPickupBranchWithinRange(branch)) {
               if (this.canDoComparison()) {
                 this.handleComparison(branch);
               } else {
-                // this.setDeliveryBranch(branch);
-                // this.setOrderMode(this.selectedMode);
-                // this.toggleOrderModeDialog();
-                // userService.removeDeliveryAddress();
                 this.handleSetPickupBranchData(branch);
               }
-            } else {
-              const title = this.$t('pickupDistanceLimitWarning', { distance: this.pickupDistanceLimit });
-              this.confirmModal(title, this.$t('yes'), this.$t('no')).then((confirm) => {
-                if (confirm.value) {
-                  if (this.canDoComparison()) {
-                    this.handleComparison(branch);
-                  } else {
-                    // this.setDeliveryBranch(branch);
-                    // this.setOrderMode(this.selectedMode);
-                    // this.toggleOrderModeDialog();
-                    // userService.removeDeliveryAddress();
-                    this.handleSetPickupBranchData(branch);
-                  }
-                }
-              })
-            }
           } else {
             this.setOrderMode(this.selectedMode);
             this.removeDeliveryBranch();
@@ -477,6 +457,11 @@ $soft: #f4f6f8;
   }
 }
 
+.far-note{
+  color: crimson;
+  font-size: 12px;
+}
+
 .options {
   display: grid;
   gap: 10px;
@@ -506,8 +491,10 @@ $soft: #f4f6f8;
 
     .lower-section {
       display: flex;
-      justify-content: flex-start;
+      align-items: flex-start;
+      flex-direction: column;
       padding-left: 1.8rem;
+      gap: .2em;
 
       .text {
         color: #6AB654;

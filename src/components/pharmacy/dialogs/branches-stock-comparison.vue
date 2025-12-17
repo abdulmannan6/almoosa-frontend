@@ -212,7 +212,7 @@
                     <div class="cart-prices-note">{{ $t('cartPricesUpdationNote') }}</div>
                     <div class="submit-buttons">
                         <button class="current" @click="onKeepCurrentBranch">{{ $t('keepCurrentBranch') }}</button>
-                        <button @click="onChangeBranch">{{ $t('changeAnyway') }}</button>
+                        <button @click="onChangeBranch">{{ $t('changeBranch') }}</button>
                     </div>
                 </div>
             </div>

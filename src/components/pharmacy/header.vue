@@ -11,9 +11,9 @@
     </div>
 
     <div class="before-search">
-      <div class="shipping-trigger" @click="handleOpenOrderModeDialog">
+      <div class="shipping-trigger" @click="handleOpenOrderModeDialog" :dir="direction">
         <span class="loc-icon" aria-hidden="true"></span>
-        <span class="label">{{ shippingLabel }}</span>
+        <span class="label">{{ getShippingLabel() }}</span>
         <span class="chev" aria-hidden="true" v-if="canOpenOrderModeDialog()"></span>
       </div>
     </div>
@@ -406,6 +406,7 @@ export default {
       showNotificationsDialog: false,
       searchFieldPlaceholder: 'search-for-products',
       search: '',
+      direction: 'ltr'
     };
   },
   components: {
@@ -417,22 +418,6 @@ export default {
     ...mapGetters("pharmacy", ['cartCount', 'supportUnreadCount', 'orderChatUnreadCount', 'orderMode', 'openOrderModeDialog', 'deliveryAddress', 'deliveryBranch', 'userLocation']),
     hasToken() {
       return !!userService.getToken();
-    },
-    shippingLabel() {
-      if (this.orderMode == DELIVERY_TYPES.HOME_DELIVERY) {
-        // if (this.deliveryAddress) {
-        //   return this.deliveryAddress.ADDRESS.slice(0, 12) + '...';
-        // } else {
-          return this.$t('homeDelivery');
-        // }
-      } else if (this.orderMode === DELIVERY_TYPES.PICKUP) {
-        if (this.deliveryBranch) {
-          return this.getLangSpecifiedString(this.deliveryBranch.NAME_EN, this.deliveryBranch.NAME_AR).slice(0, 30) + '...'
-        } else {
-          return this.$t('storePickup');
-        }
-      }
-      return this.$t('selectShippingMethod')
     },
     refreshGroup() {
       return [this.orderMode, this.userLocation, this.deliveryBranch, this.deliveryAddress];
@@ -447,7 +432,19 @@ export default {
         this.setSupportUnreadCount(count);
       })
     },
-    canOpenOrderModeDialog(){
+    getShippingLabel() {
+      if (this.orderMode == DELIVERY_TYPES.HOME_DELIVERY) {
+        return this.$t('homeDelivery');
+      } else if (this.orderMode === DELIVERY_TYPES.PICKUP) {
+        if (this.deliveryBranch) {
+          return this.getLangSpecifiedString(this.deliveryBranch.NAME_EN, this.deliveryBranch.NAME_AR).slice(0, 30) + '...'
+        } else {
+          return this.$t('storePickup');
+        }
+      }
+      return this.$t('selectShippingMethod')
+    },
+    canOpenOrderModeDialog() {
       const allowedRoutes = [
         ROUTE_NAMES.ADD_TO_CART,
         ROUTE_NAMES.PHARMACY_DASHBOARD,
@@ -457,8 +454,8 @@ export default {
 
       return allowedRoutes.includes(this.$route.name);
     },
-    handleOpenOrderModeDialog(){
-      if(this.canOpenOrderModeDialog()){
+    handleOpenOrderModeDialog() {
+      if (this.canOpenOrderModeDialog()) {
         this.toggleOrderModeDialog();
       }
     },
@@ -831,6 +828,10 @@ export default {
     refreshGroup() {
       this.$forceUpdate();
       // this.getCart();
+    },
+    '$i18n.locale'(locale) {
+      this.direction = locale === 'en' ? 'ltr' : 'rtl'
+      this.$forceUpdate();
     }
   },
 };
