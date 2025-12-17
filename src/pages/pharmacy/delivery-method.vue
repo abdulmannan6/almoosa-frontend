@@ -40,7 +40,7 @@
                 </div>
               </div>
             </div> -->
-            <!-- <div class="side-info pickup" v-if="deliveryType === 'pickup' && isDescriptionAvailable(pickupAddress)">
+            <div class="side-info pickup" v-if="deliveryType === 'pickup' && isDescriptionAvailable(pickupAddress)">
               <div class="info-icon">
                 <img src="../../assets/images/pharmacy/info-green-icon.svg" alt="" />
               </div>
@@ -49,7 +49,7 @@
                 pickupAddress.VALUE_AR
               )
                 "></div>
-            </div> -->
+            </div>
             <!-- <div class="side-info home-delivery" v-if="deliveryType === 'home_delivery'">
               <div class="info-icon">
                 <img src="../../assets/images/pharmacy/info-green-icon.svg" alt="" />
