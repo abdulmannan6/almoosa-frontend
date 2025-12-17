@@ -18,7 +18,7 @@
                         <div class="upper-section">
                             <div class="left-section">
                                 <div class="branch-type">
-                                    {{ cart.isCurrent ? $t('currentBranch') : $t('newBranch') }}
+                                    {{ cart.branch.isCurrent ? $t('currentBranch') : $t('newBranch') }}
                                 </div>
                                 <div class="branch-name">{{ getLangSpecifiedString(cart.branch.NAME_EN,
                                     cart.branch.NAME_AR) }}</div>
@@ -594,6 +594,7 @@ export default {
     },
     mounted() {
         const currentBranch = userService.getDeliveryBranch();
+        console.log(currentBranch, 'current branch');
         this.carts = this.comparisonCarts.map((cart) => {
             const simplifiedProducts = this.simplifyProducts(cart.products);
             cart.cartProducts = this.getCalcCartProducts(simplifiedProducts);

@@ -90,32 +90,9 @@ export default {
                 }).catch(() => this.isLoading = false)
         },
         getQuery() {
-            // Get order type and location from user service
-            const orderMode = userService.getOrderMode();
-            const deliveryAddress = userService.getDeliveryAddress();
-            
-            // Build base query parameters
-            const queryParams = [
-                this.type === 'symptom' ? `reliefIds=${this.id}` : 
-                this.type === 'category' ? `categoryIds=${this.id}` : 
-                this.type === 'brand' ? `brandId=${this.id}` : 
-                `homeTitleId=${this.id}`,
-                `perPage=${this.filters.limit}`,
-                `page=${this.filters.page}`
-            ];
-            
-            // Add order type if available
-            if (orderMode) {
-                queryParams.push(`orderType=${orderMode}`);
-            }
-            
-            // Add location if available
-            if (deliveryAddress && deliveryAddress.LATITUDE && deliveryAddress.LONGITUDE) {
-                queryParams.push(`lat=${deliveryAddress.LATITUDE}`);
-                queryParams.push(`long=${deliveryAddress.LONGITUDE}`);
-            }
-            
-            return '?' + queryParams.join('&');
+            let query = this.getPersonalizeQuery();
+            query += `${this.type === 'symptom' ? 'reliefIds' : this.type ===' category' ? 'categoryIds' : this.type === 'brand' ? 'brandId' : this.type === 'homeTitleId'}=${this.id}&perPage=${this.filters.limit}&page=${this.filters.page}`;
+            return query;
         }
     }
 }

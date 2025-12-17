@@ -247,8 +247,6 @@ export default {
     canDoComparison() {
       const prevOrderMode = userService.getOrderMode();
       const prevPickupBranch = userService.getDeliveryBranch();
-      console.log(prevOrderMode, 'prev order mode');
-      console.log(prevPickupBranch, 'prev pickup branch');
       return (prevOrderMode === DELIVERY_TYPES.PICKUP && prevPickupBranch) && (prevPickupBranch.ID != this.selectedBranch)
     },
     doesOfferExistInCurrentCart() {
@@ -256,7 +254,6 @@ export default {
       return (this.myCart || []).some(i => i.OFFER_ID);
     },
     shouldOpenComparisonDialog(newCart) {
-      console.log(this.myCart, 'this.myCat')
       let shouldOpen = false;
       for (const [index, product] of this.myCart.entries()) {
         const newCartProd = newCart[index];
@@ -269,6 +266,45 @@ export default {
       }
 
       return shouldOpen;
+    },
+    handleComparison(branch) {
+      if (this.doesOfferExistInCurrentCart()) {
+        this.isSubmissionLoading = true;
+        EPharmacyService.getBranchesCart(+this.selectedBranch).then((resp) => {
+          const { status = false, data = {} } = resp.data || {};
+          if (status) {
+            const products = data.items;
+            if (this.shouldOpenComparisonDialog(products)) {
+              const prevBranch = userService.getDeliveryBranch();
+              const comparisonCarts = [
+                { branch: prevBranch, products: this.myCart },
+                { branch, products },
+              ]
+              this.setComparisonCarts(comparisonCarts);
+              this.toggleStockComparisonDialog();
+              this.toggleOrderModeDialog();
+            } else {
+              // this.setDeliveryBranch(branch);
+              // this.setOrderMode(this.selectedMode);
+              // this.toggleOrderModeDialog();
+              // userService.removeDeliveryAddress();
+              this.handleSetPickupBranchData(branch);
+            }
+          }
+        }).finally(() => this.isSubmissionLoading = false)
+      } else {
+        // this.setDeliveryBranch(branch);
+        // this.setOrderMode(this.selectedMode);
+        // this.toggleOrderModeDialog();
+        // userService.removeDeliveryAddress();
+        this.handleSetPickupBranchData(branch);
+      }
+    },
+    handleSetPickupBranchData(branch) {
+      this.setDeliveryBranch(branch);
+      this.setOrderMode(this.selectedMode);
+      this.toggleOrderModeDialog();
+      userService.removeDeliveryAddress();
     },
     async onSubmit() {
       if (this.isValidForm()) {
@@ -294,49 +330,27 @@ export default {
           if (branch) {
             if (this.isPickupBranchWithinRange(branch)) {
               if (this.canDoComparison()) {
-                if (this.doesOfferExistInCurrentCart()) {
-                  this.isSubmissionLoading = true;
-                  EPharmacyService.getBranchesCart(+this.selectedBranch).then((resp) => {
-                    const { status = false, data = {} } = resp.data || {};
-                    if (status) {
-                      const products = data.items;
-                      if (this.shouldOpenComparisonDialog(products)) {
-                        const prevBranch = userService.getDeliveryBranch();
-                        const comparisonCarts = [
-                          { branch: prevBranch, products: this.myCart },
-                          { branch, products },
-                        ]
-                        this.setComparisonCarts(comparisonCarts);
-                        this.toggleStockComparisonDialog();
-                        this.toggleOrderModeDialog();
-                      } else {
-                        this.setDeliveryBranch(branch);
-                        this.setOrderMode(this.selectedMode);
-                        this.toggleOrderModeDialog();
-                        userService.removeDeliveryAddress();
-                      }
-                    }
-                  }).finally(() => this.isSubmissionLoading = false)
-                } else {
-                  this.setDeliveryBranch(branch);
-                  this.setOrderMode(this.selectedMode);
-                  this.toggleOrderModeDialog();
-                  userService.removeDeliveryAddress();
-                }
+                this.handleComparison(branch);
               } else {
-                this.setDeliveryBranch(branch);
-                this.setOrderMode(this.selectedMode);
-                this.toggleOrderModeDialog();
-                userService.removeDeliveryAddress();
+                // this.setDeliveryBranch(branch);
+                // this.setOrderMode(this.selectedMode);
+                // this.toggleOrderModeDialog();
+                // userService.removeDeliveryAddress();
+                this.handleSetPickupBranchData(branch);
               }
             } else {
               const title = this.$t('pickupDistanceLimitWarning', { distance: this.pickupDistanceLimit });
               this.confirmModal(title, this.$t('yes'), this.$t('no')).then((confirm) => {
                 if (confirm.value) {
-                  this.setDeliveryBranch(branch);
-                  this.setOrderMode(this.selectedMode);
-                  this.toggleOrderModeDialog();
-                  userService.removeDeliveryAddress();
+                  if (this.canDoComparison()) {
+                    this.handleComparison(branch);
+                  } else {
+                    // this.setDeliveryBranch(branch);
+                    // this.setOrderMode(this.selectedMode);
+                    // this.toggleOrderModeDialog();
+                    // userService.removeDeliveryAddress();
+                    this.handleSetPickupBranchData(branch);
+                  }
                 }
               })
             }
