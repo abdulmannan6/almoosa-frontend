@@ -107,7 +107,9 @@ export const ROUTE_NAMES = {
     SELECT_LOCATION_MAP: 'Select Location Map',
     MAP_ORDER: "Map Order",
     DELIVERY_METHOD: 'Delivery Method',
-    PHARMACY_DASHBOARD: 'Pharmacy Dashboard'
+    PHARMACY_DASHBOARD: 'Pharmacy Dashboard',
+    CATEGORIZED_PRODUCTS: 'Categorized Products',
+    PRODUCT_SEARCH: 'Products Search'
 }
 
 export const BRANCH_STOCK_STATUSES = {

@@ -451,6 +451,8 @@ export default {
       const allowedRoutes = [
         ROUTE_NAMES.ADD_TO_CART,
         ROUTE_NAMES.PHARMACY_DASHBOARD,
+        ROUTE_NAMES.CATEGORIZED_PRODUCTS,
+        ROUTE_NAMES.PRODUCT_SEARCH
       ]
 
       return allowedRoutes.includes(this.$route.name);

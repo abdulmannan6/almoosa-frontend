@@ -936,7 +936,6 @@ export default {
         getPersonalizeQuery() {
             let query = '';
             const orderMode = userService.getOrderMode();
-            // const userLocation = userService.getUserLocation();
             const deliveryAddress = userService.getDeliveryAddress();
             const deliveryBranch = userService.getDeliveryBranch();
             if (orderMode) {
@@ -951,10 +950,6 @@ export default {
                     if (deliveryBranch && deliveryBranch.ID) {
                         query += `&branchIds=${deliveryBranch.ID}`;
                     }
-                    // const { lat = 0, long = 0 } = userLocation || {};
-                    // if (lat && long) {
-                    //     query += `&lat=${lat}&long=${long}`;
-                    // }
                 }
             }
 
