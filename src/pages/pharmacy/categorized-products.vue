@@ -91,7 +91,8 @@ export default {
         },
         getQuery() {
             let query = this.getPersonalizeQuery();
-            query += `${this.type === 'symptom' ? 'reliefIds' : this.type ===' category' ? 'categoryIds' : this.type === 'brand' ? 'brandId' : this.type === 'homeTitleId'}=${this.id}&perPage=${this.filters.limit}&page=${this.filters.page}`;
+            console.log(this.type, 'tyep')
+            query += `&${this.type === 'symptom' ? 'reliefIds' : this.type === 'category' ? 'categoryIds' : this.type === 'brand' ? 'brandId' : 'homeTitleId'}=${this.id}&perPage=${this.filters.limit}&page=${this.filters.page}`;
             return query;
         }
     }
