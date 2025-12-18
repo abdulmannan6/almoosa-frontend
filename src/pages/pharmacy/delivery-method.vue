@@ -2141,6 +2141,7 @@ export default {
             width: 100%;
             display: flex;
             gap: 1em;
+            padding-bottom: 1rem;
 
             @media screen and (max-width: 900px) {
               flex-direction: column;

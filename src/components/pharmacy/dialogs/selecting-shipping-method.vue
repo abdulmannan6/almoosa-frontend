@@ -258,15 +258,16 @@ export default {
       let shouldOpen = false;
       for (const [index, product] of this.myCart.entries()) {
         const newCartProd = newCart[index];
-        console.log(product, 'product[]');
-        console.log(newCartProd, 'new cart prod');
-        if (product.OFFER_ID && !newCartProd.OFFER_ID) {
+        if (product.OFFER_ID && (!newCartProd.OFFER_ID || this.isProductOutOfStock(newCartProd))) {
           shouldOpen = true;
           break;
         }
       }
 
       return shouldOpen;
+    },
+    isProductOutOfStock(product) {
+      return product.PRODUCT_IS_NO_STOCK || product.IS_NO_STOCK || product.FREE_PRODUCT_IS_NO_STOCK;
     },
     handleComparison(branch) {
       if (this.doesOfferExistInCurrentCart()) {
@@ -285,19 +286,11 @@ export default {
               this.toggleStockComparisonDialog();
               this.toggleOrderModeDialog();
             } else {
-              // this.setDeliveryBranch(branch);
-              // this.setOrderMode(this.selectedMode);
-              // this.toggleOrderModeDialog();
-              // userService.removeDeliveryAddress();
               this.handleSetPickupBranchData(branch);
             }
           }
         }).finally(() => this.isSubmissionLoading = false)
       } else {
-        // this.setDeliveryBranch(branch);
-        // this.setOrderMode(this.selectedMode);
-        // this.toggleOrderModeDialog();
-        // userService.removeDeliveryAddress();
         this.handleSetPickupBranchData(branch);
       }
     },
@@ -329,11 +322,11 @@ export default {
           if (lat && long) this.setUserLocation(this.userLocation);
           const branch = this.branches.find(b => b.ID == this.selectedBranch);
           if (branch) {
-              if (this.canDoComparison()) {
-                this.handleComparison(branch);
-              } else {
-                this.handleSetPickupBranchData(branch);
-              }
+            if (this.canDoComparison()) {
+              this.handleComparison(branch);
+            } else {
+              this.handleSetPickupBranchData(branch);
+            }
           } else {
             this.setOrderMode(this.selectedMode);
             this.removeDeliveryBranch();
@@ -457,7 +450,7 @@ $soft: #f4f6f8;
   }
 }
 
-.far-note{
+.far-note {
   color: crimson;
   font-size: 12px;
 }

@@ -316,6 +316,9 @@ export default {
         isOfferAppliedOnProduct(product) {
             return this.isFreeProductOfValueBasedDiscount(product) || (product.OFFER_ID && ((product.CURRENT_FREE_PRODUCTS) || (product.OFFER_TYPE === OFFER_TYPES.FLAT_DISCOUNT) || (product.TOTAL_PRICE_WITHOUT_DISCOUNT != product.TOTAL_PRICE_AFTER_DISCOUNT)));
         },
+        doesProductContainOffer(product){
+            return product.OFFER_ID;
+        },
 
         isProductInactive(product) {
             return product.PRODUCT_STATS === 0;
@@ -594,9 +597,9 @@ export default {
     },
     mounted() {
         const currentBranch = userService.getDeliveryBranch();
-        console.log(currentBranch, 'current branch');
         this.carts = this.comparisonCarts.map((cart) => {
-            const simplifiedProducts = this.simplifyProducts(cart.products);
+            const products = cart.products.filter(i => this.doesProductContainOffer(i));
+            const simplifiedProducts = this.simplifyProducts(products);
             cart.cartProducts = this.getCalcCartProducts(simplifiedProducts);
             cart.branch.isCurrent = currentBranch.ID == cart.branch.ID;
             cart.isDropdownOpen = true;
