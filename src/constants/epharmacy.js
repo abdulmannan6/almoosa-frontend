@@ -109,7 +109,8 @@ export const ROUTE_NAMES = {
     DELIVERY_METHOD: 'Delivery Method',
     PHARMACY_DASHBOARD: 'Pharmacy Dashboard',
     CATEGORIZED_PRODUCTS: 'Categorized Products',
-    PRODUCT_SEARCH: 'Products Search'
+    PRODUCT_SEARCH: 'Products Search',
+    OFFERS_LISTING: 'Offers Listing'
 }
 
 export const BRANCH_STOCK_STATUSES = {

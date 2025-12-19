@@ -1476,5 +1476,7 @@
 "cartPricesUpdationNote": "Cart prices will be updated to match the new branch",
 "keepCurrentBranch": "Keep Current Branch",
 "changeAnyway": "Change Anyway",
-"thisBranchIsTooFarFromYourLocation": "This Branch is too far from your current location"
+"thisBranchIsTooFarFromYourLocation": "This Branch is too far from your current location",
+"eachBranchOffersNote": "You can which offers are available in each branch",
+"viewAllBranchOffers": "View all branch offers"
 }

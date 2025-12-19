@@ -209,10 +209,16 @@
                     </div>
                 </div>
                 <div class="bottom-section">
-                    <div class="cart-prices-note">{{ $t('cartPricesUpdationNote') }}</div>
+                    <div class="note">{{ $t('cartPricesUpdationNote') }}</div>
                     <div class="submit-buttons">
                         <button class="current" @click="onKeepCurrentBranch">{{ $t('keepCurrentBranch') }}</button>
                         <button @click="onChangeBranch">{{ $t('changeBranch') }}</button>
+                    </div>
+                    <div class="offers-section">
+                        <div class="note">
+                            {{ t('eachBranchOffersNote') }}
+                        </div>
+                        <div class="note hiperlink" @click="goToOffers">{{ $t('viewAllBranchOffers') }}</div>
                     </div>
                 </div>
             </div>
@@ -222,7 +228,7 @@
 
 <script>
 import { mapActions, mapGetters } from 'vuex';
-import { OFFER_TYPES } from '../../../constants/epharmacy';
+import { OFFER_TYPES, ROUTE_NAMES } from '../../../constants/epharmacy';
 import { userService } from '../../../services';
 
 export default {
@@ -239,6 +245,9 @@ export default {
             'removeComparisonCarts',
             'removeMyCart'
         ]),
+        goToOffers(){
+            this.$router.push({name: ROUTE_NAMES.OFFERS_LISTING})
+        },
         onKeepCurrentBranch() {
             this.removeComparisonCarts();
             this.toggleStockComparisonDialog();
@@ -1016,11 +1025,24 @@ $soft: #f4f6f8;
             gap: 1em;
             padding-top: .5rem;
 
-            .cart-prices-note{
+            .note{
                 color: #6A7282;
                 font-size: 12px;
                 font-weight: 400;
                 text-align: center;
+
+                &.hiperlink{
+                    color: #6AB654;
+                    text-align: center;
+                }
+            }
+
+            .offers-section{
+                width: 100%;
+                display: flex;
+                flex-direction: column;
+                gap: .5em;
+                padding-bottom: .5rem;
             }
 
             .submit-buttons{
