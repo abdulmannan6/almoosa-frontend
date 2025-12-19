@@ -955,6 +955,27 @@ export default {
 
             return query;
         },
+        getPersonalizeBody(){
+            const body = {};
+            const orderMode = userService.getOrderMode();
+            const deliveryAddress = userService.getDeliveryAddress();
+            const branch = userService.getDeliveryBranch();
+            if(orderMode){
+                if(orderMode === DELIVERY_TYPES.HOME_DELIVERY){
+                    if(deliveryAddress){
+                        const { LATITUDE: LAT, LONGITUDE: LONG } = deliveryAddress || {};
+                        body['LAT'] = LAT;
+                        body['LONG'] = LONG;
+                    }
+                }else if(orderMode === DELIVERY_TYPES.PICKUP){
+                    if(branch){
+                        body['BRANCH_ID'] = branch.ID;
+                    }
+                }
+
+                return body;
+            }
+        },
         isShippingInfoValid() {
             const orderMode = userService.getOrderMode();
             const deliveryAddress = userService.getDeliveryAddress();

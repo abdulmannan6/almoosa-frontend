@@ -1053,7 +1053,7 @@ export default {
                 if (this.cancelReason === 'other' && !this.cancelDescription) {
                     this.warningToast(this.$t('cancelDescriptionRequired'));
                 } else {
-                    const body = { CANCELLATION_REASON: this.cancelReason === 'other' ? this.cancelDescription : this.cancelReason };
+                    const body = { CANCELLATION_REASON: this.cancelReason === 'other' ? this.cancelDescription : this.cancelReason, BRANCH_ID: this.order.BRANCH.ID };
                     this.cancelUserOrder(body);
                 }
             } else {

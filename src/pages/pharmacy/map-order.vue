@@ -71,7 +71,7 @@
                     <div class="store-meta">
                         <div class="left-side">
                             <span class="city-name">{{ getLangSpecifiedString(branch.CITY.NAME_EN, branch.CITY.NAME_AR)
-                            }}</span>
+                                }}</span>
                             <!-- <span class="days">{{ branch.days }}</span> -->
                         </div>
 
@@ -114,7 +114,7 @@
                                                     product.STOCK_QUANTITY
                                                 }}
                                             </span>
-                                             <span class="product-stock-empty" v-if="!showProductQuantity(product)">
+                                            <span class="product-stock-empty" v-if="!showProductQuantity(product)">
                                                 {{ $t('quantity') }}: {{ product.CART_COUNT }} / {{
                                                     0
                                                 }}
@@ -268,7 +268,7 @@
                                                 </span>
                                                 <div class="add-btn" v-if="!freeProductLoading">
                                                     <button @click="addDiscountProductToCart(product)">{{ $t('add')
-                                                        }}</button>
+                                                    }}</button>
                                                 </div>
                                                 <div class="loader-section" v-else>
                                                     <div class="loader"></div>
@@ -333,7 +333,8 @@ export default {
             products: [],
             productId: null,
             selectedMarker: null,
-            pickupDistanceLimit: 0
+            pickupDistanceLimit: 0,
+            cartTimeout: null
         }
     },
     methods: {
@@ -345,6 +346,11 @@ export default {
             "setOrderMode",
             "setUserLocation"
         ]),
+        clearCartTimeout() {
+            if (this.cartTimeout) {
+                clearTimeout(this.cartTimeout);
+            }
+        },
         isPickupBranchWithinRange(branch) {
             return this.pickupDistanceLimit >= branch.DISTANCE_KM;
         },
@@ -494,31 +500,34 @@ export default {
         decreaseProductQuantity(product) {
             if (this.canDecreaseProductQuantity(product)) {
                 this.decreaseQuantity(product);
-                const { PRODUCT_ID } = product;
-                const body = { PRODUCT_ID, QUANTITY: product.CART_COUNT };
-                EPharmacyService.addToCart(body).then((resp) => {
-                    const { status = false, data = {} } = resp.data;
-                    const { GUEST_ID, CART, count = 0 } = data;
-                    if (!status) {
+                this.clearCartTimeout();
+                this.cartTimeout = setTimeout(() => {
+                    const { PRODUCT_ID } = product;
+                    const body = { PRODUCT_ID, QUANTITY: product.CART_COUNT };
+                    EPharmacyService.addToCart(body).then((resp) => {
+                        const { status = false, data = {} } = resp.data;
+                        const { GUEST_ID, CART, count = 0 } = data;
+                        if (!status) {
+                            this.increaseQuantity(product);
+                        } else {
+                            this.setCart(count);
+                            const productToSave = {
+                                CART_ID: CART.ID,
+                                CART_QUANTITY: CART.QUANTITY,
+                                STOCK_SELLING_PRICE: CART.ORIGINAL_PRICE,
+                                OFFER_ID: CART.OFFER ? CART.OFFER.ID : null,
+                                PRODUCT_ID: CART.PRODUCT.ID
+                            }
+                            this.addCartProduct(productToSave);
+                            if (GUEST_ID) {
+                                userService.setGuestId(GUEST_ID);
+                            }
+                            this.fireBeginCartEvent();
+                        }
+                    }).catch(() => {
                         this.increaseQuantity(product);
-                    } else {
-                        this.setCart(count);
-                        const productToSave = {
-                            CART_ID: CART.ID,
-                            CART_QUANTITY: CART.QUANTITY,
-                            STOCK_SELLING_PRICE: CART.ORIGINAL_PRICE,
-                            OFFER_ID: CART.OFFER ? CART.OFFER.ID : null,
-                            PRODUCT_ID: CART.PRODUCT.ID
-                        }
-                        this.addCartProduct(productToSave);
-                        if (GUEST_ID) {
-                            userService.setGuestId(GUEST_ID);
-                        }
-                        this.fireBeginCartEvent();
-                    }
-                }).catch(() => {
-                    this.increaseQuantity(product);
-                })
+                    })
+                }, 1000);
             }
         },
 
@@ -841,31 +850,34 @@ export default {
         increaseProductQuantity(product) {
             if (this.canIncreaseProductQuantity(product)) {
                 this.increaseQuantity(product);
-                const { PRODUCT_ID } = product;
-                const body = { PRODUCT_ID, QUANTITY: product.CART_COUNT };
-                EPharmacyService.addToCart(body).then((resp) => {
-                    const { status = false, data = {} } = resp.data;
-                    const { GUEST_ID, CART, count = 0 } = data;
-                    if (!status) {
+                this.clearCartTimeout();
+                this.cartTimeout = setTimeout(() => {
+                    const { PRODUCT_ID } = product;
+                    const body = { PRODUCT_ID, QUANTITY: product.CART_COUNT };
+                    EPharmacyService.addToCart(body).then((resp) => {
+                        const { status = false, data = {} } = resp.data;
+                        const { GUEST_ID, CART, count = 0 } = data;
+                        if (!status) {
+                            this.decreaseQuantity(product);
+                        } else {
+                            this.setCart(count);
+                            const productToSave = {
+                                CART_ID: CART.ID,
+                                CART_QUANTITY: CART.QUANTITY,
+                                STOCK_SELLING_PRICE: CART.ORIGINAL_PRICE,
+                                OFFER_ID: CART.OFFER ? CART.OFFER.ID : null,
+                                PRODUCT_ID: CART.PRODUCT.ID
+                            }
+                            this.addCartProduct(productToSave);
+                            if (GUEST_ID) {
+                                userService.setGuestId(GUEST_ID);
+                            }
+                            this.fireBeginCartEvent();
+                        }
+                    }).catch(() => {
                         this.decreaseQuantity(product);
-                    } else {
-                        this.setCart(count);
-                        const productToSave = {
-                            CART_ID: CART.ID,
-                            CART_QUANTITY: CART.QUANTITY,
-                            STOCK_SELLING_PRICE: CART.ORIGINAL_PRICE,
-                            OFFER_ID: CART.OFFER ? CART.OFFER.ID : null,
-                            PRODUCT_ID: CART.PRODUCT.ID
-                        }
-                        this.addCartProduct(productToSave);
-                        if (GUEST_ID) {
-                            userService.setGuestId(GUEST_ID);
-                        }
-                        this.fireBeginCartEvent();
-                    }
-                }).catch(() => {
-                    this.decreaseQuantity(product);
-                })
+                    })
+                }, 1000);
             } else {
                 this.warningToast(this.$t("productStockFull"));
             }
@@ -929,20 +941,19 @@ export default {
                 product.STOCK_QUANTITY = (product.STOCK_QUANTITY || 0) - 1;
             }
         },
-
-        decreaseQuantityLocal(product) {
-            product.qty--;
+        decreaseQuantity(product) {
+            product.CART_COUNT--;
             if (this.isBundleOffer(product)) {
-                let buyQuantityToIncrease = product.buyQty || 0;
-                let freeQuantityToIncrease = product.freeQty || 0;
+                let buyQuantityToDecrease = product.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY;
+                let freeQuantityToDecrease = product.OFFER_PRODUCT_FREE_PRODUCT_QUANTITY;
                 if (this.areBuyAndFreeProductsSame(product)) {
-                    const collectiveQuantity = buyQuantityToIncrease + freeQuantityToIncrease;
-                    buyQuantityToIncrease = freeQuantityToIncrease = collectiveQuantity;
+                    const collectiveQuantity = buyQuantityToDecrease + freeQuantityToDecrease;
+                    buyQuantityToDecrease = freeQuantityToDecrease = collectiveQuantity;
                 }
-                product.STOCK_QUANTITY = (product.STOCK_QUANTITY || 0) + buyQuantityToIncrease;
-                product.FREE_PRODUCT_STOCK_QUANTITY = (product.FREE_PRODUCT_STOCK_QUANTITY || 0) + freeQuantityToIncrease;
+                product.STOCK_QUANTITY += buyQuantityToDecrease;
+                product.FREE_PRODUCT_STOCK_QUANTITY += freeQuantityToDecrease;
             } else {
-                product.STOCK_QUANTITY = (product.STOCK_QUANTITY || 0) + 1;
+                product.STOCK_QUANTITY++;
             }
         },
         getMarkerIcon(branch) {
@@ -1346,7 +1357,8 @@ export default {
                         color: #6AB654;
                         font-size: 10px;
                     }
-                      .product-stock-empty {
+
+                    .product-stock-empty {
                         color: #DB2D2D;
                         font-size: 10px;
                     }

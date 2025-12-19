@@ -251,13 +251,19 @@ export default {
       isLoading: false,
       similarProducts: [],
       shimmerProducts: [1, 2, 3, 4, 5, 6],
-      showBranchesPopup: false
+      showBranchesPopup: false,
+      cartTimeout: null
     };
   },
   methods: {
     ...mapActions("pharmacy", ["setCart", "clearCart", 'addCartProduct']),
     showDescription(description) {
       return !((this.getAppLanguage() === APP_LANGUAGES.ENGLISH && !description.answer_en) || (this.getAppLanguage() === APP_LANGUAGES.ARABIC && !description.answer_ar))
+    },
+    clearCartTimeout(){
+      if(this.cartTimeout){
+        clearTimeout(this.cartTimeout);
+      }
     },
     goToFreeProductDetail() {
       const id = this.product.FREE_PRODUCT_ID;
@@ -435,36 +441,40 @@ export default {
     },
     increaseProductQuantity(shouldNavigate = false, shouldLoad = false) {
       if (this.canIncreaseProductQuantity()) {
-        if (shouldLoad) this.setLoadingState(true);
         this.increaseQuantity();
-        const { PRODUCT_ID } = this.product;
-        const body = { PRODUCT_ID, QUANTITY: this.product.CART_COUNT };
-        EPharmacyService.addToCart(body).then((resp) => {
-          const { status = false, data = {} } = resp.data;
-          const { GUEST_ID, CART, count = 0 } = data;
-          if (!status) {
+        this.clearCartTimeout();
+        this.cartTimeout = setTimeout(() => {
+          if (shouldLoad) this.setLoadingState(true);
+          const { PRODUCT_ID } = this.product;
+          const personalizeBody = this.getPersonalizeBody();
+          const body = { PRODUCT_ID, QUANTITY: this.product.CART_COUNT, ...personalizeBody };
+          EPharmacyService.addToCart(body).then((resp) => {
+            const { status = false, data = {} } = resp.data;
+            const { GUEST_ID, CART, count = 0 } = data;
+            if (!status) {
+              this.decreaseQuantity();
+            } else {
+              this.setCart(count);
+              this.product.CART_ID = CART.ID;
+              const product = {
+                CART_ID: CART.ID,
+                CART_QUANTITY: CART.QUANTITY,
+                STOCK_SELLING_PRICE: CART.ORIGINAL_PRICE,
+                OFFER_ID: CART.OFFER ? CART.OFFER.ID : null,
+                PRODUCT_ID: CART.PRODUCT.ID
+              }
+              this.addCartProduct(product);
+              if (GUEST_ID) {
+                userService.setGuestId(GUEST_ID);
+              }
+              if (shouldNavigate) {
+                this.goToCartPage();
+              }
+            }
+          }).catch(() => {
             this.decreaseQuantity();
-          } else {
-            this.setCart(count);
-            this.product.CART_ID = CART.ID;
-            const product = {
-              CART_ID: CART.ID,
-              CART_QUANTITY: CART.QUANTITY,
-              STOCK_SELLING_PRICE: CART.ORIGINAL_PRICE,
-              OFFER_ID: CART.OFFER ? CART.OFFER.ID : null,
-              PRODUCT_ID: CART.PRODUCT.ID
-            }
-            this.addCartProduct(product);
-            if (GUEST_ID) {
-              userService.setGuestId(GUEST_ID);
-            }
-            if (shouldNavigate) {
-              this.goToCartPage();
-            }
-          }
-        }).catch(() => {
-          this.decreaseQuantity();
-        }).finally(() => this.setLoadingState(false))
+          }).finally(() => this.setLoadingState(false))
+        }, 1000);
       } else {
         this.warningToast(this.$t("productStockFull"));
       }
@@ -475,34 +485,38 @@ export default {
     decreaseProductQuantity(shouldNavigate = false) {
       if (this.canDecreaseProductQuantity(this.product)) {
         this.decreaseQuantity();
-        const { PRODUCT_ID } = this.product;
-        const body = { PRODUCT_ID, QUANTITY: this.product.CART_COUNT };
-        EPharmacyService.addToCart(body).then((resp) => {
-          const { status = false, data = {} } = resp.data;
-          const { GUEST_ID, CART, count = 0 } = data;
-          if (!status) {
+        this.clearCartTimeout();
+        this.cartTimeout = setTimeout(() => {
+          const { PRODUCT_ID } = this.product;
+          const personalizeBody = this.getPersonalizeBody();
+          const body = { PRODUCT_ID, QUANTITY: this.product.CART_COUNT, ...personalizeBody };
+          EPharmacyService.addToCart(body).then((resp) => {
+            const { status = false, data = {} } = resp.data;
+            const { GUEST_ID, CART, count = 0 } = data;
+            if (!status) {
+              this.increaseQuantity();
+            } else {
+              this.setCart(count);
+              this.product.CART_ID = CART.ID;
+              const product = {
+                CART_ID: CART.ID,
+                CART_QUANTITY: CART.QUANTITY,
+                STOCK_SELLING_PRICE: CART.ORIGINAL_PRICE,
+                OFFER_ID: CART.OFFER ? CART.OFFER.ID : null,
+                PRODUCT_ID: CART.PRODUCT.ID
+              }
+              this.addCartProduct(product);
+              if (GUEST_ID) {
+                userService.setGuestId(GUEST_ID);
+              }
+              if (shouldNavigate) {
+                this.goToCartPage();
+              }
+            }
+          }).catch(() => {
             this.increaseQuantity();
-          } else {
-            this.setCart(count);
-            this.product.CART_ID = CART.ID;
-            const product = {
-              CART_ID: CART.ID,
-              CART_QUANTITY: CART.QUANTITY,
-              STOCK_SELLING_PRICE: CART.ORIGINAL_PRICE,
-              OFFER_ID: CART.OFFER ? CART.OFFER.ID : null,
-              PRODUCT_ID: CART.PRODUCT.ID
-            }
-            this.addCartProduct(product);
-            if (GUEST_ID) {
-              userService.setGuestId(GUEST_ID);
-            }
-            if (shouldNavigate) {
-              this.goToCartPage();
-            }
-          }
-        }).catch(() => {
-          this.increaseQuantity();
-        })
+          })
+        }, 1000);
       }
     },
     isBuyXGetXOffer() {
