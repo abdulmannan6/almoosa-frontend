@@ -251,7 +251,6 @@ export default {
       return (prevOrderMode === DELIVERY_TYPES.PICKUP && prevPickupBranch) && (prevPickupBranch.ID != this.selectedBranch)
     },
     doesOfferExistInCurrentCart() {
-      console.log(this.myCart, 'this.myCart');
       return (this.myCart || []).some(i => i.OFFER_ID);
     },
     shouldOpenComparisonDialog(newCart) {
@@ -322,7 +321,7 @@ export default {
           if (lat && long) this.setUserLocation(this.userLocation);
           const branch = this.branches.find(b => b.ID == this.selectedBranch);
           if (branch) {
-            if (this.canDoComparison()) {
+            if (this.isStandingOnAddToCart() && this.canDoComparison()) {
               this.handleComparison(branch);
             } else {
               this.handleSetPickupBranchData(branch);
