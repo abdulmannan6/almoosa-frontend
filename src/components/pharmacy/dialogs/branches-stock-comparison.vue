@@ -598,10 +598,10 @@ export default {
     mounted() {
         const currentBranch = userService.getDeliveryBranch();
         this.carts = this.comparisonCarts.map((cart) => {
-            const products = cart.products.filter(i => this.doesProductContainOffer(i));
+            cart.branch.isCurrent = currentBranch.ID == cart.branch.ID;
+            const products = cart.branch.isCurrent ? cart.products.filter(i => this.doesProductContainOffer(i)) : cart.products;
             const simplifiedProducts = this.simplifyProducts(products);
             cart.cartProducts = this.getCalcCartProducts(simplifiedProducts);
-            cart.branch.isCurrent = currentBranch.ID == cart.branch.ID;
             cart.isDropdownOpen = true;
             return cart;
         })
