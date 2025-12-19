@@ -50,8 +50,10 @@ export default function setup({ dispatch }) {
                 return Promise.reject(new Error('Session invalidated.'));
             }
         }
-        config.signal = controller.signal;
-        config.cancelToken = source.token;
+        if(!isPreventCancellationAPI(config.url)){
+            config.signal = controller.signal;
+            config.cancelToken = source.token;
+        }
         config.headers['Accept-Language'] = userService.getStoredLang();
         config.headers['bypass-ash-deprecated-version'] = "true";
         if (guestId) config.headers['x-guest-id'] = guestId;
@@ -139,6 +141,16 @@ function isPreventLoadingAPI(url) {
         /\/api\/v\d+\/user-address$/,
         /\/api\/v\d+\/branches\/nearby$/
     ];
+    return apis.some(api => path.match(api));
+}
+
+function isPreventCancellationAPI(url){
+    if(!url) return false;
+    const path = url.split('?')[0];
+    const apis = [
+        /\/api\/v\d+\/cart$/,
+        /\/api\/v\d+\/cart\/\d+$/
+    ]
     return apis.some(api => path.match(api));
 }
 

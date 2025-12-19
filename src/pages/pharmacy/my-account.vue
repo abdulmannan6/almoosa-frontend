@@ -243,9 +243,9 @@
                             <div class="delete-icon cp" @click="handleDeleteAddress(address.ID)">
                                 <img src="../../assets/images/pharmacy/delete-icon.svg" alt="">
                             </div>
-                            <div class="icon cp" @click="handleOpenAddressForm(address)">
+                            <!-- <div class="icon cp" @click="handleOpenAddressForm(address)">
                                 <img src="../../assets/images/pharmacy/green-pencil.svg" alt="">
-                            </div>
+                            </div> -->
                         </div>
                     </div>
                 </div>
