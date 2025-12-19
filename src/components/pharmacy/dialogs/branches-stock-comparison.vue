@@ -209,16 +209,16 @@
                     </div>
                 </div>
                 <div class="bottom-section">
-                    <div class="note">{{ $t('cartPricesUpdationNote') }}</div>
+                    <div class="description">{{ $t('cartPricesUpdationNote') }}</div>
                     <div class="submit-buttons">
                         <button class="current" @click="onKeepCurrentBranch">{{ $t('keepCurrentBranch') }}</button>
                         <button @click="onChangeBranch">{{ $t('changeBranch') }}</button>
                     </div>
                     <div class="offers-section">
-                        <div class="note">
+                        <div class="description">
                             {{ $t('eachBranchOffersNote') }}
                         </div>
-                        <div class="note hiperlink" @click="goToOffers">{{ $t('viewAllBranchOffers') }}</div>
+                        <div class="description hiperlink" @click="goToOffers">{{ $t('viewAllBranchOffers') }}</div>
                     </div>
                 </div>
             </div>
@@ -1026,7 +1026,7 @@ $soft: #f4f6f8;
             gap: 1em;
             padding-top: .5rem;
 
-            .note{
+            .description{
                 color: #6A7282;
                 font-size: 12px;
                 font-weight: 400;
@@ -1035,6 +1035,8 @@ $soft: #f4f6f8;
                 &.hiperlink{
                     color: #6AB654;
                     text-align: center;
+                    text-decoration: underline;
+                    cursor: pointer;
                 }
             }
 
@@ -1042,7 +1044,7 @@ $soft: #f4f6f8;
                 width: 100%;
                 display: flex;
                 flex-direction: column;
-                gap: .5em;
+                /* gap: .5em; */
                 padding-bottom: .5rem;
             }
 
