@@ -216,7 +216,7 @@
                     </div>
                     <div class="offers-section">
                         <div class="note">
-                            {{ t('eachBranchOffersNote') }}
+                            {{ $t('eachBranchOffersNote') }}
                         </div>
                         <div class="note hiperlink" @click="goToOffers">{{ $t('viewAllBranchOffers') }}</div>
                     </div>
@@ -246,6 +246,7 @@ export default {
             'removeMyCart'
         ]),
         goToOffers(){
+            this.onKeepCurrentBranch();
             this.$router.push({name: ROUTE_NAMES.OFFERS_LISTING})
         },
         onKeepCurrentBranch() {
