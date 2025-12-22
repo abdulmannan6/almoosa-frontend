@@ -1,5 +1,6 @@
 import firebase from 'firebase/app'
 import 'firebase/firebase-messaging'
+import { CUSTOM_EVENTS } from './constants/epharmacy';
 
 var firebaseConfig = {
     apiKey: process.env.VUE_APP_FIREBASE_API_KEY,
@@ -24,7 +25,7 @@ if ('serviceWorker' in navigator && firebase.messaging.isSupported()) {
             messaging.onMessage((payload) => {
                 const { data = null, notification = {} } = payload || {};
                 if (Notification.permission === 'granted') {
-                    window.dispatchEvent(new CustomEvent('foreground-message', { detail: payload }));
+                    window.dispatchEvent(new CustomEvent(CUSTOM_EVENTS.FOREGROUND_MESSAGE, { detail: payload }));
                     if (Object.keys(notification)) {
                         const notificationOptions = {
                             body: notification.body || '',

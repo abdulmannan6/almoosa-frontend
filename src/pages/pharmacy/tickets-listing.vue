@@ -1,6 +1,6 @@
 <template>
   <div class="ticket-listing">
-    <div class="loader-section1" v-if="initialLoading" style="margin-top: 2em">
+    <div class="loader-section1" v-if="initialLoading" style="margin-top: 2em;">
       <span class="loader"></span>
     </div>
 
@@ -17,14 +17,19 @@
     </div>
 
     <div class="button-section">
-      <button @click="handleOpenCreateDialog()">{{ $t('createNewTicket') }}</button>
+      <div class="left-buttons">
+        <button class="buttons" v-for="tab of tabs" :class="isActiveTab(tab.value) ? 'green-btn' : ''"
+          @click="setActive(tab.value)">{{ $t(tab.title) }}</button>
+      </div>
+      <button v-if="isActiveTab('complain')" @click="handleOpenCreateDialog()">{{ $t('createNewTicket') }}</button>
+      <button v-if="isActiveTab('order')" @click="handleOpenCreateDialog()">{{ $t('requestOrder') }}</button>
     </div>
 
     <div class="table-section">
       <table>
         <tr class="light-gray">
           <th>{{ $t('ticketID') }} </th>
-          <th>{{ $t('subject') }}</th>
+          <th v-if="activeTab === 'complain'">{{ $t('subject') }}</th>
           <th>{{ $t('status') }}</th>
           <th>{{ $t('lastUpdated') }} </th>
           <th>{{ $t('description') }}</th>
@@ -33,7 +38,7 @@
         <template v-for="(ticket, index) of tickets">
           <tr class="solid">
             <td>#{{ ticket.ID }}</td>
-            <td>{{ ticket.SUBJECT }}</td>
+            <td v-if="activeTab === 'complain'">{{ ticket.SUBJECT }}</td>
 
             <td class="status-tile">
               <div :class="getStatusColor(ticket.STATUS)"></div>
@@ -128,7 +133,7 @@
         class="my-0 justify-content-end" v-if="getPerPageSelection" @change="onPageChange"></b-pagination>
     </div>
     <template v-if="showCreateDialog">
-      <CreateTicket @onClose="handleCloseTicketDialog($event)" />
+      <CreateTicket :type="activeTab" @onClose="handleCloseTicketDialog($event)" />
     </template>
   </div>
 </template>
@@ -137,12 +142,14 @@
 import { EPharmacyService } from '../../services/e-pharmacy.service';
 import CreateTicket from './create-ticket.vue';
 import { userService } from '../../services';
-import { mapActions, mapGetters } from 'vuex';
+import { mapActions } from 'vuex';
+import { CUSTOM_EVENTS, SUPPORT_TYPES } from '../../constants/epharmacy';
 
 export default {
   components: { CreateTicket },
   data() {
     return {
+      activeTab: SUPPORT_TYPES.COMPLAIN,
       initialLoading: true,
       expandedRows: [],
       searchQuery: "",
@@ -181,10 +188,22 @@ export default {
         { title: 'completed', value: 'completed' },
       ],
       messageTimeInterval: null,
-      tickets: []
+      tickets: [],
+      tabs: [
+        { title: 'supportComplaints', value: SUPPORT_TYPES.COMPLAIN },
+        { title: 'pharmacyChatSupport', value: SUPPORT_TYPES.ORDER },
+      ],
+      messageListener: null
     }
   },
   methods: {
+    setActive(tab) {
+      if (this.activeTab !== tab) {
+        this.activeTab = tab;
+        this.getSupportTickets(1, true);
+      }
+
+    },
     formatString(str) {
       return str
         .split('_')
@@ -208,7 +227,7 @@ export default {
       if (s === 'completed') return 'green';
       if (s === 'pending') return 'yellow';
       if (s === 'in_progress') return 'red';
-      return ''; // default
+      return '';
     },
     onPerPageChange(event) {
       this.getPerPageSelection = event.target.value;
@@ -292,7 +311,7 @@ export default {
     getSupportTickets(currentPage = 1, isInitial = false) {
       if (isInitial) this.initialLoading = true;
       this.currentPage = currentPage;
-      let query = `?page=${this.currentPage}&perPage=${this.getPerPageSelection}`;
+      let query = `?page=${this.currentPage}&perPage=${this.getPerPageSelection}&type=${this.activeTab}`;
       if (this.searchQuery) {
         query += `&search=${this.searchQuery}`;
       }
@@ -451,6 +470,28 @@ export default {
           }
         })
       }
+    },
+    listenForegroundMessages() {
+      this.messageListener = ({ detail: payload }) => {
+        const { notification = {} } = payload || {};
+        const { body = '' } = notification;
+        console.log(body, 'notification body');
+        console.log(notification, 'notification itself')
+        if (Notification.permission === 'granted') {
+          if (Object.keys(notification || {}).length) {
+          }
+        }
+      }
+      window.addEventListener(CUSTOM_EVENTS.FOREGROUND_MESSAGE, this.messageListener);
+    },
+    unsubscribeMessageListener() {
+      if (this.messageListener) {
+        window.removeEventListener(CUSTOM_EVENTS.FOREGROUND_MESSAGE, this.messageListener);
+      }
+    },
+    isActiveTab(tab) {
+      return this.activeTab === tab;
+
     }
   },
 
@@ -461,13 +502,15 @@ export default {
       this.searchQuery = this.ticketId;
     }
     this.getSupportTickets(1, true);
+    this.listenForegroundMessages();
     this.myUser = userService.currentUser();
-    this.pollingInterval = setInterval(() => {
-      this.getSupportTickets(this.currentPage, false);
-    }, 15000);
+    // this.pollingInterval = setInterval(() => {
+    //   this.getSupportTickets(this.currentPage, false);
+    // }, 15000);
   },
   beforeDestroy() {
     if (this.pollingInterval) clearInterval(this.pollingInterval);
+    this.unsubscribeMessageListener();
   },
   computed: {
 
@@ -616,10 +659,36 @@ export default {
   .button-section {
     display: flex;
     align-items: center;
-    justify-content: end;
+    justify-content: space-between;
     gap: 1em;
 
-   button {
+    .left-buttons {
+      display: flex;
+      gap: .5em;
+
+      .buttons {
+        width: 210px;
+        height: 46px;
+        font-size: 16px;
+        font-weight: 400;
+        color: white;
+        border-radius: 37px;
+        background: #E8E8E8;
+        color: black;
+
+        border: none;
+        outline: none;
+
+        &.green-btn {
+          background: #6AB654;
+          color: white;
+
+        }
+      }
+
+    }
+
+    button {
       width: 160px;
       height: 56px;
       font-size: 16px;

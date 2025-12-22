@@ -100,6 +100,7 @@ export const APP_LANGUAGES = {
 
 export const CUSTOM_EVENTS = {
     RESET_CANCELLATION: 'reset-cancellation',
+    FOREGROUND_MESSAGE: 'foreground-message'
 }
 
 export const ROUTE_NAMES = {
@@ -127,4 +128,10 @@ export const GMAP_MARKER_COLORS = {
 
 export const ROUTE_ACTIONS = {
     OPEN_SHIPPING_DIALOG: 'OPEN_SHIPPING_DIALOG'
+}
+
+
+export const SUPPORT_TYPES = {
+    COMPLAIN: 'complain',
+    ORDER: 'order'
 }
