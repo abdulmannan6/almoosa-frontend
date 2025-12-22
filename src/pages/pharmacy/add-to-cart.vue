@@ -1327,7 +1327,12 @@ export default {
                 if (this.isPrescriptionRequired && !this.prescriptions.length) {
                   this.warningToast(this.$t("prescriptionRequired"));
                 } else {
-                  this.openFreeShippingDialog = true;
+                  const orderMode = userService.getOrderMode();
+                  if(orderMode === DELIVERY_TYPES.HOME_DELIVERY){
+                    this.openFreeShippingDialog = true;
+                  }else{
+                    this.$router.push({name: ROUTE_NAMES.DELIVERY_METHOD})
+                  }
                 }
               }
             }
