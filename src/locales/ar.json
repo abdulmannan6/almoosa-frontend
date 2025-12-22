@@ -1568,5 +1568,16 @@
   "keepCurrentBranch": "الاحتفاظ بالفرع الحالي",
   "changeAnyway": "التغيير على أي حال",
   "addNewAddress": "+ إضافة عنوان جديد",
-  "thisBranchIsTooFarFromYourLocation": "هذا الفرع بعيد جدًا عن موقعك الحالي"
+  "thisBranchIsTooFarFromYourLocation": "هذا الفرع بعيد جدًا عن موقعك الحالي",
+  "supportComplaints":"الدعم والشكاوى",
+ "writeAReview": "اكتب مراجعة",
+ "shareYourExpWithThisProd": "شارك تجربتك مع هذا المنتج",
+ "tellUsWhatYouThinkAboutThisProduct": "أخبرنا برأيك حول هذا المنتج",
+ "writeReview": "اكتب مراجعة",
+ "yourReview": "مراجعتك",
+  "review": "مراجعة",
+  "viewReview": "عرض المراجعة",
+  "reviewAddedSuccessfully": "تمت إضافة المراجعة بنجاح",
+  "pharmacyChatSupport": "دعم دردشة الصيدلية",
+  "requestOrder":"طلب الطلب"
 }
