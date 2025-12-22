@@ -10,7 +10,7 @@
           <i class="fa fa-search" aria-hidden="true"></i>
         </div>
         <div class="search-input">
-          <b-form-input :placeholder="$t('searchTicketById')" id="type-search" type="search" v-model="searchQuery"
+          <b-form-input :placeholder="$t('searchTicketById')" id="type-search" type="search" v-model="searchQuery" 
             @keyup.enter="handleSearch" />
         </div>
       </div>
