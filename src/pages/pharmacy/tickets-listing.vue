@@ -1,6 +1,6 @@
 <template>
   <div class="ticket-listing">
-    <div class="loader-section1" v-if="initialLoading" style="margin-top: 2em">
+    <div class="loader-section1" v-if="initialLoading" style="margin-top: 2em;">
       <span class="loader"></span>
     </div>
 
