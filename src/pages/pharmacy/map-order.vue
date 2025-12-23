@@ -503,7 +503,8 @@ export default {
                 this.clearCartTimeout();
                 this.cartTimeout = setTimeout(() => {
                     const { PRODUCT_ID } = product;
-                    const body = { PRODUCT_ID, QUANTITY: product.CART_COUNT };
+                    const personalizeBody = this.getPersonalizeBody();
+                    const body = { PRODUCT_ID, QUANTITY: product.CART_COUNT, ...personalizeBody };
                     EPharmacyService.addToCart(body).then((resp) => {
                         const { status = false, data = {} } = resp.data;
                         const { GUEST_ID, CART, count = 0 } = data;
@@ -853,7 +854,8 @@ export default {
                 this.clearCartTimeout();
                 this.cartTimeout = setTimeout(() => {
                     const { PRODUCT_ID } = product;
-                    const body = { PRODUCT_ID, QUANTITY: product.CART_COUNT };
+                    const personalizeBody = this.getPersonalizeBody();
+                    const body = { PRODUCT_ID, QUANTITY: product.CART_COUNT, ...personalizeBody };
                     EPharmacyService.addToCart(body).then((resp) => {
                         const { status = false, data = {} } = resp.data;
                         const { GUEST_ID, CART, count = 0 } = data;
