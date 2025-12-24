@@ -67,7 +67,7 @@
                         </div>
 
                     </div>
-                    <div class="store-name">{{ branch.name }}</div>
+                    <div class="store-name">{{ getLangSpecifiedString(branch.NAME_EN, branch.NAME_AR) }}</div>
                     <div class="store-meta">
                         <div class="left-side">
                             <span class="city-name">{{ getLangSpecifiedString(branch.CITY.NAME_EN, branch.CITY.NAME_AR)
@@ -758,6 +758,8 @@ export default {
                             return {
                                 id: branch.ID,
                                 name: branch.NAME_EN || branch.NAME_AR || '',
+                                NAME_EN: branch.NAME_EN,
+                                NAME_AR: branch.NAME_AR,
                                 distance: branch.DISTANCE_KM !== undefined
                                     ? Number(branch.DISTANCE_KM).toFixed(2)
                                     : '0.00',
