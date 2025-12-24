@@ -1584,5 +1584,7 @@
   "branch": "الفرع",
   "selectOne": "اختر واحدًا",
   "attention": "تنبيه",
-  "createOrder": "إنشاء طلب"
+  "createOrder": "إنشاء طلب",
+  "customerReview": "مراجعة العملاء",
+"viewAll":"عرض الكل"
 }

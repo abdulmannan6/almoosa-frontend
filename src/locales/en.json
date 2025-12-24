@@ -1494,5 +1494,7 @@
 "branch": "Branch",
 "selectOne": "Select One",
 "attention": "Attention",
-"createOrder": "Create Order"
+"createOrder": "Create Order",
+"customerReview": "Customer Review",
+"viewAll":"View All"
 }

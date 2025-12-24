@@ -152,6 +152,69 @@
         </div>
       </div>
 
+
+      <!--   THIS  IS PRODUCT REVIEWS AND START SECITON  -->
+
+      <div class="customer-reviews">
+        <!-- <div class="reviews-header">
+      <h2 class="reviews-title">
+        Customer Reviews 
+        <span class="reviews-count">({{ reviews.length }})</span>
+      </h2>
+      <div class="reviews-rating">
+        <div class="stars">
+          <span v-for="i in 5" :key="i" class="star" :class="{ filled: i <= Math.floor(averageRating), half: i === Math.ceil(averageRating) && averageRating % 1 !== 0 }">
+            ★
+          </span>
+        </div>
+        <span class="rating-number">{{ averageRating.toFixed(1) }}</span>
+        <span class="rating-count">({{ totalRatings }})</span>
+      </div>
+    </div> -->
+        <div class="reviews-header">
+          <h2 class="reviews-title">
+             {{ $t("customerReview") }}
+            <!-- <span class="reviews-count">({{ review }})</span> -->
+          </h2>
+
+          <div class="reviews-rating">
+            <star-rating :rating="averageRating" :read-only="true" :increment="0.5" :star-size="20" :show-rating="false"
+              active-color="#55b047" />
+
+            <span class="rating-number">{{ averageRating.toFixed(1) }}</span>
+            <span class="rating-count">({{ totalRatings }})</span>
+          </div>
+        </div>
+
+
+        <div class="reviews-list">
+          <div v-for="review in reviews" :key="review.id" class="review-item">
+            <div class="review-avatar">
+              {{ review.initials }}
+            </div>
+            <div class="review-content">
+              <div class="review-header">
+                <h3 class="review-author">{{ review.author }}</h3>
+                <span class="review-date">{{ review.date }}</span>
+              </div>
+              <div class="review-stars">
+                <span v-for="i in 1" :key="i" class="star" :class="{ filled: i <= review.rating }">
+                  <star-rating :rating="averageRating" :read-only="true" :increment="0.5" :star-size="20"
+                    :show-rating="false" active-color="#55b047" />
+                </span>
+              </div>
+              <p class="review-text">{{ review.text }}</p>
+            </div>
+          </div>
+        </div>
+
+        <button class="view-all-btn">{{ $t('viewAll') }}</button>
+      </div>
+
+
+
+
+
       <div class="product-section"
         v-if="(relatedProducts && relatedProducts.length) || (similarProducts && similarProducts.length) || isLoading">
         <div class="section-header">
@@ -193,7 +256,7 @@
         </div>
 
         <template v-if="showBranchesPopup">
-          <OfferBranches :branches="product.OFFER_BRANCHES" @onClose="toggleBranchesDialog"/>
+          <OfferBranches :branches="product.OFFER_BRANCHES" @onClose="toggleBranchesDialog" />
         </template>
       </div>
 
@@ -208,15 +271,40 @@ import { EPharmacyService, userService } from "../../services";
 import { APP_LANGUAGES, DELIVERY_TYPES, OFFER_TYPES } from "../../constants/epharmacy";
 import ShimmerProductCard from "../../components/pharmacy/shimmer-product-card.vue";
 import OfferBranches from "../../components/pharmacy/dialogs/offer-branches.vue";
+import StarRating from 'vue-star-rating'
 
 export default {
   components: {
     ProductCard,
     ShimmerProductCard,
-    OfferBranches
+    OfferBranches,
+    StarRating
+  },
+  props: {
+    review: Array
   },
   data() {
     return {
+      averageRating: 4.3,
+      totalRatings: 6,
+      reviews: [
+        {
+          id: 1,
+          author: 'Ahmed Mohammed',
+          initials: 'A',
+          rating: 5,
+          date: '2 months ago',
+          text: 'Excellent blood pressure monitor! Very accurate readings and easy to use. The wide cuff fits perfectly and the display is clear and easy to read.'
+        },
+        {
+          id: 2,
+          author: 'Sarah Ali',
+          initials: 'S',
+          rating: 4,
+          date: '3 months ago',
+          text: 'Good quality device. Works well and gives consistent readings. The only issue is that the instruction manual could be more detailed.'
+        }
+      ],
       descriptions: [
         {
           question: "productDescription",
@@ -260,8 +348,8 @@ export default {
     showDescription(description) {
       return !((this.getAppLanguage() === APP_LANGUAGES.ENGLISH && !description.answer_en) || (this.getAppLanguage() === APP_LANGUAGES.ARABIC && !description.answer_ar))
     },
-    clearCartTimeout(){
-      if(this.cartTimeout){
+    clearCartTimeout() {
+      if (this.cartTimeout) {
         clearTimeout(this.cartTimeout);
       }
     },
@@ -272,7 +360,7 @@ export default {
         query: { id }
       })
     },
-    toggleBranchesDialog(){
+    toggleBranchesDialog() {
       this.showBranchesPopup = !this.showBranchesPopup;
     },
     isCriteriaMetForSpecialOffer() {
@@ -290,7 +378,7 @@ export default {
     showOfferMessage() {
       return this.product.REQUIRED_MORE_FOR_OFFER
     },
-    showBranchesBtn(){
+    showBranchesBtn() {
       const orderMode = userService.getOrderMode();
       return orderMode == DELIVERY_TYPES.PICKUP;
     },
@@ -715,6 +803,14 @@ export default {
     },
   },
   computed: {
+
+
+
+
+
+
+
+
     productsData() {
       return this.product.status === "pre-order"
         ? this.pre_order_products
@@ -1389,6 +1485,166 @@ export default {
       }
     }
   }
+
+  // this is for product reviews section 
+  .customer-reviews {
+    // max-width: 1200px;
+    // margin: 0 auto;
+    padding: 20px;
+    // font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+
+    .reviews-header {
+      margin-bottom: 30px;
+
+      .reviews-title {
+        font-size: 24px;
+        font-weight: 500;
+        color: #7cb342;
+        margin: 0 0 15px 0;
+
+        .reviews-count {
+          font-weight: 400;
+        }
+      }
+
+      .reviews-rating {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+
+        .stars {
+          display: flex;
+          gap: 2px;
+
+          .star {
+            font-size: 20px;
+            color: #e0e0e0;
+
+            &.filled {
+              color: #7cb342;
+            }
+
+            &.half {
+              background: linear-gradient(90deg, #7cb342 50%, #e0e0e0 50%);
+              -webkit-background-clip: text;
+              -webkit-text-fill-color: transparent;
+              background-clip: text;
+            }
+          }
+        }
+
+        .rating-number {
+          font-size: 16px;
+          font-weight: 600;
+          color: #333;
+          margin-left: 4px;
+        }
+
+        .rating-count {
+          font-size: 14px;
+          color: #666;
+        }
+      }
+    }
+
+    .reviews-list {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      margin-bottom: 30px;
+
+      .review-item {
+        display: flex;
+        gap: 16px;
+        padding-bottom: 24px;
+        border-bottom: 1px solid #f0f0f0;
+
+        &:last-child {
+          border-bottom: none;
+          padding-bottom: 0;
+        }
+
+        .review-avatar {
+          width: 48px;
+          height: 48px;
+          border-radius: 50%;
+          background-color: #7cb342;
+          color: white;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-size: 18px;
+          font-weight: 600;
+          flex-shrink: 0;
+        }
+
+        .review-content {
+          flex: 1;
+
+          .review-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+
+            .review-author {
+              font-size: 16px;
+              font-weight: 600;
+              color: #333;
+              margin: 0;
+            }
+
+            .review-date {
+              font-size: 13px;
+              color: #999;
+            }
+          }
+
+          .review-stars {
+            display: flex;
+            gap: 2px;
+            margin-bottom: 10px;
+
+            .star {
+              font-size: 16px;
+              color: #e0e0e0;
+
+              &.filled {
+                color: #7cb342;
+              }
+            }
+          }
+
+          .review-text {
+            font-size: 14px;
+            line-height: 1.6;
+            color: #555;
+            margin: 0;
+          }
+        }
+      }
+    }
+
+    .view-all-btn {
+      display: block;
+      margin: 0 auto;
+      padding: 10px 40px;
+      background-color: transparent;
+      border: none;
+      color: #7cb342;
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.3s ease;
+
+      &:hover {
+        text-decoration: underline;
+      }
+    }
+  }
+
+
+
 
   .product-section {
     width: 100%;
