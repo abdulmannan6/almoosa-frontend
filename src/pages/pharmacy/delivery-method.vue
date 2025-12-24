@@ -164,7 +164,7 @@
             )
               "></div>
           </div>
-          <!-- <div class="side-info" v-else-if="subDeliveryType === 'fast_delivery' && isDescriptionAvailable(fastDeliveryDetail)
+          <div class="side-info" v-else-if="subDeliveryType === 'fast_delivery' && isDescriptionAvailable(fastDeliveryDetail)
           ">
             <div class="info-icon">
               <img src="../../assets/images/pharmacy/info-green-icon.svg" alt="" />
@@ -174,8 +174,8 @@
               fastDeliveryDetail.VALUE_AR
             )">
             </div>
-          </div> -->
-          <!-- <div class="option-category">
+          </div>
+          <div class="option-category">
             <div class="heading">
               <span>{{ $t("special-instructions (optional)") }}</span>
             </div>
@@ -187,7 +187,7 @@
                 </div>
               </div>
             </div>
-          </div> -->
+          </div>
 
         </div>
         <!-- <div class="change-options">
@@ -238,7 +238,7 @@
               <div class="radio-field">
                 <input type="radio" :checked="order.payment_method === paymentMethod.value" />
               </div>
-              <div class="method-logo">
+              <div class="method-logo" :class="{auto: paymentMethod.size === 'auto'}">
                 <img :src="paymentMethod.icon" alt="" />
               </div>
               <div class="method-title w200">
@@ -439,12 +439,14 @@ export default {
           icon: require("../../assets/images/pharmacy/credit-debit.svg"),
           name: "credit/debitCard",
           value: "hyperpay",
+          size: 'auto'
         },
-        // {
-        //   icon: require("../../assets/images/pharmacy/cash-on-delivery.png"),
-        //   name: "cashOnDelivery",
-        //   value: "cod",
-        // },
+        {
+          icon: require("../../assets/images/pharmacy/cod-outlined.png"),
+          name: "cashOnDelivery",
+          value: "cod",
+          size: 'auto'
+        },
       ],
       deliveryType: "pickup",
       subDeliveryType: "regular_pickup",
@@ -995,7 +997,7 @@ export default {
         offset: this.getDeviceOffset(),
         branchId: branch.ID
       };
-      // body.special_instructions = this.special_instructions;
+      body.special_instructions = this.special_instructions;
       // console.log("offset of body", body.offset);
       // console.log("Order notes:", body.special_instructions);
 
@@ -2420,6 +2422,11 @@ export default {
               display: flex;
               align-items: center;
               justify-content: center;
+
+              &.auto img{
+                width: 30px;
+                height: 30px;
+              }
 
               img {
                 width: 42px;
