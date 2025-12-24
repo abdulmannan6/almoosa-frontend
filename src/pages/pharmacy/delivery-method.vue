@@ -429,7 +429,7 @@ export default {
           value: "applepay",
         },
         {
-          icon: require("../../assets/images/pharmacy/google-pay-logo.png"),
+          // icon: require("../../assets/images/pharmacy/google-pay.png"),
           name: "googlePay",
           value: "googlepay",
         },
