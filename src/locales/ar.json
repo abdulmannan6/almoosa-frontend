@@ -1579,5 +1579,10 @@
   "viewReview": "عرض المراجعة",
   "reviewAddedSuccessfully": "تمت إضافة المراجعة بنجاح",
   "pharmacyChatSupport": "دعم دردشة الصيدلية",
-  "requestOrder":"طلب الطلب"
+  "requestOrder":"طلب الطلب",
+  "deliveryNotAvailableToThisAddress": "خدمة التوصيل غير متوفرة لهذا العنوان. يرجى تغيير العنوان أو التواصل مع الدعم عبر واتساب",
+  "branch": "الفرع",
+  "selectOne": "اختر واحدًا",
+  "attention": "تنبيه",
+  "createOrder": "إنشاء طلب"
 }

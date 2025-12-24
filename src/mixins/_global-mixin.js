@@ -196,6 +196,15 @@ export default {
                 cancelButtonColor: "#4466f2",
             });
         },
+        infoModal(title) {
+            return this.$swal({
+                text: this.$t(title),
+                type: 'info',
+                showCancelButton: true,
+                confirmButtonText: this.$t("ok"),
+                confirmButtonColor: "#4466f2",
+            });
+        },
         successModal(title, text, confirmText) {
             return this.$swal({
                 title: title || this.$t('changesDone'),

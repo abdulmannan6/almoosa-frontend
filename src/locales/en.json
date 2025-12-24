@@ -1489,5 +1489,10 @@
 "yourReview": "Your Review",
 "review": "Review",
 "viewReview": "View Review",
-"reviewAddedSuccessfully": "Review Added Successfully"
+"reviewAddedSuccessfully": "Review Added Successfully",
+"deliveryNotAvailableToThisAddress": "Delivery is not available for this address. Change address or contact support at WhatsApp",
+"branch": "Branch",
+"selectOne": "Select One",
+"attention": "Attention",
+"createOrder": "Create Order"
 }
