@@ -184,6 +184,10 @@ export default {
                         font-weight: 500;
                         color: #56B654;
                         margin: 0 0 15px 0;
+                        @media(max-width: 500px) {
+                            font-size: 15px;
+                            margin: 0px;
+                        }
 
                         .reviews-count {
                             font-weight: 400;
@@ -264,6 +268,13 @@ export default {
                             font-size: 18px;
                             font-weight: 600;
                             flex-shrink: 0;
+                              @media(max-width: 500px) {
+                            font-size: 13px;
+                            margin: 0px;
+                                 width: 35px;
+                            height:35px;
+                        }
+
                         }
 
                         .review-content {
@@ -280,6 +291,11 @@ export default {
                                     font-weight: 600;
                                     color: #333;
                                     margin: 0;
+                                      @media(max-width: 500px) {
+                            font-size: 13px;
+                            margin: 0px;
+                        }
+
                                 }
 
                                 .review-date {
