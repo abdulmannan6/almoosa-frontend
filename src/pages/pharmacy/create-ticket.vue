@@ -130,6 +130,9 @@ export default {
                 if(!this.formData.BRANCH_ID){
                     this.openDeliveryDialog();
                     return;
+                }else{
+                    this.formData.BRANCH_ID = +this.formData.BRANCH_ID;
+                    this.formData.ADDRESS_ID = +this.formData.ADDRESS_ID;
                 }
             }
             const formData = { ...this.formData };
@@ -207,13 +210,18 @@ export default {
                                 const branch = items[0];
                                 this.formData.BRANCH_ID = branch.ID;
                             } else {
-                                let min = 0;
+                                const firstBranch = items[0];
+                                let min = firstBranch.DISTANCE_KM;
+                                this.formData.BRANCH_ID = firstBranch.ID;
+
                                 items.forEach((branch) => {
                                     if(branch.DISTANCE_KM < min){
                                         min = branch.DISTANCE_KM;
                                         this.formData.BRANCH_ID = branch.ID;
                                     }
                                 })
+                                console.log(this.formData.BRANCH_ID);
+                                console.log(min, 'min we have got here');
                             }
                         }
                     }
