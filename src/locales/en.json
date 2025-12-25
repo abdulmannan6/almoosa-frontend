@@ -636,7 +636,11 @@
     "amountPayable": "Amount Payable",
     "payIn": "Pay in",
     "installments": "Installments",
-    "taramaValidation": "Tamara restricts payments over 2000 SAR"
+    "taramaValidation": "Tamara restricts payments over 2000 SAR",
+    "orderPlaced": "Order Placed",
+    "orderPlacedText": "Your order has been placed successfully",
+    "orderPlacedSuccess": "Order Placed Successfully",
+    "orderPlacedSuccessText": "Your order has been placed successfully"
   },
   "rating": {
     "title": "Rate Our Physician",

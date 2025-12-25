@@ -632,7 +632,11 @@
     "payIn": "دفع في",
     "installments": "أقساط",
     "taramaValidation": "تمارا تقيد المدفوعات التي تزيد عن 2000 ريال سعودي",
-    "cashOnDelivery":"نقدا عند التسليم"
+    "cashOnDelivery":"نقدا عند التسليم",
+    "orderPlaced": "تم تقديم الطلب",
+    "orderPlacedText": "تم تقديم طلبك بنجاح",
+    "orderPlacedSuccess": "تم تقديم الطلب بنجاح",
+    "orderPlacedSuccessText": "تم تقديم طلبك بنجاح"
   },
   "rating": {
     "title": "قيم طبيبنا",

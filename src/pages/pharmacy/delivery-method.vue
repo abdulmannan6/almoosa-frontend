@@ -1051,7 +1051,7 @@ export default {
             this.$router.push({ name: "Delivery Method", query });
             window.location.href = checkout_url;
           } else {
-            this.$router.push({ name: "Pharmacy Payment Success" });
+            this.$router.push({ name: "Order Success" });
           }
         }
       });
