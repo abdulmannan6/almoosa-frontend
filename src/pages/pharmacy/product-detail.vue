@@ -156,25 +156,9 @@
       <!--   THIS  IS PRODUCT REVIEWS AND START SECITON  -->
 
       <div class="customer-reviews">
-        <!-- <div class="reviews-header">
-      <h2 class="reviews-title">
-        Customer Reviews 
-        <span class="reviews-count">({{ reviews.length }})</span>
-      </h2>
-      <div class="reviews-rating">
-        <div class="stars">
-          <span v-for="i in 5" :key="i" class="star" :class="{ filled: i <= Math.floor(averageRating), half: i === Math.ceil(averageRating) && averageRating % 1 !== 0 }">
-            ★
-          </span>
-        </div>
-        <span class="rating-number">{{ averageRating.toFixed(1) }}</span>
-        <span class="rating-count">({{ totalRatings }})</span>
-      </div>
-    </div> -->
         <div class="reviews-header">
           <h2 class="reviews-title">
              {{ $t("customerReview") }}
-            <!-- <span class="reviews-count">({{ review }})</span> -->
           </h2>
 
           <div class="reviews-rating">
@@ -208,7 +192,7 @@
           </div>
         </div>
 
-        <button class="view-all-btn">{{ $t('viewAll') }}</button>
+        <button class="view-all-btn" @click="handleOpenReveiwDialog()">{{ $t('viewAll') }}</button>
       </div>
 
 
@@ -260,6 +244,10 @@
         </template>
       </div>
 
+         <template v-if="showCreateDialog">
+      <Reviews  @onClose="handleCloseReviewDialog($event)" />
+    </template>
+
     </div>
   </div>
 </template>
@@ -272,13 +260,15 @@ import { APP_LANGUAGES, DELIVERY_TYPES, OFFER_TYPES } from "../../constants/epha
 import ShimmerProductCard from "../../components/pharmacy/shimmer-product-card.vue";
 import OfferBranches from "../../components/pharmacy/dialogs/offer-branches.vue";
 import StarRating from 'vue-star-rating'
+import Reviews from "../../components/pharmacy/dialogs/reviews.vue";
 
 export default {
   components: {
     ProductCard,
     ShimmerProductCard,
     OfferBranches,
-    StarRating
+    StarRating,
+    Reviews
   },
   props: {
     review: Array
@@ -340,13 +330,21 @@ export default {
       similarProducts: [],
       shimmerProducts: [1, 2, 3, 4, 5, 6],
       showBranchesPopup: false,
-      cartTimeout: null
+      cartTimeout: null,
+      showCreateDialog: false,
     };
   },
   methods: {
     ...mapActions("pharmacy", ["setCart", "clearCart", 'addCartProduct']),
     showDescription(description) {
       return !((this.getAppLanguage() === APP_LANGUAGES.ENGLISH && !description.answer_en) || (this.getAppLanguage() === APP_LANGUAGES.ARABIC && !description.answer_ar))
+    },
+
+    handleOpenReveiwDialog() {
+      this.showCreateDialog = true;
+    },
+       handleCloseReviewDialog() {
+      this.showCreateDialog = false;
     },
     clearCartTimeout() {
       if (this.cartTimeout) {
@@ -803,14 +801,6 @@ export default {
     },
   },
   computed: {
-
-
-
-
-
-
-
-
     productsData() {
       return this.product.status === "pre-order"
         ? this.pre_order_products
@@ -1499,7 +1489,7 @@ export default {
       .reviews-title {
         font-size: 24px;
         font-weight: 500;
-        color: #7cb342;
+        color: #56B654;
         margin: 0 0 15px 0;
 
         .reviews-count {
@@ -1631,7 +1621,7 @@ export default {
       padding: 10px 40px;
       background-color: transparent;
       border: none;
-      color: #7cb342;
+      color: #56B654;
       font-size: 15px;
       font-weight: 500;
       cursor: pointer;
