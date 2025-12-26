@@ -2,20 +2,20 @@
     <div class="assign-rider-main">
         <div class="main-wrapper">
             <div class="dialog" ref="close">
-                <div class="customer-reviews" :class="{'overflow-y': reviews.length > 3 }">
+                <div class="customer-reviews" :class="{ 'overflow-y': reviews.length > 3 }">
                     <div class="header">
                         <div class="reviews-header">
                             <h2 class="reviews-title">
-                                {{ $t("customerReview") }}(20)
+                                {{ $t("customerReview") }} ({{ product.PRODUCT_TOTAL_RATINGS }})
                             </h2>
 
                             <div class="reviews-rating">
-                                <star-rating :rating="averageRating" :read-only="true" :increment="0.5" :star-size="20"
-                                    :show-rating="false" active-color="#55b047" />
-                                      <span class="rating-number">4.3</span>
-                               <span class="rating-count">(6)</span>
+                                <star-rating :rating="product.PRODUCT_AVG_RATING" :read-only="true" :increment="0.5"
+                                    :star-size="20" :show-rating="false" active-color="#55b047" />
+                                <span class="rating-number">{{ product.PRODUCT_AVG_RATING }}</span>
+                                <span class="rating-count">({{ product.PRODUCT_TOTAL_RATINGS }})</span>
                             </div>
-                           
+
                         </div>
                         <div class="close-icon cp" @click="onClose()">
                             <img src="../../../assets/images/header/white-cross.svg" class="close-img" alt="">
@@ -25,22 +25,21 @@
 
 
                     <div class="reviews-list">
-                        <div v-for="review in reviews" :key="review.id" class="review-item">
+                        <div v-for="(review, index) of reviews" :key="index" class="review-item">
                             <div class="review-avatar">
-                                {{ review.initials }}
+                                {{ getLangSpecifiedString(review.user.avatar.en, review.user.avatar.ar) }}
                             </div>
                             <div class="review-content">
                                 <div class="review-header">
-                                    <h3 class="review-author">{{ review.author }}</h3>
-                                    <span class="review-date">{{ review.date }}</span>
+                                    <h3 class="review-author">{{ getLangSpecifiedString(review.user.name_en,
+                                        review.user.name_ar) }}</h3>
+                                    <span class="review-date">{{ review.TIME_AGO }}</span>
                                 </div>
                                 <div class="review-stars">
-                                    <span v-for="i in 1" :key="i" class="star" :class="{ filled: i <= review.rating }">
-                                        <star-rating :rating="averageRating" :read-only="true" :increment="0.5"
-                                            :star-size="20" :show-rating="false" active-color="#55b047" />
-                                    </span>
+                                    <star-rating :rating="product.PRODUCT_AVG_RATING" :read-only="true" :increment="0.5"
+                                        :star-size="20" :show-rating="false" active-color="#55b047" />
                                 </div>
-                                <p class="review-text">{{ review.text }}</p>
+                                <p class="review-text">{{ review.REVIEW }}</p>
                             </div>
                         </div>
                     </div>
@@ -52,44 +51,51 @@
 
 <script>
 import StarRating from 'vue-star-rating'
+import { EPharmacyService } from '../../../services';
 export default {
     components: {
         StarRating
     },
     props: {
-        review: Array
+        product: {
+            type: Object,
+            required: true
+        }
     },
     data() {
         return {
             isLoading: false,
             averageRating: 4.3,
             totalRatings: 6,
-            reviews: [
-                {
-                    id: 1,
-                    author: 'Ahmed Mohammed',
-                    initials: 'A',
-                    rating: 5,
-                    date: '2 months ago',
-                    text: 'Excellent blood pressure monitor! Very accurate readings and easy to use. The wide cuff fits perfectly and the display is clear and easy to read.'
-                },
-                {
-                    id: 2,
-                    author: 'Sarah Ali',
-                    initials: 'S',
-                    rating: 4,
-                    date: '3 months ago',
-                    text: 'Good quality device. Works well and gives consistent readings. The only issue is that the instruction manual could be more detailed.'
-                },
-                    
-            ],
+            reviews: [],
+            currentPage: 1,
+            totalReviews: 1
         };
     },
     methods: {
         onClose(data = null) {
             this.$emit("onClose", data);
         },
+        getProductReviews() {
+            const query = `?page=${this.currentPage}&perPage=${15}`;
+            EPharmacyService.getProductReviews(this.product.PRODUCT_ID, query).then((resp) => {
+                const { status = false, data = {} } = resp.data || {};
+                if (status) {
+                    this.reviews = data.items.map((review) => {
+                        const userName = this.getUserFullName(review.user);
+                        review.user.name_en = userName.en;
+                        review.user.name_ar = userName.ar;
+                        review.user.avatar = this.getUserAvatar(review.user);
+                        review.TIME_AGO = this.getTimeAgo(review.CREATED_AT);
+                        return review;
+                    })
+                }
+            })
+        }
     },
+    mounted() {
+        this.getProductReviews();
+    }
 };
 </script>
 
@@ -164,26 +170,28 @@ export default {
 
             // this is for product reviews section 
             .customer-reviews {
-                padding: 20px;
+                padding: 1.2rem;
                 max-height: 700px;
+
                 &.overflow-y {
                     overflow-y: auto;
-                }   
+                }
+
                 .header {
                     display: flex;
                     justify-content: space-between;
-                    align-items: center;
                     gap: 1rem;
                 }
 
                 .reviews-header {
-                    margin-bottom: 20px;
+                    margin-bottom: 1.2rem;
 
                     .reviews-title {
                         font-size: 24px;
                         font-weight: 500;
                         color: #56B654;
                         margin: 0 0 15px 0;
+
                         @media(max-width: 500px) {
                             font-size: 15px;
                             margin: 0px;
@@ -199,33 +207,12 @@ export default {
                         align-items: center;
                         gap: 8px;
 
-                        .stars {
-                            display: flex;
-                            gap: 2px;
-
-                            .star {
-                                font-size: 20px;
-                                color: #e0e0e0;
-
-                                &.filled {
-                                    color: #7cb342;
-                                }
-
-                                &.half {
-                                    background: linear-gradient(90deg, #7cb342 50%, #e0e0e0 50%);
-                                    -webkit-background-clip: text;
-                                    -webkit-text-fill-color: transparent;
-                                    background-clip: text;
-                                }
-                            }
-                        }
-
                         .rating-number {
-                            font-size: 16px;
+                            font-size: 1rem;
                             font-weight: 600;
                             color: #333;
                             margin-left: 4px;
-                                margin-bottom: 5px;
+                            margin-bottom: 5px;
                         }
 
                         .rating-count {
@@ -238,23 +225,17 @@ export default {
                 .reviews-list {
                     display: flex;
                     flex-direction: column;
-                    gap: 24px;
-                    margin-bottom: 30px;
+                    gap: 1em;
+                    margin-bottom: 1.5rem;
 
                     .review-item {
                         display: flex;
-                        padding: 16px;
-                        gap: 16px;
+                        padding: 1rem;
+                        gap: 1rem;
                         padding-bottom: 24px;
                         border-bottom: 1px solid #f0f0f0;
                         border-radius: 14px;
-                         box-shadow: 0px 2px 4px -2px #0000001A;
-                         box-shadow: 0px 4px 6px -1px #0000001A;
-
-                        &:last-child {
-                            border-bottom: none;
-                            padding-bottom: 0;
-                        }
+                        box-shadow: 0px 4px 6px -1px #0000001A;
 
                         .review-avatar {
                             width: 48px;
@@ -268,12 +249,13 @@ export default {
                             font-size: 18px;
                             font-weight: 600;
                             flex-shrink: 0;
-                              @media(max-width: 500px) {
-                            font-size: 13px;
-                            margin: 0px;
-                                 width: 35px;
-                            height:35px;
-                        }
+
+                            @media(max-width: 500px) {
+                                font-size: 13px;
+                                margin: 0px;
+                                width: 35px;
+                                height: 35px;
+                            }
 
                         }
 
@@ -287,14 +269,15 @@ export default {
                                 margin-bottom: 8px;
 
                                 .review-author {
-                                    font-size: 16px;
+                                    font-size: 1rem;
                                     font-weight: 600;
                                     color: #333;
                                     margin: 0;
-                                      @media(max-width: 500px) {
-                            font-size: 13px;
-                            margin: 0px;
-                        }
+
+                                    @media(max-width: 500px) {
+                                        font-size: 13px;
+                                        margin: 0px;
+                                    }
 
                                 }
 
@@ -310,7 +293,7 @@ export default {
                                 margin-bottom: 10px;
 
                                 .star {
-                                    font-size: 16px;
+                                    font-size: 1rem;
                                     color: #e0e0e0;
 
                                     &.filled {

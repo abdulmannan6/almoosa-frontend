@@ -151,22 +151,18 @@
           </template>
         </div>
       </div>
-
-
-      <!--   THIS  IS PRODUCT REVIEWS AND START SECITON  -->
-
-      <div class="customer-reviews">
+      <div class="customer-reviews" v-if="reviews.length">
         <div class="reviews-header">
           <h2 class="reviews-title">
-             {{ $t("customerReview") }}
+            {{ $t("customerReview") }}
           </h2>
 
           <div class="reviews-rating">
-            <star-rating :rating="averageRating" :read-only="true" :increment="0.5" :star-size="20" :show-rating="false"
-              active-color="#55b047" />
+            <star-rating :rating="product.PRODUCT_AVG_RATING" :read-only="true" :increment="0.5" :star-size="20"
+              :show-rating="false" active-color="#55b047" />
 
-            <span class="rating-number">{{ averageRating.toFixed(1) }}</span>
-            <span class="rating-count">({{ totalRatings }})</span>
+            <span class="rating-number">{{ product.PRODUCT_AVG_RATING }}</span>
+            <span class="rating-count">({{ product.PRODUCT_TOTAL_RATINGS }})</span>
           </div>
         </div>
 
@@ -174,30 +170,24 @@
         <div class="reviews-list">
           <div v-for="review in reviews" :key="review.id" class="review-item">
             <div class="review-avatar">
-              {{ review.initials }}
+              {{ getLangSpecifiedString(review.user.avatar.en, review.user.avatar.ar) }}
             </div>
             <div class="review-content">
               <div class="review-header">
-                <h3 class="review-author">{{ review.author }}</h3>
-                <span class="review-date">{{ review.date }}</span>
+                <h3 class="review-author">{{ getLangSpecifiedString(review.user.name_en, review.user.name_ar) }}</h3>
+                <span class="review-date">{{ review.TIME_AGO }}</span>
               </div>
               <div class="review-stars">
-                <span v-for="i in 1" :key="i" class="star" :class="{ filled: i <= review.rating }">
-                  <star-rating :rating="averageRating" :read-only="true" :increment="0.5" :star-size="20"
-                    :show-rating="false" active-color="#55b047" />
-                </span>
+                <star-rating :rating="review.RATING" :read-only="true" :increment="0.5" :star-size="20"
+                  :show-rating="false" active-color="#55b047" />
               </div>
-              <p class="review-text">{{ review.text }}</p>
+              <p class="review-text">{{ review.REVIEW }}</p>
             </div>
           </div>
         </div>
 
-        <button class="view-all-btn" @click="handleOpenReveiwDialog()">{{ $t('viewAll') }}</button>
+        <button class="view-all-btn" @click="handleOpenReviewDialog" v-if="true">{{ $t('viewAll') }}</button>
       </div>
-
-
-
-
 
       <div class="product-section"
         v-if="(relatedProducts && relatedProducts.length) || (similarProducts && similarProducts.length) || isLoading">
@@ -244,9 +234,9 @@
         </template>
       </div>
 
-         <template v-if="showCreateDialog">
-      <Reviews  @onClose="handleCloseReviewDialog($event)" />
-    </template>
+      <template v-if="openReviewDialog">
+        <Reviews @onClose="handleCloseReviewDialog($event)" :product="product" />
+      </template>
 
     </div>
   </div>
@@ -270,31 +260,9 @@ export default {
     StarRating,
     Reviews
   },
-  props: {
-    review: Array
-  },
   data() {
     return {
-      averageRating: 4.3,
-      totalRatings: 6,
-      reviews: [
-        {
-          id: 1,
-          author: 'Ahmed Mohammed',
-          initials: 'A',
-          rating: 5,
-          date: '2 months ago',
-          text: 'Excellent blood pressure monitor! Very accurate readings and easy to use. The wide cuff fits perfectly and the display is clear and easy to read.'
-        },
-        {
-          id: 2,
-          author: 'Sarah Ali',
-          initials: 'S',
-          rating: 4,
-          date: '3 months ago',
-          text: 'Good quality device. Works well and gives consistent readings. The only issue is that the instruction manual could be more detailed.'
-        }
-      ],
+      reviews: [],
       descriptions: [
         {
           question: "productDescription",
@@ -331,7 +299,8 @@ export default {
       shimmerProducts: [1, 2, 3, 4, 5, 6],
       showBranchesPopup: false,
       cartTimeout: null,
-      showCreateDialog: false,
+      openReviewDialog: false,
+      showViewAllReviews: false
     };
   },
   methods: {
@@ -340,11 +309,11 @@ export default {
       return !((this.getAppLanguage() === APP_LANGUAGES.ENGLISH && !description.answer_en) || (this.getAppLanguage() === APP_LANGUAGES.ARABIC && !description.answer_ar))
     },
 
-    handleOpenReveiwDialog() {
-      this.showCreateDialog = true;
+    handleOpenReviewDialog() {
+      this.openReviewDialog = true;
     },
-       handleCloseReviewDialog() {
-      this.showCreateDialog = false;
+    handleCloseReviewDialog() {
+      this.openReviewDialog = false;
     },
     clearCartTimeout() {
       if (this.cartTimeout) {
@@ -799,6 +768,23 @@ export default {
         this.product.PRODUCT_IS_NO_STOCK = this.product.PRODUCT_IS_NO_STOCK || this.product.FREE_PRODUCT_IS_NO_STOCK;
       }
     },
+    getProductReviews() {
+      const query = `?page=1&perPage=2`
+      EPharmacyService.getProductReviews(this.productId, query).then((resp) => {
+        const { status = false, data = {} } = resp.data || {};
+        if (status) {
+          this.reviews = data.items.map((review) => {
+            const userName = this.getUserFullName(review.user);
+            review.user.name_en = userName.en;
+            review.user.name_ar = userName.ar;
+            review.user.avatar = this.getUserAvatar(review.user);
+            review.TIME_AGO = this.getTimeAgo(review.CREATED_AT);
+            return review;
+          })
+          this.showViewAllReviews = data.total_records > this.reviews.length;
+        }
+      })
+    }
   },
   computed: {
     productsData() {
@@ -902,7 +888,7 @@ export default {
     }
     this.getProductDetail();
     this.getRelatedProducts();
-    // if (userService.isAuthenticatedUser()) this.viewProductDetail();
+    this.getProductReviews();
   },
 };
 </script>
@@ -1476,21 +1462,21 @@ export default {
     }
   }
 
-  // this is for product reviews section 
   .customer-reviews {
-    // max-width: 1200px;
-    // margin: 0 auto;
-    padding: 20px;
-    // font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    padding: 0;
 
     .reviews-header {
-      margin-bottom: 30px;
+      margin-bottom: 1.5rem;
 
       .reviews-title {
         font-size: 24px;
         font-weight: 500;
         color: #56B654;
         margin: 0 0 15px 0;
+
+        @media screen and (max-width: 600px){
+          font-size: 18px;
+        }
 
         .reviews-count {
           font-weight: 400;
@@ -1641,7 +1627,6 @@ export default {
     display: flex;
     flex-direction: column;
     gap: 1em;
-    padding-top: 2em;
 
     .section-header {
       width: 100%;
