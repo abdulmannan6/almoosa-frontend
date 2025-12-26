@@ -186,7 +186,7 @@
           </div>
         </div>
 
-        <button class="view-all-btn" @click="handleOpenReviewDialog" v-if="true">{{ $t('viewAll') }}</button>
+        <button class="view-all-btn" @click="handleOpenReviewDialog" v-if="showViewAllReviews">{{ $t('viewAll') }}</button>
       </div>
 
       <div class="product-section"

@@ -42,6 +42,12 @@
                                 <p class="review-text">{{ review.REVIEW }}</p>
                             </div>
                         </div>
+                        <div class="show-more-btn" v-if="displayShowMoreBtn() && !isLoading" @click="getProductReviews">
+                            <button>{{ $t('showMore') }}</button>
+                        </div>
+                        <div class="loader-section" v-else-if="isLoading">
+                            <div class="loader"></div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -65,11 +71,9 @@ export default {
     data() {
         return {
             isLoading: false,
-            averageRating: 4.3,
-            totalRatings: 6,
             reviews: [],
-            currentPage: 1,
-            totalReviews: 1
+            currentPage: 0,
+            totalPages: 1,
         };
     },
     methods: {
@@ -77,20 +81,25 @@ export default {
             this.$emit("onClose", data);
         },
         getProductReviews() {
+            this.currentPage++;
             const query = `?page=${this.currentPage}&perPage=${15}`;
             EPharmacyService.getProductReviews(this.product.PRODUCT_ID, query).then((resp) => {
                 const { status = false, data = {} } = resp.data || {};
                 if (status) {
-                    this.reviews = data.items.map((review) => {
+                    this.totalPages = data.totalPages;
+                    data.items.forEach((review) => {
                         const userName = this.getUserFullName(review.user);
                         review.user.name_en = userName.en;
                         review.user.name_ar = userName.ar;
                         review.user.avatar = this.getUserAvatar(review.user);
                         review.TIME_AGO = this.getTimeAgo(review.CREATED_AT);
-                        return review;
+                        this.reviews.push(review);
                     })
                 }
             })
+        },
+        displayShowMoreBtn(){
+            return this.totalPages > this.currentPage;
         }
     },
     mounted() {
@@ -116,6 +125,23 @@ export default {
     // to fix the date field calender in default browser
     input[type="date"]::-webkit-calendar-picker-indicator {
         display: block !important;
+    }
+
+    .show-more-btn{
+        width: 100%;
+        display: flex;
+        justify-content: center;
+        padding-top: 1rem;
+
+        button{
+            width: 120px;
+            height: 40px;
+            border-radius: 4px;
+            color: #6ab654;
+            border: 1px solid #6ab654;
+            outline: none;
+            background: transparent;
+        }
     }
 
     .loader-section {
@@ -156,6 +182,7 @@ export default {
 
         .dialog {
             width: 900px;
+            max-height: 70vh;
             background: white;
             display: flex;
             flex-direction: column;
