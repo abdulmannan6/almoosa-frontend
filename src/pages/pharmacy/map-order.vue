@@ -140,6 +140,9 @@
                                             <span class="presc-req no-stock" v-if="isProductOutOfStock(product)">
                                                 {{ $t("outOfStock") }}
                                             </span>
+                                            <span class="presc-req no-stock" v-else-if="isOfferNotAvailable(product)">
+                                                {{ $t("offerNotAvailableOnBranch") }}
+                                            </span>
                                             <span class="presc-req" v-else-if="isProductPrescriptionRequired(product)">
                                                 {{ $t("prescriptionReq") }}
                                             </span>
@@ -151,7 +154,7 @@
                                                 {{ $t("productDiscontinued") }}
                                             </span>
                                             <template
-                                                v-if="!isProductOutOfStock(product) && !product.FREE_PRODUCT_IS_NO_STOCK && !isProductOfferExpired(product)">
+                                                v-if="!isProductOutOfStock(product) && !product.FREE_PRODUCT_IS_NO_STOCK && !isProductOfferExpired(product) && !isOfferNotAvailable(product)">
                                                 <div class="product-price"
                                                     :class="{ 'black': !isOfferAppliedOnProduct(product) }">
                                                     <span v-if="isDiscountedProduct(product)">
@@ -346,6 +349,14 @@ export default {
             "setOrderMode",
             "setUserLocation"
         ]),
+        isOfferNotAvailable(product) {
+            console.log(!product.IS_OFFER_AVAILABLE_ON_BRANCH, 'is flag');
+            console.log(this.isBundleOffer(product), 'is bundle offer')
+            return this.isBundleOffer(product) && !product.IS_OFFER_AVAILABLE_ON_BRANCH;
+        },
+        isAnyOfferNotAvailable() {
+            return this.cartProducts.some(p => this.isOfferNotAvailable(p));
+        },
         clearCartTimeout() {
             if (this.cartTimeout) {
                 clearTimeout(this.cartTimeout);
@@ -831,6 +842,10 @@ export default {
             return product.PRODUCT_IS_PRE_ORDER_ITEM
         },
         isBundleOffer(product) {
+            console.log(product.OFFER_ID, 'ioffer id');
+            console.log(product.OFFER_TYPE);
+            console.log(OFFER_TYPES.BUNDLE_DISCOUNT);
+            console.log(product.OFFER_TYPE === OFFER_TYPES.BUNDLE_DISCOUNT, 'product.OFFER_TYPE === OFFER_TYPES.BUNDLE_DISCOUNT')
             return product.OFFER_ID && product.OFFER_TYPE === OFFER_TYPES.BUNDLE_DISCOUNT
         },
         isFreeProductOfValueBasedDiscount(product) {
@@ -901,14 +916,6 @@ export default {
             return product.BUY_PRODUCT_ID === product.FREE_PRODUCT_ID
         },
 
-        isBundleOffer(product) {
-            return product.isBundle === true;
-        },
-
-        areBuyAndFreeProductsSame(product) {
-            return product.sameBuyAndFree === true;
-        },
-
         canIncreaseProductQuantity(product) {
             if (this.isBundleOffer(product)) {
                 const buyQty = product.buyQty || 0;
@@ -925,22 +932,7 @@ export default {
                 return (product.STOCK_QUANTITY || 0) > 0;
             }
         },
-
-        increaseQuantityLocal(product) {
-            product.qty++;
-            if (this.isBundleOffer(product)) {
-                let buyQuantityToDecrease = product.buyQty || 0;
-                let freeQuantityToDecrease = product.freeQty || 0;
-                if (this.areBuyAndFreeProductsSame(product)) {
-                    const collectiveQuantity = buyQuantityToDecrease + freeQuantityToDecrease;
-                    buyQuantityToDecrease = freeQuantityToDecrease = collectiveQuantity;
-                }
-                product.STOCK_QUANTITY = (product.STOCK_QUANTITY || 0) - buyQuantityToDecrease;
-                product.FREE_PRODUCT_STOCK_QUANTITY = (product.FREE_PRODUCT_STOCK_QUANTITY || 0) - freeQuantityToDecrease;
-            } else {
-                product.STOCK_QUANTITY = (product.STOCK_QUANTITY || 0) - 1;
-            }
-        },
+        
         decreaseQuantity(product) {
             product.CART_COUNT--;
             if (this.isBundleOffer(product)) {

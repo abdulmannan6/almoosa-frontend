@@ -59,9 +59,11 @@
                         <div v-else-if="isBundleOffer(product)" v-html="offerTitle(product)"></div>
                       </div>
                     </div>
-
                     <span class="presc-req no-stock" v-if="isProductOutOfStock(product)">
                       {{ $t("outOfStock") }}
+                    </span>
+                    <span class="presc-req no-stock" v-else-if="isOfferNotAvailable(product)">
+                      {{ $t("offerNotAvailableOnBranch") }}
                     </span>
                     <span class="presc-req" v-else-if="isProductPrescriptionRequired(product)">
                       {{ $t("prescriptionReq") }}
@@ -74,7 +76,7 @@
                       {{ $t("productDiscontinued") }}
                     </span>
                     <template
-                      v-if="!isProductOutOfStock(product) && !product.FREE_PRODUCT_IS_NO_STOCK && !isProductOfferExpired(product)">
+                      v-if="!isProductOutOfStock(product) && !product.FREE_PRODUCT_IS_NO_STOCK && !isProductOfferExpired(product) && !isOfferNotAvailable(product)">
                       <div class="product-price" :class="{ 'black': !isOfferAppliedOnProduct(product) }">
                         <span v-if="isDiscountedProduct(product)">
                           <!-- {{ $t("SAR") }} -->
@@ -117,7 +119,8 @@
                   <div class="quantity-section w200" v-if="
                     !productId &&
                     !isProductOutOfStock(product) &&
-                    !isProductOfferExpired(product)
+                    !isProductOfferExpired(product) &&
+                    !isOfferNotAvailable(product)
                   ">
                     <div class="operator" @click="decreaseProductQuantity(product)"
                       :class="{ disabled: !canDecreaseProductQuantity(product) }">
@@ -553,8 +556,8 @@ export default {
     goToSeeOrderLocation() {
       this.$router.push({ name: ROUTE_NAMES.MAP_ORDER });
     },
-    clearCartTimeout(){
-      if(this.cartTimeout){
+    clearCartTimeout() {
+      if (this.cartTimeout) {
         clearTimeout(this.cartTimeout);
       }
     },
@@ -1321,25 +1324,29 @@ export default {
     goToDeliveryMethod() {
       if (userService.isAuthenticatedUser()) {
         if (!this.isAnyProductOutOfStock()) {
-          if (!this.isAnyProductOfferExpired()) {
-            if (!this.isAnyProductQuantityExceedsStock()) {
-              if (this.isWalletAmountEnoughForPayment()) {
-                if (this.isPrescriptionRequired && !this.prescriptions.length) {
-                  this.warningToast(this.$t("prescriptionRequired"));
-                } else {
-                  const orderMode = userService.getOrderMode();
-                  if(orderMode === DELIVERY_TYPES.HOME_DELIVERY){
-                    this.openFreeShippingDialog = true;
-                  }else{
-                    this.$router.push({name: ROUTE_NAMES.DELIVERY_METHOD})
+          if (!this.isAnyOfferNotAvailable()) {
+            if (!this.isAnyProductOfferExpired()) {
+              if (!this.isAnyProductQuantityExceedsStock()) {
+                if (this.isWalletAmountEnoughForPayment()) {
+                  if (this.isPrescriptionRequired && !this.prescriptions.length) {
+                    this.warningToast(this.$t("prescriptionRequired"));
+                  } else {
+                    const orderMode = userService.getOrderMode();
+                    if (orderMode === DELIVERY_TYPES.HOME_DELIVERY) {
+                      this.openFreeShippingDialog = true;
+                    } else {
+                      this.$router.push({ name: ROUTE_NAMES.DELIVERY_METHOD })
+                    }
                   }
                 }
               }
+            } else if (!this.isAnyInactiveProduct()) {
+              this.warningToast(this.$t('plsRemoveExpiredOfferToProceed'));
+            } else {
+              this.warningToast(this.$t('removeDiscontinuedProductsToProceed'));
             }
-          } else if (!this.isAnyInactiveProduct()) {
-            this.warningToast(this.$t('plsRemoveExpiredOfferToProceed'));
           } else {
-            this.warningToast(this.$t('removeDiscontinuedProductsToProceed'));
+            this.warningToast(this.$t('removeUnavailableOffersToProceed'));
           }
         } else {
           this.warningToast(this.$t("removeOutOfStockProducts"));
@@ -1417,6 +1424,12 @@ export default {
       });
 
       return purchaseAmount >= minSpendAmount;
+    },
+    isOfferNotAvailable(product) {
+      return this.isBundleOffer(product) && !product.IS_OFFER_AVAILABLE_ON_BRANCH;
+    },
+    isAnyOfferNotAvailable() {
+      return this.cartProducts.some(p => this.isOfferNotAvailable(p));
     }
   },
   computed: {

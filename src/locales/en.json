@@ -1498,5 +1498,7 @@
 "branch": "Branch",
 "selectOne": "Select One",
 "attention": "Attention",
-"createOrder": "Create Order"
+"createOrder": "Create Order",
+"offerNotAvailableOnBranch": "Offer is not available on this branch",
+"removeUnavailableOffersToProceed": "Please remove unavailable offers to proceed"
 }

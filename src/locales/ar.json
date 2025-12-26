@@ -1588,5 +1588,7 @@
   "branch": "الفرع",
   "selectOne": "اختر واحدًا",
   "attention": "تنبيه",
-  "createOrder": "إنشاء طلب"
+  "createOrder": "إنشاء طلب",
+  "offerNotAvailableOnBranch": "العرض غير متوفر في هذا الفرع",
+  "removeUnavailableOffersToProceed": "يرجى إزالة العروض غير المتوفرة للمتابعة"
 }
