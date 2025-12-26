@@ -869,8 +869,8 @@ export default {
             };
 
             this.ratingIconCommentModal(
-              this.$t("rating.title"),
-              this.$t("rating.text"),
+              this.$t("healthCareProvider.title"),
+              this.$t("healthCareProvider.text"),
               "m-star",
               this.$t("rating.success"),
               this.$t("rating.deny"),

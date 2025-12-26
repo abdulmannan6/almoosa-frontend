@@ -641,6 +641,10 @@
     "installments": "Installments",
     "taramaValidation": "Tamara restricts payments over 2000 SAR"
   },
+  "healthCareProvider": {
+    "title": "Rate Our Health Care Provider",
+    "text": "How was your experience with our health care provider: {doctorName}?"
+  },
   "rating": {
     "title": "Rate Our Physician",
     "text": "How was your experience with our {doctorName}?",

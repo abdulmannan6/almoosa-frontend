@@ -634,6 +634,10 @@
     "installments": "أقساط",
     "taramaValidation": "تمارا تقيد المدفوعات التي تزيد عن 2000 ريال سعودي"
   },
+    "healthCareProvider": {
+    "title": "تقييم مقدّم الرعاية الصحية",
+    "text": "كيف كانت تجربتك مع مقدّم الرعاية الصحية: {doctorName}؟"
+  },
   "rating": {
     "title": "قيم طبيبنا",
     "text": "كيف كانت تجربتك مع {doctorName}؟",
