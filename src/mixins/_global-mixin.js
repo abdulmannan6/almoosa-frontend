@@ -964,20 +964,20 @@ export default {
 
             return query;
         },
-        getPersonalizeBody(){
+        getPersonalizeBody() {
             const body = {};
             const orderMode = userService.getOrderMode();
             const deliveryAddress = userService.getDeliveryAddress();
             const branch = userService.getDeliveryBranch();
-            if(orderMode){
-                if(orderMode === DELIVERY_TYPES.HOME_DELIVERY){
-                    if(deliveryAddress){
+            if (orderMode) {
+                if (orderMode === DELIVERY_TYPES.HOME_DELIVERY) {
+                    if (deliveryAddress) {
                         const { LATITUDE: LAT, LONGITUDE: LONG } = deliveryAddress || {};
                         body['LAT'] = LAT;
                         body['LONG'] = LONG;
                     }
-                }else if(orderMode === DELIVERY_TYPES.PICKUP){
-                    if(branch){
+                } else if (orderMode === DELIVERY_TYPES.PICKUP) {
+                    if (branch) {
                         body['BRANCH_ID'] = branch.ID;
                     }
                 }
@@ -991,6 +991,74 @@ export default {
             return orderMode &&
                 ((orderMode === DELIVERY_TYPES.HOME_DELIVERY && deliveryAddress) ||
                     (orderMode === DELIVERY_TYPES.PICKUP))
-        }
+        },
+        getUserFullName(user) {
+            const en = `${user.first_name || ''} ${user.middle_name || ''} ${user.family_name || ''}`
+            const ar = `${user.first_name_ar || ''} ${user.middle_name_ar || ''} ${user.family_name_ar || ''}`
+            return { en, ar }
+        },
+        getUserAvatar(user) {
+            const userName = this.getUserFullName(user);
+            const en = userName.en.charAt(0).toUpperCase();
+            const ar = userName.ar.charAt(0).toUpperCase()
+            return { en, ar }
+        },
+        getTimeAgo(isoTimestamp) {
+            const now = new Date();
+            const past = new Date(isoTimestamp);
+
+            const diffMs = now - past;
+
+            const minute = 60 * 1000;
+            const hour = 60 * minute;
+            const day = 24 * hour;
+            const week = 7 * day;
+            const month = 30 * day;
+            const year = 365 * day;
+
+            if (diffMs < day) {
+                return 'today';
+            } else if (diffMs < week) {
+                const days = Math.floor(diffMs / day);
+                return `${days} day${days > 1 ? 's' : ''} ago`;
+            } else if (diffMs < month) {
+                const weeks = Math.floor(diffMs / week);
+                return `${weeks} week${weeks > 1 ? 's' : ''} ago`;
+            } else if (diffMs < year) {
+                const months = Math.floor(diffMs / month);
+                return `${months} month${months > 1 ? 's' : ''} ago`;
+            } else {
+                const years = Math.floor(diffMs / year);
+                return `${years} year${years > 1 ? 's' : ''} ago`;
+            }
+        },
+        formatNumberToCompact(value) {
+
+            function format(num, suffix) {
+                var fixed = num.toFixed(1);
+                fixed = fixed.replace(/\.0$/, '');
+                return fixed + suffix;
+            }
+
+            if (value === null || value === undefined || isNaN(value)) {
+                return '0';
+            }
+
+            var absValue = Math.abs(value);
+
+            if (absValue < 1000) {
+                return value.toString();
+            }
+
+            if (absValue < 1000000) {
+                return format(value / 1000, 'k');
+            }
+
+            if (absValue < 1000000000) {
+                return format(value / 1000000, 'M');
+            }
+
+            return format(value / 1000000000, 'B');
+        },
     },
 }

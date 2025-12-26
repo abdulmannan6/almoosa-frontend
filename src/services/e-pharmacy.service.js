@@ -57,7 +57,8 @@ export const EPharmacyService = {
   fireAddPaymentInfoEvent,
   getBranches,
   getBranchesCart,
-  createProductReview
+  createProductReview,
+  getProductReviews
 }
 
 
@@ -465,6 +466,13 @@ function createProductReview(data) {
     method: apiPath.ePharmacy.createProductReview().method,
     url: apiPath.ePharmacy.createProductReview().url,
     data
+  })
+}
+
+function getProductReviews(productId, query = '') {
+  return axios({
+    method: apiPath.ePharmacy.getProductReviews(productId, query).method,
+    url: apiPath.ePharmacy.getProductReviews(productId, query).url,
   })
 }
 
