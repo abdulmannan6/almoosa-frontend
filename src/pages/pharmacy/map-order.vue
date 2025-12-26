@@ -67,7 +67,7 @@
                         </div>
 
                     </div>
-                    <div class="store-name">{{ branch.name }}</div>
+                    <div class="store-name">{{ getLangSpecifiedString(branch.NAME_EN, branch.NAME_AR) }}</div>
                     <div class="store-meta">
                         <div class="left-side">
                             <span class="city-name">{{ getLangSpecifiedString(branch.CITY.NAME_EN, branch.CITY.NAME_AR)
@@ -503,7 +503,8 @@ export default {
                 this.clearCartTimeout();
                 this.cartTimeout = setTimeout(() => {
                     const { PRODUCT_ID } = product;
-                    const body = { PRODUCT_ID, QUANTITY: product.CART_COUNT };
+                    const personalizeBody = this.getPersonalizeBody();
+                    const body = { PRODUCT_ID, QUANTITY: product.CART_COUNT, ...personalizeBody };
                     EPharmacyService.addToCart(body).then((resp) => {
                         const { status = false, data = {} } = resp.data;
                         const { GUEST_ID, CART, count = 0 } = data;
@@ -757,6 +758,8 @@ export default {
                             return {
                                 id: branch.ID,
                                 name: branch.NAME_EN || branch.NAME_AR || '',
+                                NAME_EN: branch.NAME_EN,
+                                NAME_AR: branch.NAME_AR,
                                 distance: branch.DISTANCE_KM !== undefined
                                     ? Number(branch.DISTANCE_KM).toFixed(2)
                                     : '0.00',
@@ -853,7 +856,8 @@ export default {
                 this.clearCartTimeout();
                 this.cartTimeout = setTimeout(() => {
                     const { PRODUCT_ID } = product;
-                    const body = { PRODUCT_ID, QUANTITY: product.CART_COUNT };
+                    const personalizeBody = this.getPersonalizeBody();
+                    const body = { PRODUCT_ID, QUANTITY: product.CART_COUNT, ...personalizeBody };
                     EPharmacyService.addToCart(body).then((resp) => {
                         const { status = false, data = {} } = resp.data;
                         const { GUEST_ID, CART, count = 0 } = data;
