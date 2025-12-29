@@ -1138,7 +1138,7 @@ export default {
         selectedBranchStatus() {
             if (this.areAllProductsOutOfStock()) {
                 return this.getBranchStatus(BRANCH_STOCK_STATUSES.OUT_OF_STOCK);
-            } else if (this.isAnyProductOutOfStock()) {
+            } else if (this.isAnyProductOutOfStock() && this.isAnyOfferNotAvailable()) {
                 return this.getBranchStatus(BRANCH_STOCK_STATUSES.PARTIALLY_AVAILABLE);
             } else {
                 return this.getBranchStatus(BRANCH_STOCK_STATUSES.AVAILABLE);
