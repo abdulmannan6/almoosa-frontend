@@ -1592,6 +1592,7 @@
   "offerNotAvailableOnBranch": "العرض غير متوفر في هذا الفرع",
   "removeUnavailableOffersToProceed": "يرجى إزالة العروض غير المتوفرة للمتابعة",
   "customerReview": "مراجعة العملاء",
-"viewAll":"عرض الكل",
-"showMore": "عرض المزيد"
+  "viewAll":"عرض الكل",
+  "showMore": "عرض المزيد",
+  "paymentMethod": "طريقة الدفع"
 }

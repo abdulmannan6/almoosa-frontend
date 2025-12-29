@@ -152,7 +152,9 @@
                         </div> -->
                         <div class="product-quantity">
                             <div class="review-btn" v-if="showReviewBtn">
-                                <button @click="handleOpenReviewDialog(product)">{{ isProductRatingAdded(product) ? $t('viewReview') : $t('writeAReview') }}</button>
+                                <button @click="handleOpenReviewDialog(product)">{{ isProductRatingAdded(product) ?
+                                    $t('viewReview') :
+                                    $t('writeAReview') }}</button>
                             </div>
                             <span v-if="product.PREVIOUS_QUANTITY && product.PREVIOUS_QUANTITY !== product.QUANTITY"
                                 style="text-decoration-line: line-through; color: lightgray; margin-right: 6px;">
@@ -502,7 +504,13 @@
                                         disabled></textarea>
                                 </div>
                             </div>
-
+                            <div class="input-field">
+                                <label for="">{{ $t('paymentMethod') }}</label>
+                                <div class="field-part">
+                                    <div class="input">{{ isCodOrder ? $t('cashOnDelivery') : order.PAYMENT_GATEWAY }}
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                         <div class="payment-summary">
                             <div class="heading">
@@ -583,7 +591,7 @@
 import ConsultDoctor from "../../components/pharmacy/dialogs/consult-doctor.vue";
 import ProductReview from "../../components/pharmacy/dialogs/product-review.vue";
 import ImagePreview from "../../components/pharmacy/image-preview.vue";
-import { CHAT_TYPES, OFFER_TYPES, ORDER_MODES, ORDER_STATUSES } from "../../constants/epharmacy";
+import { CHAT_TYPES, OFFER_TYPES, ORDER_MODES, ORDER_STATUSES, PAYMENT_GATEWAYS } from "../../constants/epharmacy";
 import { EPharmacyService, userService } from "../../services";
 export default {
     components: {
@@ -781,19 +789,19 @@ export default {
             this.openConsultDoctorDialog = !this.openConsultDoctorDialog;
         },
         handleCloseReviewDialog(review = null) {
-            if(review){
+            if (review) {
                 const index = this.order.ITEMS.findIndex(p => p.ID == this.productToReview.ID);
                 this.order.ITEMS[index].PRODUCT_RATINGS = review;
-                this.order = {...this.order};
+                this.order = { ...this.order };
             }
             this.showReviewDialog = false;
             this.productToReview = null;
         },
-        handleOpenReviewDialog(product){
+        handleOpenReviewDialog(product) {
             this.productToReview = product;
             this.showReviewDialog = true;
         },
-        isProductRatingAdded(product){
+        isProductRatingAdded(product) {
             return !!product.PRODUCT_RATINGS;
         },
         showOrderAddress() {
@@ -1141,6 +1149,9 @@ export default {
         orderProgress() {
             return this.isPickupOrder() ? this.pickupProgresses : this.isPreOrder() ? this.preOrderProgresses : this.progresses;
         },
+        isCodOrder() {
+            return this.order.PAYMENT_GATEWAY === PAYMENT_GATEWAYS.COD;
+        },
         summary() {
             const summaryItems = [...this.summaryItems.map(i => ({ ...i }))];
             summaryItems[0].amount = this.order.SUB_TOTAL
@@ -1168,7 +1179,7 @@ export default {
 
             return summaryItems;
         },
-        showReviewBtn(){
+        showReviewBtn() {
             return this.order && this.order.STATUS === ORDER_STATUSES.DELIVERED;
         }
     },
@@ -1664,9 +1675,10 @@ export default {
                         color: var(--theme-default);
                         display: flex;
 
-                        .review-btn{
+                        .review-btn {
                             padding-right: 1rem;
-                            button{
+
+                            button {
                                 width: 100px;
                                 height: 25px;
                                 border: 1px solid #6AB654;
@@ -2066,6 +2078,10 @@ export default {
                         color: #1E445C;
                         font-size: 15px;
                         font-weight: 400;
+
+                        &.payment-method{
+                            color: #6AB654;
+                        }
                     }
 
                     .field-part {

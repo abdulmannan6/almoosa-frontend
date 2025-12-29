@@ -1503,5 +1503,6 @@
 "removeUnavailableOffersToProceed": "Please remove unavailable offers to proceed",
 "customerReview": "Customer Reviews",
 "viewAll":"View All",
-"showMore": "Show More"
+"showMore": "Show More",
+"paymentMethod": "Payment Method"
 }

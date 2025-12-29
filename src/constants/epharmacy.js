@@ -135,3 +135,9 @@ export const SUPPORT_TYPES = {
     COMPLAIN: 'complain',
     ORDER: 'order'
 }
+
+export const PAYMENT_GATEWAYS = {
+    COD: 'cod',
+    HYPERPAY: 'hyperpay',
+    TAMARA: 'tamara'
+}
