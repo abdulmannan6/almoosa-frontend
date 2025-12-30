@@ -442,7 +442,7 @@ export default {
           value: "applepay",
         },
         {
-          // icon: require("../../assets/images/pharmacy/google-pay.png"),
+          icon: require("../../assets/images/pharmacy/google-pay.png"),
           name: "googlePay",
           value: "googlepay",
         },
@@ -1009,15 +1009,10 @@ export default {
         branchId: branch.ID
       };
       body.special_instructions = this.special_instructions;
-      // console.log("offset of body", body.offset);
-      // console.log("Order notes:", body.special_instructions);
-
-      // Set payment method and payment_brand for Apple Pay/Google Pay
       if (this.order.payment_method === "applepay" || this.order.payment_method === "googlepay") {
         body.payment_method = "hyperpay";
-        body.payment_brand = this.order.payment_method.toUpperCase(); // APPLEPAY or GOOGLEPAY
+        body.payment_brand = this.order.payment_method.toUpperCase();
       } else if (this.order.payment_method === "hyperpay") {
-        // For credit/debit card, set payment_brand to CARD
         body.payment_brand = "CARD";
       }
 
@@ -1053,11 +1048,11 @@ export default {
       EPharmacyService.createOrder(formData).then((resp) => {
         const { status } = resp.data;
         if (status) {
-          const { session_id, success_url, failure_url, cancelled_url } = resp.data.data;
+          const { session_id, success_url, failure_url, cancelled_url, checkout_url } = resp.data.data;
           this.clearCart();
           this.clearCartProducts();
           this.removeOrderData();
-          
+
           if (session_id) {
             const query = {
               deliveryType: this.deliveryType,
@@ -1067,14 +1062,16 @@ export default {
               paymentSubType: this.order.paymentSubType,
               session_id: session_id,
             };
-            
+
             // Add callback URLs if provided by backend
             if (success_url) query.success_url = success_url;
             if (failure_url) query.failure_url = failure_url;
             if (cancelled_url) query.cancelled_url = cancelled_url;
-            
+
             // Navigate to payment widget page
             this.$router.push({ name: "Pharmacy Pay Now", query });
+          } else if (checkout_url) {
+            window.location.href = checkout_url;
           } else {
             this.$router.push({ name: "Order Success" });
           }
@@ -1219,7 +1216,7 @@ export default {
       if (branch) {
         if (this.hasSelectedOrderMode()) {
           if (!this.isAnyProductOutOfStock()) {
-            if(!this.isAnyOfferNotAvailable()){
+            if (!this.isAnyOfferNotAvailable()) {
               if (!this.isAnyProductOfferExpired()) {
                 if (!this.isAnyProductQuantityExceedsStock()) {
                   if (this.acceptPolicy) {
@@ -1303,7 +1300,7 @@ export default {
               } else {
                 this.warningToast(this.$t("plsRemoveExpiredOfferToProceed"));
               }
-            }else{
+            } else {
               this.warningToast(this.$t('removeUnavailableOffersToProceed'));
             }
           } else {
@@ -1725,28 +1722,19 @@ export default {
       } else {
         browserName = "No browser detection";
       }
-      
+
       let isSafari = browserName == "safari";
-      let isChrome = browserName == "chrome";
-      let isAndroid = /android/i.test(userAgent);
-      
       return this.paymentMethods.filter((method) => {
-        // Show Apple Pay only on Safari (iOS/Mac)
         if (method.value === "applepay") {
           return isSafari;
         }
-        // Show Google Pay always (can be used on any browser, HyperPay will handle device compatibility)
         if (method.value === "googlepay") {
           return true;
         }
-        // Show all other methods (Tamara, Credit/Debit Card)
         return true;
       });
     },
     isMyDistanceMoreThanMaxDistance() {
-      // return (
-      //   this.myDistanceFromPharmacy > this.deliverySettings.maxAreaOfDelivery
-      // );
       return false;
     },
     voucherCashback() {
@@ -2492,18 +2480,20 @@ export default {
               display: flex;
               align-items: center;
               justify-content: center;
-
-              &.auto img {
-                width: 30px;
-                height: 30px;
-              }
-
-              img {
-                width: 42px;
-                height: 15px;
-                object-fit: cover;
-              }
+              overflow: hidden;
             }
+
+            .method-logo img {
+              max-width: 65%;
+              max-height: 65%;
+              object-fit: contain;
+            }
+
+            .method-logo.auto img {
+              max-width: 30px;
+              max-height: 30px;
+            }
+
 
             .method-title {
               font-size: 20px;

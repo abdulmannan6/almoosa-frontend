@@ -3,11 +3,6 @@
     <div v-if="checkoutId && !isProcessingPayment" class="payment-widget-container w-100">
       <form class="paymentWidgets" :data-brands="brands" :action="paymentStatusUrl"></form>
     </div>
-    <div v-else class="loading-container d-flex align-items-center justify-content-center">
-      <div class="spinner-border" role="status">
-        <span class="sr-only">Processing payment...</span>
-      </div>
-    </div>
   </div>
 </template>
 
@@ -46,28 +41,20 @@ export default {
   methods: {
     loadPaymentWidget() {
       if (!this.checkoutId || this.scriptLoaded) return;
-      // Remove existing script if any
       const existingScript = document.querySelector(
         'script[src*="paymentWidgets.js"]'
       );
       if (existingScript) {
         existingScript.remove();
       }
-
-      // Load HyperPay payment widget script
-      // Determine environment from checkoutId or use default
-      // checkoutId format: XXXXXXXX.uat01-vm-tx04 (UAT) or XXXXXXXX.prod01-vm-tx04 (Production)
-      let oppwaBaseUrl = "https://test.oppwa.com"; // Default to test
+      let oppwaBaseUrl = "https://test.oppwa.com";
       if (this.checkoutId) {
-        // Check if it's production based on checkoutId format
         if (this.checkoutId.includes('.prod') || this.checkoutId.includes('prod')) {
           oppwaBaseUrl = "https://oppwa.com";
         } else if (this.checkoutId.includes('.uat') || this.checkoutId.includes('uat')) {
           oppwaBaseUrl = "https://test.oppwa.com";
         }
       }
-
-      // Allow override via env variable
       if (process.env.VUE_APP_OPPWA_BASE_URL) {
         oppwaBaseUrl = process.env.VUE_APP_OPPWA_BASE_URL;
       }
@@ -109,7 +96,7 @@ export default {
       const response = await EPharmacyService.hyperpayPaymentVerify({
         resourcePath: resourcePath,
       });
-      
+
       this.setLoadingState(false);
       const status = response && response.data && response.data.data && response.data.data.status;
       if (status) {
@@ -125,9 +112,7 @@ export default {
 
   },
   watch: {
-    // Watch for route changes (when HyperPay redirects back with resourcePath/id)
     '$route'(to, from) {
-      // Only process if route actually changed and we're not already processing
       if (to.path === from.path && !this.isProcessingPayment) {
         this.setLoadingState(true);
         this.getCheckoutId();
@@ -142,6 +127,8 @@ export default {
 </script>
 
 <style lang="scss" scoped>
+
+
 .payment-widget-container {
   padding: 2rem;
   max-width: 600px;
