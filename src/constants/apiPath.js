@@ -325,6 +325,7 @@ export const apiPath = {
         getBranches: (query) => getApiObject('get', `branches/nearby`+ query),
         getBranchesCart: (id) => getApiObject('get', `cart?branchIds=${id}`, "v2"),
         createProductReview: () => getApiObject('post', `product-ratings`),
-        getProductReviews: (id, query) => getApiObject('get', `product-ratings/product/${id}/reviews` + query)
+        getProductReviews: (id, query) => getApiObject('get', `product-ratings/product/${id}/reviews` + query),
+        hyperpayPaymentVerify: () => getApiObject('post', `epharmacy/payments/hyperpay/verify`),
     }
 }

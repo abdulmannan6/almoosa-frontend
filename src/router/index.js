@@ -1579,6 +1579,15 @@ const routes = [
         }
       },
       {
+        path: 'pay-now',
+        component: PharmacyPayNow,
+        name: 'Pharmacy Pay Now',
+        meta: {
+          public: false,
+          title: 'Payment | Almoosa Health Group'
+        }
+      },
+      {
         path: 'payment-success',
         component: paymentSuccess,
         name: 'Pharmacy Payment Success',
@@ -1773,6 +1782,7 @@ import DeliveryMethod from "../pages/pharmacy/delivery-method.vue";
 import OrderPlaced from "../pages/pharmacy/order-placed.vue";
 import OrderSuccess from "../pages/order-success.vue";
 import MyAccount from "../pages/pharmacy/my-account.vue";
+import PharmacyPayNow from "../pages/pharmacy/pharmacy-pay-now.vue";
 import OrderDetail from "../pages/pharmacy/order-detail.vue";
 import UserRegister from "../pages/authentication/user-register.vue";
 import ReturnPolicy from "../pages/pharmacy/return-policy.vue";

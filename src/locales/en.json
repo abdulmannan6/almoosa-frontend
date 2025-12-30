@@ -1504,5 +1504,7 @@
 "customerReview": "Customer Reviews",
 "viewAll":"View All",
 "showMore": "Show More",
-"paymentMethod": "Payment Method"
+"paymentMethod": "Payment Method",
+"applePay": "Apple Pay",
+"googlePay": "Google Pay"
 }

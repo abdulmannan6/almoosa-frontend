@@ -232,14 +232,15 @@
             <span>{{ $t("select-payment-method") }}</span>
           </div>
           <div class="methods-wrapper">
-            <div class="particular-method" v-for="(paymentMethod, index) of paymentMethods" :key="index"
+            <div class="particular-method" v-for="(paymentMethod, index) of getPaymentMethods" :key="index"
               @click="onChangePaymentMethod(paymentMethod.value)"
               :class="{ active: paymentMethod.value === order.payment_method }">
               <div class="radio-field">
                 <input type="radio" :checked="order.payment_method === paymentMethod.value" />
               </div>
-              <div class="method-logo" :class="{ auto: paymentMethod.size === 'auto' }">
-                <img :src="paymentMethod.icon" alt="" />
+              <div class="method-logo">
+                <component v-if="paymentMethod.isComponent" :is="paymentMethod.icon" />
+                <img v-else :src="paymentMethod.icon" alt="" />
               </div>
               <div class="method-title w200">
                 <span>{{ $t(paymentMethod.name) }}</span>
@@ -434,6 +435,16 @@ export default {
           icon: require("../../assets/images/pharmacy/tamara-logo.png"),
           name: "tamara",
           value: "tamara",
+        },
+        {
+          icon: require("../../assets/images/pharmacy/apple-pay-logo.png"),
+          name: "applePay",
+          value: "applepay",
+        },
+        {
+          // icon: require("../../assets/images/pharmacy/google-pay.png"),
+          name: "googlePay",
+          value: "googlepay",
         },
         {
           icon: require("../../assets/images/pharmacy/credit-debit.svg"),
@@ -1001,6 +1012,14 @@ export default {
       // console.log("offset of body", body.offset);
       // console.log("Order notes:", body.special_instructions);
 
+      // Set payment method and payment_brand for Apple Pay/Google Pay
+      if (this.order.payment_method === "applepay" || this.order.payment_method === "googlepay") {
+        body.payment_method = "hyperpay";
+        body.payment_brand = this.order.payment_method.toUpperCase(); // APPLEPAY or GOOGLEPAY
+      } else if (this.order.payment_method === "hyperpay") {
+        // For credit/debit card, set payment_brand to CARD
+        body.payment_brand = "CARD";
+      }
 
       if (
         this.order.customWalletAmount &&
@@ -1034,22 +1053,28 @@ export default {
       EPharmacyService.createOrder(formData).then((resp) => {
         const { status } = resp.data;
         if (status) {
-          const { checkout_url } = resp.data.data;
+          const { session_id, success_url, failure_url, cancelled_url } = resp.data.data;
           this.clearCart();
           this.clearCartProducts();
           this.removeOrderData();
-          if (checkout_url) {
+          
+          if (session_id) {
             const query = {
               deliveryType: this.deliveryType,
               subDeliveryType: this.subDeliveryType,
-              // time: this.order.time,
-              // date: this.order.date,
-              payment_method: this.payment_method,
+              payment_method: this.order.payment_method,
               wallet_amount: this.order.customWalletAmount,
               paymentSubType: this.order.paymentSubType,
+              session_id: session_id,
             };
-            this.$router.push({ name: "Delivery Method", query });
-            window.location.href = checkout_url;
+            
+            // Add callback URLs if provided by backend
+            if (success_url) query.success_url = success_url;
+            if (failure_url) query.failure_url = failure_url;
+            if (cancelled_url) query.cancelled_url = cancelled_url;
+            
+            // Navigate to payment widget page
+            this.$router.push({ name: "Pharmacy Pay Now", query });
           } else {
             this.$router.push({ name: "Order Success" });
           }
@@ -1684,6 +1709,40 @@ export default {
         return address.ADDRESS;
       }
     },
+    getPaymentMethods() {
+      let userAgent = navigator.userAgent;
+      let browserName = "";
+      if (userAgent.match(/chrome|chromium|crios/i)) {
+        browserName = "chrome";
+      } else if (userAgent.match(/firefox|fxios/i)) {
+        browserName = "firefox";
+      } else if (userAgent.match(/safari/i)) {
+        browserName = "safari";
+      } else if (userAgent.match(/opr\//i)) {
+        browserName = "opera";
+      } else if (userAgent.match(/edg/i)) {
+        browserName = "edge";
+      } else {
+        browserName = "No browser detection";
+      }
+      
+      let isSafari = browserName == "safari";
+      let isChrome = browserName == "chrome";
+      let isAndroid = /android/i.test(userAgent);
+      
+      return this.paymentMethods.filter((method) => {
+        // Show Apple Pay only on Safari (iOS/Mac)
+        if (method.value === "applepay") {
+          return isSafari;
+        }
+        // Show Google Pay always (can be used on any browser, HyperPay will handle device compatibility)
+        if (method.value === "googlepay") {
+          return true;
+        }
+        // Show all other methods (Tamara, Credit/Debit Card)
+        return true;
+      });
+    },
     isMyDistanceMoreThanMaxDistance() {
       // return (
       //   this.myDistanceFromPharmacy > this.deliverySettings.maxAreaOfDelivery
@@ -1967,7 +2026,7 @@ export default {
       //   this.order.payment_method = 'wallet';
       // }
       if (canShow) {
-        if (!["hyperpay", "tamara", "cod"].includes(this.order.payment_method)) {
+        if (!["hyperpay", "tamara", "cod", "applepay", "googlepay"].includes(this.order.payment_method)) {
           this.order.payment_method = "hyperpay";
         }
       } else {
