@@ -5,6 +5,7 @@ export const systemConfigService = {
     fetchConfig,
     encryptMrn,
     fetchQueue,
+    fetchModule
 
 };
 
@@ -24,5 +25,12 @@ function fetchQueue(query) {
     return axios({
         method: apiPath.systemConfig.fetchQueueConfig(query).method,
         url: apiPath.systemConfig.fetchQueueConfig(query).url,
+    })
+}
+
+function fetchModule() {
+    return axios({
+        method: apiPath.systemConfig.fetch.method,
+        url: apiPath.systemConfig.fetch.url,
     })
 }

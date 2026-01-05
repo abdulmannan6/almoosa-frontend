@@ -307,6 +307,117 @@ export default {
                 },
             });
         },
+        ratingIconCommentModal(title, text, icon, confirmText, cancelText, doctorRatingPayload, doctorNamePayload) {
+            if (this.isDoctor) {
+                this.navigateTo('default');
+                return;
+            }
+            console.log("Doctor Name Payload in Mixins:", doctorNamePayload);
+
+            const imagePath = require("../assets/images/" + (icon || 'm-check') + ".svg");
+            let selectedRating = null;
+            let comment = "";
+        const doctorName = doctorNamePayload[this.$i18n.locale] || doctorNamePayload.en;
+        const textWithDoctor = text.replace('{doctorName}', doctorName);
+
+            let innerHTML = `
+            <div style="text-align: center; class="swal-title">
+                ${textWithDoctor}
+            </div>
+
+                <div class="rating-container">
+                    <div class="fa fa-star star"></div>
+                    <div class="fa fa-star star"></div>
+                    <div class="fa fa-star star"></div>
+                    <div class="fa fa-star star"></div>
+                    <div class="fa fa-star star"></div>
+                </div>
+                <textarea id="rating-comment" class="swal2-textarea" 
+                    placeholder="${this.$t('rating.enterComment')}" 
+                    style="margin-top: 15px; width: 100%; resize: none; border-radius: 10px; border: 1px solid #ccc; padding: 8px; font-size: 18px;"></textarea>
+            `;
+
+            return this.$swal({
+                title: title || this.$t('rateAndComment'),
+                text: text || this.$t('pleaseRateAndComment'),
+                showCancelButton: true,
+                confirmButtonText: this.$t("submit"),
+                confirmButtonColor: "#4466f2",
+                cancelButtonText: this.$t("skip"),
+                cancelButtonColor: "#4466f2",
+                imageUrl: imagePath,
+                customClass: {
+                    container: 'swal-custom-icon-top-padding theme-action-button',
+                },
+                html: innerHTML,
+                onBeforeOpen: () => {
+                    const ratings = document.getElementsByClassName('star');
+                    Object.values(ratings).forEach((rating, index) => {
+                        rating.addEventListener('click', () => {
+                            for (const element of ratings) {
+                                element.classList.remove('active');
+                            }
+                            for (let i = 0; i <= index; i++) {
+                                ratings[i].classList.add('active');
+                            }
+                            selectedRating = index + 1;
+                        });
+                    });
+                },
+                preConfirm: () => {
+                    comment = document.getElementById('rating-comment').value.trim() || '';
+
+                    if (selectedRating == null) {
+                        this.$swal.showValidationMessage(this.$t('rating.error'));
+                        return false;
+                    }
+
+                    if (!comment) {
+                        this.$swal.showValidationMessage(this.$t('rating.commentRequired'));
+                        return false;
+                    }
+
+                    return appointmentService.ratePhysician({
+                        ...doctorRatingPayload,
+                        rating_value: selectedRating,
+                        rating_comment: comment,
+                    }).then((response) => {
+                        console.log("Rating response:", response);
+                        if (response.data.status) {
+                            this.successToast(this.$t('rating.submitted'));
+                            return true;
+                        } else {
+                            this.failureToast(response.data.message);
+                            return false;
+                        }
+                    }).catch((err) => {
+                        this.failureToast(err.response && err.response.data.message);
+                        return false;
+                    });
+                },
+            }).then((result) => {
+                console.log("Modal result:", result);
+                if (result.dismiss) {
+                    appointmentService.skipCompletedAppointment({
+                        appointment_id: doctorRatingPayload.appointment_id,
+                        user_id: this.getUserInfo.id,
+                    })
+                    .then((response) => {
+                        console.log('Skip API response:', response.data);
+                        if (response.data.status) {
+                            this.successToast(this.$t('rating.skipped'));
+                        } else {
+                            this.failureToast(response.data.message);
+                        }
+                    })
+                    .catch((err) => {
+                        console.error('Skip API error:', err);
+                        this.failureToast(err.response.data.message || 'Something went wrong');
+                    });
+                }
+            });
+        },
+
         inputIconModal(title, text, icon = 'm-check', type = 'text', confirmText = this.$t("ok"), cancelText = this.$t("cancel"), preConfirm = true, preConfirmText = this.$t("promotions.invalidPromo")) {
             const imagePath = require("../assets/images/" + icon + ".svg")
             return this.$swal({
@@ -571,12 +682,9 @@ export default {
             let date = this.moment().format(format) + utcTimezone;
             return date;
         },
-
-
-        // THIS IS ONLY FOR TIME FORMATTING IN UTC
         formatTimeOnlyUTC(time) {
-  return this.moment(time, "HH:mm").utc().format("HH:mm");
-},
+            return this.moment(time, "HH:mm").utc().format("HH:mm");
+        },
         dateFormatter(date, format = 'MMMM Do YYYY, h:mm A', utc = false, locale, tz = this.browserTimezone) {
             if (utc) {
                 return this.moment(date).tz(tz).locale(locale || this.currentAppLang).utc().format(format);
