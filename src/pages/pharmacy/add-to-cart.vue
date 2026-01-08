@@ -811,8 +811,10 @@ export default {
       return price;
     },
     createOrder() {
+      const branch = userService.getDeliveryBranch();
       const body = {
         ...this.order,
+        branchId: branch.ID,
         productId: this.productId,
         quantity: 1,
         payment_method: this.currentPaymentMethod,
