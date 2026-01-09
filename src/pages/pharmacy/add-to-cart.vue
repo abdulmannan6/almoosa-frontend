@@ -232,7 +232,7 @@
             </div>
           </div>
         </div>
-        <div class="payment-method-section" v-if="productId">
+        <div class="payment-method-section" v-if="productId && !showSelectBranchBtn()">
           <div class="heading">
             <span>{{ $t("select-payment-method") }}</span>
           </div>
@@ -431,9 +431,11 @@
                 @click="goToSeeOrderLocation">{{ $t('selectBranch') }}</button>
             </div>
             <div class="delivery-method-btn" v-else>
-              <button @click="handleCheckout()" class="w500">
+              <button v-if="!showSelectBranchBtn()" @click="handleCheckout()" class="w500">
                 {{ $t("payNow") }}
               </button>
+              <button class="delivery-method-btn" style="margin-top:10px;" v-if="showSelectBranchBtn()"
+                @click="goToSeeOrderLocation">{{ $t('selectBranch') }}</button>
             </div>
           </template>
 
@@ -551,7 +553,11 @@ export default {
   },
   methods: {
     goToSeeOrderLocation() {
-      this.$router.push({ name: ROUTE_NAMES.MAP_ORDER });
+      const query = {};
+      if (this.productId) {
+        query.productId = this.productId;
+      }
+      this.$router.push({ name: ROUTE_NAMES.MAP_ORDER, query });
     },
     clearCartTimeout(){
       if(this.cartTimeout){
@@ -845,6 +851,11 @@ export default {
     },
     handleCheckout() {
       if (userService.isAuthenticatedUser()) {
+        const branch = userService.getDeliveryBranch();
+        if (!branch) {
+          this.goToSeeOrderLocation();
+          return;
+        }
         if (!this.isAnyProductOutOfStock()) {
           if (!this.isAnyProductQuantityExceedsStock()) {
             if (this.isPrescriptionRequired && !this.order.prescriptions.length) {

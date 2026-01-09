@@ -37,7 +37,7 @@
                 <span>{{ $t('selectBranch') }}</span>
             </div>
 
-            <div class="legend" v-if="!isHomeDeliveryMode()">
+            <div class="legend" v-if="!isHomeDeliveryMode() && !isPreOrderCase">
                 <div class="pill available"><span class="dot"></span>{{ $t('available') }}</div>
                 <div class="pill partially"><span class="dot"></span>{{ $t('partiallyAvailable') }}</div>
                 <div class="pill out"><span class="dot"></span>{{ $t('outOfStock') }}</div>
@@ -59,7 +59,7 @@
                         <div class="direction-btn" v-if="!isHomeDeliveryMode()">
                             <button @click="getDirections(branch)">{{ $t('getDirections') }}</button>
                         </div>
-                        <div class="status" v-if="!isHomeDeliveryMode()"
+                        <div class="status" v-if="!isHomeDeliveryMode() && !isPreOrderCase"
                             :class="showLocalBranchStatus(branch.id) ? selectedBranchStatus.class : branch.status">
                             <span class="dot"></span>
                             <span>{{ showLocalBranchStatus(branch.id) ? $t(selectedBranchStatus.label) :
@@ -75,7 +75,7 @@
                             <!-- <span class="days">{{ branch.days }}</span> -->
                         </div>
 
-                        <div class="actions" v-if="showExpandBtn(branch.id)">
+                        <div class="actions" v-if="showExpandBtn(branch.id) && !isPreOrderCase">
                             <button type="button" class="view-products" @click="toggleExpand(branch)">
                                 {{ branch.expanded ? ($t('hideProducts')) : ($t('viewProducts')) }}
                                 <span class="caret">{{ branch.expanded ? '▴' : '▾' }}</span>
@@ -639,17 +639,19 @@ export default {
             if (this.selectedBranchId) {
                 const orderMode = userService.getOrderMode();
                 const selectedBranch = this.branches.find(b => b.id == this.selectedBranchId);
+                const productId = this.$route.query.productId;
+                const query = productId ? { productId } : {};
                 if (orderMode === DELIVERY_TYPES.PICKUP && !this.isPickupBranchWithinRange(selectedBranch)) {
                     const title = this.$t('pickupDistanceLimitWarning', { distance: this.pickupDistanceLimit });
                     this.confirmModal(title, this.$t('yes'), this.$t('no')).then((resp) => {
                         if (resp.value) {
                             this.setDeliveryBranch(selectedBranch);
-                            this.navigateTo(ROUTE_NAMES.ADD_TO_CART);
+                            this.$router.push({ name: ROUTE_NAMES.ADD_TO_CART, query });
                         }
                     })
                 } else {
                     this.setDeliveryBranch(selectedBranch);
-                    this.navigateTo(ROUTE_NAMES.ADD_TO_CART);
+                    this.$router.push({ name: ROUTE_NAMES.ADD_TO_CART, query });
                 }
             } else {
                 this.warningToast(this.$t('pleaseSelectBranch'))
@@ -989,6 +991,14 @@ export default {
         },
     },
     computed: {
+        isPreOrderCase() {
+            // Check if productId is in route query (pre-order item from product detail)
+            if (this.$route.query.productId) {
+                return true;
+            }
+            // Check if any product in cart is a pre-order item
+            return this.products.some(product => product.PRODUCT_IS_PRE_ORDER_ITEM);
+        },
         cartProducts() {
             return this.products.map((product) => {
                 if (product.PRODUCT_IS_PRE_ORDER_ITEM) {
