@@ -732,7 +732,7 @@ export default {
         getBranches() {
             let query = `?getCartInfo=1`;
             const orderMode = userService.getOrderMode();
-            if (orderMode === DELIVERY_TYPES.HOME_DELIVERY) {
+            if (orderMode === DELIVERY_TYPES.HOME_DELIVERY && !this.isPreOrderCase) {
                 const { LATITUDE, LONGITUDE } = userService.getDeliveryAddress();
                 query += `&lat=${LATITUDE}&long=${LONGITUDE}&isCentralized=1`;
             } else {
