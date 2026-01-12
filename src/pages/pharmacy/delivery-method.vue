@@ -437,6 +437,11 @@ export default {
           value: "tamara",
         },
         {
+          icon: require("../../assets/images/pharmacy/tamara-logo.png"),
+          name: "tabby",
+          value: "tabby",
+        },
+        {
           icon: require("../../assets/images/pharmacy/apple-pay-logo.png"),
           name: "applePay",
           value: "applepay",
@@ -1049,6 +1054,24 @@ export default {
         const { status } = resp.data;
         if (status) {
           const { session_id, success_url, failure_url, cancelled_url, checkout_url } = resp.data.data;
+          
+          // Handle Tabby payment
+          if (this.order.payment_method === "tabby" && resp.data.data.configuration) {
+            console.log(resp.data.data, "Tabby payment");
+            const configuration = resp.data.data.configuration;
+            const availableProducts = configuration.available_products;
+            const installments = availableProducts && availableProducts.installments;
+            if (installments && installments.length > 0 && installments[0].web_url) {
+              const tabbyWebUrl = installments[0].web_url;
+              // this.clearCart();
+              // this.clearCartProducts();
+              // this.removeOrderData();
+              // Open Tabby payment URL
+              window.location.href = tabbyWebUrl;
+              return;
+            }
+          }
+
           this.clearCart();
           this.clearCartProducts();
           this.removeOrderData();
@@ -2014,7 +2037,7 @@ export default {
       //   this.order.payment_method = 'wallet';
       // }
       if (canShow) {
-        if (!["hyperpay", "tamara", "cod", "applepay", "googlepay"].includes(this.order.payment_method)) {
+        if (!["hyperpay", "tamara", "tabby", "cod", "applepay", "googlepay"].includes(this.order.payment_method)) {
           this.order.payment_method = "hyperpay";
         }
       } else {
