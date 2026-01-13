@@ -151,7 +151,11 @@
         >
           {{ $t("bookAppointment.payNow") }}
         </button>
-        <button class="btn btn-secondary" @click="bookAppointment">
+        <button 
+          v-if="isPayLaterEnabled"
+          class="btn btn-secondary" 
+          @click="bookAppointment('payLater')"
+        >
           {{ $t("bookAppointment.payLater") }}
         </button>
         <!-- <button class="btn btn-tertiary" @click="navigateTo('Doctor Details')">
@@ -223,6 +227,19 @@ export default {
         loyaltyPoints -= this.selectedLoyaltyPoints;
       }
       return loyaltyPoints;
+    },
+    isPayLaterEnabled() {
+      if (!this.paymentConfig) return false;
+      const bookingMethod = this.getBookingMethod.toLowerCase();
+      const configKey = bookingMethod === "online" || bookingMethod === "virtual" 
+        ? "virtual" 
+        : "onsite";
+      
+      if (!this.paymentConfig[configKey] || !this.paymentConfig[configKey].pay_later) {
+        return false;
+      }
+      
+      return this.paymentConfig[configKey].pay_later.enabled === true;
     },
   },
   methods: {
@@ -302,169 +319,24 @@ export default {
         }
       );
     },
-    showModal() {
+    showPayNowInstructions() {
       const bookingMethod = this.getBookingMethod.toLowerCase();
       const currentLang = this.$i18n.locale;
       const langKey = currentLang === "ar" ? "ar" : "en";
-      
-      if (bookingMethod == "online" || bookingMethod == "virtual") {
-        let instructions = [];
-        
-        if (
-          this.paymentConfig &&
-          this.paymentConfig.virtual &&
-          this.paymentConfig.virtual.instruction_messages &&
-          this.paymentConfig.virtual.instruction_messages[langKey]
-        ) {
-          const instructionArray = this.paymentConfig.virtual.instruction_messages[langKey];
-          instructions = Array.isArray(instructionArray) ? [...instructionArray] : [];
-        } else {
-          instructions = [
-            this.$t("bookAppointment.instructions.point1"),
-            this.$t("bookAppointment.instructions.point2"),
-            this.$t("bookAppointment.instructions.point3"),
-          ];
-        }
-        
-        if (!instructions || instructions.length === 0) {
-          console.error("[Show Modal] Virtual - No instructions found! Using fallback.");
-          instructions = [
-            this.$t("bookAppointment.instructions.point1"),
-            this.$t("bookAppointment.instructions.point2"),
-            this.$t("bookAppointment.instructions.point3"),
-          ];
-        }
-        
-        let html =
-          "<ul class='swal2-list'>" +
-          instructions.map((x) => "<li>" + x + "</li>").join("") +
-          "</ul>" +
-          "<div class='note-text'>" +
-          this.$t("bookAppointment.instructions.note") +
-          "</div>" +
-          "<div class='greetings-text'>" +
-          this.$t("bookAppointment.instructions.greetings") +
-          "</div>";
-        this.successIconListModal(
-          this.$t("bookAppointment.modal.confirmed"),
-          this.$sanitize(html)
-        ).then(async (res) => {
-          if (res.value) {
-            this.navigateTo("Upcoming Appointment");
-          }
-        });
-      } else {
-        let instructions = [];
-        
-        if (
-          this.paymentConfig &&
-          this.paymentConfig.onsite &&
-          this.paymentConfig.onsite.instruction_messages &&
-          this.paymentConfig.onsite.instruction_messages[langKey]
-        ) {
-          const instructionArray = this.paymentConfig.onsite.instruction_messages[langKey];
-          instructions = Array.isArray(instructionArray) ? [...instructionArray] : [];
-        } else {
-          instructions = [
-            this.$t("bookAppointment.instructions.point1"),
-            this.$t("bookAppointment.instructions.point2"),
-            this.$t("bookAppointment.instructions.point3"),
-          ];
-        }
-        
-        if (!instructions || instructions.length === 0) {
-          console.error("[Show Modal] Onsite - No instructions found! Using fallback.");
-          instructions = [
-            this.$t("bookAppointment.instructions.point1"),
-            this.$t("bookAppointment.instructions.point2"),
-            this.$t("bookAppointment.instructions.point3"),
-          ];
-        }
-        
-        let html =
-          "<ul class='swal2-list'>" +
-          instructions.map((x) => "<li>" + x + "</li>").join("") +
-          "</ul>" +
-          "<div class='note-text'>" +
-          this.$t("bookAppointment.instructions.note") +
-          "</div>" +
-          "<div class='greetings-text'>" +
-          this.$t("bookAppointment.instructions.greetings") +
-          "</div>";
-        
-        
-        this.successIconListModal(
-          this.$t("bookAppointment.modal.confirmed"),
-          this.$sanitize(html)
-        ).then(() => {
-          this.checkAndDeductLoyaltyPoints();
-          this.resetBookAppointment();
-          this.navigateTo("Upcoming Appointment");
-        });
-      }
-    },
-    getRemainingMinutesUntilAppointment() {
-      const now = this.moment().utcOffset(0, true);
-      const appointmentTime = this.moment(this.getBookingStartTime).utc();
-      const remainingMinutes = appointmentTime.diff(now, "minutes");
-      return remainingMinutes;
-    },
-    showPayLaterPopup() {
-      const bookingMethod = this.getBookingMethod.toLowerCase();
-      const currentLang = this.$i18n.locale;
-      const langKey = currentLang === "ar" ? "ar" : "en";
-      
       const configKey = bookingMethod === "online" || bookingMethod === "virtual" 
         ? "virtual" 
         : "onsite";
       
-      
-      if (!this.paymentConfig || !this.paymentConfig[configKey] || !this.paymentConfig[configKey].pay_later) {
-        return Promise.resolve(true);
+      // Check if enabled flag is false - if so, navigate directly without popup
+      if (
+        this.paymentConfig &&
+        this.paymentConfig[configKey] &&
+        this.paymentConfig[configKey].enabled === false
+      ) {
+        // Navigate directly to payment page without showing popup
+        this.navigateTo("Select Payment Method");
+        return;
       }
-      
-      const payLaterConfig = this.paymentConfig[configKey].pay_later;
-      if (!payLaterConfig.enabled) {
-        return Promise.resolve(true);
-      }
-
-      const windowMinutes = payLaterConfig.window_minutes || 30;
-      const remainingMinutes = this.getRemainingMinutesUntilAppointment();
-      
-      if (remainingMinutes < windowMinutes) {
-        if (this.paymentConfig && this.paymentConfig.default && this.paymentConfig.default.remaining_time_popup) {
-          const remainingTimePopup = this.paymentConfig.default.remaining_time_popup;
-          if (remainingTimePopup.enabled) {
-          const message = remainingTimePopup.message[langKey] || 
-            remainingTimePopup.message["en"] ||
-            "Your appointment is approaching. Please complete payment now to confirm your booking.";
-          
-          return this.successIconModal(
-            this.$t("bookAppointment.modal.confirmed"),
-            message
-          ).then((res) => {
-            if (res.value) {
-              this.navigateTo("Select Payment Method");
-            }
-            return false; 
-          });
-          } else {
-            console.log("[Pay Later Popup] remaining_time_popup is disabled");
-          }
-        } else {
-          console.log("[Pay Later Popup] remaining_time_popup config not found");
-        }
-      }
-
-      let payLaterWarning = "";
-      if (payLaterConfig.popup_message && payLaterConfig.popup_message[langKey]) {
-        payLaterWarning = payLaterConfig.popup_message[langKey];
-      } else if (payLaterConfig.popup_message && payLaterConfig.popup_message["en"]) {
-        payLaterWarning = payLaterConfig.popup_message["en"];
-      } else {
-        payLaterWarning = "Dear Customer, if payment is not confirmed, the appointment will be automatically canceled.";
-      }
-      payLaterWarning = payLaterWarning.replace(/{minutes}/g, windowMinutes);
       
       // Get instruction messages
       let instructions = [];
@@ -503,7 +375,6 @@ export default {
       }
       
       if (!instructions || instructions.length === 0) {
-        console.error("❌ [Pay Later Popup] No instructions found! Using fallback.");
         instructions = [
           this.$t("bookAppointment.instructions.point1"),
           this.$t("bookAppointment.instructions.point2"),
@@ -511,26 +382,95 @@ export default {
         ];
       }
       
-      let html = "";
-      
-      if (payLaterWarning) {
-        html += "<div class='pay-later-message'>" + payLaterWarning + "</div>";
-      }
-      
-      html += "<ul class='swal2-list'>" +
+      let html =
+        "<ul class='swal2-list'>" +
         instructions.map((x) => "<li>" + x + "</li>").join("") +
-        "</ul>";
-      
-      html += "<div class='note-text'>" +
+        "</ul>" +
+        "<div class='note-text'>" +
         this.$t("bookAppointment.instructions.note") +
         "</div>" +
         "<div class='greetings-text'>" +
         this.$t("bookAppointment.instructions.greetings") +
         "</div>";
       
-      return this.successIconListModal(
+      this.successIconListModal(
         this.$t("bookAppointment.modal.confirmed"),
         this.$sanitize(html)
+      ).then((res) => {
+        if (res.value) {
+          this.navigateTo("Select Payment Method");
+        }
+      });
+    },
+    getRemainingMinutesUntilAppointment() {
+      const now = this.moment().utcOffset(0, true);
+      const appointmentTime = this.moment(this.getBookingStartTime).utc();
+      const remainingMinutes = appointmentTime.diff(now, "minutes");
+      return remainingMinutes;
+    },
+    showPayLaterPopup() {
+      const bookingMethod = this.getBookingMethod.toLowerCase();
+      const currentLang = this.$i18n.locale;
+      const langKey = currentLang === "ar" ? "ar" : "en";
+      
+      const configKey = bookingMethod === "online" || bookingMethod === "virtual" 
+        ? "virtual" 
+        : "onsite";
+      
+      if (!this.paymentConfig || !this.paymentConfig[configKey] || !this.paymentConfig[configKey].pay_later) {
+        // If no pay_later config, navigate directly
+        this.navigateTo("Upcoming Appointment");
+        return;
+      }
+      
+      const payLaterConfig = this.paymentConfig[configKey].pay_later;
+      if (!payLaterConfig.enabled) {
+        // If pay_later is disabled, navigate directly
+        this.navigateTo("Upcoming Appointment");
+        return;
+      }
+
+      const windowMinutes = payLaterConfig.window_minutes || 30;
+      const remainingMinutes = this.getRemainingMinutesUntilAppointment();
+      
+      // Check if remaining time is less than window_minutes
+      if (remainingMinutes < windowMinutes) {
+        if (this.paymentConfig && this.paymentConfig.default && this.paymentConfig.default.remaining_time_popup) {
+          const remainingTimePopup = this.paymentConfig.default.remaining_time_popup;
+          if (remainingTimePopup.enabled) {
+            const message = remainingTimePopup.message[langKey] || 
+              remainingTimePopup.message["en"] ||
+              "Your appointment is approaching. Please complete payment now to confirm your booking.";
+            
+            return this.successIconModal(
+              this.$t("bookAppointment.modal.confirmed"),
+              message
+            ).then((res) => {
+              if (res.value) {
+                this.navigateTo("Select Payment Method");
+              }
+            });
+          }
+        }
+      }
+
+      // Get Pay Later warning message only (NO instruction_messages)
+      let payLaterMessage = "";
+      if (payLaterConfig.popup_message && payLaterConfig.popup_message[langKey]) {
+        payLaterMessage = payLaterConfig.popup_message[langKey];
+      } else if (payLaterConfig.popup_message && payLaterConfig.popup_message["en"]) {
+        payLaterMessage = payLaterConfig.popup_message["en"];
+      } else {
+        payLaterMessage = "Dear Customer, if payment is not confirmed, the appointment will be automatically canceled.";
+      }
+      
+      // Replace {minutes} placeholder
+      payLaterMessage = payLaterMessage.replace(/{minutes}/g, windowMinutes);
+      
+      // Show only the Pay Later message (no instruction_messages)
+      return this.successIconModal(
+        this.$t("bookAppointment.modal.confirmed"),
+        payLaterMessage
       ).then((res) => {
         if (res.value) {
           if (bookingMethod !== "online" && bookingMethod !== "virtual") {
@@ -539,10 +479,6 @@ export default {
           }
           this.navigateTo("Upcoming Appointment");
         }
-        return res.value;
-      }).catch((error) => {
-        console.error("❌ [Pay Later Popup] Error in Pay Later popup:", error);
-        return false;
       });
     },
     bookAppointment(method = "payLater") {
@@ -564,11 +500,25 @@ export default {
       }
 
       if (method == "payNow") {
-        this.navigateTo("Select Payment Method");
+        // Show instruction_messages for Pay Now
+        if (this.paymentConfig) {
+          this.showPayNowInstructions();
+        } else {
+          // If config not loaded yet, fetch it first
+          this.fetchPayLaterPopupConfig().then(() => {
+            this.showPayNowInstructions();
+          });
+        }
       } else {
-        this.fetchPayLaterPopupConfig().then(() => {
+        // Pay Later - show only pay_later.popup_message
+        if (this.paymentConfig) {
           this.showPayLaterPopup();
-        });
+        } else {
+          // If config not loaded yet, fetch it first
+          this.fetchPayLaterPopupConfig().then(() => {
+            this.showPayLaterPopup();
+          });
+        }
       }
     },
     checkAndDeductLoyaltyPoints() {
