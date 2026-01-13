@@ -437,7 +437,7 @@ export default {
           value: "tamara",
         },
         {
-          icon: require("../../assets/images/pharmacy/tamara-logo.png"),
+          icon: require("../../assets/images/pharmacy/tabby.png"),
           name: "tabby",
           value: "tabby",
         },
