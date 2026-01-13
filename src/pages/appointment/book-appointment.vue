@@ -169,6 +169,7 @@ import {
   freeAppointmentPromoService,
   promotionService,
   userService,
+  systemConfigService,
 } from "../../services";
 export default {
   data() {
@@ -179,10 +180,12 @@ export default {
       promotionList: [],
       paymentAmountResponse: null,
       serviceBaseRate: null,
+      paymentConfig: null,
     };
   },
   mounted() {
     this.checkAccess();
+    this.fetchPayLaterPopupConfig();
     // this.fetchPromotionsList();
   },
   computed: {
@@ -275,13 +278,63 @@ export default {
         this.navigateTo("Doctor Details");
       }
     },
+    fetchPayLaterPopupConfig() {
+      return systemConfigService.fetchConfig("?title=PAYMENT_CONFIG").then(
+        (response) => {
+          if (response.data.status) {
+            let data = response.data.data.items;
+            let config = JSON.parse(data[0].value);
+            this.paymentConfig = config;
+            return config;
+          } else {
+            this.failureToast(response.data.messsage);
+            return null;
+          }
+        },
+        (error) => {
+          if (!this.isAPIAborted(error))
+            this.failureToast(
+              error.response &&
+                error.response.data &&
+                error.response.data.message
+            );
+          return null;
+        }
+      );
+    },
     showModal() {
-      if (this.getBookingMethod.toLowerCase() == "online") {
-        let instructions = [
-          this.$t("bookAppointment.instructions.point1"),
-          this.$t("bookAppointment.instructions.point2"),
-          this.$t("bookAppointment.instructions.point3"),
-        ];
+      const bookingMethod = this.getBookingMethod.toLowerCase();
+      const currentLang = this.$i18n.locale;
+      const langKey = currentLang === "ar" ? "ar" : "en";
+      
+      if (bookingMethod == "online" || bookingMethod == "virtual") {
+        let instructions = [];
+        
+        if (
+          this.paymentConfig &&
+          this.paymentConfig.virtual &&
+          this.paymentConfig.virtual.instruction_messages &&
+          this.paymentConfig.virtual.instruction_messages[langKey]
+        ) {
+          const instructionArray = this.paymentConfig.virtual.instruction_messages[langKey];
+          instructions = Array.isArray(instructionArray) ? [...instructionArray] : [];
+        } else {
+          instructions = [
+            this.$t("bookAppointment.instructions.point1"),
+            this.$t("bookAppointment.instructions.point2"),
+            this.$t("bookAppointment.instructions.point3"),
+          ];
+        }
+        
+        if (!instructions || instructions.length === 0) {
+          console.error("[Show Modal] Virtual - No instructions found! Using fallback.");
+          instructions = [
+            this.$t("bookAppointment.instructions.point1"),
+            this.$t("bookAppointment.instructions.point2"),
+            this.$t("bookAppointment.instructions.point3"),
+          ];
+        }
+        
         let html =
           "<ul class='swal2-list'>" +
           instructions.map((x) => "<li>" + x + "</li>").join("") +
@@ -301,15 +354,196 @@ export default {
           }
         });
       } else {
-        this.successIconModal(
+        let instructions = [];
+        
+        if (
+          this.paymentConfig &&
+          this.paymentConfig.onsite &&
+          this.paymentConfig.onsite.instruction_messages &&
+          this.paymentConfig.onsite.instruction_messages[langKey]
+        ) {
+          const instructionArray = this.paymentConfig.onsite.instruction_messages[langKey];
+          instructions = Array.isArray(instructionArray) ? [...instructionArray] : [];
+        } else {
+          instructions = [
+            this.$t("bookAppointment.instructions.point1"),
+            this.$t("bookAppointment.instructions.point2"),
+            this.$t("bookAppointment.instructions.point3"),
+          ];
+        }
+        
+        if (!instructions || instructions.length === 0) {
+          console.error("[Show Modal] Onsite - No instructions found! Using fallback.");
+          instructions = [
+            this.$t("bookAppointment.instructions.point1"),
+            this.$t("bookAppointment.instructions.point2"),
+            this.$t("bookAppointment.instructions.point3"),
+          ];
+        }
+        
+        let html =
+          "<ul class='swal2-list'>" +
+          instructions.map((x) => "<li>" + x + "</li>").join("") +
+          "</ul>" +
+          "<div class='note-text'>" +
+          this.$t("bookAppointment.instructions.note") +
+          "</div>" +
+          "<div class='greetings-text'>" +
+          this.$t("bookAppointment.instructions.greetings") +
+          "</div>";
+        
+        
+        this.successIconListModal(
           this.$t("bookAppointment.modal.confirmed"),
-          this.$t("bookAppointment.modal.confirmedText")
+          this.$sanitize(html)
         ).then(() => {
           this.checkAndDeductLoyaltyPoints();
           this.resetBookAppointment();
           this.navigateTo("Upcoming Appointment");
         });
       }
+    },
+    getRemainingMinutesUntilAppointment() {
+      const now = this.moment().utcOffset(0, true);
+      const appointmentTime = this.moment(this.getBookingStartTime).utc();
+      const remainingMinutes = appointmentTime.diff(now, "minutes");
+      return remainingMinutes;
+    },
+    showPayLaterPopup() {
+      const bookingMethod = this.getBookingMethod.toLowerCase();
+      const currentLang = this.$i18n.locale;
+      const langKey = currentLang === "ar" ? "ar" : "en";
+      
+      const configKey = bookingMethod === "online" || bookingMethod === "virtual" 
+        ? "virtual" 
+        : "onsite";
+      
+      
+      if (!this.paymentConfig || !this.paymentConfig[configKey] || !this.paymentConfig[configKey].pay_later) {
+        return Promise.resolve(true);
+      }
+      
+      const payLaterConfig = this.paymentConfig[configKey].pay_later;
+      if (!payLaterConfig.enabled) {
+        return Promise.resolve(true);
+      }
+
+      const windowMinutes = payLaterConfig.window_minutes || 30;
+      const remainingMinutes = this.getRemainingMinutesUntilAppointment();
+      
+      if (remainingMinutes < windowMinutes) {
+        if (this.paymentConfig && this.paymentConfig.default && this.paymentConfig.default.remaining_time_popup) {
+          const remainingTimePopup = this.paymentConfig.default.remaining_time_popup;
+          if (remainingTimePopup.enabled) {
+          const message = remainingTimePopup.message[langKey] || 
+            remainingTimePopup.message["en"] ||
+            "Your appointment is approaching. Please complete payment now to confirm your booking.";
+          
+          return this.successIconModal(
+            this.$t("bookAppointment.modal.confirmed"),
+            message
+          ).then((res) => {
+            if (res.value) {
+              this.navigateTo("Select Payment Method");
+            }
+            return false; 
+          });
+          } else {
+            console.log("[Pay Later Popup] remaining_time_popup is disabled");
+          }
+        } else {
+          console.log("[Pay Later Popup] remaining_time_popup config not found");
+        }
+      }
+
+      let payLaterWarning = "";
+      if (payLaterConfig.popup_message && payLaterConfig.popup_message[langKey]) {
+        payLaterWarning = payLaterConfig.popup_message[langKey];
+      } else if (payLaterConfig.popup_message && payLaterConfig.popup_message["en"]) {
+        payLaterWarning = payLaterConfig.popup_message["en"];
+      } else {
+        payLaterWarning = "Dear Customer, if payment is not confirmed, the appointment will be automatically canceled.";
+      }
+      payLaterWarning = payLaterWarning.replace(/{minutes}/g, windowMinutes);
+      
+      // Get instruction messages
+      let instructions = [];
+      if (bookingMethod == "online" || bookingMethod == "virtual") {
+        if (
+          this.paymentConfig &&
+          this.paymentConfig.virtual &&
+          this.paymentConfig.virtual.instruction_messages &&
+          this.paymentConfig.virtual.instruction_messages[langKey]
+        ) {
+          const instructionArray = this.paymentConfig.virtual.instruction_messages[langKey];
+          instructions = Array.isArray(instructionArray) ? [...instructionArray] : [];
+        } else {
+          instructions = [
+            this.$t("bookAppointment.instructions.point1"),
+            this.$t("bookAppointment.instructions.point2"),
+            this.$t("bookAppointment.instructions.point3"),
+          ];
+        }
+      } else {
+        if (
+          this.paymentConfig &&
+          this.paymentConfig.onsite &&
+          this.paymentConfig.onsite.instruction_messages &&
+          this.paymentConfig.onsite.instruction_messages[langKey]
+        ) {
+          const instructionArray = this.paymentConfig.onsite.instruction_messages[langKey];
+          instructions = Array.isArray(instructionArray) ? [...instructionArray] : [];
+        } else {
+          instructions = [
+            this.$t("bookAppointment.instructions.point1"),
+            this.$t("bookAppointment.instructions.point2"),
+            this.$t("bookAppointment.instructions.point3"),
+          ];
+        }
+      }
+      
+      if (!instructions || instructions.length === 0) {
+        console.error("❌ [Pay Later Popup] No instructions found! Using fallback.");
+        instructions = [
+          this.$t("bookAppointment.instructions.point1"),
+          this.$t("bookAppointment.instructions.point2"),
+          this.$t("bookAppointment.instructions.point3"),
+        ];
+      }
+      
+      let html = "";
+      
+      if (payLaterWarning) {
+        html += "<div class='pay-later-message'>" + payLaterWarning + "</div>";
+      }
+      
+      html += "<ul class='swal2-list'>" +
+        instructions.map((x) => "<li>" + x + "</li>").join("") +
+        "</ul>";
+      
+      html += "<div class='note-text'>" +
+        this.$t("bookAppointment.instructions.note") +
+        "</div>" +
+        "<div class='greetings-text'>" +
+        this.$t("bookAppointment.instructions.greetings") +
+        "</div>";
+      
+      return this.successIconListModal(
+        this.$t("bookAppointment.modal.confirmed"),
+        this.$sanitize(html)
+      ).then((res) => {
+        if (res.value) {
+          if (bookingMethod !== "online" && bookingMethod !== "virtual") {
+            this.checkAndDeductLoyaltyPoints();
+            this.resetBookAppointment();
+          }
+          this.navigateTo("Upcoming Appointment");
+        }
+        return res.value;
+      }).catch((error) => {
+        console.error("❌ [Pay Later Popup] Error in Pay Later popup:", error);
+        return false;
+      });
     },
     bookAppointment(method = "payLater") {
       if (
@@ -332,7 +566,9 @@ export default {
       if (method == "payNow") {
         this.navigateTo("Select Payment Method");
       } else {
-        this.showModal();
+        this.fetchPayLaterPopupConfig().then(() => {
+          this.showPayLaterPopup();
+        });
       }
     },
     checkAndDeductLoyaltyPoints() {
