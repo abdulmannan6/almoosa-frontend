@@ -400,7 +400,8 @@
     "consultation": "Consultation",
     "treatmentDate": "Treatment Date",
     "treatmentType": "Treatment Type",
-    "noComment": "No Comment Provided"
+    "noComment": "No Comment Provided",
+    "downloadAppointmentCard": "Download Appointment Card PDF"
   },
   "symptoms": {
     "symptom": "Symptoms",

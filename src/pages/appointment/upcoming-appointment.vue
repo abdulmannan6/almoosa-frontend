@@ -156,7 +156,7 @@
                               : ""
                           }}
                         </div>
-                        <div class="appointment-status">
+                        <div class="appointment-status btn-container">
                           <div class="appointment-time-span">
                             {{ getTimeFromDate(appointment.start_time, true) }}
                             -
@@ -186,6 +186,12 @@
                                 {{ $t("bookAppointment.checkIn") }}
                               </button>
                             </template>
+                            <button
+                              class="btn btn-outline-primary download-card-button"
+                              @click.stop="downloadAppointmentCard(appointment)"
+                            >
+                              {{ $t("appointmentDetail.downloadAppointmentCard") }}
+                            </button>
                           </template>
                         </div>
                       </div>
@@ -290,7 +296,7 @@
                               : ""
                           }}
                         </div>
-                        <div class="appointment-status success">
+                        <div class="appointment-status btn-container success">
                           <div class="appointment-time-span">
                             {{ getTimeFromDate(appointment.start_time, true) }}
                             -
@@ -321,6 +327,12 @@
                                   {{ $t("bookAppointment.checkIn") }}
                                 </button>
                               </template>
+                              <button
+                                class="btn btn-outline-primary download-card-button"
+                                @click.stop="downloadAppointmentCard(appointment)"
+                              >
+                                {{ $t("appointmentDetail.downloadAppointmentCard") }}
+                              </button>
                             </div>
                           </template>
                         </div>
@@ -592,6 +604,23 @@ export default {
       }
     },
 
+    downloadAppointmentCard(appointment) {
+      if (!appointment || !appointment.id) {
+        this.failureToast(this.$t("somethingWentWrong"));
+        return;
+      }
+      const lang = this.$i18n.locale;
+      console.log(
+        `🔹 Downloading Appointment Card for Appointment ID: ${appointment.id} in Language: ${lang}`
+      );
+      
+      const baseUrl = process.env.VUE_APP_API_V1_BASE_URL || process.env.VUE_APP_SERVER || "";
+      const apiUrl = `${baseUrl}api/v1/appointments/pdf/${lang}/${appointment.id}`;
+      
+      console.log("Opening Appointment Card URL:", apiUrl);
+      
+      window.open(apiUrl, "_blank");
+    },
     openCheckinAppointmentModal() {
       this.$bvModal.show("checkinAppointmentCustomModal");
     },
@@ -717,5 +746,12 @@ export default {
   justify-content: flex-start;
   align-items: center;
   gap: 1rem;
+}
+
+.btn-container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
 }
 </style>

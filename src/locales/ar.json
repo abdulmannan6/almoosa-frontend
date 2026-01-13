@@ -399,7 +399,8 @@
     "consultation": "التشاور",
     "treatmentDate": "تاريخ العلاج",
     "treatmentType": "نوع العلاج",
-    "noComment": "لم يتم تقديم أي تعليق"
+    "noComment": "لم يتم تقديم أي تعليق",
+    "downloadAppointmentCard": "تحميل بطاقة الموعد"
   },
   "symptoms": {
     "symptom": "أعراض",
