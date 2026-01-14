@@ -1351,6 +1351,7 @@
   "underProcess": "قيد المعالجة",
   "regularPickup": "استلام منتظم",
   "delivered": "تم التوصيل",
+  "picked": "تم الاستلام",
   "preparing": "جاري التحضير",
   "orderCreatedDateTime": "تاريخ ووقت إنشاء الطلب:",
   "orderScheduleDateTime": "تاريخ ووقت جدولة الطلب:",
@@ -1366,6 +1367,7 @@
   "yourOrderIsReadyForShipping": "طلبك جاهز للشحن في",
   "yourOrderIsOutForDelivery": "طلبك في طريقه للتوصيل في",
   "yourOrderHasBeenDelivered": "تم تسليم طلبك في",
+  "yourOrderHasBeenPicked": "تم استلام طلبك في",
   "productDiscontinued": "تم إيقاف المنتج",
   "removeDiscontinuedProductsToProceed": "يرجى إزالة المنتجات المتوقفة للمتابعة",
   "writeYourissue": "اكتب مشكلتك هنا...",
@@ -1596,5 +1598,6 @@
   "showMore": "عرض المزيد",
   "paymentMethod": "طريقة الدفع",
   "applePay": "آبل باي",
-  "googlePay": "جوجل باي"
+  "googlePay": "جوجل باي",
+  "picked": "تم الاستلام"
 }
