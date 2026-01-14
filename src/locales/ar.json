@@ -663,8 +663,18 @@
   },
   "healthEducation": {
     "title": "التثقيف الطبي",
+    "articleDetails": "تفاصيل المقال",
     "viewDetails": "عرض التفاصيل",
-    "noData": "لا توجد بيانات تم تحميلها حتى الآن"
+    "viewArticles": "عرض المقالات",
+    "noData": "لا توجد بيانات تم تحميلها حتى الآن",
+    "viewSubFolders": "عرض المجلدات الفرعية",
+    "view": "عرض",
+    "articles": "المقالات",
+    "subFolders": "المجلدات الفرعية",
+    "folder": "مجلد",
+    "subFolder": "مجلد فرعي",
+    "article": "مقال",
+    "search": "ابحث بالعنوان أو المجلد أو المقال..."
   },
   "insurance": {
     "selectHospital": "اختر المستشفى",

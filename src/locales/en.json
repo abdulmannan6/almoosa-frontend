@@ -670,8 +670,18 @@
   },
   "healthEducation": {
     "title": "Health Education",
+    "articleDetails": "Article Details",
     "viewDetails": "View Details",
-    "noData": "There is no data uploaded yet"
+    "viewArticles": "View Articles",
+    "noData": "There is no data uploaded yet",
+    "viewSubFolders": "View Sub-Folders",
+    "view": "View",
+    "articles": "Articles",
+    "subFolders": "Sub-Folders",
+    "folder": "Folder",
+    "subFolder": "Sub-Folder",
+    "article": "Article",
+    "search": "Search by title, folder or article..."
   },
   "insurance": {
     "selectHospital": "Select Hospital",

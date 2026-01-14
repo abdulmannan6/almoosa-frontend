@@ -213,6 +213,8 @@ export const apiPath = {
     healthEducation: {
         fetch: getApiObject("get", "health-education"),
         details: (id) => getApiObject("get", "health-education/" + id),
+        fetchFolders: getApiObject("get", "health-education-folders"),
+        articlesByFolder: (id) => getApiObject("get", "health-education-folders/" + id + "/articles"),
     },
 
     servicesPackages: {

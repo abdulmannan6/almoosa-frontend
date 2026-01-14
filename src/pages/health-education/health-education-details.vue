@@ -1,5 +1,9 @@
 <template>
   <div class="doctor-list-container">
+    <back-navigation 
+      :title="$t('healthEducation.articleDetails')" 
+      :backLink="getIsGuest ? 'Health Education List Guest' : 'Health Education List'"
+    />
     <template v-if="getLoading">
       <div class="standard-width no-data">{{ $t("loading") }}</div>
     </template>
