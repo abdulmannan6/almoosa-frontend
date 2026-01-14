@@ -1361,6 +1361,7 @@
 "underProcess": "Under Process",
 "regularPickup": "Regular Pickup",
 "delivered": "Delivered",
+"picked": "Picked",
 "preparing": "Preparing",
 "orderCreatedDateTime": "Order Created Date & Time:",
 "orderScheduleDateTime": "Order Schedule Date and Time:",
@@ -1375,6 +1376,7 @@
 "yourOrderIsReadyForShipping": "Your order is ready for shipping on",
 "yourOrderIsOutForDelivery": "Your order is out for delivery on",
 "yourOrderHasBeenDelivered": "Your order has been delivered on",
+"yourOrderHasBeenPicked": "Your order has been picked on",
 "productDiscontinued": "Product Discontinued",
 "removeDiscontinuedProductsToProceed": "Remove discontinued product(s) to proceed",
 "writeYourissue":"Write your issue here...",
@@ -1508,5 +1510,6 @@
 "showMore": "Show More",
 "paymentMethod": "Payment Method",
 "applePay": "Apple Pay",
-"googlePay": "Google Pay"
+"googlePay": "Google Pay",
+"picked": "Picked"
 }
