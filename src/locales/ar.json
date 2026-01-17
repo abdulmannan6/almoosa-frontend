@@ -1568,5 +1568,6 @@
   "keepCurrentBranch": "الاحتفاظ بالفرع الحالي",
   "changeAnyway": "التغيير على أي حال",
   "addNewAddress": "+ إضافة عنوان جديد",
-  "thisBranchIsTooFarFromYourLocation": "هذا الفرع بعيد جدًا عن موقعك الحالي"
+  "thisBranchIsTooFarFromYourLocation": "هذا الفرع بعيد جدًا عن موقعك الحالي",
+  "eachBranchOffersNote": "يمكنك الاطلاع على العروض المتوفرة في كل فرع"
 }

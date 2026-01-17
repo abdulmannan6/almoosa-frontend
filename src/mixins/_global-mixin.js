@@ -943,7 +943,12 @@ export default {
                     query = `?orderType=delivery`;
                     if (deliveryAddress) {
                         const { LATITUDE: lat, LONGITUDE: long } = deliveryAddress || {};
-                        if (lat && long) query += `&lat=${lat}&long=${long}`;
+                        if (lat && long) {
+                            query += `&lat=${lat}&long=${long}`;
+                            if (deliveryBranch && deliveryBranch.ID) {
+                                query += `&branchIds=${deliveryBranch.ID}`;
+                            }
+                        }
                     }
                 } else if (orderMode === DELIVERY_TYPES.PICKUP) {
                     query = `?orderType=${orderMode}`;
@@ -955,20 +960,23 @@ export default {
 
             return query;
         },
-        getPersonalizeBody(){
+        getPersonalizeBody() {
             const body = {};
             const orderMode = userService.getOrderMode();
             const deliveryAddress = userService.getDeliveryAddress();
             const branch = userService.getDeliveryBranch();
-            if(orderMode){
-                if(orderMode === DELIVERY_TYPES.HOME_DELIVERY){
-                    if(deliveryAddress){
+            if (orderMode) {
+                if (orderMode === DELIVERY_TYPES.HOME_DELIVERY) {
+                    if (deliveryAddress) {
                         const { LATITUDE: LAT, LONGITUDE: LONG } = deliveryAddress || {};
                         body['LAT'] = LAT;
                         body['LONG'] = LONG;
+                        if (branch) {
+                            body['BRANCH_ID'] = branch.ID;
+                        }
                     }
-                }else if(orderMode === DELIVERY_TYPES.PICKUP){
-                    if(branch){
+                } else if (orderMode === DELIVERY_TYPES.PICKUP) {
+                    if (branch) {
                         body['BRANCH_ID'] = branch.ID;
                     }
                 }

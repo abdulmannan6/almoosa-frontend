@@ -18,10 +18,10 @@
                                 <span class="branch-name">
                                     {{ getLangSpecifiedString(selectedMarker.NAME_EN, selectedMarker.NAME_AR) }}
                                 </span>
-                                <span class="city">
+                                <!-- <span class="city">
                                     {{ getLangSpecifiedString(selectedMarker.CITY.NAME_EN, selectedMarker.CITY.NAME_AR)
                                     }}
-                                </span>
+                                </span> -->
                             </div>
                         </GmapInfoWindow>
                     </template>
@@ -70,8 +70,8 @@
                     <div class="store-name">{{ getLangSpecifiedString(branch.NAME_EN, branch.NAME_AR) }}</div>
                     <div class="store-meta">
                         <div class="left-side">
-                            <span class="city-name">{{ getLangSpecifiedString(branch.CITY.NAME_EN, branch.CITY.NAME_AR)
-                                }}</span>
+                            <!-- <span class="city-name">{{ getLangSpecifiedString(branch.CITY.NAME_EN, branch.CITY.NAME_AR)
+                                }}</span> -->
                             <!-- <span class="days">{{ branch.days }}</span> -->
                         </div>
 
@@ -268,7 +268,7 @@
                                                 </span>
                                                 <div class="add-btn" v-if="!freeProductLoading">
                                                     <button @click="addDiscountProductToCart(product)">{{ $t('add')
-                                                    }}</button>
+                                                        }}</button>
                                                 </div>
                                                 <div class="loader-section" v-else>
                                                     <div class="loader"></div>
@@ -495,6 +495,9 @@ export default {
 
         canDecreaseProductQuantity(product) {
             return product.CART_COUNT > 1;
+        },
+        isDiscountProductAlreadyInTheCart(product) {
+            return this.products.find((p) => p.PRODUCT_ID === product.FREE_PRODUCT_ID);
         },
 
         decreaseProductQuantity(product) {

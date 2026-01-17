@@ -56,7 +56,7 @@
                                                         )
                                                     }}</span>
                                                 </div>
-                                                <div class="offer-detail" v-if="isOfferedProduct(product)">
+                                                <div class="offer-detail" v-if="isOfferedProduct(product) && !isProductOutOfStock(product)">
                                                     <div class="img">
                                                         <img src="../../../assets/images/pharmacy/offer-icon.svg">
                                                     </div>
@@ -145,7 +145,7 @@
                                         </div>
                                     </div>
                                     <div class="lower-section">
-                                        <div class="offer-message" v-if="showOfferMessage(product)">
+                                        <div class="offer-message" v-if="showOfferMessage(product) && !isProductOutOfStock(product)">
                                             <span v-if="isBuyXGetXOffer(product)" class="info">
                                                 <div class="img">
                                                     <img src="../../../assets/images/pharmacy/Info.svg" />

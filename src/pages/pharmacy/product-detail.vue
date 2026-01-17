@@ -292,7 +292,7 @@ export default {
     },
     showBranchesBtn(){
       const orderMode = userService.getOrderMode();
-      return orderMode == DELIVERY_TYPES.PICKUP;
+      return orderMode == DELIVERY_TYPES.PICKUP && (this.product.OFFER_BRANCHES || []).length;
     },
     offerTitle() {
       if (this.product.OFFER_TYPE === OFFER_TYPES.FLAT_DISCOUNT) {
