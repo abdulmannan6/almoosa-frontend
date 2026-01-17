@@ -53,12 +53,14 @@
                 </div>
               </div>
             </div>
-            <div class="offer-section" v-if="product.OFFER_TYPE && product.OFFER_ID">
-              <div class="offer-icon">
-                <img src="../../assets/images/pharmacy/offer-icon.svg">
-              </div>
-              <div class="offer-detail" v-html="offerTitle()" :class="{ link: canGoToOffer() }"
-                @click="goToOfferDetail"></div>
+            <div class="offer-section">
+              <template v-if="product.OFFER_TYPE && product.OFFER_ID">
+                <div class="offer-icon">
+                  <img src="../../assets/images/pharmacy/offer-icon.svg">
+                </div>
+                <div class="offer-detail" v-html="offerTitle()" :class="{ link: canGoToOffer() }"
+                  @click="goToOfferDetail"></div>
+              </template>
               <div class="branches-button" v-if="showBranchesBtn()">
                 <button @click="toggleBranchesDialog">
                   {{ $t('branchWithOffer') }}
@@ -193,7 +195,7 @@
         </div>
 
         <template v-if="showBranchesPopup">
-          <OfferBranches :branches="product.OFFER_BRANCHES" @onClose="toggleBranchesDialog"/>
+          <OfferBranches :branches="product.OFFER_BRANCHES" @onClose="toggleBranchesDialog" />
         </template>
       </div>
 
@@ -203,7 +205,7 @@
 
 <script>
 import ProductCard from "../../components/pharmacy/product-card.vue";
-import { mapActions } from "vuex";
+import { mapActions, mapGetters } from "vuex";
 import { EPharmacyService, userService } from "../../services";
 import { APP_LANGUAGES, DELIVERY_TYPES, OFFER_TYPES } from "../../constants/epharmacy";
 import ShimmerProductCard from "../../components/pharmacy/shimmer-product-card.vue";
@@ -260,8 +262,8 @@ export default {
     showDescription(description) {
       return !((this.getAppLanguage() === APP_LANGUAGES.ENGLISH && !description.answer_en) || (this.getAppLanguage() === APP_LANGUAGES.ARABIC && !description.answer_ar))
     },
-    clearCartTimeout(){
-      if(this.cartTimeout){
+    clearCartTimeout() {
+      if (this.cartTimeout) {
         clearTimeout(this.cartTimeout);
       }
     },
@@ -272,7 +274,7 @@ export default {
         query: { id }
       })
     },
-    toggleBranchesDialog(){
+    toggleBranchesDialog() {
       this.showBranchesPopup = !this.showBranchesPopup;
     },
     isCriteriaMetForSpecialOffer() {
@@ -290,7 +292,7 @@ export default {
     showOfferMessage() {
       return this.product.REQUIRED_MORE_FOR_OFFER
     },
-    showBranchesBtn(){
+    showBranchesBtn() {
       const orderMode = userService.getOrderMode();
       return orderMode == DELIVERY_TYPES.PICKUP && (this.product.OFFER_BRANCHES || []).length;
     },
@@ -562,6 +564,7 @@ export default {
 
           this.descriptions[3].answer_ar = (this.product.PRODUCT_WARNINGS_AR || '') + (this.product.FREE_PRODUCT_WARNINGS_AR ? `${this.product.PRODUCT_WARNINGS_AR ? '<br/>' : ''}${this.product.FREE_PRODUCT_WARNINGS_AR}` : "");
           this.descriptions[3].answer_en = (this.product.PRODUCT_WARNINGS_EN || '') + (this.product.FREE_PRODUCT_WARNINGS_EN ? `${this.product.PRODUCT_WARNINGS_EN ? '<br/>' : ''}${this.product.FREE_PRODUCT_WARNINGS_EN}` : "");
+          this.$forceUpdate()
         }
       });
     },
@@ -715,6 +718,7 @@ export default {
     },
   },
   computed: {
+    ...mapGetters('pharmacy', ['orderMode', 'userLocation', 'deliveryBranch', 'deliveryAddress']),
     productsData() {
       return this.product.status === "pre-order"
         ? this.pre_order_products
@@ -797,6 +801,9 @@ export default {
 
       return `${this.formatProductPrice(price)}`;
     },
+    refreshGroup() {
+      return [this.orderMode, this.userLocation, this.deliveryBranch, this.deliveryAddress];
+    }
   },
   watch: {
     "$route.query"(query) {
@@ -806,6 +813,10 @@ export default {
       this.getRelatedProducts();
       if (userService.isAuthenticatedUser()) this.viewProductDetail();
     },
+    refreshGroup() {
+      this.getProductDetail();
+      this.getRelatedProducts();
+    }
   },
   mounted() {
     this.productId = this.$route.query.id;
