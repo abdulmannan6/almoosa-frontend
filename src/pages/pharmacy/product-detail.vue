@@ -564,7 +564,6 @@ export default {
 
           this.descriptions[3].answer_ar = (this.product.PRODUCT_WARNINGS_AR || '') + (this.product.FREE_PRODUCT_WARNINGS_AR ? `${this.product.PRODUCT_WARNINGS_AR ? '<br/>' : ''}${this.product.FREE_PRODUCT_WARNINGS_AR}` : "");
           this.descriptions[3].answer_en = (this.product.PRODUCT_WARNINGS_EN || '') + (this.product.FREE_PRODUCT_WARNINGS_EN ? `${this.product.PRODUCT_WARNINGS_EN ? '<br/>' : ''}${this.product.FREE_PRODUCT_WARNINGS_EN}` : "");
-          this.$forceUpdate()
         }
       });
     },
@@ -814,6 +813,7 @@ export default {
       if (userService.isAuthenticatedUser()) this.viewProductDetail();
     },
     refreshGroup() {
+      this.product = {};
       this.getProductDetail();
       this.getRelatedProducts();
     }
