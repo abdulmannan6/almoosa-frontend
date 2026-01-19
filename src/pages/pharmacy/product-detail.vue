@@ -349,11 +349,18 @@ export default {
     showBrand() {
       return this.product.PRODUCT_BRAND_NAME_EN || this.product.PRODUCT_BRAND_NAME_AR
     },
-    handleBuyNow() {
+ handleBuyNow() {
       if (this.product.PRODUCT_IS_PRE_ORDER_ITEM) {
         this.goToCartPage(this.product.PRODUCT_ID);
       } else {
-        this.increaseProductQuantity(true, true);
+          // If no quantity added yet, add 1 to cart first
+    if (!this.product.CART_COUNT || this.product.CART_COUNT === 0) {
+      this.increaseProductQuantity(true, true);
+    } else {
+      // Already has quantity, just go to cart
+      this.goToCartPage(this.product.PRODUCT_ID);
+    }
+
       }
     },
     isLimitedStock() {

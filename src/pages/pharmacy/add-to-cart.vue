@@ -13,7 +13,7 @@
     <div class="cart-section">
       <div class="cart-left">
         <!-- <div class="description w200" v-if="productId">{{ }}</div> -->
-        <div class="presc-side-info" v-if="productId">
+        <div class="presc-side-info" v-if="productId && isPreOrderItem(cartProducts[0])">
           <div class="info-icon">
             <img src="../../assets/images/pharmacy/info-green-icon.svg" alt="" />
           </div>
