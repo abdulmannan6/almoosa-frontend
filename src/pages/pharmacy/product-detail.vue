@@ -193,13 +193,11 @@
             </div>
           </div>
         </div>
-
-        <template v-if="showBranchesPopup">
-          <OfferBranches :branches="product.OFFER_BRANCHES" @onClose="toggleBranchesDialog" />
-        </template>
       </div>
-
     </div>
+    <template v-if="showBranchesPopup">
+      <OfferBranches :branches="product.OFFER_BRANCHES" @onClose="toggleBranchesDialog" />
+    </template>
   </div>
 </template>
 
@@ -275,7 +273,9 @@ export default {
       })
     },
     toggleBranchesDialog() {
+      console.log(this.showBranchesPopup, 'showBranchesPopup before');
       this.showBranchesPopup = !this.showBranchesPopup;
+      console.log(this.showBranchesPopup, 'showBranchesPopup, after')
     },
     isCriteriaMetForSpecialOffer() {
       let purchaseAmount = 0;
