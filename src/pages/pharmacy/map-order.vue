@@ -140,6 +140,9 @@
                                             <span class="presc-req no-stock" v-if="isProductOutOfStock(product)">
                                                 {{ $t("outOfStock") }}
                                             </span>
+                                            <span class="presc-req no-stock" v-else-if="isOfferNotAvailable(product)">
+                                                {{ $t("offerNotAvailableOnBranch") }}
+                                            </span>
                                             <span class="presc-req" v-else-if="isProductPrescriptionRequired(product)">
                                                 {{ $t("prescriptionReq") }}
                                             </span>
@@ -151,7 +154,7 @@
                                                 {{ $t("productDiscontinued") }}
                                             </span>
                                             <template
-                                                v-if="!isProductOutOfStock(product) && !product.FREE_PRODUCT_IS_NO_STOCK && !isProductOfferExpired(product)">
+                                                v-if="!isProductOutOfStock(product) && !product.FREE_PRODUCT_IS_NO_STOCK && !isProductOfferExpired(product) && !isOfferNotAvailable(product)">
                                                 <div class="product-price"
                                                     :class="{ 'black': !isOfferAppliedOnProduct(product) }">
                                                     <span v-if="isDiscountedProduct(product)">
@@ -347,6 +350,12 @@ export default {
             "setOrderMode",
             "setUserLocation"
         ]),
+        isOfferNotAvailable(product) {
+            return this.isBundleOffer(product) && !product.IS_OFFER_AVAILABLE_ON_BRANCH;
+        },
+        isAnyOfferNotAvailable() {
+            return this.cartProducts.some(p => this.isOfferNotAvailable(p));
+        },
         clearCartTimeout() {
             if (this.cartTimeout) {
                 clearTimeout(this.cartTimeout);
