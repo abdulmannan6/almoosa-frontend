@@ -334,7 +334,8 @@ export default {
             productId: null,
             selectedMarker: null,
             pickupDistanceLimit: 0,
-            cartTimeout: null
+            cartTimeout: null,
+            OFFER_TYPES: OFFER_TYPES
         }
     },
     methods: {
