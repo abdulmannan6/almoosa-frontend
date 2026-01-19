@@ -1569,5 +1569,8 @@
   "changeAnyway": "التغيير على أي حال",
   "addNewAddress": "+ إضافة عنوان جديد",
   "thisBranchIsTooFarFromYourLocation": "هذا الفرع بعيد جدًا عن موقعك الحالي",
-  "eachBranchOffersNote": "يمكنك الاطلاع على العروض المتوفرة في كل فرع"
+  "eachBranchOffersNote": "يمكنك الاطلاع على العروض المتوفرة في كل فرع",
+    "createOrder": "إنشاء طلب",
+  "offerNotAvailableOnBranch": "العرض غير متوفر في هذا الفرع",
+  "removeUnavailableOffersToProceed": "يرجى إزالة العروض غير المتوفرة للمتابعة"
 }
