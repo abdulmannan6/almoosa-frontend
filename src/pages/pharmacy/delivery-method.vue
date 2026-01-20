@@ -751,6 +751,10 @@ export default {
       }
 
       this.subDeliveryType = subDeliveryType.value;
+      const slots = ['regular_pickup', 'normal_delivery'];
+      if(slots.includes(this.subDeliveryType)){
+        this.getOrderSlots();
+      }
       this.order.time = "";
       this.order.date = "";
       this.selectedDate = '';
@@ -1571,6 +1575,7 @@ export default {
       this.deliveryType = orderMode;
     },
     onPageLoad() {
+      this.subDeliveryType = ''
       const branch = userService.getDeliveryBranch();
       if (branch) {
         this.populateOrderMode();
@@ -1587,6 +1592,7 @@ export default {
         if (query.subDeliveryType) {
           this.subDeliveryType = query.subDeliveryType;
           orderDataToSaveFromQuery.subDeliveryType = this.subDeliveryType;
+          this.getOrderSlots();
         }
         // if (query.time) {
         //   this.order.time = query.time;
@@ -1635,7 +1641,7 @@ export default {
           this.$router.back();
         }
 
-        this.getOrderSlots();
+        // this.getOrderSlots();
       } else {
         const orderMode = userService.getOrderMode();
         if (orderMode === DELIVERY_TYPES.HOME_DELIVERY) {

@@ -271,7 +271,7 @@
                                                 </span>
                                                 <div class="add-btn" v-if="!freeProductLoading">
                                                     <button @click="addDiscountProductToCart(product)">{{ $t('add')
-                                                        }}</button>
+                                                    }}</button>
                                                 </div>
                                                 <div class="loader-section" v-else>
                                                     <div class="loader"></div>
@@ -350,6 +350,9 @@ export default {
             "setOrderMode",
             "setUserLocation"
         ]),
+        doesSpecialProductsExistAgainstFreeProduct(product) {
+            return this.products.some(p => p.FREE_PRODUCT_ID === product.PRODUCT_ID);
+        },
         isOfferNotAvailable(product) {
             return this.isBundleOffer(product) && !product.IS_OFFER_AVAILABLE_ON_BRANCH;
         },
