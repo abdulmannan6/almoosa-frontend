@@ -58,7 +58,6 @@ export default {
     };
   },
   mounted() {
-    console.log('we have entered to the application')
     this.timeOut();
     this.setCurrentRoute(this.$route);
     this.fetchContactConfig();
