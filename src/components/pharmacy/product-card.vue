@@ -354,7 +354,9 @@ export default {
     handleAddToCart() {
       let { PRODUCT_ID } = this.product;
       if (this.isOfferDetailPage && this.isBundleOffer()) PRODUCT_ID = this.product.COMBO_PRODUCT_ID;
-      const body = { PRODUCT_ID, QUANTITY: this.product.CART_COUNT };
+      const personalizeBody = this.getPersonalizeBody();
+      console.log(personalizeBody, 'personalize body');
+      const body = { PRODUCT_ID, QUANTITY: this.product.CART_COUNT, ...personalizeBody };
       this.isLoading = true;
       const prevProduct = { ...this.product };
       EPharmacyService.addToCart(body).then((resp) => {

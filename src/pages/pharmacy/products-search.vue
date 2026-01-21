@@ -168,7 +168,7 @@
 <script>
 import { mapGetters } from 'vuex';
 import ProductCard from '../../components/pharmacy/product-card.vue';
-import { EPharmacyService } from '../../services';
+import { EPharmacyService, userService } from '../../services';
 
 export default {
     name: 'categorized-products',
@@ -197,7 +197,10 @@ export default {
                 this.products = [];
             }
             this.isLoading = true;
-            const query = `?search=${this.search.trim()}&searchBy=VIEWPRODUCT.NAME&page=${this.filters.page}&perPage=${this.filters.limit}`;
+
+            let query = this.getPersonalizeQuery();
+            query += `&search=${this.search.trim()}&searchBy=VIEWPRODUCT.NAME&page=${this.filters.page}&perPage=${this.filters.limit}`
+            
             EPharmacyService.getProducts(query)
                 .then((resp) => {
                     const { status = false, data = {} } = resp.data || {};

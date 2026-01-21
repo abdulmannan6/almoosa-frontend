@@ -10,6 +10,13 @@
       </div>
     </div>
 
+    <div class="before-search" v-if="!isPreOrderCase">
+      <div class="shipping-trigger" @click="handleOpenOrderModeDialog" :dir="direction">
+        <span class="loc-icon" aria-hidden="true"></span>
+        <span class="label">{{ getShippingLabel() }}</span>
+        <span class="chev" aria-hidden="true" v-if="canOpenOrderModeDialog()"></span>
+      </div>
+    </div>
     <div class="middle-section">
       <div class="search-field-wrapper">
         <div class="icon cp" @click="handleSearch">
@@ -130,6 +137,9 @@
         </div>
       </div>
     </div>
+    <!-- <template v-if="openOrderModeDialog">
+      <selecting-shipping-method @location-updated="onLocationUpdated" />
+    </template> -->
   </div>
 </template>
 
@@ -367,10 +377,13 @@ import { mapActions, mapGetters } from "vuex";
 import { EPharmacyService, userService } from "../../services";
 import Notifications from "../notifications";
 import ChangePasswordModal from "../../pages/change-password-modal.vue";
+import SelectingShippingMethod from "./dialogs/selecting-shipping-method.vue";
+import { DELIVERY_TYPES, ROUTE_NAMES } from "../../constants/epharmacy";
 export default {
   name: "Search",
   data() {
     return {
+      openShippingDialog: false,
       terms: "",
       searchOpen: false,
       searchResult: false,
@@ -392,17 +405,34 @@ export default {
       showMyAccountDialog: false,
       showNotificationsDialog: false,
       searchFieldPlaceholder: 'search-for-products',
-      search: ''
+      search: '',
+      direction: 'ltr'
     };
   },
   components: {
     Notifications,
     ChangePasswordModal,
+    SelectingShippingMethod
   },
   computed: {
-    ...mapGetters("pharmacy", ['cartCount', 'supportUnreadCount', 'orderChatUnreadCount']),
+    ...mapGetters("pharmacy", ['cartCount', 'supportUnreadCount', 'orderChatUnreadCount', 'orderMode', 'openOrderModeDialog', 'deliveryAddress', 'deliveryBranch', 'userLocation']),
     hasToken() {
       return !!userService.getToken();
+    },
+    refreshGroup() {
+      return [this.orderMode, this.userLocation, this.deliveryBranch, this.deliveryAddress];
+    },
+    isPreOrderCase() {
+      // Check if current route is ADD_TO_CART or MAP_ORDER and has productId in query (pre-order case)
+      const isPreOrderRoute = this.$route.name === ROUTE_NAMES.ADD_TO_CART || this.$route.name === ROUTE_NAMES.MAP_ORDER;
+      if (isPreOrderRoute && !!this.$route.query.productId) {
+        return true;
+      }
+      // Check if current route is Product Detail (pre-order products don't need branch selection)
+      if (this.$route.name === 'Product Detail') {
+        return true;
+      }
+      return false;
     }
   },
   methods: {
@@ -413,6 +443,33 @@ export default {
         count = parseInt(count, 10) || 0;
         this.setSupportUnreadCount(count);
       })
+    },
+    getShippingLabel() {
+      if (this.orderMode == DELIVERY_TYPES.HOME_DELIVERY) {
+        return this.$t('homeDelivery');
+      } else if (this.orderMode === DELIVERY_TYPES.PICKUP) {
+        if (this.deliveryBranch) {
+          return this.getLangSpecifiedString(this.deliveryBranch.NAME_EN, this.deliveryBranch.NAME_AR).slice(0, 30) + '...'
+        } else {
+          return this.$t('storePickup');
+        }
+      }
+      return this.$t('selectShippingMethod')
+    },
+    canOpenOrderModeDialog() {
+      const allowedRoutes = [
+        ROUTE_NAMES.ADD_TO_CART,
+        ROUTE_NAMES.PHARMACY_DASHBOARD,
+        ROUTE_NAMES.CATEGORIZED_PRODUCTS,
+        ROUTE_NAMES.PRODUCT_SEARCH
+      ]
+
+      return allowedRoutes.includes(this.$route.name);
+    },
+    handleOpenOrderModeDialog() {
+      if (this.canOpenOrderModeDialog()) {
+        this.toggleOrderModeDialog();
+      }
     },
     isAuthenticatedUser() {
       return userService.isAuthenticatedUser();
@@ -434,6 +491,15 @@ export default {
     async checkUserLanguage() {
       if (this.getUserInfo.app_language != this.currentAppLang) {
         await userService.changeLanguage(this.currentAppLang);
+      }
+    },
+    onLocationUpdated() {
+      // Find and refresh the dashboard component
+      const dashboard = this.$parent || this.$root.$children.find(child => child.$options.name === 'pharmacy-dashboard');
+      if (dashboard && dashboard.getHomePageListing) {
+        this.$nextTick(() => {
+          dashboard.getHomePageListing(true);
+        });
       }
     },
     setSearchFieldPlaceholder() {
@@ -475,7 +541,8 @@ export default {
       this.navigateTo('Add To Cart');
     },
     getCart() {
-      EPharmacyService.getCart().then((resp) => {
+      const query = this.getPersonalizeQuery();
+      EPharmacyService.getCart(query).then((resp) => {
         const { status, data = {} } = resp.data;
         if (status) {
           const { items: products = [] } = data || {};
@@ -652,6 +719,9 @@ export default {
       this.removeUserInfo();
       this.removeFCMToken();
       userService.removeGuestId();
+      userService.removeDeliveryAddress();
+      userService.removeDeliveryBranch();
+      userService.removeOrderMode();
       this.clearCart();
       this.clearCartProducts();
       this.navigateTo({ name: "Login Dashboard" });
@@ -767,6 +837,14 @@ export default {
       this.currentRouteName = route.name;
       this.setSearchFieldPlaceholder();
     },
+    refreshGroup() {
+      this.$forceUpdate();
+      // this.getCart();
+    },
+    '$i18n.locale'(locale) {
+      this.direction = locale === 'en' ? 'ltr' : 'rtl'
+      this.$forceUpdate();
+    }
   },
 };
 </script>
@@ -794,13 +872,66 @@ export default {
   align-items: center;
 }
 
+.before-search {
+  display: flex;
+  align-items: center;
+  margin-right: 12px;
+
+  .shipping-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    color: #ffffff;
+    font-weight: 600;
+
+    .loc-icon {
+      width: 16px;
+      height: 16px;
+      display: inline-block;
+      color: #6ab654;
+      background-color: currentColor;
+      -webkit-mask-image: url('~@/assets/images/shipping-images/location.svg.svg');
+      mask-image: url('~@/assets/images/shipping-images/location.svg.svg');
+      -webkit-mask-repeat: no-repeat;
+      -webkit-mask-position: center;
+      -webkit-mask-size: contain;
+      mask-repeat: no-repeat;
+      mask-position: center;
+      mask-size: contain;
+    }
+
+    .label {
+      color: #ffffff;
+    }
+
+    .chev {
+      width: 12px;
+      height: 12px;
+      display: inline-block;
+      color: #6ab654;
+      background-color: currentColor;
+      margin-top: 8px;
+      -webkit-mask-image: url('~@/assets/images/pharmacy/chevron_backward.svg');
+      mask-image: url('~@/assets/images/pharmacy/chevron_backward.svg');
+      -webkit-mask-repeat: no-repeat;
+      -webkit-mask-position: center;
+      -webkit-mask-size: contain;
+      mask-repeat: no-repeat;
+      mask-position: center;
+      mask-size: contain;
+      transform: rotate(-90deg);
+    }
+  }
+}
+
 .middle-section {
   @media screen and (max-width:915px) {
     width: 100%;
   }
 
   .search-field-wrapper {
-    width: 620px;
+    width: 320px;
     height: 56px;
     padding: 0 1em;
     background: #1C1C27;

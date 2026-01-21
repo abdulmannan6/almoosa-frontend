@@ -29,7 +29,7 @@
                 <div class="action-buttons w400">
 
                     <div class="update-btn small" v-if="activeTab == 'addresses' && !addAddressMode">
-                        <button @click="handleOpenAddressForm()">{{ $t('add-new') }}</button>
+                        <button @click="goToCreate">{{ $t('add-new') }}</button>
                     </div>
                 </div>
 
@@ -243,9 +243,9 @@
                             <div class="delete-icon cp" @click="handleDeleteAddress(address.ID)">
                                 <img src="../../assets/images/pharmacy/delete-icon.svg" alt="">
                             </div>
-                            <div class="icon cp" @click="handleOpenAddressForm(address)">
+                            <!-- <div class="icon cp" @click="handleOpenAddressForm(address)">
                                 <img src="../../assets/images/pharmacy/green-pencil.svg" alt="">
-                            </div>
+                            </div> -->
                         </div>
                     </div>
                 </div>
@@ -333,7 +333,7 @@
 <script>
 import { EPharmacyService, userService } from "../../services";
 import { GmapMap, GmapMarker } from "vue2-google-maps";
-import { ORDER_STATUSES, ORDER_MODES } from "../../constants/epharmacy";
+import { ORDER_STATUSES, ORDER_MODES, ROUTE_NAMES } from "../../constants/epharmacy";
 import { mapActions, mapGetters } from "vuex";
 
 export default {
@@ -421,6 +421,9 @@ export default {
             };
             // Fallback: capitalize words
             return map[mode] || mode.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+        },
+        goToCreate(){
+            this.$router.push({name: ROUTE_NAMES.SELECT_LOCATION_MAP});
         },
         getOrderChatUnreadCount() {
             EPharmacyService.getOrderChatUnreadCount().then((resp) => {

@@ -2,12 +2,25 @@
   <div class="delivery-method-main">
     <div class="cart-section">
       <div class="cart-left" v-if="productStatus !== 'pre-order'">
+        <div class="delivery-mode-section">
+          <div class="heading">
+            <span>{{ isOrderModePickup() ? $t('selectedBranch') : $t('selectedAddress') }}</span>
+          </div>
+          <div class="side-info w200">
+            <span>
+              {{ deliveryModeLabel }}
+            </span>
+            <span class="change-hiperlink" @click="goToChangeMode">
+              {{ isOrderModePickup() ? $t('changeBranch') : $t('changeAddress') }}
+            </span>
+          </div>
+        </div>
         <div class="delivery-method-section">
           <div class="option-category">
-            <div class="heading">
+            <!-- <div class="heading">
               <span>{{ $t("choose-your-preffered-option") }}</span>
-            </div>
-            <div class="options-wrapper w200">
+            </div> -->
+            <!-- <div class="options-wrapper w200">
               <div class="particular-option" :class="{ active: deliveryType === 'pickup' }"
                 @click="onDeliveryTypeChange('pickup')">
                 <div class="radio-field">
@@ -26,7 +39,7 @@
                   <span>{{ $t("home-delivery") }}</span>
                 </div>
               </div>
-            </div>
+            </div> -->
             <div class="side-info pickup" v-if="deliveryType === 'pickup' && isDescriptionAvailable(pickupAddress)">
               <div class="info-icon">
                 <img src="../../assets/images/pharmacy/info-green-icon.svg" alt="" />
@@ -37,7 +50,7 @@
               )
                 "></div>
             </div>
-            <div class="side-info home-delivery" v-if="deliveryType === 'home_delivery'">
+            <!-- <div class="side-info home-delivery" v-if="deliveryType === 'home_delivery'">
               <div class="info-icon">
                 <img src="../../assets/images/pharmacy/info-green-icon.svg" alt="" />
               </div>
@@ -48,7 +61,7 @@
                   {{ freeDeliveryAmount }}</span>
                 <span>{{ $t("then-shopping-is-free") }}</span>
               </div>
-            </div>
+            </div> -->
           </div>
           <div class="option-category">
             <div class="heading">
@@ -162,7 +175,29 @@
             )">
             </div>
           </div> -->
+          <!-- <div class="option-category">
+            <div class="heading">
+              <span>{{ $t("special-instructions (optional)") }}</span>
+            </div>
+            <div class="options-wrapper w200">
+              <div class=" textarea-option">
+                <div class="radio-field">
+                  <textarea v-model="special_instructions"
+                    :placeholder="$t('enter-your-special-instructions (optional)')"></textarea>
+                </div>
+              </div>
+            </div>
+          </div> -->
+
         </div>
+        <!-- <div class="change-options">
+          <div class="particular-btn" v-if="showChangeBranchBtn" @click="goToChangeMode">
+            <button>{{ $t('changeBranch') }}</button>
+          </div>
+          <div class="particular-btn" v-else-if="showChangeAddressBtn" @click="goToChangeMode">
+            <button>{{ $t('changeAddress') }}</button>
+          </div>
+        </div> -->
       </div>
 
       <div class="cart-right" :class="productStatus">
@@ -213,7 +248,7 @@
           </div>
         </div>
 
-        <div class="delivery-address-section" v-if="deliveryType === 'home_delivery'">
+        <!-- <div class="delivery-address-section" v-if="deliveryType === 'home_delivery'">
           <div class="delivery-address-header">
             <div class="heading">
               <span>{{ $t("address") }}</span>
@@ -237,7 +272,7 @@
               {{ currentDeliveryAddress.ADDRESS }}
             </div>
           </div>
-        </div>
+        </div> -->
 
         <!-- this is the payement summery from the add to cart section  -->
         <div class="payment-summary">
@@ -297,7 +332,7 @@ import DatePicker from "vue2-datepicker";
 import "vue2-datepicker/index.css";
 import "vue2-datepicker/locale/ar";
 import "vue2-datepicker/locale/en";
-import { DELIVERY_TYPES, OFFER_TYPES, ORDER_MODES } from "../../constants/epharmacy";
+import { DELIVERY_TYPES, OFFER_TYPES, ORDER_MODES, ROUTE_ACTIONS, ROUTE_NAMES } from "../../constants/epharmacy";
 export default {
   name: "delivery-method",
   components: {
@@ -344,6 +379,7 @@ export default {
       },
       products: [],
       acceptPolicy: false,
+      special_instructions: "",
       pharmacyAddress: {
         lat: 0,
         lng: 0,
@@ -404,6 +440,11 @@ export default {
           name: "credit/debitCard",
           value: "hyperpay",
         },
+        // {
+        //   icon: require("../../assets/images/pharmacy/cash-on-delivery.png"),
+        //   name: "cashOnDelivery",
+        //   value: "cod",
+        // },
       ],
       deliveryType: "pickup",
       subDeliveryType: "regular_pickup",
@@ -425,6 +466,7 @@ export default {
       "setOrderData",
       "clearCartProducts",
       "removeOrderData",
+      'setMyCart'
     ]),
     showDateTimeSection() {
       let canShow = true;
@@ -445,8 +487,14 @@ export default {
 
       return canShow;
     },
-
-
+    goToChangeMode() {
+      const query = { action: ROUTE_ACTIONS.OPEN_SHIPPING_DIALOG };
+      this.$router.push({ name: ROUTE_NAMES.ADD_TO_CART, query })
+    },
+    isOrderModePickup() {
+      const orderMode = userService.getOrderMode()
+      return orderMode === DELIVERY_TYPES.PICKUP;
+    },
     goToReturnPolicy() {
       this.$router.push({
         name: "Return Policy",
@@ -463,7 +511,9 @@ export default {
     },
 
     getOrderSlots(type = this.subDeliveryType) {
-      EPharmacyService.getOrderSlots(type).then((resp) => {
+      const branch = userService.getDeliveryBranch();
+      const query = `?branchId=${branch.ID}`;
+      EPharmacyService.getOrderSlots(type, query).then((resp) => {
         const { status = false, data = {} } = resp.data || {};
         if (status) {
           const groupedSlots = {};
@@ -609,11 +659,11 @@ export default {
         return isAllowed;
       }
     },
-    resetDateTime() {
+    resetDateTime(fetchSlots = true) {
       this.order.time = "";
       this.selectedDate = '';
       this.order.date = "";
-      this.getOrderSlots();
+      if (fetchSlots) this.getOrderSlots();
       this.slotsToRender = [];
     },
     onDeliveryTypeChange(deliveryType) {
@@ -649,15 +699,16 @@ export default {
     },
     onSubDeliveryTypeChange(subDeliveryType) {
       const { title } = subDeliveryType;
+      const message = 'noSlotsCurrentlyAvailable'
       if (title === 'pickup-now') {
         const isPickupNowAllowed = this.isPickupNowAllowed();
         if (!isPickupNowAllowed) {
           if (this.isPharmacyCloseToday(isPickupNowAllowed)) {
-            this.warningToast(this.$t('pharmacyIsClosedToday'));
+            this.warningToast(this.$t(message));
           } else if (this.isOrderModeDisabled(isPickupNowAllowed)) {
-            this.warningToast(this.$t('pickupNowNotAvailable'));
+            this.warningToast(this.$t(message));
           } else if (this.isDeliveryTimeExceeded(isPickupNowAllowed)) {
-            this.warningToast(this.$t('pickupNowTimeExceeded'));
+            this.warningToast(this.$t(message));
           }
 
           return;
@@ -666,15 +717,13 @@ export default {
 
       if (title === 'fast-delivery') {
         const isFastDeliveryAllowed = this.isFastDeliveryAllowed();
-        console.log(isFastDeliveryAllowed, 'isFast allowed');
         if (!isFastDeliveryAllowed) {
-          console.log(this.isPharmacyCloseToday(isFastDeliveryAllowed), 'this.isPharmacyCloseToday(isFastDeliveryAllowed)')
           if (this.isPharmacyCloseToday(isFastDeliveryAllowed)) {
-            this.warningToast(this.$t('pharmacyIsClosedToday'));
+            this.warningToast(this.$t(message));
           } else if (this.isOrderModeDisabled(isFastDeliveryAllowed)) {
-            this.warningToast(this.$t('fastDeliveryNotAvailable'));
+            this.warningToast(this.$t(message));
           } else if (this.isDeliveryTimeExceeded(isFastDeliveryAllowed)) {
-            this.warningToast(this.$t('fastDeliveryTimeExceeded'));
+            this.warningToast(this.$t(message));
           }
 
           return;
@@ -685,7 +734,7 @@ export default {
         const isNormalDeliveryAllowed = this.isNormalDeliveryAllowed();
         if (!isNormalDeliveryAllowed) {
           if (this.isOrderModeDisabled(isNormalDeliveryAllowed)) {
-            this.warningToast(this.$t('normalDeliveryNotAvailable'));
+            this.warningToast(this.$t(message));
           }
           return;
         }
@@ -695,19 +744,17 @@ export default {
         const isRegularPickupAllowed = this.isRegularPickupAllowed();
         if (!isRegularPickupAllowed) {
           if (this.isOrderModeDisabled(isRegularPickupAllowed)) {
-            this.warningToast(this.$t('regularPickupNotAvailable'));
+            this.warningToast(this.$t(message));
           }
           return;
         }
       }
-      // if (
-      //   ((title === "pickup-now" && !this.isPickupNowAllowed()) ||
-      //     (title === "fast-delivery" && !this.isFastDeliveryAllowed()) || (title === 'normal-delivery' && !this.isNormalDeliveryAllowed()) || (title === 'regular-pickup' && !this.isRegularPickupAllowed()))
-      // ) {
-      //   this.warningToast(this.$t('currentlyServiceNotAvailable'));
-      //   return;
-      // }
+
       this.subDeliveryType = subDeliveryType.value;
+      const slots = ['regular_pickup', 'normal_delivery'];
+      if(slots.includes(this.subDeliveryType)){
+        this.getOrderSlots();
+      }
       this.order.time = "";
       this.order.date = "";
       this.selectedDate = '';
@@ -784,7 +831,9 @@ export default {
       })
     },
     getCmsSettings() {
-      EPharmacyService.getCmsSettings().then((resp) => {
+      const branch = userService.getDeliveryBranch();
+      const query = `?branchId=${branch.ID}`;
+      EPharmacyService.getCmsSettings(query).then((resp) => {
         const { status } = resp.data;
         if (status) {
           const { items } = resp.data.data;
@@ -907,10 +956,17 @@ export default {
       return product.OFFER_TYPE.match(/^BUY_(\d+)_GET_(\d+)$/)
     },
     getCart() {
-      EPharmacyService.getCart().then((resp) => {
+      // const orderMode = userService.getOrderMode();
+      // const branch = userService.getDeliveryBranch();
+      let query = this.getPersonalizeQuery();
+      // if (branch && orderMode === DELIVERY_TYPES.PICKUP) {
+      //   query = `?branchIds=${branch.ID}`;
+      // }
+      EPharmacyService.getCart(query).then((resp) => {
         const { status, data = null } = resp.data;
         if (status && data) {
           let products = data.items;
+          this.setMyCart(products);
           this.products = products.map((product) => {
             product.CART_COUNT = product.CART_QUANTITY;
             product.STOCK_QUANTITY -= product.CART_COUNT;
@@ -934,14 +990,20 @@ export default {
     },
 
     createOrder() {
+      const branch = userService.getDeliveryBranch();
       const body = {
         ...this.order,
         delivery_method: this.deliveryType,
         order_mode: this.subDeliveryType,
         total_distance: !Number.isFinite(this.myDistanceFromPharmacy) ? 0 : this.myDistanceFromPharmacy,
-        offset: this.getDeviceOffset()
+        offset: this.getDeviceOffset(),
+        branchId: branch.ID
       };
-      console.log("offset of body", body.offset);
+      // body.special_instructions = this.special_instructions;
+      // console.log("offset of body", body.offset);
+      // console.log("Order notes:", body.special_instructions);
+
+
       if (
         this.order.customWalletAmount &&
         this.order.payment_method === "wallet"
@@ -982,8 +1044,8 @@ export default {
             const query = {
               deliveryType: this.deliveryType,
               subDeliveryType: this.subDeliveryType,
-              time: this.order.time,
-              date: this.order.date,
+              // time: this.order.time,
+              // date: this.order.date,
               payment_method: this.payment_method,
               wallet_amount: this.order.customWalletAmount,
               paymentSubType: this.order.paymentSubType,
@@ -1130,96 +1192,105 @@ export default {
       return !!this.subDeliveryType;
     },
     handleCheckout() {
-      if (this.hasSelectedOrderMode()) {
-        if (!this.isAnyProductOutOfStock()) {
-          if (!this.isAnyProductOfferExpired()) {
-            if (!this.isAnyProductQuantityExceedsStock()) {
-              if (this.acceptPolicy) {
-                if (
-                  this.isPrescriptionRequired &&
-                  !this.order.prescriptions.length
-                ) {
-                  this.warningToast(this.$t("prescriptionRequired"));
-                  this.$router.push({ name: "Add To Cart" });
-                } else {
-                  if (
-                    this.subDeliveryType === "normal_delivery" ||
-                    this.subDeliveryType === "regular_pickup"
-                  ) {
-                    if (!this.order.time || !this.order.date) {
-                      this.warningToast(this.$t("timeAndDateRequired"));
+      const branch = userService.getDeliveryBranch();
+      if (branch) {
+        if (this.hasSelectedOrderMode()) {
+          if (!this.isAnyProductOutOfStock()) {
+            if (!this.isAnyOfferNotAvailable()) {
+              if (!this.isAnyProductOfferExpired()) {
+                if (!this.isAnyProductQuantityExceedsStock()) {
+                  if (this.acceptPolicy) {
+                    if (
+                      this.isPrescriptionRequired &&
+                      !this.order.prescriptions.length
+                    ) {
+                      this.warningToast(this.$t("prescriptionRequired"));
+                      this.$router.push({ name: "Add To Cart" });
                     } else {
                       if (
-                        !this.isDateTimeInFuture(this.order.date, this.order.time)
+                        this.subDeliveryType === "normal_delivery" ||
+                        this.subDeliveryType === "regular_pickup"
                       ) {
-                        this.warningToast(this.$t("dateAndTimeAreInThePast"));
-                      }
-                      // else if (
-                      //   !this.isDateTimeWithinFiveDays(
-                      //     this.order.date,
-                      //     this.order.time
-                      //   )
-                      // ) {
-                      //   this.warningToast(
-                      //     this.$t("orderScheduleMustBeInside5Days")
-                      //   );
-                      // }
-                      else if (!this.isWalletDataAvailable()) {
-                        return;
-                      } else {
-                        if (this.deliveryType === "home_delivery") {
-                          if (!this.currentDeliveryAddress) {
-                            this.warningToast(this.$t("deliveryAddressRequired"));
+                        if (!this.order.time || !this.order.date) {
+                          this.warningToast(this.$t("timeAndDateRequired"));
+                        } else {
+                          if (
+                            !this.isDateTimeInFuture(this.order.date, this.order.time)
+                          ) {
+                            this.warningToast(this.$t("dateAndTimeAreInThePast"));
+                          }
+                          // else if (
+                          //   !this.isDateTimeWithinFiveDays(
+                          //     this.order.date,
+                          //     this.order.time
+                          //   )
+                          // ) {
+                          //   this.warningToast(
+                          //     this.$t("orderScheduleMustBeInside5Days")
+                          //   );
+                          // }
+                          else if (!this.isWalletDataAvailable()) {
+                            return;
                           } else {
-                            if (this.isMyDistanceMoreThanMaxDistance) {
-                              this.warningToast(
-                                this.$t("addressMustBeWithinRadius", {
-                                  radius: this.deliverySettings.maxAreaOfDelivery,
-                                })
-                              );
+                            if (this.deliveryType === "home_delivery") {
+                              if (!this.currentDeliveryAddress) {
+                                this.warningToast(this.$t("deliveryAddressRequired"));
+                              } else {
+                                if (this.isMyDistanceMoreThanMaxDistance) {
+                                  this.warningToast(
+                                    this.$t("addressMustBeWithinRadius", {
+                                      radius: this.deliverySettings.maxAreaOfDelivery,
+                                    })
+                                  );
+                                } else {
+                                  this.createOrder();
+                                }
+                              }
                             } else {
                               this.createOrder();
                             }
                           }
+                        }
+                      } else if (this.deliveryType === "home_delivery") {
+                        if (!this.currentDeliveryAddress) {
+                          this.warningToast(this.$t("deliveryAddressRequired"));
+                        } else if (
+                          this.subDeliveryType === "fast_delivery" &&
+                          !this.isFastDeliveryAllowed()
+                        ) {
+                          this.warningToast(
+                            this.$t("fastDeliveryTimeIsNotAvailable")
+                          );
                         } else {
                           this.createOrder();
                         }
+                      } else if (
+                        this.subDeliveryType === "pickup_now" &&
+                        !this.isPickupNowAllowed()
+                      ) {
+                        this.warningToast(this.$t("pickupNowTimeIsNotAvailable"));
+                      } else {
+                        this.createOrder();
                       }
                     }
-                  } else if (this.deliveryType === "home_delivery") {
-                    if (!this.currentDeliveryAddress) {
-                      this.warningToast(this.$t("deliveryAddressRequired"));
-                    } else if (
-                      this.subDeliveryType === "fast_delivery" &&
-                      !this.isFastDeliveryAllowed()
-                    ) {
-                      this.warningToast(
-                        this.$t("fastDeliveryTimeIsNotAvailable")
-                      );
-                    } else {
-                      this.createOrder();
-                    }
-                  } else if (
-                    this.subDeliveryType === "pickup_now" &&
-                    !this.isPickupNowAllowed()
-                  ) {
-                    this.warningToast(this.$t("pickupNowTimeIsNotAvailable"));
                   } else {
-                    this.createOrder();
+                    this.warningToast(this.$t("acceptThePolicyToCheckout"));
                   }
                 }
               } else {
-                this.warningToast(this.$t("acceptThePolicyToCheckout"));
+                this.warningToast(this.$t("plsRemoveExpiredOfferToProceed"));
               }
+            } else {
+              this.warningToast(this.$t('removeUnavailableOffersToProceed'));
             }
           } else {
-            this.warningToast(this.$t("plsRemoveExpiredOfferToProceed"));
+            this.warningToast(this.$t("removeOutOfStockProducts"));
           }
         } else {
-          this.warningToast(this.$t("removeOutOfStockProducts"));
+          this.warningToast(this.$t('orderModeRequire'));
         }
       } else {
-        this.warningToast(this.$t('orderModeRequire'));
+        this.warningToast(this.$t('pleaseSelectBranch'));
       }
     },
     isWalletDataAvailable() {
@@ -1236,7 +1307,9 @@ export default {
       }
     },
     getPharmacySchedule() {
-      EPharmacyService.getPharmacySchedule().then((resp) => {
+      const branch = userService.getDeliveryBranch();
+      const query = `?branchId=${branch.ID}`;
+      EPharmacyService.getPharmacySchedule(query).then((resp) => {
         const { status = false, data = {} } = resp.data || {};
         if (status) {
           this.pharmacySchedule = data.items;
@@ -1497,81 +1570,129 @@ export default {
     isProductOutOfStock(product) {
       return product.PRODUCT_IS_NO_STOCK || product.IS_NO_STOCK;
     },
+    populateOrderMode() {
+      const orderMode = userService.getOrderMode();
+      this.deliveryType = orderMode;
+    },
+    onPageLoad() {
+      this.subDeliveryType = ''
+      const branch = userService.getDeliveryBranch();
+      if (branch) {
+        this.populateOrderMode();
+        this.resetDateTime(false);
+        this.getPharmacySchedule();
+        this.getUserWalletAmount();
+        const orderDataToSaveFromQuery = {};
+        const query = this.$route.query;
+        this.productStatus = query.productStatus;
+        if (query.deliveryType) {
+          this.deliveryType = query.deliveryType;
+          orderDataToSaveFromQuery.deliveryType = this.deliveryType;
+        }
+        if (query.subDeliveryType) {
+          this.subDeliveryType = query.subDeliveryType;
+          orderDataToSaveFromQuery.subDeliveryType = this.subDeliveryType;
+          this.getOrderSlots();
+        }
+        // if (query.time) {
+        //   this.order.time = query.time;
+        // }
+        // if (query.date) {
+        //   this.order.date = query.date;
+        //   this.selectedDate = new Date(this.order.date);
+        //   // this.getAvailableSlots();
+        // }
+        if (query.payment_method) {
+          this.payment_method = query.payment_method;
+          orderDataToSaveFromQuery.payment_method = this.payment_method;
+        }
+        if (query.wallet_amount) {
+          this.order.wallet_amount = +query.wallet_amount;
+          orderDataToSaveFromQuery.customWalletAmount = this.order.wallet_amount;
+        }
+        if (query.paymentSubType) {
+          orderDataToSaveFromQuery.paymentSubType = query.paymentSubType;
+        }
+        if (Object.keys(orderDataToSaveFromQuery).length) {
+          this.acceptPolicy = true;
+          this.setOrderData({ ...this.orderData, ...orderDataToSaveFromQuery });
+        }
+        this.currentDeliveryAddress = userService.getDeliveryAddress();
+        this.getCmsSettings();
+        this.getCart();
+        if (this.orderData) {
+          const { prescriptions = [] } = this.orderData || {};
+          if (this.orderData.paymentSubType) {
+            if (this.orderData.paymentSubType === "full") {
+              this.order.payment_method = "wallet";
+            }
+            this.order.wallet_amount = this.orderData.customWalletAmount;
+          }
+          this.order = {
+            ...this.order,
+            ...this.orderData,
+            wallet_amount: this.order.wallet_amount,
+          };
+          if (this.currentDeliveryAddress) {
+            this.order.address_id = this.currentDeliveryAddress.ID;
+          }
+          this.prescriptions = prescriptions.map((f) => URL.createObjectURL(f));
+        } else {
+          this.$router.back();
+        }
+
+        // this.getOrderSlots();
+      } else {
+        const orderMode = userService.getOrderMode();
+        if (orderMode === DELIVERY_TYPES.HOME_DELIVERY) {
+          this.warningToast(this.$t('pleaseSelectDeliveryAddress'));
+        } else {
+          this.warningToast(this.$t('pleaseSelectPickupBranch'));
+        }
+      }
+    },
+    isOfferNotAvailable(product) {
+      return this.isBundleOffer(product) && !product.IS_OFFER_AVAILABLE_ON_BRANCH;
+    },
+    isAnyOfferNotAvailable() {
+      return this.cartProducts.some(p => this.isOfferNotAvailable(p));
+    }
   },
   mounted() {
-    this.getPharmacySchedule();
-    this.getUserWalletAmount();
-    const orderDataToSaveFromQuery = {};
-    const query = this.$route.query;
-    this.productStatus = query.productStatus;
-    if (query.deliveryType) {
-      this.deliveryType = query.deliveryType;
-      orderDataToSaveFromQuery.deliveryType = this.deliveryType;
-    }
-    if (query.subDeliveryType) {
-      this.subDeliveryType = query.subDeliveryType;
-      orderDataToSaveFromQuery.subDeliveryType = this.subDeliveryType;
-    }
-    if (query.time) {
-      this.order.time = query.time;
-    }
-    if (query.date) {
-      this.order.date = query.date;
-      this.selectedDate = new Date(this.order.date);
-      // this.getAvailableSlots();
-    }
-    if (query.payment_method) {
-      this.payment_method = query.payment_method;
-      orderDataToSaveFromQuery.payment_method = this.payment_method;
-    }
-    if (query.wallet_amount) {
-      this.order.wallet_amount = +query.wallet_amount;
-      orderDataToSaveFromQuery.customWalletAmount = this.order.wallet_amount;
-    }
-    if (query.paymentSubType) {
-      orderDataToSaveFromQuery.paymentSubType = query.paymentSubType;
-    }
-    if (Object.keys(orderDataToSaveFromQuery).length) {
-      this.acceptPolicy = true;
-      this.setOrderData({ ...this.orderData, ...orderDataToSaveFromQuery });
-    }
-    this.currentDeliveryAddress = userService.getDeliveryAddress();
-    this.getCmsSettings();
-    this.getCart();
-    if (this.orderData) {
-      const { prescriptions = [] } = this.orderData || {};
-      if (this.orderData.paymentSubType) {
-        if (this.orderData.paymentSubType === "full") {
-          this.order.payment_method = "wallet";
-        }
-        this.order.wallet_amount = this.orderData.customWalletAmount;
+    const orderMode = userService.getOrderMode();
+    const branch = userService.getDeliveryBranch();
+    if (orderMode) {
+      if (branch) {
+        this.onPageLoad();
+      } else {
+        this.warningToast(this.$t('pleaseSelectBranch'));
       }
-      this.order = {
-        ...this.order,
-        ...this.orderData,
-        wallet_amount: this.order.wallet_amount,
-      };
-      if (this.currentDeliveryAddress) {
-        this.order.address_id = this.currentDeliveryAddress.ID;
-      }
-      this.prescriptions = prescriptions.map((f) => URL.createObjectURL(f));
     } else {
-      this.$router.back();
+      this.warningToast(this.$t('pleaseSelectOrderMode'));
+      this.navigateBack();
     }
-
-    this.getOrderSlots();
   },
   computed: {
-    ...mapGetters("pharmacy", ["orderData"]),
+    ...mapGetters("pharmacy", ["orderData", 'orderMode', 'userLocation', 'deliveryBranch', 'deliveryAddress']),
     subDeliveryTypes() {
       return this.deliveryType === "pickup"
         ? [...this.pickupSubOptions]
         : [...this.homeDeliverySubOptions];
     },
+    deliveryModeLabel() {
+      if (this.isOrderModePickup()) {
+        const branch = userService.getDeliveryBranch();
+        return this.getLangSpecifiedString(branch.NAME_EN, branch.NAME_AR);
+      } else {
+        const address = userService.getDeliveryAddress();
+        return address.ADDRESS;
+      }
+    },
     isMyDistanceMoreThanMaxDistance() {
-      return (
-        this.myDistanceFromPharmacy > this.deliverySettings.maxAreaOfDelivery
-      );
+      // return (
+      //   this.myDistanceFromPharmacy > this.deliverySettings.maxAreaOfDelivery
+      // );
+      return false;
     },
     voucherCashback() {
       let cashback = 0;
@@ -1728,9 +1849,6 @@ export default {
         return product;
       })
     },
-
-
-
     summaryItems() {
       let totalAmountExcelVat = 0;
       let totalVatAmount = 0;
@@ -1845,16 +1963,39 @@ export default {
       const partialCase = this.isUserPayingByWallet() && this.order.paymentSubType === 'partial' && +this.paymentSummary.totalAmount.amount > +this.order.customWalletAmount;
       const fullCase = this.isUserPayingByWallet() && this.order.paymentSubType === 'full' && +this.paymentSummary.totalAmount.amount > +this.userWalletAmount;
       const canShow = !this.isUserPayingByWallet() || (partialCase || fullCase);
+      // if (canShow) {
+      //   if (this.order.payment_method !== 'hyperpay' && this.order.payment_method !== 'tamara') {
+      //     this.order.payment_method = 'hyperpay';
+      //   }
+      // } else {
+      //   this.order.payment_method = 'wallet';
+      // }
       if (canShow) {
-        if (this.order.payment_method !== 'hyperpay' && this.order.payment_method !== 'tamara') {
-          this.order.payment_method = 'hyperpay';
+        if (!["hyperpay", "tamara", "cod"].includes(this.order.payment_method)) {
+          this.order.payment_method = "hyperpay";
         }
       } else {
-        this.order.payment_method = 'wallet';
+        this.order.payment_method = "wallet";
       }
       return canShow;
-    }
+    },
+    refreshGroup() {
+      return [this.orderMode, this.userLocation, this.deliveryBranch, this.deliveryAddress];
+    },
+    showChangeBranchBtn() {
+      const orderMode = userService.getOrderMode();
+      return orderMode === DELIVERY_TYPES.PICKUP;
+    },
+    showChangeAddressBtn() {
+      const orderMode = userService.getOrderMode();
+      return orderMode === DELIVERY_TYPES.HOME_DELIVERY;
+    },
   },
+  watch: {
+    refreshGroup() {
+      this.onPageLoad();
+    }
+  }
 };
 </script>
 
@@ -1867,8 +2008,85 @@ export default {
   gap: 2em;
   padding-top: 2em;
 
+  .side-info {
+    display: flex;
+    gap: 1em;
+    align-items: center;
+    padding: 0.5em 1em;
+    background: rgba(106, 182, 84, 0.2);
+    border: 1px solid var(--theme-default);
+    border-radius: 10px;
+
+    .description {
+      font-size: 14px;
+      font-weight: 400;
+      color: #1c1c27;
+
+      .amount {
+        color: var(--theme-default);
+        padding-inline: 0.3em;
+      }
+    }
+
+    .description /deep/ p {
+      margin-block-start: 0 !important;
+      margin-block-end: 0 !important;
+      margin: 0 !important;
+      font-size: inherit !important;
+      line-height: inherit !important;
+      letter-spacing: inherit !important;
+    }
+  }
+
+  .delivery-mode-section {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 1em;
+
+    .heading {
+      font-size: 20px;
+      font-weight: 400;
+      color: #1e445c;
+    }
+
+    .side-info {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1em;
+
+      .change-hiperlink {
+        color: #6ab654;
+        font-size: 14px;
+        font-weight: 400;
+        text-decoration: underline;
+        cursor: pointer;
+      }
+    }
+  }
+
   span.amount {
     direction: ltr !important;
+  }
+
+  .change-options {
+    width: 100%;
+
+    .particular-btn {
+      width: 100%;
+
+      button {
+        width: 100%;
+        height: 40px;
+        border: none;
+        outline: none;
+        color: white;
+        background: #6ab654;
+        border-radius: 5px;
+      }
+    }
   }
 
   .available-slots {
@@ -1922,7 +2140,7 @@ export default {
         width: 100%;
         display: flex;
         flex-direction: column;
-        gap: 2em;
+        /* gap: 2em; */
 
         .option-category {
           width: 100%;
@@ -1940,6 +2158,7 @@ export default {
             width: 100%;
             display: flex;
             gap: 1em;
+            padding-bottom: 1rem;
 
             @media screen and (max-width: 900px) {
               flex-direction: column;
@@ -1981,6 +2200,13 @@ export default {
                   height: 20px;
                   accent-color: var(--theme-default-accent-color);
                 }
+
+                textarea {
+                  width: 20px;
+                  height: 20px;
+                  accent-color: var(--theme-default-accent-color);
+                }
+
               }
 
               .option-title {
@@ -1990,36 +2216,43 @@ export default {
                 padding-bottom: 0.5em;
               }
             }
-          }
-        }
 
-        .side-info {
-          display: flex;
-          gap: 1em;
-          align-items: center;
-          padding: 0.5em 1em;
-          background: rgba(106, 182, 84, 0.2);
-          border: 1px solid var(--theme-default);
-          border-radius: 10px;
+            .textarea-option {
+              width: 100%;
+              height: auto;
+              border-radius: 10px;
+              display: flex;
+              align-items: flex-start;
 
-          .description {
-            font-size: 14px;
-            font-weight: 400;
-            color: #1c1c27;
+              .radio-field {
+                width: 100%;
 
-            .amount {
-              color: var(--theme-default);
-              padding-inline: 0.3em;
+                textarea {
+                  width: 100%;
+                  min-height: 100px;
+                  resize: vertical;
+                  border: 1px solid #e2e8f0;
+                  border-radius: 8px;
+                  padding: 0.75em 1em;
+                  font-size: 15px;
+                  color: #1c1c27;
+                  outline: none;
+                  background: #fff;
+                  transition: all 0.3s ease;
+                  border-color: var(--theme-default);
+
+                  &:focus {
+                    border-color: var(--theme-default);
+                    box-shadow: 0 0 0 2px rgba(106, 182, 84, 0.2);
+                  }
+
+                  &::placeholder {
+                    color: #a0aec0;
+                  }
+                }
+              }
             }
-          }
 
-          .description /deep/ p {
-            margin-block-start: 0 !important;
-            margin-block-end: 0 !important;
-            margin: 0 !important;
-            font-size: inherit !important;
-            line-height: inherit !important;
-            letter-spacing: inherit !important;
           }
         }
 

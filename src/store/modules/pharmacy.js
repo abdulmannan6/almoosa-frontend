@@ -20,7 +20,14 @@ export default {
             couponDetail: null,
         },
         openAuthDialog: false,
-        showCustomLoader: false
+        showCustomLoader: false,
+        openOrderModeDialog: false,
+        deliveryAddress: userService.getDeliveryAddress(),
+        deliveryBranch: userService.getDeliveryBranch(),
+        orderMode: userService.getOrderMode(),
+        comparisonCarts: [],
+        openStockComparisonDialog: false,
+        myCart: []
     },
     actions: {
         setSupportUnreadCount({ commit }, count) {
@@ -62,6 +69,13 @@ export default {
         setShowCustomLoader({ commit }, data) {
             commit('SET_SHOW_CUSTOM_LOADER', data);
         },
+        setLoadingState({ commit }, data) {
+            commit('SET_SHOW_CUSTOM_LOADER', data);
+        },
+        toggleCustomLoader({ commit }) {
+            const currentState = this.state.pharmacy.showCustomLoader;
+            commit('SET_SHOW_CUSTOM_LOADER', !currentState);
+        },
         setHomeSymptoms({ commit }, data) {
             commit('SET_HOME_SYMPTOMS', data);
         },
@@ -73,6 +87,48 @@ export default {
         },
         setHomeBanners({ commit }, data) {
             commit('SET_HOME_BANNERS', data);
+        },
+        setOpenOrderModeDialog({ commit }, data) {
+            commit('SET_OPEN_ORDER_MODE_DIALOG', data);
+        },
+        setOrderMode({ commit }, data) {
+            commit('SET_ORDER_MODE', data)
+        },
+        removeOrderMode({ commit }) {
+            commit('REMOVE_ORDER_MODE')
+        },
+        setDeliveryAddress({ commit }, data) {
+            commit('SET_DELIVERY_ADDRESS', data)
+        },
+        removeDeliveryAddress({ commit }) {
+            commit('REMOVE_DELIVERY_ADDRESS')
+        },
+        setDeliveryBranch({ commit }, data) {
+            commit('SET_DELIVERY_BRANCH', data)
+        },
+        removeDeliveryBranch({ commit }) {
+            commit('REMOVE_DELIVERY_BRANCH');
+        },
+        setUserLocation({ commit }, data) {
+            commit('SET_USER_LOCATION', data)
+        },
+        removeUserLocation({ commit }) {
+            commit('REMOVE_USER_LOCATION');
+        },
+        setOpenStockComparisonDialog({ commit }, data) {
+            commit('SET_OPEN_STOCK_COMPARISON_DIALOG', data);
+        },
+        setComparisonCarts({ commit }, data) {
+            commit('SET_COMPARISON_CARTS', data)
+        },
+        removeComparisonCarts({ commit }) {
+            commit('REMOVE_COMPARISON_CARTS')
+        },
+        setMyCart({ commit }, cart) {
+            commit('SET_MY_CART', cart)
+        },
+        removeMyCart({ commit }) {
+            commit('REMOVE_MY_CART');
         }
     },
     mutations: {
@@ -140,6 +196,56 @@ export default {
         },
         SET_HOME_BANNERS(state, banners) {
             state.homeBanners = banners;
+        },
+        SET_OPEN_ORDER_MODE_DIALOG(state, openOrderModeDialog) {
+            state.openOrderModeDialog = openOrderModeDialog;
+        },
+        SET_ORDER_MODE(state, orderMode) {
+            state.orderMode = orderMode;
+            userService.setOrderMode(orderMode);
+        },
+        REMOVE_ORDER_MODE(state) {
+            state.deliveryAddress = null;
+            userService.removeDeliveryAddress();
+        },
+        SET_DELIVERY_ADDRESS(state, address) {
+            state.deliveryAddress = address;
+            userService.setDeliveryAddress(address);
+        },
+        REMOVE_DELIVERY_ADDRESS(state) {
+            state.deliveryAddress = null;
+            userService.removeDeliveryAddress();
+        },
+        SET_DELIVERY_BRANCH(state, branch) {
+            state.deliveryBranch = branch;
+            userService.setDeliveryBranch(branch);
+        },
+        REMOVE_DELIVERY_BRANCH(state) {
+            state.deliveryBranch = null;
+            userService.removeDeliveryBranch();
+        },
+        SET_USER_LOCATION(state, location) {
+            state.userLocation = location;
+            userService.setUserLocation(location);
+        },
+        REMOVE_USER_LOCATION(state) {
+            state.userLocation = null;
+            userService.removeUserLocation();
+        },
+        SET_OPEN_STOCK_COMPARISON_DIALOG(state, openStockComparisonDialog) {
+            state.openStockComparisonDialog = openStockComparisonDialog;
+        },
+        SET_COMPARISON_CARTS(state, data) {
+            state.comparisonCarts = data;
+        },
+        REMOVE_COMPARISON_CARTS(state) {
+            state.comparisonCarts = null;
+        },
+        SET_MY_CART(state, cart) {
+            state.myCart = JSON.parse(JSON.stringify(cart));
+        },
+        REMOVE_MY_CART(state) {
+            state.myCart = [];
         }
     },
     getters: {
@@ -154,6 +260,14 @@ export default {
         homeSymptoms: state => state.homeSymptoms,
         homeCategories: state => state.homeCategories,
         homeBrands: state => state.homeBrands,
-        homeBanners: state => state.homeBanners
+        homeBanners: state => state.homeBanners,
+        openOrderModeDialog: state => state.openOrderModeDialog,
+        deliveryBranch: state => state.deliveryBranch,
+        deliveryAddress: state => state.deliveryAddress,
+        userLocation: state => state.userLocation,
+        orderMode: state => state.orderMode,
+        openStockComparisonDialog: state => state.openStockComparisonDialog,
+        myCart: state => state.myCart,
+        comparisonCarts: state => state.comparisonCarts
     }
 }

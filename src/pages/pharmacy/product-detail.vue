@@ -53,12 +53,19 @@
                 </div>
               </div>
             </div>
-            <div class="offer-section" v-if="product.OFFER_TYPE && product.OFFER_ID">
-              <div class="offer-icon">
-                <img src="../../assets/images/pharmacy/offer-icon.svg">
+            <div class="offer-section">
+              <template v-if="product.OFFER_TYPE && product.OFFER_ID">
+                <div class="offer-icon">
+                  <img src="../../assets/images/pharmacy/offer-icon.svg">
+                </div>
+                <div class="offer-detail" v-html="offerTitle()" :class="{ link: canGoToOffer() }"
+                  @click="goToOfferDetail"></div>
+              </template>
+              <div class="branches-button" v-if="showBranchesBtn()">
+                <button @click="toggleBranchesDialog">
+                  {{ $t('branchWithOffer') }}
+                </button>
               </div>
-              <div class="offer-detail" v-html="offerTitle()" :class="{ link: canGoToOffer() }"
-                @click="goToOfferDetail"></div>
             </div>
             <div class="brand-info" v-if="showBrand()">
               <span class="brand-title"> {{ $t("brand") }}: </span>
@@ -157,7 +164,7 @@
           </div> -->
         </div>
 
-        <div >
+        <div>
           <div class="header-left" v-if="similarProducts.length">
             <span>{{ $t('similar-products') }}</span>
           </div>
@@ -186,39 +193,27 @@
             </div>
           </div>
         </div>
-
-        <!-- <div v-else>
-          <div class="products-wrapper" :class="{ short: relatedProducts && relatedProducts.length < 5 }"
-            v-if="relatedProducts && relatedProducts.length">
-            <div class="particular-product" v-for="(product, index) of relatedProducts"
-              :key="product.PRODUCT_ID || index">
-              <ProductCard :product="product" />
-            </div>
-          </div>
-
-          <div class="products-wrapper" v-else-if="isLoading">
-            <div class="particular-product" v-for="product of shimmerProducts" :key="product">
-              <ShimmerProductCard />
-            </div>
-          </div>
-        </div> -->
       </div>
-
     </div>
+    <template v-if="showBranchesPopup">
+      <OfferBranches :branches="product.OFFER_BRANCHES" @onClose="toggleBranchesDialog" />
+    </template>
   </div>
 </template>
 
 <script>
 import ProductCard from "../../components/pharmacy/product-card.vue";
-import { mapActions } from "vuex";
+import { mapActions, mapGetters } from "vuex";
 import { EPharmacyService, userService } from "../../services";
-import { APP_LANGUAGES, OFFER_TYPES } from "../../constants/epharmacy";
+import { APP_LANGUAGES, DELIVERY_TYPES, OFFER_TYPES } from "../../constants/epharmacy";
 import ShimmerProductCard from "../../components/pharmacy/shimmer-product-card.vue";
+import OfferBranches from "../../components/pharmacy/dialogs/offer-branches.vue";
 
 export default {
   components: {
     ProductCard,
-    ShimmerProductCard
+    ShimmerProductCard,
+    OfferBranches
   },
   data() {
     return {
@@ -255,22 +250,20 @@ export default {
       product: {},
       isLoading: false,
       similarProducts: [],
-      shimmerProducts: [1, 2, 3, 4, 5, 6]
+      shimmerProducts: [1, 2, 3, 4, 5, 6],
+      showBranchesPopup: false,
+      cartTimeout: null
     };
-  },
-  watch: {
-    "$route.query"(query) {
-      this.product = {};
-      this.productId = query.id;
-      this.getProductDetail();
-      this.getRelatedProducts();
-      if (userService.isAuthenticatedUser()) this.viewProductDetail();
-    },
   },
   methods: {
     ...mapActions("pharmacy", ["setCart", "clearCart", 'addCartProduct']),
     showDescription(description) {
       return !((this.getAppLanguage() === APP_LANGUAGES.ENGLISH && !description.answer_en) || (this.getAppLanguage() === APP_LANGUAGES.ARABIC && !description.answer_ar))
+    },
+    clearCartTimeout() {
+      if (this.cartTimeout) {
+        clearTimeout(this.cartTimeout);
+      }
     },
     goToFreeProductDetail() {
       const id = this.product.FREE_PRODUCT_ID;
@@ -278,6 +271,11 @@ export default {
         name: 'Product Detail',
         query: { id }
       })
+    },
+    toggleBranchesDialog() {
+      console.log(this.showBranchesPopup, 'showBranchesPopup before');
+      this.showBranchesPopup = !this.showBranchesPopup;
+      console.log(this.showBranchesPopup, 'showBranchesPopup, after')
     },
     isCriteriaMetForSpecialOffer() {
       let purchaseAmount = 0;
@@ -293,6 +291,10 @@ export default {
     },
     showOfferMessage() {
       return this.product.REQUIRED_MORE_FOR_OFFER
+    },
+    showBranchesBtn() {
+      const orderMode = userService.getOrderMode();
+      return orderMode == DELIVERY_TYPES.PICKUP && (this.product.OFFER_BRANCHES || []).length;
     },
     offerTitle() {
       if (this.product.OFFER_TYPE === OFFER_TYPES.FLAT_DISCOUNT) {
@@ -347,11 +349,18 @@ export default {
     showBrand() {
       return this.product.PRODUCT_BRAND_NAME_EN || this.product.PRODUCT_BRAND_NAME_AR
     },
-    handleBuyNow() {
+ handleBuyNow() {
       if (this.product.PRODUCT_IS_PRE_ORDER_ITEM) {
         this.goToCartPage(this.product.PRODUCT_ID);
       } else {
-        this.increaseProductQuantity(true, true);
+          // If no quantity added yet, add 1 to cart first
+    if (!this.product.CART_COUNT || this.product.CART_COUNT === 0) {
+      this.increaseProductQuantity(true, true);
+    } else {
+      // Already has quantity, just go to cart
+      this.goToCartPage(this.product.PRODUCT_ID);
+    }
+
       }
     },
     isLimitedStock() {
@@ -441,36 +450,40 @@ export default {
     },
     increaseProductQuantity(shouldNavigate = false, shouldLoad = false) {
       if (this.canIncreaseProductQuantity()) {
-        if (shouldLoad) this.setLoadingState(true);
         this.increaseQuantity();
-        const { PRODUCT_ID } = this.product;
-        const body = { PRODUCT_ID, QUANTITY: this.product.CART_COUNT };
-        EPharmacyService.addToCart(body).then((resp) => {
-          const { status = false, data = {} } = resp.data;
-          const { GUEST_ID, CART, count = 0 } = data;
-          if (!status) {
+        this.clearCartTimeout();
+        this.cartTimeout = setTimeout(() => {
+          if (shouldLoad) this.setLoadingState(true);
+          const { PRODUCT_ID } = this.product;
+          const personalizeBody = this.getPersonalizeBody();
+          const body = { PRODUCT_ID, QUANTITY: this.product.CART_COUNT, ...personalizeBody };
+          EPharmacyService.addToCart(body).then((resp) => {
+            const { status = false, data = {} } = resp.data;
+            const { GUEST_ID, CART, count = 0 } = data;
+            if (!status) {
+              this.decreaseQuantity();
+            } else {
+              this.setCart(count);
+              this.product.CART_ID = CART.ID;
+              const product = {
+                CART_ID: CART.ID,
+                CART_QUANTITY: CART.QUANTITY,
+                STOCK_SELLING_PRICE: CART.ORIGINAL_PRICE,
+                OFFER_ID: CART.OFFER ? CART.OFFER.ID : null,
+                PRODUCT_ID: CART.PRODUCT.ID
+              }
+              this.addCartProduct(product);
+              if (GUEST_ID) {
+                userService.setGuestId(GUEST_ID);
+              }
+              if (shouldNavigate) {
+                this.goToCartPage();
+              }
+            }
+          }).catch(() => {
             this.decreaseQuantity();
-          } else {
-            this.setCart(count);
-            this.product.CART_ID = CART.ID;
-            const product = {
-              CART_ID: CART.ID,
-              CART_QUANTITY: CART.QUANTITY,
-              STOCK_SELLING_PRICE: CART.ORIGINAL_PRICE,
-              OFFER_ID: CART.OFFER ? CART.OFFER.ID : null,
-              PRODUCT_ID: CART.PRODUCT.ID
-            }
-            this.addCartProduct(product);
-            if (GUEST_ID) {
-              userService.setGuestId(GUEST_ID);
-            }
-            if (shouldNavigate) {
-              this.goToCartPage();
-            }
-          }
-        }).catch(() => {
-          this.decreaseQuantity();
-        }).finally(() => this.setLoadingState(false))
+          }).finally(() => this.setLoadingState(false))
+        }, 1000);
       } else {
         this.warningToast(this.$t("productStockFull"));
       }
@@ -481,34 +494,38 @@ export default {
     decreaseProductQuantity(shouldNavigate = false) {
       if (this.canDecreaseProductQuantity(this.product)) {
         this.decreaseQuantity();
-        const { PRODUCT_ID } = this.product;
-        const body = { PRODUCT_ID, QUANTITY: this.product.CART_COUNT };
-        EPharmacyService.addToCart(body).then((resp) => {
-          const { status = false, data = {} } = resp.data;
-          const { GUEST_ID, CART, count = 0 } = data;
-          if (!status) {
+        this.clearCartTimeout();
+        this.cartTimeout = setTimeout(() => {
+          const { PRODUCT_ID } = this.product;
+          const personalizeBody = this.getPersonalizeBody();
+          const body = { PRODUCT_ID, QUANTITY: this.product.CART_COUNT, ...personalizeBody };
+          EPharmacyService.addToCart(body).then((resp) => {
+            const { status = false, data = {} } = resp.data;
+            const { GUEST_ID, CART, count = 0 } = data;
+            if (!status) {
+              this.increaseQuantity();
+            } else {
+              this.setCart(count);
+              this.product.CART_ID = CART.ID;
+              const product = {
+                CART_ID: CART.ID,
+                CART_QUANTITY: CART.QUANTITY,
+                STOCK_SELLING_PRICE: CART.ORIGINAL_PRICE,
+                OFFER_ID: CART.OFFER ? CART.OFFER.ID : null,
+                PRODUCT_ID: CART.PRODUCT.ID
+              }
+              this.addCartProduct(product);
+              if (GUEST_ID) {
+                userService.setGuestId(GUEST_ID);
+              }
+              if (shouldNavigate) {
+                this.goToCartPage();
+              }
+            }
+          }).catch(() => {
             this.increaseQuantity();
-          } else {
-            this.setCart(count);
-            this.product.CART_ID = CART.ID;
-            const product = {
-              CART_ID: CART.ID,
-              CART_QUANTITY: CART.QUANTITY,
-              STOCK_SELLING_PRICE: CART.ORIGINAL_PRICE,
-              OFFER_ID: CART.OFFER ? CART.OFFER.ID : null,
-              PRODUCT_ID: CART.PRODUCT.ID
-            }
-            this.addCartProduct(product);
-            if (GUEST_ID) {
-              userService.setGuestId(GUEST_ID);
-            }
-            if (shouldNavigate) {
-              this.goToCartPage();
-            }
-          }
-        }).catch(() => {
-          this.increaseQuantity();
-        })
+          })
+        }, 1000);
       }
     },
     isBuyXGetXOffer() {
@@ -528,7 +545,7 @@ export default {
       return this.product.CATEGORIES && this.product.CATEGORIES.some(c => c.NAME_EN.trim() === 'Medicine')
     },
     getProductDetail() {
-      const query = this.offerId ? `?offerId=${this.offerId}` : "";
+      const query = this.getPersonalizeQuery();
       EPharmacyService.getProductById(this.productId, query).then((resp) => {
         const status = resp.data.status;
         if (status) {
@@ -566,8 +583,8 @@ export default {
 
     getRelatedProducts() {
       this.isLoading = true;
-
-      EPharmacyService.getRelatedProducts(this.productId)
+      const query = this.getPersonalizeQuery();
+      EPharmacyService.getRelatedProducts(this.productId, query)
         .then((resp) => {
           const payload = resp.data.data || {};
           this.relatedProducts = Array.isArray(payload.related) ? payload.related : [];
@@ -707,6 +724,7 @@ export default {
     },
   },
   computed: {
+    ...mapGetters('pharmacy', ['orderMode', 'userLocation', 'deliveryBranch', 'deliveryAddress']),
     productsData() {
       return this.product.status === "pre-order"
         ? this.pre_order_products
@@ -789,6 +807,23 @@ export default {
 
       return `${this.formatProductPrice(price)}`;
     },
+    refreshGroup() {
+      return [this.orderMode, this.userLocation, this.deliveryBranch, this.deliveryAddress];
+    }
+  },
+  watch: {
+    "$route.query"(query) {
+      this.product = {};
+      this.productId = query.id;
+      this.getProductDetail();
+      this.getRelatedProducts();
+      if (userService.isAuthenticatedUser()) this.viewProductDetail();
+    },
+    refreshGroup() {
+      this.product = {};
+      this.getProductDetail();
+      this.getRelatedProducts();
+    }
   },
   mounted() {
     this.productId = this.$route.query.id;
@@ -799,7 +834,7 @@ export default {
     }
     this.getProductDetail();
     this.getRelatedProducts();
-    if (userService.isAuthenticatedUser()) this.viewProductDetail();
+    // if (userService.isAuthenticatedUser()) this.viewProductDetail();
   },
 };
 </script>
@@ -811,6 +846,21 @@ export default {
   display: flex;
   flex-direction: column;
   gap: 2em;
+
+  .branches-button {
+    padding-left: 1.5rem;
+
+    button {
+      background: #6ab654;
+      color: white;
+      width: 100px;
+      height: 25px;
+      font-size: 10px;
+      border: none;
+      outline: none;
+      border-radius: 200px;
+    }
+  }
 
   .header-left {
     margin-bottom: 1rem;

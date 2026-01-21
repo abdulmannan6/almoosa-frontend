@@ -10,9 +10,9 @@
                 </div>
                 <div class="description w200" v-else>
                     {{ $t('youAre') }} <span class="w500">
-                  <img src="../../../assets/images/pharmacy/riyal-green.svg" alt=""> 
+                        <img src="../../../assets/images/pharmacy/riyal-green.svg" alt="">
                         {{ formatProductPrice(+amount -
-                        +currentAmount) }}</span>
+                            +currentAmount) }}</span>
                     {{ $t('behindForFreeDelivery') }}
                 </div>
 
@@ -21,8 +21,7 @@
                         <button @click="handleClose()">{{ $t('add-more-items') }}</button>
                     </div>
                     <div class="particular-button">
-                        <button class="delivery-btn" @click="goToDeliveryMethods()">{{ $t('goToShippingMethod')
-                        }}</button>
+                        <button class="delivery-btn" @click="goToDeliveryMethods()">{{ deliveryMethodBtnText }}</button>
                     </div>
                 </div>
             </div>
@@ -31,6 +30,9 @@
 </template>
 
 <script>
+import { DELIVERY_TYPES } from '../../../constants/epharmacy';
+import { userService } from '../../../services';
+
 export default {
     name: 'free-shipping-dialog',
     data() {
@@ -49,8 +51,14 @@ export default {
         },
         goToDeliveryMethods() {
             // this.navigateTo('Delivery Method');
-            this.$router.push({ name: 'Delivery Method', query: { productStatus: this.productStatus } })
+            this.$router.replace({ name: 'Delivery Method', query: { productStatus: this.productStatus } })
         }
+    },
+    computed: {
+        deliveryMethodBtnText() {
+            const orderMode = userService.getOrderMode();
+            return orderMode === DELIVERY_TYPES.HOME_DELIVERY ? this.$t('selectDeliveryMethod') : this.$t('selectPickupMethod');
+        },
     },
     mounted() {
         this.productStatus = this.$route.query.productStatus;

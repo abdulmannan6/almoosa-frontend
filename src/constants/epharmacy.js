@@ -101,3 +101,30 @@ export const APP_LANGUAGES = {
 export const CUSTOM_EVENTS = {
     RESET_CANCELLATION: 'reset-cancellation',
 }
+
+export const ROUTE_NAMES = {
+    ADD_TO_CART: 'Add To Cart',
+    SELECT_LOCATION_MAP: 'Select Location Map',
+    MAP_ORDER: "Map Order",
+    DELIVERY_METHOD: 'Delivery Method',
+    PHARMACY_DASHBOARD: 'Pharmacy Dashboard',
+    CATEGORIZED_PRODUCTS: 'Categorized Products',
+    PRODUCT_SEARCH: 'Products Search',
+    OFFERS_LISTING: 'Offers Listing'
+}
+
+export const BRANCH_STOCK_STATUSES = {
+    OUT_OF_STOCK: 'out of stock',
+    PARTIALLY_AVAILABLE: 'partially available',
+    AVAILABLE: 'available'
+}
+
+export const GMAP_MARKER_COLORS = {
+    RED: 'red',
+    GREEN: 'green',
+    YELLOW: 'yellow'
+}
+
+export const ROUTE_ACTIONS = {
+    OPEN_SHIPPING_DIALOG: 'OPEN_SHIPPING_DIALOG'
+}
