@@ -18,10 +18,10 @@
                                 <span class="branch-name">
                                     {{ getLangSpecifiedString(selectedMarker.NAME_EN, selectedMarker.NAME_AR) }}
                                 </span>
-                                <span class="city">
+                                <!-- <span class="city">
                                     {{ getLangSpecifiedString(selectedMarker.CITY.NAME_EN, selectedMarker.CITY.NAME_AR)
                                     }}
-                                </span>
+                                </span> -->
                             </div>
                         </GmapInfoWindow>
                     </template>
@@ -37,7 +37,7 @@
                 <span>{{ $t('selectBranch') }}</span>
             </div>
 
-            <div class="legend" v-if="!isHomeDeliveryMode()">
+            <div class="legend" v-if="!isHomeDeliveryMode() && !isPreOrderCase">
                 <div class="pill available"><span class="dot"></span>{{ $t('available') }}</div>
                 <div class="pill partially"><span class="dot"></span>{{ $t('partiallyAvailable') }}</div>
                 <div class="pill out"><span class="dot"></span>{{ $t('outOfStock') }}</div>
@@ -59,7 +59,7 @@
                         <div class="direction-btn" v-if="!isHomeDeliveryMode()">
                             <button @click="getDirections(branch)">{{ $t('getDirections') }}</button>
                         </div>
-                        <div class="status" v-if="!isHomeDeliveryMode()"
+                        <div class="status" v-if="!isHomeDeliveryMode() && !isPreOrderCase"
                             :class="showLocalBranchStatus(branch.id) ? selectedBranchStatus.class : branch.status">
                             <span class="dot"></span>
                             <span>{{ showLocalBranchStatus(branch.id) ? $t(selectedBranchStatus.label) :
@@ -70,12 +70,12 @@
                     <div class="store-name">{{ getLangSpecifiedString(branch.NAME_EN, branch.NAME_AR) }}</div>
                     <div class="store-meta">
                         <div class="left-side">
-                            <span class="city-name">{{ getLangSpecifiedString(branch.CITY.NAME_EN, branch.CITY.NAME_AR)
-                                }}</span>
+                            <!-- <span class="city-name">{{ getLangSpecifiedString(branch.CITY.NAME_EN, branch.CITY.NAME_AR)
+                                }}</span> -->
                             <!-- <span class="days">{{ branch.days }}</span> -->
                         </div>
 
-                        <div class="actions" v-if="showExpandBtn(branch.id)">
+                        <div class="actions" v-if="showExpandBtn(branch.id) && !isPreOrderCase">
                             <button type="button" class="view-products" @click="toggleExpand(branch)">
                                 {{ branch.expanded ? ($t('hideProducts')) : ($t('viewProducts')) }}
                                 <span class="caret">{{ branch.expanded ? '▴' : '▾' }}</span>
@@ -337,7 +337,8 @@ export default {
             productId: null,
             selectedMarker: null,
             pickupDistanceLimit: 0,
-            cartTimeout: null
+            cartTimeout: null,
+            OFFER_TYPES: OFFER_TYPES
         }
     },
     methods: {
@@ -349,9 +350,10 @@ export default {
             "setOrderMode",
             "setUserLocation"
         ]),
+        doesSpecialProductsExistAgainstFreeProduct(product) {
+            return this.products.some(p => p.FREE_PRODUCT_ID === product.PRODUCT_ID);
+        },
         isOfferNotAvailable(product) {
-            console.log(!product.IS_OFFER_AVAILABLE_ON_BRANCH, 'is flag');
-            console.log(this.isBundleOffer(product), 'is bundle offer')
             return this.isBundleOffer(product) && !product.IS_OFFER_AVAILABLE_ON_BRANCH;
         },
         isAnyOfferNotAvailable() {
@@ -507,6 +509,9 @@ export default {
         canDecreaseProductQuantity(product) {
             return product.CART_COUNT > 1;
         },
+        isDiscountProductAlreadyInTheCart(product) {
+            return this.products.find((p) => p.PRODUCT_ID === product.FREE_PRODUCT_ID);
+        },
 
         decreaseProductQuantity(product) {
             if (this.canDecreaseProductQuantity(product)) {
@@ -650,17 +655,19 @@ export default {
             if (this.selectedBranchId) {
                 const orderMode = userService.getOrderMode();
                 const selectedBranch = this.branches.find(b => b.id == this.selectedBranchId);
+                const productId = this.$route.query.productId;
+                const query = productId ? { productId } : {};
                 if (orderMode === DELIVERY_TYPES.PICKUP && !this.isPickupBranchWithinRange(selectedBranch)) {
                     const title = this.$t('pickupDistanceLimitWarning', { distance: this.pickupDistanceLimit });
                     this.confirmModal(title, this.$t('yes'), this.$t('no')).then((resp) => {
                         if (resp.value) {
                             this.setDeliveryBranch(selectedBranch);
-                            this.navigateTo(ROUTE_NAMES.ADD_TO_CART);
+                            this.$router.push({ name: ROUTE_NAMES.ADD_TO_CART, query });
                         }
                     })
                 } else {
                     this.setDeliveryBranch(selectedBranch);
-                    this.navigateTo(ROUTE_NAMES.ADD_TO_CART);
+                    this.$router.push({ name: ROUTE_NAMES.ADD_TO_CART, query });
                 }
             } else {
                 this.warningToast(this.$t('pleaseSelectBranch'))
@@ -741,7 +748,7 @@ export default {
         getBranches() {
             let query = `?getCartInfo=1`;
             const orderMode = userService.getOrderMode();
-            if (orderMode === DELIVERY_TYPES.HOME_DELIVERY) {
+            if (orderMode === DELIVERY_TYPES.HOME_DELIVERY && !this.isPreOrderCase) {
                 const { LATITUDE, LONGITUDE } = userService.getDeliveryAddress();
                 query += `&lat=${LATITUDE}&long=${LONGITUDE}&isCentralized=1`;
             } else {
@@ -845,10 +852,6 @@ export default {
             return product.PRODUCT_IS_PRE_ORDER_ITEM
         },
         isBundleOffer(product) {
-            console.log(product.OFFER_ID, 'ioffer id');
-            console.log(product.OFFER_TYPE);
-            console.log(OFFER_TYPES.BUNDLE_DISCOUNT);
-            console.log(product.OFFER_TYPE === OFFER_TYPES.BUNDLE_DISCOUNT, 'product.OFFER_TYPE === OFFER_TYPES.BUNDLE_DISCOUNT')
             return product.OFFER_ID && product.OFFER_TYPE === OFFER_TYPES.BUNDLE_DISCOUNT
         },
         isFreeProductOfValueBasedDiscount(product) {
@@ -920,6 +923,14 @@ export default {
             return product.BUY_PRODUCT_ID === product.FREE_PRODUCT_ID
         },
 
+        isBundleOffer(product) {
+            return product.isBundle === true;
+        },
+
+        areBuyAndFreeProductsSame(product) {
+            return product.sameBuyAndFree === true;
+        },
+
         canIncreaseProductQuantity(product) {
             if (this.isBundleOffer(product)) {
                 const buyQty = product.buyQty || 0;
@@ -936,7 +947,22 @@ export default {
                 return (product.STOCK_QUANTITY || 0) > 0;
             }
         },
-        
+
+        increaseQuantityLocal(product) {
+            product.qty++;
+            if (this.isBundleOffer(product)) {
+                let buyQuantityToDecrease = product.buyQty || 0;
+                let freeQuantityToDecrease = product.freeQty || 0;
+                if (this.areBuyAndFreeProductsSame(product)) {
+                    const collectiveQuantity = buyQuantityToDecrease + freeQuantityToDecrease;
+                    buyQuantityToDecrease = freeQuantityToDecrease = collectiveQuantity;
+                }
+                product.STOCK_QUANTITY = (product.STOCK_QUANTITY || 0) - buyQuantityToDecrease;
+                product.FREE_PRODUCT_STOCK_QUANTITY = (product.FREE_PRODUCT_STOCK_QUANTITY || 0) - freeQuantityToDecrease;
+            } else {
+                product.STOCK_QUANTITY = (product.STOCK_QUANTITY || 0) - 1;
+            }
+        },
         decreaseQuantity(product) {
             product.CART_COUNT--;
             if (this.isBundleOffer(product)) {
@@ -981,6 +1007,14 @@ export default {
         },
     },
     computed: {
+        isPreOrderCase() {
+            // Check if productId is in route query (pre-order item from product detail)
+            if (this.$route.query.productId) {
+                return true;
+            }
+            // Check if any product in cart is a pre-order item
+            return this.products.some(product => product.PRODUCT_IS_PRE_ORDER_ITEM);
+        },
         cartProducts() {
             return this.products.map((product) => {
                 if (product.PRODUCT_IS_PRE_ORDER_ITEM) {
@@ -1138,7 +1172,7 @@ export default {
         selectedBranchStatus() {
             if (this.areAllProductsOutOfStock()) {
                 return this.getBranchStatus(BRANCH_STOCK_STATUSES.OUT_OF_STOCK);
-            } else if (this.isAnyProductOutOfStock() && this.isAnyOfferNotAvailable()) {
+            } else if (this.isAnyProductOutOfStock()) {
                 return this.getBranchStatus(BRANCH_STOCK_STATUSES.PARTIALLY_AVAILABLE);
             } else {
                 return this.getBranchStatus(BRANCH_STOCK_STATUSES.AVAILABLE);

@@ -14,7 +14,7 @@
 
             <div class="content-section">
                 <div class="branches-list">
-                    <div class="particular-branch" v-for="cart of carts">
+                    <div class="particular-branch" v-for="(cart, index) of carts">
                         <div class="upper-section">
                             <div class="left-section">
                                 <div class="branch-type">
@@ -56,7 +56,8 @@
                                                         )
                                                     }}</span>
                                                 </div>
-                                                <div class="offer-detail" v-if="isOfferedProduct(product)">
+                                                <div class="offer-detail"
+                                                    v-if="isOfferedProduct(product) && !isProductOutOfStock(product)">
                                                     <div class="img">
                                                         <img src="../../../assets/images/pharmacy/offer-icon.svg">
                                                     </div>
@@ -90,13 +91,14 @@
                                                 <template
                                                     v-if="!isProductOutOfStock(product) && !product.FREE_PRODUCT_IS_NO_STOCK && !isProductOfferExpired(product)">
                                                     <div class="product-price"
-                                                        :class="{ 'black': !isOfferAppliedOnProduct(product) }">
+                                                        :class="{ 'black': !isOfferAppliedOnProduct(product, index) }">
                                                         <span v-if="isDiscountedProduct(product)">
                                                             <!-- {{ $t("SAR") }} -->
                                                             <div class="img">
                                                                 <img class="currency"
                                                                     src="../../../assets/images/pharmacy/Riyal_red.svg"
-                                                                    alt="" v-if="isOfferAppliedOnProduct(product)">
+                                                                    alt=""
+                                                                    v-if="isOfferAppliedOnProduct(product, index)">
                                                                 <img class="currency"
                                                                     src="../../../assets/images/pharmacy/Riyal_black.svg"
                                                                     alt="" v-else>
@@ -107,7 +109,8 @@
                                                             <div class="img" v-if="!isDiscountedProduct(product)">
                                                                 <img class="currency"
                                                                     src="../../../assets/images/pharmacy/Riyal_red.svg"
-                                                                    alt="" v-if="isOfferAppliedOnProduct(product)">
+                                                                    alt=""
+                                                                    v-if="isOfferAppliedOnProduct(product, index)">
                                                                 <img class="currency"
                                                                     src="../../../assets/images/pharmacy/Riyal_black.svg"
                                                                     alt="" v-else>
@@ -145,7 +148,8 @@
                                         </div>
                                     </div>
                                     <div class="lower-section">
-                                        <div class="offer-message" v-if="showOfferMessage(product)">
+                                        <div class="offer-message"
+                                            v-if="showOfferMessage(product) && !isProductOutOfStock(product)">
                                             <span v-if="isBuyXGetXOffer(product)" class="info">
                                                 <div class="img">
                                                     <img src="../../../assets/images/pharmacy/Info.svg" />
@@ -178,7 +182,7 @@
                                                                 product.FREE_PRODUCT_ARABIC_NAME).split(' ')[0] }}</span>
                                                 </span>
                                                 <div class="eligible-product-detail"
-                                                    v-else-if="!isDiscountProductAlreadyInTheCart(product)">
+                                                    v-else-if="!isDiscountProductAlreadyInTheCart(product, index)">
                                                     <span>
                                                         {{ $t('youAreEligibleFor') }} <span class="price" dir="ltr">
                                                             <img class="currency"
@@ -245,9 +249,9 @@ export default {
             'removeComparisonCarts',
             'removeMyCart'
         ]),
-        goToOffers(){
+        goToOffers() {
             this.onKeepCurrentBranch();
-            this.$router.push({name: ROUTE_NAMES.OFFERS_LISTING})
+            this.$router.push({ name: ROUTE_NAMES.OFFERS_LISTING })
         },
         onKeepCurrentBranch() {
             this.removeComparisonCarts();
@@ -267,54 +271,14 @@ export default {
         areBuyAndFreeProductsSame(product) {
             return product.sameBuyAndFree === true;
         },
-        getCartByBranchId(branchId) {
-            this.products = [];
-            this.isLoading = true;
-            EPharmacyService.getBranchesCart(branchId)
-                .then((resp) => {
-                    const { status, data = null } = resp.data;
-
-                    if (status && data) {
-                        this.currentCartBranchId = branchId;
-                        let products = data.items;
-                        products.sort((a, b) => {
-                            const aId = a.OFFER_ID || -Infinity;
-                            const bId = b.OFFER_ID || -Infinity;
-                            return bId - aId;
-                        })
-                        this.products = products.map((product) => {
-                            product.CART_COUNT = product.CART_QUANTITY;
-                            if (this.isBundleOffer(product)) {
-                                product.PRODUCT_IS_NO_STOCK = product.PRODUCT_IS_NO_STOCK || product.FREE_PRODUCT_IS_NO_STOCK;
-                                if (!this.canIncreaseProductQuantity(product)) {
-                                    product.PRODUCT_IS_NO_STOCK = 1;
-                                }
-                                for (let i = 0; i < product.CART_COUNT; i++) {
-                                    let buyQuantityToDecrease = product.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY;
-                                    let freeQuantityToDecrease = product.OFFER_PRODUCT_FREE_PRODUCT_QUANTITY;
-                                    if (this.areBuyAndFreeProductsSame(product)) {
-                                        const collectiveQuantity = buyQuantityToDecrease + freeQuantityToDecrease;
-                                        buyQuantityToDecrease = freeQuantityToDecrease = collectiveQuantity;
-                                    }
-                                    product.STOCK_QUANTITY -= buyQuantityToDecrease;
-                                    product.FREE_PRODUCT_STOCK_QUANTITY -= freeQuantityToDecrease;
-                                }
-                            } else {
-                                product.STOCK_QUANTITY -= product.CART_COUNT;
-                            }
-                            return product;
-                        });
-                    }
-                }).finally(() => this.isLoading = false)
-        },
         isPreOrderItem(product) {
             return product.PRODUCT_IS_PRE_ORDER_ITEM
         },
         isBundleOffer(product) {
             return product.OFFER_ID && product.OFFER_TYPE === OFFER_TYPES.BUNDLE_DISCOUNT
         },
-        isFreeProductOfValueBasedDiscount(product) {
-            return product.IS_SPECIAL_DISCOUNTED_PRODUCT && this.products.some(p => p.FREE_PRODUCT_ID === product.PRODUCT_ID);
+        isFreeProductOfValueBasedDiscount(product, index) {
+            return product.IS_SPECIAL_DISCOUNTED_PRODUCT && this.carts[index].cartProducts.some(p => p.FREE_PRODUCT_ID === product.PRODUCT_ID);
         },
         showOfferMessage(product) {
             return product.REQUIRED_MORE_FOR_OFFER || product.OFFER_TYPE === OFFER_TYPES.VALUE_BASED_DISCOUNT
@@ -323,10 +287,10 @@ export default {
             return product.OFFER_TYPE.match(/^BUY_(\d+)_GET_(\d+)$/)
         },
 
-        isOfferAppliedOnProduct(product) {
-            return this.isFreeProductOfValueBasedDiscount(product) || (product.OFFER_ID && ((product.CURRENT_FREE_PRODUCTS) || (product.OFFER_TYPE === OFFER_TYPES.FLAT_DISCOUNT) || (product.TOTAL_PRICE_WITHOUT_DISCOUNT != product.TOTAL_PRICE_AFTER_DISCOUNT)));
+        isOfferAppliedOnProduct(product, index) {
+            return this.isFreeProductOfValueBasedDiscount(product, index) || (product.OFFER_ID && ((product.CURRENT_FREE_PRODUCTS) || (product.OFFER_TYPE === OFFER_TYPES.FLAT_DISCOUNT) || (product.TOTAL_PRICE_WITHOUT_DISCOUNT != product.TOTAL_PRICE_AFTER_DISCOUNT)));
         },
-        doesProductContainOffer(product){
+        doesProductContainOffer(product) {
             return product.OFFER_ID;
         },
 
@@ -412,7 +376,10 @@ export default {
                 product.TOTAL_PRICE_AFTER_DISCOUNT
             );
         },
-        getCalcCartProducts(products) {
+        isDiscountProductAlreadyInTheCart(product, index) {
+            return this.comparisonCarts[index].products.find((p) => p.PRODUCT_ID === product.FREE_PRODUCT_ID);
+        },
+        getCalcCartProducts(products, index) {
             return products.map((product) => {
                 if (product.PRODUCT_IS_PRE_ORDER_ITEM) {
                     const viewCharge = Number(product.VIEWPRODUCT_CHARGE) || 0;
@@ -474,7 +441,7 @@ export default {
                     } else if (product.OFFER_TYPE === OFFER_TYPES.VALUE_BASED_DISCOUNT) {
                         let purchaseAmount = 0;
                         let minSpendAmount = 0;
-                        this.products.forEach((p) => {
+                        this.comparisonCarts[index].products.forEach((p) => {
                             if (p.OFFER_ID === product.OFFER_ID) {
                                 purchaseAmount += p.TOTAL_PRICE_WITHOUT_DISCOUNT;
                                 minSpendAmount = p.OFFER_MIN_SPEND_AMOUNT;
@@ -483,7 +450,7 @@ export default {
 
                         if (purchaseAmount >= minSpendAmount) {
                             delete product.REQUIRED_MORE_FOR_OFFER;
-                            const discountedProduct = this.isDiscountProductAlreadyInTheCart(product);
+                            const discountedProduct = this.isDiscountProductAlreadyInTheCart(product, index);
                             if (discountedProduct) {
                                 if (product.OFFER_DISCOUNT_TYPE === 'percentage') {
                                     discountedProduct.SPECIAL_DISCOUNT = (discountedProduct.STOCK_SELLING_PRICE) *
@@ -497,7 +464,7 @@ export default {
                                 }
                             }
                         } else {
-                            const discountedProduct = this.isDiscountProductAlreadyInTheCart(product);
+                            const discountedProduct = this.isDiscountProductAlreadyInTheCart(product, index);
                             if (discountedProduct && 'IS_SPECIAL_DISCOUNTED_PRODUCT' in discountedProduct) {
                                 delete discountedProduct.IS_SPECIAL_DISCOUNTED_PRODUCT;
                                 delete discountedProduct.SPECIAL_DISCOUNT;
@@ -570,6 +537,17 @@ export default {
             cart.isDropdownOpen = !cart.isDropdownOpen;
             this.carts = [...this.carts];
         },
+        canIncreaseProductQuantity(product) {
+            if (this.isBundleOffer(product)) {
+                if (this.areBuyAndFreeProductsSame(product)) {
+                    return product.STOCK_QUANTITY >= (product.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY + product.OFFER_PRODUCT_FREE_PRODUCT_QUANTITY)
+                } else {
+                    return (product.STOCK_QUANTITY >= product.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY) && (product.FREE_PRODUCT_STOCK_QUANTITY >= product.OFFER_PRODUCT_FREE_PRODUCT_QUANTITY);
+                }
+            } else {
+                return (product.STOCK_QUANTITY || 0) > 0;
+            }
+        },
         simplifyProducts(products) {
             return products.map((product) => {
                 product.CART_COUNT = product.CART_QUANTITY;
@@ -594,7 +572,7 @@ export default {
                 return product;
             });
         },
-        onChangeBranch(){
+        onChangeBranch() {
             const newCart = this.carts.find(c => !c.branch.isCurrent);
             this.setDeliveryBranch(newCart.branch);
             this.removeComparisonCarts();
@@ -607,11 +585,11 @@ export default {
     },
     mounted() {
         const currentBranch = userService.getDeliveryBranch();
-        this.carts = this.comparisonCarts.map((cart) => {
+        this.carts = this.comparisonCarts.map((cart, index) => {
             cart.branch.isCurrent = currentBranch.ID == cart.branch.ID;
             const products = cart.branch.isCurrent ? cart.products.filter(i => this.doesProductContainOffer(i)) : cart.products;
             const simplifiedProducts = this.simplifyProducts(products);
-            cart.cartProducts = this.getCalcCartProducts(simplifiedProducts);
+            cart.cartProducts = this.getCalcCartProducts(simplifiedProducts, index);
             cart.isDropdownOpen = true;
             return cart;
         })
@@ -1019,20 +997,20 @@ $soft: #f4f6f8;
             }
         }
 
-        .bottom-section{
+        .bottom-section {
             width: 100%;
             display: flex;
             flex-direction: column;
             gap: 1em;
             padding-top: .5rem;
 
-            .description{
+            .description {
                 color: #6A7282;
                 font-size: 12px;
                 font-weight: 400;
                 text-align: center;
 
-                &.hiperlink{
+                &.hiperlink {
                     color: #6AB654;
                     text-align: center;
                     text-decoration: underline;
@@ -1040,7 +1018,7 @@ $soft: #f4f6f8;
                 }
             }
 
-            .offers-section{
+            .offers-section {
                 width: 100%;
                 display: flex;
                 flex-direction: column;
@@ -1048,13 +1026,13 @@ $soft: #f4f6f8;
                 padding-bottom: .5rem;
             }
 
-            .submit-buttons{
+            .submit-buttons {
                 width: 100%;
                 display: flex;
                 justify-content: space-between;
                 gap: 1.5rem;
 
-                button{
+                button {
                     width: 50%;
                     height: 35px;
                     border-radius: 7px;
@@ -1064,7 +1042,7 @@ $soft: #f4f6f8;
                     border: none;
                     outline: none;
 
-                    &.current{
+                    &.current {
                         border: 1px solid black;
                         color: black;
                         background: transparent;

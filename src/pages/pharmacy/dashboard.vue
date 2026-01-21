@@ -443,7 +443,6 @@ export default {
             return this.$i18n.locale === 'ar';
         },
         refreshGroup(){
-            console.log(this.userLocation, 'this.user location')
             return [this.orderMode, this.userLocation, this.deliveryBranch, this.deliveryAddress];
         }
     },

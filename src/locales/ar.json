@@ -1601,5 +1601,9 @@
   "paymentMethod": "طريقة الدفع",
   "applePay": "آبل باي",
   "googlePay": "جوجل باي",
-  "picked": "تم الاستلام"
+  "picked": "تم الاستلام",
+  "eachBranchOffersNote": "يمكنك الاطلاع على العروض المتوفرة في كل فرع",
+    "createOrder": "إنشاء طلب",
+  "offerNotAvailableOnBranch": "العرض غير متوفر في هذا الفرع",
+  "removeUnavailableOffersToProceed": "يرجى إزالة العروض غير المتوفرة للمتابعة"
 }
