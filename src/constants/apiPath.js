@@ -139,6 +139,8 @@ export const apiPath = {
         initiateChat: getApiObject("post", "chat/initiate"),
         uploadAttachment: getApiObject("post", "chat/upload"),
         responses: (query) => getApiObject("get", "surveys/responses" + query),
+        completedAppointments: (query) => getApiObject("get", "completed-appointments?" + query),
+        skipCompletedAppointment: getApiObject("post", "completed-appointments/skip"),
     },
 
     promotions: {
@@ -247,6 +249,7 @@ export const apiPath = {
     },
 
     systemConfig: {
+        fetch: getApiObject("get", "dynamic-modules"),
         fetchSystemConfig: (query) => getApiObject("get", "system-settings" + query),
         encryptMrn: (mrn) => getApiObject("get", "encrypt/" + mrn),
         fetchQueueConfig: (query) => getApiObject("get", "system-settings" + query),

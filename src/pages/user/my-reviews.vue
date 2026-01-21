@@ -23,7 +23,7 @@
               </div>
               <div class="appointment-time-time">
                 {{
-                  getTimeFromDate(appointment.created_at) || "N/A"
+                  formatTime(appointment.created_at) || "N/A"
                 }}
               </div>
             </div>
@@ -139,7 +139,7 @@ export default {
 };
 </script>
 
-<style scoped>
+<style scoped lang="scss">
 .vue-star-rating :deep(.vue-star-rating-rating-text) {
   display: none !important;
 }

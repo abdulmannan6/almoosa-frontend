@@ -524,7 +524,7 @@ export default {
               groupedSlots[date] = { slots: [] };
             }
 
-            data[key].slots.forEach(({ end, start }) => {
+            ((data[key] || {}).slots || []).forEach(({ end, start }) => {
               const endDate = new Date(end);   // already in local time
               const startDate = new Date(start);
 
@@ -1179,7 +1179,7 @@ export default {
           isAllowed = false;
         }
       } else {
-        if (this.subDeliveryType === ORDER_MODES.NORMAL_DELIVERY && !isNormalDeliveryAllowed()) {
+        if (this.subDeliveryType === ORDER_MODES.NORMAL_DELIVERY && !this.isNormalDeliveryAllowed()) {
           isAllowed = false;
         } else if (this.subDeliveryType === ORDER_MODES.FAST_DELIVERY && !this.isFastDeliveryAllowed()) {
           isAllowed = false;

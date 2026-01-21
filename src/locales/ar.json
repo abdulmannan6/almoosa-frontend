@@ -236,7 +236,7 @@
     "search": "تفتيش",
     "changeLanguage": "تغيير اللغة",
     "viewProfile": "الملف التعريفي",
-    "myReviews": "مراجعاتي",
+    "myReviews": "التقييمات",
     "changePassword": "تغير كلمة المرور",
     "switchMyProfile": "قم بالتبديل إلى ملف التعريف الخاص بي",
     "oldPassword": "كلمة المرور القديمة",
@@ -303,6 +303,7 @@
     "home": "اذهب إلى المنزل",
     "View Discharge Patients": "عرض مرضى المتابعة",
     "epharmacy": "الصيدلية الإلكترونية",
+    "submodules": "الوحدات الفرعية",
     "description": {
       "Discover the best doctors in Almoosa Health Group": "اكتشف أفضل الأطباء في مجموعة الموسى الصحية",
       "View your complete upcoming appointments": "عرض كامل المواعيد القادمة الخاصة بك",
@@ -484,8 +485,8 @@
     "nationality": "الجنسية",
     "languages": "اللغات",
     "ageGroups": "الفئات العمرية للمريض",
-    "reviews": "المراجعات",
-    "viewReviews": "عرض التعليقات",
+    "reviews": "التقييمات",
+    "viewReviews": "التقييمات",
     "leaveFeedback": "اترك ملاحظاتك",
     "submit": "إرسال",
     "feedbackRequired": "يرجى إدخال ملاحظاتك",
@@ -634,13 +635,22 @@
     "taramaValidation": "تمارا تقيد المدفوعات التي تزيد عن 2000 ريال سعودي",
     "cashOnDelivery":"نقدا عند التسليم"
   },
+    "healthCareProvider": {
+    "title": "تقييم مقدّم الرعاية الصحية",
+    "text": "كيف كانت تجربتك مع مقدّم الرعاية الصحية: {doctorName}؟"
+  },
   "rating": {
     "title": "قيم طبيبنا",
-    "text": "كيف كانت تجربتك مع طبيبنا؟",
+    "text": "كيف كانت تجربتك مع {doctorName}؟",
     "success": "إرسال",
     "deny": "تخطى",
     "error": "حدد أي نجمة للمتابعة",
-    "submitted": "تم التقديم بنجاح"
+    "submitted": "تم التقديم بنجاح",
+    "enterComment": "اكتب تعليقك هنا...",
+    "commentRequired": "التعليق مطلوب",
+    "rateAndComment": "قيم وأضف تعليقًا",
+    "pleaseRateAndComment": "يرجى تقييم وإضافة تعليق",
+    "skipped": "لقد تم تخطي تقييم هذا الموعد."
   },
   "criticalCare": {
     "title": "عناية حرجة",
@@ -885,6 +895,7 @@
   "no": "لا",
   "agree": "موافقة",
   "cancel": "إلغاء",
+  "skip": "تخطى",
   "close": "إغلاق",
   "changesDone": "التغييرات التي تم حفظها بنجاح",
   "changesReverted": "تم التراجع عن التغييرات",

@@ -13,7 +13,8 @@ export default {
         userInfo: null,
         userLink: null,
         isGuest: true,
-        mainBanner: null
+        mainBanner: null,
+        subModules: [],
     },
     actions: {
         setLoading({ commit }, data) {
@@ -52,6 +53,9 @@ export default {
         },
         setUserLink({ commit }, data) {
             commit('SET_USER_LINK', data)
+        },
+          setSubModules({ commit }, data) {
+            commit("SET_SUB_MODULES", data);
         },
     },
     mutations: {
@@ -101,6 +105,9 @@ export default {
         SET_USER_LINK(state, userLink) {
             state.userLink = userLink
         },
+        SET_SUB_MODULES(state, payload) {
+            state.subModules = payload;
+        },
     },
     getters: {
         getLoading: (state) => state.loading,
@@ -113,5 +120,6 @@ export default {
         getIsGuest: (state) => state.isGuest,
         getMainBanner: (state) => state.mainBanner,
         getUserLink: (state) => state.userLink,
+        getSubModules: (state) => state.subModules,
     }
 };

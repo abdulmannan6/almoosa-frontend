@@ -50,7 +50,9 @@ export const appointmentService = {
   uploadAttachment,
   fetchSurvey,
   submitSurvey,
-  fetchSurveyResponses
+  fetchSurveyResponses,
+  getCompletedAppointments,
+  skipCompletedAppointment
 }
 
 function getUpcomingAppointemnts(id) {
@@ -463,5 +465,21 @@ function fetchSurveyResponses(query) {
   return axios({
     method: apiPath.appointment.responses(query).method,
     url: apiPath.appointment.responses(query).url,
+  })
+}
+
+function getCompletedAppointments(query) {
+
+  return axios({
+    method: apiPath.appointment.completedAppointments(query).method,
+    url: apiPath.appointment.completedAppointments(query).url,
+  })
+}  
+
+function skipCompletedAppointment(data) {
+  return axios({
+    method: apiPath.appointment.skipCompletedAppointment.method,
+    url: apiPath.appointment.skipCompletedAppointment.url,
+    data
   })
 }

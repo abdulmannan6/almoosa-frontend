@@ -17,7 +17,7 @@ export default {
         "m-star",
         this.$t("rating.success"),
         this.$t("rating.deny"),
-        doctorRatingPayload
+        // data which i have to sent in payload for submtting rating
       );
     }
     this.navigateTo("default");
