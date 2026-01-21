@@ -85,7 +85,7 @@
               </div>
             </div>
 
-            <!-- <div class="side-info pickup" v-if="
+            <div class="side-info pickup" v-if="
               subDeliveryType === 'fast_delivery' && isDescriptionAvailable(fastDeliveryDetail)
             ">
               <div class="info-icon">
@@ -102,7 +102,7 @@
                   {{ fastDeliveryCharges.VALUE_NUMERIC }}</span>
                 <span>{{ $t("will be apply") }}</span>
               </div>
-            </div> -->
+            </div>
           </div>
           <div class="pickup-time-section" v-if="showDateTimeSection()">
             <div class="heading">
