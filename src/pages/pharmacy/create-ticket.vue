@@ -57,6 +57,7 @@
 </template>
 
 <script>
+import { del } from 'vue';
 import { EPharmacyService } from '../../services';
 
 export default {

@@ -41,7 +41,7 @@
 
 <script>
 import ProductCard from '../../components/pharmacy/product-card.vue';
-import { EPharmacyService } from '../../services';
+import { EPharmacyService, userService } from '../../services';
 
 export default {
     name: 'categorized-products',
@@ -90,7 +90,10 @@ export default {
                 }).catch(() => this.isLoading = false)
         },
         getQuery() {
-            return `?${this.type === 'symptom' ? `reliefIds=${this.id}` : this.type === 'category' ? `categoryIds=${this.id}` : this.type === 'brand' ? `brandId=${this.id}` : `homeTitleId=${this.id}`}&perPage=${this.filters.limit}&page=${this.filters.page}`;
+            let query = this.getPersonalizeQuery();
+            console.log(this.type, 'tyep')
+            query += `&${this.type === 'symptom' ? 'reliefIds' : this.type === 'category' ? 'categoryIds' : this.type === 'brand' ? 'brandId' : 'homeTitleId'}=${this.id}&perPage=${this.filters.limit}&page=${this.filters.page}`;
+            return query;
         }
     }
 }

@@ -4,7 +4,6 @@
       <span class="loader"></span>
     </div>
 
-    <!-- THIS IS SEARCH BAR WTTH SEARCH ICON  -->
     <div class="filters-container-upper">
       <div class="search-box1 full-width w500">
         <div class="search-icon" @click="handleSearch">
@@ -20,7 +19,6 @@
     <div class="button-section">
       <button @click="handleOpenCreateDialog()">{{ $t('createNewTicket') }}</button>
     </div>
-
 
     <div class="table-section">
       <table>
@@ -187,7 +185,6 @@ export default {
     }
   },
   methods: {
-
     formatString(str) {
       return str
         .split('_')
@@ -620,8 +617,9 @@ export default {
     display: flex;
     align-items: center;
     justify-content: end;
+    gap: 1em;
 
-    button {
+   button {
       width: 160px;
       height: 56px;
       font-size: 16px;

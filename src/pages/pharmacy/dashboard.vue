@@ -204,7 +204,8 @@ import "swiper/dist/css/swiper.css";
 import { EPharmacyService, userService } from '../../services';
 import { Carousel, Slide } from 'vue-carousel';
 import ConsultDoctor from '../../components/pharmacy/dialogs/consult-doctor.vue';
-import { mapActions, mapGetters } from 'vuex';
+import { mapActions, mapGetters, mapState } from 'vuex';
+import { DELIVERY_TYPES } from '../../constants/epharmacy';
 export default {
     name: 'pharmacy-dashboard',
     components: {
@@ -233,7 +234,9 @@ export default {
         }
     },
     methods: {
-        ...mapActions('pharmacy', ['setHomeProducts', 'setHomeBrands', 'setHomeSymptoms', 'setHomeCategories', 'setHomeBanners']),
+        ...mapActions('pharmacy', ['setHomeProducts', 'setHomeBrands', 'setHomeSymptoms', 'setHomeCategories', 'setHomeBanners', 'setLoadingState']),
+        ...mapActions('user', ['toggleAuthDialog']),
+        ...mapActions('pharmacy', ['toggleCustomLoader']),
         goToBrandsListing() {
             this.navigateTo('Brands Listing');
         },
@@ -264,10 +267,14 @@ export default {
             this.navigateTo('Offers Listing')
         },
         getHomePageListing(preventLoader = false) {
-            let query = '';
+            let query = this.getPersonalizeQuery();
             if (!preventLoader) {
                 this.setLoadingState(true);
-                query += '?keepLoading=true'
+                if (query) {
+                    query += '&keepLoading=true';
+                } else {
+                    query = '?keepLoading=true';
+                }
             } else {
                 this.toggleCustomLoader();
             }
@@ -320,8 +327,11 @@ export default {
         },
         getAnnouncements(preventLoader = false) {
             return new Promise((resolve) => {
-                let query = '';
-                if (!preventLoader) query += '&keepLoading=true';
+                let query = this.getPersonalizeQuery();
+                if (!preventLoader){
+                    query += query ? '&keepLoading=true' : '?keepLoading=true';
+                }
+                query += `&status=1`
                 EPharmacyService.getAnnouncements(query).then((resp) => {
                     const status = resp.data.status;
                     if (status) {
@@ -337,7 +347,8 @@ export default {
         },
         getOffers(preventLoader = false) {
             return new Promise((resolve) => {
-                let query = `?page=1&perPage=8`;
+                let query = this.getPersonalizeQuery();
+                query += query ? `&page=1&perPage=8` : `?page=1&perPage=8`;
                 if (!preventLoader) query += '&keepLoading=true';
                 EPharmacyService.getOffers(query).then((resp) => {
                     const status = resp.data.status;
@@ -385,18 +396,16 @@ export default {
                     this.startSlider();
                 }
             });
+        },
+        refreshHomePage() {
+            this.getBannersData();
+            this.getHomePageListing();
         }
-
     },
     mounted() {
-        console.log(this.homeSymptoms, 'home symptoms');
-        console.log(this.homeBrands, 'home brands');
-        console.log(this.homeCategories, 'home categories');
-        console.log(this.offers, 'this.offers');
         if (this.homeSymptoms && this.homeSymptoms.length) {
             this.symptoms = [...this.homeSymptoms];
             this.getSymptoms(true);
-            console.log('setting loading state', this.getLoading);
             this.setLoadingState(false);
         } else {
             this.getSymptoms();
@@ -428,14 +437,19 @@ export default {
     },
 
     computed: {
-        ...mapGetters('pharmacy', ['homeProducts', 'homeBrands', 'homeSymptoms', 'homeCategories', 'homeBanners']),
+        ...mapGetters('pharmacy', ['homeProducts', 'homeBrands', 'homeSymptoms', 'homeCategories', 'homeBanners', 'orderMode', 'userLocation', 'deliveryBranch', 'deliveryAddress']),
+        ...mapState('pharmacy', ['openAuthDialog']),
         isRTL() {
             return this.$i18n.locale === 'ar';
+        },
+        refreshGroup(){
+            return [this.orderMode, this.userLocation, this.deliveryBranch, this.deliveryAddress];
         }
     },
-
-    beforeDestroy() {
-        clearInterval(this.intervalId);
+    watch: {
+        refreshGroup() {
+            this.refreshHomePage();
+        }
     },
 }
 </script>

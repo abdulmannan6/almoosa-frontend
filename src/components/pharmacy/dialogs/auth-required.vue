@@ -5,7 +5,7 @@
                 <div class="header-section">
                     <div class="heading">
                         <span>{{ $t('authRequired') }}</span>
-                    </div>
+                    </div> 
                 </div>
                 <form>
                     <div class="message">
@@ -59,6 +59,7 @@ export default {
     left: 0;
     padding: 0 1em;
     background: rgba(0, 0, 0, 0.3);
+    z-index: 1000000;
 
     @media screen and (max-width:490px) {
         width: 100%;
