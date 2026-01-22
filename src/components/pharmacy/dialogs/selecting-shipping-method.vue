@@ -63,7 +63,7 @@
                 </span>
               </span>
               <span class="right">
-                <div class="distance">
+                <div class="distance" v-if="hasLocationPermission">
                   {{ item.DISTANCE_KM }} {{ $t('km') }}
                 </div>
               </span>
@@ -72,7 +72,7 @@
               <span class="text">
                 {{ getLangSpecifiedString(item.CITY.NAME_EN, item.CITY.NAME_AR) }}
               </span>
-              <span class="far-note" v-if="item.IS_FAR">{{ $t('thisBranchIsTooFarFromYourLocation') }}</span>
+              <span class="far-note" v-if="item.IS_FAR && hasLocationPermission">{{ $t('thisBranchIsTooFarFromYourLocation') }}</span>
             </div>
             <!-- <span class="check" aria-hidden="true">
               <svg viewBox="0 0 24 24">
@@ -164,33 +164,55 @@ export default {
       }
     },
     getLocation() {
-      if (!navigator || !navigator.geolocation) return;
       navigator.geolocation.getCurrentPosition(
         ({ coords }) => {
-          console.log(coords, 'coordinates')
           const { latitude, longitude } = coords;
           this.userLocation.lat = latitude;
           this.userLocation.long = longitude;
-          this.fetchBranchesByCoords();
+          // this.fetchBranchesByCoords();
+          this.getBranchesList();
         },
         (err) => {
+          this.getBranchesList();
           console.log(err, 'error');
-          this.warningToast(this.$t('permissionNotGranted'));
+          // this.warningToast(this.$t('permissionNotGranted'));
         },
         { enableHighAccuracy: false, timeout: 30000, maximumAge: 60000 }
       );
     },
     fetchBranchesByCoords() {
+      this.isLoading = true;
+      this.getBranchesList();
+      // EPharmacyService.getBranches(query)
+      //   .then((resp) => {
+      //     const { status, data = {} } = resp.data || {};
+      //     if (status) {
+      //       const { branches: items = [], pickup_distance = 0 } = data || {};
+      //       this.pickupDistanceLimit = pickup_distance;
+      //       this.branches = items.map(i => ({ ...i, DISTANCE_KM: i.DISTANCE_KM.toFixed(2), IS_FAR: !this.isPickupBranchWithinRange(i) }));
+      //     }
+      //   }).finally(() => {
+      //     this.isLoading = false;
+      //   })
+    },
+    getBranchesList() {
       const { lat, long } = this.userLocation;
-      const query = `?lat=${lat}&long=${long}`;
-      this.isLoading = true
+      let query = '';
+      if (this.hasLocationPermission) {
+        query = `?lat=${lat}&long=${long}`;
+      }
+      this.isLoading = true;
       EPharmacyService.getBranches(query)
         .then((resp) => {
           const { status, data = {} } = resp.data || {};
           if (status) {
             const { branches: items = [], pickup_distance = 0 } = data || {};
             this.pickupDistanceLimit = pickup_distance;
-            this.branches = items.map(i => ({ ...i, DISTANCE_KM: i.DISTANCE_KM.toFixed(2), IS_FAR: !this.isPickupBranchWithinRange(i) }));
+            if (this.hasLocationPermission) {
+              this.branches = items.map(i => ({ ...i, DISTANCE_KM: i.DISTANCE_KM.toFixed(2), IS_FAR: !this.isPickupBranchWithinRange(i) }));
+            } else {
+              this.branches = items;
+            }
           }
         }).finally(() => {
           this.isLoading = false;
@@ -345,13 +367,9 @@ export default {
         const { status = false, data = {} } = response.data || {};
         if (status) {
           const { branches: items = [] } = data || {};
-          console.log(items, 'items');
-          // this.pickupDistanceLimit = pickup_distance;
           if (items.length) {
             if (items.length == 1) {
               const branch = items[0];
-              console.log(branch, 'branch');
-              console.log(items.length, 'got into 1');
               if (branch.IS_CENTRALIZED) {
                 return branch;
               } else {
@@ -396,7 +414,11 @@ export default {
     },
     deliveryTypes() {
       return DELIVERY_TYPES
-    }
+    },
+    hasLocationPermission() {
+      const { lat, long } = this.userLocation;
+      return lat && long;
+    },
   },
   mounted() {
     const selectedMode = userService.getOrderMode();

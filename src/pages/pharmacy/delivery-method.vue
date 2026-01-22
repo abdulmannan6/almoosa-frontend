@@ -77,7 +77,9 @@
                       !isFastDeliveryAllowed()) || (option.title === 'regular-pickup' && !isRegularPickupAllowed()) || (option.title === 'normal-delivery' && !isNormalDeliveryAllowed())),
               }" @click="onSubDeliveryTypeChange(option)">
                 <div class="radio-field">
-                  <input type="radio" :checked="subDeliveryType === option.value" />
+                  <input type="radio" :checked="subDeliveryType === option.value" :disabled="((option.title === 'pickup-now' && !isPickupNowAllowed()) ||
+                    (option.title === 'fast-delivery' &&
+                      !isFastDeliveryAllowed()) || (option.title === 'regular-pickup' && !isRegularPickupAllowed()) || (option.title === 'normal-delivery' && !isNormalDeliveryAllowed()))" />
                 </div>
                 <div class="option-title">
                   <span>{{ $t(option.title) }}</span>

@@ -65,7 +65,10 @@ export const userService = {
     getDeliveryBranch,
     getUserLocation,
     setUserLocation,
-    removeUserLocation
+    removeUserLocation,
+    setPickupBranches,
+    getPickupBranches,
+    removePickupBranches
 };
 
 import axios from "axios";
@@ -87,6 +90,7 @@ const guestIdKey = 'guestId'
 const orderModeKey = 'orderMode';
 const deliveryBranchKey = 'branchAddress';
 const userLocation = 'userLocation';
+const pickupBranches = 'pickupBranches'
 
 let userDataStorage = sessionStorage;
 let cachedFingerprint;
@@ -423,6 +427,23 @@ function removeUserLocation() {
 function getUserLocation() {
     const location = userDataStorage.getItem(userLocation);
     return location ? JSON.parse(location) : location;
+}
+
+function setPickupBranches(branches){
+    userDataStorage.setItem(pickupBranches, JSON.stringify(branches));
+}
+
+function getPickupBranches(){
+    const branches = userDataStorage.getItem(pickupBranches);
+    try{
+        return JSON.parse(branches);
+    }catch(e){
+        return []
+    }
+}
+
+function removePickupBranches(){
+    userDataStorage.setItem(pickupBranches, []);
 }
 
 function getUnreadMessage(query) {
