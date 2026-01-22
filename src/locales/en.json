@@ -303,6 +303,7 @@
     "home": "Go To Home",
     "View Discharge Patients": "View Follow-up Patients",
     "epharmacy": "E-Pharmacy",
+    "submodules": "Sub-Modules",
     "description": {
       "Discover the best doctors in Almoosa Health Group": "Discover the best doctors in Almoosa Health Group",
       "View your complete upcoming appointments": "View your complete upcoming appointments",
@@ -473,6 +474,7 @@
     "fromTimePastError": "The 'From' time cannot be earlier than the current time.",
     "toTimePastError": "The 'To' time cannot be earlier than the current time."
   },
+  
   "doctorDetail": {
     "tabs": {
       "booking": "Booking Details",
@@ -483,6 +485,7 @@
       "noData": "No timeslots available",
       "notSelected": "Please select a timeslot"
     },
+    
     "aboutDoctor": "About Doctor",
     "degree": "Degree",
     "expertise": "Areas of expertise",
@@ -643,13 +646,22 @@
     "orderPlacedSuccess": "Order Placed Successfully",
     "orderPlacedSuccessText": "Your order has been placed successfully"
   },
+  "healthCareProvider": {
+    "title": "Rate Our Health Care Provider",
+    "text": "How was your experience with our health care provider: {doctorName}?"
+  },
   "rating": {
     "title": "Rate Our Physician",
-    "text": "How was your experience with our physician?",
+    "text": "How was your experience with our {doctorName}?",
     "success": "Submit",
     "deny": "Skip",
     "error": "Select any star to continue",
-    "submitted": "Rating Submitted Successfully"
+    "submitted": "Rating Submitted Successfully",
+    "enterComment": "Enter your comment here...",
+    "commentRequired": "Please enter your comment before submitting.",
+    "rateAndComment": "Rate and Comment",
+    "pleaseRateAndComment": "Please rate and add a comment.",
+    "skipped": "You have skipped rating for this appointment."
   },
   "criticalCare": {
     "title": "Critical Patients",
@@ -894,6 +906,7 @@
   "yes": "Yes",
   "no": "No",
   "cancel": "Cancel",
+  "skip": "Skip",
   "agree": "Agree",
   "close": "Close",
   "changesDone": "Changes saved successfully",
@@ -1485,8 +1498,6 @@
 "keepCurrentBranch": "Keep Current Branch",
 "changeAnyway": "Change Anyway",
 "thisBranchIsTooFarFromYourLocation": "This Branch is too far from your current location",
-"eachBranchOffersNote": "You can which offers are available in each branch",
-"viewAllBranchOffers": "View all branch offers",
 "supportComplaints":"Support & Complaints",
 "pharmacyChatSupport": "Pharmacy Chat Support",
 "requestOrder":"Request Order",
@@ -1503,13 +1514,14 @@
 "selectOne": "Select One",
 "attention": "Attention",
 "createOrder": "Create Order",
-"offerNotAvailableOnBranch": "Offer is not available on this branch",
-"removeUnavailableOffersToProceed": "Please remove unavailable offers to proceed",
 "customerReview": "Customer Reviews",
 "viewAll":"View All",
 "showMore": "Show More",
 "paymentMethod": "Payment Method",
 "applePay": "Apple Pay",
 "googlePay": "Google Pay",
-"picked": "Picked"
+"eachBranchOffersNote": "You can view which offers are available in each branch",
+"viewAllBranchOffers": "View all branch offers",
+"offerNotAvailableOnBranch": "Offer is not available on this branch",
+"removeUnavailableOffersToProceed": "Please remove unavailable offers to proceed"
 }

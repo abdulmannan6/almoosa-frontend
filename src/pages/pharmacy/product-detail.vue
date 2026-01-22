@@ -53,12 +53,14 @@
                 </div>
               </div>
             </div>
-            <div class="offer-section" v-if="product.OFFER_TYPE && product.OFFER_ID">
-              <div class="offer-icon">
-                <img src="../../assets/images/pharmacy/offer-icon.svg">
-              </div>
-              <div class="offer-detail" v-html="offerTitle()" :class="{ link: canGoToOffer() }"
-                @click="goToOfferDetail"></div>
+            <div class="offer-section">
+              <template v-if="product.OFFER_TYPE && product.OFFER_ID">
+                <div class="offer-icon">
+                  <img src="../../assets/images/pharmacy/offer-icon.svg">
+                </div>
+                <div class="offer-detail" v-html="offerTitle()" :class="{ link: canGoToOffer() }"
+                  @click="goToOfferDetail"></div>
+              </template>
               <div class="branches-button" v-if="showBranchesBtn()">
                 <button @click="toggleBranchesDialog">
                   {{ $t('branchWithOffer') }}
@@ -238,13 +240,16 @@
         <Reviews @onClose="handleCloseReviewDialog($event)" :product="product" />
       </template>
 
+      </div>
     </div>
-  </div>
+    <template v-if="showBranchesPopup">
+      <OfferBranches :branches="product.OFFER_BRANCHES" @onClose="toggleBranchesDialog" />
+    </template>
 </template>
 
 <script>
 import ProductCard from "../../components/pharmacy/product-card.vue";
-import { mapActions } from "vuex";
+import { mapActions, mapGetters } from "vuex";
 import { EPharmacyService, userService } from "../../services";
 import { APP_LANGUAGES, DELIVERY_TYPES, OFFER_TYPES } from "../../constants/epharmacy";
 import ShimmerProductCard from "../../components/pharmacy/shimmer-product-card.vue";
@@ -347,7 +352,7 @@ export default {
     },
     showBranchesBtn() {
       const orderMode = userService.getOrderMode();
-      return orderMode == DELIVERY_TYPES.PICKUP;
+      return orderMode == DELIVERY_TYPES.PICKUP && (this.product.OFFER_BRANCHES || []).length;
     },
     offerTitle() {
       if (this.product.OFFER_TYPE === OFFER_TYPES.FLAT_DISCOUNT) {
@@ -402,11 +407,18 @@ export default {
     showBrand() {
       return this.product.PRODUCT_BRAND_NAME_EN || this.product.PRODUCT_BRAND_NAME_AR
     },
-    handleBuyNow() {
+ handleBuyNow() {
       if (this.product.PRODUCT_IS_PRE_ORDER_ITEM) {
         this.goToCartPage(this.product.PRODUCT_ID);
       } else {
-        this.increaseProductQuantity(true, true);
+          // If no quantity added yet, add 1 to cart first
+    if (!this.product.CART_COUNT || this.product.CART_COUNT === 0) {
+      this.increaseProductQuantity(true, true);
+    } else {
+      // Already has quantity, just go to cart
+      this.goToCartPage(this.product.PRODUCT_ID);
+    }
+
       }
     },
     isLimitedStock() {
@@ -787,6 +799,7 @@ export default {
     }
   },
   computed: {
+    ...mapGetters('pharmacy', ['orderMode', 'userLocation', 'deliveryBranch', 'deliveryAddress']),
     productsData() {
       return this.product.status === "pre-order"
         ? this.pre_order_products
@@ -869,6 +882,9 @@ export default {
 
       return `${this.formatProductPrice(price)}`;
     },
+    refreshGroup() {
+      return [this.orderMode, this.userLocation, this.deliveryBranch, this.deliveryAddress];
+    }
   },
   watch: {
     "$route.query"(query) {
@@ -878,6 +894,11 @@ export default {
       this.getRelatedProducts();
       if (userService.isAuthenticatedUser()) this.viewProductDetail();
     },
+    refreshGroup() {
+      this.product = {};
+      this.getProductDetail();
+      this.getRelatedProducts();
+    }
   },
   mounted() {
     this.productId = this.$route.query.id;

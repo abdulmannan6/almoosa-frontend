@@ -85,7 +85,7 @@
               </div>
             </div>
 
-            <!-- <div class="side-info pickup" v-if="
+            <div class="side-info pickup" v-if="
               subDeliveryType === 'fast_delivery' && isDescriptionAvailable(fastDeliveryDetail)
             ">
               <div class="info-icon">
@@ -102,7 +102,7 @@
                   {{ fastDeliveryCharges.VALUE_NUMERIC }}</span>
                 <span>{{ $t("will be apply") }}</span>
               </div>
-            </div> -->
+            </div>
           </div>
           <div class="pickup-time-section" v-if="showDateTimeSection()">
             <div class="heading">
@@ -542,7 +542,7 @@ export default {
               groupedSlots[date] = { slots: [] };
             }
 
-            data[key].slots.forEach(({ end, start }) => {
+            ((data[key] || {}).slots || []).forEach(({ end, start }) => {
               const endDate = new Date(end);   // already in local time
               const startDate = new Date(start);
 
@@ -769,6 +769,10 @@ export default {
       }
 
       this.subDeliveryType = subDeliveryType.value;
+      const slots = ['regular_pickup', 'normal_delivery'];
+      if(slots.includes(this.subDeliveryType)){
+        this.getOrderSlots();
+      }
       this.order.time = "";
       this.order.date = "";
       this.selectedDate = '';
@@ -1222,7 +1226,7 @@ export default {
           isAllowed = false;
         }
       } else {
-        if (this.subDeliveryType === ORDER_MODES.NORMAL_DELIVERY && !isNormalDeliveryAllowed()) {
+        if (this.subDeliveryType === ORDER_MODES.NORMAL_DELIVERY && !this.isNormalDeliveryAllowed()) {
           isAllowed = false;
         } else if (this.subDeliveryType === ORDER_MODES.FAST_DELIVERY && !this.isFastDeliveryAllowed()) {
           isAllowed = false;
@@ -1618,6 +1622,7 @@ export default {
       this.deliveryType = orderMode;
     },
     onPageLoad() {
+      this.subDeliveryType = ''
       const branch = userService.getDeliveryBranch();
       if (branch) {
         this.populateOrderMode();
@@ -1634,6 +1639,7 @@ export default {
         if (query.subDeliveryType) {
           this.subDeliveryType = query.subDeliveryType;
           orderDataToSaveFromQuery.subDeliveryType = this.subDeliveryType;
+          this.getOrderSlots();
         }
         // if (query.time) {
         //   this.order.time = query.time;
@@ -1682,7 +1688,7 @@ export default {
           this.$router.back();
         }
 
-        this.getOrderSlots();
+        // this.getOrderSlots();
       } else {
         const orderMode = userService.getOrderMode();
         if (orderMode === DELIVERY_TYPES.HOME_DELIVERY) {

@@ -3,9 +3,10 @@
     <template v-if="isDoctor">
       <div class="consultation-section page-body-container">
         <div class="consultation-section--blocks no-sub-title gap-modifier">
-          <div class="consultation-section--blocks--single large secondary custom-secondary custom-width"
+          <div
+            class="consultation-section--blocks--single large secondary custom-secondary custom-width"
             @click="navigateTo('Upcoming Appointment', { method: 'online' })"
-            >
+          >
             <div class="title">
               {{ $t("modules.View Appointments") }}
               <div class="sub-title">
@@ -20,8 +21,10 @@
               <calendar-fill-svg />
             </div>
           </div>
-          <div class="consultation-section--blocks--single large primary custom-primary custom-width"
-            @click="navigateTo('InPatients')">
+          <div
+            class="consultation-section--blocks--single large primary custom-primary custom-width"
+            @click="navigateTo('InPatients')"
+          >
             <div class="title">
               {{ $t("modules.View Inpatients") }}
               <div class="sub-title">
@@ -34,15 +37,17 @@
               <hospital-svg />
             </div>
           </div>
-          <div 
-          class="consultation-section--blocks--single large secondary custom-secondary custom-width"
+          <div
+            class="consultation-section--blocks--single large secondary custom-secondary custom-width"
             @click="navigateTo('Discharge Patients')"
-            >
+          >
             <div class="title">
               {{ $t("modules.View Discharge Patients") }}
               <div class="sub-title">
                 {{
-                  $t("modules.description.View your all discharge patients data here")
+                  $t(
+                    "modules.description.View your all discharge patients data here"
+                  )
                 }}
               </div>
             </div>
@@ -50,10 +55,10 @@
               <discharge-svg />
             </div>
           </div>
-          <div 
-          class="consultation-section--blocks--single large tertiary custom-tertiary custom-width"
+          <div
+            class="consultation-section--blocks--single large tertiary custom-tertiary custom-width"
             @click="navigateTo('Critical Results')"
-            >
+          >
             <div class="title">
               {{ $t("modules.Critical Results") }}
               <div class="sub-title">
@@ -68,8 +73,10 @@
               <shield-svg />
             </div>
           </div>
-          <div class="consultation-section--blocks--single large tertiary custom-tertiary custom-width"
-            @click="navigateTo('Ovr')">
+          <div
+            class="consultation-section--blocks--single large tertiary custom-tertiary custom-width"
+            @click="navigateTo('Ovr')"
+          >
             <div class="title">
               {{ $t("modules.Ovr") }}
               <div class="sub-title">
@@ -81,6 +88,31 @@
             <div class="icon small-icon png-sizing">
               <!-- <ovr-module-svg /> -->
               <img src="../assets/images/ovr-icon.png" alt="" />
+            </div>
+          </div>
+        </div>
+        <div class="consultation-section standard-width large">
+          <div class="consultation-section--blocks">
+            <div
+              v-for="module in filteredModules"
+              :key="'module-' + module.id"
+              class="consultation-section--blocks--single"
+              :class="{
+                'parent-active':
+                  module.children &&
+                  module.children.length &&
+                  openParentId === module.id,
+              }"
+              @click="toggleParent(module)"
+            >
+              <div class="title">{{ module.title }}</div>
+              <div class="icon icon-width">
+                <img
+                  v-if="module.icon"
+                  :src="module.icon"
+                  class="dashboard-icon"
+                />
+              </div>
             </div>
           </div>
         </div>
@@ -104,8 +136,11 @@
           <b-card header-tag="div" no-body class="ash-card card-wizard">
             <b-card-body class="py-0 px-3">
               <div class="appointment-list">
-                <div class="appointment-list-item" v-for="appointment in todayAppointments"
-                  :key="'upcoming-appointment-id' + appointment.id">
+                <div
+                  class="appointment-list-item"
+                  v-for="appointment in todayAppointments"
+                  :key="'upcoming-appointment-id' + appointment.id"
+                >
                   <div class="appointment-time">
                     <div class="appointment-time-day">
                       {{ getDate(appointment.booked_date) }}
@@ -131,7 +166,7 @@
                           {{
                             appointment.start_time
                               ? getTimeFromDate(appointment.start_time, true) +
-                              " - "
+                                " - "
                               : ""
                           }}
                           {{
@@ -146,13 +181,17 @@
                           )
                         }}
                       </div>
-                      <button class="btn btn-primary start-call-button" v-if="
-                        appointment.type &&
-                        appointment.status &&
-                        appointment.is_appt_billed &&
-                        appointment.type.toLowerCase() == 'virtual' &&
-                        appointment.status.toLowerCase() == 'paid'
-                      " @click="makeCall(appointment)">
+                      <button
+                        class="btn btn-primary start-call-button"
+                        v-if="
+                          appointment.type &&
+                          appointment.status &&
+                          appointment.is_appt_billed &&
+                          appointment.type.toLowerCase() == 'virtual' &&
+                          appointment.status.toLowerCase() == 'paid'
+                        "
+                        @click="makeCall(appointment)"
+                      >
                         {{ $t("startCall") }}
                       </button>
                     </div>
@@ -171,10 +210,14 @@
             <swiper class="swiper" :options="swiperOption" :slides-per-view="1">
               <swiper-slide v-for="slide in banners" :key="'slide-' + slide.id">
                 <div class="carousel-item active">
-                  <div class="login-dashboard-slide" :style="'--background-image-url:url(' +
-                    getImageUrl(slide.image) +
-                    ')'
-                    ">
+                  <div
+                    class="login-dashboard-slide"
+                    :style="
+                      '--background-image-url:url(' +
+                      getImageUrl(slide.image) +
+                      ')'
+                    "
+                  >
                     <div class="login-dashboard-slide--content">
                       <pre>{{ slide[getLocaleKey("text")] }}</pre>
                     </div>
@@ -186,10 +229,14 @@
           </div>
         </div>
         <div class="consultation-section standard-width">
-          <div class="consultation-section--blocks three no-sub-title justify-content-center"
-            :class="{ one: getUserInfo.isDependent }">
-            <div class="consultation-section--blocks--single large secondary flex-column-reverse"
-              @click="navigateTo('Pharmacy Dashboard')">
+          <div
+            class="consultation-section--blocks three no-sub-title justify-content-center"
+            :class="{ one: getUserInfo.isDependent }"
+          >
+            <div
+              class="consultation-section--blocks--single large secondary flex-column-reverse"
+              @click="navigateTo('Pharmacy Dashboard')"
+            >
               <div class="title">
                 {{ $t("epharmacy") }}
               </div>
@@ -197,8 +244,10 @@
                 <pharmacy-svg />
               </div>
             </div>
-            <div class="consultation-section--blocks--single large primary flex-column-reverse"
-              @click="handleOpenConsultDialog()">
+            <div
+              class="consultation-section--blocks--single large primary flex-column-reverse"
+              @click="handleOpenConsultDialog()"
+            >
               <div class="title">
                 {{ $t("modules.Consultation") }}
                 <div class="sub-title">
@@ -232,8 +281,10 @@
                 <remote-consultation-svg />
               </div>
             </div> -->
-            <div class="consultation-section--blocks--single large tertiary flex-column-reverse"
-              @click="onSpotConsultation()">
+            <div
+              class="consultation-section--blocks--single large tertiary flex-column-reverse"
+              @click="onSpotConsultation()"
+            >
               <div class="title custom-color">
                 {{ $t("modules.RRT Consultations") }}
                 <div class="sub-title">
@@ -280,11 +331,13 @@
         </div>
         <div class="consultation-section--blocks">
           <template v-for="(item, index) in dashboardItems">
-            <div 
-            v-if="shouldShowItem(item)" class="consultation-section--blocks--single"
-              :class="{ uniques: item.unique }" 
-              :key="'dashboard-item-' + index" 
-              @click="handleItemClick(item)">
+            <div
+              v-if="shouldShowItem(item)"
+              class="consultation-section--blocks--single"
+              :class="{ uniques: item.unique }"
+              :key="'dashboard-item-' + index"
+              @click="handleItemClick(item)"
+            >
               <div v-if="item.unique" class="new-badge">
                 <new-badge-svg />
               </div>
@@ -297,7 +350,64 @@
               </div>
             </div>
           </template>
+
+          <!-- Parent Modules -->
+          <div
+            v-for="module in filteredModules"
+            :key="'module-' + module.id"
+            class="consultation-section--blocks--single"
+            :class="{
+              'parent-active':
+                module.children &&
+                module.children.length &&
+                openParentId === module.id,
+            }"
+            @click="toggleParent(module)"
+          >
+            <div class="title">{{ module.title }}</div>
+            <div class="icon icon-width">
+              <img
+                v-if="module.icon"
+                :src="module.icon"
+                class="dashboard-icon"
+              />
+            </div>
+          </div>
         </div>
+
+        <!-- Render children outside the parent -->
+        <!-- <div
+          v-if="openParentId && getOpenParentChildren.length"
+          class="flex mt-3 "
+        >
+          <hr />
+          <div class="sub-module-title">
+            <i class="fa fa-solid fa-folder"></i>
+            {{
+              $t(
+                "modules.submodules"
+              )
+            }}
+          </div>
+
+          <div class="children-section consultation-section--blocks mt-2">
+            <div
+              v-for="child in getOpenParentChildren"
+              :key="'child-' + child.id"
+              class="consultation-section--blocks--single child-module"
+              @click="onChildClick(child)"
+            >
+              <div class="title">{{ child.title }}</div>
+              <div class="icon icon-width">
+                <img
+                  v-if="child.icon"
+                  :src="child.icon"
+                  class="dashboard-icon"
+                />
+              </div>
+            </div>
+          </div>
+        </div> -->
       </div>
     </template>
     <queue-system-modal />
@@ -324,7 +434,7 @@ export default {
     swiper,
     swiperSlide,
     "queue-system-modal": queueSystemModal,
-    ConsultDoctor
+    ConsultDoctor,
   },
   data() {
     return {
@@ -517,10 +627,13 @@ export default {
       showSlider: false,
       ticketData: null,
       babyCamConfig: null,
-      openConsultDialog: false
+      openConsultDialog: false,
+      modulesList: [], 
+      openParentId: null, 
     };
   },
   mounted() {
+    this.fetchModules();
     if (localStorage.getItem("url")) {
       this.navigateTo(localStorage.getItem("url"), {
         method: this.getBookingMethod,
@@ -544,10 +657,32 @@ export default {
     } else {
       console.log("No route found in localStorage");
     }
+    this.fetchCompletedAppointments();
   },
   computed: {
     ...mapGetters("user", ["getUserInfo", "getMainBanner"]),
     ...mapGetters("appointment", ["getBookingMethod", "getTicketData"]),
+    getOpenParentChildren() {
+      const parent = this.modulesList.find((m) => m.id === this.openParentId);
+      return parent && parent.children ? parent.children : [];
+    },
+    filteredModules() {
+      return this.modulesList.filter((module) => {
+        if (!module.is_visible) return false; 
+
+        if (this.isDoctor) {
+          return (
+            module.portal_type === "DOCTOR" ||
+            module.portal_type === "BOTH"
+          );
+        } else {
+          return (
+            module.portal_type === "PATIENT" ||
+            module.portal_type === "BOTH"
+          );
+        }
+      });
+    },
   },
   methods: {
     ...mapActions("appointment", [
@@ -562,8 +697,68 @@ export default {
       if (item.link === "Baby Cam") {
         return item.show;
       }
-      return !(this.getUserInfo.isDependent ^ item.dependentComponents) &&
-        item.show !== false;
+      return (
+        !(this.getUserInfo.isDependent ^ item.dependentComponents) &&
+        item.show !== false
+      );
+    },
+    fetchModules() {
+      systemConfigService.fetchModule().then(
+        (response) => {
+          if (response.data.status) {
+            let data = response.data.data.items;
+            this.modulesList = this.parseModules(data);
+          } else {
+            this.failureToast(response.data.messsage);
+          }
+        },
+        (error) => {
+          if (!this.isAPIAborted(error))
+            this.failureToast(
+              error.response &&
+                error.response.data &&
+                error.response.data.message
+            );
+        }
+      );
+    },
+    parseModules(data) {
+      return data
+        .filter((m) => m.is_visible)
+        .map((module) => ({
+          id: module.id,
+          title: this.$i18n.locale === "ar" ? module.name_ar : module.name,
+          url: module.url,
+          portal_type: module.portal_type,
+          is_visible: module.is_visible,
+          icon: module.icon.path ? this.getImageUrl(module.icon) : null,
+          children:
+            module.children.map((child) => ({
+              id: child.id,
+              title: this.$i18n.locale === "ar" ? child.name_ar : child.name,
+              url: child.url,
+              is_visible: child.is_visible,
+              icon: child.icon.path ? this.getImageUrl(child.icon) : null,
+            })) || [],
+        }));
+    },
+    toggleParent(module) {
+      if (module.children && module.children.length) {
+        this.setSubModules(module.children);
+
+        console.log(module);
+        this.$router.push({ name: "Sub Module" });
+      } else {
+        this.loadIframe(module.url);
+      }
+    },
+    onChildClick(child) {
+      this.loadIframe(child.url);
+    },
+
+    loadIframe(url) {
+      this.setUserLink(url);
+      this.$router.push({ name: "Module Iframe" });
     },
     handleItemClick(item) {
       switch (item.link) {
@@ -590,7 +785,7 @@ export default {
     handleCloseConsultDialog() {
       this.openConsultDialog = false;
     },
-    ...mapActions("user", ["setMainBanner", "setUserLink"]),
+    ...mapActions("user", ["setMainBanner", "setUserLink", "setSubModules"]),
     fetchBanner() {
       if (!this.getMainBanner) {
         let query = "?type=MAIN";
@@ -609,8 +804,8 @@ export default {
             if (!this.isAPIAborted(error))
               this.failureToast(
                 error.response &&
-                error.response.data &&
-                error.response.data.message
+                  error.response.data &&
+                  error.response.data.message
               );
             console.error(error);
           }
@@ -632,8 +827,8 @@ export default {
             if (!this.isAPIAborted(error))
               this.failureToast(
                 error.response &&
-                error.response.data &&
-                error.response.data.message
+                  error.response.data &&
+                  error.response.data.message
               );
             console.error(error);
           }
@@ -652,6 +847,47 @@ export default {
     findASpecialist(type) {
       this.navigateTo("Find Specialist", { method: type });
     },
+    fetchCompletedAppointments() {
+      const payload = `mrn=${this.getUserInfo.mrn_number}`;
+
+      appointmentService.getCompletedAppointments(payload).then(
+        (res) => {
+          if (res.data.status && res.data.data.items.length) {
+            this.completedAppointments = res.data.data.items;
+            console.log("API response data:", res.data);
+
+            const firstItem = this.completedAppointments[0];
+            const doctorRatingPayload = {
+              user_id: this.getUserInfo.id,
+              rated_user_id: firstItem.doctor_id,
+              appointment_id: firstItem.appointment_id,
+            };
+
+            const doctorNamePayload = {
+              en: firstItem.doctor_name_en,
+              ar: firstItem.doctor_name_ar,
+            };
+
+            this.ratingIconCommentModal(
+              this.$t("healthCareProvider.title"),
+              this.$t("healthCareProvider.text"),
+              "m-star",
+              this.$t("rating.success"),
+              this.$t("rating.deny"),
+              doctorRatingPayload,
+              doctorNamePayload
+            );
+          } else {
+            this.completedAppointments = [];
+          }
+        },
+        (error) => {
+          this.completedAppointments = [];
+          console.error(error);
+        }
+      );
+    },
+
     getTodayAppointment() {
       appointmentService.getTodayAppointment(this.getUserInfo.id).then(
         (res) => {
@@ -678,7 +914,6 @@ export default {
       this.navigateTo("Connect Zoom Native");
     },
     async checkUserEligibility() {
-      console.log("Checking user eligibility for chat");
       const mrn = this.getUserInfo.mrn_number;
       try {
         const query = `?mrn_number=${mrn}`;
@@ -720,8 +955,8 @@ export default {
           if (!this.isAPIAborted(error))
             this.failureToast(
               error.response &&
-              error.response.data &&
-              error.response.data.message
+                error.response.data &&
+                error.response.data.message
             );
         }
       );
@@ -746,8 +981,8 @@ export default {
           if (!this.isAPIAborted(error))
             this.failureToast(
               error.response &&
-              error.response.data &&
-              error.response.data.message
+                error.response.data &&
+                error.response.data.message
             );
         }
       );
@@ -771,8 +1006,8 @@ export default {
           if (!this.isAPIAborted(error))
             this.failureToast(
               error.response &&
-              error.response.data &&
-              error.response.data.message
+                error.response.data &&
+                error.response.data.message
             );
         }
       );
@@ -791,7 +1026,6 @@ export default {
       if (babyCamItem) {
         if (is_active && (gender === "Both" || gender === userGender)) {
           const url = link.replace("{patient_id}", this.getUserInfo.mrn_number);
-          console.log("url is:", url)
           this.setUserLink(url);
           babyCamItem.show = true;
         } else {
@@ -967,7 +1201,26 @@ export default {
   color: #dc3545 !important;
 }
 
-.png-sizing>img {
+.png-sizing > img {
   height: 4rem;
+}
+
+.parent-active {
+  background-color: #eff4ff;
+  transition: background-color 0.3s;
+}
+
+.icon-width > img {
+  width: 80px;
+}
+
+.sub-module-title {
+  color: #2b4366;
+  font-size: 1.5rem;
+}
+
+.submodule-container {
+  flex-wrap: wrap;
+  flex-direction: column;
 }
 </style>

@@ -10,7 +10,7 @@
       </div>
     </div>
 
-    <div class="before-search">
+    <div class="before-search" v-if="!isPreOrderCase">
       <div class="shipping-trigger" @click="handleOpenOrderModeDialog" :dir="direction">
         <span class="loc-icon" aria-hidden="true"></span>
         <span class="label">{{ getShippingLabel() }}</span>
@@ -439,6 +439,18 @@ export default {
         this.getUserInfo.loyality_points * this.loyaltyPointsConfig.factor
       ).toFixed(2);
     },
+    isPreOrderCase() {
+      // Check if current route is ADD_TO_CART or MAP_ORDER and has productId in query (pre-order case)
+      const isPreOrderRoute = this.$route.name === ROUTE_NAMES.ADD_TO_CART || this.$route.name === ROUTE_NAMES.MAP_ORDER;
+      if (isPreOrderRoute && !!this.$route.query.productId) {
+        return true;
+      }
+      // Check if current route is Product Detail (pre-order products don't need branch selection)
+      if (this.$route.name === 'Product Detail') {
+        return true;
+      }
+      return false;
+    }
   },
   methods: {
     ...mapActions("pharmacy", ["setSupportUnreadCount", 'setOrderChatUnreadCount']),
