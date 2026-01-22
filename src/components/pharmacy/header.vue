@@ -145,6 +145,9 @@
         </div>
       </div>
     </div>
+    <!-- <template v-if="openOrderModeDialog">
+      <selecting-shipping-method @location-updated="onLocationUpdated" />
+    </template> -->
   </div>
 </template>
 

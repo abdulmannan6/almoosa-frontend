@@ -77,6 +77,7 @@
 </template>
 
 <script>
+import { del } from 'vue';
 import { EPharmacyService } from '../../services';
 import { SUPPORT_TYPES } from '../../constants/epharmacy';
 import DeliveryNotAvailable from '../../components/pharmacy/dialogs/delivery-not-available.vue';

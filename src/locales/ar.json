@@ -638,7 +638,8 @@
     "orderPlaced": "تم تقديم الطلب",
     "orderPlacedText": "تم تقديم طلبك بنجاح",
     "orderPlacedSuccess": "تم تقديم الطلب بنجاح",
-    "orderPlacedSuccessText": "تم تقديم طلبك بنجاح"
+    "orderPlacedSuccessText": "تم تقديم طلبك بنجاح",
+    "cashOnDelivery":"نقدا عند التسليم"
   },
     "healthCareProvider": {
     "title": "تقييم مقدّم الرعاية الصحية",
@@ -1610,7 +1611,6 @@
   "applePay": "آبل باي",
   "googlePay": "جوجل باي",
   "eachBranchOffersNote": "يمكنك الاطلاع على العروض المتوفرة في كل فرع",
-  "createOrder": "إنشاء طلب",
   "offerNotAvailableOnBranch": "العرض غير متوفر في هذا الفرع",
   "removeUnavailableOffersToProceed": "يرجى إزالة العروض غير المتوفرة للمتابعة"
 }

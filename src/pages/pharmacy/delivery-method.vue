@@ -463,6 +463,11 @@ export default {
           value: "cod",
           size: 'auto'
         },
+        // {
+        //   icon: require("../../assets/images/pharmacy/cash-on-delivery.png"),
+        //   name: "cashOnDelivery",
+        //   value: "cod",
+        // },
       ],
       deliveryType: "pickup",
       subDeliveryType: "regular_pickup",

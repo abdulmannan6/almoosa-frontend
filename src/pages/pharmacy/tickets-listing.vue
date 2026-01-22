@@ -688,7 +688,7 @@ export default {
 
     }
 
-    button {
+   button {
       width: 160px;
       height: 56px;
       font-size: 16px;
