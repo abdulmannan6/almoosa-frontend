@@ -1498,6 +1498,8 @@
 "keepCurrentBranch": "Keep Current Branch",
 "changeAnyway": "Change Anyway",
 "thisBranchIsTooFarFromYourLocation": "This Branch is too far from your current location",
+"eachBranchOffersNote": "You can which offers are available in each branch",
+"viewAllBranchOffers": "View all branch offers",
 "supportComplaints":"Support & Complaints",
 "pharmacyChatSupport": "Pharmacy Chat Support",
 "requestOrder":"Request Order",
@@ -1520,8 +1522,6 @@
 "paymentMethod": "Payment Method",
 "applePay": "Apple Pay",
 "googlePay": "Google Pay",
-"eachBranchOffersNote": "You can view which offers are available in each branch",
-"viewAllBranchOffers": "View all branch offers",
 "offerNotAvailableOnBranch": "Offer is not available on this branch",
 "removeUnavailableOffersToProceed": "Please remove unavailable offers to proceed"
 }
