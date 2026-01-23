@@ -446,11 +446,11 @@ export default {
           name: "applePay",
           value: "applepay",
         },
-        {
-          icon: require("../../assets/images/pharmacy/google-pay.png"),
-          name: "googlePay",
-          value: "googlepay",
-        },
+        // {
+        //   icon: require("../../assets/images/pharmacy/google-pay.png"),
+        //   name: "googlePay",
+        //   value: "googlepay",
+        // },
         {
           icon: require("../../assets/images/pharmacy/credit-debit.svg"),
           name: "credit/debitCard",
