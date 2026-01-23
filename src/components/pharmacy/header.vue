@@ -137,9 +137,12 @@
         </div>
         <div class="particular-menu" v-if="isUserAuthenticated" @click="openRedeemModal">
           <div class="menu-icon small">
-            <img src="../../assets/images/pharmacy/gift.svg" alt="">
+            <!-- <img src="../../assets/images/header/Container.svg" alt=""> -->
+            <img src="../../assets/images/header/Frame.svg" alt="">
+
+            <!-- <img src="../../assets/images/pharmacy/gift.svg" alt=""> -->
           </div>
-          <div class="menu-text">
+          <div class="menu-text" style="font-size: 13px;">
             {{ getUserInfo ? formatNumberToCompact(getUserInfo.loyality_points) : 0}}
           </div>
         </div>
