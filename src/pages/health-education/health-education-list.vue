@@ -17,10 +17,8 @@
       </div>
     </div>
 
-    <!-- SEARCH MODE: show all matching results from entire hierarchy -->
     <div v-if="hasSearchQuery" class="doctor-card-container">
       <template v-if="searchResults && searchResults.length">
-        <!-- Folders/Sub-folders from search -->
         <div
           v-for="item in searchResults.filter(r => r.type === 'folder' || r.type === 'subfolder')"
           :key="'search-folder-' + item.id"
@@ -58,7 +56,6 @@
           </button>
         </div>
 
-        <!-- Articles from search -->
         <div
           v-for="item in searchResults.filter(r => r.type === 'article')"
           :key="'search-article-' + item.id"
@@ -91,7 +88,6 @@
       </template>
     </div>
 
-    <!-- ROOT LEVEL: show top folders (when no search) -->
     <div v-else-if="!currentFolder" class="doctor-card-container">
       <template v-if="healthEducationContent && healthEducationContent.length">
         <div
@@ -138,9 +134,7 @@
       </template>
     </div>
 
-    <!-- INSIDE A FOLDER: show that folder card + its sub-folders and articles as cards (when no search) -->
     <div v-else class="doctor-card-container">
-      <!-- Selected folder card (same design, click to go back to all folders) -->
       <div class="doctor-card current-folder-card" @click="goBackLevel">
         <div class="doctor-image">
           <img :src="getImageUrl(currentFolder.icon)" alt="folder-image" />
@@ -168,15 +162,12 @@
               : 0
           }}
         </div>
-        <!-- keep same button but disabled, just for design -->
         <button class="btn btn-primary make-appointment" disabled>
           {{ getFolderButtonLabel(currentFolder) }}
         </button>
       </div>
 
-      <!-- Children (sub-folders + articles) as cards -->
       <div class="doctor-card-container folder-children">
-        <!-- Sub-folder cards (filtered by search) -->
         <div
           v-for="sub in filteredSubFolders"
           :key="'subfolder-card-' + sub.id"
@@ -215,7 +206,6 @@
           </button>
         </div>
 
-        <!-- Article cards (filtered by search) -->
         <div
           v-for="article in filteredArticles"
           :key="'article-card-' + article.id"
@@ -267,7 +257,6 @@ export default {
       const q = (this.articleSearch || "").toLowerCase().trim();
       const results = [];
 
-      // Recursive function to search through folders, sub-folders, and articles
       const searchRecursive = (folders, parentIcon = null) => {
         if (!folders || !Array.isArray(folders)) return;
 
@@ -279,7 +268,6 @@ export default {
           ).toLowerCase();
           const folderIcon = folder.icon || parentIcon;
 
-          // Check if folder name matches
           if (folderName.includes(q)) {
             results.push({
               ...folder,
@@ -287,7 +275,6 @@ export default {
             });
           }
 
-          // Search articles in this folder
           if (folder.articles && Array.isArray(folder.articles)) {
             folder.articles.forEach((article) => {
               const articleTitle = (
@@ -306,7 +293,6 @@ export default {
             });
           }
 
-          // Recursively search sub-folders
           if (folder.sub_folders && Array.isArray(folder.sub_folders)) {
             searchRecursive(folder.sub_folders, folderIcon);
           }
@@ -348,7 +334,6 @@ export default {
   methods: {
     ...mapActions("healthEducation", ["setSelectedHealthEducation"]),
     getTypeLabel(type) {
-      // Map type to correct translation key
       const typeMap = {
         folder: "healthEducation.folder",
         subfolder: "healthEducation.subFolder",
@@ -376,14 +361,12 @@ export default {
     },
     openFolder(folder) {
       this.currentFolder = folder;
-      // Clear search when opening a folder so we can see its contents
       this.articleSearch = "";
       window.scrollTo(0, 0);
     },
     goBackLevel() {
-      // Go back to initial state: show all top-level folders again
       this.currentFolder = null;
-      this.articleSearch = ""; // Clear search when going back
+      this.articleSearch = ""; 
       window.scrollTo(0, 0);
     },
     openArticle(article) {
@@ -404,7 +387,6 @@ export default {
           if (response.data.status) {
             let data = response.data.data.items;
             this.healthEducationContent = [...data];
-            console.log("Folders are:", this.healthEducationContent);
           } else {
             this.failureToast(response.data.messsage);
           }

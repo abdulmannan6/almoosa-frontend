@@ -82,7 +82,7 @@ import {
 export default {
   data() {
     return {
-      departments: [], // Add this line to hold department data
+      departments: [], 
       searchQuery: "",
       selectedDepartment: null,
       backRoute: "Ticket List",
@@ -108,10 +108,6 @@ export default {
     ]),
   },
   mounted() {
-    // console.log(
-    //   "getting ticket data in checkin flow",
-    //   this.getTicketData.token
-    // );
     if (!this.getTicketData) {
       this.navigateTo("Ticket List");
     }
@@ -138,7 +134,6 @@ export default {
           if (response.data.status) {
             let data = response.data.data.items;
             this.departments = data;
-            console.log("Fetch Department Data is", data);
           } else {
             this.failureToast(response.data.message);
           }
@@ -155,7 +150,6 @@ export default {
     },
     selectDepartment(department) {
       this.selectedDepartment = department;
-      console.log("Selected Department is:", department);
     },
 
     findSpecialist() {
@@ -168,13 +162,11 @@ export default {
         department_id: this.selectedDepartment.his_code,
       };
 
-      // console.log("check-in payload is", payload);
 
       appointmentService.makeCheckinV1(payload).then(
         (response) => {
           if (response.data.status) {
             let data = response.data.data;
-            // console.log(" walk-in ticket data in response", data);
             this.$root.$emit("refresh-ticket-list", data);
             this.successToast(this.$t("queueSystem.tokenRegenerated"));
             this.navigateTo("Ticket List");

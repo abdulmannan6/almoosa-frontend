@@ -312,7 +312,6 @@ export default {
       if (this.$route.name != "Profile") this.navigateTo("Profile");
     },
     myReviews() {
-      console.log(this.$route.name);
       if (this.$route.name != "My Reviews") this.navigateTo("My Reviews");
     },
     switchToMyProfile() {

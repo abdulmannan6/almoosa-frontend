@@ -153,7 +153,7 @@ export default {
   },
   methods: {
     hospitalSelected(selected) {
-      console.log("Selected hospital:", selected);
+      console.error("Selected hospital is:", selected);
     },
     removeFile() {
       if (this.fileToUpload.length > 1) {
@@ -200,7 +200,6 @@ export default {
       insuranceService.fetchHospitalsV2().then(
         (response) => {
           if (response.data.status) {
-            console.log(response.data.data);
             this.hospitalList = response.data.data.items;
           } else {
             this.failureToast(response.data.message);

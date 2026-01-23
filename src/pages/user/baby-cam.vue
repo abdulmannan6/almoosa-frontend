@@ -24,15 +24,12 @@ export default {
     },
   },
   mounted() {
-    console.log("Mounting the page", this.getUserLink);
     if (!this.getUserLink) {
-      console.log("Not Found", this.getUserLink);
       this.navigateTo("default");
     }
     this.setLoadingState(true);
   },
   beforeDestroy() {
-    console.log("Not Found", this.getUserLink);
     this.navigateTo("default");
   },
 };

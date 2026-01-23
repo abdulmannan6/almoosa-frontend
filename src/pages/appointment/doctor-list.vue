@@ -87,10 +87,6 @@
           class="doctor-card"
           v-for="doctor in filteredDoctors"
           :key="'doctor-card-' + doctor.id"
-          :class="{
-            // unavailable: doctor.has_schedule == 'NO',
-            // 'fully-booked': doctor.doctor_availability == 'NO',
-          }"
         >
           <div class="doctor-image">
             <img
@@ -173,11 +169,8 @@ export default {
       const parent = this.getBookingSpeciality;
       const selected = this.getBookingSelectedSpeciality;
 
-      // console.log("Selected Speciality:", selected);
-      // console.log("Parent Speciality:", parent);
-
       if (!parent || !selected) {
-        console.log("Either parent or selected speciality is missing");
+        console.error("Either parent or selected speciality is missing");
         return "";
       }
 
@@ -185,14 +178,11 @@ export default {
         (child) => child.id === selected.id
       );
 
-      // console.log("Matched Child:", matchedChild);
 
       if (matchedChild && matchedChild.time_slot_step) {
-        console.log("Using child time_slot_step:", matchedChild.time_slot_step);
         return matchedChild.time_slot_step;
       }
 
-      console.log("Using parent time_slot_step:", parent.time_slot_step);
       return parent.time_slot_step || "";
     },
   },
@@ -328,8 +318,6 @@ export default {
       this.fromTime = from.locale("en").format("hh:mm A");
       this.toTime = to.locale("en").format("hh:mm A");
 
-      console.log("From:", this.fromTime);
-      console.log("To:", this.toTime);
 
       this.currentPage = 1;
       this.filteredDoctors = [];
@@ -343,7 +331,6 @@ export default {
       let from = this.fromTime;
       let to = this.toTime;
 
-      // if ((this.loadingMore || this.allDoctorsFetched) && !(this.selectedDate && this.fromTime && this.toTime)) return;
 
       if (this.loadingMore || this.allDoctorsFetched) return;
 

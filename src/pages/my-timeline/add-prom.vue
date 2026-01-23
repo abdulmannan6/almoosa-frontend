@@ -12,7 +12,6 @@
             {{ $t("noData") }}
           </div>
           <template v-else>
-            <!-- Survey Title -->
             <div class="title text-center mb-3 fs-1">
               {{ survey[getLocaleKey("title", "")] }}
             </div>
@@ -20,37 +19,21 @@
               {{ survey[getLocaleKey("intro_text", "")] }}
             </div>
 
-            <!-- Progress Info -->
-            <!-- <div class="progress-info text-center mb-3">
-              <strong>
-                {{ $t("question") }} {{ currentStep + 1 }} {{ $t("outOf") }} {{ survey.questions.length }}
-              </strong>
-            </div> -->
-
-            <!-- Progress Bar -->
-            <!-- <b-progress height="10px" class="mb-4">
-              <b-progress-bar :value="progressPercentage" variant="success" :label="progressPercentage + '%'" />
-            </b-progress> -->
-
             <b-progress height="20px" class="mb-4">
               <b-progress-bar :value="progressPercentage" variant="success">
                 {{ $t("question") }} {{ currentStep + 1 }} {{ $t("outOf") }} {{ survey.questions.length }}
               </b-progress-bar>
             </b-progress>
 
-            <!-- Animated Question Box -->
-            <!-- Animated Question Box -->
             <transition name="fade-slide" mode="out-in">
               <div :key="currentStep" class="appointment-list-item" v-if="currentStep < survey.questions.length">
                 <div class="appointment-card default">
                   <div class="appointment-details">
-                    <!-- Question Title -->
                     <div class="question-box sub-title">
                       {{ currentStep + 1 }} -
                       {{ currentQuestion[getLocaleKey("title", "")] }}
                     </div>
 
-                    <!-- Question Description -->
                     <div class="description-box">
                       <p>
                         {{ currentQuestion[getLocaleKey("text", "")] }}
@@ -58,7 +41,6 @@
                     </div>
 
                     <div class="options-box mt-3">
-                      <!-- Checkbox -->
                       <div v-if="currentQuestion.type === 'checkbox'" class="checkbox-box">
                         <b-form-checkbox class="checkbox-option" v-for="(opt, optIndex) in currentQuestion.options"
                           :key="'chk-' + currentQuestion.id + '-' + optIndex" v-model="responses[currentQuestion.id]"
@@ -67,7 +49,6 @@
                         </b-form-checkbox>
                       </div>
 
-                      <!-- Radio -->
                       <div v-else-if="currentQuestion.type === 'radio'" class="radio-box">
                         <b-form-radio-group class="radio-option" v-model="responses[currentQuestion.id]" :options="currentQuestion.options.map(opt => ({
                           text: opt[getLocaleKey('text')],
@@ -75,7 +56,6 @@
                         }))" />
                       </div>
 
-                      <!-- Input -->
                       <div v-else-if="currentQuestion.type === 'textinput' || currentQuestion.type === 'numberinput'">
                         <b-form-input v-model="responses[currentQuestion.id]"
                           :type="currentQuestion.type === 'textinput' ? 'text' : 'number'"
@@ -83,14 +63,12 @@
                           :maxlength="currentQuestion.max_length" />
                       </div>
 
-                      <!-- Textarea -->
                       <div v-else-if="currentQuestion.type === 'textarea'">
                         <b-form-textarea v-model="responses[currentQuestion.id]"
                           :placeholder="currentQuestion[getLocaleKey('title')]" :minlength="currentQuestion.min_length"
                           :maxlength="currentQuestion.max_length" rows="3" />
                       </div>
 
-                      <!-- Range -->
                       <div v-else-if="currentQuestion.type === 'range'">
                         <VueSlideBar v-model="responses[currentQuestion.id]" :min="currentQuestion.min_length"
                           :max="currentQuestion.max_length" :range="getRange(currentQuestion).range" />
@@ -102,7 +80,6 @@
               </div>
             </transition>
 
-            <!-- Step Navigation -->
             <div class="appointment-status-button d-flex justify-content-end mt-4">
               <b-button variant="secondary" :disabled="currentStep === 0" @click="prevStep">
                 {{ $t("back") }}
@@ -130,7 +107,7 @@ export default {
     return {
       survey: null,
       responses: {},
-      currentStep: 0, // ✅ Stepper state
+      currentStep: 0, 
       backRoute: "My Timeline List",
     };
   },
@@ -143,10 +120,6 @@ export default {
       return this.survey.questions[this.currentStep] || {};
     },
 
-    // progressPercentage() {
-    //   if (!this.survey) return 0;
-    //   return Math.round(((this.currentStep + 1) / this.survey.questions.length) * 100);
-    // }
     progressPercentage() {
       if (!this.survey) return 0;
       return Math.round(((this.currentStep + 1) / this.survey.questions.length) * 100);
@@ -157,22 +130,9 @@ export default {
       this.$router.push({ name: "My Timeline List" });
       return;
     }
-    console.log("Selected Appointment is", this.getSelectedAppointment);
     this.fetchSurvey();
   },
   methods: {
-    // getRange(question) {
-    //   if (question.type === "range") {
-    //     return {
-    //       value: this.responses[question.id] || question.min_length,
-    //       range: [
-    //         { label: String(question.min_length) },
-    //         { label: String(question.max_length) },
-    //       ],
-    //     };
-    //   }
-    //   return { value: null, range: [] };
-    // },
     getRange(question) {
       if (question.type === "range") {
         const min = question.min_length != null ? question.min_length : 0;
@@ -200,8 +160,6 @@ export default {
               if (q.type === "checkbox") {
                 this.$set(this.responses, q.id, []);
               } else if (q.type === "range") {
-                // this.$set(this.responses, q.id, q.min_length);
-                //New 2 lines added below
                 const min = q.min_length != null ? q.min_length : 0;
                 this.$set(this.responses, q.id, min);
               } else {
@@ -235,16 +193,6 @@ export default {
         const q = this.survey.questions[i];
         const resp = this.responses[q.id];
 
-        // validation check
-        // if (
-        //   (q.type === "checkbox" && (!resp || resp.length === 0)) ||
-        //   (q.type === "radio" && !resp) ||
-        //   ((q.type === "textinput" || q.type === "numberinput" || q.type === "textarea" || q.type === "range") && (!resp || resp === ""))
-        // ) {
-        //   this.failureToast(`${this.$t("fillQuestionNo")} ${i + 1}`);
-        //   return; // stop here
-        // }
-        // validation check
         if (
           (q.type === "checkbox" && (!resp || resp.length === 0)) ||
           (q.type === "radio" && !resp) ||
@@ -257,7 +205,7 @@ export default {
           )
         ) {
           this.failureToast(`${this.$t("fillQuestionNo")} ${i + 1}`);
-          return; // stop here
+          return; 
         }
 
 
@@ -265,10 +213,6 @@ export default {
           const numValue = Number(resp);
           const min = Number(q.min_length);
           const max = Number(q.max_length);
-
-          console.log(
-            `Question ${i + 1} → Entered: ${numValue}, Min: ${min}, Max: ${max}`
-          );
 
           if (numValue < min || numValue > max) {
             this.failureToast(
@@ -279,13 +223,9 @@ export default {
         }
 
         if (q.type === "textinput" || q.type === "textarea") {
-          const textValue = String(resp || ""); // Ensure it's a string
+          const textValue = String(resp || ""); 
           const min = Number(q.min_length);
           const max = Number(q.max_length);
-
-          console.log(
-            `Question ${i + 1} → Entered Length: ${textValue.length}, Min: ${min}, Max: ${max}`
-          );
 
           if ((min && textValue.length < min) || (max && textValue.length > max)) {
             this.failureToast(
@@ -295,11 +235,9 @@ export default {
           }
         }
 
-        // building answer object
         let ansObj = { question_id: q.id };
 
         if (q.type === "checkbox") {
-          // find matching option_ids
           const selected = q.options
             .filter((opt) => resp.includes(opt.text))
             .map((opt) => opt.id);
@@ -308,7 +246,6 @@ export default {
           const selected = q.options.find((opt) => opt.text === resp);
           ansObj.option_ids = [selected.id];
         } else {
-          // text / number / textarea / range
           ansObj.answer_text = String(resp);
         }
 
@@ -318,7 +255,7 @@ export default {
 
       const payload = {
         survey_id: this.survey.id,
-        response_language: this.$i18n.locale, // language from vue-i18n
+        response_language: this.$i18n.locale, 
         reference_type: "IN_PATIENT_VISIT",
         reference_id: this.getSelectedAppointment.visit_no,
         user_id: this.getSelectedAppointment ? this.getSelectedAppointment.mrno : this.getUserInfo.id,
@@ -326,16 +263,14 @@ export default {
         answers,
       };
 
-      console.log("Submitting PROM responses...", payload);
 
       this.confirmIconModal(
-        this.$t("areYouSureSubmit"), // <-- add this key in your i18n
+        this.$t("areYouSureSubmit"), 
         " ",
         "m-info",
         this.$t("submit")
       ).then((res) => {
         if (res.value) {
-          console.log("Confirmed, submitting...", res.value, payload);
           appointmentService.submitSurvey(payload).then(
             (res) => {
               if (res.data.status) {

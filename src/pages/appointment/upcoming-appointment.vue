@@ -190,7 +190,9 @@
                               class="btn btn-outline-primary download-card-button"
                               @click.stop="downloadAppointmentCard(appointment)"
                             >
-                              {{ $t("appointmentDetail.downloadAppointmentCard") }}
+                              {{
+                                $t("appointmentDetail.downloadAppointmentCard")
+                              }}
                             </button>
                           </template>
                         </div>
@@ -329,9 +331,15 @@
                               </template>
                               <button
                                 class="btn btn-outline-primary download-card-button"
-                                @click.stop="downloadAppointmentCard(appointment)"
+                                @click.stop="
+                                  downloadAppointmentCard(appointment)
+                                "
                               >
-                                {{ $t("appointmentDetail.downloadAppointmentCard") }}
+                                {{
+                                  $t(
+                                    "appointmentDetail.downloadAppointmentCard"
+                                  )
+                                }}
                               </button>
                             </div>
                           </template>
@@ -405,7 +413,6 @@ export default {
     this.checkScreenOffset();
     this.setSelectedAppointment(null);
     this.activeTab = this.$route.params.method == "online" ? 0 : 1;
-    console.log("Language is", this.$i18n.locale);
   },
   computed: {
     ...mapGetters("appointment", ["getSelectedAppointment"]),
@@ -444,12 +451,14 @@ export default {
             let data = response.data.data.items;
             let config = JSON.parse(data[0].value);
             this.appointmentConfig = config;
-            this.allowedDuration = parseInt(config.checkin.allowed_duration); // Store allowed duration
-            this.allowedDurationAfter = parseInt(
-              config.checkin.allowed_duration_after
-            ); // Store allowed duration
-            this.message_en = config.checkin.message_en; // Store allowed duration
-            this.message_ar = config.checkin.message_ar; // Store allowed duration
+            this.allowedDuration = config.checkin
+              ? parseInt(config.checkin.allowed_duration)
+              : 0;
+            this.allowedDurationAfter = config.checkin
+              ? parseInt(config.checkin.allowed_duration_after)
+              : 0;
+            this.message_en = config.checkin ? config.checkin.message_en : "";
+            this.message_ar = config.checkin ? config.checkin.message_ar : "";
           } else {
             this.failureToast(response.data.messsage);
           }
@@ -473,11 +482,7 @@ export default {
       this.checkinAppointment = true;
       this.appointmentData = appointment;
 
-      console.log("🔹 Starting Check-in Process for Appointment:", appointment);
-
-      // Step 1: If bill number exists, open Check-in Modal directly
       if (appointment.bill_number) {
-        console.log("📄 Bill exists. Opening Check-in Modal...");
         this.selectedAppointmentStatus = {
           billNo: appointment.bill_number,
           allocationDate: this.getLongDateAndTimeFromDateUtc(
@@ -494,25 +499,17 @@ export default {
         !appointment.bill_number &&
         appointment.status.toLowerCase() === "unpaid"
       ) {
-        console.log(" Appointment is unpaid. Redirecting to payment...");
         this.setSelectedAppointment(appointment);
         this.navigateTo("Select Payment Method");
         return;
       }
 
-      const allowedDuration = this.allowedDuration; // 300 minutes (5 hours)
+      const allowedDuration = this.allowedDuration;
       const allowedDurationAfter = this.allowedDurationAfter;
-      console.log(
-        `Allowed Check-in Duration Before: ${allowedDuration} minutes`
-      );
-      console.log(
-        `Allowed Check-in Duration After: ${allowedDurationAfter} minutes`
-      );
 
       const appointmentStart = new Date(appointment.start_time);
       const appointmentEnd = new Date(appointment.end_time);
 
-      // Use toLocaleString to format the date and time based on UTC
       const formattedStartTime = appointmentStart.toLocaleString("en-US", {
         timeZone: "UTC",
       });
@@ -520,39 +517,24 @@ export default {
         timeZone: "UTC",
       });
 
-      console.log("Formatted Start Time:", formattedStartTime);
-      console.log("Formatted End Time:", formattedEndTime);
-
-      // Calculate allowed check-in time range
       const checkinStart = new Date(formattedStartTime);
       checkinStart.setMinutes(checkinStart.getMinutes() - allowedDuration);
 
       const checkinEnd = new Date(formattedEndTime);
       checkinEnd.setMinutes(checkinEnd.getMinutes() + allowedDurationAfter);
 
-      const now = new Date(); // Current time
-      console.log("Raw Current Time:", now);
-      console.log("Check-in Allowed From:", checkinStart);
-      console.log("Check-in Allowed Until:", checkinEnd);
+      const now = new Date();
 
-      // Format times for better readability
       const formattedCheckinStart =
         this.getLongDateAndTimeFromDate(checkinStart);
       const formattedCheckinEnd = this.getLongDateAndTimeFromDate(checkinEnd);
       const formattedNow = this.getLongDateAndTimeFromDate(now);
 
-      console.log(`Formatted Allowed Check-in Start: ${formattedCheckinStart}`);
-      console.log(`Formatted Allowed Check-in End: ${formattedCheckinEnd}`);
-      console.log(`Formatted Current Time: ${formattedNow}`);
-
-      // Step 3: Check if current time is within allowed check-in range
       if (
         (now >= checkinStart && now <= checkinEnd) ||
         (formattedNow >= formattedCheckinStart &&
           formattedNow <= formattedCheckinEnd)
       ) {
-        // console.log(" Check-in is ALLOWED! Proceeding...");
-
         let payload = {
           mrn_number: appointment.mrn_number,
           appointment_id: appointment.id,
@@ -561,13 +543,10 @@ export default {
           approval_no: "",
         };
 
-        // console.log(" Check-in Payload:", payload);
-
         appointmentService.checkinAppointmentv2(payload).then(
           (response) => {
             if (response.data.status) {
               let data = response.data.data;
-              // console.log(" Check-in SUCCESS:", data);
 
               this.selectedAppointmentStatus = data;
 
@@ -578,7 +557,6 @@ export default {
               this.successToast(response.data.message);
               this.getAppointments();
             } else {
-              // console.warn(" Check-in FAILED:", response.data.message);
               this.failureToast(response.data.message);
             }
           },
@@ -595,9 +573,6 @@ export default {
           }
         );
       } else {
-        // console.warn(
-        //   `🚫 Check-in RESTRICTED. Current time (${formattedNow}) is outside allowed range.`
-        // );
         const message =
           this.$i18n.locale === "en" ? this.message_en : this.message_ar;
         this.failureToast(message);
@@ -610,15 +585,11 @@ export default {
         return;
       }
       const lang = this.$i18n.locale;
-      console.log(
-        `🔹 Downloading Appointment Card for Appointment ID: ${appointment.id} in Language: ${lang}`
-      );
-      
-      const baseUrl = process.env.VUE_APP_API_V1_BASE_URL || process.env.VUE_APP_SERVER || "";
+
+      const baseUrl =
+        process.env.VUE_APP_API_V1_BASE_URL || process.env.VUE_APP_SERVER || "";
       const apiUrl = `${baseUrl}api/v1/appointments/pdf/${lang}/${appointment.id}`;
-      
-      console.log("Opening Appointment Card URL:", apiUrl);
-      
+
       window.open(apiUrl, "_blank");
     },
     openCheckinAppointmentModal() {

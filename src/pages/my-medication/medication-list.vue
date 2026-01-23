@@ -220,7 +220,6 @@ export default {
                 this.instructions = response.data.items[0].value;
                 this.instructions = JSON.parse(this.instructions);
                 this.setInstruction(this.instructions);
-                console.log("Ins are", this.instructions);
               }
             } else {
               this.failureToast(response.message);

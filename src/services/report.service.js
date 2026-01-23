@@ -26,7 +26,6 @@ function getReportsWithAppointments(id, type) {
 }
 
 function getReportUrl(lang, type, query) {
-    console.log(apiPath.reports.renderReport(lang, type, query));
     return axios({
         method: apiPath.reports.renderReport(lang, type, query).method,
         url: apiPath.reports.renderReport(lang, type,query).url,

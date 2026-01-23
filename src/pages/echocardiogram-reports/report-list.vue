@@ -38,8 +38,7 @@
               class="appointment-card"
               :class="getStatusClass(report.result)"
             >
-              <!-- <div class="doctor-avatar transparent">
-              </div> -->
+        
               <div class="appointment-details">
                 <div class="doctor-name">
                   {{ report.test_name }}
@@ -53,8 +52,7 @@
                   {{ getLongDateAndTimeFromDate(report.booked_date, true) }}
                 </div>
                 <div class="appointment-status">
-                  <!-- {{ report[getLocaleKey("result")] }} -->
-                  <!-- {{ report.cpt_code }} -->
+   
                 </div>
               </div>
               <div
@@ -140,9 +138,7 @@ export default {
         .then(
           (response) => {
             if (response.data.status) {
-              // let data = response.data.data.items.filter(
-              //   (x) => x.type.toLowerCase() === "radiology"
-              // );
+
               let data = response.data.data.items;
 
               this.reports = [...data];
@@ -167,11 +163,8 @@ export default {
     },
     viewDetails(report) {
       this.setSelectedEchocardiogramReport(report);
-      // this.navigateTo("Echocardiogram Report Details");
     },
-    // viewReport(report) {
-    //   window.open(report.report_url, "_blank");
-    // },
+
     reportParams(reportId, lang, reportType) {
       return {
         report_id: reportId,
@@ -212,7 +205,6 @@ export default {
       const reportType = "echo";
 
       const url = this.reportUrl(this.reportParams(reportId, lang, reportType));
-      console.log("Report URL:", url);
       window.open(url, "_blank");
     },
     downloadReport(report) {

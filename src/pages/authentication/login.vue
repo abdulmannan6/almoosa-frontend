@@ -308,7 +308,7 @@ export default {
           this.failureToast(response.data.message);
         }
       } catch (error) {
-        console.log(error);
+        console.error(error);
         if (!this.isAPIAborted(error)) {
           this.failureToast(error.response && error.response.data.message);
         }
