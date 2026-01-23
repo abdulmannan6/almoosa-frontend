@@ -304,7 +304,12 @@
                         >
                           {{ expertise }}
                         </div> -->
-                        <div class="expertise-text" v-html="formatExpertise(doctor[getLocaleKey('expertise')])"></div>
+                        <div
+                          class="expertise-text"
+                          v-html="
+                            formatExpertise(doctor[getLocaleKey('expertise')])
+                          "
+                        ></div>
                       </template>
                       <template v-else>
                         <div class="hospital-address no-data pt-0">
@@ -692,6 +697,18 @@ export default {
       this.fetchCalendarAvaiability(dateParts);
     },
     openSelectAppointmentTypeModal() {
+      const appointmentTypeFromQuery = this.$route.query.appointment_type;
+
+      if (appointmentTypeFromQuery) {
+        const validTypes = ["online", "onsite", "home-healthcare"];
+        const appointmentType = appointmentTypeFromQuery.toLowerCase();
+
+        if (validTypes.includes(appointmentType)) {
+          this.selectBookingType(appointmentType);
+          return;
+        }
+      }
+
       this.$bvModal.show("selectAppointmentTypeCustomModal");
     },
     hideSelectAppointmentTypeModal() {

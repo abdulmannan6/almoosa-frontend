@@ -1288,6 +1288,7 @@ export default {
         this.getSelectedAppointment &&
         this.getSelectedAppointment.type &&
         this.getSelectedAppointment.type.toLowerCase() == "online" &&
+        !this.isByPassAllowed(this.getSelectedAppointment.doctor_id) &&
         !this.isAllowedToPay(this.getSelectedAppointment.start_time)
       ) {
         this.failureToast(this.$t("cannotPayForTheAppointment"));
