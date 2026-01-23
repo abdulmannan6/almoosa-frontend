@@ -45,6 +45,7 @@ export const apiPath = {
     },
 
     appointment: {
+        details: (appointment_id) => getApiObject("get", "appointments/" + appointment_id, "v2"),
         upcoming: (id) => getApiObject("get", "appointments/upcoming?" + id, "v2"),
         clinics: getApiObject("get", "clinics", "v2"),
         homeHealthcare: getApiObject("get", "clinics/home-health-care", "v2"),
