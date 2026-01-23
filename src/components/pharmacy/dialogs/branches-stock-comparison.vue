@@ -161,7 +161,7 @@
                                                 }) }}
                                             </span>
                                             <template v-if="product.OFFER_TYPE === OFFER_TYPES.VALUE_BASED_DISCOUNT">
-                                                <span v-if="!isCriteriaMetForSpecialOffer(product)">
+                                                <span v-if="!isCriteriaMetForSpecialOffer(product, index)">
                                                     <div class="img">
                                                         <img src="../../../assets/images/pharmacy/Info.svg" />
                                                     </div>
@@ -198,7 +198,7 @@
                                                     </span>
                                                     <div class="add-btn" v-if="!freeProductLoading">
                                                         <button @click="addDiscountProductToCart(product)">{{ $t('add')
-                                                            }}</button>
+                                                        }}</button>
                                                     </div>
                                                     <div class="loader-section" v-else>
                                                         <div class="loader"></div>
@@ -324,6 +324,18 @@ export default {
                 name: "Product Detail",
                 query: { id },
             });
+        },
+        isCriteriaMetForSpecialOffer(product, index) {
+            let purchaseAmount = 0;
+            let minSpendAmount = 0;
+            this.carts[index].cartProducts.forEach((p) => {
+                if (p.OFFER_ID === product.OFFER_ID) {
+                    purchaseAmount += p.TOTAL_PRICE_WITHOUT_DISCOUNT;
+                    minSpendAmount = p.OFFER_MIN_SPEND_AMOUNT;
+                }
+            });
+
+            return purchaseAmount >= minSpendAmount;
         },
 
         getProductImage(product) {
