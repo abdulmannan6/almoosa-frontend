@@ -241,10 +241,10 @@
       </template>
 
       </div>
+      <template v-if="showBranchesPopup">
+        <OfferBranches :branches="product.OFFER_BRANCHES" @onClose="toggleBranchesDialog" />
+      </template>
     </div>
-    <template v-if="showBranchesPopup">
-      <OfferBranches :branches="product.OFFER_BRANCHES" @onClose="toggleBranchesDialog" />
-    </template>
 </template>
 
 <script>
