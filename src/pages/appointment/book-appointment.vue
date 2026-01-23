@@ -146,6 +146,7 @@
           @click="bookAppointment('payNow')"
           :disabled="
             getBookingMethod.toLowerCase() == 'online' &&
+            !isByPassAllowed(getBookingDoctor.id) &&
             !isAllowedToPay(getBookingStartTime)
           "
         >
@@ -314,6 +315,7 @@ export default {
     bookAppointment(method = "payLater") {
       if (
         this.getBookingMethod.toLowerCase() == "online" &&
+        !this.isByPassAllowed(this.getBookingDoctor.id) &&
         !this.isAllowedToPay(this.getBookingStartTime)
       ) {
         this.failureToast(this.$t("cannotPayForTheAppointment"));
