@@ -629,7 +629,8 @@ export default {
                     this.getBranches()
                 }, () => {
                     console.log('came in error phase')
-                    this.warningToast(this.$t('allowLocAccessToGetBranches'));
+                    this.getBranches();
+                    // this.warningToast(this.$t('allowLocAccessToGetBranches'));
                 })
             }
         },
