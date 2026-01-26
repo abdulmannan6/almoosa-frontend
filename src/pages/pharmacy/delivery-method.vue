@@ -175,7 +175,7 @@
             )">
             </div>
           </div>
-          <div class="option-category">
+          <!-- <div class="option-category">
             <div class="heading">
               <span>{{ $t("special-instructions (optional)") }}</span>
             </div>
@@ -187,7 +187,7 @@
                 </div>
               </div>
             </div>
-          </div>
+          </div> -->
 
         </div>
         <!-- <div class="change-options">
@@ -1022,7 +1022,7 @@ export default {
         offset: this.getDeviceOffset(),
         branchId: branch.ID
       };
-      body.special_instructions = this.special_instructions;
+      // body.special_instructions = this.special_instructions;
       if (this.order.payment_method === "applepay" || this.order.payment_method === "googlepay") {
         body.payment_method = "hyperpay";
         body.payment_brand = this.order.payment_method.toUpperCase();
