@@ -2,6 +2,7 @@ import { mapActions, mapGetters } from 'vuex';
 import { appointmentService, userService } from '../services';
 import { axios } from '../services/axios';
 import { APP_LANGUAGES, DELIVERY_TYPES } from '../constants/epharmacy';
+import constants from '../constants/constants';
 
 export default {
     data() {
@@ -326,8 +327,8 @@ export default {
             const imagePath = require("../assets/images/" + (icon || 'm-check') + ".svg");
             let selectedRating = null;
             let comment = "";
-        const doctorName = doctorNamePayload[this.$i18n.locale] || doctorNamePayload.en;
-        const textWithDoctor = text.replace('{doctorName}', doctorName);
+            const doctorName = doctorNamePayload[this.$i18n.locale] || doctorNamePayload.en;
+            const textWithDoctor = text.replace('{doctorName}', doctorName);
 
             let innerHTML = `
             <div style="text-align: center; class="swal-title">
@@ -411,18 +412,18 @@ export default {
                         appointment_id: doctorRatingPayload.appointment_id,
                         user_id: this.getUserInfo.id,
                     })
-                    .then((response) => {
-                        console.log('Skip API response:', response.data);
-                        if (response.data.status) {
-                            this.successToast(this.$t('rating.skipped'));
-                        } else {
-                            this.failureToast(response.data.message);
-                        }
-                    })
-                    .catch((err) => {
-                        console.error('Skip API error:', err);
-                        this.failureToast(err.response.data.message || 'Something went wrong');
-                    });
+                        .then((response) => {
+                            console.log('Skip API response:', response.data);
+                            if (response.data.status) {
+                                this.successToast(this.$t('rating.skipped'));
+                            } else {
+                                this.failureToast(response.data.message);
+                            }
+                        })
+                        .catch((err) => {
+                            console.error('Skip API error:', err);
+                            this.failureToast(err.response.data.message || 'Something went wrong');
+                        });
                 }
             });
         },
@@ -998,13 +999,18 @@ export default {
             const day = String(date.getDate()).padStart(2, '0');
             return `${year}-${month}-${day}`;
         },
-        isAllowedToPay(appointment_time) {
+        isAllowedToPay(appointment_time, allowedMinutes = -30) {
             let now = this.moment().utcOffset(0, true);
             let appointmentTime = this.moment(appointment_time).utc();
-            let allowedMinutes = -30;
             let diff = now.diff(appointmentTime, 'minutes');
 
             return diff <= allowedMinutes;
+        },
+        isByPassAllowed(doctor_id, bypass_doctor_ids = constants.bypassDoctorIds) {
+            let parsed_doctor_ids = bypass_doctor_ids;
+            if (bypass_doctor_ids.length > 0 && bypass_doctor_ids[0] && typeof bypass_doctor_ids[0] === 'object')
+                parsed_doctor_ids = bypass_doctor_ids.map(item => item.id);
+            return parsed_doctor_ids.some(id => Number(id) === Number(doctor_id));
         },
         reportUrl(type, query, method = 'download') {
             return `${process.env.VUE_APP_SERVER}api/v1/medical-reports/${method}/${this.currentAppLang}/${type}?${query}`;

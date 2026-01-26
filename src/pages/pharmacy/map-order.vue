@@ -13,7 +13,9 @@
                             @closeclick="selectedMarker = null">
                             <div class="branch-detail">
                                 <span class="distance">
-                                    {{ selectedMarker.distance }} KM
+                                    <template v-if="userLocation.lat && userLocation.long">
+                                        {{ selectedMarker.distance }} KM
+                                    </template>
                                 </span>
                                 <span class="branch-name">
                                     {{ getLangSpecifiedString(selectedMarker.NAME_EN, selectedMarker.NAME_AR) }}
@@ -54,8 +56,10 @@
                         <input class="sr-only" type="radio" name="branch" :value="branch.id" @change="onSelectBranch"
                             v-model="selectedBranchId" />
                         <div class="select-dot" :class="{ active: isBranchSelected(branch.id) }"></div>
-                        <div class="distance">{{ branch.distance }} km</div>
-                        <div v-if="branch.nearest" class="nearest">{{ $t('nearestToYou') }}</div>
+                        <template v-if="userLocation.lat && userLocation.long">
+                            <div class="distance">{{ branch.distance }} km</div>
+                            <div v-if="branch.nearest" class="nearest">{{ $t('nearestToYou') }}</div>
+                        </template>
                         <div class="direction-btn" v-if="!isHomeDeliveryMode()">
                             <button @click="getDirections(branch)">{{ $t('getDirections') }}</button>
                         </div>
@@ -626,10 +630,10 @@ export default {
                     this.center = { lat, lng }
                     this.userLocation = { lat, long: lng }
                     this.reverseGeocode(lat, lng)
-                    this.getBranches()
+                    this.getBranches();
                 }, () => {
-                    console.log('came in error phase')
-                    this.warningToast(this.$t('allowLocAccessToGetBranches'));
+                    this.getBranches();
+                    // this.warningToast(this.$t('allowLocAccessToGetBranches'));
                 })
             }
         },
@@ -751,7 +755,7 @@ export default {
             if (orderMode === DELIVERY_TYPES.HOME_DELIVERY && !this.isPreOrderCase) {
                 const { LATITUDE, LONGITUDE } = userService.getDeliveryAddress();
                 query += `&lat=${LATITUDE}&long=${LONGITUDE}&isCentralized=1`;
-            } else {
+            } else if(this.userLocation.lat && this.userLocation.long){
                 query += `&lat=${this.userLocation.lat}&long=${this.userLocation.long}`
             }
             this.isLoading = true;
