@@ -330,5 +330,6 @@ export const apiPath = {
         createProductReview: () => getApiObject('post', `product-ratings`),
         getProductReviews: (id, query) => getApiObject('get', `product-ratings/product/${id}/reviews` + query),
         hyperpayPaymentVerify: () => getApiObject('post', `epharmacy/payments/hyperpay/verify`),
+        applyCoupon:(query) => getApiObject('post',`coupons/applyCoupon`)
     }
 }

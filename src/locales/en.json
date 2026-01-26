@@ -1067,6 +1067,7 @@
   "add-prescription": "Add Prescription",
   "prescription-description": "*Some medications require a prescription. Please upload your prescription to proceed with checkout.",
   "coupon-code": "Coupon Code",
+  "after-coupon": "after coupon",
   "voucher-applied": "Voucher Applied",
   "wallet": "Wallet",
   "use-wallet": "Use Wallet",
@@ -1522,5 +1523,6 @@
 "eachBranchOffersNote": "You can view which offers are available in each branch",
 "viewAllBranchOffers": "View all branch offers",
 "offerNotAvailableOnBranch": "Offer is not available on this branch",
-"removeUnavailableOffersToProceed": "Please remove unavailable offers to proceed"
+"removeUnavailableOffersToProceed": "Please remove unavailable offers to proceed",
+"couponApplied": "Coupon Applied"
 }
