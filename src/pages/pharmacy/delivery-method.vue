@@ -441,11 +441,11 @@ export default {
           name: "tabby",
           value: "tabby",
         },
-        {
-          icon: require("../../assets/images/pharmacy/apple-pay-logo.png"),
-          name: "applePay",
-          value: "applepay",
-        },
+        // {
+        //   icon: require("../../assets/images/pharmacy/apple-pay-logo.png"),
+        //   name: "applePay",
+        //   value: "applepay",
+        // },
         // {
         //   icon: require("../../assets/images/pharmacy/google-pay.png"),
         //   name: "googlePay",
@@ -457,12 +457,12 @@ export default {
           value: "hyperpay",
           size: 'auto'
         },
-        {
-          icon: require("../../assets/images/pharmacy/cod-outlined.png"),
-          name: "cashOnDelivery",
-          value: "cod",
-          size: 'auto'
-        },
+        // {
+        //   icon: require("../../assets/images/pharmacy/cod-outlined.png"),
+        //   name: "cashOnDelivery",
+        //   value: "cod",
+        //   size: 'auto'
+        // },
         // {
         //   icon: require("../../assets/images/pharmacy/cash-on-delivery.png"),
         //   name: "cashOnDelivery",
