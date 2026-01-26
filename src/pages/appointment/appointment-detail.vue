@@ -119,6 +119,7 @@
                       class="btn btn-secondary"
                       :disabled="
                         details.type.toLowerCase() == 'online' &&
+                        !isByPassAllowed(details.doctor_id) &&
                         !isAllowedToPay(details.start_time)
                       "
                       @click="makePayment"
@@ -244,6 +245,7 @@ export default {
       if (
         this.details &&
         this.details.type.toLowerCase() == "online" &&
+        !this.isByPassAllowed(this.details.doctor_id) &&
         !this.isAllowedToPay(this.details.start_time)
       ) {
         this.failureToast(this.$t("cannotPayForTheAppointment"));

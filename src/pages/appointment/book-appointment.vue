@@ -151,6 +151,7 @@
           :disabled="
             getBookingMethod &&
             getBookingMethod.toLowerCase() == 'online' &&
+            !isByPassAllowed(getBookingDoctor.id) &&
             !isAllowedToPay(getBookingStartTime)
           "
         >
@@ -769,6 +770,7 @@ export default {
 
       if (
         this.getBookingMethod.toLowerCase() == "online" &&
+        !this.isByPassAllowed(this.getBookingDoctor.id) &&
         !this.isAllowedToPay(this.getBookingStartTime)
       ) {
         this.failureToast(this.$t("cannotPayForTheAppointment"));

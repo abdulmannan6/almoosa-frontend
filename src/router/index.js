@@ -175,6 +175,9 @@ import ProductsSearch from "../pages/pharmacy/products-search.vue";
 import OfferDetail from '../pages/pharmacy/offer-detail.vue';
 import OrderChat from '../pages/pharmacy/order-chat.vue';
 
+// phase 2 components 
+import SelectLocationMap from '../pages/pharmacy/select-loction-map.vue';
+
 
 Vue.use(Router);
 
@@ -1728,6 +1731,25 @@ const routes = [
           title: 'Preorder Chat | Almoosa Health Group'
         }
       },
+      {
+        path: 'select-location-map',
+        component: SelectLocationMap,
+        name: 'Select Location Map',
+        meta: {
+          public: false,
+          title: 'Select Location Map | Almoosa Health Group'
+        }
+      },
+       {
+        path: 'map-order',
+        component: MapOrder,
+        name: 'Map Order',
+        meta: {
+          public: true,
+          title: 'Select Location Map | Almoosa Health Group'
+        }
+      },
+    
     ]
   },
   {
@@ -1762,6 +1784,7 @@ import MyAccount from "../pages/pharmacy/my-account.vue";
 import OrderDetail from "../pages/pharmacy/order-detail.vue";
 import UserRegister from "../pages/authentication/user-register.vue";
 import ReturnPolicy from "../pages/pharmacy/return-policy.vue";
+import MapOrder from "../pages/pharmacy/map-order.vue";
 
 router.beforeEach((to, from, next) => {
   previousRoute = from;

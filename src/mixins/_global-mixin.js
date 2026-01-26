@@ -1,7 +1,8 @@
 import { mapActions, mapGetters } from 'vuex';
 import { appointmentService, userService } from '../services';
 import { axios } from '../services/axios';
-import { APP_LANGUAGES } from '../constants/epharmacy';
+import { APP_LANGUAGES, DELIVERY_TYPES } from '../constants/epharmacy';
+import constants from '../constants/constants';
 
 export default {
     data() {
@@ -15,7 +16,7 @@ export default {
     computed: {
         ...mapGetters("user", ["getUserRole", "getUserInfo", "getIsGuest", "getLoading"]),
         ...mapGetters("appointment", ["getSelectedAppointment"]),
-        ...mapGetters("pharmacy", ["openAuthDialog", 'showCustomLoader']),
+        ...mapGetters("pharmacy", ["openAuthDialog", 'showCustomLoader', 'openOrderModeDialog', 'openStockComparisonDialog']),
         isDoctor() {
             let roleLS = this.getLSRole();
             let roleS = this.getUserRole;
@@ -70,15 +71,15 @@ export default {
     },
     methods: {
         ...mapActions("appointment", ["setSelectedAppointment"]),
-        ...mapActions("pharmacy", ["setOpenAuthDialog", 'setShowCustomLoader']),
+        ...mapActions("pharmacy", ["setOpenAuthDialog", 'setShowCustomLoader', 'setOpenOrderModeDialog', 'setOpenStockComparisonDialog']),
         checkWebView() {
             this.isWebView = this.$route.meta.webview;
         },
 
-         //  getting device offset
-     getDeviceOffset() {
-      return -new Date().getTimezoneOffset();
-    },
+        //  getting device offset
+        getDeviceOffset() {
+            return -new Date().getTimezoneOffset();
+        },
         getLSRole() {
             if (!userService.isAuthenticatedUser()) {
                 return userService.getRole();
@@ -317,8 +318,8 @@ export default {
             const imagePath = require("../assets/images/" + (icon || 'm-check') + ".svg");
             let selectedRating = null;
             let comment = "";
-        const doctorName = doctorNamePayload[this.$i18n.locale] || doctorNamePayload.en;
-        const textWithDoctor = text.replace('{doctorName}', doctorName);
+            const doctorName = doctorNamePayload[this.$i18n.locale] || doctorNamePayload.en;
+            const textWithDoctor = text.replace('{doctorName}', doctorName);
 
             let innerHTML = `
             <div style="text-align: center; class="swal-title">
@@ -402,18 +403,18 @@ export default {
                         appointment_id: doctorRatingPayload.appointment_id,
                         user_id: this.getUserInfo.id,
                     })
-                    .then((response) => {
-                        console.log('Skip API response:', response.data);
-                        if (response.data.status) {
-                            this.successToast(this.$t('rating.skipped'));
-                        } else {
-                            this.failureToast(response.data.message);
-                        }
-                    })
-                    .catch((err) => {
-                        console.error('Skip API error:', err);
-                        this.failureToast(err.response.data.message || 'Something went wrong');
-                    });
+                        .then((response) => {
+                            console.log('Skip API response:', response.data);
+                            if (response.data.status) {
+                                this.successToast(this.$t('rating.skipped'));
+                            } else {
+                                this.failureToast(response.data.message);
+                            }
+                        })
+                        .catch((err) => {
+                            console.error('Skip API error:', err);
+                            this.failureToast(err.response.data.message || 'Something went wrong');
+                        });
                 }
             });
         },
@@ -745,12 +746,12 @@ export default {
             return this.moment().diff(date, 'years')
         },
         getMonthAndYear(dateString) {
-        const date = this.moment.utc(dateString);
+            const date = this.moment.utc(dateString);
 
-        const month = date.format('M'); 
-        const year = date.format('YYYY');
+            const month = date.format('M');
+            const year = date.format('YYYY');
 
-        return { month, year };
+            return { month, year };
         },
         translateNumber(num) {
             let strNum = num + '';
@@ -989,13 +990,18 @@ export default {
             const day = String(date.getDate()).padStart(2, '0');
             return `${year}-${month}-${day}`;
         },
-        isAllowedToPay(appointment_time) {
+        isAllowedToPay(appointment_time, allowedMinutes = -30) {
             let now = this.moment().utcOffset(0, true);
             let appointmentTime = this.moment(appointment_time).utc();
-            let allowedMinutes = -30;
             let diff = now.diff(appointmentTime, 'minutes');
 
             return diff <= allowedMinutes;
+        },
+        isByPassAllowed(doctor_id, bypass_doctor_ids = constants.bypassDoctorIds) {
+            let parsed_doctor_ids = bypass_doctor_ids;
+            if (bypass_doctor_ids.length > 0 && bypass_doctor_ids[0] && typeof bypass_doctor_ids[0] === 'object')
+                parsed_doctor_ids = bypass_doctor_ids.map(item => item.id);
+            return parsed_doctor_ids.some(id => Number(id) === Number(doctor_id));
         },
         reportUrl(type, query, method = 'download') {
             return `${process.env.VUE_APP_SERVER}api/v1/medical-reports/${method}/${this.currentAppLang}/${type}?${query}`;
@@ -1034,6 +1040,70 @@ export default {
         },
         toggleCustomLoader() {
             this.setShowCustomLoader(!this.showCustomLoader);
+        },
+        toggleOrderModeDialog() {
+            this.setOpenOrderModeDialog(!this.openOrderModeDialog);
+        },
+        toggleStockComparisonDialog() {
+            this.setOpenStockComparisonDialog(!this.openStockComparisonDialog);
+        },
+        getPersonalizeQuery() {
+            let query = '';
+            const orderMode = userService.getOrderMode();
+            const deliveryAddress = userService.getDeliveryAddress();
+            const deliveryBranch = userService.getDeliveryBranch();
+            if (orderMode) {
+                if (orderMode === DELIVERY_TYPES.HOME_DELIVERY) {
+                    query = `?orderType=delivery`;
+                    if (deliveryAddress) {
+                        const { LATITUDE: lat, LONGITUDE: long } = deliveryAddress || {};
+                        if (lat && long) {
+                            query += `&lat=${lat}&long=${long}`;
+                            if (deliveryBranch && deliveryBranch.ID) {
+                                query += `&branchIds=${deliveryBranch.ID}`;
+                            }
+                        }
+                    }
+                } else if (orderMode === DELIVERY_TYPES.PICKUP) {
+                    query = `?orderType=${orderMode}`;
+                    if (deliveryBranch && deliveryBranch.ID) {
+                        query += `&branchIds=${deliveryBranch.ID}`;
+                    }
+                }
+            }
+
+            return query;
+        },
+        getPersonalizeBody() {
+            const body = {};
+            const orderMode = userService.getOrderMode();
+            const deliveryAddress = userService.getDeliveryAddress();
+            const branch = userService.getDeliveryBranch();
+            if (orderMode) {
+                if (orderMode === DELIVERY_TYPES.HOME_DELIVERY) {
+                    if (deliveryAddress) {
+                        const { LATITUDE: LAT, LONGITUDE: LONG } = deliveryAddress || {};
+                        body['LAT'] = LAT;
+                        body['LONG'] = LONG;
+                        if (branch) {
+                            body['BRANCH_ID'] = branch.ID;
+                        }
+                    }
+                } else if (orderMode === DELIVERY_TYPES.PICKUP) {
+                    if (branch) {
+                        body['BRANCH_ID'] = branch.ID;
+                    }
+                }
+
+                return body;
+            }
+        },
+        isShippingInfoValid() {
+            const orderMode = userService.getOrderMode();
+            const deliveryAddress = userService.getDeliveryAddress();
+            return orderMode &&
+                ((orderMode === DELIVERY_TYPES.HOME_DELIVERY && deliveryAddress) ||
+                    (orderMode === DELIVERY_TYPES.PICKUP))
         }
     },
 }

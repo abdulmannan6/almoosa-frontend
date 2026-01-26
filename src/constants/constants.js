@@ -24,5 +24,6 @@ export default {
             min: 7,
             max: 7
         }
-    }
+    },
+    bypassDoctorIds: ['112']
 }

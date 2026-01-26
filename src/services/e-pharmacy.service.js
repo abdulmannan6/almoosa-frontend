@@ -54,7 +54,9 @@ export const EPharmacyService = {
   fireViewCartEvent,
   fireAddShippingInfoEvent,
   fireBeginCartEvent,
-  fireAddPaymentInfoEvent
+  fireAddPaymentInfoEvent,
+  getBranches,
+  getBranchesCart
 }
 
 
@@ -85,10 +87,10 @@ function getCategories(query = '') {
   })
 }
 
-function getOrderSlots(type) {
+function getOrderSlots(type, query) {
   return axios({
-    method: apiPath.ePharmacy.getOrderSlots(type).method,
-    url: apiPath.ePharmacy.getOrderSlots(type).url,
+    method: apiPath.ePharmacy.getOrderSlots(type, query).method,
+    url: apiPath.ePharmacy.getOrderSlots(type, query).url,
   })
 }
 
@@ -106,10 +108,10 @@ function getBrands(query = '') {
   })
 }
 
-function getPharmacySchedule() {
+function getPharmacySchedule(query) {
   return axios({
-    method: apiPath.ePharmacy.getPharmacySchedule().method,
-    url: apiPath.ePharmacy.getPharmacySchedule().url,
+    method: apiPath.ePharmacy.getPharmacySchedule(query).method,
+    url: apiPath.ePharmacy.getPharmacySchedule(query).url,
   })
 }
 
@@ -128,10 +130,10 @@ function getProductById(id, query = '') {
   })
 }
 
-function getRelatedProducts(id) {
+function getRelatedProducts(id, query = '') {
   return axios({
-    method: apiPath.ePharmacy.getRelatedProducts(id).method,
-    url: apiPath.ePharmacy.getRelatedProducts(id).url
+    method: apiPath.ePharmacy.getRelatedProducts(id, query).method,
+    url: apiPath.ePharmacy.getRelatedProducts(id, query).url
   })
 }
 
@@ -188,10 +190,10 @@ function clearCart() {
   })
 }
 
-function getCart() {
+function getCart(query = '') {
   return axios({
-    method: apiPath.ePharmacy.getCart().method,
-    url: apiPath.ePharmacy.getCart().url
+    method: apiPath.ePharmacy.getCart(query).method,
+    url: apiPath.ePharmacy.getCart(query).url
   })
 }
 
@@ -297,10 +299,10 @@ function getOrderChatUnreadCount() {
   })
 }
 
-function getOfferProducts(id) {
+function getOfferProducts(id, query = '') {
   return axios({
-    method: apiPath.ePharmacy.getOfferProducts(id).method,
-    url: apiPath.ePharmacy.getOfferProducts(id).url,
+    method: apiPath.ePharmacy.getOfferProducts(id, query).method,
+    url: apiPath.ePharmacy.getOfferProducts(id, query).url,
   })
 }
 
@@ -442,3 +444,18 @@ function fireAddPaymentInfoEvent(data) {
     data
   });
 }
+
+function getBranches(query = '') {
+  return axios({
+    method: apiPath.ePharmacy.getBranches(query).method,
+    url: apiPath.ePharmacy.getBranches(query).url,
+  });
+}
+
+function getBranchesCart(branchId) {
+  return axios({
+    method: apiPath.ePharmacy.getBranchesCart(branchId).method,
+    url: apiPath.ePharmacy.getBranchesCart(branchId).url,
+  })
+}
+

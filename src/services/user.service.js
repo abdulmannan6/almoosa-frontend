@@ -56,7 +56,19 @@ export const userService = {
     setGuestId,
     getGuestId,
     getUnreadMessage,
-    markAsRead
+    markAsRead,
+    setOrderMode,
+    getOrderMode,
+    removeOrderMode,
+    setDeliveryBranch,
+    removeDeliveryBranch,
+    getDeliveryBranch,
+    getUserLocation,
+    setUserLocation,
+    removeUserLocation,
+    setPickupBranches,
+    getPickupBranches,
+    removePickupBranches
 };
 
 import axios from "axios";
@@ -75,6 +87,10 @@ const paymentToBeBook = 'booking'
 const tempOrderDataKey = 'tempOrderData';
 const deliveryAddressKey = 'deliveryAddress';
 const guestIdKey = 'guestId'
+const orderModeKey = 'orderMode';
+const deliveryBranchKey = 'branchAddress';
+const userLocation = 'userLocation';
+const pickupBranches = 'pickupBranches'
 
 let userDataStorage = sessionStorage;
 let cachedFingerprint;
@@ -375,6 +391,59 @@ function removeDeliveryAddress() {
 function getDeliveryAddress() {
     const address = userDataStorage.getItem(deliveryAddressKey);
     return address ? JSON.parse(address) : null;
+}
+function setOrderMode(orderMode) {
+    userDataStorage.setItem(orderModeKey, orderMode);
+}
+
+function removeOrderMode() {
+    userDataStorage.removeItem(orderModeKey);
+}
+
+function getOrderMode() {
+    const orderMode = userDataStorage.getItem(orderModeKey);
+    return orderMode
+}
+function setDeliveryBranch(address) {
+    userDataStorage.setItem(deliveryBranchKey, JSON.stringify(address));
+}
+
+function removeDeliveryBranch() {
+    userDataStorage.removeItem(deliveryBranchKey);
+}
+
+function getDeliveryBranch() {
+    const branchAddress = userDataStorage.getItem(deliveryBranchKey);
+    return branchAddress ? JSON.parse(branchAddress) : branchAddress;
+}
+function setUserLocation(location) {
+    userDataStorage.setItem(userLocation, JSON.stringify(location));
+}
+
+function removeUserLocation() {
+    userDataStorage.removeItem(userLocation);
+}
+
+function getUserLocation() {
+    const location = userDataStorage.getItem(userLocation);
+    return location ? JSON.parse(location) : location;
+}
+
+function setPickupBranches(branches){
+    userDataStorage.setItem(pickupBranches, JSON.stringify(branches));
+}
+
+function getPickupBranches(){
+    const branches = userDataStorage.getItem(pickupBranches);
+    try{
+        return JSON.parse(branches);
+    }catch(e){
+        return []
+    }
+}
+
+function removePickupBranches(){
+    userDataStorage.setItem(pickupBranches, []);
 }
 
 function getUnreadMessage(query) {

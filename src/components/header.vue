@@ -305,6 +305,8 @@ export default {
       this.removeFCMToken();
       userService.removeDeliveryAddress();
       userService.removeGuestId();
+      userService.removeDeliveryBranch();
+      userService.removeOrderMode();
       this.clearCart();
       this.navigateTo({ name: "Login Dashboard" });
     },
