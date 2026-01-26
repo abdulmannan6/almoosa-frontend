@@ -626,9 +626,8 @@ export default {
                     this.center = { lat, lng }
                     this.userLocation = { lat, long: lng }
                     this.reverseGeocode(lat, lng)
-                    this.getBranches()
+                    this.getBranches();
                 }, () => {
-                    console.log('came in error phase')
                     this.getBranches();
                     // this.warningToast(this.$t('allowLocAccessToGetBranches'));
                 })
@@ -752,7 +751,7 @@ export default {
             if (orderMode === DELIVERY_TYPES.HOME_DELIVERY && !this.isPreOrderCase) {
                 const { LATITUDE, LONGITUDE } = userService.getDeliveryAddress();
                 query += `&lat=${LATITUDE}&long=${LONGITUDE}&isCentralized=1`;
-            } else {
+            } else if(this.userLocation.lat && this.userLocation.long){
                 query += `&lat=${this.userLocation.lat}&long=${this.userLocation.long}`
             }
             this.isLoading = true;
