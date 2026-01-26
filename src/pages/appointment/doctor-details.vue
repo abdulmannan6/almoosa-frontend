@@ -286,15 +286,6 @@
                         {{ $t("doctorDetail.expertise") }}:
                       </div>
                       <template v-if="doctor[getLocaleKey('expertise')]">
-                        <!-- <div
-                          class="hospital-address"
-                          v-for="(expertise, eindex) in doctor[
-                            getLocaleKey('expertise')
-                          ].split(',')"
-                          :key="'expertise-' + eindex + '-' + expertise.trim()"
-                        >
-                          {{ expertise }}
-                        </div> -->
                         <div
                           class="expertise-text"
                           v-html="

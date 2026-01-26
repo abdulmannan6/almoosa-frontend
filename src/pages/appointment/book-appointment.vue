@@ -148,12 +148,7 @@
         <button
           class="btn btn-primary"
           @click="bookAppointment('payNow')"
-          :disabled="
-            getBookingMethod &&
-            getBookingMethod.toLowerCase() == 'online' &&
-            !isByPassAllowed(getBookingDoctor.id) &&
-            !isAllowedToPay(getBookingStartTime)
-          "
+          :disabled="isPayNowDisabled"
         >
           {{ $t("bookAppointment.payNow") }}
         </button>
@@ -172,6 +167,7 @@
 <script>
 import { mapActions, mapGetters } from "vuex";
 import { appointmentService, promotionService, systemConfigService } from "../../services";
+import constants from "../../constants/constants";
 export default {
   data() {
     return {
@@ -183,55 +179,18 @@ export default {
       serviceBaseRate: null,
       paymentConfig: null,
       appointmentDetails: null,
+      buttonRestrictionsConfig: null,
     };
   },
   mounted() {
-    console.log("Selected Appointment:", this.getSelectedAppointment);
-    console.log("[BookAppointment] Component mounted - Booking data check", {
-      getBookingStartTime: this.getBookingStartTime,
-      getBookingMethod: this.getBookingMethod,
-    });
+
 
     this.fetchAppointmentDetails();
 
-    if (this.getBookingDate) {
-      const bookingDateMomentUTC = this.moment(this.getBookingDate).utc();
-      const bookingDateMomentSaudi = this.moment(this.getBookingDate)
-        .utc()
-        .tz("Asia/Riyadh");
-      console.log("[BookAppointment] Parsed getBookingDate", {
-        raw: this.getBookingDate,
-        utc: bookingDateMomentUTC.format("YYYY-MM-DD HH:mm:ss"),
-        saudi: bookingDateMomentSaudi.format("YYYY-MM-DD HH:mm:ss"),
-        saudiTimezone: "Asia/Riyadh (UTC+3)",
-        iso: bookingDateMomentUTC.toISOString(),
-      });
-    }
-
-    if (this.getBookingStartTime) {
-      const bookingStartTimeMomentUTC = this.moment(
-        this.getBookingStartTime
-      ).utc();
-      const bookingStartTimeString = this.getBookingStartTime.replace("Z", "");
-      const bookingStartTimeMomentSaudi = this.moment.tz(
-        bookingStartTimeString,
-        "YYYY-MM-DDTHH:mm:ss.SSS",
-        "Asia/Riyadh"
-      );
-      console.log("[BookAppointment] Parsed getBookingStartTime", {
-        raw: this.getBookingStartTime,
-        note: "Backend sends Saudi time with Z suffix (treating as Saudi time, not UTC)",
-        parsedAsUTC: bookingStartTimeMomentUTC.format("YYYY-MM-DD HH:mm:ss"),
-        parsedAsSaudi: bookingStartTimeMomentSaudi.format(
-          "YYYY-MM-DD HH:mm:ss"
-        ),
-        saudiTimezone: "Asia/Riyadh (UTC+3)",
-        iso: bookingStartTimeMomentSaudi.toISOString(),
-      });
-    }
-
     this.checkAccess();
-    this.fetchPayLaterPopupConfig();
+    this.fetchPayLaterPopupConfig().then(() => {
+      this.fetchButtonRestrictions();
+    });
   },
   computed: {
     ...mapGetters("appointment", [
@@ -294,6 +253,14 @@ export default {
       const isEnabled = methodConfig.pay_later.enabled === true;
       return isEnabled;
     },
+    isPayNowDisabled() {
+      if (!this.getBookingMethod) {
+        return false;
+      }
+      
+      const paymentCheck = this.checkPaymentRestrictions();
+      return !paymentCheck.canPay;
+    },
   },
   methods: {
     ...mapActions("appointment", [
@@ -311,7 +278,6 @@ export default {
         return null;
       }
       try {
-        console.log("[BookAppointment] Fetching appointment details", { appointmentId });
         const res = await appointmentService.getAppointmentById(appointmentId);
         const payload = res && res.data ? res.data : null;
         // Backend: { status: true, data: { ...appointment fields... } }
@@ -323,11 +289,6 @@ export default {
           return null;
         }
         this.appointmentDetails = item;
-        console.log("[BookAppointment] Appointment details loaded", {
-          appointmentId,
-          booking_date: item.booking_date,
-          start_time: item.start_time,
-        });
         return item;
       } catch (e) {
         console.error("[BookAppointment] Failed to fetch appointment details", e);
@@ -402,6 +363,58 @@ export default {
           return null;
         }
       );
+    },
+    async fetchButtonRestrictions() {
+      if (!this.paymentConfig) {
+        await this.fetchPayLaterPopupConfig();
+      }
+      
+      if (this.paymentConfig && this.getBookingMethod) {
+        const bookingMethod = this.getBookingMethod.toLowerCase();
+        const configKey = (bookingMethod === 'online' || bookingMethod === 'virtual') ? 'remote' : 'onsite';
+        
+        if (this.paymentConfig[configKey] && this.paymentConfig[configKey].pay_now && this.paymentConfig[configKey].pay_now.button_restrictions) {
+          this.buttonRestrictionsConfig = this.paymentConfig[configKey].pay_now.button_restrictions;
+        }
+      }
+    },
+    checkPaymentRestrictions() {
+      let allowedMinutes = -30; 
+      let bypassedDoctors = constants.bypassDoctorIds; 
+      
+      if (this.buttonRestrictionsConfig) {
+        if (this.buttonRestrictionsConfig.enabled === false) {
+          return {
+            canPay: true,
+            isBypassed: true,
+            isAllowed: true,
+            allowedMinutes: -30,
+            bypassedDoctors: []
+          };
+        } else if (this.buttonRestrictionsConfig.enabled === true) {
+          const windowMinutes = this.buttonRestrictionsConfig.window_minutes || 0;
+          allowedMinutes = -windowMinutes;
+          
+          bypassedDoctors = this.buttonRestrictionsConfig.bypassed_doctors || [];
+        }
+      }
+      
+      const referenceDate = this.appointmentDetails && this.appointmentDetails.booked_date 
+        ? this.appointmentDetails.booked_date 
+        : this.getBookingStartTime;
+      
+      const isBypassed = this.isByPassAllowed(this.getBookingDoctor.id, bypassedDoctors);
+      const isAllowed = this.isAllowedToPay(referenceDate, allowedMinutes);
+      
+      const canPay = isBypassed || isAllowed;
+      
+      return {
+        canPay,
+        isBypassed,
+        isAllowed,
+        allowedMinutes,
+        bypassedDoctors
+      };
     },
     showPayNowInstructions() {
       const bookingMethod = this.getBookingMethod.toLowerCase();
@@ -481,20 +494,11 @@ export default {
           ? "remote"
           : "onsite";
 
-      console.log("[PayLater] Starting payment message logic", {
-        bookingMethod,
-        configKey,
-        currentLang,
-      });
-
       if (
         !this.paymentConfig ||
         !this.paymentConfig[configKey] ||
         !this.paymentConfig[configKey].pay_later
       ) {
-        console.log(
-          "[PayLater] No pay_later config found, navigating directly"
-        );
         this.navigateTo("Upcoming Appointment");
         return;
       }
@@ -503,12 +507,7 @@ export default {
       // IMPORTANT: urgency_text comes from backend config. Do not use any static fallback text.
       const urgencyText = this.paymentConfig.urgency_text || null;
 
-      console.log(
-        `[PayLater] urgency_text: ${urgencyText ? "AVAILABLE" : "MISSING"}`
-      );
-
       if (!payLaterConfig.enabled) {
-        console.log("[PayLater] Pay later is disabled, navigating directly");
         this.navigateTo("Upcoming Appointment");
         return;
       }
@@ -535,28 +534,8 @@ export default {
         bookingTime = this.moment(bookedDateString, "YYYY-MM-DDTHH:mm:ss.SSS");
       }
 
-      console.log(
-        `[PayLater] Time snapshot | now=${systemTime.format(
-          "YYYY-MM-DD HH:mm:ss"
-        )} | booking_date=${bookingTime ? bookingTime.format("YYYY-MM-DD HH:mm:ss") : "N/A"} | start_time=${appointmentStartTime.format(
-          "YYYY-MM-DD HH:mm:ss"
-        )}`
-      );
-
       const bookingTimeConfig = payLaterConfig.booking_time;
       const appointmentTimeConfig = payLaterConfig.appointment_time;
-
-      const bookingTimeWindowForLog =
-        bookingTimeConfig && bookingTimeConfig.window_minutes !== undefined && bookingTimeConfig.window_minutes !== null
-          ? bookingTimeConfig.window_minutes
-          : "N/A";
-      const appointmentTimeWindowForLog =
-        appointmentTimeConfig && appointmentTimeConfig.window_minutes !== undefined && appointmentTimeConfig.window_minutes !== null
-          ? appointmentTimeConfig.window_minutes
-          : "N/A";
-      console.log(
-        `[PayLater] Config | booking_time=${bookingTimeConfig && bookingTimeConfig.enabled ? "ON" : "OFF"} (${bookingTimeWindowForLog} min) | appointment_time=${appointmentTimeConfig && appointmentTimeConfig.enabled ? "ON" : "OFF"} (${appointmentTimeWindowForLog} min)`
-      );
 
       let messageToShow = null;
       let messageType = null;
@@ -569,19 +548,10 @@ export default {
           .clone()
           .subtract(appointmentWindowMinutes, "minutes");
 
-        console.log(
-          `[PayLater] Mode=appointment_time | window=${appointmentWindowMinutes} min | deadline=${appointmentDeadline.format(
-            "YYYY-MM-DD HH:mm:ss"
-          )} | now=${systemTime.format("YYYY-MM-DD HH:mm:ss")}`
-        );
-
         if (systemTime.isBefore(appointmentDeadline)) {
           messageToShow = appointmentTimeConfig;
           messageType = "appointment_time";
           windowMinutes = appointmentWindowMinutes;
-          console.log(
-            `[PayLater] Decision: show APPOINTMENT_TIME popup (OK -> Upcoming Appointment)`
-          );
         } else {
           if (!urgencyText) {
             console.warn(
@@ -592,15 +562,11 @@ export default {
           }
           messageToShow = urgencyText;
           messageType = "urgency_text";
-          console.log(
-            `[PayLater] Decision: show URGENCY popup (OK -> Pay Now)`
-          );
         }
       } else if (bookingTimeConfig && bookingTimeConfig.enabled) {
         const bookingWindowMinutes = Number(bookingTimeConfig.window_minutes) || 0;
 
         if (!bookingTime) {
-          console.log("[PayLater] Mode=booking_time | booking_date missing");
           if (!urgencyText) {
             console.warn(
               "[PayLater] Decision: urgency needed but urgency_text missing -> go to Pay Now"
@@ -610,7 +576,6 @@ export default {
           }
           messageToShow = urgencyText;
           messageType = "urgency_text";
-          console.log(`[PayLater] Decision: show URGENCY popup (OK -> Pay Now)`);
         } else {
           const bookingDeadline = bookingTime
             .clone()
@@ -622,14 +587,6 @@ export default {
           const isCloseToAppointment =
             !systemTime.isBefore(appointmentDeadline);
 
-          console.log(
-            `[PayLater] Mode=booking_time | window=${bookingWindowMinutes} min | booking_deadline=${bookingDeadline.format(
-              "YYYY-MM-DD HH:mm:ss"
-            )} | close_deadline=${appointmentDeadline.format(
-              "YYYY-MM-DD HH:mm:ss"
-            )} | now=${systemTime.format("YYYY-MM-DD HH:mm:ss")}`
-          );
-
           if (isCloseToAppointment) {
             if (!urgencyText) {
               console.warn(
@@ -640,14 +597,10 @@ export default {
             }
             messageToShow = urgencyText;
             messageType = "urgency_text";
-            console.log(`[PayLater] Decision: show URGENCY popup (OK -> Pay Now)`);
           } else if (systemTime.isBefore(bookingDeadline)) {
             messageToShow = bookingTimeConfig;
             messageType = "booking_time";
             windowMinutes = bookingWindowMinutes;
-            console.log(
-              `[PayLater] Decision: show BOOKING_TIME popup (OK -> Upcoming Appointment)`
-            );
           } else {
             if (!urgencyText) {
               console.warn(
@@ -658,13 +611,11 @@ export default {
             }
             messageToShow = urgencyText;
             messageType = "urgency_text";
-            console.log(`[PayLater] Decision: show URGENCY popup (OK -> Pay Now)`);
           }
         }
       }
 
       if (!messageToShow) {
-        console.log("[PayLater] No message config found, navigating directly");
         this.navigateTo("Upcoming Appointment");
         return;
       }
@@ -683,13 +634,6 @@ export default {
             config.message_en ||
             null;
         }
-
-        console.log("[PayLater] Building message HTML", {
-          type,
-          rawMessage,
-          windowMins,
-          isArray: Array.isArray(rawMessage),
-        });
 
         let html = "";
         if (Array.isArray(rawMessage)) {
@@ -724,26 +668,16 @@ export default {
             "Dear Customer, if payment is not confirmed, the appointment will be automatically canceled.";
         }
 
-        console.log("[PayLater] Final HTML message", { html });
         return html;
       };
 
       const html = buildMessageHtml(messageToShow, messageType, windowMinutes);
 
-      const windowMinutesForLog =
-        windowMinutes !== undefined && windowMinutes !== null ? windowMinutes : "N/A";
-      console.log(
-        `[PayLater] Popup open: type=${messageType} | minutes=${windowMinutesForLog}`
-      );
-
       this.successIconListModal(
         this.$t("bookAppointment.modal.confirmed"),
         html
       ).then((res) => {
-        console.log("[PayLater] Popup closed", { confirmed: res.value });
-
         if (messageType === "urgency_text" && res && res.value) {
-          console.log("[PayLater] ⚠ Urgency scenario - Navigating to Pay Now");
           this.navigateTo("Select Payment Method");
           return;
         }
@@ -767,11 +701,11 @@ export default {
         this.failureToast("Booking method is not available. Please try again.");
         return;
       }
-
+      const paymentCheck = this.checkPaymentRestrictions();
+      
       if (
         this.getBookingMethod.toLowerCase() == "online" &&
-        !this.isByPassAllowed(this.getBookingDoctor.id) &&
-        !this.isAllowedToPay(this.getBookingStartTime)
+        !paymentCheck.canPay
       ) {
         this.failureToast(this.$t("cannotPayForTheAppointment"));
         return;

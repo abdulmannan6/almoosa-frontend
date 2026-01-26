@@ -117,11 +117,7 @@
                   >
                     <button
                       class="btn btn-secondary"
-                      :disabled="
-                        details.type.toLowerCase() == 'online' &&
-                        !isByPassAllowed(details.doctor_id) &&
-                        !isAllowedToPay(details.start_time)
-                      "
+                      :disabled="isPayNowButtonDisabled"
                       @click="makePayment"
                     >
                       {{ $t("bookAppointment.payNow") }}
@@ -166,8 +162,9 @@ import { mapActions, mapGetters } from "vuex";
 import {
   appointmentService,
   freeAppointmentPromoService,
-  userService,
+  systemConfigService
 } from "../../services";
+import constants from "../../constants/constants";
 export default {
   data() {
     return {
@@ -175,6 +172,8 @@ export default {
       instructions: [],
       paymentAmountResponse: null,
       serviceBaseRate: null,
+      paymentConfig: null,
+      buttonRestrictionsConfig: null,
     };
   },
   mounted() {
@@ -206,6 +205,40 @@ export default {
 
       if (this.details.type.toLowerCase() == "online") {
         this.fetchAppointmentInstructions();
+      }
+      
+      // Fetch button restrictions after details are loaded
+      this.fetchButtonRestrictions();
+    },
+    async fetchButtonRestrictions() {
+      try {
+        const response = await systemConfigService.fetchConfig("?title=PAYMENT_CONFIG");
+        if (response.data.status) {
+          let data = response.data.data.items;
+          let rawConfig = JSON.parse(data[0].value);
+          let config = rawConfig.payment_config || rawConfig;
+          this.paymentConfig = config;
+          
+          // Extract button restrictions based on appointment type
+          if (this.details && this.details.type) {
+            const appointmentType = this.details.type.toLowerCase();
+            const configKey = (appointmentType === 'online' || appointmentType === 'virtual') ? 'remote' : 'onsite';
+            
+            if (config[configKey] && config[configKey].pay_now && config[configKey].pay_now.button_restrictions) {
+              this.buttonRestrictionsConfig = config[configKey].pay_now.button_restrictions;
+            }
+          }
+        } else {
+          this.failureToast(response.data.messsage);
+        }
+      } catch (error) {
+        if (!this.isAPIAborted(error)) {
+          this.failureToast(
+            error.response &&
+              error.response.data &&
+              error.response.data.message
+          );
+        }
       }
     },
     fetchAppointmentInstructions() {
@@ -241,12 +274,54 @@ export default {
           }
         );
     },
+    checkPaymentRestrictions() {
+      // Get values from payment config if available
+      let allowedMinutes = -30; // default fallback
+      let bypassedDoctors = constants.bypassDoctorIds; // default fallback
+      
+      if (this.buttonRestrictionsConfig) {
+        // If button restrictions are disabled, allow payment anytime
+        if (this.buttonRestrictionsConfig.enabled === false) {
+          return {
+            canPay: true,
+            isBypassed: true,
+            isAllowed: true,
+            allowedMinutes: -30,
+            bypassedDoctors: []
+          };
+        } else if (this.buttonRestrictionsConfig.enabled === true) {
+          // Use window_minutes from config (convert to negative for isAllowedToPay logic)
+          const windowMinutes = this.buttonRestrictionsConfig.window_minutes || 0;
+          allowedMinutes = -windowMinutes;
+          
+          // Get bypassed doctors from config
+          bypassedDoctors = this.buttonRestrictionsConfig.bypassed_doctors || [];
+        }
+      }
+      
+      // Use booked_date if available, otherwise use start_time
+      const referenceDate = this.details.booked_date || this.details.start_time;
+      
+      const isBypassed = this.isByPassAllowed(this.details.doctor_id, bypassedDoctors);
+      const isAllowed = this.isAllowedToPay(referenceDate, allowedMinutes);
+      
+      const canPay = isBypassed || isAllowed;
+      
+      return {
+        canPay,
+        isBypassed,
+        isAllowed,
+        allowedMinutes,
+        bypassedDoctors
+      };
+    },
     makePayment() {
+      const paymentCheck = this.checkPaymentRestrictions();
+      
       if (
         this.details &&
         this.details.type.toLowerCase() == "online" &&
-        !this.isByPassAllowed(this.details.doctor_id) &&
-        !this.isAllowedToPay(this.details.start_time)
+        !paymentCheck.canPay
       ) {
         this.failureToast(this.$t("cannotPayForTheAppointment"));
         return;
@@ -403,6 +478,14 @@ export default {
         : this.getSelectedAppointment.department
         ? this.getSelectedAppointment[this.getLocaleKey("department")]
         : "N/A";
+    },
+    isPayNowButtonDisabled() {
+      if (!this.details) {
+        return false;
+      }
+      
+      const paymentCheck = this.checkPaymentRestrictions();
+      return !paymentCheck.canPay;
     },
   },
 };
