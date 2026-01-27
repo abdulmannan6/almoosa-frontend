@@ -797,6 +797,7 @@ export default {
             this.openConsultDoctorDialog = !this.openConsultDoctorDialog;
         },
         handleCloseReviewDialog(review = null) {
+            console.log(review, 'review')
             if (review) {
                 const index = this.order.ITEMS.findIndex(p => p.ID == this.productToReview.ID);
                 this.order.ITEMS[index].PRODUCT_RATINGS = review;

@@ -4,7 +4,7 @@
             <div class="header-section">
                 <div class="upper-section">
                     <div class="right-section">
-                        <span class="close-icon cp" aria-hidden="true" @click="onClose"></span>
+                        <span class="close-icon cp" aria-hidden="true" @click="onClose()"></span>
                     </div>
                 </div>
                 <div class="lower-section" v-if="!isProductRatingAdded">
