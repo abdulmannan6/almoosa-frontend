@@ -164,7 +164,8 @@
             )
               "></div>
           </div>
-          <div class="side-info" v-else-if="subDeliveryType === 'fast_delivery' && isDescriptionAvailable(fastDeliveryDetail)
+          <!--  this is fast delivery messgae code for  pickup  -->
+          <!-- <div class="side-info" v-else-if="subDeliveryType === 'fast_delivery' && isDescriptionAvailable(fastDeliveryDetail)
           ">
             <div class="info-icon">
               <img src="../../assets/images/pharmacy/info-green-icon.svg" alt="" />
@@ -174,7 +175,13 @@
               fastDeliveryDetail.VALUE_AR
             )">
             </div>
-          </div>
+          </div> -->
+
+
+
+
+
+
           <!-- <div class="option-category">
             <div class="heading">
               <span>{{ $t("special-instructions (optional)") }}</span>

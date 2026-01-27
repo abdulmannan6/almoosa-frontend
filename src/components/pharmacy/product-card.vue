@@ -25,16 +25,38 @@
         <img :src="getProductImage()" @error="onProductImageNotFound($event)" />
       </div>
     </div>
-    <div class="offer-section">
+
+
+   <!-- <div class="rating">
+      <div class="stars">
+        <span  :key="star" class="star" >★</span>
+      </div>
+      <span class="rating-value">{{ product.PRODUCT_AVG_RATING }}</span>
+    </div> -->
+
+
+
+    <div class="offer-section" :class="{ flex: !product.OFFER_TYPE || !product.OFFER_ID }">
       <template v-if="product.OFFER_TYPE && product.OFFER_ID">
-        <div class="offer-icon">
+        <div class="offer">
+          <div class="offer-icon">
           <img src="../../assets/images/pharmacy/offer-icon.svg">
         </div>
         <div class="offer-detail" v-html="offerTitle" :class="{ link: canGoToOffer() }" @click="goToOfferDetail"></div>
+        </div>
+     
         <!-- <div class="offer-detail">
           {{ offerTitle }}
         </div> -->
       </template>
+      
+          <div class="rating" v-if="product.PRODUCT_AVG_RATING > 0">
+      <div class="stars">
+        <span  :key="star" class="star" >★</span>
+      </div>
+      <span class="rating-value">{{ product.PRODUCT_AVG_RATING }}</span>
+    </div>
+
     </div>
     <div class="product-detail">
       <div class="remaining-quantity">
@@ -689,15 +711,55 @@ export default {
     padding-block-start: 0.5em;
     cursor: pointer;
   }
+   .rating{
+    display: flex;
+    justify-content:end;
+    align-items: center;
+    gap: 0.2em;
+        margin-right: -15px;
 
+    // padding-right: 10px;
+    
+    .stars {
+      display: flex;
+      gap: 2px;
+      
+      .star {
+        font-size: 15px;
+        transition: color 0.2s ease;
+          color: #ffc107;
+
+        
+        &.filled {
+          color: #ffc107;
+        }
+      }
+    }
+    
+    .rating-value {
+      font-size: 12px;
+      color: #1e445c;
+      font-weight: 400;
+      min-width: 25px;
+    }
+   }
   .offer-section {
     height: 25px;
     display: flex;
     gap: .5em;
     align-items: center;
+    justify-content: space-between;
     padding: 0 1em;
-
-    img {
+       &.flex{
+      display: flex;
+    align-items: end;
+    justify-content: end;
+       }
+    .offer{
+      display: flex;
+      align-items: center;
+      gap: 4px;
+  img {
       width: 18px;
       height: 18px;
 
@@ -718,6 +780,8 @@ export default {
         text-decoration: underline;
       }
     }
+    }
+  
   }
 
   .product-card-header {
