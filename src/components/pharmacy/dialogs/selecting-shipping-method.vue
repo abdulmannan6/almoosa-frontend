@@ -37,7 +37,7 @@
         </div>
 
         <div class="options" v-if="selectedMode === deliveryTypes.HOME_DELIVERY">
-          <button v-for="(item, index) in addresses" :key="index" type="button" class="option"
+          <button v-for="(item, index) in addresses" :key="index" type="button" class="option address-btn"
             :class="{ selected: selectedAddress == item.ID }" @click="onSelectAddress(item)">
             <span class="left">
               <span class="pin" aria-hidden="true"></span>
@@ -50,6 +50,9 @@
                 <path d="M20 6L9 17l-5-5" fill="none" stroke="currentColor" stroke-width="2" />
               </svg>
             </span> -->
+            <div class="delete-icon" @click="handleDeleteAddress(item.ID)">
+              <img src="../../../assets/images/pharmacy/delete-icon.svg" alt="">
+            </div>
           </button>
         </div>
         <div class="options" v-else>
@@ -72,7 +75,8 @@
               <span class="text">
                 {{ getLangSpecifiedString(item.CITY.NAME_EN, item.CITY.NAME_AR) }}
               </span>
-              <span class="far-note" v-if="item.IS_FAR && hasLocationPermission">{{ $t('thisBranchIsTooFarFromYourLocation') }}</span>
+              <span class="far-note" v-if="item.IS_FAR && hasLocationPermission">{{
+                $t('thisBranchIsTooFarFromYourLocation') }}</span>
             </div>
             <!-- <span class="check" aria-hidden="true">
               <svg viewBox="0 0 24 24">
@@ -398,7 +402,24 @@ export default {
     },
     showConfirmBtn() {
       return (this.isUserAuthenticated || this.selectedMode === DELIVERY_TYPES.PICKUP) && !this.isSubmissionLoading;
-    }
+    },
+    async handleDeleteAddress(addressId) {
+      const resp = await this.confirmModal('areYouSureYouWantToDelete', 'yes', 'no');
+      const { value = false } = resp || {};
+      if (value) {
+        EPharmacyService.deleteUserAddress(addressId).then(() => {
+          this.$t('addressDeletedSuccessfully');
+          this.selectedAddress = null;
+          const deliveryAddress = userService.getDeliveryAddress();
+          if (deliveryAddress) {
+            if (deliveryAddress.ID == addressId) {
+              userService.removeDeliveryAddress();
+            }
+          }
+          this.getUserAddresses();
+        })
+      }
+    },
   },
   computed: {
     ...mapGetters('pharmacy', ['myCart']),
@@ -474,6 +495,12 @@ $soft: #f4f6f8;
 .far-note {
   color: crimson;
   font-size: 12px;
+}
+
+button.address-btn {
+  display: flex;
+  flex-direction: row !important;
+  justify-content: space-between;
 }
 
 .options {
