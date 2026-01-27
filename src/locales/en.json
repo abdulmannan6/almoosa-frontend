@@ -1524,5 +1524,6 @@
 "viewAllBranchOffers": "View all branch offers",
 "offerNotAvailableOnBranch": "Offer is not available on this branch",
 "removeUnavailableOffersToProceed": "Please remove unavailable offers to proceed",
-"couponApplied": "Coupon Applied"
+"couponApplied": "Coupon Applied",
+"couponRemoved":"Coupon Removed"
 }

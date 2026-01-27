@@ -1614,5 +1614,6 @@
   "eachBranchOffersNote": "يمكنك الاطلاع على العروض المتوفرة في كل فرع",
   "offerNotAvailableOnBranch": "العرض غير متوفر في هذا الفرع",
   "removeUnavailableOffersToProceed": "يرجى إزالة العروض غير المتوفرة للمتابعة",
-  "couponApplied":"تم تطبيق القسيمة"
+  "couponApplied":"تم تطبيق القسيمة",
+  "couponRemoved":"تمت إزالة القسيمة"
 }
