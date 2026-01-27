@@ -457,12 +457,12 @@ export default {
           value: "hyperpay",
           size: 'auto'
         },
-        // {
-        //   icon: require("../../assets/images/pharmacy/cod-outlined.png"),
-        //   name: "cashOnDelivery",
-        //   value: "cod",
-        //   size: 'auto'
-        // },
+        {
+          icon: require("../../assets/images/pharmacy/cod-outlined.png"),
+          name: "cashOnDelivery",
+          value: "cod",
+          size: 'auto'
+        },
         // {
         //   icon: require("../../assets/images/pharmacy/cash-on-delivery.png"),
         //   name: "cashOnDelivery",
@@ -1758,12 +1758,17 @@ export default {
       }
 
       let isSafari = browserName == "safari";
+      const orderMode = userService.getOrderMode();
       return this.paymentMethods.filter((method) => {
         if (method.value === "applepay") {
           return isSafari;
         }
         if (method.value === "googlepay") {
           return true;
+        }
+        // Show cash on delivery only when orderMode is home_delivery
+        if (method.value === "cod") {
+          return orderMode === DELIVERY_TYPES.HOME_DELIVERY;
         }
         return true;
       });
