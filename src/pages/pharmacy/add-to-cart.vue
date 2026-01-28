@@ -1484,21 +1484,21 @@ export default {
     hasProductCoupon(product) {
       // Show product coupon only when:
       // - There is an available COUPON_ID for the product AND it is not already used for this user/product
-      //   (COUPON_IS_ALREADY_USED !== 1), OR
-      // - A product coupon is already applied (PRODUCT_COUPON_ID present)
+      //   (COUPON_IS_ALREADY_USED !== 1 AND IS_COUPON_ALREADY_USED !== 1), OR
+      // - A cart coupon is already applied (CART_COUPON_ID present)
       const hasAvailableCoupon =
         product.COUPON_ID !== null &&
         product.COUPON_ID !== undefined &&
         product.COUPON_IS_ALREADY_USED !== 1;
 
-      const hasAppliedProductCoupon =
-        product.PRODUCT_COUPON_ID !== null &&
-        product.PRODUCT_COUPON_ID !== undefined;
+      const hasAppliedCartCoupon =
+        product.CART_COUPON_ID !== null &&
+        product.CART_COUPON_ID !== undefined;
 
-      return hasAvailableCoupon || hasAppliedProductCoupon;
+      return hasAvailableCoupon || hasAppliedCartCoupon;
     },
     isCouponAppliedOnProduct(product) {
-      return product.PRODUCT_COUPON_ID !== null && product.PRODUCT_COUPON_ID !== undefined;
+      return product.CART_COUPON_ID !== null && product.CART_COUPON_ID !== undefined;
     },
     getProductCouponCode(product) {
       // Get coupon code from product
@@ -1506,7 +1506,7 @@ export default {
     },
     applyProductCoupon(product) {
       const body = {
-        COUPON_CODE: product.COUPON_CODE || product.PRODUCT_COUPON_CODE,
+        COUPON_CODE: product.COUPON_CODE || product.CART_COUPON_CODE,
         PRODUCT_ID: product.PRODUCT_ID
       }
       EPharmacyService.applyCoupon(body).then((resp) => {
@@ -1518,16 +1518,16 @@ export default {
           // Update product directly in local state without refreshing cart
           const productIndex = this.products.findIndex(p => p.PRODUCT_ID === product.PRODUCT_ID);
           if (productIndex !== -1) {
-            // Update PRODUCT_COUPON_* fields with COUPON_* values to mark as applied
-            this.products[productIndex].PRODUCT_COUPON_ID = this.products[productIndex].COUPON_ID;
-            this.products[productIndex].PRODUCT_COUPON_NAME = this.products[productIndex].COUPON_NAME;
-            this.products[productIndex].PRODUCT_COUPON_CODE = this.products[productIndex].COUPON_CODE;
-            this.products[productIndex].PRODUCT_COUPON_DISCOUNT = this.products[productIndex].COUPON_DISCOUNT;
-            this.products[productIndex].PRODUCT_COUPON_TYPE = this.products[productIndex].COUPON_TYPE;
-            this.products[productIndex].PRODUCT_COUPON_START_DATE = this.products[productIndex].COUPON_START_DATE;
-            this.products[productIndex].PRODUCT_COUPON_END_DATE = this.products[productIndex].COUPON_END_DATE;
-            this.products[productIndex].PRODUCT_COUPON_MAX_USERS = this.products[productIndex].COUPON_MAX_USERS;
-            this.products[productIndex].PRODUCT_COUPON_USED_COUNT = this.products[productIndex].COUPON_USED_COUNT;
+            // Update CART_COUPON_* fields with COUPON_* values to mark as applied
+            this.products[productIndex].CART_COUPON_ID = this.products[productIndex].COUPON_ID;
+            this.products[productIndex].CART_COUPON_NAME = this.products[productIndex].COUPON_NAME;
+            this.products[productIndex].CART_COUPON_CODE = this.products[productIndex].COUPON_CODE;
+            this.products[productIndex].CART_COUPON_DISCOUNT = this.products[productIndex].COUPON_DISCOUNT;
+            this.products[productIndex].CART_COUPON_TYPE = this.products[productIndex].COUPON_TYPE;
+            this.products[productIndex].CART_COUPON_START_DATE = this.products[productIndex].COUPON_START_DATE;
+            this.products[productIndex].CART_COUPON_END_DATE = this.products[productIndex].COUPON_END_DATE;
+            this.products[productIndex].CART_COUPON_MAX_USERS = this.products[productIndex].COUPON_MAX_USERS;
+            this.products[productIndex].CART_COUPON_USED_COUNT = this.products[productIndex].COUPON_USED_COUNT;
             
             // Mark as recently applied (first time) to show "Applied" badge
             this.recentlyAppliedCoupons.add(product.PRODUCT_ID);
@@ -1549,16 +1549,16 @@ export default {
           // Update product directly in local state without refreshing cart
           const productIndex = this.products.findIndex(p => p.PRODUCT_ID === product.PRODUCT_ID);
           if (productIndex !== -1) {
-            // Remove PRODUCT_COUPON_* fields to mark as not applied
-            this.products[productIndex].PRODUCT_COUPON_ID = null;
-            this.products[productIndex].PRODUCT_COUPON_NAME = null;
-            this.products[productIndex].PRODUCT_COUPON_CODE = null;
-            this.products[productIndex].PRODUCT_COUPON_DISCOUNT = null;
-            this.products[productIndex].PRODUCT_COUPON_TYPE = null;
-            this.products[productIndex].PRODUCT_COUPON_START_DATE = null;
-            this.products[productIndex].PRODUCT_COUPON_END_DATE = null;
-            this.products[productIndex].PRODUCT_COUPON_MAX_USERS = null;
-            this.products[productIndex].PRODUCT_COUPON_USED_COUNT = null;
+            // Remove CART_COUPON_* fields to mark as not applied
+            this.products[productIndex].CART_COUPON_ID = null;
+            this.products[productIndex].CART_COUPON_NAME = null;
+            this.products[productIndex].CART_COUPON_CODE = null;
+            this.products[productIndex].CART_COUPON_DISCOUNT = null;
+            this.products[productIndex].CART_COUPON_TYPE = null;
+            this.products[productIndex].CART_COUPON_START_DATE = null;
+            this.products[productIndex].CART_COUPON_END_DATE = null;
+            this.products[productIndex].CART_COUPON_MAX_USERS = null;
+            this.products[productIndex].CART_COUPON_USED_COUNT = null;
             
             // Remove from recently applied set
             this.recentlyAppliedCoupons.delete(product.PRODUCT_ID);
@@ -1745,18 +1745,18 @@ export default {
 
         // Calculate coupon price if coupon exists
         if (this.hasProductCoupon(product)) {
-          // Check if coupon is applied - if both COUPON_ID and PRODUCT_COUPON_ID are present, coupon is not applied yet
+          // Check if coupon is applied - if both COUPON_ID and CART_COUPON_ID are present, coupon is not applied yet
           const hasCouponId = product.COUPON_ID !== null && product.COUPON_ID !== undefined;
-          const hasProductCouponId = product.PRODUCT_COUPON_ID !== null && product.PRODUCT_COUPON_ID !== undefined;
-          const isCouponApplied = !(hasCouponId && hasProductCouponId) ||
+          const hasCartCouponId = product.CART_COUPON_ID !== null && product.CART_COUPON_ID !== undefined;
+          const isCouponApplied = !(hasCouponId && hasCartCouponId) ||
                                   product.COUPON_IS_ALREADY_USED === 1 || 
                                   product.IS_COUPON_ALREADY_USED === 1 ||
                                   (product.CART_PRICE && product.CART_ORIGINAL_PRICE && product.CART_PRICE < product.CART_ORIGINAL_PRICE);
           
           // Calculate price after coupon even if not applied yet (to show preview)
-          // Use COUPON_TYPE and COUPON_DISCOUNT if available, otherwise use PRODUCT_COUPON_TYPE and PRODUCT_COUPON_DISCOUNT
-          const couponType = product.COUPON_TYPE || product.PRODUCT_COUPON_TYPE;
-          const couponDiscount = product.COUPON_DISCOUNT || product.PRODUCT_COUPON_DISCOUNT || 0;
+          // Use COUPON_TYPE and COUPON_DISCOUNT if available, otherwise use CART_COUPON_TYPE and CART_COUPON_DISCOUNT
+          const couponType = product.COUPON_TYPE || product.CART_COUPON_TYPE;
+          const couponDiscount = product.COUPON_DISCOUNT || product.CART_COUPON_DISCOUNT || 0;
           
           if (couponType && couponDiscount) {
             let couponPrice = product.TOTAL_PRICE_AFTER_DISCOUNT;
@@ -1940,9 +1940,9 @@ export default {
           
           // Calculate product-level coupon discount (only if coupon is actually applied)
           if (this.isCouponAppliedOnProduct(product)) {
-            // Only calculate discount if coupon is applied (PRODUCT_COUPON_ID exists)
-            const couponType = product.PRODUCT_COUPON_TYPE || product.COUPON_TYPE;
-            const couponDiscountValue = product.PRODUCT_COUPON_DISCOUNT || product.COUPON_DISCOUNT || 0;
+            // Only calculate discount if coupon is applied (CART_COUPON_ID exists)
+            const couponType = product.CART_COUPON_TYPE || product.COUPON_TYPE;
+            const couponDiscountValue = product.CART_COUPON_DISCOUNT || product.COUPON_DISCOUNT || 0;
             
             if (couponType && couponDiscountValue) {
               // Calculate discount on product's TOTAL_PRICE_AFTER_DISCOUNT (after offers, before coupon)

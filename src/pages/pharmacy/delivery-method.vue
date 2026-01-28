@@ -1936,25 +1936,20 @@ export default {
       let productCouponDiscount = 0;
       
       this.cartProducts.forEach((product) => {
-        // ager product ki field product_out_of_stock tru hai to un product ko summary me add na kare
         if (!this.isProductOutOfStock(product)) {
           let { TOTAL_PRICE_AFTER_DISCOUNT = 0, STOCK_VAT_AMOUNT = 0 } = product;
           totalAmountExcelVat = totalAmountExcelVat + TOTAL_PRICE_AFTER_DISCOUNT - +STOCK_VAT_AMOUNT;
           totalVatAmount += STOCK_VAT_AMOUNT;
           
-          // Calculate product-level coupon discount (only if coupon is actually applied)
           if (this.isCouponAppliedOnProduct(product)) {
-            // Only calculate discount if coupon is applied (PRODUCT_COUPON_ID exists)
             const couponType = product.PRODUCT_COUPON_TYPE || product.COUPON_TYPE;
             const couponDiscountValue = product.PRODUCT_COUPON_DISCOUNT || product.COUPON_DISCOUNT || 0;
             
             if (couponType && couponDiscountValue) {
-              // Calculate discount on product's TOTAL_PRICE_AFTER_DISCOUNT (after offers, before coupon)
               let productDiscount = 0;
               if (couponType === 'percentage') {
                 productDiscount = (product.TOTAL_PRICE_AFTER_DISCOUNT * couponDiscountValue) / 100;
               } else {
-                // For flat discount, apply the discount amount
                 productDiscount = couponDiscountValue;
               }
               
