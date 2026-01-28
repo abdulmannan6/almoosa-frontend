@@ -109,9 +109,9 @@
                       </div>
                       <div class="product-coupon-field" v-if="hasProductCoupon(product)">
                         <div class="field-container">
-                          <div class="field-part" :class="{ readonly: isCouponAppliedOnProduct(product) }">
+                          <div class="field-part readonly">
                             <input type="text" :value="getProductCouponCode(product)"
-                              :readonly="isCouponAppliedOnProduct(product)" />
+                              readonly disabled />
                           </div>
                           <div class="apply-btn" v-if="!isCouponAppliedOnProduct(product)">
                             <button @click="applyProductCoupon(product)">
@@ -1482,8 +1482,20 @@ export default {
       return this.cartProducts.some(p => this.isOfferNotAvailable(p));
     },
     hasProductCoupon(product) {
-      return (product.COUPON_ID !== null && product.COUPON_ID !== undefined) || 
-             (product.PRODUCT_COUPON_ID !== null && product.PRODUCT_COUPON_ID !== undefined)
+      // Show product coupon only when:
+      // - There is an available COUPON_ID for the product AND it is not already used for this user/product
+      //   (COUPON_IS_ALREADY_USED !== 1), OR
+      // - A product coupon is already applied (PRODUCT_COUPON_ID present)
+      const hasAvailableCoupon =
+        product.COUPON_ID !== null &&
+        product.COUPON_ID !== undefined &&
+        product.COUPON_IS_ALREADY_USED !== 1;
+
+      const hasAppliedProductCoupon =
+        product.PRODUCT_COUPON_ID !== null &&
+        product.PRODUCT_COUPON_ID !== undefined;
+
+      return hasAvailableCoupon || hasAppliedProductCoupon;
     },
     isCouponAppliedOnProduct(product) {
       return product.PRODUCT_COUPON_ID !== null && product.PRODUCT_COUPON_ID !== undefined;
