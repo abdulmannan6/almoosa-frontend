@@ -27,7 +27,7 @@
     </div>
 
 
-   <!-- <div class="rating">
+    <!-- <div class="rating">
       <div class="stars">
         <span  :key="star" class="star" >★</span>
       </div>
@@ -40,22 +40,23 @@
       <template v-if="product.OFFER_TYPE && product.OFFER_ID">
         <div class="offer">
           <div class="offer-icon">
-          <img src="../../assets/images/pharmacy/offer-icon.svg">
+            <img src="../../assets/images/pharmacy/offer-icon.svg">
+          </div>
+          <div class="offer-detail" v-html="offerTitle" :class="{ link: canGoToOffer() }" @click="goToOfferDetail">
+          </div>
         </div>
-        <div class="offer-detail" v-html="offerTitle" :class="{ link: canGoToOffer() }" @click="goToOfferDetail"></div>
-        </div>
-     
+
         <!-- <div class="offer-detail">
           {{ offerTitle }}
         </div> -->
       </template>
-      
-          <div class="rating" v-if="product.PRODUCT_AVG_RATING > 0">
-      <div class="stars">
-        <span  :key="star" class="star" >★</span>
+
+      <div class="rating" v-if="product.PRODUCT_AVG_RATING > 0">
+        <div class="stars">
+          <span :key="star" class="star">★</span>
+        </div>
+        <span class="rating-value">{{ formatProductPriceToOne(product.PRODUCT_AVG_RATING) }}</span>
       </div>
-      <span class="rating-value">{{ product.PRODUCT_AVG_RATING }}</span>
-    </div>
 
     </div>
     <div class="product-detail">
@@ -711,38 +712,40 @@ export default {
     padding-block-start: 0.5em;
     cursor: pointer;
   }
-   .rating{
+
+  .rating {
     display: flex;
-    justify-content:end;
+    justify-content: end;
     align-items: center;
     gap: 0.2em;
-        margin-right: -15px;
+    margin-right: -15px;
 
     // padding-right: 10px;
-    
+
     .stars {
       display: flex;
       gap: 2px;
-      
+
       .star {
         font-size: 15px;
         transition: color 0.2s ease;
-          color: #ffc107;
+        color: #ffc107;
 
-        
+
         &.filled {
           color: #ffc107;
         }
       }
     }
-    
+
     .rating-value {
       font-size: 12px;
       color: #1e445c;
       font-weight: 400;
       min-width: 25px;
     }
-   }
+  }
+
   .offer-section {
     height: 25px;
     display: flex;
@@ -750,38 +753,41 @@ export default {
     align-items: center;
     justify-content: space-between;
     padding: 0 1em;
-       &.flex{
+
+    &.flex {
       display: flex;
-    align-items: end;
-    justify-content: end;
-       }
-    .offer{
+      align-items: end;
+      justify-content: end;
+    }
+
+    .offer {
       display: flex;
       align-items: center;
       gap: 4px;
-  img {
-      width: 18px;
-      height: 18px;
 
       img {
-        width: 100%;
-        height: 100%;
+        width: 18px;
+        height: 18px;
+
+        img {
+          width: 100%;
+          height: 100%;
+        }
+      }
+
+      .offer-detail {
+        font-size: 12px;
+        font-weight: 400;
+        color: #DB2D2D;
+        cursor: pointer;
+
+        &.link {
+          text-transform: uppercase;
+          text-decoration: underline;
+        }
       }
     }
 
-    .offer-detail {
-      font-size: 12px;
-      font-weight: 400;
-      color: #DB2D2D;
-      cursor: pointer;
-
-      &.link {
-        text-transform: uppercase;
-        text-decoration: underline;
-      }
-    }
-    }
-  
   }
 
   .product-card-header {
