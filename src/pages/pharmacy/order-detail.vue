@@ -507,7 +507,7 @@
                             <div class="input-field">
                                 <label for="">{{ $t('paymentMethod') }}</label>
                                 <div class="field-part">
-                                    <div class="input">{{ isCodOrder ? $t('cashOnDelivery') : (order.PAYMENT_GATEWAY === PAYMENT_GATEWAYS.HYPERPAY ? $t('credit/debitCard') : order.PAYMENT_GATEWAY) }}
+                                    <div class="input">{{ paymentMethodDisplay }}
                                     </div>
                                 </div>
                             </div>
@@ -1160,6 +1160,15 @@ export default {
         },
         isCodOrder() {
             return this.order.PAYMENT_GATEWAY === PAYMENT_GATEWAYS.COD;
+        },
+        paymentMethodDisplay() {
+            if (this.isCodOrder) {
+                return this.$t('cashOnDelivery');
+            }
+            if (this.order.PAYMENT_GATEWAY === PAYMENT_GATEWAYS.HYPERPAY) {
+                return this.$t('credit/debitCard');
+            }
+            return this.order.PAYMENT_GATEWAY;
         },
         summary() {
             const summaryItems = [...this.summaryItems.map(i => ({ ...i }))];
