@@ -200,25 +200,27 @@ export default {
       let notification =
         event.data && event.data.data && event.data.data.metadata;
 
-      if (this.$route.name !== "Message Care Team Chat") {
-        if (Notification.permission === "granted") {
-          new Notification(event.data.notification.title || "-", {
-            body: event.data.notification.body || "-",
-          });
-        }
+      notification = JSON.parse(notification);
+      let temp = notification.temp || false;
 
-        notification = JSON.parse(notification);
-        let temp = notification.temp || false;
-        if (!notification || temp) return;
+      const isOnChatScreen = this.$route.name === "Message Care Team Chat";
+      const isChatNotification = notification.module === "MESSAGE_CARE_TEAM";
 
-        let currentDateTime = this.getDateTimeWithoutTimezone();
-
-        this.notifications.unshift({
-          ...notification,
-          created_at: currentDateTime,
+      if (Notification.permission === "granted" && !(isOnChatScreen && isChatNotification)) {
+        new Notification(event.data.notification.title || "-", {
+          body: event.data.notification.body || "-",
         });
-        this.unread++;
       }
+
+      if (!notification || temp) return;
+
+      let currentDateTime = this.getDateTimeWithoutTimezone();
+
+      this.notifications.unshift({
+        ...notification,
+        created_at: currentDateTime,
+      });
+      this.unread++;
     });
 
     this.fetchNotifications();

@@ -28,14 +28,9 @@ const initializeMessaging = async () => {
         const messaging = firebase.messaging();
 
         messaging.onMessage((payload) => {
-            const { data = null, notification = {} } = payload || {};
             if (Notification.permission === 'granted') {
                 window.dispatchEvent(new CustomEvent('foreground-message', { detail: payload }));
-                const notificationData = Object.keys(notification).length ? notification : data;
-                new Notification(notificationData.title, {
-                    body: notificationData.body || '',
-                    icon: notificationData.image
-                });
+                // Notification display is handled by notifications.vue which checks metadata conditions
             }
         });
 
