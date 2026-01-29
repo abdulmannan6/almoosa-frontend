@@ -1139,7 +1139,7 @@ export default {
             const year = 365 * day;
 
             if (diffMs < day) {
-                return 'today';
+                return 'Today';
             } else if (diffMs < week) {
                 const days = Math.floor(diffMs / day);
                 return `${days} day${days > 1 ? 's' : ''} ago`;
