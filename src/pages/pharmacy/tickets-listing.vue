@@ -549,12 +549,41 @@ export default {
     if (this.ticketId) {
       this.searchQuery = this.ticketId;
     }
+    
+    // Check if returning from map screen to open create ticket modal
+    // Set activeTab BEFORE calling getSupportTickets
+    if (query.returnToCreateTicket === 'true') {
+      const ticketType = query.ticketType || SUPPORT_TYPES.ORDER;
+      this.activeTab = ticketType;
+    }
+    
     this.getSupportTickets(1, true);
     this.listenForegroundMessages();
     this.myUser = userService.currentUser();
+    
+    // Open dialog after setting tab and fetching tickets
+    if (query.returnToCreateTicket === 'true') {
+      this.handleOpenCreateDialog();
+      // Clean up query parameters
+      this.$router.replace({ query: {} });
+    }
     // this.pollingInterval = setInterval(() => {
     //   this.getSupportTickets(this.currentPage, false);
     // }, 15000);
+  },
+  watch: {
+    '$route'(to, from) {
+      // Check if returning from map screen to open create ticket modal
+      if (from && from.name === 'Select Location Map' && to.query.returnToCreateTicket === 'true') {
+        const ticketType = to.query.ticketType || SUPPORT_TYPES.ORDER;
+        this.activeTab = ticketType;
+        // Fetch tickets for the correct tab
+        this.getSupportTickets(1, true);
+        this.handleOpenCreateDialog();
+        // Clean up query parameters
+        this.$router.replace({ query: {} });
+      }
+    }
   },
   beforeDestroy() {
     if (this.pollingInterval) clearInterval(this.pollingInterval);

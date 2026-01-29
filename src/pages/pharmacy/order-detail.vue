@@ -507,7 +507,7 @@
                             <div class="input-field">
                                 <label for="">{{ $t('paymentMethod') }}</label>
                                 <div class="field-part">
-                                    <div class="input">{{ isCodOrder ? $t('cashOnDelivery') : order.PAYMENT_GATEWAY }}
+                                    <div class="input">{{ isCodOrder ? $t('cashOnDelivery') : (order.PAYMENT_GATEWAY === PAYMENT_GATEWAYS.HYPERPAY ? $t('credit/debitCard') : order.PAYMENT_GATEWAY) }}
                                     </div>
                                 </div>
                             </div>
@@ -1794,6 +1794,7 @@ export default {
                             font-weight: 400;
                             display: flex;
                             align-items: center;
+                            text-transform: capitalize;
                         }
                     }
                 }
@@ -2110,6 +2111,7 @@ export default {
                             font-weight: 400;
                             display: flex;
                             align-items: center;
+                            text-transform: capitalize;
                         }
 
                         .text-area {

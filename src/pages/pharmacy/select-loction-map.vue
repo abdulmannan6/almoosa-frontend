@@ -105,7 +105,7 @@ export default {
       zoom: 13,
       marker: { position: null, details: null },
       geocoder: null,
-      addressText: 'Enter your address',
+      addressText: '',
       addressType: 'other',
       otherType: '',
       autocompleteOptions: { fields: ['formatted_address', 'geometry', 'address_components'] },
@@ -232,7 +232,18 @@ export default {
         if (status) {
           this.successToast && this.successToast(this.$t('addressCreatedSuccessfully'))
           this.$emit('confirm', payload)
-          this.$router.back()
+          
+          // Check if we need to return to create ticket modal
+          const query = this.$route.query;
+          if (query.returnToCreateTicket === 'true') {
+            // Navigate to tickets listing with query to open create ticket modal
+            this.$router.push({ 
+              name: 'tickets Listing ', 
+              query: { returnToCreateTicket: 'true', ticketType: query.ticketType } 
+            });
+          } else {
+            this.$router.back()
+          }
         }
       }).finally(() => {
           this.isSubmissionLoading = false;
