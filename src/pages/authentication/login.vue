@@ -233,7 +233,6 @@ export default {
         type: this.selectedItem.type,
       };
 
-      // showing loader beca
       this.setLoadingState(true);
       await this.setFCMToken();
       const fcm_token = userService.getFCMToken();
