@@ -17,10 +17,24 @@
     </div>
 
     <div class="button-section">
-      <div class="left-buttons">
+      <!-- <div class="left-buttons">
         <button class="buttons" v-for="tab of tabs" :class="isActiveTab(tab.value) ? 'green-btn' : ''"
           @click="setActive(tab.value)">{{ $t(tab.title) }}</button>
+      </div> -->
+
+
+      <div class="left-buttons">
+        <div class="button-wrapper" v-for="tab of tabs" :key="tab.value">
+          <span class="notify" v-if="getTabUnreadCount(tab.value) > 0">
+            {{ getTabUnreadCount(tab.value) }}
+          </span>
+          <button class="buttons" :class="isActiveTab(tab.value) ? 'green-btn' : ''" @click="setActive(tab.value)">{{
+            $t(tab.title) }}</button>
+        </div>
       </div>
+
+
+
       <button v-if="isActiveTab('complain')" @click="handleOpenCreateDialog()">{{ $t('createNewTicket') }}</button>
       <button v-if="isActiveTab('order')" @click="handleOpenCreateDialog()">{{ $t('requestOrder') }}</button>
     </div>
@@ -149,6 +163,8 @@ export default {
   components: { CreateTicket },
   data() {
     return {
+      complainUnreadCount: 0,
+      orderUnreadCount: 0,
       activeTab: SUPPORT_TYPES.COMPLAIN,
       initialLoading: true,
       expandedRows: [],
@@ -197,6 +213,16 @@ export default {
     }
   },
   methods: {
+
+
+    getTabUnreadCount(tabType) {
+      if (tabType === SUPPORT_TYPES.COMPLAIN) {
+        return this.complainUnreadCount;
+      } else if (tabType === SUPPORT_TYPES.ORDER) {
+        return this.orderUnreadCount;
+      }
+      return 0;
+    },
     setActive(tab) {
       if (this.activeTab !== tab) {
         this.activeTab = tab;
@@ -298,10 +324,11 @@ export default {
       this.currentMsgsPage = 1;
       this.totalMsgsPages = 1;
     },
-    handleCloseTicketDialog(success) {
-      if (success) {
+    handleCloseTicketDialog(isSuccess) {
+      if (isSuccess) {
         this.resetPagination();
-        this.getSupportTickets();
+        this.getSupportTickets(this.currentPage);
+        this.getUnreadMessage();
       }
       this.showCreateDialog = false;
     },
@@ -318,9 +345,15 @@ export default {
       EPharmacyService.getSupportTickets(query).then((resp) => {
         const { status = false } = resp.data;
         if (status) {
-          const { items, total_records } = resp.data.data;
+          // const { items, total_records } = resp.data.data;
+          // this.tickets = items;
+          // this.totalRows = total_records;
+          const { items, total_records, complainUnreadCount = 0, orderUnreadCount = 0 } = resp.data.data;
           this.tickets = items;
           this.totalRows = total_records;
+          this.complainUnreadCount = complainUnreadCount;
+          this.orderUnreadCount = orderUnreadCount;
+          this.setSupportUnreadCount(complainUnreadCount + orderUnreadCount);
           if (this.ticketId) {
             this.toggleRow(this.tickets[0], 0);
             this.ticketId = null;
@@ -345,15 +378,30 @@ export default {
         userService.markAsRead(ticket.ID).then((resp) => {
           if (resp.data && resp.data.status) {
             this.triggerMarkAsReadListener(true);
-            ticket.lastMessage.IS_READ = 1;
+            ticket.lastMessage.IS_READ = 1; 
             setTimeout(() => {
               this.$root.$refs.header && this.$root.$refs.header.fetchSupportUnreadCount();
             }, 1500);
+            this.getUnreadMessage();
           }
+
         });
       }
       clearInterval(this.messageTimeInterval);
     },
+    getUnreadMessage(){
+      userService.getUnreadMessage().then((resp)=>{
+        const {status = false} = resp.data;
+        if(status){
+          const {complainUnreadCount = 0, orderUnreadCount = 0} = resp.data.data;
+          this.complainUnreadCount = complainUnreadCount;
+          this.orderUnreadCount = orderUnreadCount;
+          this.setSupportUnreadCount(complainUnreadCount + orderUnreadCount);
+        }
+      })
+    },
+
+
     handleOpenCreateDialog() {
       this.showCreateDialog = true;
     },
@@ -662,33 +710,122 @@ export default {
     justify-content: space-between;
     gap: 1em;
 
+    // .left-buttons {
+    //   display: flex;
+    //   gap: .5em;
+
+    //   .buttons {
+    //     width: 210px;
+    //     height: 46px;
+    //     font-size: 16px;
+    //     font-weight: 400;
+    //     color: white;
+    //     border-radius: 37px;
+    //     background: #E8E8E8;
+    //     color: black;
+
+    //     border: none;
+    //     outline: none;
+
+    //     &.green-btn {
+    //       background: #6AB654;
+    //       color: white;
+
+    //     }
+    //   }
+
+    // }
+
     .left-buttons {
       display: flex;
-      gap: .5em;
+      gap: 0.5em;
 
-      .buttons {
-        width: 210px;
-        height: 46px;
-        font-size: 16px;
-        font-weight: 400;
-        color: white;
-        border-radius: 37px;
-        background: #E8E8E8;
-        color: black;
+      .button-wrapper {
+        position: relative;
 
-        border: none;
-        outline: none;
+        .buttons {
+          width: 210px;
+          height: 46px;
+          font-size: 16px;
+          font-weight: 400;
+          color: black;
+          border-radius: 37px;
+          background: #E8E8E8;
+          border: none;
+          outline: none;
+          transition: all 0.3s ease;
+          cursor: pointer;
 
-        &.green-btn {
-          background: #6AB654;
+          &.green-btn {
+            background: #6AB654;
+            color: white;
+          }
+
+          &:hover {
+            transform: translateY(-2px);
+          }
+        }
+
+        .notify {
+          position: absolute;
+          top: -8px;
+          right: 10px;
+          width: 24px;
+          height: 24px;
+          border-radius: 50%;
+          display: flex;
+          justify-content: center;
+          align-items: center;
           color: white;
-
+          font-size: 10px;
+          font-weight: 600;
+          background-color: #DB2D2D;
+          box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+          z-index: 10;
         }
       }
-
     }
 
-   button {
+
+    .menu-icon {
+      position: relative;
+
+      .notify {
+        position: absolute;
+        top: -7px;
+        right: 0px;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        display: flex;
+        justify-content: center;
+        align-items: start;
+        color: white;
+        font-size: 9px;
+        font-weight: 400;
+        background-color: red;
+
+      }
+
+      // span {
+      //   position: absolute;
+      //   top: 0px;
+      //   left: 0px;
+      //   width: 16px;
+      //   height: 16px;
+      //   background: green;
+      //   border-radius: 50%;
+      //   display: flex;
+      //   justify-content: center;
+      //   align-items: start;
+      //   color: white;
+      //   font-size: 8px;
+      //   font-weight: 400;
+      // }
+    }
+
+
+    button {
       width: 160px;
       height: 56px;
       font-size: 16px;
