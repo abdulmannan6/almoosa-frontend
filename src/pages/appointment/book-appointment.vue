@@ -504,8 +504,6 @@ export default {
       }
 
       const payLaterConfig = this.paymentConfig[configKey].pay_later;
-      // IMPORTANT: urgency_text comes from backend config. Do not use any static fallback text.
-      const urgencyText = this.paymentConfig.urgency_text || null;
 
       if (!payLaterConfig.enabled) {
         this.navigateTo("Upcoming Appointment");
@@ -534,84 +532,55 @@ export default {
         bookingTime = this.moment(bookedDateString, "YYYY-MM-DDTHH:mm:ss.SSS");
       }
 
+      // After appointment time: show warning then navigate to dashboard
+      if (!systemTime.isBefore(appointmentStartTime)) {
+        this.failureToast(this.$t("appointmentPassedCannotPay"));
+        alert("Appointment time has already passed.");
+        // this.navigateTo("default");
+        return;
+      }
+
       const bookingTimeConfig = payLaterConfig.booking_time;
       const appointmentTimeConfig = payLaterConfig.appointment_time;
 
       let messageToShow = null;
-      let messageType = null;
       let windowMinutes = null;
 
+      // Case 1: appointment_time (window is before appointment slot, e.g. 30 min before)
       if (appointmentTimeConfig && appointmentTimeConfig.enabled) {
         const appointmentWindowMinutes = Number(appointmentTimeConfig.window_minutes) || 0;
-
         const appointmentDeadline = appointmentStartTime
           .clone()
           .subtract(appointmentWindowMinutes, "minutes");
 
         if (systemTime.isBefore(appointmentDeadline)) {
           messageToShow = appointmentTimeConfig;
-          messageType = "appointment_time";
           windowMinutes = appointmentWindowMinutes;
         } else {
-          if (!urgencyText) {
-            console.warn(
-              "[PayLater] Decision: urgency needed but urgency_text missing -> go to Pay Now"
-            );
-            this.navigateTo("Select Payment Method");
-            return;
-          }
-          messageToShow = urgencyText;
-          messageType = "urgency_text";
+          // After window closed (e.g. after 7:30), navigate to dashboard directly
+          this.navigateTo("default");
+          return;
         }
       } else if (bookingTimeConfig && bookingTimeConfig.enabled) {
+        // Case 2: booking_time (window is after booking time, e.g. 45 min from when booked)
         const bookingWindowMinutes = Number(bookingTimeConfig.window_minutes) || 0;
 
         if (!bookingTime) {
-          if (!urgencyText) {
-            console.warn(
-              "[PayLater] Decision: urgency needed but urgency_text missing -> go to Pay Now"
-            );
-            this.navigateTo("Select Payment Method");
-            return;
-          }
-          messageToShow = urgencyText;
-          messageType = "urgency_text";
-        } else {
-          const bookingDeadline = bookingTime
-            .clone()
-            .add(bookingWindowMinutes, "minutes");
-          const appointmentWindowMinutes = bookingWindowMinutes;
-          const appointmentDeadline = appointmentStartTime
-            .clone()
-            .subtract(appointmentWindowMinutes, "minutes");
-          const isCloseToAppointment =
-            !systemTime.isBefore(appointmentDeadline);
+          this.navigateTo("Upcoming Appointment");
+          return;
+        }
 
-          if (isCloseToAppointment) {
-            if (!urgencyText) {
-              console.warn(
-                "[PayLater] Decision: urgency needed but urgency_text missing -> go to Pay Now"
-              );
-              this.navigateTo("Select Payment Method");
-              return;
-            }
-            messageToShow = urgencyText;
-            messageType = "urgency_text";
-          } else if (systemTime.isBefore(bookingDeadline)) {
-            messageToShow = bookingTimeConfig;
-            messageType = "booking_time";
-            windowMinutes = bookingWindowMinutes;
-          } else {
-            if (!urgencyText) {
-              console.warn(
-                "[PayLater] Decision: urgency needed but urgency_text missing -> go to Pay Now"
-              );
-              this.navigateTo("Select Payment Method");
-              return;
-            }
-            messageToShow = urgencyText;
-            messageType = "urgency_text";
-          }
+        const bookingDeadline = bookingTime
+          .clone()
+          .add(bookingWindowMinutes, "minutes");
+
+        if (systemTime.isBefore(bookingDeadline)) {
+          messageToShow = bookingTimeConfig;
+          windowMinutes = bookingWindowMinutes;
+        } else {
+          // After booking window closed (e.g. after 7:45), navigate to dashboard directly
+          this.navigateTo("default");
+          return;
         }
       }
 
@@ -620,20 +589,11 @@ export default {
         return;
       }
 
-      const buildMessageHtml = (config, type, windowMins) => {
-        let rawMessage = null;
-
-        if (type === "urgency_text") {
-          rawMessage =
-            (langKey === "ar" ? config.message_ar : config.message_en) ||
-            config.message_en ||
-            null;
-        } else {
-          rawMessage =
-            (langKey === "ar" ? config.message_ar : config.message_en) ||
-            config.message_en ||
-            null;
-        }
+      const buildMessageHtml = (config, windowMins) => {
+        const rawMessage =
+          (langKey === "ar" ? config.message_ar : config.message_en) ||
+          config.message_en ||
+          null;
 
         let html = "";
         if (Array.isArray(rawMessage)) {
@@ -671,17 +631,12 @@ export default {
         return html;
       };
 
-      const html = buildMessageHtml(messageToShow, messageType, windowMinutes);
+      const html = buildMessageHtml(messageToShow, windowMinutes);
 
       this.successIconListModal(
         this.$t("bookAppointment.modal.confirmed"),
         html
       ).then((res) => {
-        if (messageType === "urgency_text" && res && res.value) {
-          this.navigateTo("Select Payment Method");
-          return;
-        }
-
         if (res && res.value) {
           this.navigateTo("Upcoming Appointment");
           this.$nextTick(() => {
@@ -707,7 +662,8 @@ export default {
         this.getBookingMethod.toLowerCase() == "online" &&
         !paymentCheck.canPay
       ) {
-        this.failureToast(this.$t("cannotPayForTheAppointment"));
+        this.failureToast(this.$t("appointmentPassedCannotPay"));
+        this.navigateTo("default");
         return;
       }
       let promo = null;

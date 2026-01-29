@@ -964,6 +964,7 @@
   "and": "و",
   "discount": "خصم",
   "cannotPayForTheAppointment": "لا يمكن الدفع للموعد قبل 30 دقيقة من وقت الموعد",
+  "appointmentPassedCannotPay": "لقد انتهى موعد الحجز بالفعل. لا يمكن إجراء الدفع للمواعيد السابقة",
   "accept": "يقبل",
   "service_and_packages_terms": "شروط الباقات",
   "tamaraValidation": "تمارا تقيد المدفوعات بين {min} و {max} ريال فقط",

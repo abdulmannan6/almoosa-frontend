@@ -971,6 +971,7 @@
   "and": "and",
   "discount": "Discount",
   "cannotPayForTheAppointment": "Payment for virtual appointments is not available before 30 minutes of the appointment time",
+  "appointmentPassedCannotPay": "Appointment has already passed. Cannot make payment for past appointments",
   "accept": "Accept",
   "service_and_packages_terms": "Packages Terms",
   "tamaraValidation": "Tamara restricts payments between {min} and {max} SAR only",
