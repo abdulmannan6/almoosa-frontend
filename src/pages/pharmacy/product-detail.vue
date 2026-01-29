@@ -20,6 +20,14 @@
                 )
               }}</span>
             </div>
+
+            <div class="rating" v-if="product.PRODUCT_AVG_RATING > 0">
+              <div class="stars">
+                <span :key="star" class="star">★</span>
+              </div>
+              <span class="rating-value">{{ formatProductPriceToOne(product.PRODUCT_AVG_RATING) }}</span>
+            </div>
+
             <div class="limited-stock-section" v-if="isLimitedStock()">
               <div class="button-part">
                 <button>{{ $t("limited-stock") }}</button>
@@ -188,7 +196,8 @@
           </div>
         </div>
 
-        <button class="view-all-btn" @click="handleOpenReviewDialog" v-if="showViewAllReviews">{{ $t('viewAll') }}</button>
+        <button class="view-all-btn" @click="handleOpenReviewDialog" v-if="showViewAllReviews">{{ $t('viewAll')
+          }}</button>
       </div>
 
       <div class="product-section"
@@ -240,11 +249,11 @@
         <Reviews @onClose="handleCloseReviewDialog($event)" :product="product" />
       </template>
 
-      </div>
-      <template v-if="showBranchesPopup">
-        <OfferBranches :branches="product.OFFER_BRANCHES" @onClose="toggleBranchesDialog" />
-      </template>
     </div>
+    <template v-if="showBranchesPopup">
+      <OfferBranches :branches="product.OFFER_BRANCHES" @onClose="toggleBranchesDialog" />
+    </template>
+  </div>
 </template>
 
 <script>
@@ -407,17 +416,17 @@ export default {
     showBrand() {
       return this.product.PRODUCT_BRAND_NAME_EN || this.product.PRODUCT_BRAND_NAME_AR
     },
- handleBuyNow() {
+    handleBuyNow() {
       if (this.product.PRODUCT_IS_PRE_ORDER_ITEM) {
         this.goToCartPage(this.product.PRODUCT_ID);
       } else {
-          // If no quantity added yet, add 1 to cart first
-    if (!this.product.CART_COUNT || this.product.CART_COUNT === 0) {
-      this.increaseProductQuantity(true, true);
-    } else {
-      // Already has quantity, just go to cart
-      this.goToCartPage(this.product.PRODUCT_ID);
-    }
+        // If no quantity added yet, add 1 to cart first
+        if (!this.product.CART_COUNT || this.product.CART_COUNT === 0) {
+          this.increaseProductQuantity(true, true);
+        } else {
+          // Already has quantity, just go to cart
+          this.goToCartPage(this.product.PRODUCT_ID);
+        }
 
       }
     },
@@ -1089,6 +1098,39 @@ export default {
           }
         }
 
+        .rating {
+          display: flex;
+          justify-content: start;
+          align-items: center;
+          gap: 0.2em;
+          margin-right: -15px;
+
+          // padding-right: 10px;
+
+          .stars {
+            display: flex;
+            gap: 2px;
+
+            .star {
+              font-size: 15px;
+              transition: color 0.2s ease;
+              color: #ffc107;
+
+
+              &.filled {
+                color: #ffc107;
+              }
+            }
+          }
+
+          .rating-value {
+            font-size: 12px;
+            color: #1e445c;
+            font-weight: 400;
+            min-width: 25px;
+          }
+        }
+
         .limited-stock-section {
           display: flex;
           align-items: center;
@@ -1495,7 +1537,7 @@ export default {
         color: #56B654;
         margin: 0 0 15px 0;
 
-        @media screen and (max-width: 600px){
+        @media screen and (max-width: 600px) {
           font-size: 18px;
         }
 
