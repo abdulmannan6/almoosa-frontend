@@ -171,7 +171,7 @@
             <star-rating :rating="product.PRODUCT_AVG_RATING" :read-only="true" :increment="0.1" :star-size="20"
               :show-rating="false" active-color="#55b047" />
 
-            <span class="rating-number">{{ product.PRODUCT_AVG_RATING }}</span>
+            <span class="rating-number">{{ formatProductPriceToOne(product.PRODUCT_AVG_RATING) }}</span>
             <span class="rating-count">({{ product.PRODUCT_TOTAL_RATINGS }})</span>
           </div>
         </div>
