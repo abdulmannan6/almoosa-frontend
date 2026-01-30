@@ -214,8 +214,8 @@ export const apiPath = {
     healthEducation: {
         fetch: getApiObject("get", "health-education"),
         details: (id) => getApiObject("get", "health-education/" + id),
-        fetchFolders: getApiObject("get", "health-education-folders"),
-        articlesByFolder: (id) => getApiObject("get", "health-education-folders/" + id + "/articles"),
+        fetchFolders: getApiObject("get", "health-education-folders/fetch"),
+        articlesByFolder: (id) => getApiObject("get", "health-education-folders/fetch?folder_id=" + id),
     },
 
     servicesPackages: {
@@ -272,17 +272,17 @@ export const apiPath = {
     },
 
     ePharmacy: {
-        homePageListing: (query) => getApiObject('get', 'products/home-listing' + query,"v2"),
-        getProductById: (id, query) => getApiObject('get', 'products/' + id + query ,"v2"),
-        getRelatedProducts: (id, query) => getApiObject('get', 'products/' + id + '/related-similar' + query ,"v2"),
+        homePageListing: (query) => getApiObject('get', 'products/home-listing' + query, "v2"),
+        getProductById: (id, query) => getApiObject('get', 'products/' + id + query, "v2"),
+        getRelatedProducts: (id, query) => getApiObject('get', 'products/' + id + '/related-similar' + query, "v2"),
         getCategories: (query) => getApiObject('get', 'categories' + query),
         getCategoryById: (id) => getApiObject('get', 'categories/' + id),
         getSymptoms: (query) => getApiObject('get', 'symptoms-relief' + query),
         getBrands: (query) => getApiObject('get', 'brands' + query),
         toggleFavoriteProduct: (id) => getApiObject('post', 'favorites/' + id, 'v1'),
         getFavoriteProducts: (query) => getApiObject('get', 'favorites' + query, 'v2'),
-        getProducts: (query) => getApiObject('get', 'products/listing' + query ,"v2"),
-        addToCart: () => getApiObject('post', 'cart',"v2"),
+        getProducts: (query) => getApiObject('get', 'products/listing' + query, "v2"),
+        addToCart: () => getApiObject('post', 'cart', "v2"),
         updateCart: (id) => getApiObject('patch', 'cart/' + id),
         removeFromCart: (id) => getApiObject('delete', 'cart/' + id),
         clearCart: () => getApiObject('delete', 'cart/clear-cart'),
@@ -328,7 +328,7 @@ export const apiPath = {
         fireBeginCartEvent: () => getApiObject('post', `journify/track/begin_checkout`),
         fireAddShippingInfoEvent: () => getApiObject('post', `journify/track/add_shipping_info`),
         fireAddPaymentInfoEvent: () => getApiObject('post', `journify/track/add_payment_info`),
-        getBranches: (query) => getApiObject('get', `branches/nearby`+ query),
+        getBranches: (query) => getApiObject('get', `branches/nearby` + query),
         getBranchesCart: (id) => getApiObject('get', `cart?branchIds=${id}`, "v2"),
     }
 }
