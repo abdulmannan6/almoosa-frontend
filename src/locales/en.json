@@ -1523,5 +1523,6 @@
 "viewAllBranchOffers": "View all branch offers",
 "offerNotAvailableOnBranch": "Offer is not available on this branch",
 "removeUnavailableOffersToProceed": "Please remove unavailable offers to proceed",
-"noSlotsCurrentlyAvailable": "No slots currently available"
+"noSlotsCurrentlyAvailable": "No slots currently available",
+"picked":"Picked"
 }
