@@ -732,22 +732,22 @@ export default {
                     time: '',
                     log: 'ready_for_pickup'
                 },
-                {
-                    title: 'delivered',
-                    description: 'yourOrderHasBeenDelivered',
-                    status: 'pending',
-                    date: '',
-                    time: '',
-                    log: 'delivered'
-                },
                 // {
-                //     title: 'picked',
-                //     description: 'yourOrderHasBeenPicked',
+                //     title: 'delivered',
+                //     description: 'yourOrderHasBeenDelivered',
                 //     status: 'pending',
                 //     date: '',
                 //     time: '',
-                //     log: 'order_picked'
-                // }
+                //     log: 'delivered'
+                // },
+                {
+                    title: 'picked',
+                    description: 'yourOrderHasBeenPicked',
+                    status: 'pending',
+                    date: '',
+                    time: '',
+                    log: 'order_picked'
+                }
             ],
             summaryItems: [
                 { title: 'Subtotal (Excel. VAT)', amount: 0 },
