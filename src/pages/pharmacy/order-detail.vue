@@ -732,14 +732,6 @@ export default {
                     time: '',
                     log: 'ready_for_pickup'
                 },
-                // {
-                //     title: 'delivered',
-                //     description: 'yourOrderHasBeenDelivered',
-                //     status: 'pending',
-                //     date: '',
-                //     time: '',
-                //     log: 'delivered'
-                // },
                 {
                     title: 'picked',
                     description: 'yourOrderHasBeenPicked',
