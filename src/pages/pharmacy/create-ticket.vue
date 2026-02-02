@@ -37,6 +37,11 @@
                                 </div>
                             </div>
                         </div>
+                        <div class="add-address-section" v-if="isOrderTicket">
+                            <button type="button" class="add-new-address-btn" @click="goToAddAddress">
+                                <span class="text">{{ $t('addNewAddress') }}</span>
+                            </button>
+                        </div>
                     </template>
 
                     <div class="textarea-field">
@@ -78,8 +83,8 @@
 
 <script>
 import { del } from 'vue';
-import { EPharmacyService } from '../../services';
-import { SUPPORT_TYPES } from '../../constants/epharmacy';
+import { EPharmacyService, userService } from '../../services';
+import { SUPPORT_TYPES, ROUTE_NAMES } from '../../constants/epharmacy';
 import DeliveryNotAvailable from '../../components/pharmacy/dialogs/delivery-not-available.vue';
 
 export default {
@@ -104,6 +109,8 @@ export default {
             },
             addresses: [],
             isLoading: false,
+            isLoadingAddresses: false,
+            // isSubmitting: false,
             openUnavailableDialog: false
         };
     },
@@ -151,12 +158,20 @@ export default {
                 }
             };
 
+            this.isSubmitting = true;
             EPharmacyService.createSupportTicket(body).then((resp) => {
                 const { status = false } = resp.data || {};
                 if (status) {
                     this.successToast(this.$t('ticketCreatedSuccessfully'));
                     this.onClose(true);
+                } else {
+                    this.warningToast(this.$t('somethingWentWrong') || 'Something went wrong');
                 }
+            }).catch((error) => {
+                console.error('Error creating ticket:', error);
+                this.warningToast(this.$t('somethingWentWrong') || 'Something went wrong');
+            }).finally(() => {
+                this.isSubmitting = false;
             })
         },
         handleFileUpload(event) {
@@ -231,10 +246,25 @@ export default {
                 console.error('Error fetching centralized branches:', error);
             }
         },
+        goToAddAddress() {
+            // Navigate to map screen with query parameter to return to create ticket
+            this.$router.push({ 
+                name: ROUTE_NAMES.SELECT_LOCATION_MAP, 
+                query: { returnToCreateTicket: 'true', ticketType: this.type } 
+            });
+        },
     },
     mounted() {
         if (this.isOrderTicket) {
             this.getUserAddresses();
+        }
+    },
+    watch: {
+        '$route'(to, from) {
+            // Refresh addresses when returning from map screen
+            if (this.isOrderTicket && from && from.name === ROUTE_NAMES.SELECT_LOCATION_MAP) {
+                this.getUserAddresses();
+            }
         }
     },
     computed: {
@@ -253,6 +283,7 @@ export default {
     left: 0;
     padding: 0 1em;
     background: rgba(0, 0, 0, 0.3);
+    z-index: 10000;
 
     @media screen and (max-width:490px) {
         width: 100%;
@@ -417,6 +448,53 @@ export default {
                         color: white;
                         font-size: 15px;
                         font-weight: 400;
+                    }
+                }
+
+                .add-address-section {
+                    display: flex;
+                    flex-direction: column;
+                    gap: 10px;
+                    margin-top: 10px;
+
+                    .add-new-address-btn {
+                        width: 100%;
+                        background: #f4f6f8;
+                        border: 2px dashed #e6eaee;
+                        border-radius: 12px;
+                        min-height: 52px;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        padding: 10px 12px;
+                        cursor: pointer;
+                        transition: all 0.2s;
+
+                        .text {
+                            color: #374151;
+                            font-size: 14px;
+                        }
+
+                        &:hover {
+                            background: #e5e7eb;
+                            border-color: #6AB654;
+                        }
+                    }
+
+                    .signin-cta {
+                        width: 100%;
+                        height: 46px;
+                        border: 0;
+                        border-radius: 999px;
+                        background: #6AB654;
+                        color: #fff;
+                        font-size: 15px;
+                        cursor: pointer;
+                        transition: all 0.2s;
+
+                        &:hover {
+                            background: darken(#6AB654, 10%);
+                        }
                     }
                 }
             }

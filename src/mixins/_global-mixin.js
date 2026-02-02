@@ -95,6 +95,14 @@ export default {
                 return 0;
             }
         },
+         formatProductPriceToOne(num) {
+            try {
+                const numberToReturn = (num ? +num : 0).toFixed(1);
+                return numberToReturn
+            } catch (error) {
+                return 0;
+            }
+        },
         toggleAuthDialog(routeToNavigate) {
             const query = { ...this.$route.query };
             if (routeToNavigate) {
