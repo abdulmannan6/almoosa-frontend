@@ -1,7 +1,8 @@
 <template>
   <div class="doctor-list-container">
-    <he-back-navigation 
-      :title="$t('healthEducation.articleDetails')" 
+    <he-back-navigation
+      v-if="getUserInfo"
+      :title="$t('healthEducation.articleDetails')"
       :backLink="backLink"
     />
     <template v-if="getLoading">
@@ -36,6 +37,7 @@
 <script>
 import { healthEducationService } from "../../services";
 import HeBackNavigation from "../../components/health-education/he-back-navigation.vue";
+import { mapGetters } from "vuex";
 export default {
   components: {
     HeBackNavigation,
@@ -53,6 +55,7 @@ export default {
     this.initializeData();
   },
   computed: {
+    ...mapGetters("user", ["getUserInfo"]),
     backLink() {
       const name = this.getIsGuest
         ? "Health Education List Guest"
