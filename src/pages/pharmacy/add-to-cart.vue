@@ -871,10 +871,31 @@ export default {
         quantity: 1,
         payment_method: this.currentPaymentMethod,
       };
+      
+      // Add payment_brand logic (same as delivery-method.vue)
+      if (this.currentPaymentMethod === "applepay" || this.currentPaymentMethod === "googlepay") {
+        body.payment_method = "hyperpay";
+        body.payment_brand = this.currentPaymentMethod.toUpperCase();
+      } else if (this.currentPaymentMethod === "hyperpay") {
+        body.payment_brand = "CARD";
+      }
+      
       if (body.couponDetail) {
         body["coupon_code"] = body.couponDetail.COUPON_CODE;
         delete body.couponDetail;
       }
+      
+      // Add product_coupon_code for pre-order items with applied coupons
+      if (this.productId && this.products.length > 0) {
+        const product = this.products[0];
+        if (this.isPreOrderItem(product) && this.isCouponAppliedOnProduct(product)) {
+          const couponCode = product.CART_COUPON_CODE || product.COUPON_CODE;
+          if (couponCode) {
+            body["product_coupon_code"] = couponCode;
+          }
+        }
+      }
+      
       const formData = new FormData();
       for (let key in body) {
         if (body[key]) {
@@ -1517,6 +1538,33 @@ export default {
       return product.COUPON_NAME || '';
     },
     applyProductCoupon(product) {
+      // For pre-order items, handle coupon application only on frontend
+      if (this.isPreOrderItem(product)) {
+        const productIndex = this.products.findIndex(p => p.PRODUCT_ID === product.PRODUCT_ID);
+        if (productIndex !== -1) {
+          // Update CART_COUPON_* fields with COUPON_* values to mark as applied
+          this.products[productIndex].CART_COUPON_ID = this.products[productIndex].COUPON_ID;
+          this.products[productIndex].CART_COUPON_NAME = this.products[productIndex].COUPON_NAME;
+          this.products[productIndex].CART_COUPON_CODE = this.products[productIndex].COUPON_CODE;
+          this.products[productIndex].CART_COUPON_DISCOUNT = this.products[productIndex].COUPON_DISCOUNT;
+          this.products[productIndex].CART_COUPON_TYPE = this.products[productIndex].COUPON_TYPE;
+          this.products[productIndex].CART_COUPON_START_DATE = this.products[productIndex].COUPON_START_DATE;
+          this.products[productIndex].CART_COUPON_END_DATE = this.products[productIndex].COUPON_END_DATE;
+          this.products[productIndex].CART_COUPON_MAX_USERS = this.products[productIndex].COUPON_MAX_USERS;
+          this.products[productIndex].CART_COUPON_USED_COUNT = this.products[productIndex].COUPON_USED_COUNT;
+          
+          // Mark as recently applied (first time) to show "Applied" badge
+          this.recentlyAppliedCoupons.add(product.PRODUCT_ID);
+          
+          // Trigger reactivity
+          this.$set(this.products, productIndex, { ...this.products[productIndex] });
+          
+          this.successToast(this.$t('couponApplied'));
+        }
+        return;
+      }
+      
+      // For non-pre-order items, call API
       const body = {
         COUPON_CODE: product.COUPON_CODE || product.CART_COUPON_CODE,
         PRODUCT_ID: product.PRODUCT_ID
@@ -1551,6 +1599,33 @@ export default {
       })
     },
     removeProductCoupon(product) {
+      // For pre-order items, handle coupon removal only on frontend
+      if (this.isPreOrderItem(product)) {
+        const productIndex = this.products.findIndex(p => p.PRODUCT_ID === product.PRODUCT_ID);
+        if (productIndex !== -1) {
+          // Remove CART_COUPON_* fields to mark as not applied
+          this.products[productIndex].CART_COUPON_ID = null;
+          this.products[productIndex].CART_COUPON_NAME = null;
+          this.products[productIndex].CART_COUPON_CODE = null;
+          this.products[productIndex].CART_COUPON_DISCOUNT = null;
+          this.products[productIndex].CART_COUPON_TYPE = null;
+          this.products[productIndex].CART_COUPON_START_DATE = null;
+          this.products[productIndex].CART_COUPON_END_DATE = null;
+          this.products[productIndex].CART_COUPON_MAX_USERS = null;
+          this.products[productIndex].CART_COUPON_USED_COUNT = null;
+          
+          // Remove from recently applied set
+          this.recentlyAppliedCoupons.delete(product.PRODUCT_ID);
+          
+          // Trigger reactivity
+          this.$set(this.products, productIndex, { ...this.products[productIndex] });
+          
+          this.successToast(this.$t('couponRemoved'));
+        }
+        return;
+      }
+      
+      // For non-pre-order items, call API
       const body = {
         PRODUCT_ID: product.PRODUCT_ID
       }

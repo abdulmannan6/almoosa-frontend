@@ -1630,7 +1630,7 @@ export default {
       return product.PRODUCT_IS_NO_STOCK || product.IS_NO_STOCK;
     },
     isCouponAppliedOnProduct(product) {
-      return product.PRODUCT_COUPON_ID !== null && product.PRODUCT_COUPON_ID !== undefined;
+      return product.CART_COUPON_ID !== null && product.CART_COUPON_ID !== undefined;
     },
     populateOrderMode() {
       const orderMode = userService.getOrderMode();
@@ -1953,15 +1953,19 @@ export default {
           totalAmountExcelVat = totalAmountExcelVat + TOTAL_PRICE_AFTER_DISCOUNT - +STOCK_VAT_AMOUNT;
           totalVatAmount += STOCK_VAT_AMOUNT;
           
+          // Calculate product-level coupon discount (only if coupon is actually applied)
           if (this.isCouponAppliedOnProduct(product)) {
-            const couponType = product.PRODUCT_COUPON_TYPE || product.COUPON_TYPE;
-            const couponDiscountValue = product.PRODUCT_COUPON_DISCOUNT || product.COUPON_DISCOUNT || 0;
+            // Only calculate discount if coupon is applied (CART_COUPON_ID exists)
+            const couponType = product.CART_COUPON_TYPE || product.COUPON_TYPE;
+            const couponDiscountValue = product.CART_COUPON_DISCOUNT || product.COUPON_DISCOUNT || 0;
             
             if (couponType && couponDiscountValue) {
+              // Calculate discount on product's TOTAL_PRICE_AFTER_DISCOUNT (after offers, before coupon)
               let productDiscount = 0;
               if (couponType === 'percentage') {
                 productDiscount = (product.TOTAL_PRICE_AFTER_DISCOUNT * couponDiscountValue) / 100;
               } else {
+                // For flat discount, apply the discount amount
                 productDiscount = couponDiscountValue;
               }
               
