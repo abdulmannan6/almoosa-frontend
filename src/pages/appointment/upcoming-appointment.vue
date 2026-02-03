@@ -329,20 +329,16 @@
                                   {{ $t("bookAppointment.checkIn") }}
                                 </button>
                               </template>
-                              <button
-                                class="btn btn-outline-primary download-card-button"
-                                @click.stop="
-                                  downloadAppointmentCard(appointment)
-                                "
-                              >
-                                {{
-                                  $t(
-                                    "appointmentDetail.downloadAppointmentCard"
-                                  )
-                                }}
-                              </button>
                             </div>
                           </template>
+                          <button
+                            class="btn btn-outline-primary download-card-button"
+                            @click.stop="downloadAppointmentCard(appointment)"
+                          >
+                            {{
+                              $t("appointmentDetail.downloadAppointmentCard")
+                            }}
+                          </button>
                         </div>
                       </div>
                     </div>
