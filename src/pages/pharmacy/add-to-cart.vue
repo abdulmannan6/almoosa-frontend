@@ -125,7 +125,14 @@
                           </div>
                         </div>
                         <div class="after-coupon-price">
-                          <div class="price-wrapper after-coupon-badge" v-if="hasProductCoupon(product) && product.PRICE_AFTER_COUPON !== null && product.PRICE_AFTER_COUPON !== undefined">
+                          <!-- Show expired message without badge when coupon is expired -->
+                          <div v-if="(product.COUPON_ID === null || product.COUPON_ID === undefined) && product.CART_COUPON_ID !== null && product.CART_COUPON_ID !== undefined" class="price-wrapper after-coupon-badge">
+                            <div class="expire-text">
+                            {{ $t("couponExpired") }}
+                          </div>
+                          </div>
+                          <!-- Show normal badge with price when coupon is valid -->
+                          <div class="price-wrapper after-coupon-badge" v-else-if="hasProductCoupon(product) && product.PRICE_AFTER_COUPON !== null && product.PRICE_AFTER_COUPON !== undefined">
                             <div class="price">
                               <img src="../../assets/images/pharmacy/Riyal_red.svg" alt="" />
                               {{ formatProductPrice(product.PRICE_AFTER_COUPON) }}
@@ -1502,6 +1509,11 @@ export default {
     },
     getProductCouponCode(product) {
       // Get coupon code from product
+      // If coupon is expired (COUPON_ID is null but CART_COUPON_ID exists), show cart coupon name
+      if ((product.COUPON_ID === null || product.COUPON_ID === undefined) && 
+          product.CART_COUPON_ID !== null && product.CART_COUPON_ID !== undefined) {
+        return product.CART_COUPON_NAME || '';
+      }
       return product.COUPON_NAME || '';
     },
     applyProductCoupon(product) {
@@ -2658,6 +2670,15 @@ export default {
                       font-weight: 400;
                       white-space: nowrap;
                       border-left: 1px solid #DB2D2D;
+                      padding-left: 0.5em;
+                      display: flex;
+                      align-items: center;
+                    }
+                    .expire-text{
+                      color: #DB2D2D;
+                      font-size: 12px;
+                      font-weight: 400;
+                      white-space: nowrap;
                       padding-left: 0.5em;
                       display: flex;
                       align-items: center;
