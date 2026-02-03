@@ -59,7 +59,9 @@ export const EPharmacyService = {
   getBranchesCart,
   createProductReview,
   getProductReviews,
-  hyperpayPaymentVerify
+  hyperpayPaymentVerify,
+  applyCoupon,
+  removeCoupon
 }
 
 
@@ -481,6 +483,22 @@ function hyperpayPaymentVerify(data) {
   return axios({
     method: apiPath.ePharmacy.hyperpayPaymentVerify().method,
     url: apiPath.ePharmacy.hyperpayPaymentVerify().url,
+    data
+  });
+}
+
+function applyCoupon(data) {
+  return axios({
+    method: apiPath.ePharmacy.applyCoupon().method,
+    url: apiPath.ePharmacy.applyCoupon().url,
+    data
+  });
+}
+
+function removeCoupon(data) {
+  return axios({
+    method: apiPath.ePharmacy.removeCoupon().method,
+    url: apiPath.ePharmacy.removeCoupon().url,
     data
   });
 }

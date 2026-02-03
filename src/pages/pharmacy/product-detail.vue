@@ -88,12 +88,25 @@
             </div>
 
             <div class="price-info" v-if="!isOutOfStock()">
-              <div class="price">
+              <div class="price-wrapper">
+              <div class="price " v-if="shouldShowOfferPrice()">
                 <span dir="ltr"><img src="../../assets/images/pharmacy/riyal-green.svg" /> {{
                   formatProductPrice(priceWithDiscount) }}</span>
               </div>
-              <div class="price obselete" v-if="priceWithoutDiscount !== priceWithDiscount">
+              <div class="price obselete" v-if="shouldShowOriginalPrice()">
                 {{ formatProductPrice(priceWithoutDiscount) }}
+              </div>
+              </div>
+              <div class="price-wrapper" :class="{ 'after-coupon-badge': hasCouponPrice() }">
+                <div class="price" :class="{ black: !isOfferProduct() && !hasCouponPrice() }">
+                  <span dir="ltr">
+                    <img src="../../assets/images/pharmacy/riyal-green.svg" />
+                    {{ formatProductPrice(getFinalPrice() * (product.CART_COUNT || 1)) }}
+                  </span>
+                </div>
+                <div class="after-coupon-text" v-if="hasCouponPrice()">
+                  {{ $t("after-coupon") }}
+                </div>
               </div>
             </div>
             <div class="btn-group w200" v-if="!isOutOfStock()">
@@ -783,6 +796,20 @@ export default {
       if (this.product.PRICE_WITHOUT_DISCOUNT < 0) this.product.PRICE_WITHOUT_DISCOUNT = 0
 
       if (this.product.PRICE_WITH_DISCOUNT < 0) this.product.PRICE_WITH_DISCOUNT = 0
+
+      // Calculate coupon price if coupon exists
+      if (this.hasCoupon()) {
+        let couponPrice = this.product.PRICE_WITH_DISCOUNT;
+        if (this.product.COUPON_TYPE === 'percentage') {
+          couponPrice -= (this.product.COUPON_DISCOUNT / 100) * this.product.PRICE_WITH_DISCOUNT;
+        } else {
+          couponPrice -= this.product.COUPON_DISCOUNT || 0;
+        }
+        this.product['PRICE_AFTER_COUPON'] = couponPrice >= 0 ? couponPrice : 0;
+      } else {
+        this.product['PRICE_AFTER_COUPON'] = null;
+      }
+
       this.prevSavedQuantity = this.product.CART_COUNT || 0;
 
       if (this.isBundleOffer()) {
@@ -805,6 +832,53 @@ export default {
           this.showViewAllReviews = data.total_records > this.reviews.length;
         }
       })
+    },
+    hasCoupon() {
+      // Check if product has coupon information
+      return this.product.COUPON_ID !== undefined &&
+        this.product.COUPON_ID !== null &&
+        this.product.COUPON_DISCOUNT !== undefined &&
+        this.product.COUPON_DISCOUNT !== null;
+    },
+    hasCouponPrice() {
+      // Check if product has a coupon price property and it's different from discounted price
+      return this.product.PRICE_AFTER_COUPON !== undefined &&
+        this.product.PRICE_AFTER_COUPON !== null &&
+        this.product.PRICE_AFTER_COUPON < this.product.PRICE_WITH_DISCOUNT;
+    },
+    getFinalPrice() {
+      // Priority: Coupon price > Offer discounted price > Original price
+      if (this.hasCouponPrice()) {
+        return this.product.PRICE_AFTER_COUPON;
+      }
+      if (this.isOfferProduct() && this.product.PRICE_WITH_DISCOUNT !== undefined) {
+        return this.product.PRICE_WITH_DISCOUNT;
+      }
+      return this.product.PRICE_WITHOUT_DISCOUNT || 0;
+    },
+    shouldShowOriginalPrice() {
+      // Show original price as strikethrough when:
+      // 1. Coupon exists and original is different from coupon price
+      // 2. Only offer exists and original is different from offer price
+      // 3. Only coupon exists (no offer) and original is different from coupon price
+      if (this.hasCouponPrice()) {
+        return this.product.PRICE_WITHOUT_DISCOUNT !== this.product.PRICE_AFTER_COUPON;
+      }
+      if (this.isOfferProduct()) {
+        return this.product.PRICE_WITHOUT_DISCOUNT !== this.product.PRICE_WITH_DISCOUNT;
+      }
+      return false;
+    },
+    shouldShowOfferPrice() {
+      // Show offer discounted price as strikethrough ONLY when:
+      // - Both offer AND coupon exist
+      // - Offer price is different from coupon price
+      // This creates: Original (cut) -> Offer Price (cut) -> Coupon Price (final)
+      if (this.hasCouponPrice() && this.isOfferProduct()) {
+        return this.product.PRICE_WITH_DISCOUNT !== this.product.PRICE_AFTER_COUPON &&
+               this.product.PRICE_WITH_DISCOUNT !== undefined;
+      }
+      return false;
     }
   },
   computed: {
@@ -1272,6 +1346,22 @@ export default {
       .price-info {
         display: flex;
         gap: 1em;
+        flex-direction: column;
+
+        .price-wrapper {
+          display: flex;
+          align-items: center;
+          gap: 0.5em;
+          padding: 0px 8px;
+
+          &.after-coupon-badge {
+            background: #DB2D2D1A;
+            padding: 2px 8px;
+            border-radius: 4px;
+            align-items: center;
+            width: max-content;
+          }
+        }
 
         .price {
           font-size: 40px;
@@ -1279,13 +1369,22 @@ export default {
           color: var(--theme-default);
           margin-top: -0.5em;
 
+          &.black {
+            color: black;
+          }
+
           &.obselete {
             text-decoration: line-through;
             color: #6B7280;
+            font-size: 24px;
+            margin-top: 0;
           }
 
           span {
             direction: ltr !important;
+            display: flex;
+            align-items: baseline;
+            gap: 6px;
 
             img {
               width: 24px;
@@ -1293,10 +1392,20 @@ export default {
             }
           }
 
-
           @media screen and (max-width: 635px) {
             font-size: 24px;
           }
+        }
+
+        .after-coupon-text {
+          color: #DB2D2D;
+          font-size: 12px;
+          font-weight: 400;
+          white-space: nowrap;
+          border-left: 1px solid #DB2D2D;
+          padding-left: 0.5em;
+          display: flex;
+          align-items: center;
         }
       }
 

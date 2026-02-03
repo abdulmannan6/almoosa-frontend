@@ -427,7 +427,7 @@ export default {
         remainingAmount: {
           amount: 0,
         },
-        totalAmount: {
+        totalAmount: { 
           amount: 0,
         },
       },
@@ -1629,6 +1629,9 @@ export default {
     isProductOutOfStock(product) {
       return product.PRODUCT_IS_NO_STOCK || product.IS_NO_STOCK;
     },
+    isCouponAppliedOnProduct(product) {
+      return product.PRODUCT_COUPON_ID !== null && product.PRODUCT_COUPON_ID !== undefined;
+    },
     populateOrderMode() {
       const orderMode = userService.getOrderMode();
       this.deliveryType = orderMode;
@@ -1942,20 +1945,32 @@ export default {
       let totalAmountExcelVat = 0;
       let totalVatAmount = 0;
       let couponDiscount = 0;
+      let productCouponDiscount = 0;
+      
       this.cartProducts.forEach((product) => {
-
-        // ager product ki field product_out_of_stock tru hai to un product ko summary me add na kare
         if (!this.isProductOutOfStock(product)) {
           let { TOTAL_PRICE_AFTER_DISCOUNT = 0, STOCK_VAT_AMOUNT = 0 } = product;
           totalAmountExcelVat = totalAmountExcelVat + TOTAL_PRICE_AFTER_DISCOUNT - +STOCK_VAT_AMOUNT;
           totalVatAmount += STOCK_VAT_AMOUNT;
+          
+          if (this.isCouponAppliedOnProduct(product)) {
+            const couponType = product.PRODUCT_COUPON_TYPE || product.COUPON_TYPE;
+            const couponDiscountValue = product.PRODUCT_COUPON_DISCOUNT || product.COUPON_DISCOUNT || 0;
+            
+            if (couponType && couponDiscountValue) {
+              let productDiscount = 0;
+              if (couponType === 'percentage') {
+                productDiscount = (product.TOTAL_PRICE_AFTER_DISCOUNT * couponDiscountValue) / 100;
+              } else {
+                productDiscount = couponDiscountValue;
+              }
+              
+              productCouponDiscount += productDiscount;
+            }
+          }
         }
-
-
-        // let { TOTAL_PRICE_AFTER_DISCOUNT = 0, STOCK_VAT_AMOUNT = 0 } = product;
-        // totalAmountExcelVat += TOTAL_PRICE_AFTER_DISCOUNT - +STOCK_VAT_AMOUNT;
-        // totalVatAmount += STOCK_VAT_AMOUNT;
       });
+      
       this.paymentSummary.subTotalExcelVat.amount = totalAmountExcelVat;
       this.paymentSummary.subTotalInclVat.amount =
         totalVatAmount + totalAmountExcelVat;
@@ -1963,6 +1978,8 @@ export default {
       this.paymentSummary.totalAmount.amount =
         totalVatAmount + totalAmountExcelVat;
       this.totalAmountWithoutCoupon = this.paymentSummary.totalAmount.amount;
+      
+      // Calculate order-level coupon discount
       if (this.isCouponApplied()) {
         if (this.order.couponDetail.TYPE === "percentage") {
           couponDiscount = (this.paymentSummary.totalAmount.amount * this.voucherCashback) / 100;
@@ -1972,7 +1989,14 @@ export default {
       } else {
         couponDiscount = 0;
       }
-      this.paymentSummary.totalAmount.amount -= couponDiscount;
+      
+      // Add product-level coupon discount to total coupon discount
+      const totalCouponDiscount = couponDiscount + productCouponDiscount;
+
+      // Apply total discount (order-level + product-level) to total amount
+      this.paymentSummary.totalAmount.amount -= totalCouponDiscount;
+      
+      // Only show order-level coupon discount in summary, not product-level
       this.paymentSummary.couponDiscount.amount = couponDiscount;
 
       let array = [];
@@ -2041,6 +2065,18 @@ export default {
         amount: value.amount,
       }));
       array.pop();
+      
+      // Only show coupon discount in summary if order-level coupon is applied
+      array = array.filter(item => {
+        if (item.title === 'couponDiscount') {
+          // Hide coupon discount if amount is 0 or no order-level coupon is applied
+          if (item.amount <= 0 || !this.isCouponApplied()) {
+            return false;
+          }
+        }
+        return true;
+      });
+      
       return array;
     },
     isPrescriptionRequired() {
