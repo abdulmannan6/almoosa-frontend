@@ -1616,5 +1616,6 @@
   "offerNotAvailableOnBranch": "العرض غير متوفر في هذا الفرع",
   "removeUnavailableOffersToProceed": "يرجى إزالة العروض غير المتوفرة للمتابعة",
   "couponApplied":"تم تطبيق القسيمة",
-  "couponRemoved":"تمت إزالة القسيمة"
+  "couponRemoved":"تمت إزالة القسيمة",
+  "cannotApplyBothCoupons": "لا يمكن تطبيق قسيمة على مستوى السلة وقسيمة على مستوى المنتج معًا. يرجى إزالة القسيمة الأخرى أولاً."
 }

@@ -1527,5 +1527,6 @@
 "removeUnavailableOffersToProceed": "Please remove unavailable offers to proceed",
 "noSlotsCurrentlyAvailable": "No slots currently available",
 "couponApplied": "Coupon Applied",
-"couponRemoved":"Coupon Removed"
+"couponRemoved":"Coupon Removed",
+"cannotApplyBothCoupons": "Cannot apply both cart-level and product-level coupons. Please remove the other coupon first."
 }

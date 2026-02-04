@@ -114,7 +114,9 @@
                               readonly disabled />
                           </div>
                           <div class="apply-btn" v-if="!isCouponAppliedOnProduct(product)">
-                            <button @click="applyProductCoupon(product)">
+                            <button 
+                              @click="applyProductCoupon(product)"
+                              >
                               {{ $t("apply") }}
                             </button>
                           </div>
@@ -297,10 +299,16 @@
               <label for="">{{ $t("coupon-code") }}</label>
               <div class="field-container">
                 <div class="field-part">
-                  <input type="text" v-model="order.coupon" />
+                  <input 
+                    type="text" 
+                    v-model="order.coupon"
+                     />
                 </div>
                 <div class="add-btn">
-                  <button :disabled="!order.coupon" type="button" @click="validateCoupon()">
+                  <button 
+               
+                    type="button" 
+                    @click="validateCoupon()">
                     {{ $t("add") }}
                   </button>
                 </div>
@@ -573,7 +581,8 @@ export default {
       pendingCmsKey: null,
       isLoading: false,
       cartTimeout: null,
-      recentlyAppliedCoupons: new Set() // Track products with recently applied coupons (first time)
+      recentlyAppliedCoupons: new Set(), // Track products with recently applied coupons (first time)
+      enableDualCoupon: 0 // Default to 0 (disabled), will be set from CMS settings
     };
   },
   mounted() {
@@ -979,9 +988,34 @@ export default {
       this.order.prescriptions.splice(index, 1);
       this.setOrderData(this.order);
     },
+    hasInvalidCouponCombination() {
+      const isCartCouponApplied = this.isCouponApplied();
+      const isProductCouponApplied = this.cartProducts.some(product => 
+        this.isCouponAppliedOnProduct(product)
+      );
+      const isDualCouponEnabled = this.enableDualCoupon === 1;
+      
+      // If dual coupon is disabled and both types are applied, it's invalid
+      if (!isDualCouponEnabled && isCartCouponApplied && isProductCouponApplied) {
+        return true; // Error: Invalid combination
+      }
+      
+      return false;
+    },
     validateCoupon() {
       if (userService.isAuthenticatedUser()) {
         if (this.order.coupon) {
+          // Check if applying cart coupon would create invalid combination
+          const hasProductCouponApplied = this.cartProducts.some(product => 
+            this.isCouponAppliedOnProduct(product)
+          );
+          const isDualCouponEnabled = this.enableDualCoupon === 1;
+          
+          if (!isDualCouponEnabled && hasProductCouponApplied) {
+            this.warningToast(this.$t("cannotApplyBothCoupons") || "Cannot apply both cart-level and product-level coupons. Please remove product coupon first.");
+            return;
+          }
+          
           EPharmacyService.validateCoupon(this.order.coupon).then((resp) => {
             const { status } = resp.data;
             if (status) {
@@ -1103,9 +1137,13 @@ export default {
           const presRequiredText = items.find(
             (i) => i.SETTING_KEY === "Prescription Required"
           );
+          const enableDualCouponSetting = items.find(
+            (i) => i.SETTING_KEY === "ENABLE_DUAL_COUPON_APPLICATION"
+          );
           this.prescriptionReqText = prescriptionReqText;
           this.presRequiredText = presRequiredText;
           this.freeDeliveryAmount = freeDelivery.VALUE_NUMERIC;
+          this.enableDualCoupon = (enableDualCouponSetting && enableDualCouponSetting.VALUE_NUMERIC !== null && enableDualCouponSetting.VALUE_NUMERIC !== undefined) ? enableDualCouponSetting.VALUE_NUMERIC : 0;
         }
       });
     },
@@ -1528,6 +1566,25 @@ export default {
     isCouponAppliedOnProduct(product) {
       return product.CART_COUPON_ID !== null && product.CART_COUPON_ID !== undefined;
     },
+    canApplyProductCoupon(product) {
+      // If dual coupon is enabled, always allow
+      if (this.enableDualCoupon === 1) {
+        return true;
+      }
+      // If dual coupon is disabled, only allow if cart coupon is not applied
+      return !this.isCouponApplied();
+    },
+    canApplyCartCoupon() {
+      // If dual coupon is enabled, always allow
+      if (this.enableDualCoupon === 1) {
+        return true;
+      }
+      // If dual coupon is disabled, only allow if no product coupons are applied
+      const hasProductCouponApplied = this.cartProducts.some(product => 
+        this.isCouponAppliedOnProduct(product)
+      );
+      return !hasProductCouponApplied;
+    },
     getProductCouponCode(product) {
       // Get coupon code from product
       // If coupon is expired (COUPON_ID is null but CART_COUPON_ID exists), show cart coupon name
@@ -1538,6 +1595,15 @@ export default {
       return product.COUPON_NAME || '';
     },
     applyProductCoupon(product) {
+      // Check if applying product coupon would create invalid combination
+      const isCartCouponApplied = this.isCouponApplied();
+      const isDualCouponEnabled = this.enableDualCoupon === 1;
+      
+      if (!isDualCouponEnabled && isCartCouponApplied) {
+        this.warningToast(this.$t("cannotApplyBothCoupons") || "Cannot apply both cart-level and product-level coupons. Please remove cart coupon first.");
+        return;
+      }
+      
       // For pre-order items, handle coupon application only on frontend
       if (this.isPreOrderItem(product)) {
         const productIndex = this.products.findIndex(p => p.PRODUCT_ID === product.PRODUCT_ID);
