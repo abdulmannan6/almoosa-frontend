@@ -2000,8 +2000,8 @@ export default {
       // Apply total discount (order-level + product-level) to total amount
       this.paymentSummary.totalAmount.amount -= totalCouponDiscount;
       
-      // Only show order-level coupon discount in summary, not product-level
-      this.paymentSummary.couponDiscount.amount = couponDiscount;
+      // Show total coupon discount (sum of cart + product coupons) in summary
+      this.paymentSummary.couponDiscount.amount = totalCouponDiscount;
 
       let array = [];
       const paymentSummary = JSON.parse(JSON.stringify(this.paymentSummary));
@@ -2070,11 +2070,16 @@ export default {
       }));
       array.pop();
       
-      // Only show coupon discount in summary if order-level coupon is applied
+      // Show coupon discount if either cart coupon or product coupon is applied (or both)
+      const hasCartCoupon = this.isCouponApplied();
+      const hasProductCoupon = this.cartProducts.some(product => 
+        this.isCouponAppliedOnProduct(product)
+      );
+      
       array = array.filter(item => {
         if (item.title === 'couponDiscount') {
-          // Hide coupon discount if amount is 0 or no order-level coupon is applied
-          if (item.amount <= 0 || !this.isCouponApplied()) {
+          // Show coupon discount if amount > 0 and either cart or product coupon is applied
+          if (item.amount <= 0 || (!hasCartCoupon && !hasProductCoupon)) {
             return false;
           }
         }

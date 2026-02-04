@@ -1172,10 +1172,10 @@ export default {
         },
         summary() {
             const summaryItems = [...this.summaryItems.map(i => ({ ...i }))];
-            summaryItems[0].amount = this.order.SUB_TOTAL
-            summaryItems[1].amount = (this.order.VAT_AMOUNT + this.order.SUB_TOTAL)
+            summaryItems[0].amount = this.order.ACTUAL_AMOUNT
+            summaryItems[1].amount = (this.order.VAT_AMOUNT + this.order.ACTUAL_AMOUNT)
             summaryItems[2].amount = this.order.VAT_AMOUNT
-            summaryItems[3].amount = this.order.COUPON_DISCOUNT
+            summaryItems[3].amount = this.order.DISCOUNT_VALUE
             summaryItems[4].amount = this.order.SHIPPING_CHARGES
             // summaryItems[5].amount = this.order.FAST_SHIPPING_CHARGES;
 

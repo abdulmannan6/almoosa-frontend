@@ -984,6 +984,7 @@ export default {
         align-items: start;
         flex-direction: column;
         direction: ltr !important;
+        gap: 0.5em;
 
         .price-wrapper {
           display: flex;
@@ -1000,7 +1001,7 @@ export default {
         }
 
         .price {
-          font-size: 18px;
+          font-size: 14px;
           font-weight: 400;
           color: #DB2D2D;
           display: flex;

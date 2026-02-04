@@ -561,6 +561,11 @@ export default {
           value: "tamara",
         },
         {
+          icon: require("../../assets/images/pharmacy/tabby.png"),
+          name: "tabby",
+          value: "tabby",
+        },
+        {
           icon: require("../../assets/images/pharmacy/credit-debit.svg"),
           name: "credit/debitCard",
           value: "hyperpay",
@@ -918,6 +923,20 @@ export default {
       EPharmacyService.createOrder(formData).then((resp) => {
         const { status } = resp.data;
         if (status) {
+          // Handle Tabby payment
+          if (this.currentPaymentMethod === "tabby" && resp.data.data.configuration) {
+            console.log(resp.data.data, "Tabby payment");
+            const configuration = resp.data.data.configuration;
+            const availableProducts = configuration.available_products;
+            const installments = availableProducts && availableProducts.installments;
+            if (installments && installments.length > 0 && installments[0].web_url) {
+              const tabbyWebUrl = installments[0].web_url;
+              // Open Tabby payment URL
+              window.location.href = tabbyWebUrl;
+              return;
+            }
+          }
+          
           const { checkout_url } = resp.data.data;
           if (checkout_url) {
             window.location.href = checkout_url;
@@ -1554,8 +1573,7 @@ export default {
       // - A cart coupon is already applied (CART_COUPON_ID present)
       const hasAvailableCoupon =
         product.COUPON_ID !== null &&
-        product.COUPON_ID !== undefined &&
-        product.COUPON_IS_ALREADY_USED !== 1;
+        product.COUPON_ID !== undefined
 
       const hasAppliedCartCoupon =
         product.CART_COUPON_ID !== null &&
@@ -1590,9 +1608,9 @@ export default {
       // If coupon is expired (COUPON_ID is null but CART_COUPON_ID exists), show cart coupon name
       if ((product.COUPON_ID === null || product.COUPON_ID === undefined) && 
           product.CART_COUPON_ID !== null && product.CART_COUPON_ID !== undefined) {
-        return product.CART_COUPON_NAME || '';
+        return product.CART_COUPON_CODE || '';
       }
-      return product.COUPON_NAME || '';
+      return product.COUPON_CODE || '';
     },
     applyProductCoupon(product) {
       // Check if applying product coupon would create invalid combination
@@ -1902,7 +1920,6 @@ export default {
           const hasCouponId = product.COUPON_ID !== null && product.COUPON_ID !== undefined;
           const hasCartCouponId = product.CART_COUPON_ID !== null && product.CART_COUPON_ID !== undefined;
           const isCouponApplied = !(hasCouponId && hasCartCouponId) ||
-                                  product.COUPON_IS_ALREADY_USED === 1 || 
                                   product.IS_COUPON_ALREADY_USED === 1 ||
                                   (product.CART_PRICE && product.CART_ORIGINAL_PRICE && product.CART_PRICE < product.CART_ORIGINAL_PRICE);
           
@@ -2138,8 +2155,8 @@ export default {
       // Apply total discount (order-level + product-level) to total amount
       this.paymentSummary.totalAmount.amount -= totalCouponDiscount;
       
-      // Only show order-level coupon discount in summary, not product-level
-      this.paymentSummary.couponDiscount.amount = couponDiscount;
+      // Show total coupon discount (sum of cart + product coupons) in summary
+      this.paymentSummary.couponDiscount.amount = totalCouponDiscount;
 
       let array = [];
 
@@ -2149,11 +2166,16 @@ export default {
       }));
       array.pop();
             
-      // Only show coupon discount in summary if order-level coupon is applied
+      // Show coupon discount if either cart coupon or product coupon is applied (or both)
+      const hasCartCoupon = this.isCouponApplied();
+      const hasProductCoupon = this.cartProducts.some(product => 
+        this.isCouponAppliedOnProduct(product)
+      );
+      
       array = array.filter(item => {
         if (item.title === 'couponDiscount') {
-          // Hide coupon discount if amount is 0 or no order-level coupon is applied
-          if (item.amount <= 0 || !this.isCouponApplied()) {
+          // Show coupon discount if amount > 0 and either cart or product coupon is applied
+          if (item.amount <= 0 || (!hasCartCoupon && !hasProductCoupon)) {
             return false;
           }
         }
