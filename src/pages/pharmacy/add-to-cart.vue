@@ -1648,6 +1648,12 @@ export default {
         return;
       }
       
+      // Check authentication before API call for non-pre-order items
+      if (!userService.isAuthenticatedUser()) {
+        this.toggleAuthDialog();
+        return;
+      }
+      
       // For non-pre-order items, call API
       const body = {
         COUPON_CODE: product.COUPON_CODE || product.CART_COUPON_CODE,
@@ -1706,6 +1712,12 @@ export default {
           
           this.successToast(this.$t('couponRemoved'));
         }
+        return;
+      }
+      
+      // Check authentication before API call for non-pre-order items
+      if (!userService.isAuthenticatedUser()) {
+        this.toggleAuthDialog();
         return;
       }
       
