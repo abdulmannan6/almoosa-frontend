@@ -1942,11 +1942,15 @@ export default {
           
           if (couponType && couponDiscount) {
             let couponPrice = product.TOTAL_PRICE_AFTER_DISCOUNT;
+            let discountAmount = 0;
             if (couponType === 'percentage') {
-              couponPrice -= (couponDiscount / 100) * product.TOTAL_PRICE_AFTER_DISCOUNT;
+              discountAmount = (couponDiscount / 100) * product.TOTAL_PRICE_AFTER_DISCOUNT;
             } else {
-              couponPrice -= couponDiscount;
+              discountAmount = couponDiscount;
             }
+            // Ensure discount doesn't exceed product price
+            discountAmount = Math.min(discountAmount, product.TOTAL_PRICE_AFTER_DISCOUNT);
+            couponPrice -= discountAmount;
             product['PRICE_AFTER_COUPON'] = couponPrice >= 0 ? couponPrice : 0;
           } else {
             // If coupon is applied but type/discount not available, set to null
@@ -2112,13 +2116,13 @@ export default {
       let totalVatAmount = 0;
       let couponDiscount = 0;
       let productCouponDiscount = 0;
+      let totalAmountAfterProductCoupons = 0;
       
       this.cartProducts.forEach((product) => {
         // ager product ki field product_out_of_stock tru hai to un product ko summary me add na kare
         if (!this.isProductOutOfStock(product)) {
           let { TOTAL_PRICE_AFTER_DISCOUNT = 0, STOCK_VAT_AMOUNT = 0 } = product;
-          totalAmountExcelVat = totalAmountExcelVat + TOTAL_PRICE_AFTER_DISCOUNT - +STOCK_VAT_AMOUNT;
-          totalVatAmount += STOCK_VAT_AMOUNT;
+          let productPriceAfterCoupon = TOTAL_PRICE_AFTER_DISCOUNT;
           
           // Calculate product-level coupon discount (only if coupon is actually applied)
           if (this.isCouponAppliedOnProduct(product)) {
@@ -2132,13 +2136,22 @@ export default {
               if (couponType === 'percentage') {
                 productDiscount = (product.TOTAL_PRICE_AFTER_DISCOUNT * couponDiscountValue) / 100;
               } else {
-                // For flat discount, apply the discount amount
+                // For flat discount, use the actual coupon discount value (don't cap it for display)
                 productDiscount = couponDiscountValue;
               }
               
+              // Add the actual discount amount (not capped) to show in coupon discount field
               productCouponDiscount += productDiscount;
+              
+              // Apply discount to this product's price only (cap at product price to prevent negative)
+              const actualDiscountApplied = Math.min(productDiscount, product.TOTAL_PRICE_AFTER_DISCOUNT);
+              productPriceAfterCoupon = Math.max(0, product.TOTAL_PRICE_AFTER_DISCOUNT - actualDiscountApplied);
             }
           }
+          
+          // Add product price after coupon discount to totals
+          totalAmountExcelVat = totalAmountExcelVat + productPriceAfterCoupon - +STOCK_VAT_AMOUNT;
+          totalVatAmount += STOCK_VAT_AMOUNT;
         }
       });
       
@@ -2146,14 +2159,13 @@ export default {
       this.paymentSummary.subTotalInclVat.amount =
         totalVatAmount + totalAmountExcelVat;
       this.paymentSummary.totalVat.amount = totalVatAmount;
-      this.paymentSummary.totalAmount.amount =
-        totalVatAmount + totalAmountExcelVat;
-      this.totalAmountWithoutCoupon = this.paymentSummary.totalAmount.amount;
+      totalAmountAfterProductCoupons = totalVatAmount + totalAmountExcelVat;
+      this.totalAmountWithoutCoupon = totalAmountAfterProductCoupons;
       
-      // Calculate order-level coupon discount
+      // Calculate order-level coupon discount (on amount after product coupons)
       if (this.isCouponApplied()) {
         if (this.order.couponDetail.TYPE === "percentage") {
-          couponDiscount = (this.paymentSummary.totalAmount.amount * this.voucherCashback) / 100;
+          couponDiscount = (totalAmountAfterProductCoupons * this.voucherCashback) / 100;
         } else {
           couponDiscount = this.voucherCashback;
         }
@@ -2164,10 +2176,12 @@ export default {
       // Add product-level coupon discount to total coupon discount
       const totalCouponDiscount = couponDiscount + productCouponDiscount;
 
-      // Apply total discount (order-level + product-level) to total amount
-      this.paymentSummary.totalAmount.amount -= totalCouponDiscount;
+      // Apply order-level coupon discount to total amount (product-level already applied above)
+      // Ensure amount doesn't go below 0
+      this.paymentSummary.totalAmount.amount = Math.max(0, totalAmountAfterProductCoupons - couponDiscount);
       
       // Show total coupon discount (sum of cart + product coupons) in summary
+      // Show actual discount amount, not capped
       this.paymentSummary.couponDiscount.amount = totalCouponDiscount;
 
       let array = [];

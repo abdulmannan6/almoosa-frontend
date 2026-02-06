@@ -325,7 +325,7 @@
         </div>
         <div class="delivery-method-btn">
           <button @click="handleCheckout()" class="w500">
-            {{ $t("checkout") }}
+            {{ order.payment_method === "cod" ? $t("confirm") : $t("checkout") }}
           </button>
         </div>
       </div>
