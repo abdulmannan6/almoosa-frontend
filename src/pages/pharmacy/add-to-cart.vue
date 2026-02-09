@@ -1035,7 +1035,7 @@ export default {
             return;
           }
           
-          EPharmacyService.validateCoupon(this.order.coupon).then((resp) => {
+          EPharmacyService.validateCoupon(encodeURIComponent(this.order.coupon)).then((resp) => {
             const { status } = resp.data;
             if (status) {
               const { MIN_PURCHASE_AMOUNT } = resp.data.data;
