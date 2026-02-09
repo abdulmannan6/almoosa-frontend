@@ -1058,6 +1058,8 @@
   "add-prescription": "أضف وصفة طبية",
   "prescription-description": "*بعض الأدوية تتطلب وصفة طبية. يرجى رفع الوصفة لإتمام عملية الشراء.",
   "coupon-code": "رمز القسيمة",
+  "after-coupon": "بعد القسيمة",
+  "couponExpired": "هذه القسيمة منتهية الصلاحية، يرجى إزالتها.",
   "voucher-applied": "تم تطبيق القسيمة",
   "wallet": "المحفظة",
   "use-wallet": "استخدم المحفظة",
@@ -1612,5 +1614,8 @@
   "googlePay": "جوجل باي",
   "eachBranchOffersNote": "يمكنك الاطلاع على العروض المتوفرة في كل فرع",
   "offerNotAvailableOnBranch": "العرض غير متوفر في هذا الفرع",
-  "removeUnavailableOffersToProceed": "يرجى إزالة العروض غير المتوفرة للمتابعة"
+  "removeUnavailableOffersToProceed": "يرجى إزالة العروض غير المتوفرة للمتابعة",
+  "couponApplied":"تم تطبيق القسيمة",
+  "couponRemoved":"تمت إزالة القسيمة",
+  "cannotApplyBothCoupons": "يمكن تطبيق كوبون واحد فقط في كل مرة، إما على مستوى السلة أو على مستوى المنتج"
 }

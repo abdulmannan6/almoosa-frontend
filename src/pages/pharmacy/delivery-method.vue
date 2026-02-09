@@ -182,7 +182,7 @@
 
 
 
-          <!-- <div class="option-category">
+          <div class="option-category">
             <div class="heading">
               <span>{{ $t("special-instructions (optional)") }}</span>
             </div>
@@ -194,7 +194,7 @@
                 </div>
               </div>
             </div>
-          </div> -->
+          </div>
 
         </div>
         <!-- <div class="change-options">
@@ -325,7 +325,7 @@
         </div>
         <div class="delivery-method-btn">
           <button @click="handleCheckout()" class="w500">
-            {{ $t("checkout") }}
+            {{ order.payment_method === "cod" ? $t("confirm") : $t("checkout") }}
           </button>
         </div>
       </div>
@@ -427,7 +427,7 @@ export default {
         remainingAmount: {
           amount: 0,
         },
-        totalAmount: {
+        totalAmount: { 
           amount: 0,
         },
       },
@@ -1029,7 +1029,10 @@ export default {
         offset: this.getDeviceOffset(),
         branchId: branch.ID
       };
-      // body.special_instructions = this.special_instructions;
+      // Add special_instructions if provided
+      if (this.special_instructions) {
+        body.special_instructions = this.special_instructions;
+      }
       if (this.order.payment_method === "applepay" || this.order.payment_method === "googlepay") {
         body.payment_method = "hyperpay";
         body.payment_brand = this.order.payment_method.toUpperCase();
@@ -1629,6 +1632,9 @@ export default {
     isProductOutOfStock(product) {
       return product.PRODUCT_IS_NO_STOCK || product.IS_NO_STOCK;
     },
+    isCouponAppliedOnProduct(product) {
+      return product.CART_COUPON_ID !== null && product.CART_COUPON_ID !== undefined;
+    },
     populateOrderMode() {
       const orderMode = userService.getOrderMode();
       this.deliveryType = orderMode;
@@ -1942,20 +1948,36 @@ export default {
       let totalAmountExcelVat = 0;
       let totalVatAmount = 0;
       let couponDiscount = 0;
+      let productCouponDiscount = 0;
+      
       this.cartProducts.forEach((product) => {
-
-        // ager product ki field product_out_of_stock tru hai to un product ko summary me add na kare
         if (!this.isProductOutOfStock(product)) {
           let { TOTAL_PRICE_AFTER_DISCOUNT = 0, STOCK_VAT_AMOUNT = 0 } = product;
           totalAmountExcelVat = totalAmountExcelVat + TOTAL_PRICE_AFTER_DISCOUNT - +STOCK_VAT_AMOUNT;
           totalVatAmount += STOCK_VAT_AMOUNT;
+          
+          // Calculate product-level coupon discount (only if coupon is actually applied)
+          if (this.isCouponAppliedOnProduct(product)) {
+            // Only calculate discount if coupon is applied (CART_COUPON_ID exists)
+            const couponType = product.CART_COUPON_TYPE || product.COUPON_TYPE;
+            const couponDiscountValue = product.CART_COUPON_DISCOUNT || product.COUPON_DISCOUNT || 0;
+            
+            if (couponType && couponDiscountValue) {
+              // Calculate discount on product's TOTAL_PRICE_AFTER_DISCOUNT (after offers, before coupon)
+              let productDiscount = 0;
+              if (couponType === 'percentage') {
+                productDiscount = (product.TOTAL_PRICE_AFTER_DISCOUNT * couponDiscountValue) / 100;
+              } else {
+                // For flat discount, apply the discount amount
+                productDiscount = couponDiscountValue;
+              }
+              
+              productCouponDiscount += productDiscount;
+            }
+          }
         }
-
-
-        // let { TOTAL_PRICE_AFTER_DISCOUNT = 0, STOCK_VAT_AMOUNT = 0 } = product;
-        // totalAmountExcelVat += TOTAL_PRICE_AFTER_DISCOUNT - +STOCK_VAT_AMOUNT;
-        // totalVatAmount += STOCK_VAT_AMOUNT;
       });
+      
       this.paymentSummary.subTotalExcelVat.amount = totalAmountExcelVat;
       this.paymentSummary.subTotalInclVat.amount =
         totalVatAmount + totalAmountExcelVat;
@@ -1963,6 +1985,8 @@ export default {
       this.paymentSummary.totalAmount.amount =
         totalVatAmount + totalAmountExcelVat;
       this.totalAmountWithoutCoupon = this.paymentSummary.totalAmount.amount;
+      
+      // Calculate order-level coupon discount
       if (this.isCouponApplied()) {
         if (this.order.couponDetail.TYPE === "percentage") {
           couponDiscount = (this.paymentSummary.totalAmount.amount * this.voucherCashback) / 100;
@@ -1972,8 +1996,15 @@ export default {
       } else {
         couponDiscount = 0;
       }
-      this.paymentSummary.totalAmount.amount -= couponDiscount;
-      this.paymentSummary.couponDiscount.amount = couponDiscount;
+      
+      // Add product-level coupon discount to total coupon discount
+      const totalCouponDiscount = couponDiscount + productCouponDiscount;
+
+      // Apply total discount (order-level + product-level) to total amount
+      this.paymentSummary.totalAmount.amount -= totalCouponDiscount;
+      
+      // Show total coupon discount (sum of cart + product coupons) in summary
+      this.paymentSummary.couponDiscount.amount = totalCouponDiscount;
 
       let array = [];
       const paymentSummary = JSON.parse(JSON.stringify(this.paymentSummary));
@@ -2041,6 +2072,23 @@ export default {
         amount: value.amount,
       }));
       array.pop();
+      
+      // Show coupon discount if either cart coupon or product coupon is applied (or both)
+      const hasCartCoupon = this.isCouponApplied();
+      const hasProductCoupon = this.cartProducts.some(product => 
+        this.isCouponAppliedOnProduct(product)
+      );
+      
+      array = array.filter(item => {
+        if (item.title === 'couponDiscount') {
+          // Show coupon discount if amount > 0 and either cart or product coupon is applied
+          if (item.amount <= 0 || (!hasCartCoupon && !hasProductCoupon)) {
+            return false;
+          }
+        }
+        return true;
+      });
+      
       return array;
     },
     isPrescriptionRequired() {

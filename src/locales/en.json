@@ -1067,6 +1067,8 @@
   "add-prescription": "Add Prescription",
   "prescription-description": "*Some medications require a prescription. Please upload your prescription to proceed with checkout.",
   "coupon-code": "Coupon Code",
+  "after-coupon": "after coupon",
+  "couponExpired": "This coupon is expired please remove it.",
   "voucher-applied": "Voucher Applied",
   "wallet": "Wallet",
   "use-wallet": "Use Wallet",
@@ -1524,5 +1526,8 @@
 "offerNotAvailableOnBranch": "Offer is not available on this branch",
 "removeUnavailableOffersToProceed": "Please remove unavailable offers to proceed",
 "noSlotsCurrentlyAvailable": "No slots currently available",
+"couponApplied": "Coupon Applied",
+"couponRemoved":"Coupon Removed",
+"cannotApplyBothCoupons": "Only one coupon can be applied at a time, either at the cart level or the product level",
 "picked":"Picked"
 }
