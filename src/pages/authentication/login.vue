@@ -233,7 +233,6 @@ export default {
         type: this.selectedItem.type,
       };
 
-      // showing loader beca
       this.setLoadingState(true);
       await this.setFCMToken();
       const fcm_token = userService.getFCMToken();
@@ -308,7 +307,7 @@ export default {
           this.failureToast(response.data.message);
         }
       } catch (error) {
-        console.log(error);
+        console.error(error);
         if (!this.isAPIAborted(error)) {
           this.failureToast(error.response && error.response.data.message);
         }

@@ -8,7 +8,6 @@ export default {
       this.$socket.connect();
     }
     this.$socket.on("connect", () => {
-      console.log("WebSocket connected");
     });
   },
   beforeDestroy() {

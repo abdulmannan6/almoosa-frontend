@@ -28,7 +28,6 @@
                 </div>
                 <div class="appointment-details">
                   <div class="doctor-name">
-                    <!-- {{ getFullName(appointment.patient) }} -->
                     {{
                       appointment.patient.id
                         ? getFullName(appointment.patient)
@@ -136,7 +135,6 @@ export default {
         (response) => {
           if (response.data.status) {
             let data = response.data.data.items;
-            console.log("Discharge Patients Data: ", data);
             this.patientList = [...data];
             this.filteredPatients = [...this.patientList];
           } else {
@@ -170,7 +168,6 @@ export default {
           const response = await appointmentService.getIntiateChat(data);
 
           if (response.data.status) {
-            // this.successToast(response.data.data.message);
             this.chatData = response.data.data;
             this.setSelectedMessageTeamRoom(this.chatData);
             this.$router.push({ name: "Message Care Team Chat" });

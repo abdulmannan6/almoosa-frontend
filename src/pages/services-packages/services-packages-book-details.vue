@@ -171,15 +171,12 @@ export default {
             this.systemConfig = { ...data[0] };
 
             let config = JSON.parse(this.systemConfig.value);
-            console.log("Config is", config);
 
             if (config && config.currency) {
               this.light_symbol = config.currency.light_symbol;
               this.dark_symbol = config.currency.dark_symbol;
               this.default_symbol = config.currency.default_symbol;
-              console.log("Default Image is", this.default_symbol);
-              console.log("Light Image is", config.currency.light_symbol);
-              console.log("Dark Image is", config.currency.dark_symbol);
+
             }
           } else {
             this.failureToast(response.data.message);
@@ -260,7 +257,6 @@ export default {
           });
           return;
           this.htmlModal(cmsObject.long_text).then((res) => {
-            console.log(res);
             if (res.value) {
               let obj = {
                 amount: this.getSelectedPackage.price,

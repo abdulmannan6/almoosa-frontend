@@ -399,7 +399,8 @@
     "consultation": "التشاور",
     "treatmentDate": "تاريخ العلاج",
     "treatmentType": "نوع العلاج",
-    "noComment": "لم يتم تقديم أي تعليق"
+    "noComment": "لم يتم تقديم أي تعليق",
+    "downloadAppointmentCard": "تحميل بطاقة الموعد"
   },
   "symptoms": {
     "symptom": "أعراض",
@@ -578,7 +579,7 @@
   },
   "bookAppointment": {
     "success": "تم حجز موعدك",
-    "info": "قدامك العافية! نشوفك على خير",
+    "info": "لتأكيد موعدك، أكمل عملية الدفع",
     "appointment": "نوع موعد",
     "onsite": "موعد في العيادة",
     "online": "موعد افتراضي",
@@ -663,8 +664,18 @@
   },
   "healthEducation": {
     "title": "التثقيف الطبي",
+    "articleDetails": "تفاصيل المقال",
     "viewDetails": "عرض التفاصيل",
-    "noData": "لا توجد بيانات تم تحميلها حتى الآن"
+    "viewArticles": "عرض المقالات",
+    "noData": "لا توجد بيانات تم تحميلها حتى الآن",
+    "viewSubFolders": "عرض المجلدات الفرعية",
+    "view": "عرض",
+    "articles": "المقالات",
+    "subFolders": "المجلدات الفرعية",
+    "folder": "مجلد",
+    "subFolder": "مجلد فرعي",
+    "article": "مقال",
+    "search": "ابحث بالعنوان أو المجلد أو المقال..."
   },
   "insurance": {
     "selectHospital": "اختر المستشفى",
@@ -953,6 +964,7 @@
   "and": "و",
   "discount": "خصم",
   "cannotPayForTheAppointment": "لا يمكن الدفع للموعد قبل 30 دقيقة من وقت الموعد",
+  "appointmentPassedCannotPay": "لقد انتهى موعد الحجز بالفعل. لا يمكن إجراء الدفع للمواعيد السابقة",
   "accept": "يقبل",
   "service_and_packages_terms": "شروط الباقات",
   "tamaraValidation": "تمارا تقيد المدفوعات بين {min} و {max} ريال فقط",

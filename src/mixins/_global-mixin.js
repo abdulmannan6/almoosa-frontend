@@ -940,9 +940,9 @@ export default {
             this.forceFullyChangeUserLanguage(lang);
         },
         async setFCMToken() {
-            if (this.$messaging) {
-                // await this.removeFCMToken();
-                this.$messaging.onTokenRefresh(async () => {
+            const messaging = await this.$messaging;
+            if (messaging) {
+                messaging.onTokenRefresh(async () => {
                     await this.initializeFCMToken();
                 })
                 await this.initializeFCMToken();
@@ -950,11 +950,14 @@ export default {
         },
         async initializeFCMToken() {
             try {
-                await this.$messaging.deleteToken({
+                const messaging = await this.$messaging;
+                if (!messaging) return;
+
+                await messaging.deleteToken({
                     vapidKey:
                         process.env.VUE_APP_FIREBASE_VAPID_KEY,
                 });
-                let currentToken = await this.$messaging.getToken({
+                let currentToken = await messaging.getToken({
                     vapidKey:
                         process.env.VUE_APP_FIREBASE_VAPID_KEY,
                 });
@@ -971,8 +974,9 @@ export default {
             return userService.getFCMToken();
         },
         async removeFCMToken() {
-            if (this.$messaging) {
-                await this.$messaging.deleteToken();
+            const messaging = await this.$messaging;
+            if (messaging) {
+                await messaging.deleteToken();
                 userService.removeFCMToken();
             }
         },

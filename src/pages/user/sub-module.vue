@@ -58,7 +58,6 @@ export default {
 
     navigateToChild(item) {
       this.setUserLink(item.url);
-      console.log(item);
       this.$router.push({ name: "Module Iframe" });
     },
   },

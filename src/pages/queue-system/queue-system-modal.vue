@@ -101,7 +101,7 @@
 export default {
   data() {
     return {
-      selectedOption: "walk-in", // Default selected option
+      selectedOption: "walk-in", 
     };
   },
   methods: {
@@ -112,7 +112,6 @@ export default {
       this.selectedOption = option;
     },
     navigateToSelectedPage() {
-      console.log("Selected Option", this.selectedOption);
       if (this.selectedOption === "walk-in") {
         this.navigateTo("Patient Walkin");
       } else if (this.selectedOption === "appointment") {
@@ -136,7 +135,4 @@ export default {
 .swal2-image {
   padding: 0.5rem;
 }
-// .language-options ::v-deep .btn-outline-secondary {
-//   border-color: #2b4e66 !important;
-// }
 </style>

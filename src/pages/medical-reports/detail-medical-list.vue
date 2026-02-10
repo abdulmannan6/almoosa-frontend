@@ -143,7 +143,6 @@
                             getLongDateAndTimeFromDate(request.updated_at, true)
                           }}
                         </div>
-                        <!-- comments section start -->
                         <div class="last-update-on w200">
                           {{ $t("detailMedical.comments") }}
                         </div>
@@ -166,7 +165,6 @@
                             {{ $t("noData") }}
                           </div>
                         </template>
-                        <!-- comments section end -->
                         <button class="btn btn-conditional start-call-button">
                           {{
                             $t("detailMedical." + request.status.toLowerCase())
@@ -198,7 +196,6 @@ export default {
       selectedSession: null,
       selectedLanguage: null,
       visit_no: null,
-      // alreadyRequested: false,
     };
   },
   components: {
@@ -246,9 +243,7 @@ export default {
         .then((response) => {
           if (response.data.status) {
             this.$set(this, "requestedReports", response.data.data.items);
-            // this.alreadyRequested = this.requestedReports.some(
-            //   (x) => x.status == "pending"
-            // );
+
           } else {
             this.failureToast(response.data.message);
           }
@@ -265,7 +260,6 @@ export default {
     handleLanguageSelection(language) {
       this.selectedLanguage = language;
       this.requestAReport();
-      // console.log("language is:", language);
     },
     requestAReport() {
       medicalReportsService
@@ -302,7 +296,6 @@ export default {
         .then((response) => {
           if (response.data.status) {
             const { is_active } = response.data.data;
-            console.log("Language preference active:", is_active);
 
             if (is_active) {
               this.$bvModal.show("newRequestCustomModal");

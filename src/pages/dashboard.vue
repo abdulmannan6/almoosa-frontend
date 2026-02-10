@@ -86,7 +86,6 @@
               </div>
             </div>
             <div class="icon small-icon png-sizing">
-              <!-- <ovr-module-svg /> -->
               <img src="../assets/images/ovr-icon.png" alt="" />
             </div>
           </div>
@@ -262,25 +261,6 @@
                 <on-site-svg />
               </div>
             </div>
-            <!-- <div class="consultation-section--blocks--single large secondary flex-column-reverse"
-              @click="findASpecialist('online')"> -->
-            <!-- <div class="new-badge">
-                <new-badge-svg />
-              </div> -->
-            <!-- <div class="title">
-                {{ $t("modules.Remote Consultations") }}
-                <div class="sub-title">
-                  {{
-                    $t(
-                      "modules.description.Discover the best doctors in Almoosa Health Group"
-                    )
-                  }}
-                </div>
-              </div>
-              <div class="icon circle-shape">
-                <remote-consultation-svg />
-              </div>
-            </div> -->
             <div
               class="consultation-section--blocks--single large tertiary flex-column-reverse"
               @click="onSpotConsultation()"
@@ -299,25 +279,6 @@
                 <on-spot-svg />
               </div>
             </div>
-            <!-- <div
-              class="consultation-section--blocks--single large flex-column-reverse"
-              v-if="!getUserInfo.isDependent"
-              @click="onSpotConsultation()"
-            >
-              <div class="title">
-                {{ $t("modules.Find Specialist") }}
-                <div class="sub-title">
-                  {{
-                    $t(
-                      "modules.description.Discover the best doctors in Almoosa Health Group"
-                    )
-                  }}
-                </div>
-              </div>
-              <div class="icon">
-                <heart-checkup-svg />
-              </div>
-            </div> -->
           </div>
         </div>
       </div>
@@ -351,7 +312,6 @@
             </div>
           </template>
 
-          <!-- Parent Modules -->
           <div
             v-for="module in filteredModules"
             :key="'module-' + module.id"
@@ -374,40 +334,6 @@
             </div>
           </div>
         </div>
-
-        <!-- Render children outside the parent -->
-        <!-- <div
-          v-if="openParentId && getOpenParentChildren.length"
-          class="flex mt-3 "
-        >
-          <hr />
-          <div class="sub-module-title">
-            <i class="fa fa-solid fa-folder"></i>
-            {{
-              $t(
-                "modules.submodules"
-              )
-            }}
-          </div>
-
-          <div class="children-section consultation-section--blocks mt-2">
-            <div
-              v-for="child in getOpenParentChildren"
-              :key="'child-' + child.id"
-              class="consultation-section--blocks--single child-module"
-              @click="onChildClick(child)"
-            >
-              <div class="title">{{ child.title }}</div>
-              <div class="icon icon-width">
-                <img
-                  v-if="child.icon"
-                  :src="child.icon"
-                  class="dashboard-icon"
-                />
-              </div>
-            </div>
-          </div>
-        </div> -->
       </div>
     </template>
     <queue-system-modal />
@@ -524,12 +450,6 @@ export default {
           link: "Medical File",
           unique: true,
         },
-        // {
-        //   text: "Remote Consultations",
-        //   icon: "remote-consultation-svg",
-        //   link: "remote-consultations"
-        // },
-
         {
           text: "Health Education",
           icon: "atom-svg",
@@ -605,11 +525,6 @@ export default {
           dependentComponents: true,
           show: false,
         },
-        // {
-        //   text: "Al Moosa Pharmacy",
-        //   icon: "pharmacy-svg",
-        //   link: "Pharmacy Dashboard",
-        // },
       ],
       todayAppointments: null,
       swiperOption: {
@@ -649,13 +564,11 @@ export default {
     if (localStorage.getItem("route")) {
       localStorage.removeItem("route");
     } else {
-      console.log("No route found in localStorage");
     }
     this.fetchBabyCamConfig();
     if (localStorage.getItem("route")) {
       localStorage.removeItem("route");
     } else {
-      console.log("No route found in localStorage");
     }
     this.fetchCompletedAppointments();
   },
@@ -746,7 +659,6 @@ export default {
       if (module.children && module.children.length) {
         this.setSubModules(module.children);
 
-        console.log(module);
         this.$router.push({ name: "Sub Module" });
       } else {
         this.loadIframe(module.url);
@@ -854,7 +766,6 @@ export default {
         (res) => {
           if (res.data.status && res.data.data.items.length) {
             this.completedAppointments = res.data.data.items;
-            console.log("API response data:", res.data);
 
             const firstItem = this.completedAppointments[0];
             const doctorRatingPayload = {
@@ -1002,7 +913,6 @@ export default {
           }
         },
         (error) => {
-          // this.openQueueSystemModal();
           if (!this.isAPIAborted(error))
             this.failureToast(
               error.response &&

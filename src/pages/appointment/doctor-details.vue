@@ -17,13 +17,7 @@
                 </div>
                 <div class="doctor-details-card-header-right-info-speciality">
                   {{ doctor.default_speciality[getLocaleKey("title")] }}
-                  <!-- {{
-                    isBookingFlow || getIsReschedule
-                      ? getBookingSelectedSpeciality
-                        ? getBookingSelectedSpeciality[getLocaleKey("title")]
-                        : parseDoctorSpeciality(doctor)
-                      : parseDoctorSpeciality(doctor) || "N/A"
-                  }} -->
+
                 </div>
                 <div class="doctor-rating">
                   <div class="star-container">
@@ -284,10 +278,7 @@
                     {{ $t("doctorDetail.aboutDoctor") }}
                   </div>
                   <div class="card-paragraph">
-                    <!-- <div>
-                      {{ $t("doctorDetail.degree") }}:
-                      {{ doctor.degree || "N/A" }}
-                    </div> -->
+           
                   </div>
                   <div class="appointment-list">
                     <div class="appointment-list-item">
@@ -295,15 +286,6 @@
                         {{ $t("doctorDetail.expertise") }}:
                       </div>
                       <template v-if="doctor[getLocaleKey('expertise')]">
-                        <!-- <div
-                          class="hospital-address"
-                          v-for="(expertise, eindex) in doctor[
-                            getLocaleKey('expertise')
-                          ].split(',')"
-                          :key="'expertise-' + eindex + '-' + expertise.trim()"
-                        >
-                          {{ expertise }}
-                        </div> -->
                         <div
                           class="expertise-text"
                           v-html="
@@ -522,7 +504,6 @@ export default {
         }
       }
     },
-    // 🔹 React if query param changes dynamically (optional)
     "$route.query.doctor_id"(newVal) {
       if (newVal) this.initializeDoctorFromQuery(newVal);
     },
@@ -534,7 +515,6 @@ export default {
     "select-appointment-type-modal": SelectAppointmentTypeModal,
   },
   mounted() {
-    // console.log("Booking Speciality", this.getBookingSelectedSpeciality);
     let doctorIdFromQuery = this.$route.query.doctor_id;
 
     if (doctorIdFromQuery) {
@@ -547,18 +527,14 @@ export default {
           name: this.$route.name,
           query: { ...this.$route.query, doctor_id: mappedDoctorId.toString() },
         });
-        console.log(
-          `Redirected to mapped doctor_id: ${mappedDoctorId} (from ${doctorIdFromQuery})`
-        );
+
       }
 
       this.initializeDoctorFromQuery(mappedDoctorId);
     } else {
-      // 🔹 Existing flow
       if (previousRoute.name == "Find Specialist") {
         this.isNewBookingFlow = true;
       }
-      // console.log("NEW BOOKING FLOW:", this.isNewBookingFlow);
       this.setSelectedDoctorRating({});
       if (!this.getBookingDoctor) {
         this.navigateTo("Doctor List");
@@ -574,9 +550,8 @@ export default {
       }
 
       this.initializeData();
-      // this.fetchCalendarAvaiability(this.getMonthAndYear(this.selectedDate));
       if (this.getBookingDate) {
-        this.selectedDate = this.getBookingDate; // This will also trigger the watcher
+        this.selectedDate = this.getBookingDate; 
         const dateParts = this.getMonthAndYear(this.getBookingDate);
         this.fetchCalendarAvaiability(dateParts);
       }
@@ -615,7 +590,6 @@ export default {
     },
 
     async initializeDoctorFromQuery(doctorId) {
-      console.log("Initializing doctor from query:", doctorId);
       if (!doctorId) {
         this.failureToast("Doctor ID is missing in the query parameters.");
         this.navigateTo("Find Specialist");
@@ -647,7 +621,6 @@ export default {
               rating,
             };
 
-            // Set doctor in Vuex + local
             this.setBookingDoctor(doctor);
             this.doctor = doctor;
 
@@ -655,7 +628,6 @@ export default {
               this.doctorClinic = { id: clinicId };
             }
 
-            // Continue initialization flow
             this.initializeData();
           } else {
             this.failureToast("Doctor not found.");
@@ -728,9 +700,7 @@ export default {
       this.setBookingMethod(type);
       this.setBookingDoctor(this.getBookingDoctor);
 
-      // Guest-aware navigation
       this.navigateToFindSpecialist(type);
-      // console.log("Current Route:", this.$route.name);
     },
     ...mapActions("user", ["updateUserInfo"]),
     initializeData() {
@@ -748,7 +718,6 @@ export default {
                   ? profile.clinics[0].id
                   : null
                 : null;
-              // console.log("Clinic id of Profile is:", clinicId);
               this.doctor = {
                 ...profile,
                 id: this.getBookingDoctor.id,
@@ -909,10 +878,7 @@ export default {
           "guestSelectedSpeciality",
           JSON.stringify(this.getBookingSelectedSpeciality)
         );
-        // console.log(
-        //   "Selected Speciality stored in localStorage:",
-        //   localStorage.getItem("guestSelectedSpeciality")
-        // );
+  
         localStorage.setItem("url", "Doctor Details");
       } else if (this.getIsReschedule) {
         this.rescheduleAppointment();
@@ -992,16 +958,6 @@ export default {
       }
     },
     createAppointment() {
-      // console.log("Creating appointment with:", {
-      //   method: this.getBookingMethod,
-      //   user: this.getUserInfo,
-      //   timeslot: this.getBookingTimeslot,
-      //   speciality: this.getBookingSelectedSpeciality
-      //     ? this.getBookingSelectedSpeciality
-      //     : localStorage.getItem("guestSelectedSpeciality")
-      //     ? JSON.parse(localStorage.getItem("guestSelectedSpeciality"))
-      //     : null,
-      // });
       appointmentService
         .createAppointment(
           this.getBookingMethod,

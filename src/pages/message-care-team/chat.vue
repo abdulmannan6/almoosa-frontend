@@ -141,7 +141,6 @@
                         <div>
                           <div class="image-not-found">
                             <div class="d-block start-conversion">
-                              <!-- <img src="../../assets/images/start-conversion.jpg" class="img-fluid"> -->
                               <h5></h5>
                             </div>
                           </div>
@@ -196,7 +195,6 @@
 <script>
 import { mapGetters, mapActions, mapState } from "vuex";
 import { appointmentService, userService } from "../../services";
-import { get } from "core-js/core/dict";
 
 export default {
   name: "Chat",
@@ -312,17 +310,6 @@ export default {
   },
   methods: {
     ...mapActions("user", ["setLoading"]),
-    // scrollToBottom() {
-    //   this.$nextTick(() => {
-    //     const container = this.$refs.chatContainer;
-    //     if (container) {
-    //       container.scrollTo({
-    //         top: container.scrollHeight,
-    //         behavior: "smooth"
-    //       });
-    //     }
-    //   });
-    // },
     scrollToBottom() {
       this.$nextTick(() => {
         const container = this.$refs.chatContainer;
@@ -347,7 +334,6 @@ export default {
           this.thread_id = data.thread ? data.thread.id : null;
           if (data.thread && data.thread.messages) {
             this.messages = data.thread.messages.map((msg) => ({
-              // sender: msg.sender_id === this.getUserInfo.mrn_number ? 0 : 1,
               sender:
                 msg.sender_id == this.getUserInfo.mrn_number ||
                   msg.sender_id == this.getUserInfo.id
@@ -391,7 +377,6 @@ export default {
               }
               : null,
           });
-          console.log("New message received:", msg);
           this.$nextTick(() => {
             this.$refs.chatContainer.scrollTop =
               this.$refs.chatContainer.scrollHeight;
@@ -467,7 +452,7 @@ export default {
       if (url.startsWith("data:")) {
         const mime = url.match(/^data:(image\/[a-zA-Z]+);base64,/);
         if (!mime) {
-          console.error("❌ Invalid base64 URL format.");
+          console.error("Invalid base64 URL format.");
           return;
         }
 
@@ -495,13 +480,11 @@ export default {
 
       const validTypes = ["image/jpeg", "image/png", "application/pdf"];
       if (!validTypes.includes(file.type)) {
-        alert("❌ Only JPG, PNG, or PDF files are allowed.");
         console.error("Invalid file type:", file.type);
         return;
       }
 
       if (file.size > 5 * 1024 * 1024) {
-        alert("❌ File size must be under 5MB.");
         console.error("File too large:", file.size);
         return;
       }
@@ -523,15 +506,7 @@ export default {
               type: file.type,
               url: finalUrl,
             };
-            console.log("Sending file message:", filePayload);
 
-            // this.messages.push({
-            //   // sender: msg.sender_id === this.getUserInfo.id ? 0 : 1,
-            //   // sender: 0,
-            //   text: "",
-            //   time: this.formatTimestamp(new Date().toISOString()),
-            //   file: filePayload,
-            // });
 
             this.$nextTick(() => {
               setTimeout(() => {
@@ -562,7 +537,7 @@ export default {
         })
         .catch((error) => {
           console.error(
-            "❌ Attachment upload failed:",
+            "Attachment upload failed:",
             error.response || error
           );
         });
@@ -613,17 +588,6 @@ export default {
       let senderId = payload.sender_id;
 
       this.$chatSocket.emit("send_message", payload);
-      // sender: msg.sender_id === this.getUserInfo.id ? 0 : 1,
-
-      // this.messages.push({
-      //   sender: (senderId === this.getUserInfo.mrn_number || senderId === this.getUserInfo.id) ? 0 : 1,
-      //   // sender: senderId === this.getUserInfo.id || senderId === this.getUserInfo.mrn_number ? 0 : 1,
-      //   // sender: payload.sender_id === this.getUserInfo.id ? 0 : 1,
-      //   // sender: 0,
-      //   text: trimmedMessage,
-      //   time: this.formatTimestamp(new Date().toISOString()),
-      //   file: null,
-      // });
 
       this.text = "";
 
@@ -660,7 +624,7 @@ export default {
       this.$chatSocket.off("error");
       this.$chatSocket.disconnect();
     } else {
-      console.error("🚫 No socket instance found on this.$socket");
+      console.error("No socket instance found on this.$socket");
     }
   },
 };
