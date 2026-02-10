@@ -144,6 +144,28 @@
                                             }}</span>
                                     </template>
                                 </div>
+                                <div class="product-coupon-field" v-if="hasProductCoupon(product)">
+                                    <div class="field-container">
+                                        <div class="field-part readonly">
+                                            <input type="text" :value="product.COUPON_CODE || ''"
+                                                readonly disabled />
+                                        </div>
+                                        <div class="apply-btn">
+                                            {{ $t("applied") }}
+                                        </div>
+                                    </div>
+                                    <div class="after-coupon-price" v-if="product.TOTAL_PRICE !== null && product.TOTAL_PRICE !== undefined">
+                                        <div class="price-wrapper after-coupon-badge">
+                                            <div class="price">
+                                                <img src="../../assets/images/pharmacy/Riyal_red.svg" alt="" />
+                                                {{ formatProductPrice(product.TOTAL_PRICE) }}
+                                            </div>
+                                            <div class="after-coupon-text">
+                                                {{ $t("after-coupon") }}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
 
@@ -746,7 +768,7 @@ export default {
                     status: 'pending',
                     date: '',
                     time: '',
-                    log: 'order_picked'
+                    log: 'picked'
                 }
             ],
             summaryItems: [
@@ -860,6 +882,10 @@ export default {
         },
         hasSomeDiscount(product) {
             return this.isOfferProduct(product) && product.TOTAL_PRICE !== product.ACTUAL_TOTAL_PRICE
+        },
+        hasProductCoupon(product) {
+            // Check if product has a coupon applied
+            return product.COUPON_CODE !== null && product.COUPON_CODE !== undefined && product.COUPON_CODE !== '';
         },
         canGoToOffer(product) {
             return product.OFFER.TYPE === OFFER_TYPES.VALUE_BASED_DISCOUNT
@@ -1172,10 +1198,10 @@ export default {
         },
         summary() {
             const summaryItems = [...this.summaryItems.map(i => ({ ...i }))];
-            summaryItems[0].amount = this.order.SUB_TOTAL
-            summaryItems[1].amount = (this.order.VAT_AMOUNT + this.order.SUB_TOTAL)
+            summaryItems[0].amount = this.order.ACTUAL_AMOUNT
+            summaryItems[1].amount = (this.order.VAT_AMOUNT + this.order.ACTUAL_AMOUNT)
             summaryItems[2].amount = this.order.VAT_AMOUNT
-            summaryItems[3].amount = this.order.COUPON_DISCOUNT
+            summaryItems[3].amount = this.order.DISCOUNT_VALUE
             summaryItems[4].amount = this.order.SHIPPING_CHARGES
             // summaryItems[5].amount = this.order.FAST_SHIPPING_CHARGES;
 
@@ -1198,7 +1224,11 @@ export default {
             return summaryItems;
         },
         showReviewBtn() {
-            return this.order && this.order.STATUS === ORDER_STATUSES.DELIVERED;
+            const statuses = [
+                ORDER_STATUSES.DELIVERED,
+                ORDER_STATUSES.PICKED,
+            ]
+            return this.order && statuses.includes(this.order.STATUS);
         }
     },
     beforeDestroy() {
@@ -1682,6 +1712,100 @@ export default {
                                 span.obselete {
                                     color: lightgray;
                                     text-decoration: line-through;
+                                }
+                            }
+
+                            .product-coupon-field {
+                                margin-top: 0.5em;
+                                width: 100%;
+
+                                .field-container {
+                                    width: 100%;
+                                    display: flex;
+                                    align-items: center;
+                                    gap: 10px;
+
+                                    .field-part {
+                                        flex: 1;
+                                        height: 45px;
+                                        border: 1px solid #e2e8f0;
+                                        padding: 0.1em 0.1em 0.1em 1em;
+                                        border-radius: 10px;
+
+                                        &.readonly {
+                                            border: 1px dashed #e2e8f0;
+                                            background: #f9f9f9;
+                                            cursor: not-allowed;
+                                        }
+
+                                        input {
+                                            border: none;
+                                            outline: none;
+                                            width: 100%;
+                                            height: 100%;
+                                            background: transparent;
+                                            color: #1c1c27;
+                                            font-size: 14px;
+                                            border-radius: 10px;
+
+                                            &:read-only {
+                                                cursor: not-allowed;
+                                            }
+                                        }
+                                    }
+
+                                    .apply-btn {
+                                        text-transform: uppercase;
+                                        font-size: 14px;
+                                        font-weight: 400;
+                                        border: none;
+                                        outline: none;
+                                        color: #6AB654;
+                                        cursor: not-allowed;
+                                    }
+                                }
+
+                                .after-coupon-price {
+                                    margin-top: 0.5em;
+
+                                    .price-wrapper {
+                                        display: flex;
+                                        align-items: center;
+                                        gap: 0.5em;
+
+                                        &.after-coupon-badge {
+                                            background: #DB2D2D1A;
+                                            padding: 2px 8px;
+                                            border-radius: 4px;
+                                            align-items: center;
+                                            width: max-content;
+                                        }
+
+                                        .price {
+                                            font-size: 18px;
+                                            font-weight: 400;
+                                            color: #DB2D2D;
+                                            display: flex;
+                                            align-items: center;
+                                            gap: 6px;
+
+                                            img {
+                                                width: 15px;
+                                                height: 16px;
+                                            }
+                                        }
+
+                                        .after-coupon-text {
+                                            color: #DB2D2D;
+                                            font-size: 12px;
+                                            font-weight: 400;
+                                            white-space: nowrap;
+                                            border-left: 1px solid #DB2D2D;
+                                            padding-left: 0.5em;
+                                            display: flex;
+                                            align-items: center;
+                                        }
+                                    }
                                 }
                             }
                         }
