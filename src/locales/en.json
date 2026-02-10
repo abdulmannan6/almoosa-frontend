@@ -1529,5 +1529,6 @@
 "couponApplied": "Coupon Applied",
 "couponRemoved":"Coupon Removed",
 "cannotApplyBothCoupons": "Only one coupon can be applied at a time, either at the cart level or the product level",
-"picked":"Picked"
+"picked":"Picked",
+"applied":"Applied"
 }

@@ -520,7 +520,7 @@
                                 </div>
                             </div>
                             <div class="input-field" v-if="order.SPECIAL_INSTRUCTIONS">
-                                <label for="">{{ $t('specialInstructions') }}</label>
+                                <label for="">{{ $t('special-instructions (optional)') }}</label>
                                 <div class="field-part">
                                     <textarea class="text-area" v-model="order.SPECIAL_INSTRUCTIONS"
                                         disabled></textarea>
@@ -760,7 +760,7 @@ export default {
                     status: 'pending',
                     date: '',
                     time: '',
-                    log: 'order_picked'
+                    log: 'picked'
                 }
             ],
             summaryItems: [
@@ -1804,9 +1804,11 @@ export default {
                         font-weight: 400;
                         color: var(--theme-default);
                         display: flex;
+                        // gap: 4px;
 
                         .review-btn {
                             padding-right: 1rem;
+                            margin-inline: 10px;
 
                             button {
                                 width: 100px;
@@ -2245,6 +2247,7 @@ export default {
                             outline: none;
                             resize: none;
                             background: transparent;
+                            text-transform: capitalize;
                         }
                     }
                 }
