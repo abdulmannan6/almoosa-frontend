@@ -1216,7 +1216,11 @@ export default {
             return summaryItems;
         },
         showReviewBtn() {
-            return this.order && this.order.STATUS === ORDER_STATUSES.DELIVERED;
+            const statuses = [
+                ORDER_STATUSES.DELIVERED,
+                ORDER_STATUSES.PICKED,
+            ]
+            return this.order && statuses.includes(this.order.STATUS);
         }
     },
     beforeDestroy() {
