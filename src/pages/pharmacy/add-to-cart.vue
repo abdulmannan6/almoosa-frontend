@@ -110,13 +110,10 @@
                       <div class="product-coupon-field" v-if="hasProductCoupon(product)">
                         <div class="field-container">
                           <div class="field-part readonly">
-                            <input type="text" :value="getProductCouponCode(product)"
-                              readonly disabled />
+                            <input type="text" :value="getProductCouponCode(product)" readonly disabled />
                           </div>
                           <div class="apply-btn" v-if="!isCouponAppliedOnProduct(product)">
-                            <button 
-                              @click="applyProductCoupon(product)"
-                              >
+                            <button @click="applyProductCoupon(product)">
                               {{ $t("apply") }}
                             </button>
                           </div>
@@ -128,13 +125,16 @@
                         </div>
                         <div class="after-coupon-price">
                           <!-- Show expired message without badge when coupon is expired -->
-                          <div v-if="(product.COUPON_ID === null || product.COUPON_ID === undefined) && product.CART_COUPON_ID !== null && product.CART_COUPON_ID !== undefined" class="price-wrapper after-coupon-badge">
+                          <div
+                            v-if="(product.COUPON_ID === null || product.COUPON_ID === undefined) && product.CART_COUPON_ID !== null && product.CART_COUPON_ID !== undefined"
+                            class="price-wrapper after-coupon-badge">
                             <div class="expire-text">
-                            {{ $t("couponExpired") }}
-                          </div>
+                              {{ $t("couponExpired") }}
+                            </div>
                           </div>
                           <!-- Show normal badge with price when coupon is valid -->
-                          <div class="price-wrapper after-coupon-badge" v-else-if="hasProductCoupon(product) && product.PRICE_AFTER_COUPON !== null && product.PRICE_AFTER_COUPON !== undefined">
+                          <div class="price-wrapper after-coupon-badge"
+                            v-else-if="hasProductCoupon(product) && product.PRICE_AFTER_COUPON !== null && product.PRICE_AFTER_COUPON !== undefined">
                             <div class="price">
                               <img src="../../assets/images/pharmacy/Riyal_red.svg" alt="" />
                               {{ formatProductPrice(product.PRICE_AFTER_COUPON) }}
@@ -273,7 +273,7 @@
             </div>
           </div>
         </div>
-        <div class="payment-method-section" v-if="productId && !showSelectBranchBtn()">
+        <div class="payment-method-section" v-if="showPaymentMethodSection()">
           <div class="heading">
             <span>{{ $t("select-payment-method") }}</span>
           </div>
@@ -294,21 +294,15 @@
           </div>
         </div>
         <div class="coupon-section">
-          <template v-if="!productId">
+          <template v-if="showCartCouponField()">
             <div class="coupon-code-field" v-if="!isCouponApplied()">
               <label for="">{{ $t("coupon-code") }}</label>
               <div class="field-container">
                 <div class="field-part">
-                  <input 
-                    type="text" 
-                    v-model="order.coupon"
-                     />
+                  <input type="text" v-model="order.coupon" />
                 </div>
                 <div class="add-btn">
-                  <button 
-               
-                    type="button" 
-                    @click="validateCoupon()">
+                  <button type="button" @click="validateCoupon()">
                     {{ $t("add") }}
                   </button>
                 </div>
@@ -352,7 +346,7 @@
             </div>
           </template>
 
-          <div class="wallet-section" v-if="isUserAuthenticated">
+          <div class="wallet-section" v-if="showWalletSection()">
             <div class="heading">
               <span>{{ $t("wallet") }}</span>
             </div>
@@ -478,11 +472,17 @@
                 @click="goToSeeOrderLocation">{{ $t('selectBranch') }}</button>
             </div>
             <div class="delivery-method-btn" v-else>
-              <button v-if="!showSelectBranchBtn()" @click="handleCheckout()" class="w500">
+              <button v-if="showPayNowBtn()" @click="handleCheckout()" class="w500">
                 {{ $t("payNow") }}
               </button>
               <button class="delivery-method-btn" style="margin-top:10px;" v-if="showSelectBranchBtn()"
                 @click="goToSeeOrderLocation">{{ $t('selectBranch') }}</button>
+              <template v-if="productId">
+                <button class="delivery-method-btn" style="margin-top:10px;" v-if="showNextButton()"
+                  @click="proceedToPreorderPayment">{{ $t('next') }}</button>
+                <!-- <button class="delivery-method-btn" style="margin-top:10px;" v-if="showPaymentSection"
+                  @click="proceedToPreorderCoupon">{{ $t('back') }}</button> -->
+              </template>
             </div>
           </template>
 
@@ -587,7 +587,8 @@ export default {
       isLoading: false,
       cartTimeout: null,
       recentlyAppliedCoupons: new Set(), // Track products with recently applied coupons (first time)
-      enableDualCoupon: 0 // Default to 0 (disabled), will be set from CMS settings
+      enableDualCoupon: 0, // Default to 0 (disabled), will be set from CMS settings
+      showPaymentSection: false
     };
   },
   mounted() {
@@ -640,6 +641,28 @@ export default {
       if (branch) {
         this.getCmsSettings(branch.ID);
       }
+    },
+    showCartCouponField() {
+      return !this.productId || (this.productId && !this.showPaymentSection);
+    },
+    showWalletSection() {
+      return userService.isAuthenticatedUser() && (!this.productId || (this.productId && !this.showPaymentSection));
+    },
+    proceedToPreorderPayment(){
+      this.showPaymentSection = true;
+    },
+    proceedToPreorderCoupon(){
+      this.showPaymentSection = false;
+    },
+    showPayNowBtn(){
+      return !this.showSelectBranchBtn() && this.showPaymentSection;
+    },
+    showPaymentMethodSection(){
+      return this.productId && !this.showSelectBranchBtn() && this.showPaymentSection;
+    },
+    showNextButton(){
+      const branch = userService.getDeliveryBranch();
+      return !this.showPaymentSection && branch;
     },
     showSelectBranchBtn() {
       const branch = userService.getDeliveryBranch();
@@ -861,7 +884,7 @@ export default {
       });
     },
     isPreOrderItem(product) {
-      return product.PRODUCT_IS_PRE_ORDER_ITEM
+      return product && product.PRODUCT_IS_PRE_ORDER_ITEM
     },
     getProductPrice(product) {
       let price = 0;
@@ -885,7 +908,7 @@ export default {
         quantity: 1,
         payment_method: this.currentPaymentMethod,
       };
-      
+
       // Add payment_brand logic (same as delivery-method.vue)
       if (this.currentPaymentMethod === "applepay" || this.currentPaymentMethod === "googlepay") {
         body.payment_method = "hyperpay";
@@ -893,12 +916,12 @@ export default {
       } else if (this.currentPaymentMethod === "hyperpay") {
         body.payment_brand = "CARD";
       }
-      
+
       if (body.couponDetail) {
         body["coupon_code"] = body.couponDetail.COUPON_CODE;
         delete body.couponDetail;
       }
-      
+
       // Add product_coupon_code for pre-order items with applied coupons
       if (this.productId && this.products.length > 0) {
         const product = this.products[0];
@@ -909,7 +932,7 @@ export default {
           }
         }
       }
-      
+
       const formData = new FormData();
       for (let key in body) {
         if (body[key]) {
@@ -936,7 +959,7 @@ export default {
               return;
             }
           }
-          
+
           const { checkout_url } = resp.data.data;
           if (checkout_url) {
             window.location.href = checkout_url;
@@ -1009,32 +1032,32 @@ export default {
     },
     hasInvalidCouponCombination() {
       const isCartCouponApplied = this.isCouponApplied();
-      const isProductCouponApplied = this.cartProducts.some(product => 
+      const isProductCouponApplied = this.cartProducts.some(product =>
         this.isCouponAppliedOnProduct(product)
       );
       const isDualCouponEnabled = this.enableDualCoupon === 1;
-      
+
       // If dual coupon is disabled and both types are applied, it's invalid
       if (!isDualCouponEnabled && isCartCouponApplied && isProductCouponApplied) {
         return true; // Error: Invalid combination
       }
-      
+
       return false;
     },
     validateCoupon() {
       if (userService.isAuthenticatedUser()) {
         if (this.order.coupon) {
           // Check if applying cart coupon would create invalid combination
-          const hasProductCouponApplied = this.cartProducts.some(product => 
+          const hasProductCouponApplied = this.cartProducts.some(product =>
             this.isCouponAppliedOnProduct(product)
           );
           const isDualCouponEnabled = this.enableDualCoupon === 1;
-          
+
           if (!isDualCouponEnabled && hasProductCouponApplied) {
             this.warningToast(this.$t("cannotApplyBothCoupons") || "Cannot apply both cart-level and product-level coupons. Please remove product coupon first.");
             return;
           }
-          
+
           EPharmacyService.validateCoupon(encodeURIComponent(this.order.coupon)).then((resp) => {
             const { status } = resp.data;
             if (status) {
@@ -1535,7 +1558,7 @@ export default {
     showOfferMessage(product) {
       return product.REQUIRED_MORE_FOR_OFFER || product.OFFER_TYPE === OFFER_TYPES.VALUE_BASED_DISCOUNT
     },
-    
+
     isBuyXGetXOffer(product) {
       return product.OFFER_TYPE.match(/^BUY_(\d+)_GET_(\d+)$/)
     },
@@ -1598,7 +1621,7 @@ export default {
         return true;
       }
       // If dual coupon is disabled, only allow if no product coupons are applied
-      const hasProductCouponApplied = this.cartProducts.some(product => 
+      const hasProductCouponApplied = this.cartProducts.some(product =>
         this.isCouponAppliedOnProduct(product)
       );
       return !hasProductCouponApplied;
@@ -1606,8 +1629,8 @@ export default {
     getProductCouponCode(product) {
       // Get coupon code from product
       // If coupon is expired (COUPON_ID is null but CART_COUPON_ID exists), show cart coupon name
-      if ((product.COUPON_ID === null || product.COUPON_ID === undefined) && 
-          product.CART_COUPON_ID !== null && product.CART_COUPON_ID !== undefined) {
+      if ((product.COUPON_ID === null || product.COUPON_ID === undefined) &&
+        product.CART_COUPON_ID !== null && product.CART_COUPON_ID !== undefined) {
         return product.CART_COUPON_CODE || '';
       }
       return product.COUPON_CODE || '';
@@ -1616,12 +1639,12 @@ export default {
       // Check if applying product coupon would create invalid combination
       const isCartCouponApplied = this.isCouponApplied();
       const isDualCouponEnabled = this.enableDualCoupon === 1;
-      
+
       if (!isDualCouponEnabled && isCartCouponApplied) {
         this.warningToast(this.$t("cannotApplyBothCoupons") || "Cannot apply both cart-level and product-level coupons. Please remove cart coupon first.");
         return;
       }
-      
+
       // For pre-order items, handle coupon application only on frontend
       if (this.isPreOrderItem(product)) {
         const productIndex = this.products.findIndex(p => p.PRODUCT_ID === product.PRODUCT_ID);
@@ -1636,24 +1659,24 @@ export default {
           this.products[productIndex].CART_COUPON_END_DATE = this.products[productIndex].COUPON_END_DATE;
           this.products[productIndex].CART_COUPON_MAX_USERS = this.products[productIndex].COUPON_MAX_USERS;
           this.products[productIndex].CART_COUPON_USED_COUNT = this.products[productIndex].COUPON_USED_COUNT;
-          
+
           // Mark as recently applied (first time) to show "Applied" badge
           this.recentlyAppliedCoupons.add(product.PRODUCT_ID);
-          
+
           // Trigger reactivity
           this.$set(this.products, productIndex, { ...this.products[productIndex] });
-          
+
           this.successToast(this.$t('couponApplied'));
         }
         return;
       }
-      
+
       // Check authentication before API call for non-pre-order items
       if (!userService.isAuthenticatedUser()) {
         this.toggleAuthDialog();
         return;
       }
-      
+
       // For non-pre-order items, call API
       const body = {
         COUPON_CODE: product.COUPON_CODE || product.CART_COUPON_CODE,
@@ -1664,7 +1687,7 @@ export default {
         if (status) {
           console.log(data);
           this.successToast(this.$t('couponApplied'));
-          
+
           // Update product directly in local state without refreshing cart
           const productIndex = this.products.findIndex(p => p.PRODUCT_ID === product.PRODUCT_ID);
           if (productIndex !== -1) {
@@ -1678,10 +1701,10 @@ export default {
             this.products[productIndex].CART_COUPON_END_DATE = this.products[productIndex].COUPON_END_DATE;
             this.products[productIndex].CART_COUPON_MAX_USERS = this.products[productIndex].COUPON_MAX_USERS;
             this.products[productIndex].CART_COUPON_USED_COUNT = this.products[productIndex].COUPON_USED_COUNT;
-            
+
             // Mark as recently applied (first time) to show "Applied" badge
             this.recentlyAppliedCoupons.add(product.PRODUCT_ID);
-            
+
             // Trigger reactivity
             this.$set(this.products, productIndex, { ...this.products[productIndex] });
           }
@@ -1703,24 +1726,24 @@ export default {
           this.products[productIndex].CART_COUPON_END_DATE = null;
           this.products[productIndex].CART_COUPON_MAX_USERS = null;
           this.products[productIndex].CART_COUPON_USED_COUNT = null;
-          
+
           // Remove from recently applied set
           this.recentlyAppliedCoupons.delete(product.PRODUCT_ID);
-          
+
           // Trigger reactivity
           this.$set(this.products, productIndex, { ...this.products[productIndex] });
-          
+
           this.successToast(this.$t('couponRemoved'));
         }
         return;
       }
-      
+
       // Check authentication before API call for non-pre-order items
       if (!userService.isAuthenticatedUser()) {
         this.toggleAuthDialog();
         return;
       }
-      
+
       // For non-pre-order items, call API
       const body = {
         PRODUCT_ID: product.PRODUCT_ID
@@ -1742,10 +1765,10 @@ export default {
             this.products[productIndex].CART_COUPON_END_DATE = null;
             this.products[productIndex].CART_COUPON_MAX_USERS = null;
             this.products[productIndex].CART_COUPON_USED_COUNT = null;
-            
+
             // Remove from recently applied set
             this.recentlyAppliedCoupons.delete(product.PRODUCT_ID);
-            
+
             // Trigger reactivity
             this.$set(this.products, productIndex, { ...this.products[productIndex] });
           }
@@ -1932,14 +1955,14 @@ export default {
           const hasCouponId = product.COUPON_ID !== null && product.COUPON_ID !== undefined;
           const hasCartCouponId = product.CART_COUPON_ID !== null && product.CART_COUPON_ID !== undefined;
           const isCouponApplied = !(hasCouponId && hasCartCouponId) ||
-                                  product.IS_COUPON_ALREADY_USED === 1 ||
-                                  (product.CART_PRICE && product.CART_ORIGINAL_PRICE && product.CART_PRICE < product.CART_ORIGINAL_PRICE);
-          
+            product.IS_COUPON_ALREADY_USED === 1 ||
+            (product.CART_PRICE && product.CART_ORIGINAL_PRICE && product.CART_PRICE < product.CART_ORIGINAL_PRICE);
+
           // Calculate price after coupon even if not applied yet (to show preview)
           // Use COUPON_TYPE and COUPON_DISCOUNT if available, otherwise use CART_COUPON_TYPE and CART_COUPON_DISCOUNT
           const couponType = product.COUPON_TYPE || product.CART_COUPON_TYPE;
           const couponDiscount = product.COUPON_DISCOUNT || product.CART_COUPON_DISCOUNT || 0;
-          
+
           if (couponType && couponDiscount) {
             let couponPrice = product.TOTAL_PRICE_AFTER_DISCOUNT;
             let discountAmount = 0;
@@ -2117,19 +2140,19 @@ export default {
       let couponDiscount = 0;
       let productCouponDiscount = 0;
       let totalAmountAfterProductCoupons = 0;
-      
+
       this.cartProducts.forEach((product) => {
         // ager product ki field product_out_of_stock tru hai to un product ko summary me add na kare
         if (!this.isProductOutOfStock(product)) {
           let { TOTAL_PRICE_AFTER_DISCOUNT = 0, STOCK_VAT_AMOUNT = 0 } = product;
           let productPriceAfterCoupon = TOTAL_PRICE_AFTER_DISCOUNT;
-          
+
           // Calculate product-level coupon discount (only if coupon is actually applied)
           if (this.isCouponAppliedOnProduct(product)) {
             // Only calculate discount if coupon is applied (CART_COUPON_ID exists)
             const couponType = product.CART_COUPON_TYPE || product.COUPON_TYPE;
             const couponDiscountValue = product.CART_COUPON_DISCOUNT || product.COUPON_DISCOUNT || 0;
-            
+
             if (couponType && couponDiscountValue) {
               // Calculate discount on product's TOTAL_PRICE_AFTER_DISCOUNT (after offers, before coupon)
               let productDiscount = 0;
@@ -2139,29 +2162,29 @@ export default {
                 // For flat discount, use the actual coupon discount value (don't cap it for display)
                 productDiscount = couponDiscountValue;
               }
-              
+
               // Add the actual discount amount (not capped) to show in coupon discount field
               productCouponDiscount += productDiscount;
-              
+
               // Apply discount to this product's price only (cap at product price to prevent negative)
               const actualDiscountApplied = Math.min(productDiscount, product.TOTAL_PRICE_AFTER_DISCOUNT);
               productPriceAfterCoupon = Math.max(0, product.TOTAL_PRICE_AFTER_DISCOUNT - actualDiscountApplied);
             }
           }
-          
+
           // Add product price after coupon discount to totals
           totalAmountExcelVat = totalAmountExcelVat + productPriceAfterCoupon - +STOCK_VAT_AMOUNT;
           totalVatAmount += STOCK_VAT_AMOUNT;
         }
       });
-      
+
       this.paymentSummary.subTotalExcelVat.amount = totalAmountExcelVat;
       this.paymentSummary.subTotalInclVat.amount =
         totalVatAmount + totalAmountExcelVat;
       this.paymentSummary.totalVat.amount = totalVatAmount;
       totalAmountAfterProductCoupons = totalVatAmount + totalAmountExcelVat;
       this.totalAmountWithoutCoupon = totalAmountAfterProductCoupons;
-      
+
       // Calculate order-level coupon discount (on amount after product coupons)
       if (this.isCouponApplied()) {
         if (this.order.couponDetail.TYPE === "percentage") {
@@ -2172,14 +2195,14 @@ export default {
       } else {
         couponDiscount = 0;
       }
-      
+
       // Add product-level coupon discount to total coupon discount
       const totalCouponDiscount = couponDiscount + productCouponDiscount;
 
       // Apply order-level coupon discount to total amount (product-level already applied above)
       // Ensure amount doesn't go below 0
       this.paymentSummary.totalAmount.amount = Math.max(0, totalAmountAfterProductCoupons - couponDiscount);
-      
+
       // Show total coupon discount (sum of cart + product coupons) in summary
       // Show actual discount amount, not capped
       this.paymentSummary.couponDiscount.amount = totalCouponDiscount;
@@ -2191,13 +2214,13 @@ export default {
         amount: value.amount,
       }));
       array.pop();
-            
+
       // Show coupon discount if either cart coupon or product coupon is applied (or both)
       const hasCartCoupon = this.isCouponApplied();
-      const hasProductCoupon = this.cartProducts.some(product => 
+      const hasProductCoupon = this.cartProducts.some(product =>
         this.isCouponAppliedOnProduct(product)
       );
-      
+
       array = array.filter(item => {
         if (item.title === 'couponDiscount') {
           // Show coupon discount if amount > 0 and either cart or product coupon is applied
@@ -2207,7 +2230,7 @@ export default {
         }
         return true;
       });
-      
+
       return array;
     },
     // summaryItems() {
@@ -2863,7 +2886,8 @@ export default {
                       display: flex;
                       align-items: center;
                     }
-                    .expire-text{
+
+                    .expire-text {
                       color: #DB2D2D;
                       font-size: 12px;
                       font-weight: 400;
