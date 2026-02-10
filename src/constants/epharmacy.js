@@ -29,6 +29,7 @@ export const ORDER_STATUSES = {
     RETURNED: 'returned',
     CANCELLED: 'cancelled',
     REJECTED: 'rejected',
+    PICKED: 'picked'
 }
 
 export const ORDER_MODES = {
