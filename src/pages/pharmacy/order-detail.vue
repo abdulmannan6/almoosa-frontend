@@ -138,7 +138,7 @@
                                 </template>
                                 <div class="product-price">
                                     <span dir="ltr"><img src="../../assets/images/pharmacy/riyal-green.svg" /> {{
-                                        formatProductPrice(product.TOTAL_PRICE) }}</span>
+                                        formatProductPrice(product.ACTUAL_PRICE_PER_UNIT) }}</span>
                                     <template v-if="hasSomeDiscount(product)">
                                         <span class="obselete"> {{ formatProductPrice(product.ACTUAL_TOTAL_PRICE)
                                             }}</span>
@@ -1190,10 +1190,41 @@ export default {
         },
         summary() {
             const summaryItems = [...this.summaryItems.map(i => ({ ...i }))];
-            summaryItems[0].amount = this.order.ACTUAL_AMOUNT
-            summaryItems[1].amount = (this.order.VAT_AMOUNT + this.order.ACTUAL_AMOUNT)
-            summaryItems[2].amount = this.order.VAT_AMOUNT
-            summaryItems[3].amount = this.order.DISCOUNT_VALUE
+            
+            // Calculate subtotals from items (same as cart calculation)
+            // Price after offers but before coupon = TOTAL_PRICE + COUPON_DISCOUNT_APPLIED
+            let totalAmountExcelVat = 0;
+            let totalVatAmount = 0;
+            
+            if (this.order.ITEMS && this.order.ITEMS.length > 0) {
+                this.order.ITEMS.forEach((item) => {
+                    // Price after offer but before coupon = Final price + coupon discount applied
+                    const priceAfterOfferBeforeCoupon = (item.TOTAL_PRICE || 0) + (item.COUPON_DISCOUNT_APPLIED || 0);
+                    const itemVatAmount = item.VAT_AMOUNT || 0;
+                    
+                    // Add to totals (same calculation as cart)
+                    totalAmountExcelVat += priceAfterOfferBeforeCoupon - itemVatAmount;
+                    totalVatAmount += itemVatAmount;
+                });
+            } else {
+                // Fallback: use ACTUAL_AMOUNT if items not available
+                totalAmountExcelVat = this.order.ACTUAL_AMOUNT - this.order.VAT_AMOUNT;
+                totalVatAmount = this.order.VAT_AMOUNT;
+            }
+            
+            // Subtotal (Excel. VAT) = Price after offers, before coupon, without VAT
+            summaryItems[0].amount = totalAmountExcelVat;
+            
+            // Subtotal (Incl. VAT) = Price after offers, before coupon, with VAT
+            summaryItems[1].amount = totalVatAmount + totalAmountExcelVat;
+            
+            // Total VAT
+            summaryItems[2].amount = totalVatAmount;
+            
+            // Coupon Discount = Product-level coupon discount (not offer discount)
+            const productCouponDiscount = this.order.TOTAL_PRODUCT_COUPON_DISCOUNT || 0;
+            summaryItems[3].amount = productCouponDiscount;
+            
             summaryItems[4].amount = this.order.SHIPPING_CHARGES
             // summaryItems[5].amount = this.order.FAST_SHIPPING_CHARGES;
 
@@ -1207,6 +1238,14 @@ export default {
             //     }
             // }
             if (!this.order.FAST_SHIPPING_CHARGES) summaryItems.splice(5, 1)
+
+            // Hide coupon discount if it's 0
+            if (productCouponDiscount <= 0) {
+                const couponIndex = summaryItems.findIndex(item => item.title === 'Coupon Discount');
+                if (couponIndex !== -1) {
+                    summaryItems.splice(couponIndex, 1);
+                }
+            }
 
             summaryItems.map(i => {
                 i.amount = this.formatProductPrice(i.amount);

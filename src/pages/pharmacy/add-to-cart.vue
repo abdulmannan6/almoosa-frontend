@@ -132,9 +132,9 @@
                               {{ $t("couponExpired") }}
                             </div>
                           </div>
-                          <!-- Show normal badge with price when coupon is valid -->
+                          <!-- Show normal badge with price when coupon is valid and applied -->
                           <div class="price-wrapper after-coupon-badge"
-                            v-else-if="hasProductCoupon(product) && product.PRICE_AFTER_COUPON !== null && product.PRICE_AFTER_COUPON !== undefined">
+                            v-else-if="hasProductCoupon(product) && isCouponAppliedOnProduct(product) && product.PRICE_AFTER_COUPON !== null && product.PRICE_AFTER_COUPON !== undefined">
                             <div class="price">
                               <img src="../../assets/images/pharmacy/Riyal_red.svg" alt="" />
                               {{ formatProductPrice(product.PRICE_AFTER_COUPON) }}
@@ -2145,7 +2145,6 @@ export default {
         // ager product ki field product_out_of_stock tru hai to un product ko summary me add na kare
         if (!this.isProductOutOfStock(product)) {
           let { TOTAL_PRICE_AFTER_DISCOUNT = 0, STOCK_VAT_AMOUNT = 0 } = product;
-          let productPriceAfterCoupon = TOTAL_PRICE_AFTER_DISCOUNT;
 
           // Calculate product-level coupon discount (only if coupon is actually applied)
           if (this.isCouponAppliedOnProduct(product)) {
@@ -2165,19 +2164,17 @@ export default {
 
               // Add the actual discount amount (not capped) to show in coupon discount field
               productCouponDiscount += productDiscount;
-
-              // Apply discount to this product's price only (cap at product price to prevent negative)
-              const actualDiscountApplied = Math.min(productDiscount, product.TOTAL_PRICE_AFTER_DISCOUNT);
-              productPriceAfterCoupon = Math.max(0, product.TOTAL_PRICE_AFTER_DISCOUNT - actualDiscountApplied);
             }
           }
 
-          // Add product price after coupon discount to totals
-          totalAmountExcelVat = totalAmountExcelVat + productPriceAfterCoupon - +STOCK_VAT_AMOUNT;
+          // Add product price WITHOUT coupon discount to subtotals (original price after offers)
+          // Subtotals should show general price, coupon discount will be applied only to final Total
+          totalAmountExcelVat = totalAmountExcelVat + TOTAL_PRICE_AFTER_DISCOUNT - +STOCK_VAT_AMOUNT;
           totalVatAmount += STOCK_VAT_AMOUNT;
         }
       });
 
+      // Subtotals show original price (after offers, before coupon)
       this.paymentSummary.subTotalExcelVat.amount = totalAmountExcelVat;
       this.paymentSummary.subTotalInclVat.amount =
         totalVatAmount + totalAmountExcelVat;
@@ -2199,9 +2196,10 @@ export default {
       // Add product-level coupon discount to total coupon discount
       const totalCouponDiscount = couponDiscount + productCouponDiscount;
 
-      // Apply order-level coupon discount to total amount (product-level already applied above)
+      // Apply both order-level and product-level coupon discounts to final total
+      // Subtotals show original price, only final Total shows price after coupon discount
       // Ensure amount doesn't go below 0
-      this.paymentSummary.totalAmount.amount = Math.max(0, totalAmountAfterProductCoupons - couponDiscount);
+      this.paymentSummary.totalAmount.amount = Math.max(0, totalAmountAfterProductCoupons - totalCouponDiscount);
 
       // Show total coupon discount (sum of cart + product coupons) in summary
       // Show actual discount amount, not capped
