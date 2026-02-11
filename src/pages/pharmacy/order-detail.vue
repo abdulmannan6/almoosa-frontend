@@ -481,6 +481,22 @@
                             </div>
                         </div>
 
+
+
+                          <div class="delivery-address-header" v-if="order.CANCELLATION_REASON" >
+                                <div class="heading">
+                                    <span>{{ $t('cancellation-reason') }}</span>
+                                </div>
+                            </div>
+                             <div class="address-detail" v-if="order.CANCELLATION_REASON">
+                                <div class="region-name">
+                                    <span>{{ order.CANCELLATION_REASON }}</span>
+                                </div>
+                                <div class="street-address w300">
+                                    {{ order.CANCELLATION_MESSAGE}}
+                                </div>
+                            </div>
+
                         <div class="pickup-time-section">
                             <div class="heading">
                                 <span>{{ $t('order-schedule') }}</span>

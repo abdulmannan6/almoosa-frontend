@@ -349,7 +349,7 @@ export default {
             ORDER_MODES,
             tabs: [
                 { title: 'my-orders' },
-                { title: 'addresses' },
+                // { title: 'addresses' },
             ],
             addressForm: {
                 ADDRESS: "",

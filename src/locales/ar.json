@@ -1619,5 +1619,6 @@
   "couponRemoved":"تمت إزالة القسيمة",
   "cannotApplyBothCoupons": "يمكن تطبيق كوبون واحد فقط في كل مرة، إما على مستوى السلة أو على مستوى المنتج",
   "applied":"مُطبَّق",
-"systemGenrated":"تم إنشاء النظام"
+"systemGenrated":"تم إنشاء النظام",
+"cancellation-reason":"سبب الإلغاء"
 }
