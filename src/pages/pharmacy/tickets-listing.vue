@@ -116,8 +116,9 @@
                       :src="currentTicket.USER && currentTicket.USER.photo ? getPharmacyImageUrl(currentTicket.USER.photo.path) : require('../../assets/images/other-images/blank-profile.webp')"
                       alt="">
                     <div class="name-message">
-                      <span>{{ isMyMessage(message.SENDER_ID) ? myUser.first_name + ' ' + myUser.family_name :
-                        $t('support')
+                                        <span v-if="message.SENDER_ID == 0">{{ $t('systemGenrated') }}</span>
+                      <span v-else >{{ isMyMessage(message.SENDER_ID) ? myUser.first_name + ' ' + myUser.family_name :
+                        $t('admin')
                       }}</span>
                       <p>{{ message.MESSAGE }}</p>
                       <div class="files-wrapper" v-if="message.TICKET_MESSAGE_ATTACHMENTS.length">
