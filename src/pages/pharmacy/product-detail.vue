@@ -176,17 +176,21 @@
       </div>
       <div class="customer-reviews" v-if="reviews.length">
         <div class="reviews-header">
-          <h2 class="reviews-title">
+          <!-- <h2 class="reviews-title">
             {{ $t("customerReview") }}
-          </h2>
+          </h2> -->
 
           <div class="reviews-rating">
             <star-rating :rating="product.PRODUCT_AVG_RATING" :read-only="true" :increment="0.1" :star-size="20"
               :show-rating="false" active-color="#55b047" />
 
             <span class="rating-number">{{ formatProductPriceToOne(product.PRODUCT_AVG_RATING) }}</span>
-            <span class="rating-count">({{ product.PRODUCT_TOTAL_RATINGS }})</span>
+            <!-- <span class="rating-count">({{ product.PRODUCT_TOTAL_RATINGS }})</span> -->
           </div>
+
+          <span class="reviews-heading">
+            {{ $t('reviewsVCount', {count: product.PRODUCT_TOTAL_RATINGS}) }}
+          </span>
         </div>
 
 

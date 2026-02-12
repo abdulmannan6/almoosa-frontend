@@ -1533,5 +1533,6 @@
 "applied":"Applied",
 "systemGenrated":"System Generated",
 "oneCouponCanBeAppliedAtOnce": "Only one coupon can be applied at a time",
-"cancellation-reason":"Cancellation Reason"
+"cancellation-reason":"Cancellation Reason",
+"reviewsVCount": "Reviews ({count})"
 }
