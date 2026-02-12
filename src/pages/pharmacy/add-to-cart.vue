@@ -110,7 +110,7 @@
                       <div class="product-coupon-field" v-if="hasProductCoupon(product)">
                         <div class="field-container">
                           <div class="field-part readonly">
-                            <input type="text" :value="getProductCouponCode(product)" readonly disabled />
+                            <input type="text" :value="product.COUPON_CODE" readonly disabled />
                           </div>
                           <div class="apply-btn" v-if="!isCouponAppliedOnProduct(product)">
                             <button @click="applyProductCoupon(product)">
@@ -125,16 +125,14 @@
                         </div>
                         <div class="after-coupon-price">
                           <!-- Show expired message without badge when coupon is expired -->
-                          <div
-                            v-if="(product.COUPON_ID === null || product.COUPON_ID === undefined) && product.CART_COUPON_ID !== null && product.CART_COUPON_ID !== undefined"
-                            class="price-wrapper after-coupon-badge">
+                          <div v-if="isProductCouponExpired(product)" class="price-wrapper after-coupon-badge">
                             <div class="expire-text">
                               {{ $t("couponExpired") }}
                             </div>
                           </div>
                           <!-- Show normal badge with price when coupon is valid and applied -->
                           <div class="price-wrapper after-coupon-badge"
-                            v-else-if="hasProductCoupon(product) && isCouponAppliedOnProduct(product) && product.PRICE_AFTER_COUPON !== null && product.PRICE_AFTER_COUPON !== undefined">
+                            v-else-if="hasProductCoupon(product) && isCouponAppliedOnProduct(product)">
                             <div class="price">
                               <img src="../../assets/images/pharmacy/Riyal_red.svg" alt="" />
                               {{ formatProductPrice(product.PRICE_AFTER_COUPON) }}
@@ -586,8 +584,8 @@ export default {
       pendingCmsKey: null,
       isLoading: false,
       cartTimeout: null,
-      recentlyAppliedCoupons: new Set(), // Track products with recently applied coupons (first time)
-      enableDualCoupon: 0, // Default to 0 (disabled), will be set from CMS settings
+      recentlyAppliedCoupons: new Set(),
+      enableDualCoupon: 0,
       showPaymentSection: false
     };
   },
@@ -595,16 +593,6 @@ export default {
     if (userService.isAuthenticatedUser()) this.getUserWalletAmount();
     this.productId = this.$route.query.productId;
     this.onPageLoad();
-    // if (this.productId) {
-    //   this.getProductById();
-    // } else {
-    //   this.getCart();
-    //   if (this.orderData) {
-    //     const { prescriptions = [] } = this.orderData || {};
-    //     this.order = { ...this.orderData, paymentType: this.orderData.paymentSubType ? 'wallet' : '' };
-    //     this.prescriptions = prescriptions.map((f) => URL.createObjectURL(f));
-    //   }
-    // }
   },
   methods: {
     goToSeeOrderLocation() {
@@ -648,19 +636,19 @@ export default {
     showWalletSection() {
       return userService.isAuthenticatedUser() && (!this.productId || (this.productId && !this.showPaymentSection));
     },
-    proceedToPreorderPayment(){
+    proceedToPreorderPayment() {
       this.showPaymentSection = true;
     },
-    proceedToPreorderCoupon(){
+    proceedToPreorderCoupon() {
       this.showPaymentSection = false;
     },
-    showPayNowBtn(){
+    showPayNowBtn() {
       return !this.showSelectBranchBtn() && this.showPaymentSection;
     },
-    showPaymentMethodSection(){
+    showPaymentMethodSection() {
       return this.productId && !this.showSelectBranchBtn() && this.showPaymentSection;
     },
-    showNextButton(){
+    showNextButton() {
       const branch = userService.getDeliveryBranch();
       return !this.showPaymentSection && branch;
     },
@@ -1032,14 +1020,9 @@ export default {
     },
     hasInvalidCouponCombination() {
       const isCartCouponApplied = this.isCouponApplied();
-      const isProductCouponApplied = this.cartProducts.some(product =>
-        this.isCouponAppliedOnProduct(product)
-      );
-      const isDualCouponEnabled = this.enableDualCoupon === 1;
-
-      // If dual coupon is disabled and both types are applied, it's invalid
-      if (!isDualCouponEnabled && isCartCouponApplied && isProductCouponApplied) {
-        return true; // Error: Invalid combination
+      const isProductCouponApplied = this.isProductCouponAppliedOnAnyProduct();
+      if (!this.enableDualCoupon && isCartCouponApplied && isProductCouponApplied) {
+        return true;
       }
 
       return false;
@@ -1047,18 +1030,7 @@ export default {
     validateCoupon() {
       if (userService.isAuthenticatedUser()) {
         if (this.order.coupon) {
-          // Check if applying cart coupon would create invalid combination
-          const hasProductCouponApplied = this.cartProducts.some(product =>
-            this.isCouponAppliedOnProduct(product)
-          );
-          const isDualCouponEnabled = this.enableDualCoupon === 1;
-
-          if (!isDualCouponEnabled && hasProductCouponApplied) {
-            this.warningToast(this.$t("cannotApplyBothCoupons") || "Cannot apply both cart-level and product-level coupons. Please remove product coupon first.");
-            return;
-          }
-
-          EPharmacyService.validateCoupon(encodeURIComponent(this.order.coupon)).then((resp) => {
+          EPharmacyService.validateCoupon(this.order.coupon).then((resp) => {
             const { status } = resp.data;
             if (status) {
               const { MIN_PURCHASE_AMOUNT } = resp.data.data;
@@ -1185,7 +1157,7 @@ export default {
           this.prescriptionReqText = prescriptionReqText;
           this.presRequiredText = presRequiredText;
           this.freeDeliveryAmount = freeDelivery.VALUE_NUMERIC;
-          this.enableDualCoupon = (enableDualCouponSetting && enableDualCouponSetting.VALUE_NUMERIC !== null && enableDualCouponSetting.VALUE_NUMERIC !== undefined) ? enableDualCouponSetting.VALUE_NUMERIC : 0;
+          this.enableDualCoupon = enableDualCouponSetting.VALUE_NUMERIC;
         }
       });
     },
@@ -1330,14 +1302,7 @@ export default {
       this.imageToPreview = imageToPreview;
     },
     getCart() {
-      // const orderMode = userService.getOrderMode();
-      // const branch = userService.getDeliveryBranch();
       let query = this.getPersonalizeQuery();
-      // if (branch && orderMode === DELIVERY_TYPES.PICKUP) {
-      //   query = `?branchIds=${branch.ID}`;
-      // }else if(orderMode === DELIVERY){
-      //   query = this.getPersonalizeQuery();
-      // }
       this.isLoading = true;
       EPharmacyService.getCart(query).then((resp) => {
         this.freeProductLoading = false;
@@ -1480,33 +1445,37 @@ export default {
     },
     goToDeliveryMethod() {
       if (userService.isAuthenticatedUser()) {
-        if (!this.isAnyProductOutOfStock()) {
-          if (!this.isAnyOfferNotAvailable()) {
-            if (!this.isAnyProductOfferExpired()) {
-              if (!this.isAnyProductQuantityExceedsStock()) {
-                if (this.isWalletAmountEnoughForPayment()) {
-                  if (this.isPrescriptionRequired && !this.prescriptions.length) {
-                    this.warningToast(this.$t("prescriptionRequired"));
-                  } else {
-                    const orderMode = userService.getOrderMode();
-                    if (orderMode === DELIVERY_TYPES.HOME_DELIVERY) {
-                      this.openFreeShippingDialog = true;
+        if (this.hasInvalidCouponCombination()) {
+          this.warningToast(this.$t('oneCouponCanBeAppliedAtOnce'));
+        } else {
+          if (!this.isAnyProductOutOfStock()) {
+            if (!this.isAnyOfferNotAvailable()) {
+              if (!this.isAnyProductOfferExpired()) {
+                if (!this.isAnyProductQuantityExceedsStock()) {
+                  if (this.isWalletAmountEnoughForPayment()) {
+                    if (this.isPrescriptionRequired && !this.prescriptions.length) {
+                      this.warningToast(this.$t("prescriptionRequired"));
                     } else {
-                      this.$router.push({ name: ROUTE_NAMES.DELIVERY_METHOD })
+                      const orderMode = userService.getOrderMode();
+                      if (orderMode === DELIVERY_TYPES.HOME_DELIVERY) {
+                        this.openFreeShippingDialog = true;
+                      } else {
+                        this.$router.push({ name: ROUTE_NAMES.DELIVERY_METHOD })
+                      }
                     }
                   }
                 }
+              } else if (!this.isAnyInactiveProduct()) {
+                this.warningToast(this.$t('plsRemoveExpiredOfferToProceed'));
+              } else {
+                this.warningToast(this.$t('removeDiscontinuedProductsToProceed'));
               }
-            } else if (!this.isAnyInactiveProduct()) {
-              this.warningToast(this.$t('plsRemoveExpiredOfferToProceed'));
             } else {
-              this.warningToast(this.$t('removeDiscontinuedProductsToProceed'));
+              this.warningToast(this.$t('removeUnavailableOffersToProceed'));
             }
           } else {
-            this.warningToast(this.$t('removeUnavailableOffersToProceed'));
+            this.warningToast(this.$t("removeOutOfStockProducts"));
           }
-        } else {
-          this.warningToast(this.$t("removeOutOfStockProducts"));
         }
       } else {
         this.toggleAuthDialog();
@@ -1542,8 +1511,33 @@ export default {
         return false;
       }
     },
-    canApplyCoupon() {
-      return this.products.every(p => !p.OFFER_TYPE);
+    isCouponAlreadyUsed(product) {
+      return product.COUPON_IS_ALREADY_USED;
+    },
+    isProductCouponExpired(product) {
+      return !this.hasProductCoupon(product) && product.CART_COUPON_ID;
+    },
+    locallyApplyProductCoupon(product) {
+      product.CART_COUPON_ID = product.COUPON_ID;
+      product.CART_COUPON_NAME = product.COUPON_NAME;
+      product.CART_COUPON_CODE = product.COUPON_CODE;
+      product.CART_COUPON_DISCOUNT = product.COUPON_DISCOUNT;
+      product.CART_COUPON_TYPE = product.COUPON_TYPE;
+      product.CART_COUPON_START_DATE = product.COUPON_START_DATE;
+      product.CART_COUPON_END_DATE = product.COUPON_END_DATE;
+      product.CART_COUPON_MAX_USERS = product.COUPON_MAX_USERS;
+      product.CART_COUPON_USED_COUNT = product.COUPON_USED_COUNT;
+    },
+    locallyRemoveProductCoupon(product) {
+      product.CART_COUPON_ID = null;
+      product.CART_COUPON_NAME = null;
+      product.CART_COUPON_CODE = null;
+      product.CART_COUPON_DISCOUNT = null;
+      product.CART_COUPON_TYPE = null;
+      product.CART_COUPON_START_DATE = null;
+      product.CART_COUPON_END_DATE = null;
+      product.CART_COUPON_MAX_USERS = null;
+      product.CART_COUPON_USED_COUNT = null;
     },
     getUnofferedProductsAmount() {
       let myPurchaseExcOffers = 0;
@@ -1590,193 +1584,55 @@ export default {
       return this.cartProducts.some(p => this.isOfferNotAvailable(p));
     },
     hasProductCoupon(product) {
-      // Show product coupon only when:
-      // - There is an available COUPON_ID for the product AND it is not already used for this user/product
-      //   (COUPON_IS_ALREADY_USED !== 1 AND IS_COUPON_ALREADY_USED !== 1), OR
-      // - A cart coupon is already applied (CART_COUPON_ID present)
-      const hasAvailableCoupon =
-        product.COUPON_ID !== null &&
-        product.COUPON_ID !== undefined
-
-      const hasAppliedCartCoupon =
-        product.CART_COUPON_ID !== null &&
-        product.CART_COUPON_ID !== undefined;
-
-      return hasAvailableCoupon || hasAppliedCartCoupon;
+      return !this.isCouponAlreadyUsed(product) && product.COUPON_ID
     },
     isCouponAppliedOnProduct(product) {
-      return product.CART_COUPON_ID !== null && product.CART_COUPON_ID !== undefined;
+      return product.CART_COUPON_ID && !this.isProductCouponExpired(product);
     },
-    canApplyProductCoupon(product) {
-      // If dual coupon is enabled, always allow
-      if (this.enableDualCoupon === 1) {
-        return true;
-      }
-      // If dual coupon is disabled, only allow if cart coupon is not applied
-      return !this.isCouponApplied();
-    },
-    canApplyCartCoupon() {
-      // If dual coupon is enabled, always allow
-      if (this.enableDualCoupon === 1) {
-        return true;
-      }
-      // If dual coupon is disabled, only allow if no product coupons are applied
-      const hasProductCouponApplied = this.cartProducts.some(product =>
-        this.isCouponAppliedOnProduct(product)
-      );
-      return !hasProductCouponApplied;
-    },
-    getProductCouponCode(product) {
-      // Get coupon code from product
-      // If coupon is expired (COUPON_ID is null but CART_COUPON_ID exists), show cart coupon name
-      if ((product.COUPON_ID === null || product.COUPON_ID === undefined) &&
-        product.CART_COUPON_ID !== null && product.CART_COUPON_ID !== undefined) {
-        return product.CART_COUPON_CODE || '';
-      }
-      return product.COUPON_CODE || '';
+    isProductCouponAppliedOnAnyProduct() {
+      return this.cartProducts.some(i => this.isCouponAppliedOnProduct(i));
     },
     applyProductCoupon(product) {
-      // Check if applying product coupon would create invalid combination
-      const isCartCouponApplied = this.isCouponApplied();
-      const isDualCouponEnabled = this.enableDualCoupon === 1;
-
-      if (!isDualCouponEnabled && isCartCouponApplied) {
-        this.warningToast(this.$t("cannotApplyBothCoupons") || "Cannot apply both cart-level and product-level coupons. Please remove cart coupon first.");
-        return;
-      }
-
-      // For pre-order items, handle coupon application only on frontend
-      if (this.isPreOrderItem(product)) {
-        const productIndex = this.products.findIndex(p => p.PRODUCT_ID === product.PRODUCT_ID);
-        if (productIndex !== -1) {
-          // Update CART_COUPON_* fields with COUPON_* values to mark as applied
-          this.products[productIndex].CART_COUPON_ID = this.products[productIndex].COUPON_ID;
-          this.products[productIndex].CART_COUPON_NAME = this.products[productIndex].COUPON_NAME;
-          this.products[productIndex].CART_COUPON_CODE = this.products[productIndex].COUPON_CODE;
-          this.products[productIndex].CART_COUPON_DISCOUNT = this.products[productIndex].COUPON_DISCOUNT;
-          this.products[productIndex].CART_COUPON_TYPE = this.products[productIndex].COUPON_TYPE;
-          this.products[productIndex].CART_COUPON_START_DATE = this.products[productIndex].COUPON_START_DATE;
-          this.products[productIndex].CART_COUPON_END_DATE = this.products[productIndex].COUPON_END_DATE;
-          this.products[productIndex].CART_COUPON_MAX_USERS = this.products[productIndex].COUPON_MAX_USERS;
-          this.products[productIndex].CART_COUPON_USED_COUNT = this.products[productIndex].COUPON_USED_COUNT;
-
-          // Mark as recently applied (first time) to show "Applied" badge
-          this.recentlyAppliedCoupons.add(product.PRODUCT_ID);
-
-          // Trigger reactivity
-          this.$set(this.products, productIndex, { ...this.products[productIndex] });
-
-          this.successToast(this.$t('couponApplied'));
-        }
-        return;
-      }
-
-      // Check authentication before API call for non-pre-order items
       if (!userService.isAuthenticatedUser()) {
         this.toggleAuthDialog();
-        return;
-      }
-
-      // For non-pre-order items, call API
-      const body = {
-        COUPON_CODE: product.COUPON_CODE || product.CART_COUPON_CODE,
-        PRODUCT_ID: product.PRODUCT_ID
-      }
-      EPharmacyService.applyCoupon(body).then((resp) => {
-        const { status, data } = resp.data;
-        if (status) {
-          console.log(data);
-          this.successToast(this.$t('couponApplied'));
-
-          // Update product directly in local state without refreshing cart
-          const productIndex = this.products.findIndex(p => p.PRODUCT_ID === product.PRODUCT_ID);
-          if (productIndex !== -1) {
-            // Update CART_COUPON_* fields with COUPON_* values to mark as applied
-            this.products[productIndex].CART_COUPON_ID = this.products[productIndex].COUPON_ID;
-            this.products[productIndex].CART_COUPON_NAME = this.products[productIndex].COUPON_NAME;
-            this.products[productIndex].CART_COUPON_CODE = this.products[productIndex].COUPON_CODE;
-            this.products[productIndex].CART_COUPON_DISCOUNT = this.products[productIndex].COUPON_DISCOUNT;
-            this.products[productIndex].CART_COUPON_TYPE = this.products[productIndex].COUPON_TYPE;
-            this.products[productIndex].CART_COUPON_START_DATE = this.products[productIndex].COUPON_START_DATE;
-            this.products[productIndex].CART_COUPON_END_DATE = this.products[productIndex].COUPON_END_DATE;
-            this.products[productIndex].CART_COUPON_MAX_USERS = this.products[productIndex].COUPON_MAX_USERS;
-            this.products[productIndex].CART_COUPON_USED_COUNT = this.products[productIndex].COUPON_USED_COUNT;
-
-            // Mark as recently applied (first time) to show "Applied" badge
-            this.recentlyAppliedCoupons.add(product.PRODUCT_ID);
-
-            // Trigger reactivity
-            this.$set(this.products, productIndex, { ...this.products[productIndex] });
+      } else {
+        if (this.isPreOrderItem(product)) {
+          this.locallyApplyProductCoupon();
+        } else {
+          const body = {
+            COUPON_CODE: product.COUPON_CODE || product.CART_COUPON_CODE,
+            PRODUCT_ID: product.PRODUCT_ID
           }
+          EPharmacyService.applyCoupon(body).then((resp) => {
+            const { status } = resp.data;
+            if (status) {
+              this.locallyApplyProductCoupon(product);
+              this.successToast(this.$t('couponApplied'));
+            }
+          })
         }
-      })
+      }
     },
     removeProductCoupon(product) {
-      // For pre-order items, handle coupon removal only on frontend
-      if (this.isPreOrderItem(product)) {
-        const productIndex = this.products.findIndex(p => p.PRODUCT_ID === product.PRODUCT_ID);
-        if (productIndex !== -1) {
-          // Remove CART_COUPON_* fields to mark as not applied
-          this.products[productIndex].CART_COUPON_ID = null;
-          this.products[productIndex].CART_COUPON_NAME = null;
-          this.products[productIndex].CART_COUPON_CODE = null;
-          this.products[productIndex].CART_COUPON_DISCOUNT = null;
-          this.products[productIndex].CART_COUPON_TYPE = null;
-          this.products[productIndex].CART_COUPON_START_DATE = null;
-          this.products[productIndex].CART_COUPON_END_DATE = null;
-          this.products[productIndex].CART_COUPON_MAX_USERS = null;
-          this.products[productIndex].CART_COUPON_USED_COUNT = null;
-
-          // Remove from recently applied set
-          this.recentlyAppliedCoupons.delete(product.PRODUCT_ID);
-
-          // Trigger reactivity
-          this.$set(this.products, productIndex, { ...this.products[productIndex] });
-
-          this.successToast(this.$t('couponRemoved'));
-        }
-        return;
-      }
-
-      // Check authentication before API call for non-pre-order items
       if (!userService.isAuthenticatedUser()) {
         this.toggleAuthDialog();
-        return;
-      }
-
-      // For non-pre-order items, call API
-      const body = {
-        PRODUCT_ID: product.PRODUCT_ID
-      }
-      EPharmacyService.removeCoupon(body).then((resp) => {
-        const { status, data } = resp.data;
-        if (status) {
-          this.successToast(this.$t('couponRemoved'));
-          // Update product directly in local state without refreshing cart
-          const productIndex = this.products.findIndex(p => p.PRODUCT_ID === product.PRODUCT_ID);
-          if (productIndex !== -1) {
-            // Remove CART_COUPON_* fields to mark as not applied
-            this.products[productIndex].CART_COUPON_ID = null;
-            this.products[productIndex].CART_COUPON_NAME = null;
-            this.products[productIndex].CART_COUPON_CODE = null;
-            this.products[productIndex].CART_COUPON_DISCOUNT = null;
-            this.products[productIndex].CART_COUPON_TYPE = null;
-            this.products[productIndex].CART_COUPON_START_DATE = null;
-            this.products[productIndex].CART_COUPON_END_DATE = null;
-            this.products[productIndex].CART_COUPON_MAX_USERS = null;
-            this.products[productIndex].CART_COUPON_USED_COUNT = null;
-
-            // Remove from recently applied set
-            this.recentlyAppliedCoupons.delete(product.PRODUCT_ID);
-
-            // Trigger reactivity
-            this.$set(this.products, productIndex, { ...this.products[productIndex] });
+      } else {
+        if (this.isPreOrderItem(product)) {
+          this.locallyRemoveProductCoupon(product);
+        } else {
+          const body = {
+            PRODUCT_ID: product.PRODUCT_ID
           }
+          EPharmacyService.removeCoupon(body).then((resp) => {
+            const { status } = resp.data;
+            if (status) {
+              this.locallyRemoveProductCoupon(product);
+              this.successToast(this.$t('couponRemoved'));
+            }
+          })
         }
-      }).catch((error) => {
-        console.error('Error removing coupon:', error);
-        this.failureToast(this.$t('errorRemovingCoupon') || 'Error removing coupon');
-      });
+      }
+
     }
   },
   computed: {
@@ -1794,21 +1650,8 @@ export default {
       const orderMode = userService.getOrderMode();
       return orderMode === DELIVERY_TYPES.HOME_DELIVERY ? this.$t('selectDeliveryMethod') : this.$t('selectPickupMethod');
     },
-
     cartProducts() {
       return this.products.map((product) => {
-
-
-        // ✅ Pre-order price priority fix
-        if (product.PRODUCT_IS_PRE_ORDER_ITEM) {
-          const viewCharge = Number(product.VIEWPRODUCT_CHARGE) || 0;
-          const prodPrice = Number(product.PRODUCT_PRICE) || 0;
-          const stockPrice = Number(product.STOCK_SELLING_PRICE) || 0;
-
-          product.STOCK_SELLING_PRICE = viewCharge > 0
-            ? viewCharge
-            : (prodPrice > 0 ? prodPrice : stockPrice);
-        }
         const {
           OFFER_DISCOUNT_VALUE = 0,
           OFFER_DISCOUNT_TYPE = "flat",
@@ -1937,6 +1780,28 @@ export default {
           product["TOTAL_PRICE_AFTER_DISCOUNT"] += product.STOCK_VAT_AMOUNT;
         }
 
+        product["PRE_PRODUCT_COUPON_AFTER_DISCOUNT_AMOUNT"] = product["TOTAL_PRICE_AFTER_DISCOUNT"] - product['STOCK_VAT_AMOUNT'];
+
+        product['PRICE_AFTER_COUPON'] = product["TOTAL_PRICE_AFTER_DISCOUNT"];
+
+        if (this.isCouponAppliedOnProduct(product) && !this.isProductCouponExpired(product)) {
+          let priceAfterCoupon = product.PRE_PRODUCT_COUPON_AFTER_DISCOUNT_AMOUNT;
+          let couponDiscount = product.CART_COUPON_DISCOUNT;
+          const couponType = product.CART_COUPON_TYPE;
+          if (couponType === 'percentage') {
+            couponDiscount = (priceAfterCoupon * (couponDiscount / 100));
+          }
+          priceAfterCoupon -= couponDiscount;
+
+          product['PRICE_AFTER_COUPON'] = priceAfterCoupon;
+          product['PRODUCT_COUPON_DISCOUNT_AMOUNT'] = couponDiscount;
+          const stockVatAmount =
+            (product.STOCK_VAT_PERCENTAGE ? product.STOCK_VAT_PERCENTAGE / 100
+              : 0) * priceAfterCoupon;
+            product['PRICE_AFTER_COUPON'] += stockVatAmount;
+          product["STOCK_VAT_AMOUNT"] = stockVatAmount;
+        }
+
         if (product.TOTAL_PRICE_AFTER_DISCOUNT < 0) {
           product.TOTAL_PRICE_AFTER_DISCOUNT = 0;
         }
@@ -1949,261 +1814,41 @@ export default {
           product["STOCK_VAT_AMOUNT"] = 0;
         }
 
-        // Calculate coupon price if coupon exists
-        if (this.hasProductCoupon(product)) {
-          // Check if coupon is applied - if both COUPON_ID and CART_COUPON_ID are present, coupon is not applied yet
-          const hasCouponId = product.COUPON_ID !== null && product.COUPON_ID !== undefined;
-          const hasCartCouponId = product.CART_COUPON_ID !== null && product.CART_COUPON_ID !== undefined;
-          const isCouponApplied = !(hasCouponId && hasCartCouponId) ||
-            product.IS_COUPON_ALREADY_USED === 1 ||
-            (product.CART_PRICE && product.CART_ORIGINAL_PRICE && product.CART_PRICE < product.CART_ORIGINAL_PRICE);
-
-          // Calculate price after coupon even if not applied yet (to show preview)
-          // Use COUPON_TYPE and COUPON_DISCOUNT if available, otherwise use CART_COUPON_TYPE and CART_COUPON_DISCOUNT
-          const couponType = product.COUPON_TYPE || product.CART_COUPON_TYPE;
-          const couponDiscount = product.COUPON_DISCOUNT || product.CART_COUPON_DISCOUNT || 0;
-
-          if (couponType && couponDiscount) {
-            let couponPrice = product.TOTAL_PRICE_AFTER_DISCOUNT;
-            let discountAmount = 0;
-            if (couponType === 'percentage') {
-              discountAmount = (couponDiscount / 100) * product.TOTAL_PRICE_AFTER_DISCOUNT;
-            } else {
-              discountAmount = couponDiscount;
-            }
-            // Ensure discount doesn't exceed product price
-            discountAmount = Math.min(discountAmount, product.TOTAL_PRICE_AFTER_DISCOUNT);
-            couponPrice -= discountAmount;
-            product['PRICE_AFTER_COUPON'] = couponPrice >= 0 ? couponPrice : 0;
-          } else {
-            // If coupon is applied but type/discount not available, set to null
-            product['PRICE_AFTER_COUPON'] = isCouponApplied ? product.TOTAL_PRICE_AFTER_DISCOUNT : null;
-          }
-        } else {
-          product['PRICE_AFTER_COUPON'] = null;
-        }
-
         return product;
       })
     },
-
-
-    // cartProducts() {
-    //   return this.products.map((product) => {
-    //     const {
-    //       OFFER_DISCOUNT_VALUE = 0,
-    //       OFFER_DISCOUNT_TYPE = "flat",
-    //       CART_COUNT,
-    //       OFFER_TYPE = null,
-    //     } = product;
-    //     if (product.OFFER_ID && this.isBuyXGetXOffer(product)) {
-    //       const match = product.OFFER_TYPE.match(/BUY_(\d+)_GET_(\d+)/);
-    //       product.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY = match[1] ? parseInt(match[1]) : 0;
-    //       product.OFFER_PRODUCT_FREE_PRODUCT_QUANTITY = match[2] ? parseInt(match[2]) : 0;
-    //       const offerPair = product.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY + product.OFFER_PRODUCT_FREE_PRODUCT_QUANTITY;
-    //       const currentBoughtOffers = Math.floor(product.CART_COUNT / offerPair);
-    //       const moreProductsToBuyForNextOffer = (currentBoughtOffers + 1) * offerPair - product.CART_COUNT
-    //       product.REQUIRED_MORE_FOR_OFFER = moreProductsToBuyForNextOffer !== offerPair ? moreProductsToBuyForNextOffer : 0;
-    //       product.CURRENT_FREE_PRODUCTS = currentBoughtOffers * product.OFFER_PRODUCT_FREE_PRODUCT_QUANTITY;
-    //     }
-
-    //     if (product.OFFER_TYPE !== OFFER_TYPES.BUNDLE_DISCOUNT) {
-    //       product["STOCK_PRICE_X_QUANTITY"] = +product.STOCK_SELLING_PRICE * (+CART_COUNT - (product.CURRENT_FREE_PRODUCTS || 0));
-    //       const obseleteStockXPriceX = +product.STOCK_SELLING_PRICE * +CART_COUNT;
-    //       product["TOTAL_PRICE_AFTER_DISCOUNT"] = product.STOCK_PRICE_X_QUANTITY;
-    //       product["TOTAL_PRICE_WITHOUT_DISCOUNT"] = product["STOCK_PRICE_X_QUANTITY"] +
-    //         ((product.STOCK_VAT_PERCENTAGE
-    //           ? product.STOCK_VAT_PERCENTAGE / 100
-    //           : 0) *
-    //           product["STOCK_PRICE_X_QUANTITY"]);
-
-    //       if (product.CURRENT_FREE_PRODUCTS) {
-    //         product.OBSELETE_PRE_OFFER_PRICE = obseleteStockXPriceX + (product.STOCK_VAT_PERCENTAGE ? product.STOCK_VAT_PERCENTAGE / 100 : 0) * obseleteStockXPriceX;
-    //       } else if ('OBSELETE_PRE_OFFER_PRICE' in product) {
-    //         delete product.OBSELETE_PRE_OFFER_PRICE;
-    //       }
-    //     }
-
-
-    //     if (product.OFFER_ID) {
-    //       if (OFFER_TYPE === OFFER_TYPES.FLAT_DISCOUNT) {
-    //         if (OFFER_DISCOUNT_TYPE === "percentage") {
-    //           product["TOTAL_PRICE_AFTER_DISCOUNT"] -=
-    //             (+OFFER_DISCOUNT_VALUE / 100) *
-    //             product["TOTAL_PRICE_AFTER_DISCOUNT"];
-    //         } else {
-    //           product["TOTAL_PRICE_AFTER_DISCOUNT"] -=
-    //             +OFFER_DISCOUNT_VALUE * CART_COUNT;
-    //         }
-    //         if (product["TOTAL_PRICE_AFTER_DISCOUNT"] < 0) {
-    //           product["TOTAL_PRICE_AFTER_DISCOUNT"] = 0;
-    //         }
-    //       } else if (product.OFFER_TYPE === OFFER_TYPES.VALUE_BASED_DISCOUNT) {
-    //         let purchaseAmount = 0;
-    //         let minSpendAmount = 0;
-    //         this.products.forEach((p) => {
-    //           if (p.OFFER_ID === product.OFFER_ID) {
-    //             purchaseAmount += p.TOTAL_PRICE_WITHOUT_DISCOUNT;
-    //             minSpendAmount = p.OFFER_MIN_SPEND_AMOUNT;
-    //           }
-    //         });
-
-    //         if (purchaseAmount >= minSpendAmount) {
-    //           delete product.REQUIRED_MORE_FOR_OFFER;
-    //           const discountedProduct = this.isDiscountProductAlreadyInTheCart(product);
-    //           if (discountedProduct) {
-    //             if (product.OFFER_DISCOUNT_TYPE === 'percentage') {
-    //               discountedProduct.SPECIAL_DISCOUNT = (discountedProduct.STOCK_SELLING_PRICE) *
-    //                 (product.OFFER_DISCOUNT_VALUE / 100);
-    //             } else {
-    //               discountedProduct.SPECIAL_DISCOUNT = product.OFFER_DISCOUNT_VALUE;
-    //             }
-    //             discountedProduct.IS_SPECIAL_DISCOUNTED_PRODUCT = true;
-    //             if ('TOTAL_PRICE_AFTER_DISCOUNT' in discountedProduct) {
-    //               discountedProduct.TOTAL_PRICE_AFTER_DISCOUNT -= discountedProduct.SPECIAL_DISCOUNT;
-    //             }
-    //           }
-    //         } else {
-    //           const discountedProduct = this.isDiscountProductAlreadyInTheCart(product);
-    //           if (discountedProduct && 'IS_SPECIAL_DISCOUNTED_PRODUCT' in discountedProduct) {
-    //             delete discountedProduct.IS_SPECIAL_DISCOUNTED_PRODUCT;
-    //             delete discountedProduct.SPECIAL_DISCOUNT;
-    //           }
-    //           product.REQUIRED_MORE_FOR_OFFER = minSpendAmount - product.TOTAL_PRICE_WITHOUT_DISCOUNT;
-    //         }
-    //       } else if (product.OFFER_TYPE === OFFER_TYPES.BUNDLE_DISCOUNT) {
-    //         product.TOTAL_PRICE_WITHOUT_DISCOUNT = 0;
-    //         product.TOTAL_PRICE_AFTER_DISCOUNT = 0;
-    //         product.STOCK_VAT_AMOUNT = 0;
-    //         let totalAmount = 0;
-    //         let buyProductVatAmount = 0;
-    //         let freeProductVatAmount = 0;
-    //         let buyProductAmount = 0;
-    //         let freeProductAmount = 0;
-    //         let freeProductOriginalAmount = 0;
-    //         const buyQuantity = product.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY * product.CART_COUNT;
-    //         const freeQuantity = product.OFFER_PRODUCT_FREE_PRODUCT_QUANTITY * product.CART_COUNT;
-    //         buyProductAmount = buyQuantity * product.STOCK_SELLING_PRICE;
-    //         if (product.STOCK_VAT_PERCENTAGE) {
-    //           buyProductVatAmount = (buyProductAmount * (product.STOCK_VAT_PERCENTAGE / 100));
-    //           buyProductAmount += buyProductVatAmount
-    //         }
-    //         freeProductAmount = freeQuantity * product.FREE_PRODUCT_STOCK_SELLING_PRICE;
-    //         freeProductOriginalAmount = freeProductAmount;
-    //         if (product.OFFER_DISCOUNT_TYPE === 'percentage') {
-    //           freeProductAmount -= freeProductAmount * (product.OFFER_DISCOUNT_VALUE / 100);
-    //         } else {
-    //           freeProductAmount -= (product.OFFER_DISCOUNT_VALUE * freeQuantity);
-    //         }
-
-    //         freeProductAmount = freeProductAmount >= 0 ? freeProductAmount : 0;
-    //         if (product.FREE_PRODUCT_STOCK_VAT_PERCENTAGE) {
-    //           freeProductVatAmount = (freeProductAmount * (product.FREE_PRODUCT_STOCK_VAT_PERCENTAGE / 100));
-    //           freeProductOriginalAmount += (freeProductOriginalAmount * (product.FREE_PRODUCT_STOCK_VAT_PERCENTAGE / 100))
-    //           freeProductAmount += freeProductVatAmount
-    //         }
-    //         totalAmount = freeProductAmount + buyProductAmount;
-    //         product.TOTAL_PRICE_WITHOUT_DISCOUNT = freeProductOriginalAmount + buyProductAmount;
-    //         product.TOTAL_PRICE_AFTER_DISCOUNT = totalAmount;
-    //         product.STOCK_VAT_AMOUNT += (buyProductVatAmount + freeProductVatAmount);
-    //       }
-    //     } else if (product.IS_SPECIAL_DISCOUNTED_PRODUCT && this.doesSpecialProductsExistAgainstFreeProduct(product)) {
-    //       product["TOTAL_PRICE_AFTER_DISCOUNT"] -= product.SPECIAL_DISCOUNT;
-    //     }
-
-    //     if (product.OFFER_TYPE !== OFFER_TYPES.BUNDLE_DISCOUNT) {
-    //       product["STOCK_VAT_AMOUNT"] =
-    //         (product.STOCK_VAT_PERCENTAGE ? product.STOCK_VAT_PERCENTAGE / 100
-    //           : 0) * product["TOTAL_PRICE_AFTER_DISCOUNT"];
-    //       product["TOTAL_PRICE_AFTER_DISCOUNT"] += product.STOCK_VAT_AMOUNT;
-    //     }
-
-    //     if (product.TOTAL_PRICE_AFTER_DISCOUNT < 0) {
-    //       product.TOTAL_PRICE_AFTER_DISCOUNT = 0;
-    //     }
-
-    //     if (product.TOTAL_PRICE_WITHOUT_DISCOUNT < 0) {
-    //       product.TOTAL_PRICE_WITHOUT_DISCOUNT = 0;
-    //     }
-
-    //     if (!product["STOCK_VAT_AMOUNT"]) {
-    //       product["STOCK_VAT_AMOUNT"] = 0;
-    //     }
-
-    //     return product;
-    //   })
-    // },
-
     summaryItems() {
       let totalAmountExcelVat = 0;
       let totalVatAmount = 0;
       let couponDiscount = 0;
-      let productCouponDiscount = 0;
-      let totalAmountAfterProductCoupons = 0;
-
       this.cartProducts.forEach((product) => {
-        // ager product ki field product_out_of_stock tru hai to un product ko summary me add na kare
-        if (!this.isProductOutOfStock(product)) {
-          let { TOTAL_PRICE_AFTER_DISCOUNT = 0, STOCK_VAT_AMOUNT = 0 } = product;
-
-          // Calculate product-level coupon discount (only if coupon is actually applied)
-          if (this.isCouponAppliedOnProduct(product)) {
-            // Only calculate discount if coupon is applied (CART_COUPON_ID exists)
-            const couponType = product.CART_COUPON_TYPE || product.COUPON_TYPE;
-            const couponDiscountValue = product.CART_COUPON_DISCOUNT || product.COUPON_DISCOUNT || 0;
-
-            if (couponType && couponDiscountValue) {
-              // Calculate discount on product's TOTAL_PRICE_AFTER_DISCOUNT (after offers, before coupon)
-              let productDiscount = 0;
-              if (couponType === 'percentage') {
-                productDiscount = (product.TOTAL_PRICE_AFTER_DISCOUNT * couponDiscountValue) / 100;
-              } else {
-                // For flat discount, use the actual coupon discount value (don't cap it for display)
-                productDiscount = couponDiscountValue;
-              }
-
-              // Add the actual discount amount (not capped) to show in coupon discount field
-              productCouponDiscount += productDiscount;
-            }
-          }
-
-          // Add product price WITHOUT coupon discount to subtotals (original price after offers)
-          // Subtotals should show general price, coupon discount will be applied only to final Total
-          totalAmountExcelVat = totalAmountExcelVat + TOTAL_PRICE_AFTER_DISCOUNT - +STOCK_VAT_AMOUNT;
-          totalVatAmount += STOCK_VAT_AMOUNT;
-        }
+        let { PRE_PRODUCT_COUPON_AFTER_DISCOUNT_AMOUNT = 0, STOCK_VAT_AMOUNT = 0 } = product;
+        totalAmountExcelVat += PRE_PRODUCT_COUPON_AFTER_DISCOUNT_AMOUNT;
+        totalVatAmount += STOCK_VAT_AMOUNT;
       });
-
-      // Subtotals show original price (after offers, before coupon)
       this.paymentSummary.subTotalExcelVat.amount = totalAmountExcelVat;
       this.paymentSummary.subTotalInclVat.amount =
         totalVatAmount + totalAmountExcelVat;
       this.paymentSummary.totalVat.amount = totalVatAmount;
-      totalAmountAfterProductCoupons = totalVatAmount + totalAmountExcelVat;
-      this.totalAmountWithoutCoupon = totalAmountAfterProductCoupons;
-
-      // Calculate order-level coupon discount (on amount after product coupons)
+      this.paymentSummary.totalAmount.amount =
+        totalVatAmount + totalAmountExcelVat;
+      this.totalAmountWithoutCoupon = this.paymentSummary.totalAmount.amount;
       if (this.isCouponApplied()) {
         if (this.order.couponDetail.TYPE === "percentage") {
-          couponDiscount = (totalAmountAfterProductCoupons * this.voucherCashback) / 100;
+          couponDiscount = (this.paymentSummary.totalAmount.amount * this.voucherCashback) / 100;
         } else {
           couponDiscount = this.voucherCashback;
         }
-      } else {
-        couponDiscount = 0;
       }
 
-      // Add product-level coupon discount to total coupon discount
-      const totalCouponDiscount = couponDiscount + productCouponDiscount;
+      if(this.isProductCouponAppliedOnAnyProduct()){
+        this.cartProducts.forEach((product) => {
+          couponDiscount += product['PRODUCT_COUPON_DISCOUNT_AMOUNT'] || 0;
+        })
+      }
 
-      // Apply both order-level and product-level coupon discounts to final total
-      // Subtotals show original price, only final Total shows price after coupon discount
-      // Ensure amount doesn't go below 0
-      this.paymentSummary.totalAmount.amount = Math.max(0, totalAmountAfterProductCoupons - totalCouponDiscount);
-
-      // Show total coupon discount (sum of cart + product coupons) in summary
-      // Show actual discount amount, not capped
-      this.paymentSummary.couponDiscount.amount = totalCouponDiscount;
+      this.paymentSummary.totalAmount.amount -= couponDiscount;
+      this.paymentSummary.couponDiscount.amount = couponDiscount;
 
       let array = [];
 
@@ -2212,64 +1857,8 @@ export default {
         amount: value.amount,
       }));
       array.pop();
-
-      // Show coupon discount if either cart coupon or product coupon is applied (or both)
-      const hasCartCoupon = this.isCouponApplied();
-      const hasProductCoupon = this.cartProducts.some(product =>
-        this.isCouponAppliedOnProduct(product)
-      );
-
-      array = array.filter(item => {
-        if (item.title === 'couponDiscount') {
-          // Show coupon discount if amount > 0 and either cart or product coupon is applied
-          if (item.amount <= 0 || (!hasCartCoupon && !hasProductCoupon)) {
-            return false;
-          }
-        }
-        return true;
-      });
-
       return array;
     },
-    // summaryItems() {
-    //   let totalAmountExcelVat = 0;
-    //   let totalVatAmount = 0;
-    //   let couponDiscount = 0;
-    //   this.cartProducts.forEach((product) => {
-
-    //     let { TOTAL_PRICE_AFTER_DISCOUNT = 0, STOCK_VAT_AMOUNT = 0 } = product;
-    //     totalAmountExcelVat = totalAmountExcelVat + TOTAL_PRICE_AFTER_DISCOUNT - +STOCK_VAT_AMOUNT;
-    //     totalVatAmount += STOCK_VAT_AMOUNT;
-    //   });
-    //   this.paymentSummary.subTotalExcelVat.amount = totalAmountExcelVat;
-    //   this.paymentSummary.subTotalInclVat.amount =
-    //     totalVatAmount + totalAmountExcelVat;
-    //   this.paymentSummary.totalVat.amount = totalVatAmount;
-    //   this.paymentSummary.totalAmount.amount =
-    //     totalVatAmount + totalAmountExcelVat;
-    //   this.totalAmountWithoutCoupon = this.paymentSummary.totalAmount.amount;
-    //   if (this.isCouponApplied()) {
-    //     if (this.order.couponDetail.TYPE === "percentage") {
-    //       couponDiscount = (this.paymentSummary.totalAmount.amount * this.voucherCashback) / 100;
-    //     } else {
-    //       couponDiscount = this.voucherCashback;
-    //     }
-    //   } else {
-    //     couponDiscount = 0;
-    //   }
-
-    //   this.paymentSummary.totalAmount.amount -= couponDiscount;
-    //   this.paymentSummary.couponDiscount.amount = couponDiscount;
-
-    //   let array = [];
-
-    //   array = Object.entries(this.paymentSummary).map(([key, value]) => ({
-    //     title: key,
-    //     amount: value.amount,
-    //   }));
-    //   array.pop();
-    //   return array;
-    // },
     isPrescriptionRequired() {
       return this.cartProducts.some((i) =>
         this.isProductPrescriptionRequired(i)
@@ -2291,16 +1880,6 @@ export default {
     $route() {
       this.productId = this.$route.query.productId;
       this.onPageLoad();
-      // if (this.productId) {
-      //   this.getProductById();
-      // } else {
-      //   this.getCart();
-      //   if (this.orderData) {
-      //     const { prescriptions = [] } = this.orderData || {};
-      //     this.order = { ...this.orderData };
-      //     this.prescriptions = prescriptions.map((f) => URL.createObjectURL(f));
-      //   }
-      // }
     },
     refreshGroup() {
       this.$forceUpdate();

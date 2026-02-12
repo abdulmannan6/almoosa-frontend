@@ -1531,5 +1531,6 @@
 "cannotApplyBothCoupons": "Only one coupon can be applied at a time, either at the cart level or the product level",
 "picked":"Picked",
 "applied":"Applied",
-"systemGenrated":"System Generated"
+"systemGenrated":"System Generated",
+"oneCouponCanBeAppliedAtOnce": "Only one coupon can be applied at a time"
 }

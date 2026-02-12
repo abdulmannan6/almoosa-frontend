@@ -427,7 +427,7 @@ export default {
         remainingAmount: {
           amount: 0,
         },
-        totalAmount: { 
+        totalAmount: {
           amount: 0,
         },
       },
@@ -663,6 +663,15 @@ export default {
       const isAllowed = Object.keys(this.regularPickupDetail).length && this.regularPickupDetail.STATUS
       return isAllowed || null;
     },
+    hasProductCoupon(product) {
+      return !this.isCouponAlreadyUsed(product) && product.COUPON_ID
+    },
+    isCouponAppliedOnProduct(product) {
+      return product.CART_COUPON_ID && !this.isProductCouponExpired(product);
+    },
+    isProductCouponAppliedOnAnyProduct() {
+      return this.cartProducts.some(i => this.isCouponAppliedOnProduct(i));
+    },
     isFastDeliveryAllowed() {
       if (!this.pharmacySchedule.length || !Object.keys(this.orderTimeSettings).length || (!this.fastDeliveryDetail || !this.fastDeliveryDetail.STATUS)) return null;
       const now = new Date();
@@ -782,7 +791,7 @@ export default {
 
       this.subDeliveryType = subDeliveryType.value;
       const slots = ['regular_pickup', 'normal_delivery'];
-      if(slots.includes(this.subDeliveryType)){
+      if (slots.includes(this.subDeliveryType)) {
         this.getOrderSlots();
       }
       this.order.time = "";
@@ -1073,7 +1082,7 @@ export default {
         const { status } = resp.data;
         if (status) {
           const { session_id, success_url, failure_url, cancelled_url, checkout_url } = resp.data.data;
-          
+
           // Handle Tabby payment
           if (this.order.payment_method === "tabby" && resp.data.data.configuration) {
             console.log(resp.data.data, "Tabby payment");
@@ -1617,6 +1626,12 @@ export default {
         return false;
       }
     },
+    isCouponAlreadyUsed(product) {
+      return product.COUPON_IS_ALREADY_USED;
+    },
+    isProductCouponExpired(product) {
+      return !this.hasProductCoupon(product) && product.CART_COUPON_ID;
+    },
     doesSpecialProductsExistAgainstFreeProduct(product) {
       return this.products.some(p => p.FREE_PRODUCT_ID === product.PRODUCT_ID);
     },
@@ -1927,6 +1942,25 @@ export default {
             (product.STOCK_VAT_PERCENTAGE ? product.STOCK_VAT_PERCENTAGE / 100
               : 0) * product["TOTAL_PRICE_AFTER_DISCOUNT"];
           product["TOTAL_PRICE_AFTER_DISCOUNT"] += product.STOCK_VAT_AMOUNT;
+        }
+
+        product['PRICE_AFTER_COUPON'] = product["TOTAL_PRICE_AFTER_DISCOUNT"];
+
+        if (this.isCouponAppliedOnProduct(product) && !this.isProductCouponExpired(product)) {
+          let priceAfterCoupon = product.TOTAL_PRICE_AFTER_DISCOUNT;
+          const couponDiscount = product.CART_COUPON_DISCOUNT;
+          const couponType = product.CART_COUPON_TYPE;
+          if (couponType === 'percentage') {
+            priceAfterCoupon -= (priceAfterCoupon * (couponDiscount / 100));
+          } else {
+            priceAfterCoupon -= couponDiscount;
+          }
+
+          product['PRICE_AFTER_COUPON'] = priceAfterCoupon;
+          const stockVatAmount =
+            (product.STOCK_VAT_PERCENTAGE ? product.STOCK_VAT_PERCENTAGE / 100
+              : 0) * priceAfterCoupon;
+          product["STOCK_VAT_AMOUNT"] = stockVatAmount;
         }
 
         if (product.TOTAL_PRICE_AFTER_DISCOUNT < 0) {
