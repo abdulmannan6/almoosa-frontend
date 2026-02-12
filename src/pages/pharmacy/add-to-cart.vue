@@ -630,7 +630,7 @@ export default {
       }
     },
     showCartCouponField() {
-      return !this.productId || (this.productId && !this.showPaymentSection);
+      return !this.productId;
     },
     showWalletSection() {
       return userService.isAuthenticatedUser() && (!this.productId || (this.productId && !this.showPaymentSection));
