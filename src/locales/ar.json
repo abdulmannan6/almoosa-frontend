@@ -1620,5 +1620,6 @@
   "cannotApplyBothCoupons": "يمكن تطبيق كوبون واحد فقط في كل مرة، إما على مستوى السلة أو على مستوى المنتج",
   "applied":"مُطبَّق",
   "systemGenrated":"تم إنشاء النظام",
-  "oneCouponCanBeAppliedAtOnce": "يمكن تطبيق قسيمة واحدة فقط في كل مرة"
+  "oneCouponCanBeAppliedAtOnce": "يمكن تطبيق قسيمة واحدة فقط في كل مرة",
+  "cancellation-reason":"سبب الإلغاء"
 }
