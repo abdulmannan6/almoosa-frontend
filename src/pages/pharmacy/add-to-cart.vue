@@ -317,10 +317,9 @@
                       ? $t("cashback-rewarded-to-you", {
                         cashback: `${voucherCashback}%`,
                       })
-                      : $t("sar") +
-                      " " +
+                      :
                       $t("cashback-rewarded-to-you", {
-                        cashback: voucherCashback,
+                        cashback: $t("sar") + ' ' + voucherCashback,
                       })
                   }}
                 </div>
