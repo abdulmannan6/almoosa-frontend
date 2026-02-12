@@ -1944,22 +1944,25 @@ export default {
           product["TOTAL_PRICE_AFTER_DISCOUNT"] += product.STOCK_VAT_AMOUNT;
         }
 
+        product["PRE_PRODUCT_COUPON_AFTER_DISCOUNT_AMOUNT"] = product["TOTAL_PRICE_AFTER_DISCOUNT"] - product['STOCK_VAT_AMOUNT'];
+
         product['PRICE_AFTER_COUPON'] = product["TOTAL_PRICE_AFTER_DISCOUNT"];
 
         if (this.isCouponAppliedOnProduct(product) && !this.isProductCouponExpired(product)) {
-          let priceAfterCoupon = product.TOTAL_PRICE_AFTER_DISCOUNT;
-          const couponDiscount = product.CART_COUPON_DISCOUNT;
+          let priceAfterCoupon = product.PRE_PRODUCT_COUPON_AFTER_DISCOUNT_AMOUNT;
+          let couponDiscount = product.CART_COUPON_DISCOUNT;
           const couponType = product.CART_COUPON_TYPE;
           if (couponType === 'percentage') {
-            priceAfterCoupon -= (priceAfterCoupon * (couponDiscount / 100));
-          } else {
-            priceAfterCoupon -= couponDiscount;
+            couponDiscount = (priceAfterCoupon * (couponDiscount / 100));
           }
+          priceAfterCoupon -= couponDiscount;
 
           product['PRICE_AFTER_COUPON'] = priceAfterCoupon;
+          product['PRODUCT_COUPON_DISCOUNT_AMOUNT'] = couponDiscount;
           const stockVatAmount =
             (product.STOCK_VAT_PERCENTAGE ? product.STOCK_VAT_PERCENTAGE / 100
               : 0) * priceAfterCoupon;
+            product['PRICE_AFTER_COUPON'] += stockVatAmount;
           product["STOCK_VAT_AMOUNT"] = stockVatAmount;
         }
 
@@ -1985,31 +1988,9 @@ export default {
       let productCouponDiscount = 0;
       
       this.cartProducts.forEach((product) => {
-        if (!this.isProductOutOfStock(product)) {
-          let { TOTAL_PRICE_AFTER_DISCOUNT = 0, STOCK_VAT_AMOUNT = 0 } = product;
-          totalAmountExcelVat = totalAmountExcelVat + TOTAL_PRICE_AFTER_DISCOUNT - +STOCK_VAT_AMOUNT;
-          totalVatAmount += STOCK_VAT_AMOUNT;
-          
-          // Calculate product-level coupon discount (only if coupon is actually applied)
-          if (this.isCouponAppliedOnProduct(product)) {
-            // Only calculate discount if coupon is applied (CART_COUPON_ID exists)
-            const couponType = product.CART_COUPON_TYPE || product.COUPON_TYPE;
-            const couponDiscountValue = product.CART_COUPON_DISCOUNT || product.COUPON_DISCOUNT || 0;
-            
-            if (couponType && couponDiscountValue) {
-              // Calculate discount on product's TOTAL_PRICE_AFTER_DISCOUNT (after offers, before coupon)
-              let productDiscount = 0;
-              if (couponType === 'percentage') {
-                productDiscount = (product.TOTAL_PRICE_AFTER_DISCOUNT * couponDiscountValue) / 100;
-              } else {
-                // For flat discount, apply the discount amount
-                productDiscount = couponDiscountValue;
-              }
-              
-              productCouponDiscount += productDiscount;
-            }
-          }
-        }
+        let { PRE_PRODUCT_COUPON_AFTER_DISCOUNT_AMOUNT = 0, STOCK_VAT_AMOUNT = 0 } = product;
+        totalAmountExcelVat += PRE_PRODUCT_COUPON_AFTER_DISCOUNT_AMOUNT;
+        totalVatAmount += STOCK_VAT_AMOUNT;
       });
       
       this.paymentSummary.subTotalExcelVat.amount = totalAmountExcelVat;
@@ -2020,25 +2001,22 @@ export default {
         totalVatAmount + totalAmountExcelVat;
       this.totalAmountWithoutCoupon = this.paymentSummary.totalAmount.amount;
       
-      // Calculate order-level coupon discount
       if (this.isCouponApplied()) {
         if (this.order.couponDetail.TYPE === "percentage") {
           couponDiscount = (this.paymentSummary.totalAmount.amount * this.voucherCashback) / 100;
         } else {
           couponDiscount = this.voucherCashback;
         }
-      } else {
-        couponDiscount = 0;
+      }
+
+      if(this.isProductCouponAppliedOnAnyProduct()){
+        this.cartProducts.forEach((product) => {
+          couponDiscount += product['PRODUCT_COUPON_DISCOUNT_AMOUNT'] || 0;
+        })
       }
       
-      // Add product-level coupon discount to total coupon discount
-      const totalCouponDiscount = couponDiscount + productCouponDiscount;
-
-      // Apply total discount (order-level + product-level) to total amount
-      this.paymentSummary.totalAmount.amount -= totalCouponDiscount;
-      
-      // Show total coupon discount (sum of cart + product coupons) in summary
-      this.paymentSummary.couponDiscount.amount = totalCouponDiscount;
+      this.paymentSummary.totalAmount.amount -= couponDiscount;
+      this.paymentSummary.couponDiscount.amount = couponDiscount;
 
       let array = [];
       const paymentSummary = JSON.parse(JSON.stringify(this.paymentSummary));
