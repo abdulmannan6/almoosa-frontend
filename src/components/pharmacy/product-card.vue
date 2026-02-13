@@ -53,7 +53,7 @@
 
       <div class="rating" v-if="product.PRODUCT_AVG_RATING > 0">
         <div class="stars">
-          <span :key="star" class="star">★</span>
+          <span class="star">★</span>
         </div>
         <span class="rating-value">{{ formatProductPriceToOne(product.PRODUCT_AVG_RATING) }}</span>
       </div>

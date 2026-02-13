@@ -815,8 +815,17 @@ export default {
       this.setOrderData({ ...this.order });
     },
     handleRemoveCoupon() {
-      this.order.couponDetail = null;
-      this.setOrderData(this.order);
+      const body = {
+        COUPON_ID: this.order.couponDetail.ID
+      }
+      EPharmacyService.removeCoupon(body).then((resp) => {
+        const { status } = resp.data;
+        if (status) {
+          this.successToast(this.$t('couponRemoved'));
+          this.order.couponDetail = null;
+          this.setOrderData(this.order);
+        }
+      })
     },
     isProductOutOfStock(product) {
       return product.PRODUCT_IS_NO_STOCK || product.IS_NO_STOCK;
@@ -935,7 +944,6 @@ export default {
         if (status) {
           // Handle Tabby payment
           if (this.currentPaymentMethod === "tabby" && resp.data.data.configuration) {
-            console.log(resp.data.data, "Tabby payment");
             const configuration = resp.data.data.configuration;
             const availableProducts = configuration.available_products;
             const installments = availableProducts && availableProducts.installments;
@@ -1308,6 +1316,12 @@ export default {
         const { status, data = null } = resp.data;
         if (status && data) {
           let products = data.items;
+          let count = 0;
+          products.forEach((product) => {
+            count += product.CART_QUANTITY;
+          })
+          this.setCart(count);
+          products.forEach(p => this.addCartProduct(p));
           this.setMyCart(products);
           products.sort((a, b) => {
             const aId = a.OFFER_ID || -Infinity;
@@ -1631,7 +1645,6 @@ export default {
           })
         }
       }
-
     }
   },
   computed: {
@@ -1797,7 +1810,7 @@ export default {
           const stockVatAmount =
             (product.STOCK_VAT_PERCENTAGE ? product.STOCK_VAT_PERCENTAGE / 100
               : 0) * priceAfterCoupon;
-            product['PRICE_AFTER_COUPON'] += stockVatAmount;
+          product['PRICE_AFTER_COUPON'] += stockVatAmount;
           product["STOCK_VAT_AMOUNT"] = stockVatAmount;
         }
 
@@ -1833,14 +1846,18 @@ export default {
         totalVatAmount + totalAmountExcelVat;
       this.totalAmountWithoutCoupon = this.paymentSummary.totalAmount.amount;
       if (this.isCouponApplied()) {
+        let totalCartAmount = 0;
+        this.cartProducts.forEach((product) => {
+          totalCartAmount += product.PRICE_AFTER_COUPON;
+        })
         if (this.order.couponDetail.TYPE === "percentage") {
-          couponDiscount = (this.paymentSummary.totalAmount.amount * this.voucherCashback) / 100;
+          couponDiscount = (totalCartAmount * this.voucherCashback) / 100;
         } else {
           couponDiscount = this.voucherCashback;
         }
       }
 
-      if(this.isProductCouponAppliedOnAnyProduct()){
+      if (this.isProductCouponAppliedOnAnyProduct()) {
         this.cartProducts.forEach((product) => {
           couponDiscount += product['PRODUCT_COUPON_DISCOUNT_AMOUNT'] || 0;
         })

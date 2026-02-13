@@ -827,7 +827,6 @@ export default {
             this.openConsultDoctorDialog = !this.openConsultDoctorDialog;
         },
         handleCloseReviewDialog(review = null) {
-            console.log(review, 'review')
             if (review) {
                 const index = this.order.ITEMS.findIndex(p => p.ID == this.productToReview.ID);
                 this.order.ITEMS[index].PRODUCT_RATINGS = review;
@@ -924,6 +923,7 @@ export default {
                 const { status = false, data: order = {} } = resp.data || {};
                 if (status) {
                     this.order = order;
+                    this.order.COUPON_DISCOUNT = (this.order.COUPON_DISCOUNT || 0) + (this.order.TOTAL_PRODUCT_COUPON_DISCOUNT || 0);
                     this.order.ORDER_DATE = this.formatDateTime(this.order.ORDER_DATE, false);
                     if (this.order.SCHEDULE_DATE) this.order.SCHEDULE_DATE = this.formatDateTime(this.order.SCHEDULE_DATE, false);
                     if (this.order.COMPLETED_DATE) this.order.COMPLETED_DATE = this.formatDateTime(this.order.COMPLETED_DATE, false);
@@ -1237,9 +1237,7 @@ export default {
             // Total VAT
             summaryItems[2].amount = totalVatAmount;
             
-            // Coupon Discount = Product-level coupon discount (not offer discount)
-            const productCouponDiscount = this.order.TOTAL_PRODUCT_COUPON_DISCOUNT || 0;
-            summaryItems[3].amount = productCouponDiscount;
+            summaryItems[3].amount = this.order.COUPON_DISCOUNT;
             
             summaryItems[4].amount = this.order.SHIPPING_CHARGES
             // summaryItems[5].amount = this.order.FAST_SHIPPING_CHARGES;
@@ -1256,7 +1254,7 @@ export default {
             if (!this.order.FAST_SHIPPING_CHARGES) summaryItems.splice(5, 1)
 
             // Hide coupon discount if it's 0
-            if (productCouponDiscount <= 0) {
+            if (!this.order.COUPON_DISCOUNT) {
                 const couponIndex = summaryItems.findIndex(item => item.title === 'Coupon Discount');
                 if (couponIndex !== -1) {
                     summaryItems.splice(couponIndex, 1);

@@ -2002,8 +2002,12 @@ export default {
       this.totalAmountWithoutCoupon = this.paymentSummary.totalAmount.amount;
       
       if (this.isCouponApplied()) {
+        let totalCartAmount = 0;
+        this.cartProducts.forEach((product) => {
+          totalCartAmount += product.PRICE_AFTER_COUPON;
+        })
         if (this.order.couponDetail.TYPE === "percentage") {
-          couponDiscount = (this.paymentSummary.totalAmount.amount * this.voucherCashback) / 100;
+          couponDiscount = (totalCartAmount * this.voucherCashback) / 100;
         } else {
           couponDiscount = this.voucherCashback;
         }
