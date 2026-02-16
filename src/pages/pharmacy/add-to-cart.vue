@@ -815,17 +815,17 @@ export default {
       this.setOrderData({ ...this.order });
     },
     handleRemoveCoupon() {
-      const body = {
-        COUPON_ID: this.order.couponDetail.ID
-      }
-      EPharmacyService.removeCoupon(body).then((resp) => {
-        const { status } = resp.data;
-        if (status) {
-          this.successToast(this.$t('couponRemoved'));
+      // const body = {
+      //   COUPON_ID: this.order.couponDetail.ID
+      // }
+      // EPharmacyService.removeCoupon(body).then((resp) => {
+      //   const { status } = resp.data;
+      //   if (status) {
+          // this.successToast(this.$t('couponRemoved'));
           this.order.couponDetail = null;
           this.setOrderData(this.order);
-        }
-      })
+      //   }
+      // })
     },
     isProductOutOfStock(product) {
       return product.PRODUCT_IS_NO_STOCK || product.IS_NO_STOCK;
@@ -1820,6 +1820,11 @@ export default {
 
         if (product.TOTAL_PRICE_WITHOUT_DISCOUNT < 0) {
           product.TOTAL_PRICE_WITHOUT_DISCOUNT = 0;
+        }
+
+        if (product.PRICE_AFTER_COUPON < 0) {
+          product.PRICE_AFTER_COUPON = 0;
+          product['PRODUCT_COUPON_DISCOUNT_AMOUNT'] = product["PRE_PRODUCT_COUPON_AFTER_DISCOUNT_AMOUNT"];
         }
 
         if (!product["STOCK_VAT_AMOUNT"]) {

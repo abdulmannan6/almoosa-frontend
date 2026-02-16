@@ -94,22 +94,27 @@
         </div>
         <div class="price-section" v-else>
           <div class="price-wrapper">
-          <div class="price" v-if="shouldShowOfferPrice()">
-            <img src="../../assets/images/pharmacy/Riyal_red.svg" alt=""
-            v-if="isOfferProduct() || hasCouponPrice()">
-            {{ formatProductPrice(product.PRICE_WITH_DISCOUNT) }}
+            <div class="price" v-if="shouldShowOfferPrice()">
+              <img src="../../assets/images/pharmacy/Riyal_red.svg" alt="" v-if="isOfferProduct() || hasCouponPrice()">
+              {{ formatProductPrice(product.PRICE_WITH_DISCOUNT) }}
+            </div>
+            <div class="price obselete" v-if="shouldShowOriginalPrice() && !hasCouponPrice()">
+              {{ formatProductPrice(product.PRICE_WITHOUT_DISCOUNT) }}
+            </div>
+            <div class="price" v-else-if="shouldShowOriginalPrice() && hasCouponPrice() && !isOfferProduct()">
+              <img src="../../assets/images/pharmacy/Riyal_black.svg" alt=""
+                v-if="isOfferProduct() || hasCouponPrice()">
+              <span style="color: black;">
+                {{ formatProductPrice(product.PRICE_WITHOUT_DISCOUNT) }}
+              </span>
+            </div>
           </div>
-          <div class="price obselete" v-if="shouldShowOriginalPrice()">
-            {{ formatProductPrice(product.PRICE_WITHOUT_DISCOUNT) }}
-          </div>
-        </div>
           <div class="price-wrapper" :class="{ 'after-coupon-badge': hasCouponPrice() }">
             <div class="price" :class="{ black: !isOfferProduct() && !hasCouponPrice() }">
-                <img src="../../assets/images/pharmacy/Riyal_red.svg" alt=""
-                  v-if="isOfferProduct() || hasCouponPrice()">
-                <img src="../../assets/images/pharmacy/Riyal_black.svg" alt=""
-                  v-if="!isOfferProduct() && !hasCouponPrice()">
-               {{ formatProductPrice(getFinalPrice()) }}
+              <img src="../../assets/images/pharmacy/Riyal_red.svg" alt="" v-if="isOfferProduct() || hasCouponPrice()">
+              <img src="../../assets/images/pharmacy/Riyal_black.svg" alt=""
+                v-if="!isOfferProduct() && !hasCouponPrice()">
+              {{ formatProductPrice(getFinalPrice()) }}
             </div>
             <div class="after-coupon-text" v-if="hasCouponPrice()">
               {{ $t("after-coupon") }}
@@ -625,7 +630,7 @@ export default {
       // This creates: Original (cut) -> Offer Price (cut) -> Coupon Price (final)
       if (this.hasCouponPrice() && this.isOfferProduct()) {
         return this.product.PRICE_WITH_DISCOUNT !== this.product.PRICE_AFTER_COUPON &&
-               this.product.PRICE_WITH_DISCOUNT !== undefined;
+          this.product.PRICE_WITH_DISCOUNT !== undefined;
       }
       return false;
     },
