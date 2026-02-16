@@ -279,6 +279,18 @@
                 <on-spot-svg />
               </div>
             </div>
+
+            <div
+              class="consultation-section--blocks--single large secondary flex-column-reverse"
+              @click="homeHealthCare()"
+            >
+              <div class="title">
+                {{ $t("modules.homeHealthCare") }}
+              </div>
+              <div class="icon circle-shape">
+                <home-healthcare-svg />
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -456,17 +468,11 @@ export default {
           link: "Health Education",
         },
         {
-          text: "Packages",
+          text: "Packages & Promotions",
           icon: "briefcase-svg",
           link: "Services Packages",
         },
 
-        {
-          text: "Home HealthCare",
-          icon: "home-healthcare-svg",
-          link: "Find Specialist",
-          param: { method: "home-healthcare" },
-        },
         {
           text: "View Family Member",
           icon: "family-svg",
@@ -477,11 +483,11 @@ export default {
           icon: "doctor-laptop-svg",
           link: "Find A Specialist",
         },
-        {
-          text: "View Promotions",
-          icon: "promotions-svg",
-          link: "Promotions",
-        },
+        // {
+        //   text: "View Promotions",
+        //   icon: "promotions-svg",
+        //   link: "Promotions",
+        // },
         {
           text: "Check Symptoms",
           icon: "symptom-svg",
@@ -543,8 +549,8 @@ export default {
       ticketData: null,
       babyCamConfig: null,
       openConsultDialog: false,
-      modulesList: [], 
-      openParentId: null, 
+      modulesList: [],
+      openParentId: null,
     };
   },
   mounted() {
@@ -581,17 +587,15 @@ export default {
     },
     filteredModules() {
       return this.modulesList.filter((module) => {
-        if (!module.is_visible) return false; 
+        if (!module.is_visible) return false;
 
         if (this.isDoctor) {
           return (
-            module.portal_type === "DOCTOR" ||
-            module.portal_type === "BOTH"
+            module.portal_type === "DOCTOR" || module.portal_type === "BOTH"
           );
         } else {
           return (
-            module.portal_type === "PATIENT" ||
-            module.portal_type === "BOTH"
+            module.portal_type === "PATIENT" || module.portal_type === "BOTH"
           );
         }
       });
@@ -755,6 +759,9 @@ export default {
     },
     onSpotConsultation() {
       this.navigateTo("OnSpot Lobby");
+    },
+    homeHealthCare() {
+      this.navigateTo("Find Specialist", { method: "home-healthcare" });
     },
     findASpecialist(type) {
       this.navigateTo("Find Specialist", { method: type });

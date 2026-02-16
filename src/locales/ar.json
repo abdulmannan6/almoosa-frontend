@@ -260,7 +260,9 @@
     "On-site Consultations": "موعد في العيادة",
     "Consultation": "طلب استشارة",
     "RRT Consultations": "فريق الاستجابة السريع",
+    "homeHealthCare": "الرعاية الصحية المنزلية",
     "Book a Consultation": "احجز استشارة",
+    "Packages & Promotions": "الباقات والعروض",
     "Schedule Booking": "جدولة حجز",
     "Check Symptoms": "فاحص الاعراض",
     "My Profile": "ملفي\nالشخصي",
@@ -437,6 +439,7 @@
     "findMySpecialist": "ابحث عن الاختصاصي الخاص بي",
     "chooseLocation": "اختر الموقع",
     "searchSpeciality": "ابحث عن طبيبك باختيار التخصص الطبي",
+    "viewOnMap": "عرض على الخريطة",
     "error": {
       "location": "حدد الموقع أولاً",
       "speciality": "حدد التخصص أولا",
@@ -496,6 +499,7 @@
     "typefeedback": "اكتب ملاحظاتك هنا"
   },
   "promotions": {
+    "code": "كود",
     "title": "قائمة العروض الترويجية",
     "viewDetails": "عرض التفاصيل",
     "apply": "تطبيق العرض",
@@ -768,9 +772,10 @@
     }
   },
   "servicesPackages": {
-    "title": "الباقات",
+    "title": "الباقات والعروض",
     "details": "حزمة من التفاصيل",
     "viewDetails": "عرض التفاصيل",
+    "clickToViewDetails": "انقر لعرض التفاصيل",
     "searchPlaceholder": "خدمة البحث",
     "packageTitle": "عنوان الباقة",
     "price": "سعر",
@@ -779,7 +784,9 @@
     "subserviceDetails": "تفاصيل الخدمة الفرعية",
     "bookPackage": "حجز الباقة",
     "packageList": "جميع الباقات",
-    "bookedPackages": "باقاتي و خدماتي"
+    "bookedPackages": "باقاتي و خدماتي",
+    "packagesList": "قائمة الباقات",
+    "promotionsList": "قائمة العروض الترويجية"
   },
   "familyMembers": {
     "title": "أفراد عائلتك",

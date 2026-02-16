@@ -261,7 +261,9 @@
     "On-site Consultations": "On-site Consultation",
     "Consultation": "Consultation",
     "RRT Consultations": "RRT",
+    "homeHealthCare": "Home Health Care",
     "Mesage Care Team": "Message Care Team",
+    "Packages & Promotions": "Packages & Promotions",
     "Book a Consultation": "Book a Consultation",
     "My Profile": "My\nProfile",
     "Medical File": "Medical\nFile",
@@ -438,6 +440,7 @@
     "findMySpecialist": "Find My Specialist",
     "chooseLocation": "Choose Location",
     "searchSpeciality": "Search Speciality",
+    "viewOnMap": "View on map",
     "error": {
       "location": "Select Location First",
       "speciality": "Select Speciality First",
@@ -503,6 +506,7 @@
     "typefeedback": "Type your feedback here..."
   },
   "promotions": {
+    "code": "Code",
     "title": "Promotions List",
     "viewDetails": "View Details",
     "apply": "Apply Promotion",
@@ -777,9 +781,10 @@
     }
   },
   "servicesPackages": {
-    "title": "Packages",
+    "title": "Packages and Promotions",
     "details": "Package Details",
     "viewDetails": "View Details",
+    "clickToViewDetails": "Click to view details",
     "searchPlaceholder": "Search Service",
     "packageTitle": "Package Title",
     "price": "Price",
@@ -788,7 +793,9 @@
     "subserviceDetails": "Sub Service Details",
     "bookPackage": "Book Package",
     "packageList": "Packages List",
-    "bookedPackages": "Booked Packages"
+    "bookedPackages": "Booked Packages",
+    "packagesList": "Packages List",
+    "promotionsList": "Promotions List"
   },
   "familyMembers": {
     "title": "Family Members List",
