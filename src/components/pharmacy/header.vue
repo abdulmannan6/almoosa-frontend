@@ -27,7 +27,9 @@
             @keyup.enter="handleSearch">
         </div>
       </div>
+      <div class="suggestions-wrapper">
 
+      </div>
     </div>
     <div class="right-section">
       <div class="menu-wrapper w200">
@@ -143,7 +145,7 @@
             <!-- <img src="../../assets/images/pharmacy/gift.svg" alt=""> -->
           </div>
           <div class="menu-text" style="font-size: 13px;">
-            {{ getUserInfo ? formatNumberToCompact(getUserInfo.loyality_points) : 0}}
+            {{ getUserInfo ? formatNumberToCompact(getUserInfo.loyality_points) : 0 }}
           </div>
         </div>
       </div>
@@ -874,7 +876,7 @@ export default {
               this.successToast(
                 response.data.data[this.getLocaleKey("message", "_en", "_ar")]
               );
-              this.updateUserInfo({...this.getUserInfo, loyality_points: 0 });
+              this.updateUserInfo({ ...this.getUserInfo, loyality_points: 0 });
             } else {
               this.failureToast(
                 response.data.data[this.getLocaleKey("message", "_en", "_ar")]
@@ -1019,12 +1021,21 @@ export default {
 }
 
 .middle-section {
+  width: 320px;
+  position: relative;
+  top: .5rem;
+  left: 0;
+
   @media screen and (max-width:915px) {
     width: 100%;
   }
 
+  @media screen and (max-width:1205px) {
+    width: 330px;
+  }
+
   .search-field-wrapper {
-    width: 320px;
+    width: 100%;
     height: 56px;
     padding: 0 1em;
     background: #1C1C27;
@@ -1033,17 +1044,7 @@ export default {
     gap: .5em;
     align-items: center;
 
-    @media screen and (max-width:1205px) {
-      width: 330px;
-    }
-
-    @media screen and (max-width:915px) {
-      width: 100%;
-    }
-
     @media screen and (max-width:415px) {
-      //  width: 620px;
-      width: 100%;
       height: 44px;
     }
 
@@ -1058,6 +1059,42 @@ export default {
         outline: none;
         background: transparent;
         color: white;
+      }
+    }
+  }
+
+  .suggestions-wrapper {
+    width: 100%;
+    height: 300px;
+    background: white;
+    padding: 1rem;
+    position: absolute;
+    top: calc(56px);
+    left: 0;
+    border-radius: 6px;
+
+    .heading{
+      font-size: 16px;
+      color: #1C1C27;
+      font-weight: 400;
+    }
+
+    .results-wrapper{
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: .5rem;
+
+      .particular-result{
+        width: 100%;
+        display: flex;
+        gap: .5rem;
+        align-items: center;
+        color: black;
+        
+        font-size: 12px;
+        border-bottom: 1px solid gray;
+        padding-bottom: .5rem;
       }
     }
   }
