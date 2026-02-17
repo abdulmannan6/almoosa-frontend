@@ -220,6 +220,9 @@
                       </div>
                     </div>
                   </template>
+                  <template v-if="product.COUPON_RESERVE_TIMER">
+                    <span>{{ product.COUPON_RESERVE_TIMER }}</span>
+                  </template>
                 </div>
               </div>
             </div>
@@ -585,7 +588,9 @@ export default {
       cartTimeout: null,
       recentlyAppliedCoupons: new Set(),
       enableDualCoupon: 0,
-      showPaymentSection: false
+      showPaymentSection: false,
+      couponReserveMinutes: 0,
+      couponReserveInterval: null
     };
   },
   mounted() {
@@ -821,9 +826,9 @@ export default {
       // EPharmacyService.removeCoupon(body).then((resp) => {
       //   const { status } = resp.data;
       //   if (status) {
-          // this.successToast(this.$t('couponRemoved'));
-          this.order.couponDetail = null;
-          this.setOrderData(this.order);
+      // this.successToast(this.$t('couponRemoved'));
+      this.order.couponDetail = null;
+      this.setOrderData(this.order);
       //   }
       // })
     },
@@ -1161,10 +1166,16 @@ export default {
           const enableDualCouponSetting = items.find(
             (i) => i.SETTING_KEY === "ENABLE_DUAL_COUPON_APPLICATION"
           );
+          const couponReserveMinutes = items.find(
+            (i) => i.SETTING_KEY === 'VALID_FOR_MINUTES'
+          )
           this.prescriptionReqText = prescriptionReqText;
           this.presRequiredText = presRequiredText;
           this.freeDeliveryAmount = freeDelivery.VALUE_NUMERIC;
           this.enableDualCoupon = enableDualCouponSetting.VALUE_NUMERIC;
+          this.couponReserveMinutes = couponReserveMinutes;
+
+          this.updateCouponReserveInterval();
         }
       });
     },
@@ -1352,6 +1363,7 @@ export default {
           });
           this.fireViewCartEvent();
           this.fireBeginCartEvent();
+          this.updateCouponReserveInterval();
           if (!this.products.length) {
             this.showModal();
             this.clearCart();
@@ -1364,6 +1376,42 @@ export default {
         this.products = [];
         this.navigateBack();
       }).finally(() => this.isLoading = false)
+    },
+    getCouponReservationStatus(
+      utcDateString,
+    ) {
+      // Convert UTC → Local automatically
+      const originalDate = new Date(utcDateString);
+
+      // Add dynamic minutes
+      const updatedDate = new Date(originalDate);
+      updatedDate.setMinutes(updatedDate.getMinutes() + this.couponReserveMinutes);
+
+      // Current local time
+      const now = new Date();
+
+      // Compare
+      const isExpired = now > updatedDate;
+
+      let remainingTime = "0m 0s";
+
+      if (!isExpired) {
+        const diffInMs = updatedDate.getTime() - now.getTime();
+
+        const totalSeconds = Math.floor(diffInMs / 1000);
+        const minutes = Math.floor(totalSeconds / 60);
+        const seconds = totalSeconds % 60;
+
+        remainingTime = `${minutes}m ${seconds}s`;
+      }
+
+      return {
+        originalLocalTime: originalDate.toString(),
+        updatedLocalTime: updatedDate.toString(),
+        currentLocalTime: now.toString(),
+        expired: isExpired,
+        remainingTime // e.g. "20m 2s"
+      };
     },
     isFreeProduct(product) {
       return (
@@ -1645,6 +1693,40 @@ export default {
           })
         }
       }
+    },
+    updateCouponReserveInterval() {
+      this.clearCouponReserveInterval();
+      if (this.isProductCouponAppliedOnAnyProduct()) {
+        this.couponReserveInterval = setInterval(() => this.updateCouponReserveStatus(), 1000);
+      }
+    },
+    clearCouponReserveInterval() {
+      if (this.couponReserveInterval) {
+        this.couponReserveInterval = null;
+      }
+    },
+    updateCouponReserveStatus() {
+      let appliedProductCoupons = 0;
+      this.products = this.products.map((product) => {
+        if (this.isCouponAppliedOnProduct(product) && !this.isProductCouponExpired(product)) {
+          appliedProductCoupons++;
+          console.log(product.CART_COUPON_RESERVATION_RESERVED_AT, 'product.CART_COUPON_RESERVATION_RESERVED_AT')
+          const status = this.getCouponReservationStatus(product.CART_COUPON_RESERVATION_RESERVED_AT);
+          console.log(status, 'status');
+          if (!status.expired) {
+            product['COUPON_RESERVE_TIMER'] = this.$t('expiresInVMinutes', { minutes: status.remainingTime });
+            console.log(product['COUPON_RESERVE_TIMER'], "product['COUPON_RESERVE_TIMER']")
+          } else {
+            product['COUPON_RESERVE_TIMER'] = null;
+          }
+        } else {
+          product['COUPON_RESERVE_TIMER'] = null;
+        }
+
+        return product;
+      })
+
+      if (!appliedProductCoupons) this.clearCouponReserveInterval();
     }
   },
   computed: {
@@ -1896,6 +1978,9 @@ export default {
     refreshGroup() {
       return [this.orderMode, this.userLocation, this.deliveryBranch, this.deliveryAddress];
     }
+  },
+  beforeDestroy() {
+    this.clearCouponReserveInterval();
   },
   watch: {
     $route() {

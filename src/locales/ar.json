@@ -1621,5 +1621,6 @@
   "applied":"مُطبَّق",
   "systemGenrated":"تم إنشاء النظام",
   "oneCouponCanBeAppliedAtOnce": "يمكن تطبيق قسيمة واحدة فقط في كل مرة",
-  "cancellation-reason":"سبب الإلغاء"
+  "cancellation-reason":"سبب الإلغاء",
+  "couponExpiresInVMinutes": "تنتهي صلاحية القسيمة خلال {minutes} دقيقة"
 }
