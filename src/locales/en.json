@@ -1535,5 +1535,6 @@
 "oneCouponCanBeAppliedAtOnce": "Only one coupon can be applied at a time",
 "cancellation-reason":"Cancellation Reason",
 "reviewsVCount": "Reviews ({count})",
-"couponExpiresInVMinutes": "Coupon expires in {minutes}"
+"couponExpiresInVTime": "Coupon expires in {time}",
+"removeExpiredCoupons": "Please remove expired coupons"
 }

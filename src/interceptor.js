@@ -140,7 +140,8 @@ function isPreventLoadingAPI(url) {
         /\/api\/v\d+\/journify\/track\/add_payment_info$/,
         /\/api\/v\d+\/user-address$/,
         /\/api\/v\d+\/branches\/nearby$/,
-        /\/api\/v\d+\/product-ratings$/
+        /\/api\/v\d+\/product-ratings$/,
+        // /\/api\/v\d+\/coupons\/removeCoupon$/,
     ];
     return apis.some(api => path.match(api));
 }
