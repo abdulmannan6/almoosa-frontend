@@ -437,13 +437,14 @@
                 </div>
                 <div class="item-name" v-else>
                   <span>{{ $t(summary.title) }}
-                    {{
+                    <!-- {{
                       order.couponDetail
                         ? order.couponDetail.TYPE === "percentage"
                           ? `(${voucherCashback}%)`
                           : `(${$t("sar")} ${voucherCashback})`
                         : ""
-                    }}</span>
+                    }} -->
+                    </span>
                 </div>
                 <div class="item-amount">
                   <span>{{ formatProductPrice(summary.amount) }}</span>

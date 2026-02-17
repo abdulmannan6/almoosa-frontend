@@ -2067,6 +2067,11 @@ export default {
           product.TOTAL_PRICE_WITHOUT_DISCOUNT = 0;
         }
 
+        if (product.PRICE_AFTER_COUPON < 0) {
+          product.PRICE_AFTER_COUPON = 0;
+          product['PRODUCT_COUPON_DISCOUNT_AMOUNT'] = product["PRE_PRODUCT_COUPON_AFTER_DISCOUNT_AMOUNT"];
+        }
+
         if (!product["STOCK_VAT_AMOUNT"]) {
           product["STOCK_VAT_AMOUNT"] = 0;
         }
@@ -2078,7 +2083,7 @@ export default {
       let totalAmountExcelVat = 0;
       let totalVatAmount = 0;
       let couponDiscount = 0;
-      let productCouponDiscount = 0;
+      // let productCouponDiscount = 0;
 
       this.cartProducts.forEach((product) => {
         let { PRE_PRODUCT_COUPON_AFTER_DISCOUNT_AMOUNT = 0, STOCK_VAT_AMOUNT = 0 } = product;
