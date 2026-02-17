@@ -327,6 +327,9 @@
                   }}
                 </div>
               </div>
+              <template v-if="cartCouponReserveTimer">
+                <span class="reserve-timer">{{ cartCouponReserveTimer }}</span>
+              </template>
               <div class="divider"></div>
               <div class="voucher-implication">
                 <div class="left-part">
@@ -590,7 +593,10 @@ export default {
       enableDualCoupon: 0,
       showPaymentSection: false,
       couponReserveMinutes: 0,
-      couponReserveInterval: null
+      couponReserveInterval: null,
+      cartCouponReserveInterval: null,
+      cartCouponReserveTimestamp: '',
+      cartCouponReserveTimer: null
     };
   },
   mounted() {
@@ -622,6 +628,7 @@ export default {
         this.getProductById();
       } else {
         this.getCart();
+        this.getCartCoupon();
         if (this.orderData) {
           const { prescriptions = [] } = this.orderData || {};
           this.order = { ...this.orderData, paymentType: this.orderData.paymentSubType ? 'wallet' : '' };
@@ -827,10 +834,13 @@ export default {
         const { status } = resp.data;
         if (status) {
           this.successToast(this.$t('couponRemoved'));
-          this.order.couponDetail = null;
-          this.setOrderData(this.order);
+          this.removeCartCouponLocally();
         }
       })
+    },
+    removeCartCouponLocally() {
+      this.order.couponDetail = null;
+      this.setOrderData(this.order);
     },
     isProductOutOfStock(product) {
       return product.PRODUCT_IS_NO_STOCK || product.IS_NO_STOCK;
@@ -1042,7 +1052,7 @@ export default {
     validateCoupon() {
       if (userService.isAuthenticatedUser()) {
         if (this.order.coupon) {
-          EPharmacyService.validateCoupon(this.order.coupon).then((resp) => {
+          EPharmacyService.validateCoupon(encodeURIComponent(this.order.coupon)).then((resp) => {
             const { status } = resp.data;
             if (status) {
               const { MIN_PURCHASE_AMOUNT } = resp.data.data;
@@ -1053,6 +1063,8 @@ export default {
                   this.order.couponDetail = resp.data.data;
                   this.setOrderData(this.order);
                   this.order.coupon = "";
+                  this.cartCouponReserveTimestamp = new Date().toISOString();
+                  this.updateCartCouponReserveInterval();
                 } else {
                   this.warningToast(
                     this.$t("voucherApplyLimitation", {
@@ -1166,16 +1178,16 @@ export default {
           const enableDualCouponSetting = items.find(
             (i) => i.SETTING_KEY === "ENABLE_DUAL_COUPON_APPLICATION"
           );
-          const couponReserveMinutes = items.find(
-            (i) => i.SETTING_KEY === 'VALID_FOR_MINUTES'
-          )
+          // const couponReserveMinutes = items.find(
+          //   (i) => i.SETTING_KEY === 'VALID_FOR_MINUTES'
+          // )
           this.prescriptionReqText = prescriptionReqText;
           this.presRequiredText = presRequiredText;
           this.freeDeliveryAmount = freeDelivery.VALUE_NUMERIC;
           this.enableDualCoupon = enableDualCouponSetting.VALUE_NUMERIC;
-          this.couponReserveMinutes = couponReserveMinutes.VALUE_NUMERIC;
+          // this.couponReserveMinutes = couponReserveMinutes.VALUE_NUMERIC;
 
-          this.updateCouponReserveInterval();
+          // this.updateCouponReserveInterval();
         }
       });
     },
@@ -1327,6 +1339,7 @@ export default {
         const { status, data = null } = resp.data;
         if (status && data) {
           let products = data.items;
+          this.couponReserveMinutes = products[0].VALID_FOR_MINUTES;
           let count = 0;
           products.forEach((product) => {
             count += product.CART_QUANTITY;
@@ -1378,12 +1391,7 @@ export default {
       }).finally(() => this.isLoading = false)
     },
     getCouponReservationStatus(utcDateString) {
-      // Convert UTC → Local automatically
       const originalDate = new Date(utcDateString);
-
-      // Add dynamic minutes
-
-      console.log(this.couponReserveMinutes, 'couponReserveMinutes')
       const updatedDate = new Date(originalDate);
       updatedDate.setMinutes(
         updatedDate.getMinutes() + this.couponReserveMinutes
@@ -1690,6 +1698,21 @@ export default {
         }
       }
     },
+    getCartCoupon() {
+      EPharmacyService.getCartCoupon().then((resp) => {
+        const { status, data } = resp.data;
+        if (status && data) {
+          this.cartCouponReserveTimestamp = data.RESERVED_AT;
+          this.order.couponDetail = data.COUPON;
+          this.setOrderData(this.order);
+          this.order.coupon = "";
+          this.updateCartCouponReserveInterval();
+        }else{
+          this.order.couponDetail = null;
+          this.setOrderData(this.order);
+        }
+      })
+    },
     removeProductCoupon(product) {
       if (!userService.isAuthenticatedUser()) {
         this.toggleAuthDialog();
@@ -1721,6 +1744,27 @@ export default {
         clearInterval(this.couponReserveInterval);
       }
     },
+    updateCartCouponReserveInterval() {
+      this.clearCartCouponReserveInterval();
+      if (this.order.couponDetail) {
+        this.cartCouponReserveInterval = setInterval(() => {
+          const status = this.getCouponReservationStatus(this.cartCouponReserveTimestamp);
+          if (!status.expired) {
+            this.cartCouponReserveTimer = this.$t('couponExpiresInVTime', { time: status.remainingTime });
+          } else {
+            this.cartCouponReserveTimer = null;
+            this.removeCartCouponLocally();
+          }
+        }, 1000);
+      } else {
+        this.removeCartCouponLocally();
+      }
+    },
+    clearCartCouponReserveInterval() {
+      if (this.cartCouponReserveInterval) {
+        clearInterval(this.cartCouponReserveInterval);
+      }
+    },
     updateCouponReserveStatus() {
       let appliedProductCoupons = 0;
       this.products = this.products.map((product) => {
@@ -1740,8 +1784,6 @@ export default {
 
         return product;
       })
-
-      console.log(appliedProductCoupons, 'appliedProductCoupons')
 
       if (!appliedProductCoupons) this.clearCouponReserveInterval();
     }
@@ -2885,6 +2927,12 @@ export default {
           flex-direction: column;
           gap: 1em;
           border-radius: 6px;
+
+          .reserve-timer {
+            font-size: 14px;
+            color: crimson;
+            font-weight: 400;
+          }
 
           .reward-detail {
             width: 100%;

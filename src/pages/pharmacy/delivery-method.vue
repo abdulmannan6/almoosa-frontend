@@ -487,6 +487,9 @@ export default {
         { title: "normal-delivery", value: "normal_delivery" },
         { title: "fast-delivery", value: "fast_delivery" },
       ],
+      cartCouponReserveInterval: null,
+      cartCouponReserveTimestamp: '',
+      cartCouponReserveTimer: null
     };
   },
   methods: {
@@ -1265,11 +1268,93 @@ export default {
     isAnyProductCouponExpired() {
       return this.cartProducts.some(p => this.isProductCouponExpired(p));
     },
+    getCartCoupon() {
+      EPharmacyService.getCartCoupon().then((resp) => {
+        const { status, data } = resp.data;
+        if (status && data) {
+          this.cartCouponReserveTimestamp = data.RESERVED_AT;
+          this.order.couponDetail = data.COUPON;
+          this.setOrderData(this.order);
+          // this.updateCartCouponReserveInterval();
+        }else{
+          this.order.couponDetail = null;
+          this.setOrderData(this.order);
+        }
+      })
+    },
+    updateCartCouponReserveInterval() {
+      this.clearCartCouponReserveInterval();
+      if (this.order.couponDetail) {
+        this.cartCouponReserveInterval = setInterval(() => {
+          const status = this.getCouponReservationStatus(this.cartCouponReserveTimestamp);
+          console.log(status, 'status')
+          if (!status.expired) {
+            this.cartCouponReserveTimer = this.$t('couponExpiresInVTime', { time: status.remainingTime });
+          } else {
+            this.cartCouponReserveTimer = null;
+            this.removeCartCouponLocally();
+          }
+        }, 1000);
+      } else {
+        this.removeCartCouponLocally();
+      }
+    },
+    removeCartCouponLocally() {
+      this.order.couponDetail = null;
+      this.setOrderData(this.order);
+    },
+    clearCartCouponReserveInterval() {
+      if (this.cartCouponReserveInterval) {
+        clearInterval(this.cartCouponReserveInterval);
+      }
+    },
+    getCouponReservationStatus(utcDateString) {
+      // Convert UTC → Local automatically
+      const originalDate = new Date(utcDateString);
+
+      // Add dynamic minutes
+
+      console.log(this.couponReserveMinutes, 'couponReserveMinutes')
+      const updatedDate = new Date(originalDate);
+      updatedDate.setMinutes(
+        updatedDate.getMinutes() + this.couponReserveMinutes
+      );
+
+      // Current local time
+      const now = new Date();
+
+      // Compare
+      const isExpired = now > updatedDate;
+
+      let remainingTime = "00:00:00";
+
+      if (!isExpired) {
+        const diffInMs = updatedDate.getTime() - now.getTime();
+
+        const totalSeconds = Math.floor(diffInMs / 1000);
+
+        const hours = Math.floor(totalSeconds / 3600);
+        const minutes = Math.floor((totalSeconds % 3600) / 60);
+        const seconds = totalSeconds % 60;
+
+        // Zero padding
+        const formattedHours = String(hours).padStart(2, "0");
+        const formattedMinutes = String(minutes).padStart(2, "0");
+        const formattedSeconds = String(seconds).padStart(2, "0");
+
+        remainingTime = `${formattedHours}:${formattedMinutes}:${formattedSeconds}`;
+      }
+
+      return {
+        expired: isExpired,
+        remainingTime // e.g. "01:30:59"
+      };
+    },
     handleCheckout() {
       const branch = userService.getDeliveryBranch();
       if (branch) {
         if (this.hasSelectedOrderMode()) {
-          if(!this.isAnyProductCouponExpired()){
+          if (!this.isAnyProductCouponExpired()) {
             if (!this.isAnyProductOutOfStock()) {
               if (!this.isAnyOfferNotAvailable()) {
                 if (!this.isAnyProductOfferExpired()) {
@@ -1361,7 +1446,7 @@ export default {
             } else {
               this.warningToast(this.$t("removeOutOfStockProducts"));
             }
-          }else{
+          } else {
             this.warningToast(this.$t('removeExpiredCoupons'));
           }
         } else {
@@ -1662,7 +1747,8 @@ export default {
       this.deliveryType = orderMode;
     },
     onPageLoad() {
-      this.subDeliveryType = ''
+      this.subDeliveryType = '';
+      this.getCartCoupon();
       const branch = userService.getDeliveryBranch();
       if (branch) {
         this.populateOrderMode();
@@ -1969,7 +2055,7 @@ export default {
           const stockVatAmount =
             (product.STOCK_VAT_PERCENTAGE ? product.STOCK_VAT_PERCENTAGE / 100
               : 0) * priceAfterCoupon;
-            product['PRICE_AFTER_COUPON'] += stockVatAmount;
+          product['PRICE_AFTER_COUPON'] += stockVatAmount;
           product["STOCK_VAT_AMOUNT"] = stockVatAmount;
         }
 
@@ -1993,13 +2079,13 @@ export default {
       let totalVatAmount = 0;
       let couponDiscount = 0;
       let productCouponDiscount = 0;
-      
+
       this.cartProducts.forEach((product) => {
         let { PRE_PRODUCT_COUPON_AFTER_DISCOUNT_AMOUNT = 0, STOCK_VAT_AMOUNT = 0 } = product;
         totalAmountExcelVat += PRE_PRODUCT_COUPON_AFTER_DISCOUNT_AMOUNT;
         totalVatAmount += STOCK_VAT_AMOUNT;
       });
-      
+
       this.paymentSummary.subTotalExcelVat.amount = totalAmountExcelVat;
       this.paymentSummary.subTotalInclVat.amount =
         totalVatAmount + totalAmountExcelVat;
@@ -2007,7 +2093,7 @@ export default {
       this.paymentSummary.totalAmount.amount =
         totalVatAmount + totalAmountExcelVat;
       this.totalAmountWithoutCoupon = this.paymentSummary.totalAmount.amount;
-      
+
       if (this.isCouponApplied()) {
         let totalCartAmount = 0;
         this.cartProducts.forEach((product) => {
@@ -2020,12 +2106,12 @@ export default {
         }
       }
 
-      if(this.isProductCouponAppliedOnAnyProduct()){
+      if (this.isProductCouponAppliedOnAnyProduct()) {
         this.cartProducts.forEach((product) => {
           couponDiscount += product['PRODUCT_COUPON_DISCOUNT_AMOUNT'] || 0;
         })
       }
-      
+
       this.paymentSummary.totalAmount.amount -= couponDiscount;
       this.paymentSummary.couponDiscount.amount = couponDiscount;
 
@@ -2095,13 +2181,13 @@ export default {
         amount: value.amount,
       }));
       array.pop();
-      
+
       // Show coupon discount if either cart coupon or product coupon is applied (or both)
       const hasCartCoupon = this.isCouponApplied();
-      const hasProductCoupon = this.cartProducts.some(product => 
+      const hasProductCoupon = this.cartProducts.some(product =>
         this.isCouponAppliedOnProduct(product)
       );
-      
+
       array = array.filter(item => {
         if (item.title === 'couponDiscount') {
           // Show coupon discount if amount > 0 and either cart or product coupon is applied
@@ -2111,7 +2197,7 @@ export default {
         }
         return true;
       });
-      
+
       return array;
     },
     isPrescriptionRequired() {
