@@ -197,6 +197,42 @@
                                                         {{ formatProductPrice(product.OBSELETE_PRE_OFFER_PRICE) }}
                                                     </span>
                                                 </div>
+                                                <div class="product-coupon-field" v-if="hasProductCoupon(product)">
+                                                    <div class="field-container">
+                                                        <div class="field-part readonly">
+                                                            <input type="text" :value="product.COUPON_CODE" readonly disabled />
+                                                        </div>
+                                                        <div class="apply-btn" v-if="!isCouponAppliedOnProduct(product)">
+                                                            <button @click="applyProductCoupon(product)">
+                                                                {{ $t("apply") }}
+                                                            </button>
+                                                        </div>
+                                                        <div class="remove-btn" v-if="isCouponAppliedOnProduct(product)">
+                                                            <button @click="removeProductCoupon(product)">
+                                                                {{ $t("remove") }}
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                    <div class="after-coupon-price">
+                                                        <!-- Show expired message without badge when coupon is expired -->
+                                                        <div v-if="isProductCouponExpired(product)" class="price-wrapper after-coupon-badge">
+                                                            <div class="expire-text">
+                                                                {{ $t("couponExpired") }}
+                                                            </div>
+                                                        </div>
+                                                        <!-- Show normal badge with price when coupon is valid and applied -->
+                                                        <div class="price-wrapper after-coupon-badge"
+                                                            v-else-if="hasProductCoupon(product) && isCouponAppliedOnProduct(product)">
+                                                            <div class="price">
+                                                                <img src="../../assets/images/pharmacy/Riyal_red.svg" alt="" />
+                                                                {{ formatProductPrice(product.PRICE_AFTER_COUPON) }}
+                                                            </div>
+                                                            <div class="after-coupon-text">
+                                                                {{ $t("after-coupon") }}
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
                                             </template>
                                         </div>
                                     </div>
@@ -342,7 +378,8 @@ export default {
             selectedMarker: null,
             pickupDistanceLimit: 0,
             cartTimeout: null,
-            OFFER_TYPES: OFFER_TYPES
+            OFFER_TYPES: OFFER_TYPES,
+            freeProductLoading: false
         }
     },
     methods: {
@@ -354,6 +391,7 @@ export default {
             "setOrderMode",
             "setUserLocation"
         ]),
+        ...mapActions("user", ["toggleAuthDialog"]),
         doesSpecialProductsExistAgainstFreeProduct(product) {
             return this.products.some(p => p.FREE_PRODUCT_ID === product.PRODUCT_ID);
         },
@@ -1009,6 +1047,104 @@ export default {
                 scaledSize: new google.maps.Size(30, 30)
             };
         },
+        goToFreeProductDetail(id) {
+            this.$router.push({
+                name: 'Product Detail',
+                query: { id }
+            })
+        },
+        addDiscountProductToCart(product) {
+            this.freeProductLoading = true;
+            const body = {
+                QUANTITY: 1,
+                PRODUCT_ID: product.FREE_PRODUCT_ID,
+            }
+
+            EPharmacyService.addToCart(body).then((resp) => {
+                const { status = false, data = {} } = resp.data || {};
+                if (status) {
+                    this.setCart(data.count);
+                    this.getCartByBranchId(this.currentCartBranchId);
+                }
+            }).catch(() => this.freeProductLoading = false);
+        },
+        isCouponAlreadyUsed(product) {
+            return product.COUPON_IS_ALREADY_USED;
+        },
+        isProductCouponExpired(product) {
+            return !this.hasProductCoupon(product) && product.CART_COUPON_ID;
+        },
+        locallyApplyProductCoupon(product) {
+            product.CART_COUPON_ID = product.COUPON_ID;
+            product.CART_COUPON_NAME = product.COUPON_NAME;
+            product.CART_COUPON_CODE = product.COUPON_CODE;
+            product.CART_COUPON_DISCOUNT = product.COUPON_DISCOUNT;
+            product.CART_COUPON_TYPE = product.COUPON_TYPE;
+            product.CART_COUPON_START_DATE = product.COUPON_START_DATE;
+            product.CART_COUPON_END_DATE = product.COUPON_END_DATE;
+            product.CART_COUPON_MAX_USERS = product.COUPON_MAX_USERS;
+            product.CART_COUPON_USED_COUNT = product.COUPON_USED_COUNT;
+        },
+        locallyRemoveProductCoupon(product) {
+            product.CART_COUPON_ID = null;
+            product.CART_COUPON_NAME = null;
+            product.CART_COUPON_CODE = null;
+            product.CART_COUPON_DISCOUNT = null;
+            product.CART_COUPON_TYPE = null;
+            product.CART_COUPON_START_DATE = null;
+            product.CART_COUPON_END_DATE = null;
+            product.CART_COUPON_MAX_USERS = null;
+            product.CART_COUPON_USED_COUNT = null;
+        },
+        hasProductCoupon(product) {
+            return !this.isCouponAlreadyUsed(product) && product.COUPON_ID
+        },
+        isCouponAppliedOnProduct(product) {
+            return product.CART_COUPON_ID && !this.isProductCouponExpired(product);
+        },
+        applyProductCoupon(product) {
+            if (!userService.isAuthenticatedUser()) {
+                this.toggleAuthDialog();
+            } else {
+                if (this.isPreOrderItem(product)) {
+                    this.locallyApplyProductCoupon(product);
+                } else {
+                    const body = {
+                        COUPON_CODE: product.COUPON_CODE || product.CART_COUPON_CODE,
+                        PRODUCT_ID: product.PRODUCT_ID
+                    }
+                    EPharmacyService.applyCoupon(body).then((resp) => {
+                        const { status } = resp.data;
+                        if (status) {
+                            this.locallyApplyProductCoupon(product);
+                            this.successToast(this.$t('couponApplied'));
+                            this.getCartByBranchId(this.currentCartBranchId);
+                        }
+                    })
+                }
+            }
+        },
+        removeProductCoupon(product) {
+            if (!userService.isAuthenticatedUser()) {
+                this.toggleAuthDialog();
+            } else {
+                if (this.isPreOrderItem(product)) {
+                    this.locallyRemoveProductCoupon(product);
+                } else {
+                    const body = {
+                        PRODUCT_ID: product.PRODUCT_ID
+                    }
+                    EPharmacyService.removeCoupon(body).then((resp) => {
+                        const { status } = resp.data;
+                        if (status) {
+                            this.locallyRemoveProductCoupon(product);
+                            this.successToast(this.$t('couponRemoved'));
+                            this.getCartByBranchId(this.currentCartBranchId);
+                        }
+                    })
+                }
+            }
+        },
     },
     computed: {
         isPreOrderCase() {
@@ -1168,6 +1304,33 @@ export default {
 
                 if (!product["STOCK_VAT_AMOUNT"]) {
                     product["STOCK_VAT_AMOUNT"] = 0;
+                }
+
+                product["PRE_PRODUCT_COUPON_AFTER_DISCOUNT_AMOUNT"] = product["TOTAL_PRICE_AFTER_DISCOUNT"] - product['STOCK_VAT_AMOUNT'];
+
+                product['PRICE_AFTER_COUPON'] = product["TOTAL_PRICE_AFTER_DISCOUNT"];
+
+                if (this.isCouponAppliedOnProduct(product) && !this.isProductCouponExpired(product)) {
+                    let priceAfterCoupon = product.PRE_PRODUCT_COUPON_AFTER_DISCOUNT_AMOUNT;
+                    let couponDiscount = product.CART_COUPON_DISCOUNT;
+                    const couponType = product.CART_COUPON_TYPE;
+                    if (couponType === 'percentage') {
+                        couponDiscount = (priceAfterCoupon * (couponDiscount / 100));
+                    }
+                    priceAfterCoupon -= couponDiscount;
+
+                    product['PRICE_AFTER_COUPON'] = priceAfterCoupon;
+                    product['PRODUCT_COUPON_DISCOUNT_AMOUNT'] = couponDiscount;
+                    const stockVatAmount =
+                        (product.STOCK_VAT_PERCENTAGE ? product.STOCK_VAT_PERCENTAGE / 100
+                            : 0) * priceAfterCoupon;
+                    product['PRICE_AFTER_COUPON'] += stockVatAmount;
+                    product["STOCK_VAT_AMOUNT"] = stockVatAmount;
+                }
+
+                if (product.PRICE_AFTER_COUPON < 0) {
+                    product.PRICE_AFTER_COUPON = 0;
+                    product['PRODUCT_COUPON_DISCOUNT_AMOUNT'] = product["PRE_PRODUCT_COUPON_AFTER_DISCOUNT_AMOUNT"];
                 }
 
                 return product;
@@ -1447,6 +1610,132 @@ export default {
                         span.strike {
                             text-decoration: line-through;
                             color: rgb(196, 189, 189);
+                        }
+                    }
+
+                    .product-coupon-field {
+                        margin-top: 0.5em;
+                        width: 100%;
+
+                        .field-container {
+                            width: 100%;
+                            display: flex;
+                            align-items: center;
+                            gap: 10px;
+
+                            .field-part {
+                                flex: 1;
+                                height: 45px;
+                                border: 1px solid #e2e8f0;
+                                padding: 0.1em 0.1em 0.1em 1em;
+                                border-radius: 10px;
+
+                                &.readonly {
+                                    border: 1px dashed #e2e8f0;
+                                    background: #f9f9f9;
+                                    cursor: not-allowed;
+                                }
+
+                                input {
+                                    border: none;
+                                    outline: none;
+                                    width: 100%;
+                                    height: 100%;
+                                    background: transparent;
+                                    color: #1c1c27;
+                                    font-size: 14px;
+                                    border-radius: 10px;
+
+                                    &:read-only {
+                                        cursor: not-allowed;
+                                    }
+                                }
+                            }
+
+                            .apply-btn {
+                                button {
+                                    text-transform: uppercase;
+                                    background: #6AB654;
+                                    font-size: 14px;
+                                    font-weight: 400;
+                                    border-radius: 10px;
+                                    width: 110px;
+                                    height: 45px;
+                                    border: none;
+                                    outline: none;
+                                    color: white;
+                                    cursor: pointer;
+                                }
+                            }
+
+                            .remove-btn {
+                                button {
+                                    text-transform: uppercase;
+                                    background: #B900001A;
+                                    font-size: 14px;
+                                    font-weight: 400;
+                                    border-radius: 10px;
+                                    width: 110px;
+                                    height: 45px;
+                                    border: 1px solid #B90000;
+                                    outline: none;
+                                    color: #B90000;
+                                    cursor: pointer;
+                                }
+                            }
+                        }
+
+                        .after-coupon-price {
+                            margin-top: 0.5em;
+
+                            .price-wrapper {
+                                display: flex;
+                                align-items: center;
+                                gap: 0.5em;
+
+                                &.after-coupon-badge {
+                                    background: #DB2D2D1A;
+                                    padding: 2px 8px;
+                                    border-radius: 4px;
+                                    align-items: center;
+                                    width: max-content;
+                                }
+
+                                .price {
+                                    font-size: 18px;
+                                    font-weight: 400;
+                                    color: #DB2D2D;
+                                    display: flex;
+                                    align-items: center;
+                                    gap: 6px;
+
+                                    img {
+                                        width: 15px;
+                                        height: 16px;
+                                    }
+                                }
+
+                                .after-coupon-text {
+                                    color: #DB2D2D;
+                                    font-size: 12px;
+                                    font-weight: 400;
+                                    white-space: nowrap;
+                                    border-left: 1px solid #DB2D2D;
+                                    padding-left: 0.5em;
+                                    display: flex;
+                                    align-items: center;
+                                }
+
+                                .expire-text {
+                                    color: #DB2D2D;
+                                    font-size: 12px;
+                                    font-weight: 400;
+                                    white-space: nowrap;
+                                    padding-left: 0.5em;
+                                    display: flex;
+                                    align-items: center;
+                                }
+                            }
                         }
                     }
                 }
