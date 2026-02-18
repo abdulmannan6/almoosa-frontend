@@ -138,7 +138,7 @@
                                 </template>
                                 <div class="product-price">
                                     <span dir="ltr"><img src="../../assets/images/pharmacy/riyal-green.svg" /> {{
-                                        formatProductPrice(product.ACTUAL_PRICE_PER_UNIT + product.VAT_AMOUNT) }}</span>
+                                        formatProductPrice(product.ACTUAL_TOTAL_PRICE + product.VAT_AMOUNT) }}</span>
                                     <template v-if="hasSomeDiscount(product)">
                                         <span class="obselete"> {{ formatProductPrice(product.ACTUAL_TOTAL_PRICE)
                                             }}</span>
