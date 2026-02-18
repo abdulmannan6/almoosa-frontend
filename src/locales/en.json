@@ -26,6 +26,8 @@
     "forgotPassword": "Forgot Password?",
     "proceedWithMRN": "Proceed with MRN",
     "proceedWithSaudiId": "Proceed with Saudi ID",
+    "proceedWithPhone": "Proceed with Phone Number",
+    "enterPhoneNumber": "Enter Phone Number",
     "proceedWithNationalId": "Proceed with National ID",
     "proceedWithIqamaId": "Proceed with Iqama ID",
     "enterLoginId": "Enter the ID Number",
