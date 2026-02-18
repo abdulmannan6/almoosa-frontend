@@ -489,7 +489,8 @@ export default {
       ],
       cartCouponReserveInterval: null,
       cartCouponReserveTimestamp: '',
-      cartCouponReserveTimer: null
+      cartCouponReserveTimer: null,
+      couponReserveMinutes: 0
     };
   },
   methods: {
@@ -669,9 +670,9 @@ export default {
     hasProductCoupon(product) {
       return !this.isCouponAlreadyUsed(product) && product.COUPON_ID
     },
-    isCouponAppliedOnProduct(product) {
-      return product.CART_COUPON_ID && !this.isProductCouponExpired(product);
-    },
+    // isCouponAppliedOnProduct(product) {
+    //   return product.CART_COUPON_ID && !this.isProductCouponExpired(product);
+    // },
     isProductCouponAppliedOnAnyProduct() {
       return this.cartProducts.some(i => this.isCouponAppliedOnProduct(i));
     },
@@ -997,21 +998,59 @@ export default {
     isBuyXGetXOffer(product) {
       return product.OFFER_TYPE.match(/^BUY_(\d+)_GET_(\d+)$/)
     },
+    canIncreaseProductQuantity(product) {
+      if (this.isBundleOffer(product)) {
+        if (this.areBuyAndFreeProductsSame(product)) {
+          return product.STOCK_QUANTITY >= (product.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY + product.OFFER_PRODUCT_FREE_PRODUCT_QUANTITY)
+        } else {
+          return (product.STOCK_QUANTITY >= product.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY) && (product.FREE_PRODUCT_STOCK_QUANTITY >= product.OFFER_PRODUCT_FREE_PRODUCT_QUANTITY);
+        }
+      } else {
+        return (product.STOCK_QUANTITY || 0) > 0;
+      }
+    },
+    areBuyAndFreeProductsSame(product) {
+      return product.BUY_PRODUCT_ID === product.FREE_PRODUCT_ID
+    },
     getCart() {
-      // const orderMode = userService.getOrderMode();
-      // const branch = userService.getDeliveryBranch();
       let query = this.getPersonalizeQuery();
-      // if (branch && orderMode === DELIVERY_TYPES.PICKUP) {
-      //   query = `?branchIds=${branch.ID}`;
-      // }
+      this.isLoading = true;
       EPharmacyService.getCart(query).then((resp) => {
         const { status, data = null } = resp.data;
         if (status && data) {
           let products = data.items;
+          this.couponReserveMinutes = products[0].VALID_FOR_MINUTES;
+          let count = 0;
+          products.forEach((product) => {
+            count += product.CART_QUANTITY;
+          })
+          this.setCart(count);
           this.setMyCart(products);
+          products.sort((a, b) => {
+            const aId = a.OFFER_ID || -Infinity;
+            const bId = b.OFFER_ID || -Infinity;
+            return bId - aId;
+          })
           this.products = products.map((product) => {
             product.CART_COUNT = product.CART_QUANTITY;
-            product.STOCK_QUANTITY -= product.CART_COUNT;
+            if (this.isBundleOffer(product)) {
+              product.PRODUCT_IS_NO_STOCK = product.PRODUCT_IS_NO_STOCK || product.FREE_PRODUCT_IS_NO_STOCK;
+              if (!this.canIncreaseProductQuantity(product)) {
+                product.PRODUCT_IS_NO_STOCK = 1;
+              }
+              for (let i = 0; i < product.CART_COUNT; i++) {
+                let buyQuantityToDecrease = product.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY;
+                let freeQuantityToDecrease = product.OFFER_PRODUCT_FREE_PRODUCT_QUANTITY;
+                if (this.areBuyAndFreeProductsSame(product)) {
+                  const collectiveQuantity = buyQuantityToDecrease + freeQuantityToDecrease;
+                  buyQuantityToDecrease = freeQuantityToDecrease = collectiveQuantity;
+                }
+                product.STOCK_QUANTITY -= buyQuantityToDecrease;
+                product.FREE_PRODUCT_STOCK_QUANTITY -= freeQuantityToDecrease;
+              }
+            } else {
+              product.STOCK_QUANTITY -= product.CART_COUNT;
+            }
             return product;
           });
           if (!this.products.length) {
@@ -1276,7 +1315,7 @@ export default {
           this.order.couponDetail = data.COUPON;
           this.setOrderData(this.order);
           // this.updateCartCouponReserveInterval();
-        }else{
+        } else {
           this.order.couponDetail = null;
           this.setOrderData(this.order);
         }
@@ -1740,7 +1779,49 @@ export default {
       return product.PRODUCT_IS_NO_STOCK || product.IS_NO_STOCK;
     },
     isCouponAppliedOnProduct(product) {
-      return product.CART_COUPON_ID !== null && product.CART_COUPON_ID !== undefined;
+      if (!product.CART_COUPON_ID) {
+        return false;
+      } else {
+        const isExpired = this.getCouponReservationStatus(product.CART_COUPON_RESERVATION_RESERVED_AT).expired;
+        return product.CART_COUPON_ID && !isExpired;
+      }
+    },
+    getCouponReservationStatus(utcDateString) {
+      const originalDate = new Date(utcDateString);
+      const updatedDate = new Date(originalDate);
+      updatedDate.setMinutes(
+        updatedDate.getMinutes() + this.couponReserveMinutes
+      );
+
+      // Current local time
+      const now = new Date();
+
+      // Compare
+      const isExpired = now > updatedDate;
+
+      let remainingTime = "00:00:00";
+
+      if (!isExpired) {
+        const diffInMs = updatedDate.getTime() - now.getTime();
+
+        const totalSeconds = Math.floor(diffInMs / 1000);
+
+        const hours = Math.floor(totalSeconds / 3600);
+        const minutes = Math.floor((totalSeconds % 3600) / 60);
+        const seconds = totalSeconds % 60;
+
+        // Zero padding
+        const formattedHours = String(hours).padStart(2, "0");
+        const formattedMinutes = String(minutes).padStart(2, "0");
+        const formattedSeconds = String(seconds).padStart(2, "0");
+
+        remainingTime = `${formattedHours}:${formattedMinutes}:${formattedSeconds}`;
+      }
+
+      return {
+        expired: isExpired,
+        remainingTime // e.g. "01:30:59"
+      };
     },
     populateOrderMode() {
       const orderMode = userService.getOrderMode();
@@ -2083,14 +2164,13 @@ export default {
       let totalAmountExcelVat = 0;
       let totalVatAmount = 0;
       let couponDiscount = 0;
-      // let productCouponDiscount = 0;
-
       this.cartProducts.forEach((product) => {
         let { PRE_PRODUCT_COUPON_AFTER_DISCOUNT_AMOUNT = 0, STOCK_VAT_AMOUNT = 0 } = product;
+        console.log(STOCK_VAT_AMOUNT, 'stock vat amount in delivery method');
         totalAmountExcelVat += PRE_PRODUCT_COUPON_AFTER_DISCOUNT_AMOUNT;
         totalVatAmount += STOCK_VAT_AMOUNT;
+        console.log(totalVatAmount, 'totalVatAmount in delivery method')
       });
-
       this.paymentSummary.subTotalExcelVat.amount = totalAmountExcelVat;
       this.paymentSummary.subTotalInclVat.amount =
         totalVatAmount + totalAmountExcelVat;
@@ -2098,7 +2178,6 @@ export default {
       this.paymentSummary.totalAmount.amount =
         totalVatAmount + totalAmountExcelVat;
       this.totalAmountWithoutCoupon = this.paymentSummary.totalAmount.amount;
-
       if (this.isCouponApplied()) {
         let totalCartAmount = 0;
         this.cartProducts.forEach((product) => {
@@ -2187,21 +2266,21 @@ export default {
       }));
       array.pop();
 
-      // Show coupon discount if either cart coupon or product coupon is applied (or both)
-      const hasCartCoupon = this.isCouponApplied();
-      const hasProductCoupon = this.cartProducts.some(product =>
-        this.isCouponAppliedOnProduct(product)
-      );
+      // // Show coupon discount if either cart coupon or product coupon is applied (or both)
+      // const hasCartCoupon = this.isCouponApplied();
+      // const hasProductCoupon = this.cartProducts.some(product =>
+      //   this.isCouponAppliedOnProduct(product)
+      // );
 
-      array = array.filter(item => {
-        if (item.title === 'couponDiscount') {
-          // Show coupon discount if amount > 0 and either cart or product coupon is applied
-          if (item.amount <= 0 || (!hasCartCoupon && !hasProductCoupon)) {
-            return false;
-          }
-        }
-        return true;
-      });
+      // array = array.filter(item => {
+      //   if (item.title === 'couponDiscount') {
+      //     // Show coupon discount if amount > 0 and either cart or product coupon is applied
+      //     if (item.amount <= 0 || (!hasCartCoupon && !hasProductCoupon)) {
+      //       return false;
+      //     }
+      //   }
+      //   return true;
+      // });
 
       return array;
     },
