@@ -237,7 +237,7 @@
         </div>
       </div>
       <div class="cart-right">
-        <div class="prescription-section" v-if="isPrescriptionRequired">
+        <div class="prescription-section" v-if="isPrescriptionRequired && (!productId || (productId && !showPaymentSection))">
           <div class="presc-header">
             <div class="left">
               <div class="heading">
@@ -636,6 +636,10 @@ export default {
       return userService.isAuthenticatedUser() && (!this.productId || (this.productId && !this.showPaymentSection));
     },
     proceedToPreorderPayment() {
+      if (this.isPrescriptionRequired && !this.order.prescriptions.length) {
+        this.warningToast(this.$t("prescriptionRequired"));
+        return;
+      }
       this.showPaymentSection = true;
     },
     proceedToPreorderCoupon() {
@@ -971,7 +975,9 @@ export default {
         }
         if (!this.isAnyProductOutOfStock()) {
           if (!this.isAnyProductQuantityExceedsStock()) {
-            if (this.isPrescriptionRequired && !this.order.prescriptions.length) {
+            // Prescription validation for preorder items is handled in proceedToPreorderPayment
+            // For non-preorder items, validate prescription here
+            if (!this.productId && this.isPrescriptionRequired && !this.order.prescriptions.length) {
               this.warningToast(this.$t("prescriptionRequired"));
             } else {
               this.createOrder();
