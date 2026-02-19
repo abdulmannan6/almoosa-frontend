@@ -138,14 +138,14 @@
                                 </template>
                                 <div class="product-price">
                                     <span dir="ltr"><img src="../../assets/images/pharmacy/riyal-green.svg" /> {{
-                                        formatProductPrice(product.ACTUAL_PRICE_PER_UNIT) }}</span>
+                                        formatProductPrice(product.ACTUAL_TOTAL_PRICE + product.VAT_AMOUNT) }}</span>
                                     <template v-if="hasSomeDiscount(product)">
                                         <span class="obselete"> {{ formatProductPrice(product.ACTUAL_TOTAL_PRICE)
                                             }}</span>
                                     </template>
                                 </div>
                                 <div class="product-coupon-field" v-if="hasProductCoupon(product)">
-                                    <div class="field-container">
+                                    <div class="field-container">  
                                         <div class="field-part readonly">
                                             <input type="text" :value="product.COUPON_CODE || ''"
                                                 readonly disabled />
@@ -1204,70 +1204,108 @@ export default {
             }
             return this.order.PAYMENT_GATEWAY;
         },
-        summary() {
-            const summaryItems = [...this.summaryItems.map(i => ({ ...i }))];
+
+     summary() {
+    const summaryItems = [...this.summaryItems.map(i => ({ ...i }))];
+
+    const subtotalExclVat = Number(this.order.exclusiveVat) || 0;
+    const subtotalInclVat = Number(this.order.includingVat) || 0;
+    const totalVat = Number(this.order.totalVat) || 0;
+    const couponDiscount = Number(this.order.totalCouponDiscount) || 0;
+    const shippingCharges = Number(this.order.shippingCharges) || 0;
+
+    // Assign values according to your summaryItems order
+    summaryItems[0].amount = subtotalExclVat;      // Subtotal Excl VAT
+    summaryItems[1].amount = subtotalInclVat;      // Subtotal Incl VAT
+    summaryItems[2].amount = totalVat;             // Total VAT
+    summaryItems[3].amount = couponDiscount;       // Coupon
+    summaryItems[4].amount = shippingCharges;      // Shipping
+
+    // Remove coupon row if zero
+    if (!couponDiscount) {
+        const index = summaryItems.findIndex(i => i.title === 'Coupon Discount');
+        if (index !== -1) summaryItems.splice(index, 1);
+    }
+
+    // Remove fast shipping row if not exists (if you still have it)
+    if (!this.order.fastShippingCharges) {
+        summaryItems.splice(5, 1);
+    }
+
+    // Format amounts
+    return summaryItems.map(i => ({
+        ...i,
+        amount: this.formatProductPrice(i.amount)
+    }));
+}
+,
+
+
+
+        // summary() {
+        //     const summaryItems = [...this.summaryItems.map(i => ({ ...i }))];
             
-            // Calculate subtotals from items (same as cart calculation)
-            // Price after offers but before coupon = TOTAL_PRICE + COUPON_DISCOUNT_APPLIED
-            let totalAmountExcelVat = 0;
-            let totalVatAmount = 0;
+        //     // Calculate subtotals from items (same as cart calculation)
+        //     // Price after offers but before coupon = TOTAL_PRICE + COUPON_DISCOUNT_APPLIED
+        //     let totalAmountExcelVat = 0;
+        //     let totalVatAmount = 0;
             
-            if (this.order.ITEMS && this.order.ITEMS.length > 0) {
-                this.order.ITEMS.forEach((item) => {
-                    // Price after offer but before coupon = Final price + coupon discount applied
-                    const priceAfterOfferBeforeCoupon = (item.TOTAL_PRICE || 0) + (item.COUPON_DISCOUNT_APPLIED || 0);
-                    const itemVatAmount = item.VAT_AMOUNT || 0;
+        //     if (this.order.ITEMS && this.order.ITEMS.length > 0) {
+        //         this.order.ITEMS.forEach((item) => {
+        //             // Price after offer but before coupon = Final price + coupon discount applied
+        //             const priceAfterOfferBeforeCoupon = (item.TOTAL_PRICE || 0) + (item.COUPON_DISCOUNT_APPLIED || 0);
+        //             const itemVatAmount = item.VAT_AMOUNT || 0;
                     
-                    // Add to totals (same calculation as cart)
-                    totalAmountExcelVat += priceAfterOfferBeforeCoupon - itemVatAmount;
-                    totalVatAmount += itemVatAmount;
-                });
-            } else {
-                // Fallback: use ACTUAL_AMOUNT if items not available
-                totalAmountExcelVat = this.order.ACTUAL_AMOUNT - this.order.VAT_AMOUNT;
-                totalVatAmount = this.order.VAT_AMOUNT;
-            }
+        //             // Add to totals (same calculation as cart)
+        //             totalAmountExcelVat += priceAfterOfferBeforeCoupon - itemVatAmount;
+        //             totalVatAmount += itemVatAmount;
+        //         });
+        //     } else {
+        //         // Fallback: use ACTUAL_AMOUNT if items not available
+        //         totalAmountExcelVat = this.order.ACTUAL_AMOUNT - this.order.VAT_AMOUNT;
+        //         totalVatAmount = this.order.VAT_AMOUNT;
+        //     }
             
-            // Subtotal (Excel. VAT) = Price after offers, before coupon, without VAT
-            summaryItems[0].amount = totalAmountExcelVat;
+        //     // Subtotal (Excel. VAT) = Price after offers, before coupon, without VAT
+        //     summaryItems[0].amount = totalAmountExcelVat;
             
-            // Subtotal (Incl. VAT) = Price after offers, before coupon, with VAT
-            summaryItems[1].amount = totalVatAmount + totalAmountExcelVat;
+        //     // Subtotal (Incl. VAT) = Price after offers, before coupon, with VAT
+        //     summaryItems[1].amount = totalVatAmount + totalAmountExcelVat;
             
-            // Total VAT
-            summaryItems[2].amount = totalVatAmount;
+        //     // Total VAT
+        //     summaryItems[2].amount = totalVatAmount;
             
-            summaryItems[3].amount = this.order.COUPON_DISCOUNT;
+        //     summaryItems[3].amount = this.order.COUPON_DISCOUNT;
             
-            summaryItems[4].amount = this.order.SHIPPING_CHARGES
-            // summaryItems[5].amount = this.order.FAST_SHIPPING_CHARGES;
+        //     summaryItems[4].amount = this.order.SHIPPING_CHARGES
+        //     // summaryItems[5].amount = this.order.FAST_SHIPPING_CHARGES;
 
-            // if (this.isDeliveryOrder()) {
-            //     if (this.order.TOTAL_DISTANCE > this.order.DELIVERY_BASE_DISTANCE) {
-            //         let deliveryAmount = this.order.SHIPPING_CHARGES;
-            //         const rem = this.order.TOTAL_DISTANCE - this.order.DELIVERY_BASE_DISTANCE;
-            //         const div = Math.ceil(rem / this.order.DELIVERY_EXTRA_DISTANCE_RATE);
-            //         deliveryAmount += div * this.order.DELIVERY_EXTRA_AMOUNT;
-            //         summaryItems[4].amount = deliveryAmount;
-            //     }
-            // }
-            if (!this.order.FAST_SHIPPING_CHARGES) summaryItems.splice(5, 1)
+        //     // if (this.isDeliveryOrder()) {
+        //     //     if (this.order.TOTAL_DISTANCE > this.order.DELIVERY_BASE_DISTANCE) {
+        //     //         let deliveryAmount = this.order.SHIPPING_CHARGES;
+        //     //         const rem = this.order.TOTAL_DISTANCE - this.order.DELIVERY_BASE_DISTANCE;
+        //     //         const div = Math.ceil(rem / this.order.DELIVERY_EXTRA_DISTANCE_RATE);
+        //     //         deliveryAmount += div * this.order.DELIVERY_EXTRA_AMOUNT;
+        //     //         summaryItems[4].amount = deliveryAmount;
+        //     //     }
+        //     // }
+        //     if (!this.order.FAST_SHIPPING_CHARGES) summaryItems.splice(5, 1)
 
-            // Hide coupon discount if it's 0
-            if (!this.order.COUPON_DISCOUNT) {
-                const couponIndex = summaryItems.findIndex(item => item.title === 'Coupon Discount');
-                if (couponIndex !== -1) {
-                    summaryItems.splice(couponIndex, 1);
-                }
-            }
+        //     // Hide coupon discount if it's 0
+        //     if (!this.order.COUPON_DISCOUNT) {
+        //         const couponIndex = summaryItems.findIndex(item => item.title === 'Coupon Discount');
+        //         if (couponIndex !== -1) {
+        //             summaryItems.splice(couponIndex, 1);
+        //         }
+        //     }
 
-            summaryItems.map(i => {
-                i.amount = this.formatProductPrice(i.amount);
-                return i;
-            })
+        //     summaryItems.map(i => {
+        //         i.amount = this.formatProductPrice(i.amount);
+        //         return i;
+        //     })
 
-            return summaryItems;
-        },
+        //     return summaryItems;
+        // },
         showReviewBtn() {
             const statuses = [
                 ORDER_STATUSES.DELIVERED,
