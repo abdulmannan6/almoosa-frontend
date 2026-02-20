@@ -17,8 +17,47 @@
         <span class="chev" aria-hidden="true" v-if="canOpenOrderModeDialog()"></span>
       </div>
     </div>
-    <div class="middle-section">
-      <div class="search-field-wrapper">
+    <div class="middle-section" ref="searchContainer">
+
+      <div class="search-field-wrapper"  @click.stop>
+        <div class="icon cp" @click="handleSearchIconClick">
+          <img src="../../assets/images/header/white-search.svg" />
+        </div>
+
+        <div class="field">
+          <input type="search" v-model="search" :placeholder="$t(searchFieldPlaceholder)" class="w300"
+            @focus="openSuggestions" @click.stop @keyup.enter="performSearch" />
+        </div>
+      </div>
+
+      <!-- Suggestions Dropdown -->
+      <div class="suggestions-wrapper" v-if="showSuggestions">
+        <!-- <p class="heading">Suggestions</p> -->
+
+        <div class="results-wrapper">
+          <div class="particular-result">
+          <div class="image">
+          <img src="../../assets/images/header/white-search.svg" />
+          </div>
+          <div class="title">
+            <span>result one </span>
+          </div>
+          </div>
+            <div class="particular-result">
+          <div class="image">
+          <img src="../../assets/images/header/white-search.svg" />
+          </div>
+          <div class="title">
+            <span>result two </span>
+          </div>
+          </div>
+          
+        </div>
+      </div>
+
+
+
+      <!-- <div class="search-field-wrapper">
         <div class="icon cp" @click="handleSearch">
           <img src="../../assets/images/header/white-search.svg" />
         </div>
@@ -28,8 +67,8 @@
         </div>
       </div>
       <div class="suggestions-wrapper">
-
-      </div>
+            
+      </div> -->
     </div>
     <div class="right-section">
       <div class="menu-wrapper w200">
@@ -401,6 +440,10 @@ export default {
   name: "Search",
   data() {
     return {
+      search: "",
+      showSuggestions: false,
+
+
       openShippingDialog: false,
       terms: "",
       searchOpen: false,
@@ -470,6 +513,47 @@ export default {
         this.setSupportUnreadCount(count);
       })
     },
+    handleSearchIconClick() {
+      if (this.search.trim()) {
+        this.performSearch();
+      }
+    },
+
+    performSearch() {
+      const paths = ['/pharmacy/brands-listing', '/pharmacy/symptoms-listing', '/pharmacy/categories-listing'];
+      const { pathname } = window.location;
+      let routeNameToNavigate = 'Products Search';
+      if (paths.includes(pathname)) {
+        if (pathname === paths[0]) {
+          routeNameToNavigate = 'Brands Listing';
+        } else if (pathname === paths[1]) {
+          routeNameToNavigate = 'Symptoms Listing';
+        } else if (pathname === paths[2]) {
+          routeNameToNavigate = 'Categories Listing';
+        }
+      }
+      this.$router.push({ name: routeNameToNavigate, query: { search: this.search } });
+    },
+
+    openSuggestions() {
+      console.log("focused")
+      this.showSuggestions = true;
+    },
+
+    handleClickOutsideSearch(event) {
+      if (
+        this.$refs.searchContainer &&
+        !this.$refs.searchContainer.contains(event.target)
+      ) {
+        this.showSuggestions = false;
+      }
+    },
+
+
+
+
+
+
     getShippingLabel() {
       if (this.orderMode == DELIVERY_TYPES.HOME_DELIVERY) {
         return this.$t('homeDelivery');
@@ -541,22 +625,7 @@ export default {
         this.searchFieldPlaceholder = 'search-for-products'
       }
     },
-    handleSearch() {
-      const paths = ['/pharmacy/brands-listing', '/pharmacy/symptoms-listing', '/pharmacy/categories-listing'];
-      const { pathname } = window.location;
-      let routeNameToNavigate = 'Products Search';
-      if (paths.includes(pathname)) {
-        if (pathname === paths[0]) {
-          routeNameToNavigate = 'Brands Listing';
-        } else if (pathname === paths[1]) {
-          routeNameToNavigate = 'Symptoms Listing';
-        } else if (pathname === paths[2]) {
-          routeNameToNavigate = 'Categories Listing';
-        }
-      }
-      this.$router.push({ name: routeNameToNavigate, query: { search: this.search } });
-    },
-    goToOrders() {
+        goToOrders() {
       if (userService.isAuthenticatedUser()) {
         this.navigateTo('My Account');
       } else {
@@ -887,6 +956,10 @@ export default {
     },
   },
   mounted() {
+
+    document.addEventListener("click", this.handleClickOutsideSearch);
+
+
     if (userService.isAuthenticatedUser()) {
       this.getSupportChatUnreadCount();
       this.getOrderChatUnreadCount();
@@ -921,6 +994,8 @@ export default {
   beforeDestroy() {
     this.unsubscribeMessageLitener();
     this.unsubscribeMarkAsReadListener();
+    document.removeEventListener("click", this.handleClickOutsideSearch);
+
   },
   watch: {
     menuItems: function () {
@@ -1043,6 +1118,7 @@ export default {
     display: flex;
     gap: .5em;
     align-items: center;
+    border: 2px solid red($color: #000000);
 
     @media screen and (max-width:415px) {
       height: 44px;
@@ -1066,35 +1142,48 @@ export default {
   .suggestions-wrapper {
     width: 100%;
     height: 300px;
-    background: white;
+     background-color: #2b4e66;
     padding: 1rem;
     position: absolute;
     top: calc(56px);
     left: 0;
     border-radius: 6px;
 
-    .heading{
+    .heading {
       font-size: 16px;
-      color: #1C1C27;
+      color: white;
       font-weight: 400;
     }
 
-    .results-wrapper{
+    .results-wrapper {
       width: 100%;
       display: flex;
       flex-direction: column;
       gap: .5rem;
 
-      .particular-result{
+      .particular-result {
+        display: flex;
+        gap: .5rem;
         width: 100%;
         display: flex;
         gap: .5rem;
         align-items: center;
-        color: black;
-        
+        color: white;
         font-size: 12px;
-        border-bottom: 1px solid gray;
+        border-bottom: 1px solid lightgray;
         padding-bottom: .5rem;
+        .image{
+          width: 18px;
+          img{
+            width: 100%;
+            height: 100%;
+          }
+        }
+        .title{
+          span{
+            font-size: 14px;
+          }
+        }
       }
     }
   }
