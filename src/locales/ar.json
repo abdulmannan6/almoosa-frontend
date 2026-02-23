@@ -785,8 +785,12 @@
     "serviceDetails": "تفاصيل الخدمة",
     "subserviceDetails": "تفاصيل الخدمة الفرعية",
     "bookPackage": "حجز الباقة",
+    "tabPackages": "الباقات",
+    "tabPromotionCodes": "الرموز الترويجية",
+    "tabOffers": "العروض",
     "packageList": "جميع الباقات",
     "bookedPackages": "باقاتي و خدماتي",
+    "offersComingSoon": "قريباً",
     "packagesList": "قائمة الباقات",
     "promotionsList": "قائمة العروض الترويجية"
   },

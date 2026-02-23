@@ -2,7 +2,8 @@
   <div class="doctor-list-container page-body-container standard-width">
     <back-navigation :title="$t('servicesPackages.title')" />
     <div class="row">
-      <div class="col-sm-12" style="--numberOfTabs: 2">
+      <div class="col-sm-12" style="--numberOfTabs: 3">
+        <!-- Promotion carousel (commented out)
         <div
           class="promotions-banner main-banner mt-4"
           v-if="promotionList && promotionList.length"
@@ -62,6 +63,7 @@
             </div>
           </div>
         </div>
+        -->
         <b-card header-tag="div" no-body class="ash-card card-top-navigation">
           <b-card-body>
             <b-tabs
@@ -71,43 +73,192 @@
               @activate-tab="setActiveTab"
             >
               <b-tab
-                :title="$t('servicesPackages.packageList')"
+                :title="$t('servicesPackages.tabPackages')"
                 :active="activeTab == 0"
               >
-                <div class="doctor-card-container">
-                  <template
-                    v-if="
-                      servicesPackagesContent && servicesPackagesContent.length
-                    "
+                <b-tabs
+                  pills
+                  class="packages-pills"
+                  @activate-tab="activePackagesPill = $event"
+                >
+                  <b-tab
+                    :title="$t('servicesPackages.packageList')"
+                    :active="activePackagesPill == 0"
                   >
+                    <div class="doctor-card-container">
+                      <template
+                        v-if="
+                          servicesPackagesContent &&
+                          servicesPackagesContent.length
+                        "
+                      >
+                        <div
+                          class="doctor-card"
+                          v-for="content in servicesPackagesContent"
+                          :key="'doctor-card-' + content.id"
+                        >
+                          <div class="doctor-image">
+                            <img
+                              :src="getImageUrl(content.thumbnail)"
+                              alt="doctor-image"
+                            />
+                          </div>
+                          <div class="doctor-name">
+                            {{ content[getLocaleKey("title")] }}
+                          </div>
+                          <div class="doctor-speciality">
+                            {{ content[getLocaleKey("description")] }}
+                          </div>
+                          <div class="doctor-name direction-ltr mt-auto mb-3">
+                            <img
+                              class="dark-symbol-sm"
+                              :src="getImageUrl(dark_symbol)"
+                              alt=""
+                            />
+                            {{ translateNumber(content.price) }}
+                          </div>
+                          <button
+                            class="btn btn-primary make-appointment"
+                            @click="setSelectedContent(content)"
+                          >
+                            {{ $t("servicesPackages.viewDetails") }}
+                          </button>
+                        </div>
+                      </template>
+                      <template v-else>
+                        <div class="no-data">{{ $t("noData") }}</div>
+                      </template>
+                    </div>
+                  </b-tab>
+                  <b-tab
+                    :title="$t('servicesPackages.bookedPackages')"
+                    :active="activePackagesPill == 1"
+                  >
+                    <div class="doctor-card-container">
+                      <template
+                        v-if="bookedPackagesList && bookedPackagesList.length"
+                      >
+                        <div
+                          class="doctor-card"
+                          v-for="content in bookedPackagesList"
+                          :key="'doctor-card-' + content.id"
+                          :class="{
+                            partial: content.transaction_status != 'completed',
+                          }"
+                        >
+                          <div class="doctor-image">
+                            <img
+                              :src="getImageUrl(content.package.thumbnail)"
+                              alt="doctor-image"
+                            />
+                          </div>
+                          <div class="doctor-name">
+                            {{ content.package[getLocaleKey("title")] }}
+                          </div>
+                          <div class="doctor-speciality">
+                            {{ content.package[getLocaleKey("description")] }}
+                          </div>
+                          <div class="doctor-name direction-ltr mt-auto">
+                            <img
+                              class="dark-symbol-sm"
+                              :src="getImageUrl(dark_symbol)"
+                              alt=""
+                            />
+                            {{
+                              translateNumber(
+                                content.transaction_status == "completed"
+                                  ? content.amount
+                                  : content.package.price
+                              )
+                            }}
+                          </div>
+                          <div class="doctor-speciality font-secondary">
+                            {{
+                              content.created_at
+                                ? getLongDateAndTimeFromDateUtc(
+                                    content.created_at
+                                  )
+                                : ""
+                            }}
+                          </div>
+                          <button
+                            class="btn btn-primary make-appointment"
+                            @click="setSelectedContent(content, true)"
+                          >
+                            {{ $t("servicesPackages.viewDetails") }}
+                          </button>
+                          <div
+                            class="card-side-banner"
+                            v-if="content.transaction_status != 'completed'"
+                          >
+                            {{ $t("partialBooked") }}
+                          </div>
+                        </div>
+                      </template>
+                      <template v-else>
+                        <div class="no-data">
+                          {{ $t("noData") }}
+                        </div>
+                      </template>
+                    </div>
+                  </b-tab>
+                </b-tabs>
+              </b-tab>
+              <b-tab
+                :title="$t('servicesPackages.tabPromotionCodes')"
+                :active="activeTab == 1"
+              >
+                <div class="doctor-card-container">
+                  <template v-if="promotionList && promotionList.length">
                     <div
-                      class="doctor-card"
-                      v-for="content in servicesPackagesContent"
-                      :key="'doctor-card-' + content.id"
+                      class="doctor-card promotion-code-card"
+                      v-for="promotion in promotionList"
+                      :key="'promo-card-' + promotion.id"
                     >
                       <div class="doctor-image">
                         <img
-                          :src="getImageUrl(content.thumbnail)"
-                          alt="doctor-image"
+                          :src="getImageUrl(promotion.image)"
+                          alt="promotion"
                         />
                       </div>
                       <div class="doctor-name">
-                        {{ content[getLocaleKey("title")] }}
+                        {{ promotion[getLocaleKey("title")] }}
+                      </div>
+                      <div class="doctor-speciality mb-2">
+                        <template v-if="promotion.promo_code">
+                          <strong>
+                            {{ $t("promotions.code") }}:
+                            {{ promotion.promo_code }}
+                          </strong>
+                        </template>
                       </div>
                       <div class="doctor-speciality">
-                        {{ content[getLocaleKey("description")] }}
+                        <template v-if="promotion[getLocaleKey('details')]">
+                          {{ promotion[getLocaleKey("details")] }}
+                        </template>
                       </div>
-                      <div class="doctor-name direction-ltr mt-auto mb-3">
-                        <img
-                          class="dark-symbol-sm"
-                          :src="getImageUrl(dark_symbol)"
-                          alt=""
-                        />
-                        {{ translateNumber(content.price) }}
+                      <div
+                        class="doctor-name direction-ltr mt-auto mb-3 promo-discount-value"
+                      >
+                        <template
+                          v-if="promotion.discount_type === 'percentage'"
+                        >
+                          {{ translateNumber(promotion.discount) }}%
+                          {{ $t("off") }}
+                        </template>
+                        <template v-else>
+                          <img
+                            class="dark-symbol-sm"
+                            :src="getImageUrl(dark_symbol)"
+                            alt=""
+                          />
+                          {{ translateNumber(promotion.discount) }}
+                          {{ $t("off") }}
+                        </template>
                       </div>
                       <button
                         class="btn btn-primary make-appointment"
-                        @click="setSelectedContent(content)"
+                        @click="viewPromotion(promotion)"
                       >
                         {{ $t("servicesPackages.viewDetails") }}
                       </button>
@@ -119,73 +270,13 @@
                 </div>
               </b-tab>
               <b-tab
-                :title="$t('servicesPackages.bookedPackages')"
-                :active="activeTab == 1"
+                :title="$t('servicesPackages.tabOffers')"
+                :active="activeTab == 2"
               >
-                <div class="doctor-card-container">
-                  <template
-                    v-if="bookedPackagesList && bookedPackagesList.length"
-                  >
-                    <div
-                      class="doctor-card"
-                      v-for="content in bookedPackagesList"
-                      :key="'doctor-card-' + content.id"
-                      :class="{
-                        partial: content.transaction_status != 'completed',
-                      }"
-                    >
-                      <div class="doctor-image">
-                        <img
-                          :src="getImageUrl(content.package.thumbnail)"
-                          alt="doctor-image"
-                        />
-                      </div>
-                      <div class="doctor-name">
-                        {{ content.package[getLocaleKey("title")] }}
-                      </div>
-                      <div class="doctor-speciality">
-                        {{ content.package[getLocaleKey("description")] }}
-                      </div>
-                      <div class="doctor-name direction-ltr mt-auto">
-                        <img
-                          class="dark-symbol-sm"
-                          :src="getImageUrl(dark_symbol)"
-                          alt=""
-                        />
-                        {{
-                          translateNumber(
-                            content.transaction_status == "completed"
-                              ? content.amount
-                              : content.package.price
-                          )
-                        }}
-                      </div>
-                      <div class="doctor-speciality font-secondary">
-                        {{
-                          content.created_at
-                            ? getLongDateAndTimeFromDateUtc(content.created_at)
-                            : ""
-                        }}
-                      </div>
-                      <button
-                        class="btn btn-primary make-appointment"
-                        @click="setSelectedContent(content, true)"
-                      >
-                        {{ $t("servicesPackages.viewDetails") }}
-                      </button>
-                      <div
-                        class="card-side-banner"
-                        v-if="content.transaction_status != 'completed'"
-                      >
-                        {{ $t("partialBooked") }}
-                      </div>
-                    </div>
-                  </template>
-                  <template v-else>
-                    <div class="no-data">
-                      {{ $t("noData") }}
-                    </div>
-                  </template>
+                <div class="coming-soon-container">
+                  <span class="coming-soon-text">{{
+                    $t("servicesPackages.offersComingSoon")
+                  }}</span>
                 </div>
               </b-tab>
             </b-tabs>
@@ -215,6 +306,7 @@ export default {
     return {
       servicesPackagesContent: null,
       activeTab: 0,
+      activePackagesPill: 0,
       bookedPackagesList: null,
       promotionList: null,
       light_symbol: {},
@@ -282,7 +374,6 @@ export default {
               this.light_symbol = config.currency.light_symbol;
               this.dark_symbol = config.currency.dark_symbol;
               this.default_symbol = config.currency.default_symbol;
-
             }
           } else {
             this.failureToast(response.data.message);
@@ -405,6 +496,7 @@ export default {
   max-height: 1.4rem;
 }
 
+/* Promotion carousel CSS (commented out)
 ::v-deep .swiper-pagination-bullet-active {
   background: var(--theme-default) !important;
 }
@@ -416,7 +508,47 @@ export default {
   background: white;
   opacity: 1;
 }
+*/
 
+/* Inner pills (Packages List, Booked Packages) stay above cards, not as main tabs */
+.packages-pills {
+  margin-top: 0;
+  ::v-deep .nav-pills {
+    position: relative;
+    top: auto;
+    right: auto;
+    width: auto;
+    margin-bottom: 1rem;
+    gap: 0.25rem;
+    li a {
+      width: auto;
+      min-width: 6rem;
+      height: auto;
+      min-height: 2.5rem;
+      padding: 0.5rem 1rem;
+      font-size: 1rem;
+      border-radius: 0.875rem;
+    }
+  }
+}
+
+.coming-soon-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 22rem;
+  padding: 2rem;
+  background: #fff;
+  .coming-soon-text {
+    font-size: 1.75rem;
+    color: #34495e;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    font-family: inherit;
+  }
+}
+
+/* Promotion carousel CSS (commented out)
 .rtl .swiper-pagination {
   text-align: center;
 }
@@ -432,13 +564,6 @@ export default {
   }
   .swiper-container {
     border-radius: 1.25rem;
-    // .swiper-pagination {
-    //   left: 1rem;
-    //   bottom: 1rem;
-    //   width: -webkit-fit-content;
-    //   width: -moz-fit-content;
-    //   width: fit-content;
-    // }
   }
   .login-dashboard-slide {
     --background-image-url: url("../../assets/images/loader.gif");
@@ -548,7 +673,6 @@ export default {
           font-size: 1rem;
         }
         .promo-code {
-          // background: var(--theme-default);
           padding: 0.25rem 0.5rem;
           border-radius: 0.25rem;
           font-family: monospace;
@@ -557,4 +681,5 @@ export default {
     }
   }
 }
+*/
 </style>

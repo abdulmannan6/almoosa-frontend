@@ -794,8 +794,12 @@
     "serviceDetails": "Service Details",
     "subserviceDetails": "Sub Service Details",
     "bookPackage": "Book Package",
+    "tabPackages": "Packages",
+    "tabPromotionCodes": "Promotion Codes",
+    "tabOffers": "Offers",
     "packageList": "Packages List",
     "bookedPackages": "Booked Packages",
+    "offersComingSoon": "Coming Soon...",
     "packagesList": "Packages List",
     "promotionsList": "Promotions List"
   },
