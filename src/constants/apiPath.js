@@ -332,5 +332,6 @@ export const apiPath = {
         hyperpayPaymentVerify: () => getApiObject('post', `epharmacy/payments/hyperpay/verify`),
         applyCoupon:() => getApiObject('post',`coupons/applyCoupon`),
         removeCoupon:() => getApiObject('post',`coupons/removeCoupon`),
+        getAISuggestions:(query) =>getApiObject('get',`products/suggested`+ query )
     }
-}
+} 

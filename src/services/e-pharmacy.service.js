@@ -61,7 +61,8 @@ export const EPharmacyService = {
   getProductReviews,
   hyperpayPaymentVerify,
   applyCoupon,
-  removeCoupon
+  removeCoupon,
+  getAISuggestions,
 }
 
 
@@ -501,4 +502,10 @@ function removeCoupon(data) {
     url: apiPath.ePharmacy.removeCoupon().url,
     data
   });
+}
+function getAISuggestions( query = '') {
+  return axios({
+    method: apiPath.ePharmacy.getAISuggestions( query).method,
+    url: apiPath.ePharmacy.getAISuggestions(query).url,
+  })
 }
