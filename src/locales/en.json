@@ -64,6 +64,7 @@
     "resetPasswordModalText": "Your password has been reset successfully. Go to your login screen and login with the latest password"
   },
   "register": {
+    "phoneNumberLength": "Enter a valid Phone number.",
     "modal": {
       "title": "Registered Successfully",
       "text": "You have been registered, the submitted information will be reviewed by the hospital and we will get back to you. Meanwhile you can enjoy our pre-login features",
