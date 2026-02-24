@@ -483,11 +483,12 @@ export default {
           icon: "doctor-laptop-svg",
           link: "Find A Specialist",
         },
-        // {
-        //   text: "View Promotions",
-        //   icon: "promotions-svg",
-        //   link: "Promotions",
-        // },
+        {
+          text: "Home HealthCare",
+          icon: "home-healthcare-svg",
+          link: "Find Specialist",
+          param: { method: "home-healthcare" },
+        },
         {
           text: "Check Symptoms",
           icon: "symptom-svg",
