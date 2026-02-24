@@ -1536,5 +1536,6 @@
 "cancellation-reason":"Cancellation Reason",
 "reviewsVCount": "Reviews ({count})",
 "couponExpiresInVTime": "Coupon expires in {time}",
-"removeExpiredCoupons": "Please remove expired coupons"
+"removeExpiredCoupons": "Please remove expired coupons",
+"orderCreatedSuccessfully": "Order Created Successfully"
 }

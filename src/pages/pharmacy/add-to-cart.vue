@@ -240,7 +240,8 @@
         </div>
       </div>
       <div class="cart-right">
-        <div class="prescription-section" v-if="isPrescriptionRequired && (!productId || (productId && !showPaymentSection))">
+        <div class="prescription-section"
+          v-if="isPrescriptionRequired && (!productId || (productId && !showPaymentSection))">
           <div class="presc-header">
             <div class="left">
               <div class="heading">
@@ -444,7 +445,7 @@
                           : `(${$t("sar")} ${voucherCashback})`
                         : ""
                     }} -->
-                    </span>
+                  </span>
                 </div>
                 <div class="item-amount">
                   <span>{{ formatProductPrice(summary.amount) }}</span>
@@ -537,6 +538,12 @@ export default {
           amount: 0,
         },
         couponDiscount: {
+          amount: 0,
+        },
+        payingByWallet: {
+          amount: 0,
+        },
+        remainingAmount: {
           amount: 0,
         },
         totalAmount: {
@@ -652,8 +659,9 @@ export default {
       if (this.isPrescriptionRequired && !this.order.prescriptions.length) {
         this.warningToast(this.$t("prescriptionRequired"));
         return;
+      } else if (this.isWalletAmountEnoughForPayment()) {
+        this.showPaymentSection = true;
       }
-      this.showPaymentSection = true;
     },
     proceedToPreorderCoupon() {
       this.showPaymentSection = false;
@@ -662,7 +670,15 @@ export default {
       return !this.showSelectBranchBtn() && this.showPaymentSection;
     },
     showPaymentMethodSection() {
-      return this.productId && !this.showSelectBranchBtn() && this.showPaymentSection;
+      if (this.productId && !this.showSelectBranchBtn() && this.showPaymentSection) {
+        const partialCase = this.isUserPayingByWallet() && this.order.paymentSubType === 'partial' && +this.paymentSummary.totalAmount.amount > +this.order.customWalletAmount;
+        const fullCase = this.isUserPayingByWallet() && this.order.paymentSubType === 'full' && +this.paymentSummary.totalAmount.amount > +this.userWalletAmount;
+        const canShow = !this.isUserPayingByWallet() || (partialCase || fullCase);
+
+        return canShow;
+      } else {
+        return false;
+      }
     },
     showNextButton() {
       const branch = userService.getDeliveryBranch();
@@ -857,42 +873,21 @@ export default {
       this.currentPaymentMethod = paymentMethod;
     },
     getProductById() {
-      // Get order type and location from user service
-      const orderMode = userService.getOrderMode();
-      const deliveryAddress = userService.getDeliveryAddress();
-      const userLocation = userService.getUserLocation();
-
-      // Build query parameters
-      const queryParams = [];
-
-      // Add order type if available
-      if (orderMode) {
-        queryParams.push(`orderType=${orderMode}`);
-      }
-
-      // Add delivery address location if available
-      if (deliveryAddress && deliveryAddress.LATITUDE && deliveryAddress.LONGITUDE) {
-        queryParams.push(`lat=${deliveryAddress.LATITUDE}`);
-        queryParams.push(`long=${deliveryAddress.LONGITUDE}`);
-      }
-
-      // Add user location if available
-      if (userLocation && userLocation.lat && userLocation.long) {
-        queryParams.push(`userLat=${userLocation.lat}`);
-        queryParams.push(`userLong=${userLocation.long}`);
-      }
-
-      // Add offerId if available
-      if (this.offerId) {
-        queryParams.push(`offerId=${this.offerId}`);
-      }
-
-      const query = queryParams.length > 0 ? `?${queryParams.join('&')}` : "";
+      const query = this.getPersonalizeQuery();
       EPharmacyService.getProductById(this.productId, query).then((resp) => {
         const { status } = resp.data;
         if (status) {
           const product = { ...resp.data.data, CART_COUNT: 1 };
-          product.STOCK_SELLING_PRICE = product.STOCK_SELLING_PRICE ? product.STOCK_SELLING_PRICE : (product.PRODUCT_PRICE || 0);
+          let price = 0;
+          if ((product.STOCK_SELLING_PRICE || 0) > 0) {
+            price = product.STOCK_SELLING_PRICE;
+          } else if ((product.VIEWPRODUCT_CHARGE || 0) > 0) {
+            price = product.VIEWPRODUCT_CHARGE;
+          } else {
+            price = product.PRODUCT_PRICE || 0;
+          }
+          // product.STOCK_SELLING_PRICE = product.STOCK_SELLING_PRICE ? product.STOCK_SELLING_PRICE : (product.PRODUCT_PRICE || 0);
+          product.STOCK_SELLING_PRICE = price;
           product.PRODUCT_IS_NO_STOCK = 0;
           product.PRODUCT_IS_LIMITED_STOCK = 0;
           this.products = [product];
@@ -960,7 +955,7 @@ export default {
         }
       }
       EPharmacyService.createOrder(formData).then((resp) => {
-        const { status } = resp.data;
+        const { status, data = {} } = resp.data;
         if (status) {
           // Handle Tabby payment
           if (this.currentPaymentMethod === "tabby" && resp.data.data.configuration) {
@@ -975,9 +970,12 @@ export default {
             }
           }
 
-          const { checkout_url } = resp.data.data;
+          const { checkout_url, WALLET_PAYMENT = false } = resp.data.data;
           if (checkout_url) {
             window.location.href = checkout_url;
+          } else if (WALLET_PAYMENT) {
+            this.successToast(this.$t('orderCreatedSuccessfully'));
+            this.navigateTo(ROUTE_NAMES.PHARMACY_DASHBOARD);
           }
         }
       });
@@ -1493,13 +1491,6 @@ export default {
       this.order.customWalletAmount = this.order.customWalletAmount || 0;
       this.order = { ...this.order, customWalletAmount: this.order.customWalletAmount };
       if (this.order.paymentType === "wallet") {
-        // if (this.order.paymentSubType === "full") {
-        //   isWalletAmountEnough =
-        //     +this.userWalletAmount >= +this.paymentSummary.totalAmount.amount;
-        //   if (!isWalletAmountEnough) {
-        //     this.warningToast(this.$t("walletAmountNotEnoughForOrder"));
-        //   }
-        // } else
         if (this.order.paymentSubType === "partial") {
           isWalletAmountEnough = this.order.customWalletAmount > 0;
           if (!isWalletAmountEnough) {
@@ -1714,7 +1705,7 @@ export default {
           this.setOrderData(this.order);
           this.order.coupon = "";
           this.updateCartCouponReserveInterval();
-        }else{
+        } else {
           this.order.couponDetail = null;
           this.setOrderData(this.order);
         }
@@ -1793,7 +1784,13 @@ export default {
       })
 
       if (!appliedProductCoupons) this.clearCouponReserveInterval();
-    }
+    },
+    isUserPayingByWallet() {
+      return this.order.paymentSubType === 'full' || this.order.paymentSubType === 'partial';
+    },
+    isPayingByWalletFullAmount() {
+      return this.order.paymentSubType === 'full'
+    },
   },
   computed: {
     ...mapGetters("pharmacy", ["orderData", 'orderMode', 'userLocation', 'deliveryBranch', 'deliveryAddress']),
@@ -1986,18 +1983,19 @@ export default {
       let totalAmountExcelVat = 0;
       let totalVatAmount = 0;
       let couponDiscount = 0;
+      const paymentSummary = JSON.parse(JSON.stringify(this.paymentSummary));
       this.cartProducts.forEach((product) => {
         let { PRE_PRODUCT_COUPON_AFTER_DISCOUNT_AMOUNT = 0, STOCK_VAT_AMOUNT = 0 } = product;
         totalAmountExcelVat += PRE_PRODUCT_COUPON_AFTER_DISCOUNT_AMOUNT;
         totalVatAmount += STOCK_VAT_AMOUNT;
       });
-      this.paymentSummary.subTotalExcelVat.amount = totalAmountExcelVat;
-      this.paymentSummary.subTotalInclVat.amount =
+      paymentSummary.subTotalExcelVat.amount = totalAmountExcelVat;
+      paymentSummary.subTotalInclVat.amount =
         totalVatAmount + totalAmountExcelVat;
-      this.paymentSummary.totalVat.amount = totalVatAmount;
-      this.paymentSummary.totalAmount.amount =
+      paymentSummary.totalVat.amount = totalVatAmount;
+      paymentSummary.totalAmount.amount =
         totalVatAmount + totalAmountExcelVat;
-      this.totalAmountWithoutCoupon = this.paymentSummary.totalAmount.amount;
+      this.totalAmountWithoutCoupon = paymentSummary.totalAmount.amount;
       if (this.isCouponApplied()) {
         let totalCartAmount = 0;
         this.cartProducts.forEach((product) => {
@@ -2016,12 +2014,42 @@ export default {
         })
       }
 
-      this.paymentSummary.totalAmount.amount -= couponDiscount;
-      this.paymentSummary.couponDiscount.amount = couponDiscount;
+      paymentSummary.totalAmount.amount -= couponDiscount;
+      paymentSummary.couponDiscount.amount = couponDiscount;
+
+      if (this.productId) {
+        if (this.isUserPayingByWallet()) {
+          this.order.wallet_amount = this.order.customWalletAmount;
+          if (this.isPayingByWalletFullAmount()) {
+            const orderTotalAmount = paymentSummary.totalAmount.amount;
+            if (this.userWalletAmount >= orderTotalAmount) {
+              this.order.wallet_amount = orderTotalAmount || this.order.wallet_amount;
+            } else {
+              this.order.wallet_amount = this.userWalletAmount || this.order.wallet_amount;
+            }
+          }
+          paymentSummary.payingByWallet.amount = this.order.wallet_amount;
+          paymentSummary.remainingAmount.amount =
+            paymentSummary.totalAmount.amount -
+            paymentSummary.payingByWallet.amount;
+        } else {
+          delete paymentSummary.payingByWallet;
+          delete paymentSummary.remainingAmount;
+        }
+      } else {
+        delete paymentSummary.payingByWallet;
+        delete paymentSummary.remainingAmount;
+      }
+
+      for (let key in paymentSummary) {
+        if (key in this.paymentSummary) {
+          this.paymentSummary[key] = paymentSummary[key];
+        }
+      }
 
       let array = [];
 
-      array = Object.entries(this.paymentSummary).map(([key, value]) => ({
+      array = Object.entries(paymentSummary).map(([key, value]) => ({
         title: key,
         amount: value.amount,
       }));
