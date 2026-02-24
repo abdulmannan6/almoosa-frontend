@@ -1064,7 +1064,7 @@ export default {
         toggleStockComparisonDialog() {
             this.setOpenStockComparisonDialog(!this.openStockComparisonDialog);
         },
-        getPersonalizeQuery() {
+        getPersonalizeQuery(includeSummary = false) {
             let query = '';
             const orderMode = userService.getOrderMode();
             const deliveryAddress = userService.getDeliveryAddress();
@@ -1087,16 +1087,19 @@ export default {
                         query += `&branchIds=${deliveryBranch.ID}`;
                     }
                 }
+
+                if(includeSummary) query += `&includeOrderSummary=1`
             }
 
             return query;
         },
-        getPersonalizeBody() {
-            const body = {};
+        getPersonalizeBody(INCLUDE_ORDER_SUMMARY = 0) {
+            const body = { INCLUDE_ORDER_SUMMARY };
             const orderMode = userService.getOrderMode();
             const deliveryAddress = userService.getDeliveryAddress();
             const branch = userService.getDeliveryBranch();
             if (orderMode) {
+                body['ORDER_MODE'] = orderMode;
                 if (orderMode === DELIVERY_TYPES.HOME_DELIVERY) {
                     if (deliveryAddress) {
                         const { LATITUDE: LAT, LONGITUDE: LONG } = deliveryAddress || {};

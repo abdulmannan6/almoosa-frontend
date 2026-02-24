@@ -182,10 +182,11 @@ function updateCart(id, data) {
   })
 }
 
-function removeFromCart(id) {
+function removeFromCart(id, data) {
   return axios({
     method: apiPath.ePharmacy.removeFromCart(id).method,
-    url: apiPath.ePharmacy.removeFromCart(id).url
+    url: apiPath.ePharmacy.removeFromCart(id).url,
+    data
   })
 }
 
@@ -211,10 +212,10 @@ function getMyDistanceFromPharmacy(data) {
   })
 }
 
-function validateCoupon(code) {
+function validateCoupon(code, query) {
   return axios({
-    method: apiPath.ePharmacy.validateCoupon(code).method,
-    url: apiPath.ePharmacy.validateCoupon(code).url
+    method: apiPath.ePharmacy.validateCoupon(code, query).method,
+    url: apiPath.ePharmacy.validateCoupon(code, query).url
   })
 }
 
@@ -504,9 +505,9 @@ function removeCoupon(data) {
   });
 }
 
-function getCartCoupon(){
+function getCartCoupon(query = ''){
     return axios({
-    method: apiPath.ePharmacy.getCartCoupon().method,
-    url: apiPath.ePharmacy.getCartCoupon().url,
+    method: apiPath.ePharmacy.getCartCoupon(query).method,
+    url: apiPath.ePharmacy.getCartCoupon(query).url,
   });
 }

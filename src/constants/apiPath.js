@@ -284,7 +284,7 @@ export const apiPath = {
         removeFromCart: (id) => getApiObject('delete', 'cart/' + id),
         clearCart: () => getApiObject('delete', 'cart/clear-cart'),
         getCart: (query) => getApiObject('get', 'cart' + query, 'v2'),
-        validateCoupon: (code) => getApiObject('get', 'coupons/' + code),
+        validateCoupon: (code, query) => getApiObject('get', 'coupons/' + code + query),
         getCmsSettings: (query) => getApiObject('get', 'cms-settings' + query),
         createOrder: () => getApiObject('post', 'orders', 'v2'),
         notifyWhenAvailable: (productId) => getApiObject('post', `products/${productId}/notify-when-available`),
@@ -332,6 +332,6 @@ export const apiPath = {
         hyperpayPaymentVerify: () => getApiObject('post', `epharmacy/payments/hyperpay/verify`),
         applyCoupon:() => getApiObject('post',`coupons/applyCoupon`),
         removeCoupon:() => getApiObject('post',`coupons/removeCoupon`),
-        getCartCoupon:() => getApiObject('get',`coupons/cart/applied`),
+        getCartCoupon:(query) => getApiObject('get',`coupons/cart/applied` + query),
     }
 }
