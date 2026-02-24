@@ -181,6 +181,29 @@
 
 
 
+           <div class="option-category">
+            <div class="heading">
+              <span>{{ $t("Add Attachment") }}</span>
+              <span>{{ isOrderModePickup() ? $t('pickup-image-optional') : $t('delivery-image-optional') }}</span>
+            </div>
+            <div class="options-wrapper w200">
+             <div class=" textarea-option">
+                <div class="radio-field">
+                  <img src="" alt="">
+                </div>
+                <div class="radio-field">
+                  <input type="file" accept="image/*" @change="onPickupDeliveryImageChange($event)" />
+                </div>
+                <div class="image-preview" v-if="pickupDeliveryImagePreview" >
+                  <img :src="pickupDeliveryImagePreview" alt="preview"  />
+                  <button type="button" @click="removePickupDeliveryImage()" style="background:transparent; border:none; color:var(--theme-default); cursor:pointer;">
+                    {{ $t('remove') }}
+                  </button>
+               </div>
+              </div>
+            </div>
+          </div>
+
 
           <div class="option-category">
             <div class="heading">
@@ -348,6 +371,10 @@ export default {
   },
   data() {
     return {
+       pickupDeliveryImageFile: null,
+      pickupDeliveryImagePreview: null,
+ 
+
       homeDeliveryDetail: {
         VALUE_AR: "",
         VALUE_EN: "",
@@ -498,6 +525,31 @@ export default {
       "removeOrderData",
       'setMyCart'
     ]),
+
+
+
+   onPickupDeliveryImageChange(event) {
+      const file = (event.target && event.target.files && event.target.files[0]) || null;
+      if (file) {
+        this.pickupDeliveryImageFile = file;
+        this.pickupDeliveryImagePreview = URL.createObjectURL(file);
+      } else {
+        this.pickupDeliveryImageFile = null;
+        this.pickupDeliveryImagePreview = null;
+      }
+    },
+    removePickupDeliveryImage() {
+      if (this.pickupDeliveryImagePreview) {
+        try { URL.revokeObjectURL(this.pickupDeliveryImagePreview); } catch (e) {}
+      }
+      this.pickupDeliveryImageFile = null;
+     this.pickupDeliveryImagePreview = null;
+    },
+
+
+
+
+
     showDateTimeSection() {
       let canShow = true;
       const fastModes = [
@@ -1077,6 +1129,10 @@ export default {
             formData.append(key, body[key]);
           }
         }
+      }
+       // append uploaded image file (field name required: pickup_delivery_image)
+      if (this.pickupDeliveryImageFile) {
+        formData.append('pickup_delivery_image', this.pickupDeliveryImageFile);
       }
       EPharmacyService.createOrder(formData).then((resp) => {
         const { status } = resp.data;
