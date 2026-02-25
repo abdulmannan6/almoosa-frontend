@@ -431,7 +431,7 @@
               <div class="heading">
                 <span>{{ $t("Order Summary") }}</span>
               </div>
-  
+
               <div class="summary-items w200">
                 <div class="particular-summary-item" v-for="summary of summaryItems">
                   <div class="item-name" v-if="summary.title !== 'couponDiscount'">
@@ -647,7 +647,7 @@ export default {
         this.getProductById();
       } else {
         this.getCart();
-        this.getCartCoupon();
+        if(userService.isAuthenticatedUser()) this.getCartCoupon();
         if (this.orderData) {
           const { prescriptions = [] } = this.orderData || {};
           this.order = { ...this.orderData, paymentType: this.orderData.paymentSubType ? 'wallet' : '' };
@@ -857,6 +857,7 @@ export default {
     onChangeWalletAmount(event) {
       this.order.customWalletAmount = event.target.value;
       this.setOrderData({ ...this.order });
+      this.setOrderSummary();
     },
     handleRemoveCoupon() {
       const body = {
@@ -870,6 +871,7 @@ export default {
           this.setOrderSummary(orderSummary);
           this.successToast(this.$t('couponRemoved'));
           this.removeCartCouponLocally();
+          this.clearCartCouponReserveInterval();
         }
       })
     },
@@ -888,6 +890,7 @@ export default {
     },
     getProductById() {
       const query = this.getPersonalizeQuery();
+      this.isSummaryLoading = true;
       EPharmacyService.getProductById(this.productId, query).then((resp) => {
         const { status } = resp.data;
         if (status) {
@@ -905,8 +908,9 @@ export default {
           product.PRODUCT_IS_NO_STOCK = 0;
           product.PRODUCT_IS_LIMITED_STOCK = 0;
           this.products = [product];
+          this.setOrderSummary();
         }
-      });
+      }).finally(() => this.isSummaryLoading = false)
     },
     isPreOrderItem(product) {
       return product && product.PRODUCT_IS_PRE_ORDER_ITEM
@@ -934,7 +938,6 @@ export default {
         payment_method: this.currentPaymentMethod,
       };
 
-      // Add payment_brand logic (same as delivery-method.vue)
       if (this.currentPaymentMethod === "applepay" || this.currentPaymentMethod === "googlepay") {
         body.payment_method = "hyperpay";
         body.payment_brand = this.currentPaymentMethod.toUpperCase();
@@ -947,7 +950,6 @@ export default {
         delete body.couponDetail;
       }
 
-      // Add product_coupon_code for pre-order items with applied coupons
       if (this.productId && this.products.length > 0) {
         const product = this.products[0];
         if (this.isPreOrderItem(product) && this.isCouponAppliedOnProduct(product)) {
@@ -971,14 +973,12 @@ export default {
       EPharmacyService.createOrder(formData).then((resp) => {
         const { status, data = {} } = resp.data;
         if (status) {
-          // Handle Tabby payment
           if (this.currentPaymentMethod === "tabby" && resp.data.data.configuration) {
             const configuration = resp.data.data.configuration;
             const availableProducts = configuration.available_products;
             const installments = availableProducts && availableProducts.installments;
             if (installments && installments.length > 0 && installments[0].web_url) {
               const tabbyWebUrl = installments[0].web_url;
-              // Open Tabby payment URL
               window.location.href = tabbyWebUrl;
               return;
             }
@@ -988,8 +988,13 @@ export default {
           if (checkout_url) {
             window.location.href = checkout_url;
           } else if (WALLET_PAYMENT) {
-            this.successToast(this.$t('orderCreatedSuccessfully'));
-            this.navigateTo(ROUTE_NAMES.PHARMACY_DASHBOARD);
+            this.successIconModal(
+              this.$t("selectPaymentMethod.paymentSuccessful"),
+              this.$t("selectPaymentMethod.paymentSuccessfulText"),
+              "m-payment-success"
+            ).then(() => {
+              this.navigateTo(ROUTE_NAMES.PHARMACY_DASHBOARD);
+            })
           }
         }
       });
@@ -1003,8 +1008,6 @@ export default {
         }
         if (!this.isAnyProductOutOfStock()) {
           if (!this.isAnyProductQuantityExceedsStock()) {
-            // Prescription validation for preorder items is handled in proceedToPreorderPayment
-            // For non-preorder items, validate prescription here
             if (!this.productId && this.isPrescriptionRequired && !this.order.prescriptions.length) {
               this.warningToast(this.$t("prescriptionRequired"));
             } else {
@@ -1076,14 +1079,12 @@ export default {
             const { status, data = {} } = resp.data;
             if (status) {
               this.setOrderSummary(data.orderSummary);
-              console.log(data, 'datra jere')
-              console.log(data.orderSummary, 'ordersummary here');
               const { MIN_PURCHASE_AMOUNT } = data.coupon;
               if (MIN_PURCHASE_AMOUNT) {
                 if (
                   MIN_PURCHASE_AMOUNT <= this.paymentSummary.totalAmount.amount
                 ) {
-                  this.order.couponDetail = resp.data.data;
+                  this.order.couponDetail = data.coupon;
                   this.setOrderData(this.order);
                   this.order.coupon = "";
                   this.cartCouponReserveTimestamp = new Date().toISOString();
@@ -1128,6 +1129,7 @@ export default {
       } else {
         product.STOCK_QUANTITY++;
       }
+      this.refreshInterface();
     },
     increaseQuantity(product) {
       product.CART_COUNT++;
@@ -1143,6 +1145,7 @@ export default {
       } else {
         product.STOCK_QUANTITY--;
       }
+      this.refreshInterface();
     },
     decreaseProductQuantity(product) {
       if (this.canDecreaseProductQuantity(product)) {
@@ -1256,6 +1259,9 @@ export default {
         return (product.STOCK_QUANTITY || 0) > 0;
       }
     },
+    refreshInterface() {
+      this.$forceUpdate();
+    },
     increaseProductQuantity(product) {
       if (this.canIncreaseProductQuantity(product)) {
         this.increaseQuantity(product);
@@ -1341,6 +1347,7 @@ export default {
       }
       this.order = { ...this.order };
       this.setOrderData(this.order);
+      this.setOrderSummary();
     },
     onChangePaymentSubType(paymentSubType) {
       this.order = { ...this.order, paymentSubType, customWalletAmount: 0 };
@@ -1366,6 +1373,9 @@ export default {
     setOrderSummary(orderSummary) {
       const paymentSummary = JSON.parse(JSON.stringify(this.paymentSummary));
       if (this.productId) {
+        let totalAmountExcelVat = 0;
+        let totalVatAmount = 0;
+        let couponDiscount = 0;
         this.cartProducts.forEach((product) => {
           let { PRE_PRODUCT_COUPON_AFTER_DISCOUNT_AMOUNT = 0, STOCK_VAT_AMOUNT = 0 } = product;
           totalAmountExcelVat += PRE_PRODUCT_COUPON_AFTER_DISCOUNT_AMOUNT;
@@ -1560,7 +1570,7 @@ export default {
       } else {
         const productsBeforeRemoving = [...this.products.map(p => ({ ...p }))];
         this.products.splice(index, 1);
-        const body = {includeOrderSummary: 1};
+        const body = { includeOrderSummary: 1 };
         EPharmacyService.removeFromCart(cartId, body).then((resp) => {
           const { status = false, data = {} } = resp.data || {};
           if (status) {
@@ -1781,8 +1791,9 @@ export default {
             INCLUDE_ORDER_SUMMARY: 1
           }
           EPharmacyService.applyCoupon(body).then((resp) => {
-            const { status } = resp.data;
+            const { status, data = {} } = resp.data;
             if (status) {
+              this.setOrderSummary(data.orderSummary);
               this.locallyApplyProductCoupon(product);
               this.successToast(this.$t('couponApplied'));
               this.updateCouponReserveInterval();
@@ -1796,17 +1807,18 @@ export default {
       EPharmacyService.getCartCoupon(query).then((resp) => {
         const { status, data } = resp.data;
         if (status && data) {
-          const {couponReservation, orderSummary} = data;
+          const { couponReservation, orderSummary } = data;
           this.setOrderSummary(orderSummary);
-          console.log(couponReservation, 'couponReservation')
-          this.cartCouponReserveTimestamp = couponReservation.RESERVED_AT;
-          this.order.couponDetail = couponReservation.COUPON;
-          this.setOrderData(this.order);
-          this.order.coupon = "";
-          this.updateCartCouponReserveInterval();
-        } else {
-          this.order.couponDetail = null;
-          this.setOrderData(this.order);
+          if (couponReservation) {
+            this.cartCouponReserveTimestamp = couponReservation.RESERVED_AT;
+            this.order.couponDetail = couponReservation.COUPON;
+            this.setOrderData(this.order);
+            this.order.coupon = "";
+            this.updateCartCouponReserveInterval();
+          } else {
+            this.order.couponDetail = null;
+            this.setOrderData(this.order);
+          }
         }
       }).catch(error => console.log(error, 'error'))
     },
@@ -1851,11 +1863,14 @@ export default {
             this.cartCouponReserveTimer = this.$t('couponExpiresInVTime', { time: status.remainingTime });
           } else {
             this.cartCouponReserveTimer = null;
+            this.clearCartCouponReserveInterval();
             this.removeCartCouponLocally();
+            this.getCart();
           }
         }, 1000);
       } else {
         this.removeCartCouponLocally();
+        this.clearCartCouponReserveInterval();
       }
     },
     clearCartCouponReserveInterval() {
@@ -1865,7 +1880,9 @@ export default {
     },
     updateCouponReserveStatus() {
       let appliedProductCoupons = 0;
+      let prevCouponReserveTimers = 0;
       this.products = this.products.map((product) => {
+        if (product['COUPON_RESERVE_TIMER']) prevCouponReserveTimers++;
         if (this.isCouponAppliedOnProduct(product) && !this.isProductOutOfStock(product)) {
           const status = this.getCouponReservationStatus(product.CART_COUPON_RESERVATION_RESERVED_AT);
           if (!status.expired) {
@@ -1883,7 +1900,11 @@ export default {
         return product;
       })
 
-      if (!appliedProductCoupons) this.clearCouponReserveInterval();
+      if (prevCouponReserveTimers > appliedProductCoupons) this.getCart();
+      if (!appliedProductCoupons) {
+        this.clearCouponReserveInterval();
+
+      }
     },
     isUserPayingByWallet() {
       return this.order.paymentSubType === 'full' || this.order.paymentSubType === 'partial';
@@ -2080,9 +2101,9 @@ export default {
       })
     },
     // summaryItems() {
-    //   let totalAmountExcelVat = 0;
-    //   let totalVatAmount = 0;
-    //   let couponDiscount = 0;
+    // let totalAmountExcelVat = 0;
+    // let totalVatAmount = 0;
+    // let couponDiscount = 0;
     //   const paymentSummary = JSON.parse(JSON.stringify(this.paymentSummary));
     //   this.cartProducts.forEach((product) => {
     //     let { PRE_PRODUCT_COUPON_AFTER_DISCOUNT_AMOUNT = 0, STOCK_VAT_AMOUNT = 0 } = product;
@@ -2175,6 +2196,7 @@ export default {
   },
   beforeDestroy() {
     this.clearCouponReserveInterval();
+    this.clearCartCouponReserveInterval();
   },
   watch: {
     $route() {

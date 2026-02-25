@@ -87,12 +87,23 @@ export default {
                 return (this.checkRoleFromUser ? userService.getUserRole() : userService.getRole())
             }
         },
-        formatProductPrice(num) {
+        // formatProductPrice(num) {
+        //     try {
+        //         const numberToReturn = (num ? +num : 0).toFixed(2);
+        //         return numberToReturn
+        //     } catch (error) {
+        //         return 0;
+        //     }
+        // },
+        formatProductPrice: function (num) {
             try {
-                const numberToReturn = (num ? +num : 0).toFixed(2);
-                return numberToReturn
+                var number = num ? Number(num) : 0;
+
+                var rounded = Math.round((number + 0.0000001) * 100) / 100;
+
+                return rounded.toFixed(2);
             } catch (error) {
-                return 0;
+                return "0.00";
             }
         },
          formatProductPriceToOne(num) {
