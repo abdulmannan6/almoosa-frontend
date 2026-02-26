@@ -124,11 +124,11 @@
         <div class="cart-section" v-if="!product.PRODUCT_IS_NO_STOCK && !product.PRODUCT_IS_PRE_ORDER_ITEM">
           <div class="cart-icon" v-if="!isLoading">
             <button class="add green" v-if="showAddToCartIcon()" @click="handleAddToCart">
-          <img src="../../assets/images/pharmacy/cart.png" alt="" >
+          <img src="../../assets/images/pharmacy/cart.svg" alt="" >
               <!-- {{ $t('add') }} -->
             </button>
             <button class="add" v-else>
-                            <img src="../../assets/images/pharmacy/cart.png" alt=""  class="white-icon">
+                            <img src="../../assets/images/pharmacy/cart.svg" alt=""  class="white-icon">
               <!-- {{ $t('add') }} -->
             
             </button>
