@@ -1621,5 +1621,8 @@
   "applied":"مُطبَّق",
   "systemGenrated":"تم إنشاء النظام",
   "oneCouponCanBeAppliedAtOnce": "يمكن تطبيق قسيمة واحدة فقط في كل مرة",
-  "cancellation-reason":"سبب الإلغاء"
+  "cancellation-reason":"سبب الإلغاء",
+"addAttachment":"إضافة مرفق",
+"pickup-image-optional":"صورة الاستلام اختيارية",
+"delivery-image-optional":"صورة التسليم اختيارية"
 }

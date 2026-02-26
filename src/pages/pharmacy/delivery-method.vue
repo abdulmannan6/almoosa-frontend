@@ -181,25 +181,34 @@
 
 
 
-           <div class="option-category">
-            <div class="heading">
-              <span>{{ $t("Add Attachment") }}</span>
-              <span>{{ isOrderModePickup() ? $t('pickup-image-optional') : $t('delivery-image-optional') }}</span>
+          <div class="attachment-section">
+            <div class="attach-header">
+              <div class="left">
+                <div class="heading">
+                  <span>{{ $t("addAttachment") }}</span>
+                </div>
+                <div class="description w200" v-if="true">
+                  {{ isOrderModePickup() ? $t('pickup-image-optional') : $t('delivery-image-optional') }}
+                </div>
+              </div>
+              <div class="right">
+                <div class="add-images-btn" v-if="!pickupDeliveryImagePreview">
+                  <label for="attachment-input" style="cursor: pointer;">{{ $t("addAttachment") }}</label>
+                  <input type="file" @change="onPickupDeliveryImageChange($event)" style="display: none" id="attachment-input"
+                    accept="image/*" />
+                </div>
+              </div>
             </div>
-            <div class="options-wrapper w200">
-             <div class=" textarea-option">
-                <div class="radio-field">
-                  <img src="" alt="">
+            <div class="attachment-images" v-if="pickupDeliveryImagePreview">
+              <div class="images-wrapper">
+                <div class="particular-attachment">
+                  <div class="attach-image">
+                    <img :src="pickupDeliveryImagePreview" alt="preview" />
+                  </div>
+                  <div class="delete-icon" @click="removePickupDeliveryImage()">
+                    <img src="../../assets/images/pharmacy/delete-icon.svg" />
+                  </div>
                 </div>
-                <div class="radio-field">
-                  <input type="file" accept="image/*" @change="onPickupDeliveryImageChange($event)" />
-                </div>
-                <div class="image-preview" v-if="pickupDeliveryImagePreview" >
-                  <img :src="pickupDeliveryImagePreview" alt="preview"  />
-                  <button type="button" @click="removePickupDeliveryImage()" style="background:transparent; border:none; color:var(--theme-default); cursor:pointer;">
-                    {{ $t('remove') }}
-                  </button>
-               </div>
               </div>
             </div>
           </div>
@@ -2351,6 +2360,110 @@ export default {
         flex-direction: column;
         /* gap: 2em; */
 
+
+    .attachment-section {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        gap: 1em;
+
+        .attach-header {
+          width: 100%;
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+
+          .left {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5em;
+
+            .heading {
+              font-size: 20px;
+              font-weight: 400;
+              color: #1e445c;
+            }
+
+            .description {
+              font-size: 14px;
+              font-weight: 400;
+              color: #808d9e;
+            }
+          }
+
+          .right {
+            .add-images-btn {
+              cursor: pointer;
+
+              label {
+                background: var(--theme-default);
+                width: 175px;
+                height: 36px;
+                color: white;
+                border-radius: 10px;
+                border: none;
+                outline: none;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-weight: 400;
+              }
+            }
+          }
+        }
+
+        .attachment-images {
+          width: 100%;
+          background: #f9f9f9;
+          padding: 1.3em;
+
+          .images-wrapper {
+            width: 100%;
+            display: flex;
+            gap: 1em;
+            @media screen and (max-width: 390px) {
+              flex-wrap: wrap;
+            }
+
+            .particular-attachment {
+              width: 65px;
+              height: 75px;
+              position: relative;
+
+              .attach-image {
+                width: 100%;
+                height: 100%;
+                cursor: pointer;
+
+                img {
+                  width: 100%;
+                  height: 100%;
+                  object-fit: cover;
+                }
+              }
+
+              .delete-icon {
+                width: 20px;
+                height: 19px;
+                position: absolute;
+                right: -10px;
+                top: -1.2em;
+                cursor: pointer;
+
+                img {
+                  width: 100%;
+                  height: 100%;
+                }
+              }
+            }
+          }
+        }
+      }
+
+
+
+
+
         .option-category {
           width: 100%;
           display: flex;
@@ -2807,6 +2920,75 @@ export default {
             color: var(--theme-default);
             font-size: 16px;
             font-weight: 400;
+          }
+        }
+      }
+
+      .attachment-section {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        gap: 1em;
+
+        .attach-header {
+          width: 100%;
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+
+          .left {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5em;
+
+            .heading {
+              font-size: 20px;
+              font-weight: 400;
+              color: #1e445c;
+            }
+
+            .description {
+              font-size: 14px;
+              font-weight: 400;
+              color: #808d9e;
+            }
+          }
+
+          .right {
+            .add-images-btn {
+              cursor: pointer;
+
+              label {
+                background: var(--theme-default);
+                width: 126px;
+                height: 36px;
+                color: white;
+                border-radius: 10px;
+                border: none;
+                outline: none;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-weight: 400;
+              }
+            }
+          }
+        }
+
+        .attachment-images {
+          width: 100%;
+          background: #f9f9f9;
+          padding: 1.3em;
+
+          .images-wrapper {
+            width: 100%;
+            display: flex;
+            gap: 1em;
+            @media screen and (max-width: 390px) {
+              flex-wrap: wrap;
+            }
+
+      
           }
         }
       }

@@ -1534,5 +1534,8 @@
 "systemGenrated":"System Generated",
 "oneCouponCanBeAppliedAtOnce": "Only one coupon can be applied at a time",
 "cancellation-reason":"Cancellation Reason",
-"reviewsVCount": "Reviews ({count})"
+"reviewsVCount": "Reviews ({count})",
+"addAttachment":"Add Attachment",
+"pickup-image-optional":"pickup image optional",
+"delivery-image-optional":"delivery image optional"
 }
