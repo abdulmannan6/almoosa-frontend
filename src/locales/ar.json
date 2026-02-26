@@ -1210,11 +1210,10 @@
   "cautionAndWarnings": "التحذيرات والتنبيهات",
   "productAddedToFavorites": "تمت إضافة المنتج إلى المفضلة",
   "productRemovedFromFavorites": "تمت إزالة المنتج من المفضلة",
-  "productStockFull": "لا يمكنك شراء أكثر من الكمية المتوفرة في المخزون",
-  "subTotalExcelVat": "المجموع الأجمالي (بدون ضريبة)",
-  "subTotalInclVat": "المجموع الأجمالي (شامل الضريبة)",
-  "totalVat": "إجمالي الضريبة",
-  "couponDiscount": "خصم القسيمة",
+  "subTotalExcelVat": "الإجمالي الفرعي (غير شامل ضريبة القيمة المضافة)",
+  "subTotalInclVat": "شامل ضريبة القيمة المضافة",
+  "totalVat": "+ ضريبة القيمة المضافة",
+  "couponDiscount": "– خصم القسيمة",
   "tologinyour": "لتسجيل الدخول إلى حسابك، أدخل البيانات المطلوبة",
   "Login": "تسجيل الدخول",
   "forgotPassword": "هل نسيت كلمة المرور؟",
@@ -1323,7 +1322,7 @@
   "enterState": "أدخل الولاية",
   "enterCountry": "أدخل الدولة",
   "addressMustBeWithinRadius": "عنوانك الحالي خارج نطاق التوصيل. يجب أن يكون العنوان ضمن نطاق {radius} كيلومتر من الصيدلية.",
-  "deliveryCharges": "رسوم التوصيل",
+  "deliveryCharges": "+ رسوم الشحن",
   "fastDeliveryCharges": "+ رسوم التوصيل السريع",
   "offerExpired": "انتهى العرض",
   "plsRemoveExpiredOfferToProceed": "يرجى إزالة العرض المنتهي للمتابعة",
@@ -1623,5 +1622,6 @@
   "oneCouponCanBeAppliedAtOnce": "يمكن تطبيق قسيمة واحدة فقط في كل مرة",
   "cancellation-reason":"سبب الإلغاء",
   "couponExpiresInVTime": "تنتهي صلاحية القسيمة خلال {time}",
-  "orderCreatedSuccessfully": "تم إنشاء الطلب بنجاح"
+  "orderCreatedSuccessfully": "تم إنشاء الطلب بنجاح",
+  "payAtPickup": "الدفع عند الاستلام"
 }

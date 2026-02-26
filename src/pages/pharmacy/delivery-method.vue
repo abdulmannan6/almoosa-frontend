@@ -406,10 +406,10 @@ export default {
         subTotalExcelVat: {
           amount: 0,
         },
-        subTotalInclVat: {
+        totalVat: {
           amount: 0,
         },
-        totalVat: {
+        subTotalInclVat: {
           amount: 0,
         },
         couponDiscount: {
@@ -491,7 +491,8 @@ export default {
       cartCouponReserveTimestamp: '',
       cartCouponReserveTimer: null,
       couponReserveMinutes: 0,
-      summaryItems: []
+      summaryItems: [],
+      totalAmountExcelDelivery: 0
     };
   },
   methods: {
@@ -529,7 +530,8 @@ export default {
         paymentSummary.subTotalInclVat.amount = orderSummary.subTotalIncVat;
         paymentSummary.totalVat.amount = orderSummary.totalVATAmount;
         paymentSummary.couponDiscount.amount = orderSummary.totalCouponDiscount;
-        paymentSummary.totalAmount.amount = orderSummary.total;
+        paymentSummary.totalAmount.amount = this.totalAmountExcelDelivery = orderSummary.total;
+        // this.totalAmountExcelDelivery = orderSummary.total;
       }
 
       if (this.deliveryType == "home_delivery" && this.currentDeliveryAddress && this.subDeliveryType) {
@@ -546,13 +548,12 @@ export default {
               deliveryAmount +=
                 div * this.deliverySettings.costIncrementByRadius;
             }
-            
+
             paymentSummary.deliveryCharges.amount = deliveryAmount;
           }
           delete paymentSummary.fastDeliveryCharges;
           // }
-          paymentSummary.totalAmount.amount +=
-            paymentSummary.deliveryCharges.amount;
+          paymentSummary.totalAmount.amount = this.totalAmountExcelDelivery + paymentSummary.deliveryCharges.amount;
         } else {
           delete paymentSummary.deliveryCharges;
           delete paymentSummary.fastDeliveryCharges;
@@ -934,11 +935,12 @@ export default {
       }
     },
     getMyDistanceFromPharmacy() {
+      const branch = userService.getDeliveryBranch();
       const body = {
         destinationLat: this.currentDeliveryAddress.LATITUDE,
         destinationLong: this.currentDeliveryAddress.LONGITUDE,
-        originLat: this.pharmacyAddress.lat,
-        originLong: this.pharmacyAddress.lng,
+        originLat: branch.LAT,
+        originLong: branch.LNG,
       };
       EPharmacyService.getMyDistanceFromPharmacy(body).then((resp) => {
         const { status, data = {} } = resp.data || {};
@@ -1011,9 +1013,9 @@ export default {
                 this.deliverySettings.fastShippingCharges =
                   setting.VALUE_NUMERIC;
                 break;
-              case "Pharmacy Latitude":
-                pharmacyLatitude = setting;
-                break;
+              // case "Pharmacy Latitude":
+              //   pharmacyLatitude = setting;
+              //   break;
               case "Pharmacy Longitude":
                 pharmacyLongitude = setting;
                 break;
@@ -1038,12 +1040,11 @@ export default {
                 break;
             }
           });
-
-          if (pharmacyLatitude && pharmacyLongitude) {
-            this.pharmacyAddress.lat = pharmacyLatitude.VALUE_NUMERIC || 0;
-            this.pharmacyAddress.lng = pharmacyLongitude.VALUE_NUMERIC || 0;
-            if (this.currentDeliveryAddress) this.getMyDistanceFromPharmacy();
-          }
+          if (this.currentDeliveryAddress) this.getMyDistanceFromPharmacy();
+          // if (pharmacyLatitude && pharmacyLongitude) {
+          //   this.pharmacyAddress.lat = pharmacyLatitude.VALUE_NUMERIC || 0;
+          //   this.pharmacyAddress.lng = pharmacyLongitude.VALUE_NUMERIC || 0;
+          // }
           this.freeDeliveryAmount = freeDelivery.VALUE_NUMERIC;
           this.homeDeliveryDetail = homeDelivery || this.homeDeliveryDetail;
           this.regularPickupDetail = regularPickup || this.regularPickupDetail;
@@ -2005,38 +2006,49 @@ export default {
       }
     },
     getPaymentMethods() {
-      let userAgent = navigator.userAgent;
-      let browserName = "";
-      if (userAgent.match(/chrome|chromium|crios/i)) {
-        browserName = "chrome";
-      } else if (userAgent.match(/firefox|fxios/i)) {
-        browserName = "firefox";
-      } else if (userAgent.match(/safari/i)) {
-        browserName = "safari";
-      } else if (userAgent.match(/opr\//i)) {
-        browserName = "opera";
-      } else if (userAgent.match(/edg/i)) {
-        browserName = "edge";
-      } else {
-        browserName = "No browser detection";
-      }
+      return [...JSON.parse(JSON.stringify(this.paymentMethods))].map((method) => {
+        if (method.value === 'cod') {
+          if (this.isOrderModePickup()) {
+            method.name = 'payAtPickup';
+          }
+        }
 
-      let isSafari = browserName == "safari";
-      const orderMode = userService.getOrderMode();
-      return this.paymentMethods.filter((method) => {
-        if (method.value === "applepay") {
-          return isSafari;
-        }
-        if (method.value === "googlepay") {
-          return true;
-        }
-        // Show cash on delivery only when orderMode is home_delivery
-        if (method.value === "cod") {
-          return orderMode === DELIVERY_TYPES.HOME_DELIVERY;
-        }
-        return true;
-      });
+        return method;
+      })
     },
+    // getPaymentMethods() {
+    //   let userAgent = navigator.userAgent;
+    //   let browserName = "";
+    //   if (userAgent.match(/chrome|chromium|crios/i)) {
+    //     browserName = "chrome";
+    //   } else if (userAgent.match(/firefox|fxios/i)) {
+    //     browserName = "firefox";
+    //   } else if (userAgent.match(/safari/i)) {
+    //     browserName = "safari";
+    //   } else if (userAgent.match(/opr\//i)) {
+    //     browserName = "opera";
+    //   } else if (userAgent.match(/edg/i)) {
+    //     browserName = "edge";
+    //   } else {
+    //     browserName = "No browser detection";
+    //   }
+
+    //   let isSafari = browserName == "safari";
+    //   const orderMode = userService.getOrderMode();
+    //   return this.paymentMethods.filter((method) => {
+    //     if (method.value === "applepay") {
+    //       return isSafari;
+    //     }
+    //     if (method.value === "googlepay") {
+    //       return true;
+    //     }
+    //     // Show cash on delivery only when orderMode is home_delivery
+    //     if (method.value === "cod") {
+    //       return orderMode === DELIVERY_TYPES.HOME_DELIVERY;
+    //     }
+    //     return true;
+    //   });
+    // },
     isMyDistanceMoreThanMaxDistance() {
       return false;
     },

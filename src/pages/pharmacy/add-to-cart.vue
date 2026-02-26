@@ -540,10 +540,10 @@ export default {
         subTotalExcelVat: {
           amount: 0,
         },
-        subTotalInclVat: {
+        totalVat: {
           amount: 0,
         },
-        totalVat: {
+        subTotalInclVat: {
           amount: 0,
         },
         couponDiscount: {

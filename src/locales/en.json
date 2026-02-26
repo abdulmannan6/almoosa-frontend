@@ -1220,10 +1220,10 @@
   "productAddedToFavorites": "Product Added to Favorites",
   "productRemovedFromFavorites": "Product Removed from Favorites",
   "productStockFull": "You cannot buy more than the stock",
-  "subTotalExcelVat": "Subtotal (Excel. VAT)",
+  "subTotalExcelVat": "Subtotal (Excl. VAT)",
   "subTotalInclVat": "Subtotal (Incl. VAT)",
-  "totalVat": "Total VAT",
-  "couponDiscount": "Coupon Discount",
+  "totalVat": "+ VAT",
+  "couponDiscount": "– Coupon Discount",
   "tologinyour": "To login to your account ,enter the Required Details",
   "Login": "login",
   "forgotPassword": "Forgot Password?",
@@ -1332,7 +1332,7 @@
   "enterState": "Enter State",
   "enterCountry": "Enter Country",
   "addressMustBeWithinRadius": "Your current address is out of the delivery range. The address must be within a {radius} KM radius of the pharmacy.",
-  "deliveryCharges": "Shipping Charges",
+  "deliveryCharges": "+ Shipping Charges",
   "fastDeliveryCharges": " +Fast shipping charges",
   "offerExpired": "Offer Expired",
   "plsRemoveExpiredOfferToProceed": "Please remove the expired offer to proceed",
@@ -1537,5 +1537,6 @@
 "reviewsVCount": "Reviews ({count})",
 "couponExpiresInVTime": "Coupon expires in {time}",
 "removeExpiredCoupons": "Please remove expired coupons",
-"orderCreatedSuccessfully": "Order Created Successfully"
+"orderCreatedSuccessfully": "Order Created Successfully",
+"payAtPickup": "Pay at Pickup"
 }
