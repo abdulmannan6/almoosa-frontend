@@ -24,7 +24,6 @@ export default {
 <style scoped>
 .order-summary {
   width: 100%;
-  max-width: 420px;
   border-radius: 12px;
   overflow: hidden;
   border: 1px solid #e0e0e0;
