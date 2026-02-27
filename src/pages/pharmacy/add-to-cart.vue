@@ -132,7 +132,7 @@
                           </div>
                           <!-- Show normal badge with price when coupon is valid and applied -->
                           <div class="price-wrapper after-coupon-badge"
-                            v-else-if="hasProductCoupon(product) && isCouponAppliedOnProduct(product)">
+                            v-else-if="hasProductCoupon(product)">
                             <div class="price">
                               <img src="../../assets/images/pharmacy/Riyal_red.svg" alt="" />
                               {{ formatProductPrice(product.PRICE_AFTER_COUPON) }}
@@ -2073,10 +2073,10 @@ export default {
 
         product['PRICE_AFTER_COUPON'] = product["TOTAL_PRICE_AFTER_DISCOUNT"];
 
-        if (this.isCouponAppliedOnProduct(product) && !this.isProductCouponExpired(product)) {
+        if (this.hasProductCoupon(product) && !this.isProductCouponExpired(product)) {
           let priceAfterCoupon = product.PRE_PRODUCT_COUPON_AFTER_DISCOUNT_AMOUNT;
-          let couponDiscount = product.CART_COUPON_DISCOUNT;
-          const couponType = product.CART_COUPON_TYPE;
+          let couponDiscount = product.COUPON_DISCOUNT;
+          const couponType = product.COUPON_TYPE;
           if (couponType === 'percentage') {
             couponDiscount = (priceAfterCoupon * (couponDiscount / 100));
           }
