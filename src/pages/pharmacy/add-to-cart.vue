@@ -644,6 +644,11 @@ export default {
     },
     onPageLoad() {
       if (this.productId) {
+        const orderMode = userService.getOrderMode();
+        if(orderMode === DELIVERY_TYPES.HOME_DELIVERY){
+          this.setOrderMode(DELIVERY_TYPES.PICKUP);
+          this.removeDeliveryBranch();
+        }
         this.getProductById();
       } else {
         this.getCart();
@@ -707,7 +712,9 @@ export default {
       "clearCart",
       "addCartProduct",
       "removeCartProduct",
-      'setMyCart'
+      'setMyCart',
+      'removeDeliveryBranch',
+      'setOrderMode'
     ]),
     fireBeginCartEvent() {
       setTimeout(() => {
@@ -1917,12 +1924,16 @@ export default {
     ...mapGetters("pharmacy", ["orderData", 'orderMode', 'userLocation', 'deliveryBranch', 'deliveryAddress']),
 
     showFreeDeliveryBanner() {
-      const orderMode = userService.getOrderMode();
-      if (orderMode === DELIVERY_TYPES.PICKUP) {
-        const branch = this.deliveryBranch || userService.getDeliveryBranch();
-        return !!(branch && (branch.ID || branch.id));
+      if(this.productId){
+        return false;
+      }else{
+        const orderMode = userService.getOrderMode();
+        if (orderMode === DELIVERY_TYPES.PICKUP) {
+          const branch = this.deliveryBranch || userService.getDeliveryBranch();
+          return !!(branch && (branch.ID || branch.id));
+        }
+        return true;
       }
-      return true;
     },
     deliveryMethodBtnText() {
       const orderMode = userService.getOrderMode();
