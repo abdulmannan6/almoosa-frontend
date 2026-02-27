@@ -536,7 +536,7 @@
                                 </div>
                             </div>
                             <div class="input-field" v-if="order.SPECIAL_INSTRUCTIONS">
-                                <label for="">{{ $t('special-instructions (optional)') }}</label>
+                                <label for="">{{ $t('specialInstructions') }}</label>
                                 <div class="field-part">
                                     <textarea class="text-area" v-model="order.SPECIAL_INSTRUCTIONS"
                                         disabled></textarea>
@@ -780,11 +780,11 @@ export default {
                 }
             ],
             summaryItems: [
-                { title: 'Subtotal (Excel. VAT)', amount: 0 },
-                { title: 'Subtotal (Incl. VAT)', amount: 0 },
-                { title: 'Total VAT', amount: 0 },
-                { title: 'Coupon Discount', amount: 0 },
-                { title: 'shippingCharges', amount: 0 },
+                { title: 'subTotalExcelVat', amount: 0 },
+                { title: 'totalVat', amount: 0 },
+                { title: 'subTotalInclVat', amount: 0 },
+                { title: 'couponDiscount', amount: 0 },
+                { title: 'deliveryCharges', amount: 0 },
                 // { title: 'fastDeliveryCharges', amount: 0 },
             ],
             cancelReason: '',
@@ -1216,8 +1216,8 @@ export default {
 
     // Assign values according to your summaryItems order
     summaryItems[0].amount = subtotalExclVat;      // Subtotal Excl VAT
-    summaryItems[1].amount = subtotalInclVat;      // Subtotal Incl VAT
-    summaryItems[2].amount = totalVat;             // Total VAT
+    summaryItems[1].amount = totalVat;      // Subtotal Incl VAT
+    summaryItems[2].amount = subtotalInclVat;             // Total VAT
     summaryItems[3].amount = couponDiscount;       // Coupon
     summaryItems[4].amount = shippingCharges;      // Shipping
 
