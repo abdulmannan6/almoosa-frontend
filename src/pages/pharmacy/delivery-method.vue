@@ -587,6 +587,12 @@ export default {
         }
       }
 
+      for (let key in paymentSummary) {
+        if (!paymentSummary[key].amount) {
+          delete paymentSummary[key];
+        }
+      }
+
       let array = [];
 
       array = Object.entries(paymentSummary).map(([key, value]) => ({
@@ -1814,7 +1820,7 @@ export default {
       if (this.order.couponDetail) {
         const { MIN_PURCHASE_AMOUNT } = this.order.couponDetail;
         return (
-          MIN_PURCHASE_AMOUNT <= this.totalAmountWithoutCoupon
+          MIN_PURCHASE_AMOUNT <= this.paymentSummary.subTotalInclVat.amount
         );
       } else {
         return false;
