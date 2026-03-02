@@ -17,8 +17,97 @@
         <span class="chev" aria-hidden="true" v-if="canOpenOrderModeDialog()"></span>
       </div>
     </div>
-    <div class="middle-section">
-      <div class="search-field-wrapper">
+    <div class="middle-section" ref="searchContainer">
+
+
+       <div class="search-field-wrapper"  @click.stop>
+        <div class="icon cp" @click="handleSearchIconClick">
+          <img src="../../assets/images/header/white-search.svg" />
+        </div>
+
+        <div class="field">
+          <!--
+            1) bind input to v-model "search"
+            2) call onSearchInput on each input (debounced request)
+            3) keep existing handlers for focus/enter
+          -->
+          <input type="search"
+                 v-model="search"
+                 :placeholder="$t(searchFieldPlaceholder)"
+                 class="w300"
+                 @input="onSearchInput"         
+                 @focus="openSuggestions" @click.stop
+                 @keyup.enter="performSearch" />
+        </div>
+      </div>
+
+       <div class="suggestions-wrapper" v-if="showSuggestions && suggestions.length ">
+        <div class="results-wrapper">
+          <!-- loop suggestions from API -->
+          <div
+            class="particular-result"
+            v-for="(s, idx) in suggestions"
+            :key="idx"
+            @click="selectSuggestion(s)"   
+          >
+            <div class="image">
+              <img src="../../assets/images/header/white-search.svg" />
+            </div>
+            <div class="title">
+              <!-- support both string results and objects (common cases) -->
+              <!-- <span>{{ suggestionLabel(s) }}</span> -->
+              <span>{{ suggestionLabel(s) }}</span>
+            </div>
+          </div>
+        </div>
+         </div>
+
+
+
+
+
+
+
+
+
+      <!-- <div class="search-field-wrapper"  @click.stop>
+        <div class="icon cp" @click="handleSearchIconClick">
+          <img src="../../assets/images/header/white-search.svg" />
+        </div>
+
+        <div class="field">
+          <input type="search" v-model="search" :placeholder="$t(searchFieldPlaceholder)" class="w300"
+            @focus="openSuggestions" @click.stop @keyup.enter="performSearch" />
+        </div>
+      </div>
+
+
+
+      <div class="suggestions-wrapper" v-if="showSuggestions">
+        <div class="results-wrapper">
+          <div class="particular-result">
+          <div class="image">
+          <img src="../../assets/images/header/white-search.svg" />
+          </div>
+          <div class="title">
+            <span>result one </span>
+          </div>
+          </div>
+            <div class="particular-result">
+          <div class="image">
+          <img src="../../assets/images/header/white-search.svg" />
+          </div>
+          <div class="title">
+            <span>result two </span>
+          </div>
+          </div>
+          
+        </div>
+      </div> -->
+
+
+
+      <!-- <div class="search-field-wrapper">
         <div class="icon cp" @click="handleSearch">
           <img src="../../assets/images/header/white-search.svg" />
         </div>
@@ -27,7 +116,9 @@
             @keyup.enter="handleSearch">
         </div>
       </div>
-
+      <div class="suggestions-wrapper">
+            
+      </div> -->
     </div>
     <div class="right-section">
       <div class="menu-wrapper w200">
@@ -143,7 +234,7 @@
             <!-- <img src="../../assets/images/pharmacy/gift.svg" alt=""> -->
           </div>
           <div class="menu-text" style="font-size: 13px;">
-            {{ getUserInfo ? formatNumberToCompact(getUserInfo.loyality_points) : 0}}
+            {{ getUserInfo ? formatNumberToCompact(getUserInfo.loyality_points) : 0 }}
           </div>
         </div>
       </div>
@@ -399,6 +490,14 @@ export default {
   name: "Search",
   data() {
     return {
+
+      suggestions: [],              // array returned from getAISuggestions
+      suggestionTimer: null,       // simple debounce timer
+
+      search: "",
+      showSuggestions: false,
+
+
       openShippingDialog: false,
       terms: "",
       searchOpen: false,
@@ -468,6 +567,125 @@ export default {
         this.setSupportUnreadCount(count);
       })
     },
+    handleSearchIconClick() {
+      if (this.search.trim()) {
+        this.performSearch();
+      }
+    },
+
+    performSearch() {
+      const paths = ['/pharmacy/brands-listing', '/pharmacy/symptoms-listing', '/pharmacy/categories-listing'];
+      const { pathname } = window.location;
+      let routeNameToNavigate = 'Products Search';
+      if (paths.includes(pathname)) {
+        if (pathname === paths[0]) {
+          routeNameToNavigate = 'Brands Listing';
+        } else if (pathname === paths[1]) {
+          routeNameToNavigate = 'Symptoms Listing';
+        } else if (pathname === paths[2]) {
+          routeNameToNavigate = 'Categories Listing';
+        }
+      }
+      this.$router.push({ name: routeNameToNavigate, query: { search: this.search } }).catch(err => {
+    // Ignore NavigationDuplicated errors (same search performed twice)
+    if (err.name !== 'NavigationDuplicated') {
+      console.error('Navigation error:', err);
+    }
+  });
+      ;
+    },
+
+
+     // Called on each keystroke (input). Debounce to avoid spamming API.
+    onSearchInput() {
+      // Clear previous timer
+      if (this.suggestionTimer) clearTimeout(this.suggestionTimer);
+
+      // If less than 3 chars hide suggestions and don't call API
+      if (!this.search || this.search.trim().length < 3) {
+        this.suggestions = [];
+        this.showSuggestions = false;
+        return;
+      }
+
+      // Debounce API call by 300ms
+      this.suggestionTimer = setTimeout(() => {
+        this.getAISuggestions();
+      }, 500);
+    },
+
+       // Fetch suggestions from backend using current this.search
+   getAISuggestions() {
+  // Build query safely
+  const query = `?search=${encodeURIComponent(this.search.trim())}`;
+
+  // Call service (uses existing EPharmacyService). Expecting resp.data structure.
+  EPharmacyService.getAISuggestions(query).then((resp) => {
+    // resp.data may contain { status, data }
+    const { status = false, data = {} } = resp.data || {};
+    console.log('AI Suggestions response:', data);
+    if (status) {
+      // Extract products array from data
+      const products = data.products || [];
+      
+      // Map products to get only nameEn in a flat array
+      this.suggestions = products.map(product => ({
+        id: product.id,
+        nameEn: product.nameEn,
+        nameAr: product.nameAr
+      })) || [];
+      
+      this.showSuggestions = this.suggestions.length > 0;
+    } else {
+      // no results
+      this.suggestions = [];
+      this.showSuggestions = false;
+    }
+  }).catch(() => {
+    // on error hide suggestions
+    this.suggestions = [];
+    this.showSuggestions = false;
+  });
+},
+
+// Utility: extract display label (now will get nameEn)
+suggestionLabel(item) {
+  if (!item && item !== 0) return "";
+  if (typeof item === "string") return item;
+  // Return nameEn for products, fallback to other properties
+  return item.nameEn || item.name || item.title || item.label || JSON.stringify(item);
+},
+       // When user clicks a suggestion:
+    // 1) set the search input to the suggestion text
+    // 2) hide suggestions
+    // 3) perform the search (navigate)
+    selectSuggestion(suggestion) {
+      const label = this.suggestionLabel(suggestion);
+      this.search = label;
+      this.showSuggestions = false;
+      this.suggestions = [];
+      this.performSearch();
+    },
+
+    openSuggestions() {
+      console.log("focused")
+      this.showSuggestions = true;
+    },
+
+    handleClickOutsideSearch(event) {
+      if (
+        this.$refs.searchContainer &&
+        !this.$refs.searchContainer.contains(event.target)
+      ) {
+        this.showSuggestions = false;
+      }
+    },
+
+
+
+
+
+
     getShippingLabel() {
       if (this.orderMode == DELIVERY_TYPES.HOME_DELIVERY) {
         return this.$t('homeDelivery');
@@ -539,22 +757,7 @@ export default {
         this.searchFieldPlaceholder = 'search-for-products'
       }
     },
-    handleSearch() {
-      const paths = ['/pharmacy/brands-listing', '/pharmacy/symptoms-listing', '/pharmacy/categories-listing'];
-      const { pathname } = window.location;
-      let routeNameToNavigate = 'Products Search';
-      if (paths.includes(pathname)) {
-        if (pathname === paths[0]) {
-          routeNameToNavigate = 'Brands Listing';
-        } else if (pathname === paths[1]) {
-          routeNameToNavigate = 'Symptoms Listing';
-        } else if (pathname === paths[2]) {
-          routeNameToNavigate = 'Categories Listing';
-        }
-      }
-      this.$router.push({ name: routeNameToNavigate, query: { search: this.search } });
-    },
-    goToOrders() {
+        goToOrders() {
       if (userService.isAuthenticatedUser()) {
         this.navigateTo('My Account');
       } else {
@@ -874,7 +1077,7 @@ export default {
               this.successToast(
                 response.data.data[this.getLocaleKey("message", "_en", "_ar")]
               );
-              this.updateUserInfo({...this.getUserInfo, loyality_points: 0 });
+              this.updateUserInfo({ ...this.getUserInfo, loyality_points: 0 });
             } else {
               this.failureToast(
                 response.data.data[this.getLocaleKey("message", "_en", "_ar")]
@@ -885,6 +1088,10 @@ export default {
     },
   },
   mounted() {
+
+    document.addEventListener("click", this.handleClickOutsideSearch);
+
+
     if (userService.isAuthenticatedUser()) {
       this.getSupportChatUnreadCount();
       this.getOrderChatUnreadCount();
@@ -917,8 +1124,10 @@ export default {
     }
   },
   beforeDestroy() {
+        if (this.suggestionTimer) clearTimeout(this.suggestionTimer);
     this.unsubscribeMessageLitener();
     this.unsubscribeMarkAsReadListener();
+    document.removeEventListener("click", this.handleClickOutsideSearch);
   },
   watch: {
     menuItems: function () {
@@ -1019,12 +1228,21 @@ export default {
 }
 
 .middle-section {
+  width: 320px;
+  position: relative;
+  top: .5rem;
+  left: 0;
+
   @media screen and (max-width:915px) {
     width: 100%;
   }
 
+  @media screen and (max-width:1205px) {
+    width: 330px;
+  }
+
   .search-field-wrapper {
-    width: 320px;
+    width: 100%;
     height: 56px;
     padding: 0 1em;
     background: #1C1C27;
@@ -1032,18 +1250,9 @@ export default {
     display: flex;
     gap: .5em;
     align-items: center;
-
-    @media screen and (max-width:1205px) {
-      width: 330px;
-    }
-
-    @media screen and (max-width:915px) {
-      width: 100%;
-    }
+    border: 2px solid red($color: #000000);
 
     @media screen and (max-width:415px) {
-      //  width: 620px;
-      width: 100%;
       height: 44px;
     }
 
@@ -1058,6 +1267,62 @@ export default {
         outline: none;
         background: transparent;
         color: white;
+      }
+    }
+  }
+
+  .suggestions-wrapper {
+    width: 100%;
+    // height: 300px;
+    height: auto;
+     background-color: white;
+    //  background-color: #2b4e66;
+    color:black;
+    padding: 1rem;
+    position: absolute;
+    top: calc(56px);
+    left: 0;
+    border-radius: 6px;
+    box-shadow: 0px 4px 15px rgba(0, 0, 0, 0.2);
+
+    .heading {
+      font-size: 16px;
+      // color: white;
+      font-weight: 400;
+    }
+
+    .results-wrapper {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: .5rem;
+
+      .particular-result {
+        display: flex;
+        gap: .5rem;
+        width: 100%;
+        display: flex;
+        gap: .5rem;
+        align-items: center;
+        // color: white;
+        font-size: 12px;
+        border-bottom: 1px solid black;
+        padding-bottom: .5rem;
+        cursor: pointer;
+        .image{
+          width: 15px;
+          img{
+            width: 100%;
+            height: 100%;
+            /* Render external SVG as black */
+            filter: brightness(0) saturate(100%);
+          }
+        }
+        .title{
+          span{
+            font-size: 14px;
+          }
+        }
       }
     }
   }
