@@ -1089,7 +1089,7 @@ export default {
               const { MIN_PURCHASE_AMOUNT } = data.coupon;
               if (MIN_PURCHASE_AMOUNT) {
                 if (
-                  MIN_PURCHASE_AMOUNT <= this.paymentSummary.totalAmount.amount
+                  MIN_PURCHASE_AMOUNT <= this.paymentSummary.subTotalInclVat.amount
                 ) {
                   this.order.couponDetail = data.coupon;
                   this.setOrderData(this.order);
@@ -1427,7 +1427,14 @@ export default {
           this.paymentSummary[key] = paymentSummary[key];
         }
       }
-      this.totalAmountWithoutCoupon = paymentSummary.totalAmount.amount;
+      this.paymentSummary = {...this.paymentSummary};
+
+      for(let key in paymentSummary){
+        if(!paymentSummary[key].amount){
+          delete paymentSummary[key];
+        }
+      }
+      // this.totalAmountWithoutCoupon = paymentSummary.totalAmount.amount;
 
       let array = [];
 
@@ -1693,7 +1700,7 @@ export default {
       if (this.order.couponDetail) {
         const { MIN_PURCHASE_AMOUNT } = this.order.couponDetail;
         return (
-          MIN_PURCHASE_AMOUNT <= this.totalAmountWithoutCoupon
+          MIN_PURCHASE_AMOUNT <= this.paymentSummary.subTotalInclVat.amount
         );
       } else {
         return false;
