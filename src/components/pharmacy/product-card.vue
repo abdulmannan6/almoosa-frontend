@@ -123,8 +123,15 @@
         </div>
         <div class="cart-section" v-if="!product.PRODUCT_IS_NO_STOCK && !product.PRODUCT_IS_PRE_ORDER_ITEM">
           <div class="cart-icon" v-if="!isLoading">
-            <button class="add green" v-if="showAddToCartIcon()" @click="handleAddToCart">{{ $t('add') }}</button>
-            <button class="add" v-else>{{ $t('add') }}</button>
+            <button class="add green" v-if="showAddToCartIcon()" @click="handleAddToCart">
+          <img src="../../assets/images/pharmacy/cart.svg" alt="" >
+              <!-- {{ $t('add') }} -->
+            </button>
+            <button class="add" v-else>
+                            <img src="../../assets/images/pharmacy/cart.svg" alt=""  class="white-icon">
+              <!-- {{ $t('add') }} -->
+            
+            </button>
 
           </div>
           <div class="loader-section" v-else>
@@ -1061,9 +1068,17 @@ export default {
           font-size: 14px;
           width: 52px;
           height: 26px;
+          img{
+            width: 15px;
+            height: 15px  ;
+          }
 
           &.green {
             background: #6AB654;
+                img{
+            width: 15px;
+            height: 15px  ;
+          }
           }
 
         }
@@ -1075,10 +1090,9 @@ export default {
         }
 
         .cart-icon img {
-          width: 29px;
-          height: 29px;
+          width: 15px;
+          // height: 29px;
           cursor: pointer;
-
         }
 
         .quantity-section {
