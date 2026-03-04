@@ -131,8 +131,7 @@
                             </div>
                           </div>
                           <!-- Show normal badge with price when coupon is valid and applied -->
-                          <div class="price-wrapper after-coupon-badge"
-                            v-else-if="hasProductCoupon(product)">
+                          <div class="price-wrapper after-coupon-badge" v-else-if="hasProductCoupon(product)">
                             <div class="price">
                               <img src="../../assets/images/pharmacy/Riyal_red.svg" alt="" />
                               {{ formatProductPrice(product.PRICE_AFTER_COUPON) }}
@@ -485,7 +484,7 @@
             </div>
             <div class="delivery-method-btn" v-else>
               <button v-if="showPayNowBtn()" @click="handleCheckout()" class="w500">
-                {{ $t("payNow") }}
+                {{ preOrderBtnText }}
               </button>
               <button class="delivery-method-btn" style="margin-top:10px;" v-if="showSelectBranchBtn()"
                 @click="goToSeeOrderLocation">{{ $t('selectBranch') }}</button>
@@ -521,7 +520,7 @@ import freeShipping from "../../components/pharmacy/dialogs/free-shopping.vue";
 import SpecialOfferDialogue from "../../components/pharmacy/dialogs/special-offer-dialogue.vue";
 import imagePreview from "../../components/pharmacy/image-preview.vue";
 import OrderSummaryShimmer from '../../components/pharmacy/summary-shimmer';
-import { OFFER_TYPES, DELIVERY_TYPES, ROUTE_NAMES } from "../../constants/epharmacy";
+import { OFFER_TYPES, DELIVERY_TYPES, ROUTE_NAMES, PAYMENT_GATEWAYS } from "../../constants/epharmacy";
 import { EPharmacyService, userService } from "../../services";
 import { mapActions, mapGetters } from "vuex";
 
@@ -591,6 +590,12 @@ export default {
           name: "credit/debitCard",
           value: "hyperpay",
         },
+        {
+          icon: require("../../assets/images/pharmacy/cod-outlined.png"),
+          name: "payAtPickup",
+          value: PAYMENT_GATEWAYS.COP,
+          size: 'auto'
+        },
       ],
       presRequiredText: {},
       prescriptions: [],
@@ -645,14 +650,14 @@ export default {
     onPageLoad() {
       if (this.productId) {
         const orderMode = userService.getOrderMode();
-        if(orderMode === DELIVERY_TYPES.HOME_DELIVERY){
+        if (orderMode === DELIVERY_TYPES.HOME_DELIVERY) {
           this.setOrderMode(DELIVERY_TYPES.PICKUP);
           this.removeDeliveryBranch();
         }
         this.getProductById();
       } else {
         this.getCart();
-        if(userService.isAuthenticatedUser()) this.getCartCoupon();
+        if (userService.isAuthenticatedUser()) this.getCartCoupon();
         if (this.orderData) {
           const { prescriptions = [] } = this.orderData || {};
           this.order = { ...this.orderData, paymentType: this.orderData.paymentSubType ? 'wallet' : '' };
@@ -991,7 +996,7 @@ export default {
             }
           }
 
-          const { checkout_url, WALLET_PAYMENT = false } = resp.data.data;
+          const { checkout_url, WALLET_PAYMENT = false, COD_PAYMENT = false } = resp.data.data;
           if (checkout_url) {
             window.location.href = checkout_url;
           } else if (WALLET_PAYMENT) {
@@ -1002,6 +1007,9 @@ export default {
             ).then(() => {
               this.navigateTo(ROUTE_NAMES.PHARMACY_DASHBOARD);
             })
+          } else if(COD_PAYMENT){
+            this.successToast(this.$t('orderPlacedSuccessfully'));
+            this.$router.push({ name: ROUTE_NAMES.PHARMACY_DASHBOARD });
           }
         }
       });
@@ -1427,10 +1435,10 @@ export default {
           this.paymentSummary[key] = paymentSummary[key];
         }
       }
-      this.paymentSummary = {...this.paymentSummary};
+      this.paymentSummary = { ...this.paymentSummary };
 
-      for(let key in paymentSummary){
-        if(!paymentSummary[key].amount){
+      for (let key in paymentSummary) {
+        if (!paymentSummary[key].amount) {
           delete paymentSummary[key];
         }
       }
@@ -1931,9 +1939,9 @@ export default {
     ...mapGetters("pharmacy", ["orderData", 'orderMode', 'userLocation', 'deliveryBranch', 'deliveryAddress']),
 
     showFreeDeliveryBanner() {
-      if(this.productId){
+      if (this.productId) {
         return false;
-      }else{
+      } else {
         const orderMode = userService.getOrderMode();
         if (orderMode === DELIVERY_TYPES.PICKUP) {
           const branch = this.deliveryBranch || userService.getDeliveryBranch();
@@ -1941,6 +1949,9 @@ export default {
         }
         return true;
       }
+    },
+    preOrderBtnText(){
+      return this.currentPaymentMethod === PAYMENT_GATEWAYS.COP ? this.$t('placeOrder') : this.$t("payNow");
     },
     deliveryMethodBtnText() {
       const orderMode = userService.getOrderMode();

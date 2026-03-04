@@ -241,9 +241,9 @@
           <div class="methods-wrapper">
             <div class="particular-method" v-for="(paymentMethod, index) of getPaymentMethods" :key="index"
               @click="onChangePaymentMethod(paymentMethod.value)"
-              :class="{ active: paymentMethod.value === order.payment_method }">
+              :class="{ active: isPaymentMethodSelected(paymentMethod.value) }">
               <div class="radio-field">
-                <input type="radio" :checked="order.payment_method === paymentMethod.value" />
+                <input type="radio" :checked="isPaymentMethodSelected(paymentMethod.value)" />
               </div>
               <div class="method-logo">
                 <component v-if="paymentMethod.isComponent" :is="paymentMethod.icon" />
@@ -340,7 +340,7 @@ import DatePicker from "vue2-datepicker";
 import "vue2-datepicker/index.css";
 import "vue2-datepicker/locale/ar";
 import "vue2-datepicker/locale/en";
-import { DELIVERY_TYPES, OFFER_TYPES, ORDER_MODES, ROUTE_ACTIONS, ROUTE_NAMES } from "../../constants/epharmacy";
+import { DELIVERY_TYPES, OFFER_TYPES, ORDER_MODES, ROUTE_ACTIONS, ROUTE_NAMES, PAYMENT_GATEWAYS } from "../../constants/epharmacy";
 export default {
   name: "delivery-method",
   components: {
@@ -467,14 +467,15 @@ export default {
         {
           icon: require("../../assets/images/pharmacy/cod-outlined.png"),
           name: "cashOnDelivery",
-          value: "cod",
+          value: PAYMENT_GATEWAYS.COD,
           size: 'auto'
         },
-        // {
-        //   icon: require("../../assets/images/pharmacy/cash-on-delivery.png"),
-        //   name: "cashOnDelivery",
-        //   value: "cod",
-        // },
+        {
+          icon: require("../../assets/images/pharmacy/cod-outlined.png"),
+          name: "payAtPickup",
+          value: PAYMENT_GATEWAYS.COP,
+          size: 'auto'
+        },
       ],
       deliveryType: "pickup",
       subDeliveryType: "regular_pickup",
@@ -522,6 +523,9 @@ export default {
       }
 
       return canShow;
+    },
+    isPaymentMethodSelected(paymentMethod){
+      return paymentMethod === this.order.payment_method
     },
     setOrderSummary(orderSummary = null) {
       const paymentSummary = JSON.parse(JSON.stringify(this.paymentSummary));
@@ -711,6 +715,10 @@ export default {
     },
     onChangePaymentMethod(paymentMethod) {
       this.order.payment_method = paymentMethod;
+
+      setTimeout(() => {
+        console.log(this.order.payment_method, 'this.order.payment_method')
+      }, 1500);
     },
     isPickupNowAllowed() {
       if (
@@ -2012,49 +2020,19 @@ export default {
       }
     },
     getPaymentMethods() {
-      return [...JSON.parse(JSON.stringify(this.paymentMethods))].map((method) => {
-        if (method.value === 'cod') {
-          if (this.isOrderModePickup()) {
-            method.name = 'payAtPickup';
-          }
-        }
+      const paymentMethods = [...JSON.parse(JSON.stringify(this.paymentMethods))];
+      if(this.isOrderModePickup()){
+        const index = paymentMethods.findIndex(method => method.value === PAYMENT_GATEWAYS.COD);
+        paymentMethods.splice(index, 1);
+      }else{
+        const index = paymentMethods.findIndex(method => method.value === PAYMENT_GATEWAYS.COP);
+        paymentMethods.splice(index, 1);
+      }
+      
+      console.log(paymentMethods, 'paymentMethods to return')
 
-        return method;
-      })
+      return paymentMethods;
     },
-    // getPaymentMethods() {
-    //   let userAgent = navigator.userAgent;
-    //   let browserName = "";
-    //   if (userAgent.match(/chrome|chromium|crios/i)) {
-    //     browserName = "chrome";
-    //   } else if (userAgent.match(/firefox|fxios/i)) {
-    //     browserName = "firefox";
-    //   } else if (userAgent.match(/safari/i)) {
-    //     browserName = "safari";
-    //   } else if (userAgent.match(/opr\//i)) {
-    //     browserName = "opera";
-    //   } else if (userAgent.match(/edg/i)) {
-    //     browserName = "edge";
-    //   } else {
-    //     browserName = "No browser detection";
-    //   }
-
-    //   let isSafari = browserName == "safari";
-    //   const orderMode = userService.getOrderMode();
-    //   return this.paymentMethods.filter((method) => {
-    //     if (method.value === "applepay") {
-    //       return isSafari;
-    //     }
-    //     if (method.value === "googlepay") {
-    //       return true;
-    //     }
-    //     // Show cash on delivery only when orderMode is home_delivery
-    //     if (method.value === "cod") {
-    //       return orderMode === DELIVERY_TYPES.HOME_DELIVERY;
-    //     }
-    //     return true;
-    //   });
-    // },
     isMyDistanceMoreThanMaxDistance() {
       return false;
     },
@@ -2379,7 +2357,7 @@ export default {
       //   this.order.payment_method = 'wallet';
       // }
       if (canShow) {
-        if (!["hyperpay", "tamara", "tabby", "cod", "applepay", "googlepay"].includes(this.order.payment_method)) {
+        if (!["hyperpay", "tamara", "tabby", "cod", "applepay", "googlepay", 'cop'].includes(this.order.payment_method)) {
           this.order.payment_method = "hyperpay";
         }
       } else {

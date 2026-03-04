@@ -1539,5 +1539,7 @@
 "removeExpiredCoupons": "Please remove expired coupons",
 "orderCreatedSuccessfully": "Order Created Successfully",
 "payAtPickup": "Cash on Pickup",
-"specialInstructions": "Special Instruction"
+"specialInstructions": "Special Instruction",
+"orderPlacedSuccessfully": "Order Placed Successfully",
+"placeOrder": "Place Order"
 }
