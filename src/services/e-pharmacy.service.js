@@ -515,7 +515,7 @@ function getCartCoupon(query = ''){
 
 function getAISuggestions( query = '') {
   return axios({
-    method: apiPath.ePharmacy.getAISuggestions( query).method,
+    method: apiPath.ePharmacy.getAISuggestions(query).method,
     url: apiPath.ePharmacy.getAISuggestions(query).url,
   })
 }

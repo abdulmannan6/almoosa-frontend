@@ -20,7 +20,7 @@
     <div class="middle-section" ref="searchContainer">
 
 
-       <div class="search-field-wrapper"  @click.stop>
+      <div class="search-field-wrapper" @click.stop>
         <div class="icon cp" @click="handleSearchIconClick">
           <img src="../../assets/images/header/white-search.svg" />
         </div>
@@ -31,25 +31,15 @@
             2) call onSearchInput on each input (debounced request)
             3) keep existing handlers for focus/enter
           -->
-          <input type="search"
-                 v-model="search"
-                 :placeholder="$t(searchFieldPlaceholder)"
-                 class="w300"
-                 @input="onSearchInput"         
-                 @focus="openSuggestions" @click.stop
-                 @keyup.enter="performSearch" />
+          <input type="search" v-model="search" :placeholder="$t(searchFieldPlaceholder)" class="w300"
+            @input="onSearchInput" @focus="openSuggestions" @click.stop @keyup.enter="performSearch" />
         </div>
       </div>
 
-       <div class="suggestions-wrapper" v-if="showSuggestions && suggestions.length ">
+      <div class="suggestions-wrapper" v-if="showSuggestions && suggestions.length">
         <div class="results-wrapper">
           <!-- loop suggestions from API -->
-          <div
-            class="particular-result"
-            v-for="(s, idx) in suggestions"
-            :key="idx"
-            @click="selectSuggestion(s)"   
-          >
+          <div class="particular-result" v-for="(s, idx) in suggestions" :key="idx" @click="selectSuggestion(s)">
             <div class="image">
               <img src="../../assets/images/header/white-search.svg" />
             </div>
@@ -60,7 +50,7 @@
             </div>
           </div>
         </div>
-         </div>
+      </div>
 
 
 
@@ -490,14 +480,11 @@ export default {
   name: "Search",
   data() {
     return {
-
-      suggestions: [],              // array returned from getAISuggestions
-      suggestionTimer: null,       // simple debounce timer
-
+      suggestions: [],
+      suggestionTimer: null,
+      suggestionLimit: 
       search: "",
       showSuggestions: false,
-
-
       openShippingDialog: false,
       terms: "",
       searchOpen: false,
@@ -587,78 +574,54 @@ export default {
         }
       }
       this.$router.push({ name: routeNameToNavigate, query: { search: this.search } }).catch(err => {
-    // Ignore NavigationDuplicated errors (same search performed twice)
-    if (err.name !== 'NavigationDuplicated') {
-      console.error('Navigation error:', err);
-    }
-  });
-      ;
+        // Ignore NavigationDuplicated errors (same search performed twice)
+        if (err.name !== 'NavigationDuplicated') {
+          console.error('Navigation error:', err);
+        }
+      });
     },
 
-
-     // Called on each keystroke (input). Debounce to avoid spamming API.
     onSearchInput() {
-      // Clear previous timer
       if (this.suggestionTimer) clearTimeout(this.suggestionTimer);
-
-      // If less than 3 chars hide suggestions and don't call API
       if (!this.search || this.search.trim().length < 3) {
         this.suggestions = [];
         this.showSuggestions = false;
         return;
       }
 
-      // Debounce API call by 300ms
       this.suggestionTimer = setTimeout(() => {
         this.getAISuggestions();
       }, 500);
     },
 
-       // Fetch suggestions from backend using current this.search
-   getAISuggestions() {
-  // Build query safely
-  const query = `?search=${encodeURIComponent(this.search.trim())}`;
+    getAISuggestions() {
+      const query = `?search=${encodeURIComponent(this.search.trim())}`;
+      EPharmacyService.getAISuggestions(query).then((resp) => {
+        const { status = false, data = {} } = resp.data || {};
+        if (status) {
+          const products = data.products || [];
+          this.suggestions = products.map(product => ({
+            id: product.id,
+            nameEn: product.nameEn,
+            nameAr: product.nameAr
+          })) || [];
 
-  // Call service (uses existing EPharmacyService). Expecting resp.data structure.
-  EPharmacyService.getAISuggestions(query).then((resp) => {
-    // resp.data may contain { status, data }
-    const { status = false, data = {} } = resp.data || {};
-    console.log('AI Suggestions response:', data);
-    if (status) {
-      // Extract products array from data
-      const products = data.products || [];
-      
-      // Map products to get only nameEn in a flat array
-      this.suggestions = products.map(product => ({
-        id: product.id,
-        nameEn: product.nameEn,
-        nameAr: product.nameAr
-      })) || [];
-      
-      this.showSuggestions = this.suggestions.length > 0;
-    } else {
-      // no results
-      this.suggestions = [];
-      this.showSuggestions = false;
-    }
-  }).catch(() => {
-    // on error hide suggestions
-    this.suggestions = [];
-    this.showSuggestions = false;
-  });
-},
+          this.showSuggestions = this.suggestions.length > 0;
+        } else {
+          this.suggestions = [];
+          this.showSuggestions = false;
+        }
+      }).catch(() => {
+        this.suggestions = [];
+        this.showSuggestions = false;
+      });
+    },
 
-// Utility: extract display label (now will get nameEn)
-suggestionLabel(item) {
-  if (!item && item !== 0) return "";
-  if (typeof item === "string") return item;
-  // Return nameEn for products, fallback to other properties
-  return item.nameEn || item.name || item.title || item.label || JSON.stringify(item);
-},
-       // When user clicks a suggestion:
-    // 1) set the search input to the suggestion text
-    // 2) hide suggestions
-    // 3) perform the search (navigate)
+    suggestionLabel(item) {
+      if (!item && item !== 0) return "";
+      if (typeof item === "string") return item;
+      return item.nameEn || item.name || item.title || item.label || JSON.stringify(item);
+    },
     selectSuggestion(suggestion) {
       const label = this.suggestionLabel(suggestion);
       this.search = label;
@@ -757,7 +720,7 @@ suggestionLabel(item) {
         this.searchFieldPlaceholder = 'search-for-products'
       }
     },
-        goToOrders() {
+    goToOrders() {
       if (userService.isAuthenticatedUser()) {
         this.navigateTo('My Account');
       } else {
@@ -1124,7 +1087,7 @@ suggestionLabel(item) {
     }
   },
   beforeDestroy() {
-        if (this.suggestionTimer) clearTimeout(this.suggestionTimer);
+    if (this.suggestionTimer) clearTimeout(this.suggestionTimer);
     this.unsubscribeMessageLitener();
     this.unsubscribeMarkAsReadListener();
     document.removeEventListener("click", this.handleClickOutsideSearch);
@@ -1275,9 +1238,9 @@ suggestionLabel(item) {
     width: 100%;
     // height: 300px;
     height: auto;
-     background-color: white;
+    background-color: white;
     //  background-color: #2b4e66;
-    color:black;
+    color: black;
     padding: 1rem;
     position: absolute;
     top: calc(56px);
@@ -1309,17 +1272,20 @@ suggestionLabel(item) {
         border-bottom: 1px solid black;
         padding-bottom: .5rem;
         cursor: pointer;
-        .image{
+
+        .image {
           width: 15px;
-          img{
+
+          img {
             width: 100%;
             height: 100%;
             /* Render external SVG as black */
             filter: brightness(0) saturate(100%);
           }
         }
-        .title{
-          span{
+
+        .title {
+          span {
             font-size: 14px;
           }
         }
