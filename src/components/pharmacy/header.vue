@@ -482,7 +482,7 @@ export default {
     return {
       suggestions: [],
       suggestionTimer: null,
-      suggestionLimit: 
+      suggestionLimit: 20,
       search: "",
       showSuggestions: false,
       openShippingDialog: false,
