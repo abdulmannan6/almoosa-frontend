@@ -140,5 +140,6 @@ export const SUPPORT_TYPES = {
 export const PAYMENT_GATEWAYS = {
     COD: 'cod',
     HYPERPAY: 'hyperpay',
-    TAMARA: 'tamara'
+    TAMARA: 'tamara',
+    COP: 'cop'
 }

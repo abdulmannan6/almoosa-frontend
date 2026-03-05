@@ -1542,5 +1542,7 @@
 "specialInstructions": "Special Instruction",
 "addAttachment":"Add Attachment",
 "pickup-image-optional":"pickup image optional",
-"delivery-image-optional":"delivery image optional"
+"delivery-image-optional":"delivery image optional",
+"orderPlacedSuccessfully": "Order Placed Successfully",
+"placeOrder": "Place Order"
 }

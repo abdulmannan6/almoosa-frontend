@@ -545,7 +545,7 @@
                             <div class="input-field">
                                 <label for="">{{ $t('paymentMethod') }}</label>
                                 <div class="field-part">
-                                    <div class="input">{{ paymentMethodDisplay }}
+                                    <div class="input" style="text-transform: uppercase;">{{ paymentMethodDisplay }}
                                     </div>
                                 </div>
                             </div>
@@ -1195,11 +1195,15 @@ export default {
         isCodOrder() {
             return this.order.PAYMENT_GATEWAY === PAYMENT_GATEWAYS.COD;
         },
+        isCopOrder() {
+            return this.order.PAYMENT_GATEWAY === PAYMENT_GATEWAYS.COP;
+        },
         paymentMethodDisplay() {
             if (this.isCodOrder) {
                 return this.$t('cashOnDelivery');
-            }
-            if (this.order.PAYMENT_GATEWAY === PAYMENT_GATEWAYS.HYPERPAY) {
+            } else if (this.isCopOrder) {
+                return this.$t('payAtPickup');
+            }else if (this.order.PAYMENT_GATEWAY === PAYMENT_GATEWAYS.HYPERPAY) {
                 return this.$t('credit/debitCard');
             }
             return this.order.PAYMENT_GATEWAY;

@@ -1626,5 +1626,7 @@
   "payAtPickup": "نقدا عند الاستلام",
 "addAttachment":"إضافة مرفق",
 "pickup-image-optional":"صورة الاستلام اختيارية",
-"delivery-image-optional":"صورة التسليم اختيارية"
+"delivery-image-optional":"صورة التسليم اختيارية",
+  "orderPlacedSuccessfully": "تم وضع الطلب بنجاح",
+  "placeOrder": "مكان النظام"
 }
