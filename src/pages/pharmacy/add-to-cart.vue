@@ -590,12 +590,12 @@ export default {
           name: "credit/debitCard",
           value: "hyperpay",
         },
-        {
-          icon: require("../../assets/images/pharmacy/cod-outlined.png"),
-          name: "payAtPickup",
-          value: PAYMENT_GATEWAYS.COP,
-          size: 'auto'
-        },
+        // {
+        //   icon: require("../../assets/images/pharmacy/cod-outlined.png"),
+        //   name: "payAtPickup",
+        //   value: PAYMENT_GATEWAYS.COP,
+        //   size: 'auto'
+        // },
       ],
       presRequiredText: {},
       prescriptions: [],
