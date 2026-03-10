@@ -1086,7 +1086,7 @@
   "pickup-now": "Pick up Now",
   "select-option": "Select Option",
   "select-pickup-time": "Select Pickup Time",
-  "special-instructions (optional)": "Special Instructions (Optional)",
+  "special-instructions (optional)": "Special Instructions",
   "enter-your-special-instructions (optional)": "Enter Your Special Instructions (Optional)",
   "date": "Date",
   "time": "Time",
@@ -1541,8 +1541,9 @@
 "payAtPickup": "Cash on Pickup",
 "specialInstructions": "Special Instruction",
 "addAttachment":"Add Attachment",
-"pickup-image-optional":"pickup image optional",
-"delivery-image-optional":"delivery image optional",
+"pickup-image-optional":"pickup image",
+"delivery-image-optional":"delivery image",
 "orderPlacedSuccessfully": "Order Placed Successfully",
-"placeOrder": "Place Order"
+"placeOrder": "Place Order",
+"optional": "Optional"
 }

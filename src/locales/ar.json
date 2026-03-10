@@ -1625,8 +1625,9 @@
   "orderCreatedSuccessfully": "تم إنشاء الطلب بنجاح",
   "payAtPickup": "نقدا عند الاستلام",
 "addAttachment":"إضافة مرفق",
-"pickup-image-optional":"صورة الاستلام اختيارية",
-"delivery-image-optional":"صورة التسليم اختيارية",
+"pickup-image-optional":"صورة الاستلام ",
+"delivery-image-optional":"صورة التسليم",
   "orderPlacedSuccessfully": "تم وضع الطلب بنجاح",
-  "placeOrder": "مكان النظام"
+  "placeOrder": "مكان النظام",
+ "optional": "اختياري"
 }
