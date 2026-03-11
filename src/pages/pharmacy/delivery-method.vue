@@ -195,7 +195,7 @@
               </div>
             </div>
 
-                <div class="attachment-section">
+            <div class="attachment-section">
               <div class="attach-header">
                 <div class="left">
                   <div class="heading">
@@ -211,7 +211,8 @@
                 </div>
                 <div class="right">
                   <div class="add-images-btn" v-if="!pickupDeliveryImagePreview">
-                    <label for="attachment-input" style="cursor: pointer;"> +{{ $t("addAttachment") }} ({{ $t('optional') }})</label>
+                    <label for="attachment-input" style="cursor: pointer;"> +{{ $t("addAttachment") }} ({{
+                      $t('optional') }})</label>
                     <input type="file" @change="onPickupDeliveryImageChange($event)" style="display: none"
                       id="attachment-input" accept="image/*" />
                   </div>
@@ -2651,6 +2652,7 @@ export default {
 
               .right {
                 width: 100%;
+
                 .add-images-btn {
                   cursor: pointer;
 
@@ -2680,6 +2682,9 @@ export default {
                 width: 100%;
                 display: flex;
                 gap: 1em;
+                display: flex;
+                align-items: center;
+                justify-content: center;
 
                 @media screen and (max-width: 390px) {
                   flex-wrap: wrap;
@@ -2706,7 +2711,7 @@ export default {
                     width: 20px;
                     height: 19px;
                     position: absolute;
-                    right: -10px;
+                    right: -257px;
                     top: -1.2em;
                     cursor: pointer;
 
