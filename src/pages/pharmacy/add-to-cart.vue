@@ -677,11 +677,15 @@ export default {
       return userService.isAuthenticatedUser() && (!this.productId || (this.productId && !this.showPaymentSection));
     },
     proceedToPreorderPayment() {
-      if (this.isPrescriptionRequired && !this.order.prescriptions.length) {
-        this.warningToast(this.$t("prescriptionRequired"));
-        return;
-      } else if (this.isWalletAmountEnoughForPayment()) {
-        this.showPaymentSection = true;
+      if(userService.isAuthenticatedUser()){
+        if (this.isPrescriptionRequired && !this.order.prescriptions.length) {
+          this.warningToast(this.$t("prescriptionRequired"));
+          return;
+        } else if (this.isWalletAmountEnoughForPayment()) {
+          this.showPaymentSection = true;
+        }
+      }else{
+        this.toggleAuthDialog();
       }
     },
     proceedToPreorderCoupon() {
