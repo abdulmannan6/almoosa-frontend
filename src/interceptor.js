@@ -37,6 +37,10 @@ export default function setup({ dispatch }) {
         req.pending(config);
         const storedToken = userService.getToken();
         const guestId = userService.getGuestId();
+        config.headers['X-Page-Path'] = window.location.pathname;
+        config.headers['X-Page-Url'] = window.location.href;
+        config.headers['X-Page-Title'] = document.title;
+        config.headers['referrer'] = document.referrer;
         let token = null;
         if (storedToken) {
             const [rawToken, storedFingerprint] = storedToken.split(':');
@@ -50,7 +54,7 @@ export default function setup({ dispatch }) {
                 return Promise.reject(new Error('Session invalidated.'));
             }
         }
-        if(!isPreventCancellationAPI(config.url)){
+        if (!isPreventCancellationAPI(config.url)) {
             config.signal = controller.signal;
             config.cancelToken = source.token;
         }
@@ -144,8 +148,8 @@ function isPreventLoadingAPI(url) {
     return apis.some(api => path.match(api));
 }
 
-function isPreventCancellationAPI(url){
-    if(!url) return false;
+function isPreventCancellationAPI(url) {
+    if (!url) return false;
     const path = url.split('?')[0];
     const apis = [
         /\/api\/v\d+\/cart$/,
