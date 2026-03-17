@@ -476,6 +476,7 @@ import Notifications from "../notifications";
 import ChangePasswordModal from "../../pages/change-password-modal.vue";
 import SelectingShippingMethod from "./dialogs/selecting-shipping-method.vue";
 import { DELIVERY_TYPES, ROUTE_NAMES } from "../../constants/epharmacy";
+import { page } from "vue-analytics";
 export default {
   name: "Search",
   data() {
@@ -510,6 +511,8 @@ export default {
       search: '',
       direction: 'ltr',
       loyaltyPointsConfig: null,
+      page: 1,
+      perpage:10,
     };
   },
   components: {
@@ -595,7 +598,7 @@ export default {
     },
 
     getAISuggestions() {
-      const query = `?search=${encodeURIComponent(this.search.trim())}`;
+      const query = `?search=${encodeURIComponent(this.search.trim())}&page=${this.page}&perpage=${this.perpage}`;
       EPharmacyService.getAISuggestions(query).then((resp) => {
         const { status = false, data = {} } = resp.data || {};
         if (status) {

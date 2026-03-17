@@ -180,53 +180,59 @@
 
 
 
-
-          <div class="attachment-section">
-            <div class="attach-header">
-              <div class="left">
-                <div class="heading">
-                  <span>{{ $t("addAttachment") }}</span>
+          <div class="parent">
+            <div class="option-category">
+              <div class="heading">
+                <span>{{ $t("special-instructions (optional)") }}</span>
+              </div>
+              <div class="options-wrapper w200">
+                <div class=" textarea-option">
+                  <div class="radio-field">
+                    <textarea v-model="special_instructions"
+                      :placeholder="$t('enter-your-special-instructions (optional)')"></textarea>
+                  </div>
                 </div>
-                <div class="description w200" v-if="true">
+              </div>
+            </div>
+
+            <div class="attachment-section">
+              <div class="attach-header">
+                <div class="left">
+                  <div class="heading">
+                    <!-- <span>{{ $t("addAttachment" )}} </span> -->
+                    <span>
+                      <!-- {{ isOrderModePickup() ? $t('pickup-image-optional') : $t('delivery-image-optional') }} -->
+                    </span>
+                    <!-- <p class="optional">({{ $t('optional') }})</p> -->
+                  </div>
+                  <!-- <div class="description w200" v-if="true">
                   {{ isOrderModePickup() ? $t('pickup-image-optional') : $t('delivery-image-optional') }}
+                </div> -->
                 </div>
-              </div>
-              <div class="right">
-                <div class="add-images-btn" v-if="!pickupDeliveryImagePreview">
-                  <label for="attachment-input" style="cursor: pointer;">{{ $t("addAttachment") }}</label>
-                  <input type="file" @change="onPickupDeliveryImageChange($event)" style="display: none" id="attachment-input"
-                    accept="image/*" />
-                </div>
-              </div>
-            </div>
-            <div class="attachment-images" v-if="pickupDeliveryImagePreview">
-              <div class="images-wrapper">
-                <div class="particular-attachment">
-                  <div class="attach-image">
-                    <img :src="pickupDeliveryImagePreview" alt="preview" />
+                <div class="right">
+                  <div class="add-images-btn" v-if="!pickupDeliveryImagePreview">
+                    <label for="attachment-input" style="cursor: pointer;"> +{{ $t("addAttachment") }} ({{
+                      $t('optional') }})</label>
+                    <input type="file" @change="onPickupDeliveryImageChange($event)" style="display: none"
+                      id="attachment-input" accept="image/*" />
                   </div>
-                  <div class="delete-icon" @click="removePickupDeliveryImage()">
-                    <img src="../../assets/images/pharmacy/delete-icon.svg" />
+                </div>
+              </div>
+              <div class="attachment-images" v-if="pickupDeliveryImagePreview">
+                <div class="images-wrapper">
+                  <div class="particular-attachment">
+                    <div class="attach-image">
+                      <img :src="pickupDeliveryImagePreview" alt="preview" />
+                    </div>
+                    <div class="delete-icon" @click="removePickupDeliveryImage()">
+                      <img src="../../assets/images/pharmacy/delete-icon.svg" />
+                    </div>
                   </div>
                 </div>
               </div>
             </div>
           </div>
 
-
-          <div class="option-category">
-            <div class="heading">
-              <span>{{ $t("special-instructions (optional)") }}</span>
-            </div>
-            <div class="options-wrapper w200">
-              <div class=" textarea-option">
-                <div class="radio-field">
-                  <textarea v-model="special_instructions"
-                    :placeholder="$t('enter-your-special-instructions (optional)')"></textarea>
-                </div>
-              </div>
-            </div>
-          </div>
 
         </div>
         <!-- <div class="change-options">
@@ -380,9 +386,9 @@ export default {
   },
   data() {
     return {
-       pickupDeliveryImageFile: null,
+      pickupDeliveryImageFile: null,
       pickupDeliveryImagePreview: null,
- 
+
 
       homeDeliveryDetail: {
         VALUE_AR: "",
@@ -544,7 +550,7 @@ export default {
 
 
 
-   onPickupDeliveryImageChange(event) {
+    onPickupDeliveryImageChange(event) {
       const file = (event.target && event.target.files && event.target.files[0]) || null;
       if (file) {
         this.pickupDeliveryImageFile = file;
@@ -556,10 +562,10 @@ export default {
     },
     removePickupDeliveryImage() {
       if (this.pickupDeliveryImagePreview) {
-        try { URL.revokeObjectURL(this.pickupDeliveryImagePreview); } catch (e) {}
+        try { URL.revokeObjectURL(this.pickupDeliveryImagePreview); } catch (e) { }
       }
       this.pickupDeliveryImageFile = null;
-     this.pickupDeliveryImagePreview = null;
+      this.pickupDeliveryImagePreview = null;
     },
 
 
@@ -585,7 +591,7 @@ export default {
 
       return canShow;
     },
-    isPaymentMethodSelected(paymentMethod){
+    isPaymentMethodSelected(paymentMethod) {
       return paymentMethod === this.order.payment_method
     },
     setOrderSummary(orderSummary = null) {
@@ -1273,7 +1279,7 @@ export default {
           }
         }
       }
-       // append uploaded image file (field name required: pickup_delivery_image)
+      // append uploaded image file (field name required: pickup_delivery_image)
       if (this.pickupDeliveryImageFile) {
         formData.append('pickup_delivery_image', this.pickupDeliveryImageFile);
       }
@@ -2086,14 +2092,14 @@ export default {
     },
     getPaymentMethods() {
       const paymentMethods = [...JSON.parse(JSON.stringify(this.paymentMethods))];
-      if(this.isOrderModePickup()){
+      if (this.isOrderModePickup()) {
         const index = paymentMethods.findIndex(method => method.value === PAYMENT_GATEWAYS.COD);
         paymentMethods.splice(index, 1);
-      }else{
+      } else {
         const index = paymentMethods.findIndex(method => method.value === PAYMENT_GATEWAYS.COP);
         paymentMethods.splice(index, 1);
       }
-      
+
       console.log(paymentMethods, 'paymentMethods to return')
 
       return paymentMethods;
@@ -2499,6 +2505,8 @@ export default {
       font-size: 20px;
       font-weight: 400;
       color: #1e445c;
+      text-transform: capitalize;
+
     }
 
     .side-info {
@@ -2593,105 +2601,131 @@ export default {
         flex-direction: column;
         /* gap: 2em; */
 
+        .parent {
+          border: 1px solid #e2e8f0;
+          padding: 10px;
+          border-radius: 15px;
 
-    .attachment-section {
-        width: 100%;
-        display: flex;
-        flex-direction: column;
-        gap: 1em;
-
-        .attach-header {
-          width: 100%;
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-
-          .left {
+          .attachment-section {
+            width: 100%;
             display: flex;
             flex-direction: column;
-            gap: 0.5em;
+            gap: 1em;
+            // border: 1px solid black;
 
-            .heading {
-              font-size: 20px;
-              font-weight: 400;
-              color: #1e445c;
+            .attach-header {
+              width: 100%;
+              display: flex;
+              justify-content: space-between;
+              align-items: center;
+
+              .left {
+                display: flex;
+                flex-direction: column;
+                gap: 0.5em;
+
+                .heading {
+                  font-size: 20px;
+                  font-weight: 400;
+                  color: #1e445c;
+                  display: flex;
+                  align-items: end;
+                  gap: 10px;
+                  text-transform: capitalize;
+
+
+                  .optional {
+                    font-size: 14px;
+                    font-weight: 400;
+                    color: #808d9e;
+                    margin: 0px;
+                    // margin-left: 0.5em;
+                  }
+                }
+
+                .description {
+                  font-size: 14px;
+                  font-weight: 400;
+                  color: #808d9e;
+                }
+              }
+
+              .right {
+                width: 100%;
+
+                .add-images-btn {
+                  cursor: pointer;
+
+                  label {
+                    background: var(--theme-default);
+                    // width: 175px;
+                    height: 36px;
+                    color: white;
+                    border-radius: 10px;
+                    border: none;
+                    outline: none;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    font-weight: 400;
+                  }
+                }
+              }
             }
 
-            .description {
-              font-size: 14px;
-              font-weight: 400;
-              color: #808d9e;
-            }
-          }
+            .attachment-images {
+              width: 100%;
+              background: #f9f9f9;
+              padding: 1.3em;
 
-          .right {
-            .add-images-btn {
-              cursor: pointer;
-
-              label {
-                background: var(--theme-default);
-                width: 175px;
-                height: 36px;
-                color: white;
-                border-radius: 10px;
-                border: none;
-                outline: none;
+              .images-wrapper {
+                width: 100%;
+                display: flex;
+                gap: 1em;
                 display: flex;
                 align-items: center;
                 justify-content: center;
-                font-weight: 400;
-              }
-            }
-          }
-        }
 
-        .attachment-images {
-          width: 100%;
-          background: #f9f9f9;
-          padding: 1.3em;
-
-          .images-wrapper {
-            width: 100%;
-            display: flex;
-            gap: 1em;
-            @media screen and (max-width: 390px) {
-              flex-wrap: wrap;
-            }
-
-            .particular-attachment {
-              width: 65px;
-              height: 75px;
-              position: relative;
-
-              .attach-image {
-                width: 100%;
-                height: 100%;
-                cursor: pointer;
-
-                img {
-                  width: 100%;
-                  height: 100%;
-                  object-fit: cover;
+                @media screen and (max-width: 390px) {
+                  flex-wrap: wrap;
                 }
-              }
 
-              .delete-icon {
-                width: 20px;
-                height: 19px;
-                position: absolute;
-                right: -10px;
-                top: -1.2em;
-                cursor: pointer;
+                .particular-attachment {
+                  width: 65px;
+                  height: 75px;
+                  position: relative;
 
-                img {
-                  width: 100%;
-                  height: 100%;
+                  .attach-image {
+                    width: 100%;
+                    height: 100%;
+                    cursor: pointer;
+
+                    img {
+                      width: 100%;
+                      height: 100%;
+                      object-fit: cover;
+                    }
+                  }
+
+                  .delete-icon {
+                    width: 20px;
+                    height: 19px;
+                    position: absolute;
+                    right: -257px;
+                    top: -1.2em;
+                    cursor: pointer;
+
+                    img {
+                      width: 100%;
+                      height: 100%;
+                    }
+                  }
                 }
               }
             }
           }
         }
-      }
+
 
 
 
@@ -3217,11 +3251,12 @@ export default {
             width: 100%;
             display: flex;
             gap: 1em;
+
             @media screen and (max-width: 390px) {
               flex-wrap: wrap;
             }
 
-      
+
           }
         }
       }
