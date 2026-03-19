@@ -944,7 +944,6 @@ export default {
               this.light_symbol = config.currency.light_symbol;
               this.dark_symbol = config.currency.dark_symbol;
               this.default_symbol = config.currency.default_symbol;
-
             }
           } else {
             this.failureToast(response.data.message);
@@ -1291,20 +1290,32 @@ export default {
       if (!this.paymentConfig || Object.keys(this.paymentConfig).length === 0) {
         await this.fetchPaymentConfig();
       }
-      
-      if (this.paymentConfig && this.getSelectedAppointment && this.getSelectedAppointment.type) {
+
+      if (
+        this.paymentConfig &&
+        this.getSelectedAppointment &&
+        this.getSelectedAppointment.type
+      ) {
         const appointmentType = this.getSelectedAppointment.type.toLowerCase();
-        const configKey = (appointmentType === 'online' || appointmentType === 'virtual') ? 'remote' : 'onsite';
-        
-        if (this.paymentConfig[configKey] && this.paymentConfig[configKey].pay_now && this.paymentConfig[configKey].pay_now.button_restrictions) {
-          this.buttonRestrictionsConfig = this.paymentConfig[configKey].pay_now.button_restrictions;
+        const configKey =
+          appointmentType === "online" || appointmentType === "virtual"
+            ? "remote"
+            : "onsite";
+
+        if (
+          this.paymentConfig[configKey] &&
+          this.paymentConfig[configKey].pay_now &&
+          this.paymentConfig[configKey].pay_now.button_restrictions
+        ) {
+          this.buttonRestrictionsConfig =
+            this.paymentConfig[configKey].pay_now.button_restrictions;
         }
       }
     },
     checkPaymentRestrictions() {
-      let allowedMinutes = -30; 
-      let bypassedDoctors = constants.bypassDoctorIds; 
-      
+      let allowedMinutes = -30;
+      let bypassedDoctors = constants.bypassDoctorIds;
+
       if (this.buttonRestrictionsConfig) {
         if (this.buttonRestrictionsConfig.enabled === false) {
           return {
@@ -1312,42 +1323,50 @@ export default {
             isBypassed: true,
             isAllowed: true,
             allowedMinutes: -30,
-            bypassedDoctors: []
+            bypassedDoctors: [],
           };
         } else if (this.buttonRestrictionsConfig.enabled === true) {
-          const windowMinutes = this.buttonRestrictionsConfig.window_minutes || 0;
+          const windowMinutes =
+            this.buttonRestrictionsConfig.window_minutes || 0;
           allowedMinutes = -windowMinutes;
-          
-          bypassedDoctors = this.buttonRestrictionsConfig.bypassed_doctors || [];
-          
+
+          bypassedDoctors =
+            this.buttonRestrictionsConfig.bypassed_doctors || [];
         }
       }
-      
-      const referenceDate = this.getSelectedAppointment && this.getSelectedAppointment.booked_date 
-        ? this.getSelectedAppointment.booked_date 
-        : (this.getSelectedAppointment && this.getSelectedAppointment.start_time ? this.getSelectedAppointment.start_time : null);
-      
+
+      const referenceDate =
+        this.getSelectedAppointment && this.getSelectedAppointment.booked_date
+          ? this.getSelectedAppointment.booked_date
+          : this.getSelectedAppointment &&
+            this.getSelectedAppointment.start_time
+          ? this.getSelectedAppointment.start_time
+          : null;
+
       if (!referenceDate) {
         return {
           canPay: true,
           isBypassed: true,
           isAllowed: true,
           allowedMinutes: -30,
-          bypassedDoctors: []
+          bypassedDoctors: [],
         };
       }
-      
-      const isBypassed = this.isByPassAllowed(this.getSelectedAppointment.doctor_id, bypassedDoctors);
+
+      const isBypassed = this.isByPassAllowed(
+        this.getSelectedAppointment.doctor_id,
+        bypassedDoctors
+      );
       const isAllowed = this.isAllowedToPay(referenceDate, allowedMinutes);
-      
+
       const canPay = isBypassed || isAllowed;
-      
+
       return {
         canPay,
         isBypassed,
         isAllowed,
         allowedMinutes,
-        bypassedDoctors
+        bypassedDoctors,
       };
     },
     checkIfAllowedToPay() {
@@ -1547,7 +1566,11 @@ export default {
               error.response.data.message) ||
               error.message
           );
-        this.navigateBack();
+        this.insuranceAmount = null;
+        this.toggleOtherPaymentSection = false;
+        this.paymentAmount = null;
+        insurance = null;
+        this.selectedInsurance = insurance;
       } finally {
         this.amountLoading = false;
       }
