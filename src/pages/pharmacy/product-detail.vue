@@ -166,17 +166,14 @@
               </div>
               <div class="answer-part" :ref="`description_${index}`" :class="{ opened: description.isOpened }">
                 <div class="w200">
-                  <span v-if="!description.isExpanded" v-html="getTruncatedText(getLangSpecifiedString(
-                    description.answer_en || $t('noContentFound'),
-                    description.answer_ar || $t('noContentFound')
-                  ))"></span>
+                  <span v-if="!description.isExpanded" v-html="getTruncatedText(getDescriptionText(description))"></span>
                   <span v-else v-html="getLangSpecifiedString(
                     description.answer_en || $t('noContentFound'),
                     description.answer_ar || $t('noContentFound')
                   )"></span>
                   
                   <span 
-                    v-if="getLangSpecifiedString(description.answer_en, description.answer_ar).length > 50"
+                    v-if="getDescriptionLength(description) > 200"
                     class="read-more-toggle" 
                     @click="toggleDescriptionExpanded(index)"
                   >
@@ -362,9 +359,21 @@ export default {
       this.descriptions[index].isExpanded = !this.descriptions[index].isExpanded;
     },
 
-    getTruncatedText(text, limit = 50) {
+    getDescriptionText(description) {
+      const value = this.getLangSpecifiedString(
+        description.answer_en || '',
+        description.answer_ar || ''
+      );
+      if (!value || typeof value !== 'string') return '';
+      return value.replace(/<[^>]*>/g, '').trim();
+    },
+    getDescriptionLength(description) {
+      return this.getDescriptionText(description).length;
+    },
+    getTruncatedText(text, limit = 100) {
       if (!text) return '';
-      return text.length > limit ? text.substring(0, limit) + '...' : text;
+      const stripped = text.replace(/<[^>]*>/g, '');
+      return stripped.length > limit ? stripped.substring(0, limit) + '...' : stripped;
     },
 
     handleOpenReviewDialog() {
