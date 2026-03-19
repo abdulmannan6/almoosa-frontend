@@ -1286,7 +1286,11 @@ export default {
       EPharmacyService.createOrder(formData).then((resp) => {
         const { status } = resp.data;
         if (status) {
-          const { session_id, success_url, failure_url, cancelled_url, checkout_url } = resp.data.data;
+          // const { session_id, success_url, failure_url, cancelled_url, checkout_url } = resp.data.data;
+          const { checkout_url } = resp.data.data;
+          this.clearCart();
+          this.clearCartProducts();
+          this.removeOrderData();
           if (this.order.payment_method === "tabby" && resp.data.data.configuration) {
             const configuration = resp.data.data.configuration;
             const availableProducts = configuration.available_products;
@@ -1296,32 +1300,42 @@ export default {
               window.location.href = tabbyWebUrl;
               return;
             }
-          }
-
-          this.clearCart();
-          this.clearCartProducts();
-          this.removeOrderData();
-
-          if (session_id) {
+          } else if (checkout_url) {
             const query = {
               deliveryType: this.deliveryType,
               subDeliveryType: this.subDeliveryType,
-              payment_method: this.order.payment_method,
+              time: this.order.time,
+              date: this.order.date,
+              payment_method: this.payment_method,
               wallet_amount: this.order.customWalletAmount,
               paymentSubType: this.order.paymentSubType,
-              session_id: session_id,
             };
-
-            if (success_url) query.success_url = success_url;
-            if (failure_url) query.failure_url = failure_url;
-            if (cancelled_url) query.cancelled_url = cancelled_url;
-
-            this.$router.push({ name: "Pharmacy Pay Now", query });
-          } else if (checkout_url) {
+            this.$router.push({ name: "Delivery Method", query });
             window.location.href = checkout_url;
           } else {
-            this.$router.push({ name: "Order Success" });
+            this.$router.push({ name: "Pharmacy Payment Success" });
           }
+
+          // if (session_id) {
+          //   const query = {
+          //     deliveryType: this.deliveryType,
+          //     subDeliveryType: this.subDeliveryType,
+          //     payment_method: this.order.payment_method,
+          //     wallet_amount: this.order.customWalletAmount,
+          //     paymentSubType: this.order.paymentSubType,
+          //     session_id: session_id,
+          //   };
+
+          //   if (success_url) query.success_url = success_url;
+          //   if (failure_url) query.failure_url = failure_url;
+          //   if (cancelled_url) query.cancelled_url = cancelled_url;
+
+          //   this.$router.push({ name: "Pharmacy Pay Now", query });
+          // } else if (checkout_url) {
+          //   window.location.href = checkout_url;
+          // } else {
+          //   this.$router.push({ name: "Order Success" });
+          // }
         }
       });
     },
