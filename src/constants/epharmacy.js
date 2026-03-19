@@ -143,3 +143,18 @@ export const PAYMENT_GATEWAYS = {
     TAMARA: 'tamara',
     COP: 'cop'
 }
+
+/** Numeric min qty for coupon when API sends COUPON_MIN_PRODUCT_QUANTITY; otherwise null. */
+export function getCouponMinProductQuantityForDisplay(product) {
+    if (!product) return null;
+    const min = product.COUPON_MIN_PRODUCT_QUANTITY;
+    if (min == null || min === '') return null;
+    const n = Number(min);
+    return Number.isNaN(n) ? null : n;
+}
+
+/** Listing / PDP: coupon is available on product (not already used). */
+export function isProductCouponApplicableForListing(product) {
+    if (!product || product.COUPON_IS_ALREADY_USED) return false;
+    return product.COUPON_ID != null && product.COUPON_ID !== '';
+}
