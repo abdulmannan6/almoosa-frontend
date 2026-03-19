@@ -145,6 +145,9 @@
                                     </template>
                                 </div>
                                 <div class="product-coupon-field" v-if="hasProductCoupon(product)">
+                                    <div class="coupon-min-quantity-note" v-if="orderLineCouponMinQty(product) !== null">
+                                        {{ $t("couponMinQuantity", { min: orderLineCouponMinQty(product) }) }}
+                                    </div>
                                     <div class="field-container">  
                                         <div class="field-part readonly">
                                             <input type="text" :value="product.COUPON_CODE || ''"
@@ -629,7 +632,7 @@
 import ConsultDoctor from "../../components/pharmacy/dialogs/consult-doctor.vue";
 import ProductReview from "../../components/pharmacy/dialogs/product-review.vue";
 import ImagePreview from "../../components/pharmacy/image-preview.vue";
-import { CHAT_TYPES, OFFER_TYPES, ORDER_MODES, ORDER_STATUSES, PAYMENT_GATEWAYS } from "../../constants/epharmacy";
+import { CHAT_TYPES, OFFER_TYPES, ORDER_MODES, ORDER_STATUSES, PAYMENT_GATEWAYS, getCouponMinProductQuantityForDisplay } from "../../constants/epharmacy";
 import { EPharmacyService, userService } from "../../services";
 export default {
     components: {
@@ -893,6 +896,10 @@ export default {
         hasProductCoupon(product) {
             // Check if product has a coupon applied
             return product.COUPON_CODE !== null && product.COUPON_CODE !== undefined && product.COUPON_CODE !== '';
+        },
+        orderLineCouponMinQty(product) {
+            if (!this.hasProductCoupon(product)) return null;
+            return getCouponMinProductQuantityForDisplay(product);
         },
         canGoToOffer(product) {
             return product.OFFER.TYPE === OFFER_TYPES.VALUE_BASED_DISCOUNT
@@ -1805,6 +1812,13 @@ export default {
                             .product-coupon-field {
                                 margin-top: 0.5em;
                                 width: 100%;
+
+                                .coupon-min-quantity-note {
+                                    font-size: 12px;
+                                    font-weight: 500;
+                                    color: #1e445c;
+                                    margin-bottom: 0.4em;
+                                }
 
                                 .field-container {
                                     width: 100%;
