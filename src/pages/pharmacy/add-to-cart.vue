@@ -1435,6 +1435,21 @@ export default {
         return;
       }
       const newQty = product.CART_COUNT + 1;
+      // Cart-level coupon max quantity is applied per-product line.
+      // If the user tries to increase beyond MAX_PRODUCT_QUANTITY, block and show a message.
+      const cartCoupon = this.order && this.order.couponDetail ? this.order.couponDetail : null;
+      if (cartCoupon && cartCoupon.MAX_PRODUCT_QUANTITY != null && cartCoupon.MAX_PRODUCT_QUANTITY !== "") {
+        const max = Number(cartCoupon.MAX_PRODUCT_QUANTITY);
+        if (!Number.isNaN(max) && newQty > max) {
+          this.warningToast(
+            this.$t("cartCouponQtyAboveMax", {
+              max,
+              quantity: product.CART_COUNT,
+            })
+          );
+          return;
+        }
+      }
       if (
         this.isCouponAppliedOnProduct(product) &&
         this.wouldQuantityViolateAppliedCouponLimits(product, newQty)
