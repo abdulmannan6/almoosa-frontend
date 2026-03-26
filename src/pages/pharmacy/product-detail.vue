@@ -175,8 +175,11 @@
                     description.answer_ar || $t('noContentFound')
                   )"></span>
                   
+                  <!-- Debug: Show actual text length -->
+                  <!-- {{ getLangSpecifiedString(description.answer_en, description.answer_ar).length }} -->
+                  
                   <span 
-                    v-if="getLangSpecifiedString(description.answer_en, description.answer_ar).length > 50"
+                    v-if="getLangSpecifiedString(description.answer_en, description.answer_ar).replace(/<[^>]*>/g, '').length > 150"
                     class="read-more-toggle" 
                     @click="toggleDescriptionExpanded(index)"
                   >
@@ -362,9 +365,11 @@ export default {
       this.descriptions[index].isExpanded = !this.descriptions[index].isExpanded;
     },
 
-    getTruncatedText(text, limit = 50) {
+    getTruncatedText(text, limit = 150) {
       if (!text) return '';
-      return text.length > limit ? text.substring(0, limit) + '...' : text;
+      // Remove HTML tags for accurate length calculation
+      const plainText = text.replace(/<[^>]*>/g, '');
+      return plainText.length > limit ? plainText.substring(0, limit) + '...' : text;
     },
 
     handleOpenReviewDialog() {

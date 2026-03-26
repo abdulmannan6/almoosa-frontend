@@ -1545,5 +1545,7 @@
 "delivery-image-optional":"delivery image",
 "orderPlacedSuccessfully": "Order Placed Successfully",
 "placeOrder": "Place Order",
-"optional": "Optional"
+"optional": "Optional",
+"readMore": "Read More",
+"readLess":"Read Less"
 }
