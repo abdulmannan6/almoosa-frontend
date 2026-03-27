@@ -108,6 +108,9 @@
                         </span>
                       </div>
                       <div class="product-coupon-field" v-if="hasProductCoupon(product)">
+                        <div class="coupon-min-quantity-note" v-if="productCouponMinQtyDisplay(product) !== null">
+                          {{ $t("couponMinQuantityCard", { min: productCouponMinQtyDisplay(product) }) }}
+                        </div>
                         <div class="field-container">
                           <div class="field-part readonly">
                             <input type="text" :value="product.COUPON_CODE" readonly disabled />
@@ -520,7 +523,13 @@ import freeShipping from "../../components/pharmacy/dialogs/free-shopping.vue";
 import SpecialOfferDialogue from "../../components/pharmacy/dialogs/special-offer-dialogue.vue";
 import imagePreview from "../../components/pharmacy/image-preview.vue";
 import OrderSummaryShimmer from '../../components/pharmacy/summary-shimmer';
-import { OFFER_TYPES, DELIVERY_TYPES, ROUTE_NAMES, PAYMENT_GATEWAYS } from "../../constants/epharmacy";
+import {
+  OFFER_TYPES,
+  DELIVERY_TYPES,
+  ROUTE_NAMES,
+  PAYMENT_GATEWAYS,
+  getCouponMinProductQuantityForDisplay,
+} from "../../constants/epharmacy";
 import { EPharmacyService, userService } from "../../services";
 import { mapActions, mapGetters } from "vuex";
 
@@ -590,12 +599,12 @@ export default {
           name: "credit/debitCard",
           value: "hyperpay",
         },
-        {
-          icon: require("../../assets/images/pharmacy/cod-outlined.png"),
-          name: "payAtPickup",
-          value: PAYMENT_GATEWAYS.COP,
-          size: 'auto'
-        },
+        // {
+        //   icon: require("../../assets/images/pharmacy/cod-outlined.png"),
+        //   name: "payAtPickup",
+        //   value: PAYMENT_GATEWAYS.COP,
+        //   size: 'auto'
+        // },
       ],
       presRequiredText: {},
       prescriptions: [],
@@ -627,6 +636,12 @@ export default {
     if (userService.isAuthenticatedUser()) this.getUserWalletAmount();
     this.productId = this.$route.query.productId;
     this.onPageLoad();
+    this._onCouponTimerVisibility = () => {
+      if (document.visibilityState === "visible") {
+        this.refreshCouponReserveDisplays();
+      }
+    };
+    document.addEventListener("visibilitychange", this._onCouponTimerVisibility);
   },
   methods: {
     goToSeeOrderLocation() {
@@ -892,7 +907,10 @@ export default {
       })
     },
     removeCartCouponLocally() {
-      this.order.couponDetail = null;
+      this.order = { ...this.order, couponDetail: null };
+      this.cartCouponReserveTimer = null;
+      this.cartCouponReserveTimestamp = "";
+      this.clearCartCouponReserveInterval();
       this.setOrderData(this.order);
     },
     isProductOutOfStock(product) {
@@ -1166,43 +1184,66 @@ export default {
       }
       this.refreshInterface();
     },
-    decreaseProductQuantity(product) {
-      if (this.canDecreaseProductQuantity(product)) {
-        this.decreaseQuantity(product);
-        this.clearCartTimeout();
-        this.cartTimeout = setTimeout(() => {
-          this.isSummaryLoading = true;
-          const { PRODUCT_ID } = product;
-          const body = { PRODUCT_ID, QUANTITY: product.CART_COUNT, INCLUDE_ORDER_SUMMARY: 1 };
-          EPharmacyService.addToCart(body).then((resp) => {
-            const { status = false, data = {} } = resp.data;
-            const { GUEST_ID, CART, count = 0, orderSummary } = data;
-            if (!status) {
-              this.increaseQuantity(product);
-            } else {
-              this.setOrderSummary(orderSummary);
-              this.setCart(count);
-              // const productToSave = {
-              //   CART_ID: CART.ID,
-              //   CART_QUANTITY: CART.QUANTITY,
-              //   STOCK_SELLING_PRICE: CART.ORIGINAL_PRICE,
-              //   OFFER_ID: CART.OFFER ? CART.OFFER.ID : null,
-              //   PRODUCT_ID: CART.PRODUCT.ID
-              // }
-              // this.addCartProduct(productToSave);
-              if (GUEST_ID) {
-                userService.setGuestId(GUEST_ID);
-              }
-              this.fireBeginCartEvent();
-            }
-          }).catch((error) => {
-            console.log(error, 'error')
-            this.increaseQuantity(product);
-          }).finally(() => {
-            this.isSummaryLoading = false;
-          })
-        }, 1000);
+    async decreaseProductQuantity(product) {
+      if (!this.canDecreaseProductQuantity(product)) {
+        return;
       }
+      const newQty = product.CART_COUNT - 1;
+      if (
+        this.isCouponAppliedOnProduct(product) &&
+        this.wouldQuantityViolateAppliedCouponLimits(product, newQty)
+      ) {
+        const resp = await this.$swal({
+          text: this.$t(
+            "productCouponRemoveOnQuantityChange",
+            this.couponQuantityChangeConfirmParams(product)
+          ),
+          type: "question",
+          showCancelButton: true,
+          confirmButtonText: this.$t("yes"),
+          confirmButtonColor: "#4466f2",
+          cancelButtonText: this.$t("no"),
+          cancelButtonColor: "#4466f2",
+        });
+        if (resp && (resp.value || resp.isConfirmed)) {
+          await this.removeCouponThenAdjustQuantity(product, -1);
+        }
+        return;
+      }
+      this.decreaseQuantity(product);
+      this.clearCartTimeout();
+      this.cartTimeout = setTimeout(() => {
+        this.isSummaryLoading = true;
+        const { PRODUCT_ID } = product;
+        const body = { PRODUCT_ID, QUANTITY: product.CART_COUNT, INCLUDE_ORDER_SUMMARY: 1 };
+        EPharmacyService.addToCart(body).then((resp) => {
+          const { status = false, data = {} } = resp.data;
+          const { GUEST_ID, CART, count = 0, orderSummary } = data;
+          if (!status) {
+            this.increaseQuantity(product);
+          } else {
+            this.setOrderSummary(orderSummary);
+            this.setCart(count);
+            // const productToSave = {
+            //   CART_ID: CART.ID,
+            //   CART_QUANTITY: CART.QUANTITY,
+            //   STOCK_SELLING_PRICE: CART.ORIGINAL_PRICE,
+            //   OFFER_ID: CART.OFFER ? CART.OFFER.ID : null,
+            //   PRODUCT_ID: CART.PRODUCT.ID
+            // }
+            // this.addCartProduct(productToSave);
+            if (GUEST_ID) {
+              userService.setGuestId(GUEST_ID);
+            }
+            this.fireBeginCartEvent();
+          }
+        }).catch((error) => {
+          console.log(error, 'error')
+          this.increaseQuantity(product);
+        }).finally(() => {
+          this.isSummaryLoading = false;
+        })
+      }, 1000);
     },
     isDiscountedProduct(product) {
       return (
@@ -1281,45 +1322,189 @@ export default {
     refreshInterface() {
       this.$forceUpdate();
     },
-    increaseProductQuantity(product) {
-      if (this.canIncreaseProductQuantity(product)) {
-        this.increaseQuantity(product);
-        this.clearCartTimeout();
-        this.cartTimeout = setTimeout(() => {
-          this.isSummaryLoading = true;
-          const { PRODUCT_ID } = product;
-          const personalizeBody = this.getPersonalizeBody(true);
-          const body = { PRODUCT_ID, QUANTITY: product.CART_COUNT, ...personalizeBody, INCLUDE_ORDER_SUMMARY: 1 };
-          EPharmacyService.addToCart(body).then((resp) => {
-            const { status = false, data = {} } = resp.data;
-            const { GUEST_ID, CART, count = 0, orderSummary } = data;
-            if (!status) {
-              this.decreaseQuantity(product);
-            } else {
-              this.setOrderSummary(orderSummary);
-              this.setCart(count);
-              // const productToSave = {
-              //   CART_ID: CART.ID,
-              //   CART_QUANTITY: CART.QUANTITY,
-              //   STOCK_SELLING_PRICE: CART.ORIGINAL_PRICE,
-              //   OFFER_ID: CART.OFFER ? CART.OFFER.ID : null,
-              //   PRODUCT_ID: CART.PRODUCT.ID
-              // }
-              // this.addCartProduct(productToSave);
-              if (GUEST_ID) {
-                userService.setGuestId(GUEST_ID);
-              }
-              this.fireBeginCartEvent();
-            }
-          }).catch(() => {
-            this.decreaseQuantity(product);
-          }).finally(() => {
-            this.isSummaryLoading = false;
-          })
-        }, 1000);
-      } else {
-        this.warningToast(this.$t("productStockFull"));
+    getProductCouponQuantityBounds(product) {
+      const rawMin = product.COUPON_MIN_PRODUCT_QUANTITY;
+      const rawMax = product.COUPON_MAX_PRODUCT_QUANTITY;
+      const min =
+        rawMin != null && rawMin !== "" ? Number(rawMin) : null;
+      const max =
+        rawMax != null && rawMax !== "" ? Number(rawMax) : null;
+      return {
+        hasMin: min != null && !Number.isNaN(min),
+        hasMax: max != null && !Number.isNaN(max),
+        min,
+        max,
+      };
+    },
+    wouldQuantityViolateAppliedCouponLimits(product, newQuantity) {
+      if (!this.isCouponAppliedOnProduct(product)) {
+        return false;
       }
+      const { hasMin, hasMax, min, max } =
+        this.getProductCouponQuantityBounds(product);
+      if (!hasMin && !hasMax) {
+        return false;
+      }
+      const q = Number(newQuantity);
+      const qty = Number.isFinite(q) ? q : 0;
+      if (hasMin && qty < min) {
+        return true;
+      }
+      if (hasMax && qty > max) {
+        return true;
+      }
+      return false;
+    },
+    couponQuantityChangeConfirmParams(product) {
+      const { hasMin, hasMax, min, max } = this.getProductCouponQuantityBounds(product);
+      return {
+        min: hasMin ? min : "—",
+        max: hasMax ? max : "—",
+      };
+    },
+    /**
+     * 1) Remove product coupon on the server (when applicable).
+     * 2) Then update line quantity locally and sync via addToCart (no debounce — strict order).
+     */
+    async removeCouponThenAdjustQuantity(product, delta) {
+      this.clearCartTimeout();
+
+      if (!this.isPreOrderItem(product)) {
+        try {
+          const removeBody = {
+            PRODUCT_ID: product.PRODUCT_ID,
+            INCLUDE_ORDER_SUMMARY: 1,
+          };
+          const removeResp = await EPharmacyService.removeCoupon(removeBody);
+          const { status, data = {} } = removeResp.data || {};
+          if (!status) {
+            return;
+          }
+          if (data.orderSummary) {
+            this.setOrderSummary(data.orderSummary);
+          }
+        } catch {
+          return;
+        }
+      }
+
+      this.locallyRemoveProductCoupon(product);
+      this.updateCouponReserveInterval();
+
+      if (delta > 0) {
+        this.increaseQuantity(product);
+      } else {
+        this.decreaseQuantity(product);
+      }
+
+      this.isSummaryLoading = true;
+      try {
+        const { PRODUCT_ID } = product;
+        const personalizeBody =
+          delta > 0 ? this.getPersonalizeBody(true) : {};
+        const body = {
+          PRODUCT_ID,
+          QUANTITY: product.CART_COUNT,
+          ...personalizeBody,
+          INCLUDE_ORDER_SUMMARY: 1,
+        };
+        const cartResp = await EPharmacyService.addToCart(body);
+        const { status = false, data = {} } = cartResp.data || {};
+        const { GUEST_ID, count = 0, orderSummary } = data;
+        if (!status) {
+          if (delta > 0) this.decreaseQuantity(product);
+          else this.increaseQuantity(product);
+        } else {
+          this.setOrderSummary(orderSummary);
+          this.setCart(count);
+          if (GUEST_ID) {
+            userService.setGuestId(GUEST_ID);
+          }
+          this.fireBeginCartEvent();
+        }
+      } catch {
+        if (delta > 0) this.decreaseQuantity(product);
+        else this.increaseQuantity(product);
+      } finally {
+        this.isSummaryLoading = false;
+      }
+    },
+    async increaseProductQuantity(product) {
+      if (!this.canIncreaseProductQuantity(product)) {
+        this.warningToast(this.$t("productStockFull"));
+        return;
+      }
+      const newQty = product.CART_COUNT + 1;
+      // Cart-level coupon max quantity is applied per-product line.
+      // If the user tries to increase beyond MAX_PRODUCT_QUANTITY, block and show a message.
+      const cartCoupon = this.order && this.order.couponDetail ? this.order.couponDetail : null;
+      if (cartCoupon && cartCoupon.MAX_PRODUCT_QUANTITY != null && cartCoupon.MAX_PRODUCT_QUANTITY !== "") {
+        const max = Number(cartCoupon.MAX_PRODUCT_QUANTITY);
+        if (!Number.isNaN(max) && newQty > max) {
+          this.warningToast(
+            this.$t("cartCouponQtyAboveMax", {
+              max,
+              quantity: product.CART_COUNT,
+            })
+          );
+          return;
+        }
+      }
+      if (
+        this.isCouponAppliedOnProduct(product) &&
+        this.wouldQuantityViolateAppliedCouponLimits(product, newQty)
+      ) {
+        const resp = await this.$swal({
+          text: this.$t(
+            "productCouponRemoveOnQuantityChange",
+            this.couponQuantityChangeConfirmParams(product)
+          ),
+          type: "question",
+          showCancelButton: true,
+          confirmButtonText: this.$t("yes"),
+          confirmButtonColor: "#4466f2",
+          cancelButtonText: this.$t("no"),
+          cancelButtonColor: "#4466f2",
+        });
+        if (resp && (resp.value || resp.isConfirmed)) {
+          await this.removeCouponThenAdjustQuantity(product, 1);
+        }
+        return;
+      }
+      this.increaseQuantity(product);
+      this.clearCartTimeout();
+      this.cartTimeout = setTimeout(() => {
+        this.isSummaryLoading = true;
+        const { PRODUCT_ID } = product;
+        const personalizeBody = this.getPersonalizeBody(true);
+        const body = { PRODUCT_ID, QUANTITY: product.CART_COUNT, ...personalizeBody, INCLUDE_ORDER_SUMMARY: 1 };
+        EPharmacyService.addToCart(body).then((resp) => {
+          const { status = false, data = {} } = resp.data;
+          const { GUEST_ID, CART, count = 0, orderSummary } = data;
+          if (!status) {
+            this.decreaseQuantity(product);
+          } else {
+            this.setOrderSummary(orderSummary);
+            this.setCart(count);
+            // const productToSave = {
+            //   CART_ID: CART.ID,
+            //   CART_QUANTITY: CART.QUANTITY,
+            //   STOCK_SELLING_PRICE: CART.ORIGINAL_PRICE,
+            //   OFFER_ID: CART.OFFER ? CART.OFFER.ID : null,
+            //   PRODUCT_ID: CART.PRODUCT.ID
+            // }
+            // this.addCartProduct(productToSave);
+            if (GUEST_ID) {
+              userService.setGuestId(GUEST_ID);
+            }
+            this.fireBeginCartEvent();
+          }
+        }).catch(() => {
+          this.decreaseQuantity(product);
+        }).finally(() => {
+          this.isSummaryLoading = false;
+        })
+      }, 1000);
     },
     goBack() {
       this.$router.back();
@@ -1462,13 +1647,18 @@ export default {
       let query = this.getPersonalizeQuery(true);
       this.isLoading = true;
       this.isSummaryLoading = true;
-      EPharmacyService.getCart(query).then((resp) => {
+      return EPharmacyService.getCart(query).then((resp) => {
         this.freeProductLoading = false;
         const { status, data = null } = resp.data;
         if (status && data) {
           let products = data.items;
           this.setOrderSummary(data.orderSummary);
-          this.couponReserveMinutes = products[0].VALID_FOR_MINUTES;
+          const itemWithReserveMins = (products || []).find(
+            (p) => p.VALID_FOR_MINUTES != null
+          );
+          if (itemWithReserveMins) {
+            this.couponReserveMinutes = itemWithReserveMins.VALID_FOR_MINUTES;
+          }
           let count = 0;
           products.forEach((product) => {
             count += product.CART_QUANTITY;
@@ -1483,6 +1673,13 @@ export default {
           })
           this.products = products.map((product) => {
             product.CART_COUNT = product.CART_QUANTITY;
+            if (
+              product.CART_COUPON_ID &&
+              !product.CART_COUPON_RESERVATION_RESERVED_AT
+            ) {
+              product.CART_COUPON_RESERVATION_RESERVED_AT =
+                new Date().toISOString();
+            }
             if (this.isBundleOffer(product)) {
               product.PRODUCT_IS_NO_STOCK = product.PRODUCT_IS_NO_STOCK || product.FREE_PRODUCT_IS_NO_STOCK;
               if (!this.canIncreaseProductQuantity(product)) {
@@ -1501,11 +1698,17 @@ export default {
             } else {
               product.STOCK_QUANTITY -= product.CART_COUNT;
             }
+            if (!product.CART_COUPON_ID) {
+              this.$set(product, "COUPON_RESERVE_TIMER", null);
+            }
             return product;
           });
           this.fireViewCartEvent();
           this.fireBeginCartEvent();
           this.updateCouponReserveInterval();
+          this.$nextTick(() => {
+            this.updateCouponReserveStatus();
+          });
           if (!this.products.length) {
             this.showModal();
             this.clearCart();
@@ -1521,27 +1724,38 @@ export default {
       }).finally(() => {
         this.isLoading = false;
         this.isSummaryLoading = false;
-      })
+      });
     },
     getCouponReservationStatus(utcDateString) {
+      if (utcDateString == null || utcDateString === "") {
+        return { expired: true, remainingTime: "00:00:00" };
+      }
+      const mins = Number(this.couponReserveMinutes);
+      if (!Number.isFinite(mins) || mins < 0) {
+        return { expired: true, remainingTime: "00:00:00" };
+      }
       const originalDate = new Date(utcDateString);
-      const updatedDate = new Date(originalDate);
-      updatedDate.setMinutes(
-        updatedDate.getMinutes() + this.couponReserveMinutes
-      );
+      if (Number.isNaN(originalDate.getTime())) {
+        return { expired: true, remainingTime: "00:00:00" };
+      }
+      const updatedDate = new Date(originalDate.getTime());
+      updatedDate.setMinutes(updatedDate.getMinutes() + mins);
+      if (Number.isNaN(updatedDate.getTime())) {
+        return { expired: true, remainingTime: "00:00:00" };
+      }
 
       // Current local time
       const now = new Date();
 
       // Compare
-      const isExpired = now > updatedDate;
+      const isExpired = now.getTime() > updatedDate.getTime();
 
       let remainingTime = "00:00:00";
 
       if (!isExpired) {
         const diffInMs = updatedDate.getTime() - now.getTime();
 
-        const totalSeconds = Math.floor(diffInMs / 1000);
+        const totalSeconds = Math.max(0, Math.floor(diffInMs / 1000));
 
         const hours = Math.floor(totalSeconds / 3600);
         const minutes = Math.floor((totalSeconds % 3600) / 60);
@@ -1749,7 +1963,8 @@ export default {
       product.CART_COUPON_END_DATE = null;
       product.CART_COUPON_MAX_USERS = null;
       product.CART_COUPON_USED_COUNT = null;
-      product.CART_COUPON_RESERVATION_RESERVED_AT = null
+      product.CART_COUPON_RESERVATION_RESERVED_AT = null;
+      this.$set(product, "COUPON_RESERVE_TIMER", null);
     },
     getUnofferedProductsAmount() {
       let myPurchaseExcOffers = 0;
@@ -1798,18 +2013,71 @@ export default {
     hasProductCoupon(product) {
       return !this.isCouponAlreadyUsed(product) && product.COUPON_ID
     },
+    productCouponMinQtyDisplay(product) {
+      if (!this.hasProductCoupon(product)) return null;
+      return getCouponMinProductQuantityForDisplay(product);
+    },
     isCouponAppliedOnProduct(product) {
       return product.CART_COUPON_ID;
     },
     isProductCouponAppliedOnAnyProduct() {
       return this.cartProducts.some(i => this.isCouponAppliedOnProduct(i));
     },
+    /**
+     * Validates cart line quantity against COUPON_MIN_PRODUCT_QUANTITY / COUPON_MAX_PRODUCT_QUANTITY when set.
+     * @returns {boolean} true if apply is allowed
+     */
+    isProductCouponQuantityEligible(product) {
+      const qty = Number(product.CART_COUNT);
+      const quantity = Number.isFinite(qty) ? qty : 0;
+      const { hasMin, hasMax, min, max } =
+        this.getProductCouponQuantityBounds(product);
+      if (!hasMin && !hasMax) {
+        return true;
+      }
+      if (hasMin && quantity < min) {
+        if (hasMax) {
+          this.warningToast(
+            this.$t("productCouponQtyRangeInvalid", {
+              min,
+              max,
+              quantity,
+            })
+          );
+        } else {
+          this.warningToast(
+            this.$t("productCouponQtyBelowMin", { min, quantity })
+          );
+        }
+        return false;
+      }
+      if (hasMax && quantity > max) {
+        if (hasMin) {
+          this.warningToast(
+            this.$t("productCouponQtyRangeInvalid", {
+              min,
+              max,
+              quantity,
+            })
+          );
+        } else {
+          this.warningToast(
+            this.$t("productCouponQtyAboveMax", { max, quantity })
+          );
+        }
+        return false;
+      }
+      return true;
+    },
     applyProductCoupon(product) {
       if (!userService.isAuthenticatedUser()) {
         this.toggleAuthDialog();
       } else {
+        if (!this.isProductCouponQuantityEligible(product)) {
+          return;
+        }
         if (this.isPreOrderItem(product)) {
-          this.locallyApplyProductCoupon();
+          this.locallyApplyProductCoupon(product);
         } else {
           const body = {
             COUPON_CODE: product.COUPON_CODE || product.CART_COUPON_CODE,
@@ -1836,13 +2104,21 @@ export default {
           const { couponReservation, orderSummary } = data;
           this.setOrderSummary(orderSummary);
           if (couponReservation) {
-            this.cartCouponReserveTimestamp = couponReservation.RESERVED_AT;
-            this.order.couponDetail = couponReservation.COUPON;
+            this.cartCouponReserveTimestamp =
+              couponReservation.RESERVED_AT ||
+              new Date().toISOString();
+            this.order = {
+              ...this.order,
+              couponDetail: couponReservation.COUPON,
+              coupon: "",
+            };
             this.setOrderData(this.order);
-            this.order.coupon = "";
             this.updateCartCouponReserveInterval();
           } else {
-            this.order.couponDetail = null;
+            this.cartCouponReserveTimer = null;
+            this.cartCouponReserveTimestamp = "";
+            this.clearCartCouponReserveInterval();
+            this.order = { ...this.order, couponDetail: null };
             this.setOrderData(this.order);
           }
         }
@@ -1872,7 +2148,11 @@ export default {
     updateCouponReserveInterval() {
       this.clearCouponReserveInterval();
       if (this.isProductCouponAppliedOnAnyProduct()) {
-        this.couponReserveInterval = setInterval(() => this.updateCouponReserveStatus(), 1000);
+        this.couponReserveInterval = setInterval(
+          () => this.updateCouponReserveStatus(),
+          1000
+        );
+        this.updateCouponReserveStatus();
       }
     },
     clearCouponReserveInterval() {
@@ -1884,19 +2164,60 @@ export default {
       this.clearCartCouponReserveInterval();
       if (this.order.couponDetail) {
         this.cartCouponReserveInterval = setInterval(() => {
-          const status = this.getCouponReservationStatus(this.cartCouponReserveTimestamp);
-          if (!status.expired) {
-            this.cartCouponReserveTimer = this.$t('couponExpiresInVTime', { time: status.remainingTime });
-          } else {
-            this.cartCouponReserveTimer = null;
-            this.clearCartCouponReserveInterval();
-            this.removeCartCouponLocally();
-            this.getCart();
-          }
+          this.tickCartCouponReserveTimer();
         }, 1000);
+        this.tickCartCouponReserveTimer();
       } else {
+        this.cartCouponReserveTimer = null;
+        this.cartCouponReserveTimestamp = "";
         this.removeCartCouponLocally();
+      }
+    },
+    tickCartCouponReserveTimer() {
+      if (
+        this.cartCouponReserveTimestamp == null ||
+        this.cartCouponReserveTimestamp === ""
+      ) {
+        this.cartCouponReserveTimer = null;
+        return;
+      }
+      const status = this.getCouponReservationStatus(
+        this.cartCouponReserveTimestamp
+      );
+      if (!status.expired) {
+        this.cartCouponReserveTimer = this.$t("couponExpiresInVTime", {
+          time: status.remainingTime,
+        });
+      } else {
+        this.cartCouponReserveTimer = null;
+        this.cartCouponReserveTimestamp = "";
         this.clearCartCouponReserveInterval();
+        this.removeCartCouponLocally();
+        const cartReq = this.getCart();
+        const afterSync = () => {
+          this.updateCouponReserveInterval();
+          this.$nextTick(() => {
+            this.updateCouponReserveStatus();
+            this.$forceUpdate();
+          });
+          if (userService.isAuthenticatedUser()) {
+            this.getCartCoupon();
+          }
+        };
+        if (cartReq && typeof cartReq.then === "function") {
+          cartReq.then(afterSync).catch(afterSync);
+        } else {
+          afterSync();
+        }
+      }
+    },
+    /** Re-run countdown logic when the tab becomes visible (timers may be throttled in background). */
+    refreshCouponReserveDisplays() {
+      if (this.isProductCouponAppliedOnAnyProduct()) {
+        this.updateCouponReserveStatus();
+      }
+      if (this.cartCouponReserveInterval && this.order.couponDetail) {
+        this.tickCartCouponReserveTimer();
       }
     },
     clearCartCouponReserveInterval() {
@@ -1908,28 +2229,42 @@ export default {
       let appliedProductCoupons = 0;
       let prevCouponReserveTimers = 0;
       this.products = this.products.map((product) => {
-        if (product['COUPON_RESERVE_TIMER']) prevCouponReserveTimers++;
-        if (this.isCouponAppliedOnProduct(product) && !this.isProductOutOfStock(product)) {
-          const status = this.getCouponReservationStatus(product.CART_COUPON_RESERVATION_RESERVED_AT);
-          if (!status.expired) {
+        if (product.COUPON_RESERVE_TIMER) prevCouponReserveTimers++;
+        if (
+          this.isCouponAppliedOnProduct(product) &&
+          !this.isProductOutOfStock(product)
+        ) {
+          const reservedAt = product.CART_COUPON_RESERVATION_RESERVED_AT;
+          if (!reservedAt) {
             appliedProductCoupons++;
-            product['COUPON_RESERVE_TIMER'] = this.$t('couponExpiresInVTime', { time: status.remainingTime });
+            this.$set(product, "COUPON_RESERVE_TIMER", null);
           } else {
-            product['COUPON_RESERVE_TIMER'] = null;
-            this.locallyRemoveProductCoupon(product);
+            const status = this.getCouponReservationStatus(reservedAt);
+            if (!status.expired) {
+              appliedProductCoupons++;
+              this.$set(
+                product,
+                "COUPON_RESERVE_TIMER",
+                this.$t("couponExpiresInVTime", { time: status.remainingTime })
+              );
+            } else {
+              this.$set(product, "COUPON_RESERVE_TIMER", null);
+              this.locallyRemoveProductCoupon(product);
+            }
           }
         } else {
-          product['COUPON_RESERVE_TIMER'] = null;
-          this.locallyRemoveProductCoupon(product);
+          this.$set(product, "COUPON_RESERVE_TIMER", null);
+          if (this.isCouponAppliedOnProduct(product)) {
+            this.locallyRemoveProductCoupon(product);
+          }
         }
 
         return product;
-      })
+      });
 
       if (prevCouponReserveTimers > appliedProductCoupons) this.getCart();
       if (!appliedProductCoupons) {
         this.clearCouponReserveInterval();
-
       }
     },
     isUserPayingByWallet() {
@@ -1963,6 +2298,9 @@ export default {
     },
     cartProducts() {
       return this.products.map((product) => {
+        // Read so Vue invalidates this computed when reserve timer / applied coupon changes
+        void product.COUPON_RESERVE_TIMER;
+        void product.CART_COUPON_ID;
         const {
           OFFER_DISCOUNT_VALUE = 0,
           OFFER_DISCOUNT_TYPE = "flat",
@@ -2228,6 +2566,12 @@ export default {
     }
   },
   beforeDestroy() {
+    if (this._onCouponTimerVisibility) {
+      document.removeEventListener(
+        "visibilitychange",
+        this._onCouponTimerVisibility
+      );
+    }
     this.clearCouponReserveInterval();
     this.clearCartCouponReserveInterval();
   },
@@ -2692,6 +3036,13 @@ export default {
               .product-coupon-field {
                 margin-top: 0.5em;
                 width: 100%;
+
+                .coupon-min-quantity-note {
+                  font-size: 12px;
+                  font-weight: 500;
+                  color: #1e445c;
+                  margin-bottom: 0.4em;
+                }
 
                 .field-container {
                   width: 100%;

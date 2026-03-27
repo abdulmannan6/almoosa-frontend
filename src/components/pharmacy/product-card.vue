@@ -86,6 +86,9 @@
           $t("prescription-needed")
         }}</span>
       </div>
+      <div class="coupon-min-quantity" v-if="couponMinQtyDisplay !== null">
+        {{ $t("couponMinQuantityCard", { min: couponMinQtyDisplay }) }}
+      </div>
       <div class="bottom-section" :class="{ 'out-of-stock': product.PRODUCT_IS_NO_STOCK }">
         <div class="notify-availability-btn" v-if="product.PRODUCT_IS_NO_STOCK">
           <button @click="toggleNotifyAvailability()" :class="{ notify: product.NOTIFY_WHEN_AVAILABLE }">
@@ -156,7 +159,11 @@
 <script>
 import { mapActions, mapGetters } from "vuex";
 import { EPharmacyService, userService } from "../../services";
-import { OFFER_TYPES } from "../../constants/epharmacy";
+import {
+  OFFER_TYPES,
+  getCouponMinProductQuantityForDisplay,
+  isProductCouponApplicableForListing,
+} from "../../constants/epharmacy";
 export default {
   name: "productCard",
   data() {
@@ -640,6 +647,10 @@ export default {
     isOfferDetailPage() {
       return window.location.pathname === "/pharmacy/offer-detail";
     },
+    couponMinQtyDisplay() {
+      if (!isProductCouponApplicableForListing(this.product)) return null;
+      return getCouponMinProductQuantityForDisplay(this.product);
+    },
     getRemainingBundles() {
       let buyProductQuantity = this.product.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY;
       let freeProductQuantity = this.product.OFFER_PRODUCT_FREE_PRODUCT_QUANTITY;
@@ -942,6 +953,14 @@ export default {
 
     .prescription-req {
       color: var(--theme-default);
+    }
+
+    .coupon-min-quantity {
+      font-size: 11px;
+      font-weight: 500;
+      color: #1e445c;
+      line-height: 1.3;
+      margin-top: 2px;
     }
 
     .product-title {

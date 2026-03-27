@@ -75,6 +75,9 @@
                 </button>
               </div>
             </div>
+             <div class="coupon-min-quantity" v-if="couponMinQtyDisplay !== null">
+              {{ $t("couponMinQuantity", { min: couponMinQtyDisplay }) }}
+            </div>
             <div class="brand-info" v-if="showBrand()">
               <span class="brand-title"> {{ $t("brand") }}: </span>
               <span class="brand-name">
@@ -277,7 +280,13 @@
 import ProductCard from "../../components/pharmacy/product-card.vue";
 import { mapActions, mapGetters } from "vuex";
 import { EPharmacyService, userService } from "../../services";
-import { APP_LANGUAGES, DELIVERY_TYPES, OFFER_TYPES } from "../../constants/epharmacy";
+import {
+  APP_LANGUAGES,
+  DELIVERY_TYPES,
+  OFFER_TYPES,
+  getCouponMinProductQuantityForDisplay,
+  isProductCouponApplicableForListing,
+} from "../../constants/epharmacy";
 import ShimmerProductCard from "../../components/pharmacy/shimmer-product-card.vue";
 import OfferBranches from "../../components/pharmacy/dialogs/offer-branches.vue";
 import StarRating from 'vue-star-rating'
@@ -887,6 +896,12 @@ export default {
   },
   computed: {
     ...mapGetters('pharmacy', ['orderMode', 'userLocation', 'deliveryBranch', 'deliveryAddress']),
+      couponMinQtyDisplay() {
+      if (!this.product || !isProductCouponApplicableForListing(this.product)) {
+        return null;
+      }
+      return getCouponMinProductQuantityForDisplay(this.product);
+    },
     productsData() {
       return this.product.status === "pre-order"
         ? this.pre_order_products
@@ -1324,6 +1339,15 @@ export default {
             color: white;
           }
         }
+      }
+
+       .coupon-min-quantity {
+        font-size: 14px;
+        font-weight: 500;
+        color: #1e445c;
+        padding: 0 1em;
+        margin-top: 0.35em;
+        line-height: 1.4;
       }
 
       .brand-info {
