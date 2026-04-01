@@ -175,6 +175,9 @@
                     description.answer_ar || $t('noContentFound')
                   )"></span>
                   
+                  <!-- Debug: Show actual text length -->
+                  <!-- {{ getLangSpecifiedString(description.answer_en, description.answer_ar).length }} -->
+                  
                   <span 
                     v-if="getDescriptionLength(description) > 200"
                     class="read-more-toggle" 

@@ -617,7 +617,7 @@
     "chooseInsurance": "دفع فواتيرك عن طريق التأمين الطبي",
     "chooseTamara": "ادفع فواتيرك عن طريق تمارا بالتقسيط",
     "paymentSuccessful": "تم الدفع بنجاح",
-    "paymentSuccessfulText": "تمت عملية الدفع بنجاح",
+    "paymentSuccessfulText": "تم تقديم الطلب بنجاح",
     "paymentFailed": "فشلت عملية الدفع",
     "paymentFailedText": "لقد فشلت عملية الدفع الخاصة بك",
     "paymentCancelled": "تم إلغاء الدفع",

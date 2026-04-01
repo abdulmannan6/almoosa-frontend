@@ -543,6 +543,9 @@
                                 <div class="field-part">
                                     <textarea class="text-area" v-model="order.SPECIAL_INSTRUCTIONS"
                                         disabled></textarea>
+                                        <div class="imgae" @click="toggleImagePreview(order.PICKUP_DELIVERY_IMAGE)">
+                                         <img :src="getPharmacyImageUrl(order.PICKUP_DELIVERY_IMAGE)" class="img" alt="alternative text">
+                                        </div>
                                 </div>
                             </div>
                             <div class="input-field">
@@ -613,19 +616,19 @@
                     </div>
                 </template>
 
-            </div>
-        </div>
-        <template v-if="openConsultDoctorDialog">
-            <ConsultDoctor @close="toggleConsultDoctorDialog" />
-        </template>
-        <template v-if="showImagePreview">
-            <ImagePreview :imageToPreviewFirst="imageToPreview" :images="imagesListToPreview"
-                @on-close="handleClosePreviewer" />
-        </template>
-        <template v-if="showReviewDialog">
-            <ProductReview :product="productToReview" @onClose="handleCloseReviewDialog" />
-        </template>
     </div>
+    <template v-if="openConsultDoctorDialog">
+        <ConsultDoctor @close="toggleConsultDoctorDialog" />
+    </template>
+    <template v-if="showImagePreview">
+        <ImagePreview :imageToPreviewFirst="imageToPreview" :images="imagesListToPreview"
+            @on-close="toggleImagePreview" />
+    </template>
+    <template v-if="showReviewDialog">
+        <ProductReview :product="productToReview" @onClose="handleCloseReviewDialog" />
+    </template>
+</div>
+</div>
 </template>
 
 <script>
@@ -812,6 +815,11 @@ export default {
         }
     },
     methods: {
+          toggleImagePreview(imageToPreview) {
+      this.showImagePreview = !this.showImagePreview;
+      this.imageToPreview = this.getPharmacyImageUrl(imageToPreview);
+      this.imagesListToPreview = [this.getPharmacyImageUrl(imageToPreview)];
+    },
         cancelOrder() {
             if (this.showCancelForm) {
                 this.handleCancelOrder();
@@ -1356,6 +1364,12 @@ export default {
     flex-direction: column;
     gap: 2em;
 
+
+    .img {
+        width: 40px;
+        cursor: pointer;
+    }
+    
     .offer-detail {
         font-size: 12px;
         font-weight: 400;
@@ -1838,7 +1852,7 @@ export default {
                                             background: #f9f9f9;
                                             cursor: not-allowed;
                                         }
-
+                                   
                                         input {
                                             border: none;
                                             outline: none;
