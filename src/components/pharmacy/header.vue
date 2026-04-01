@@ -623,6 +623,9 @@ export default {
     suggestionLabel(item) {
       if (!item && item !== 0) return "";
       if (typeof item === "string") return item;
+      if (this.currentAppLang === 'ar' && item.nameAr) {
+        return item.nameAr;
+      }
       return item.nameEn || item.name || item.title || item.label || JSON.stringify(item);
     },
     selectSuggestion(suggestion) {
