@@ -104,6 +104,9 @@
               }"
               @click="toggleParent(module)"
             >
+              <div v-if="module.is_new" class="new-badge">
+                <new-badge-svg />
+              </div>
               <div class="title">{{ module.title }}</div>
               <div class="icon icon-width">
                 <img
@@ -336,6 +339,9 @@
             }"
             @click="toggleParent(module)"
           >
+            <div v-if="module.is_new" class="new-badge">
+              <new-badge-svg />
+            </div>
             <div class="title">{{ module.title }}</div>
             <div class="icon icon-width">
               <img
@@ -648,6 +654,7 @@ export default {
           title: this.$i18n.locale === "ar" ? module.name_ar : module.name,
           url: module.url,
           portal_type: module.portal_type,
+          is_new: !!module.is_new,
           is_visible: module.is_visible,
           icon: module.icon.path ? this.getImageUrl(module.icon) : null,
           children:
@@ -657,6 +664,7 @@ export default {
               url: child.url,
               is_visible: child.is_visible,
               icon: child.icon.path ? this.getImageUrl(child.icon) : null,
+              is_new: !!child.is_new,
             })) || [],
         }));
     },

@@ -269,7 +269,7 @@
                   </template>
                 </div>
               </b-tab>
-              <b-tab
+              <!-- <b-tab
                 :title="$t('servicesPackages.tabOffers')"
                 :active="activeTab == 2"
               >
@@ -278,7 +278,7 @@
                     $t("servicesPackages.offersComingSoon")
                   }}</span>
                 </div>
-              </b-tab>
+              </b-tab> -->
             </b-tabs>
           </b-card-body>
         </b-card>

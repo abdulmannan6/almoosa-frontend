@@ -438,7 +438,7 @@ export default {
       if (clinic.latitude && clinic.longitude) {
         const lat = clinic.latitude;
         const lng = clinic.longitude;
-        const url = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(clinic.location)}&query_place_id=${lat},${lng}`;
+        const url = `https://www.google.com/maps?q=${encodeURIComponent(clinic.location)}&ll=${lat},${lng}&z=17`;
         window.open(url, "_blank");
       }
     },
