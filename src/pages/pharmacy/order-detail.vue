@@ -563,7 +563,7 @@
                                 </div>
                             </div>
                             <div class="input-field" v-if="order.PRESCRIPTIONS && order.PRESCRIPTIONS.length">
-                                <label for="">{{ $t('prescriptions') }}</label>
+                                <label for="">{{ $t('Prescriptions') }}</label>
                                 <div class="prescriptions-list">
                                     <div class="particular-prescription" v-for="presc in order.PRESCRIPTIONS" :key="presc.ID">
                                         <div class="presc-image" @click="handleOpenPrescription(presc.IMAGE_URL, order.PRESCRIPTIONS.map(p => p.IMAGE_URL))">
