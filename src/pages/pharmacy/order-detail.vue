@@ -543,9 +543,16 @@
                                 <div class="field-part">
                                     <textarea class="text-area" v-model="order.SPECIAL_INSTRUCTIONS"
                                         disabled></textarea>
-                                        <div class="imgae" @click="toggleImagePreview(order.PICKUP_DELIVERY_IMAGE)">
-                                         <img :src="getPharmacyImageUrl(order.PICKUP_DELIVERY_IMAGE)" class="img" alt="alternative text">
+                                </div>
+                            </div>
+                            <div class="input-field" v-if="order.PICKUP_DELIVERY_IMAGE">
+                                <label for="">{{ $t('pickupDeliveryImage') }}</label>
+                                <div class="prescriptions-list">
+                                    <div class="particular-prescription">
+                                        <div class="presc-image" @click="handleOpenPrescription(order.PICKUP_DELIVERY_IMAGE, [order.PICKUP_DELIVERY_IMAGE])">
+                                            <img :src="getPharmacyImageUrl(order.PICKUP_DELIVERY_IMAGE)" @error="setPlaceholderPrescriptionPic">
                                         </div>
+                                    </div>
                                 </div>
                             </div>
                             <div class="input-field">
