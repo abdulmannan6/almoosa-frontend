@@ -1255,36 +1255,31 @@ export default {
       this.fetchPaymentConfig();
       this.fetchCurrency();
     },
-    fetchPaymentConfig() {
-      return systemConfigService.fetchConfig("?title=PAYMENT_CONFIG").then(
-        (response) => {
-          if (response.data.status) {
-            let data = response.data.data.items;
-            let rawConfig = JSON.parse(data[0].value);
-            let config = rawConfig.payment_config || rawConfig;
-            if (config) {
-              this.$set(this, "paymentConfig", config);
-              // Also cache in mixin for global functions
-              this.paymentConfigCache = config;
-            }
-            if (this.isPromoEnabled) {
-              this.fetchPromotionsList();
-            }
-            // Fetch button restrictions after config is loaded
-            this.fetchButtonRestrictions();
-          } else {
-            this.failureToast(response.data.messsage);
+    async fetchPaymentConfig() {
+      try {
+        const response = await systemConfigService.fetchConfig(
+          "?title=PAYMENT_CONFIG"
+        );
+        if (response.data.status) {
+          let data = response.data.data.items;
+          let rawConfig = JSON.parse(data[0].value);
+          if (rawConfig) {
+            this.$set(this, "paymentConfig", rawConfig);
           }
-        },
-        (error) => {
-          if (!this.isAPIAborted(error))
-            this.failureToast(
-              error.response &&
-                error.response.data &&
-                error.response.data.message
-            );
+          if (this.isPromoEnabled) {
+            this.fetchPromotionsList();
+          }
+          // Fetch button restrictions after config is loaded
+          this.fetchButtonRestrictions();
+        } else {
+          this.failureToast(response.data.messsage);
         }
-      );
+      } catch (error) {
+        if (!this.isAPIAborted(error))
+          this.failureToast(
+            error.response && error.response.data && error.response.data.message
+          );
+      }
     },
     async fetchButtonRestrictions() {
       if (!this.paymentConfig || Object.keys(this.paymentConfig).length === 0) {
@@ -1302,13 +1297,15 @@ export default {
             ? "remote"
             : "onsite";
 
+        const pc = this.paymentConfig.payment_config;
         if (
-          this.paymentConfig[configKey] &&
-          this.paymentConfig[configKey].pay_now &&
-          this.paymentConfig[configKey].pay_now.button_restrictions
+          pc &&
+          pc[configKey] &&
+          pc[configKey].pay_now &&
+          pc[configKey].pay_now.button_restrictions
         ) {
           this.buttonRestrictionsConfig =
-            this.paymentConfig[configKey].pay_now.button_restrictions;
+            pc[configKey].pay_now.button_restrictions;
         }
       }
     },
