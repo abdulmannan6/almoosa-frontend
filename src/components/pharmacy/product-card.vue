@@ -960,7 +960,6 @@ export default {
       font-weight: 500;
       color: #1e445c;
       line-height: 1.3;
-      margin-top: 2px;
     }
 
     .product-title {
@@ -971,7 +970,7 @@ export default {
     }
 
     .bottom-section {
-      padding-top: 1em;
+      // padding-top: 1em;
       display: flex;
       flex-direction: column;
       gap: 0.5em;
