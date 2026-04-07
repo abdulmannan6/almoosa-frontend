@@ -133,7 +133,7 @@
 
                   </div>
                   <div class="right">
-                    <div class="created-at">{{ formatDateTime(message.CREATED_AT) }}</div>
+                    <div class="created-at">{{ formatDateTime(message.CREATED_AT, false) }}</div>
                   </div>
                 </div>
                 <div class="loader-section" v-if="isLoading">
