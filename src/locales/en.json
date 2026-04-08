@@ -1546,5 +1546,6 @@
   "payAtPickup": "Cash on Pickup",
   "specialInstructions": "Special Instruction",
   "orderPlacedSuccessfully": "Order Placed Successfully",
-  "placeOrder": "Place Order"
+  "placeOrder": "Place Order",
+  "admin": "Admin"
 }

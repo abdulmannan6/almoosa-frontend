@@ -1,6 +1,6 @@
 <template>
   <div class="ticket-listing">
-    <div class="loader-section1" v-if="initialLoading" style="margin-top: 2em;">
+    <div class="loader-section1" v-if="initialLoading && !getLoading" style="margin-top: 2em;">
       <span class="loader"></span>
     </div>
 
@@ -136,7 +136,7 @@
                     <div class="created-at">{{ formatDateTime(message.CREATED_AT, false) }}</div>
                   </div>
                 </div>
-                <div class="loader-section" v-if="isLoading">
+                <div class="loader-section" v-if="isLoading && !getLoading">
                   <span class="loader"></span>
                 </div>
               </div>

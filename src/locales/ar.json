@@ -1631,5 +1631,6 @@
   "orderCreatedSuccessfully": "تم إنشاء الطلب بنجاح",
   "payAtPickup": "نقدا عند الاستلام",
   "orderPlacedSuccessfully": "تم وضع الطلب بنجاح",
-  "placeOrder": "مكان النظام"
+  "placeOrder": "مكان النظام",
+  "admin": "مسؤل"
 }
