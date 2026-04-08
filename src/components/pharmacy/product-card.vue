@@ -277,7 +277,7 @@ export default {
       // Calculate coupon price if coupon exists
       if (this.hasCoupon()) {
         let couponPrice = this.product.PRICE_WITH_DISCOUNT;
-        if (this.product.COUPON_TYPE === 'percentage') {
+        if (this.product.COUPON_TYPES === 'percentage') {
           couponPrice -= (this.product.COUPON_DISCOUNT / 100) * this.product.PRICE_WITH_DISCOUNT;
         } else {
           couponPrice -= this.product.COUPON_DISCOUNT || 0;
