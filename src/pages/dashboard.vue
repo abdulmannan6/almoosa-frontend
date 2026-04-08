@@ -104,6 +104,9 @@
               }"
               @click="toggleParent(module)"
             >
+              <div v-if="module.is_new" class="new-badge">
+                <new-badge-svg />
+              </div>
               <div class="title">{{ module.title }}</div>
               <div class="icon icon-width">
                 <img
@@ -279,6 +282,18 @@
                 <on-spot-svg />
               </div>
             </div>
+
+            <div
+              class="consultation-section--blocks--single large secondary flex-column-reverse"
+              @click="homeHealthCare()"
+            >
+              <div class="title">
+                {{ $t("modules.homeHealthCare") }}
+              </div>
+              <div class="icon circle-shape">
+                <home-healthcare-svg />
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -324,6 +339,9 @@
             }"
             @click="toggleParent(module)"
           >
+            <div v-if="module.is_new" class="new-badge">
+              <new-badge-svg />
+            </div>
             <div class="title">{{ module.title }}</div>
             <div class="icon icon-width">
               <img
@@ -456,17 +474,11 @@ export default {
           link: "Health Education",
         },
         {
-          text: "Packages",
+          text: "Packages & Promotions",
           icon: "briefcase-svg",
           link: "Services Packages",
         },
 
-        {
-          text: "Home HealthCare",
-          icon: "home-healthcare-svg",
-          link: "Find Specialist",
-          param: { method: "home-healthcare" },
-        },
         {
           text: "View Family Member",
           icon: "family-svg",
@@ -478,9 +490,10 @@ export default {
           link: "Find A Specialist",
         },
         {
-          text: "View Promotions",
-          icon: "promotions-svg",
-          link: "Promotions",
+          text: "Home HealthCare",
+          icon: "home-healthcare-svg",
+          link: "Find Specialist",
+          param: { method: "home-healthcare" },
         },
         {
           text: "Check Symptoms",
@@ -543,8 +556,8 @@ export default {
       ticketData: null,
       babyCamConfig: null,
       openConsultDialog: false,
-      modulesList: [], 
-      openParentId: null, 
+      modulesList: [],
+      openParentId: null,
     };
   },
   mounted() {
@@ -581,17 +594,15 @@ export default {
     },
     filteredModules() {
       return this.modulesList.filter((module) => {
-        if (!module.is_visible) return false; 
+        if (!module.is_visible) return false;
 
         if (this.isDoctor) {
           return (
-            module.portal_type === "DOCTOR" ||
-            module.portal_type === "BOTH"
+            module.portal_type === "DOCTOR" || module.portal_type === "BOTH"
           );
         } else {
           return (
-            module.portal_type === "PATIENT" ||
-            module.portal_type === "BOTH"
+            module.portal_type === "PATIENT" || module.portal_type === "BOTH"
           );
         }
       });
@@ -643,6 +654,7 @@ export default {
           title: this.$i18n.locale === "ar" ? module.name_ar : module.name,
           url: module.url,
           portal_type: module.portal_type,
+          is_new: !!module.is_new,
           is_visible: module.is_visible,
           icon: module.icon.path ? this.getImageUrl(module.icon) : null,
           children:
@@ -652,6 +664,7 @@ export default {
               url: child.url,
               is_visible: child.is_visible,
               icon: child.icon.path ? this.getImageUrl(child.icon) : null,
+              is_new: !!child.is_new,
             })) || [],
         }));
     },
@@ -755,6 +768,9 @@ export default {
     },
     onSpotConsultation() {
       this.navigateTo("OnSpot Lobby");
+    },
+    homeHealthCare() {
+      this.navigateTo("Find Specialist", { method: "home-healthcare" });
     },
     findASpecialist(type) {
       this.navigateTo("Find Specialist", { method: type });

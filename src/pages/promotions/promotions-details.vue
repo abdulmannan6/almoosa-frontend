@@ -17,7 +17,7 @@
         <div class="promotion-detail">
           <div class="promotion-detail-section">
             <div class="title">{{ $t("promotions.promotionTitle") }}</div>
-            <div class="value">{{ promotion.title }}</div>
+            <div class="value">{{ promotion[getLocaleKey("title")] }}</div>
           </div>
           <div class="promotion-detail-section">
             <div class="title">{{ $t("promotions.promotionCode") }}</div>
@@ -25,7 +25,7 @@
           </div>
           <div class="promotion-detail-section">
             <div class="title">{{ $t("discount") }}</div>
-            <div class="value direction-ltr">
+            <div class="value direction-rtl">
               <template v-if="promotion.discount_type === 'percentage'">
                 {{ promotion.discount }}%
               </template>
@@ -37,7 +37,7 @@
           </div>
           <div class="promotion-detail-section">
             <div class="title">{{ $t("promotions.promotionDetails") }}</div>
-            <div class="value">{{ promotion.details }}</div>
+            <div class="value">{{ promotion[getLocaleKey("details")] }}</div>
           </div>
           <div class="promotion-detail-section">
             <div class="title">{{ $t("promotions.promotionDateTime") }}</div>
@@ -64,7 +64,7 @@
             {{ $t("promotions.applied") }}
           </button>
         </template>
-        <button class="btn btn-tertiary" @click="navigateTo('Promotions')">
+        <button class="btn btn-tertiary" @click="navigateTo('Services Packages')">
           {{ $t("back") }}
         </button>
       </div>

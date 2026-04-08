@@ -153,6 +153,16 @@ export default {
           minLength: constants.validation.mrn.min,
           maxLength: constants.validation.mrn.max,
         },
+        {
+          value: 10,
+          text: "proceedWithPhone",
+          method: "phone_number",
+          placeholder: "enterPhoneNumber",
+          type: constants.loginByPassword,
+          errorKey: "phoneNumber",
+          minLength: constants.validation.phone.min,
+          maxLength: constants.validation.phone.max,
+        },
       ],
     };
   },

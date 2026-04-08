@@ -45,6 +45,15 @@
                 </div>
               </div>
             </div>
+            <div
+              v-if="clinic.latitude && clinic.longitude"
+              class="location-action"
+              :id="'location-tooltip-' + clinic.id"
+              @click.stop="openClinicLocation(clinic)"
+              :title="$t('findSpecialist.viewOnMap')"
+            >
+              <i class="fa fa-map-marker"></i>
+            </div>
             <div class="location-card-map" v-if="false">
               <img
                 :src="getImageUrl(clinic.map_image)"
@@ -425,6 +434,14 @@ export default {
           });
       }
     },
+    openClinicLocation(clinic) {
+      if (clinic.latitude && clinic.longitude) {
+        const lat = clinic.latitude;
+        const lng = clinic.longitude;
+        const url = `https://www.google.com/maps?q=${encodeURIComponent(clinic.location)}&ll=${lat},${lng}&z=17`;
+        window.open(url, "_blank");
+      }
+    },
 
     setSelectedSpeciality(speciality) {
       this.searchQuery = "";
@@ -547,5 +564,37 @@ export default {
 <style lang="scss" scoped>
 .location-card.disabled {
   opacity: 1;
+}
+
+.location-action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: absolute;
+  bottom: 0.75rem;
+  right: 0.75rem;
+  width: 32px;
+  height: 32px;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 50%;
+  color: #fff;
+  cursor: pointer;
+  transition: all 0.2s ease;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.35);
+    transform: scale(1.05);
+  }
+
+  i {
+    font-size: 0.875rem;
+  }
+}
+
+.rtl {
+  .location-action {
+    right: auto;
+    left: 0.75rem;
+  }
 }
 </style>

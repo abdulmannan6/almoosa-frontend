@@ -219,10 +219,10 @@
                           <div class="no-data" v-if="!selectedDate">
                             {{ $t("doctorList.selectDate") }}
                           </div>
-                          <div class="no-data" v-else-if="timeslots == null">
-                            {{ this.$t("doctorDetail.timeslot.noData") }}
+                          <div class="no-data" v-else-if="timeslotsLoading">
+                            {{ $t("loading") }}
                           </div>
-                          <template v-else-if="timeslots.length">
+                          <template v-else-if="timeslots && timeslots.length">
                             <div
                               class="time-slot"
                               :class="{
@@ -242,11 +242,9 @@
                               {{ getTimeFromDate(timeslot.end_time, true) }}
                             </div>
                           </template>
-                          <template v-else>
-                            <div class="no-data">
-                              {{ this.$t("loading") }}
-                            </div>
-                          </template>
+                          <div class="no-data" v-else>
+                            {{ this.$t("doctorDetail.timeslot.noData") }}
+                          </div>
                         </div>
                       </div>
                     </div>
@@ -442,6 +440,7 @@ export default {
       selectedDate: "",
       doctor: null,
       timeslots: null,
+      timeslotsLoading: false,
       selectedTimeSlot: null,
       selectedTimeSlotIndex: null,
       neverShowLocation: true,
@@ -651,7 +650,10 @@ export default {
     async fetchCalendarAvaiability(dateParts) {
       this.setLoadingState(true);
       const doctorId = this.getBookingDoctor ? this.getBookingDoctor.id : null;
-      const appointmentType = this.getBookingMethod.toUpperCase();
+      let appointmentType = this.getBookingMethod ? this.getBookingMethod.toLowerCase() : null;
+      if (appointmentType == "home-healthcare") {
+        appointmentType = "onsite";
+      }
       const locationId = this.selectedClinic ? this.selectedClinic.id : null;
       const month = dateParts.month;
       const year = dateParts.year;
@@ -805,6 +807,7 @@ export default {
     },
     fetchTimeslots() {
       this.selectedTimeSlotIndex = null;
+      this.timeslotsLoading = true;
       let method = this.getBookingMethod || "";
       if (method == "home-healthcare") method = "onsite";
       method = method.toLowerCase();
@@ -857,7 +860,10 @@ export default {
                   error.response.data.message
               );
           }
-        );
+        )
+        .finally(() => {
+          this.timeslotsLoading = false;
+        });
     },
     setSelectedTimeSlot(timeslot, index) {
       this.selectedTimeSlot = timeslot;
