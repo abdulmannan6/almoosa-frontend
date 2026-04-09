@@ -54,7 +54,7 @@ export default {
         },
         getAnnouncements() {
             return new Promise((resolve) => {
-                const query = '&keepLoading=true'
+                const query = '?keepLoading=true'
                 EPharmacyService.getAnnouncements(query).then((resp) => {
                     const status = resp.data.status;
                     if (status) {

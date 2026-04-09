@@ -45,6 +45,15 @@
                 </div>
               </div>
             </div>
+            <div
+              v-if="clinic.latitude && clinic.longitude"
+              class="location-action"
+              :id="'location-tooltip-' + clinic.id"
+              @click.stop="openClinicLocation(clinic)"
+              :title="$t('findSpecialist.viewOnMap')"
+            >
+              <i class="fa fa-map-marker"></i>
+            </div>
             <div class="location-card-map" v-if="false">
               <img
                 :src="getImageUrl(clinic.map_image)"
@@ -159,7 +168,6 @@
           </div>
         </div>
         <div class="body-section">
-          <!-- Subspecialities Container -->
           <div class="specialities-container">
             <div
               class="no-data"
@@ -277,8 +285,7 @@ export default {
     if (!this.getBookingMethod) {
       this.navigateTo("default");
     }
-    // console.log("Booking Doctor is", this.getBookingDoctor);
-    // console.log("Booking Method is", this.getBookingMethod);
+
   },
   methods: {
     ...mapActions("appointment", [
@@ -427,6 +434,14 @@ export default {
           });
       }
     },
+    openClinicLocation(clinic) {
+      if (clinic.latitude && clinic.longitude) {
+        const lat = clinic.latitude;
+        const lng = clinic.longitude;
+        const url = `https://www.google.com/maps?q=${encodeURIComponent(clinic.location)}&ll=${lat},${lng}&z=17`;
+        window.open(url, "_blank");
+      }
+    },
 
     setSelectedSpeciality(speciality) {
       this.searchQuery = "";
@@ -450,7 +465,7 @@ export default {
           }
         })
         .catch((error) => {
-          this.subSpecialities = []; // Clear on error as well
+          this.subSpecialities = []; 
           if (!this.isAPIAborted(error)) {
             this.failureToast(
               error.response &&
@@ -464,10 +479,6 @@ export default {
       this.selectedSubSpeciality = subSpeciality;
     },
     findSlots() {
-      // console.log(this.getBookingMethod);
-      // console.log(this.getBookingDoctor);
-      // console.log(this.selectedClinic.id);
-      // console.log(this.selectedSpeciality.id);
 
       if (this.getBookingMethod == "onsite" && !this.selectedClinic.id) {
         this.failureToast(this.$t("findSpecialist.error.location"));
@@ -498,14 +509,7 @@ export default {
       this.setBookingStartTime(null);
       this.setBookingEndTime(null);
       this.setBookingAmount(100);
-      // console.log("after setting speciality is", this.getBookingSpeciality);
-      // console.log(
-      //   "gong to doctor details timeslots page",
-      //   this.getBookingDoctor
-      // );
-      // this.isBookingFlow = true;
-      // ✅ Guest-aware navigation to Doctor Details
-      // ✅ Navigate to Doctor Details using Vuex state, no query param
+
       const routeName = this.getIsGuest
         ? "Doctor Details Guest"
         : "Doctor Details";
@@ -513,15 +517,7 @@ export default {
         this.$router.push({ name: routeName }).catch(() => {});
       }
 
-      // this.navigateTo(
-      //   (this.isBookingFlow ? "Doctor Details" : "Specialist Details") +
-      //     (this.getIsGuest ? " Guest" : "")
-      // );
-      // if (this.getIsGuest) {
-      //   this.navigateTo("Doctor List Guest");
-      // } else {
-      //   this.navigateTo("Doctor List");
-      // }
+
     },
     findSpecialist() {
       if (this.getBookingMethod == "onsite" && !this.selectedClinic.id) {
@@ -568,5 +564,37 @@ export default {
 <style lang="scss" scoped>
 .location-card.disabled {
   opacity: 1;
+}
+
+.location-action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: absolute;
+  bottom: 0.75rem;
+  right: 0.75rem;
+  width: 32px;
+  height: 32px;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 50%;
+  color: #fff;
+  cursor: pointer;
+  transition: all 0.2s ease;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.35);
+    transform: scale(1.05);
+  }
+
+  i {
+    font-size: 0.875rem;
+  }
+}
+
+.rtl {
+  .location-action {
+    right: auto;
+    left: 0.75rem;
+  }
 }
 </style>

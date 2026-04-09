@@ -1,5 +1,10 @@
 <template>
   <div class="doctor-list-container">
+    <he-back-navigation
+      v-if="getUserInfo"
+      :title="$t('healthEducation.articleDetails')"
+      :backLink="backLink"
+    />
     <template v-if="getLoading">
       <div class="standard-width no-data">{{ $t("loading") }}</div>
     </template>
@@ -31,7 +36,12 @@
 
 <script>
 import { healthEducationService } from "../../services";
+import HeBackNavigation from "../../components/health-education/he-back-navigation.vue";
+import { mapGetters } from "vuex";
 export default {
+  components: {
+    HeBackNavigation,
+  },
   data() {
     return {
       educationContent: null,
@@ -43,6 +53,19 @@ export default {
       this.navigateTo("Health Education List");
     }
     this.initializeData();
+  },
+  computed: {
+    ...mapGetters("user", ["getUserInfo"]),
+    backLink() {
+      const name = this.getIsGuest
+        ? "Health Education List Guest"
+        : "Health Education List";
+      const query = {};
+      if (this.$route.query && this.$route.query.path) {
+        query.path = this.$route.query.path;
+      }
+      return { name, query, preferBack: true };
+    },
   },
   methods: {
     initializeData() {
@@ -77,7 +100,9 @@ export default {
   top: 3rem;
   z-index: 1;
 }
-
+.back-navigation {
+  padding: 1rem;
+}
 .text-content {
   font-size: 1.125rem;
   color: #8696b8;

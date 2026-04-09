@@ -298,6 +298,7 @@ import {
   APP_LANGUAGES,
   DELIVERY_TYPES,
   OFFER_TYPES,
+  ROUTE_NAMES,
   getCouponMinProductQuantityForDisplay,
   isProductCouponApplicableForListing,
 } from "../../constants/epharmacy";
@@ -489,8 +490,9 @@ export default {
         if (!this.product.CART_COUNT || this.product.CART_COUNT === 0) {
           this.increaseProductQuantity(true, true);
         } else {
+          this.$router.push({name: ROUTE_NAMES.ADD_TO_CART});
           // Already has quantity, just go to cart
-          this.goToCartPage(this.product.PRODUCT_ID);
+          // this.goToCartPage(this.product.PRODUCT_ID);
         }
 
       }

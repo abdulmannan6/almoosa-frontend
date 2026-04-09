@@ -355,7 +355,7 @@
           <div class="text-part w200">
             <span>{{
               $t("I acknowledge that I have reviewed and accept the")
-            }}</span>
+              }}</span>
             <span class="return-policy" @click="goToReturnPolicy()">
               {{ $t("return-policy") }}
             </span>
@@ -1017,20 +1017,21 @@ export default {
     },
     getMyDistanceFromPharmacy() {
       const branch = userService.getDeliveryBranch();
-      const body = {
-        destinationLat: this.currentDeliveryAddress.LATITUDE,
-        destinationLong: this.currentDeliveryAddress.LONGITUDE,
-        originLat: branch.LAT,
-        originLong: branch.LNG,
-      };
-      EPharmacyService.getMyDistanceFromPharmacy(body).then((resp) => {
-        const { status, data = {} } = resp.data || {};
-        if (status) {
-          this.myDistanceFromPharmacy = data.distance.value / 1000;
-        }
-      }).catch(() => {
-        this.myDistanceFromPharmacy = Infinity;
-      })
+      this.myDistanceFromPharmacy = +branch.distance;
+      // const body = {
+      //   destinationLat: this.currentDeliveryAddress.LATITUDE,
+      //   destinationLong: this.currentDeliveryAddress.LONGITUDE,
+      //   originLat: branch.LAT,
+      //   originLong: branch.LNG,
+      // };
+      // EPharmacyService.getMyDistanceFromPharmacy(body).then((resp) => {
+      //   const { status, data = {} } = resp.data || {};
+      //   if (status) {
+      //     this.myDistanceFromPharmacy = data.distance.value / 1000;
+      //   }
+      // }).catch(() => {
+      //   this.myDistanceFromPharmacy = Infinity;
+      // })
     },
     getCmsSettings() {
       const branch = userService.getDeliveryBranch();
@@ -2113,8 +2114,6 @@ export default {
         const index = paymentMethods.findIndex(method => method.value === PAYMENT_GATEWAYS.COP);
         paymentMethods.splice(index, 1);
       }
-
-      console.log(paymentMethods, 'paymentMethods to return')
 
       return paymentMethods;
     },

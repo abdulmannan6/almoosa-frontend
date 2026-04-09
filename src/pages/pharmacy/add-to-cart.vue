@@ -886,7 +886,7 @@ export default {
       return this.isFreeProductOfValueBasedDiscount(product) || (product.OFFER_ID && ((product.CURRENT_FREE_PRODUCTS) || (product.OFFER_TYPE === OFFER_TYPES.FLAT_DISCOUNT) || (product.TOTAL_PRICE_WITHOUT_DISCOUNT != product.TOTAL_PRICE_AFTER_DISCOUNT)));
     },
     onChangeWalletAmount(event) {
-      this.order.customWalletAmount = event.target.value;
+      this.order.customWalletAmount = +event.target.value;
       this.setOrderData({ ...this.order });
       this.setOrderSummary();
     },
@@ -1239,7 +1239,8 @@ export default {
           }
         }).catch((error) => {
           console.log(error, 'error')
-          this.increaseQuantity(product);
+          // this.increaseQuantity(product);
+          this.getCart();
         }).finally(() => {
           this.isSummaryLoading = false;
         })
@@ -1478,7 +1479,9 @@ export default {
         const { PRODUCT_ID } = product;
         const personalizeBody = this.getPersonalizeBody(true);
         const body = { PRODUCT_ID, QUANTITY: product.CART_COUNT, ...personalizeBody, INCLUDE_ORDER_SUMMARY: 1 };
+        console.log(body, 'body prior to send');
         EPharmacyService.addToCart(body).then((resp) => {
+          console.log(resp, 'resp here');
           const { status = false, data = {} } = resp.data;
           const { GUEST_ID, CART, count = 0, orderSummary } = data;
           if (!status) {
@@ -1486,21 +1489,14 @@ export default {
           } else {
             this.setOrderSummary(orderSummary);
             this.setCart(count);
-            // const productToSave = {
-            //   CART_ID: CART.ID,
-            //   CART_QUANTITY: CART.QUANTITY,
-            //   STOCK_SELLING_PRICE: CART.ORIGINAL_PRICE,
-            //   OFFER_ID: CART.OFFER ? CART.OFFER.ID : null,
-            //   PRODUCT_ID: CART.PRODUCT.ID
-            // }
-            // this.addCartProduct(productToSave);
             if (GUEST_ID) {
               userService.setGuestId(GUEST_ID);
             }
             this.fireBeginCartEvent();
           }
-        }).catch(() => {
-          this.decreaseQuantity(product);
+        }).catch((error) => {
+          // this.decreaseQuantity(product);
+          this.getCart();
         }).finally(() => {
           this.isSummaryLoading = false;
         })
@@ -1544,6 +1540,7 @@ export default {
       this.order.paymentType = paymentType;
       if (paymentType === 'wallet') {
         this.order.paymentSubType = 'full';
+        this.currentPaymentMethod = paymentType;
         this.fireAddPaymentInfoEvent();
       } else {
         this.order.paymentSubType = "";
@@ -1558,6 +1555,8 @@ export default {
       this.setOrderData(this.order);
       if (paymentSubType === 'full') {
         this.fireAddPaymentInfoEvent();
+      } else{
+        this.currentPaymentMethod = 'hyperpay';
       }
     },
     isAnyProductOutOfStock() {

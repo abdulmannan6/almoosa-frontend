@@ -662,7 +662,6 @@
 
 <script>
 import { mapActions, mapGetters } from "vuex";
-import { encryptString } from "../../../utils/crypto";
 import {
   appointmentService,
   freeAppointmentPromoService,
@@ -671,6 +670,7 @@ import {
   userService,
   systemConfigService,
 } from "../../services";
+import constants from "../../constants/constants";
 export default {
   data() {
     return {
@@ -741,6 +741,7 @@ export default {
       light_symbol: {},
       default_symbol: {},
       dark_symbol: {},
+      buttonRestrictionsConfig: null,
     };
   },
   computed: {
@@ -938,15 +939,11 @@ export default {
             this.systemConfig = { ...data[0] };
 
             let config = JSON.parse(this.systemConfig.value);
-            console.log("Config is", config);
 
             if (config && config.currency) {
               this.light_symbol = config.currency.light_symbol;
               this.dark_symbol = config.currency.dark_symbol;
               this.default_symbol = config.currency.default_symbol;
-              console.log("Default Image is", this.default_symbol);
-              console.log("Light Image is", config.currency.light_symbol);
-              console.log("Dark Image is", config.currency.dark_symbol);
             }
           } else {
             this.failureToast(response.data.message);
@@ -1258,42 +1255,130 @@ export default {
       this.fetchPaymentConfig();
       this.fetchCurrency();
     },
-    fetchPaymentConfig() {
-      systemConfigService.fetchConfig("?title=PAYMENT_CONFIG").then(
-        (response) => {
-          if (response.data.status) {
-            let data = response.data.data.items;
-            let config = JSON.parse(data[0].value);
-            if (config) this.$set(this, "paymentConfig", config);
-            if (this.isPromoEnabled) {
-              this.fetchPromotionsList();
-            }
-          } else {
-            this.failureToast(response.data.messsage);
+    async fetchPaymentConfig() {
+      try {
+        const response = await systemConfigService.fetchConfig(
+          "?title=PAYMENT_CONFIG"
+        );
+        if (response.data.status) {
+          let data = response.data.data.items;
+          let rawConfig = JSON.parse(data[0].value);
+          if (rawConfig) {
+            this.$set(this, "paymentConfig", rawConfig);
           }
-        },
-        (error) => {
-          if (!this.isAPIAborted(error))
-            this.failureToast(
-              error.response &&
-                error.response.data &&
-                error.response.data.message
-            );
+          if (this.isPromoEnabled) {
+            this.fetchPromotionsList();
+          }
+          // Fetch button restrictions after config is loaded
+          this.fetchButtonRestrictions();
+        } else {
+          this.failureToast(response.data.messsage);
         }
+      } catch (error) {
+        if (!this.isAPIAborted(error))
+          this.failureToast(
+            error.response && error.response.data && error.response.data.message
+          );
+      }
+    },
+    async fetchButtonRestrictions() {
+      if (!this.paymentConfig || Object.keys(this.paymentConfig).length === 0) {
+        await this.fetchPaymentConfig();
+      }
+
+      if (
+        this.paymentConfig &&
+        this.getSelectedAppointment &&
+        this.getSelectedAppointment.type
+      ) {
+        const appointmentType = this.getSelectedAppointment.type.toLowerCase();
+        const configKey =
+          appointmentType === "online" || appointmentType === "virtual"
+            ? "remote"
+            : "onsite";
+
+        const pc = this.paymentConfig.payment_config;
+        if (
+          pc &&
+          pc[configKey] &&
+          pc[configKey].pay_now &&
+          pc[configKey].pay_now.button_restrictions
+        ) {
+          this.buttonRestrictionsConfig =
+            pc[configKey].pay_now.button_restrictions;
+        }
+      }
+    },
+    checkPaymentRestrictions() {
+      let allowedMinutes = -30;
+      let bypassedDoctors = constants.bypassDoctorIds;
+
+      if (this.buttonRestrictionsConfig) {
+        if (this.buttonRestrictionsConfig.enabled === false) {
+          return {
+            canPay: true,
+            isBypassed: true,
+            isAllowed: true,
+            allowedMinutes: -30,
+            bypassedDoctors: [],
+          };
+        } else if (this.buttonRestrictionsConfig.enabled === true) {
+          const windowMinutes =
+            this.buttonRestrictionsConfig.window_minutes || 0;
+          allowedMinutes = -windowMinutes;
+
+          bypassedDoctors =
+            this.buttonRestrictionsConfig.bypassed_doctors || [];
+        }
+      }
+
+      const referenceDate =
+        this.getSelectedAppointment && this.getSelectedAppointment.booked_date
+          ? this.getSelectedAppointment.booked_date
+          : this.getSelectedAppointment &&
+            this.getSelectedAppointment.start_time
+          ? this.getSelectedAppointment.start_time
+          : null;
+
+      if (!referenceDate) {
+        return {
+          canPay: true,
+          isBypassed: true,
+          isAllowed: true,
+          allowedMinutes: -30,
+          bypassedDoctors: [],
+        };
+      }
+
+      const isBypassed = this.isByPassAllowed(
+        this.getSelectedAppointment.doctor_id,
+        bypassedDoctors
       );
+      const isAllowed = this.isAllowedToPay(referenceDate, allowedMinutes);
+
+      const canPay = isBypassed || isAllowed;
+
+      return {
+        canPay,
+        isBypassed,
+        isAllowed,
+        allowedMinutes,
+        bypassedDoctors,
+      };
     },
     checkIfAllowedToPay() {
       if (
         (!this.getPaymentObject || !this.getPaymentObject.otherPayment) &&
         this.getSelectedAppointment &&
         this.getSelectedAppointment.type &&
-        this.getSelectedAppointment.type.toLowerCase() == "online" &&
-        !this.isByPassAllowed(this.getSelectedAppointment.doctor_id) &&
-        !this.isAllowedToPay(this.getSelectedAppointment.start_time)
+        this.getSelectedAppointment.type.toLowerCase() == "online"
       ) {
-        this.failureToast(this.$t("cannotPayForTheAppointment"));
-        this.navigateTo(this.backLink);
-        return false;
+        const paymentCheck = this.checkPaymentRestrictions();
+        if (!paymentCheck.canPay) {
+          this.failureToast(this.$t("cannotPayForTheAppointment"));
+          this.navigateTo(this.backLink);
+          return false;
+        }
       }
       return true;
     },
@@ -1478,7 +1563,11 @@ export default {
               error.response.data.message) ||
               error.message
           );
-        this.navigateBack();
+        this.insuranceAmount = null;
+        this.toggleOtherPaymentSection = false;
+        this.paymentAmount = null;
+        insurance = null;
+        this.selectedInsurance = insurance;
       } finally {
         this.amountLoading = false;
       }

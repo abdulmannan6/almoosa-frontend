@@ -3,6 +3,7 @@ import { apiPath } from "../constants/apiPath";
 
 export const appointmentService = {
   getUpcomingAppointemnts,
+  getAppointmentById,
   getClinics,
   getClinicsV1,
   getHomeHealthcare,
@@ -53,6 +54,13 @@ export const appointmentService = {
   fetchSurveyResponses,
   getCompletedAppointments,
   skipCompletedAppointment
+}
+
+function getAppointmentById(appointment_id) {
+  return axios({
+    method: apiPath.appointment.details(appointment_id).method,
+    url: apiPath.appointment.details(appointment_id).url,
+  })
 }
 
 function getUpcomingAppointemnts(id) {

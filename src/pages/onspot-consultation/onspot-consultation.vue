@@ -130,13 +130,11 @@ export default {
           : "",
         agreedTermFields: [{ field_title: "", field_value: "" }],
       };
-      console.log("Payload is:", payload);
       cmsPagesService.agreedTermV1(payload).then(
         (res) => {
           if (res.data.status) {
             this.successToast(res.data.message);
           } else {
-            console.log("Api Creashed");
             this.failureToast(res.data.message);
             this.navigateTo("default");
           }
@@ -165,12 +163,9 @@ export default {
       }
     },
     initializeSocket() {
-      // Establish the connection with the WebSocket server
       this.$socket.on("connect_error", (err) => {
-        console.log(`connect_error due to ${err.message}`);
       });
       this.$socket.on("connect", () => {
-        console.log("WebSocket connected");
       });
       this.$socket.on("error-connecting", this.handleErrorConnecting);
       this.$socket.on("call-connect", this.handleCallConnect);
@@ -178,7 +173,6 @@ export default {
     withdrawRequest() {
       if (this.$socket) {
         this.$socket.disconnect();
-        // this.$socket.emit("remove-request-consultation");
       }
       this.removeSocketListners();
     },

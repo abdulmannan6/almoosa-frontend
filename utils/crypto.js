@@ -9,6 +9,5 @@ export function encryptString(str) {
     let encrypted = cipher.update(str, 'utf8', 'hex');
     encrypted += cipher.final('hex');
     const encryptedPassword = iv.toString('hex') + ':' + encrypted;
-    console.log("Encrypted Token is:", encryptedPassword)
     return encryptedPassword;
 }
