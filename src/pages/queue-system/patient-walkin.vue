@@ -131,14 +131,12 @@
 import { mapActions, mapGetters } from "vuex";
 import {
   appointmentService,
-  systemConfigService,
-  userService,
 } from "../../services";
 
 export default {
   data() {
     return {
-      departments: [], // Add this line to hold department data
+      departments: [], 
       searchQuery: "",
       selectedDepartment: null,
       backRoute: "default",
@@ -165,7 +163,6 @@ export default {
         (response) => {
           if (response.data.status) {
             this.clinics = response.data.data.items;
-            console.log("fetching clinics", this.clinics);
           } else {
             this.failureToast(response.data.message);
           }
@@ -183,13 +180,11 @@ export default {
 
     fetchDepartment(clinicId) {
       let query = `?clinic_id=${clinicId}`;
-
       appointmentService.getDepartmentsV1(query).then(
         (response) => {
           if (response.data.status) {
             let data = response.data.data.items;
             this.departments = data;
-            console.log("Fetch Department Data is", data);
           } else {
             this.failureToast(response.data.message);
           }
@@ -206,13 +201,11 @@ export default {
     },
     setSelectedClinic(clinic) {
       this.selectedClinic = clinic;
-      console.log("Selected clinic is:", clinic);
       this.setBookingClinic(this.selectedClinic);
       this.fetchDepartment(clinic.id);
     },
     selectDepartment(department) {
       this.selectedDepartment = department;
-      console.log("Selected Department is:", department);
     },
     findSpecialist() {
       if (!this.selectedDepartment) {
@@ -220,8 +213,6 @@ export default {
         return;
       }
       this.setBookingSpeciality(this.selectedDepartment);
-      console.log("Selected Doctor:", this.getBookingSelectedSpeciality.id);
-      //
       this.navigateTo("Queue Doctors");
     },
   },

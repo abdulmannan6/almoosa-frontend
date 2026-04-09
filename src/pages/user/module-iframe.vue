@@ -25,13 +25,11 @@ export default {
   },
   mounted() {
     if (!this.getUserLink) {
-      console.log("Not Found", this.getUserLink);
       this.navigateTo("default");
     }
     this.setLoadingState(true);
   },
   beforeDestroy() {
-    console.log("Not Found", this.getUserLink);
     this.navigateTo("default");
   },
 };

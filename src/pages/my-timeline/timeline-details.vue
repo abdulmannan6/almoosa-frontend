@@ -447,7 +447,7 @@ export default {
             const items = response.data.data.items;
             if (items && items.length && items[0].invoice_url) {
               this.invoiceUrl = items[0].invoice_url;
-              this.hasInvoice = true; // show button only if URL exists
+              this.hasInvoice = true; 
             } else {
               this.hasInvoice = false;
             }
@@ -467,7 +467,6 @@ export default {
     },
     openInvoice() {
       if (this.invoiceUrl) {
-        console.log("Opening Invoice URL:", this.invoiceUrl);
         window.open(this.invoiceUrl, "_blank");
       } else {
         this.failureToast(this.$t("noData"));

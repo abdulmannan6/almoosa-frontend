@@ -26,6 +26,8 @@
     "forgotPassword": "Forgot Password?",
     "proceedWithMRN": "Proceed with MRN",
     "proceedWithSaudiId": "Proceed with Saudi ID",
+    "proceedWithPhone": "Proceed with Phone Number",
+    "enterPhoneNumber": "Enter Phone Number",
     "proceedWithNationalId": "Proceed with National ID",
     "proceedWithIqamaId": "Proceed with Iqama ID",
     "enterLoginId": "Enter the ID Number",
@@ -62,6 +64,7 @@
     "resetPasswordModalText": "Your password has been reset successfully. Go to your login screen and login with the latest password"
   },
   "register": {
+    "phoneNumberLength": "Enter a valid Phone number.",
     "modal": {
       "title": "Registered Successfully",
       "text": "You have been registered, the submitted information will be reviewed by the hospital and we will get back to you. Meanwhile you can enjoy our pre-login features",
@@ -261,7 +264,9 @@
     "On-site Consultations": "On-site Consultation",
     "Consultation": "Consultation",
     "RRT Consultations": "RRT",
+    "homeHealthCare": "Home Health Care",
     "Mesage Care Team": "Message Care Team",
+    "Packages & Promotions": "Packages & Promotions",
     "Book a Consultation": "Book a Consultation",
     "My Profile": "My\nProfile",
     "Medical File": "Medical\nFile",
@@ -400,7 +405,8 @@
     "consultation": "Consultation",
     "treatmentDate": "Treatment Date",
     "treatmentType": "Treatment Type",
-    "noComment": "No Comment Provided"
+    "noComment": "No Comment Provided",
+    "downloadAppointmentCard": "Download Appointment Card PDF"
   },
   "symptoms": {
     "symptom": "Symptoms",
@@ -437,6 +443,7 @@
     "findMySpecialist": "Find My Specialist",
     "chooseLocation": "Choose Location",
     "searchSpeciality": "Search Speciality",
+    "viewOnMap": "View on map",
     "error": {
       "location": "Select Location First",
       "speciality": "Select Speciality First",
@@ -500,6 +507,7 @@
     "typefeedback": "Type your feedback here..."
   },
   "promotions": {
+    "code": "Code",
     "title": "Promotions List",
     "viewDetails": "View Details",
     "apply": "Apply Promotion",
@@ -672,8 +680,18 @@
   },
   "healthEducation": {
     "title": "Health Education",
+    "articleDetails": "Article Details",
     "viewDetails": "View Details",
-    "noData": "There is no data uploaded yet"
+    "viewArticles": "View Articles",
+    "noData": "There is no data uploaded yet",
+    "viewSubFolders": "View Sub-Folders",
+    "view": "View",
+    "articles": "Articles",
+    "subFolders": "Sub-Folders",
+    "folder": "Folder",
+    "subFolder": "Sub-Folder",
+    "article": "Article",
+    "search": "Search by title, folder or article..."
   },
   "insurance": {
     "selectHospital": "Select Hospital",
@@ -769,9 +787,10 @@
     }
   },
   "servicesPackages": {
-    "title": "Packages",
+    "title": "Packages and Promotions",
     "details": "Package Details",
     "viewDetails": "View Details",
+    "clickToViewDetails": "Click to view details",
     "searchPlaceholder": "Search Service",
     "packageTitle": "Package Title",
     "price": "Price",
@@ -779,8 +798,14 @@
     "serviceDetails": "Service Details",
     "subserviceDetails": "Sub Service Details",
     "bookPackage": "Book Package",
+    "tabPackages": "Packages",
+    "tabPromotionCodes": "Promotion Codes",
+    "tabOffers": "Offers",
     "packageList": "Packages List",
-    "bookedPackages": "Booked Packages"
+    "bookedPackages": "Booked Packages",
+    "offersComingSoon": "Coming Soon...",
+    "packagesList": "Packages List",
+    "promotionsList": "Promotions List"
   },
   "familyMembers": {
     "title": "Family Members List",
@@ -963,6 +988,7 @@
   "and": "and",
   "discount": "Discount",
   "cannotPayForTheAppointment": "Payment for virtual appointments is not available before 30 minutes of the appointment time",
+  "appointmentPassedCannotPay": "Appointment has already passed. Cannot make payment for past appointments",
   "accept": "Accept",
   "service_and_packages_terms": "Packages Terms",
   "tamaraValidation": "Tamara restricts payments between {min} and {max} SAR only",

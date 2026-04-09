@@ -31,7 +31,6 @@
 <script>
 import { mapActions, mapGetters } from "vuex";
 import { appointmentService } from "../../services";
-import { set } from "core-js/core/dict";
 export default {
     data() {
         return {
@@ -39,8 +38,6 @@ export default {
         };
     },
     mounted() {
-        console.log("Teleconsultation is:", this.getTeleConsultation);
-        console.log("Onspot Data is:", this.getOnspotConsultation);
     },
     computed: {
         ...mapGetters("appointment", ["getConsultation"]),
@@ -66,10 +63,8 @@ export default {
                 : "";
             if (teleconsultation_id) {
                 onspot_id = "";
-                console.log("Teleconsultation ID:", teleconsultation_id);
             } else if (onspot_id) {
                 teleconsultation_id = "";
-                console.log("Onspot ID:", onspot_id);
             } else {
                 this.failureToast(this.$t("doctorDetail.feedbackRequired"));
                 return;
@@ -93,7 +88,6 @@ export default {
                         this.successToast(this.$t("doctorDetail.feedbackSubmitted"));
                         if (consultaion_type === "teleconsultation") {
                             if (!this.isDoctor) {
-                                console.log("Teleconsultation ID:", teleconsultation_id);
                                 setTimeout(() => {
                                     this.navigateTo("Rate Doctor");
                                 }, 1000);
