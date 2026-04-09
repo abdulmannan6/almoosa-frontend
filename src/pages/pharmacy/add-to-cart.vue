@@ -886,7 +886,7 @@ export default {
       return this.isFreeProductOfValueBasedDiscount(product) || (product.OFFER_ID && ((product.CURRENT_FREE_PRODUCTS) || (product.OFFER_TYPE === OFFER_TYPES.FLAT_DISCOUNT) || (product.TOTAL_PRICE_WITHOUT_DISCOUNT != product.TOTAL_PRICE_AFTER_DISCOUNT)));
     },
     onChangeWalletAmount(event) {
-      this.order.customWalletAmount = event.target.value;
+      this.order.customWalletAmount = +event.target.value;
       this.setOrderData({ ...this.order });
       this.setOrderSummary();
     },
@@ -1540,6 +1540,7 @@ export default {
       this.order.paymentType = paymentType;
       if (paymentType === 'wallet') {
         this.order.paymentSubType = 'full';
+        this.currentPaymentMethod = paymentType;
         this.fireAddPaymentInfoEvent();
       } else {
         this.order.paymentSubType = "";
@@ -1554,6 +1555,8 @@ export default {
       this.setOrderData(this.order);
       if (paymentSubType === 'full') {
         this.fireAddPaymentInfoEvent();
+      } else{
+        this.currentPaymentMethod = 'hyperpay';
       }
     },
     isAnyProductOutOfStock() {
