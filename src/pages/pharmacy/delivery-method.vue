@@ -317,7 +317,7 @@
           <div class="text-part w200">
             <span>{{
               $t("I acknowledge that I have reviewed and accept the")
-            }}</span>
+              }}</span>
             <span class="return-policy" @click="goToReturnPolicy()">
               {{ $t("return-policy") }}
             </span>
@@ -443,11 +443,11 @@ export default {
           name: "tamara",
           value: "tamara",
         },
-        {
-          icon: require("../../assets/images/pharmacy/tabby.png"),
-          name: "tabby",
-          value: "tabby",
-        },
+        // {
+        //   icon: require("../../assets/images/pharmacy/tabby.png"),
+        //   name: "tabby",
+        //   value: "tabby",
+        // },
         // {
         //   icon: require("../../assets/images/pharmacy/apple-pay-logo.png"),
         //   name: "applePay",
@@ -524,7 +524,7 @@ export default {
 
       return canShow;
     },
-    isPaymentMethodSelected(paymentMethod){
+    isPaymentMethodSelected(paymentMethod) {
       return paymentMethod === this.order.payment_method
     },
     setOrderSummary(orderSummary = null) {
@@ -2022,14 +2022,14 @@ export default {
     },
     getPaymentMethods() {
       const paymentMethods = [...JSON.parse(JSON.stringify(this.paymentMethods))];
-      if(this.isOrderModePickup()){
+      if (this.isOrderModePickup()) {
         const index = paymentMethods.findIndex(method => method.value === PAYMENT_GATEWAYS.COD);
         paymentMethods.splice(index, 1);
-      }else{
+      } else {
         const index = paymentMethods.findIndex(method => method.value === PAYMENT_GATEWAYS.COP);
         paymentMethods.splice(index, 1);
       }
-      
+
       return paymentMethods;
     },
     isMyDistanceMoreThanMaxDistance() {

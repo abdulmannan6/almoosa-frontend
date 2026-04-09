@@ -390,7 +390,7 @@
                 <div class="right-part">
                   <div class="total-amount w500">
                     <span dir="ltr"><img src="../../assets/images/pharmacy/riyal-green.svg" /> {{ userWalletAmount
-                    }}</span>
+                      }}</span>
                   </div>
                   <div class="radio-field">
                     <div class="radio">
@@ -589,11 +589,11 @@ export default {
           name: "tamara",
           value: "tamara",
         },
-        {
-          icon: require("../../assets/images/pharmacy/tabby.png"),
-          name: "tabby",
-          value: "tabby",
-        },
+        // {
+        //   icon: require("../../assets/images/pharmacy/tabby.png"),
+        //   name: "tabby",
+        //   value: "tabby",
+        // }, 
         {
           icon: require("../../assets/images/pharmacy/credit-debit.svg"),
           name: "credit/debitCard",
@@ -692,14 +692,14 @@ export default {
       return userService.isAuthenticatedUser() && (!this.productId || (this.productId && !this.showPaymentSection));
     },
     proceedToPreorderPayment() {
-      if(userService.isAuthenticatedUser()){
+      if (userService.isAuthenticatedUser()) {
         if (this.isPrescriptionRequired && !this.order.prescriptions.length) {
           this.warningToast(this.$t("prescriptionRequired"));
           return;
         } else if (this.isWalletAmountEnoughForPayment()) {
           this.showPaymentSection = true;
         }
-      }else{
+      } else {
         this.toggleAuthDialog();
       }
     },
@@ -1029,7 +1029,7 @@ export default {
             ).then(() => {
               this.navigateTo(ROUTE_NAMES.PHARMACY_DASHBOARD);
             })
-          } else if(COD_PAYMENT){
+          } else if (COD_PAYMENT) {
             this.successToast(this.$t('orderPlacedSuccessfully'));
             this.$router.push({ name: ROUTE_NAMES.PHARMACY_DASHBOARD });
           }
@@ -1555,7 +1555,7 @@ export default {
       this.setOrderData(this.order);
       if (paymentSubType === 'full') {
         this.fireAddPaymentInfoEvent();
-      } else{
+      } else {
         this.currentPaymentMethod = 'hyperpay';
       }
     },
@@ -2288,7 +2288,7 @@ export default {
         return true;
       }
     },
-    preOrderBtnText(){
+    preOrderBtnText() {
       return this.currentPaymentMethod === PAYMENT_GATEWAYS.COP ? this.$t('placeOrder') : this.$t("payNow");
     },
     deliveryMethodBtnText() {
