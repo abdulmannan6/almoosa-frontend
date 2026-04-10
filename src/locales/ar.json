@@ -1658,5 +1658,6 @@
   "payAtPickup": "نقدا عند الاستلام",
   "orderPlacedSuccessfully": "تم وضع الطلب بنجاح",
   "placeOrder": "مكان النظام",
-  "admin": "مسؤل"
+  "admin": "مسؤل",
+  "cashOnDelivery":"نقدا عند التسليم"
 }
