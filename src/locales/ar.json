@@ -1664,5 +1664,6 @@
   "optional": "اختياري",
   "readLess": "اقرأ أقل",
   "readMore": "اقرأ المزيد",
-  "admin": "مسؤل"
+  "admin": "مسؤل",
+  "cashOnDelivery":"نقدا عند التسليم"
 }
