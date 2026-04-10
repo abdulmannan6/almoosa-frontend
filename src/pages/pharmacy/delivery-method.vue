@@ -485,11 +485,11 @@ export default {
           name: "tamara",
           value: "tamara",
         },
-        {
-          icon: require("../../assets/images/pharmacy/tabby.png"),
-          name: "tabby",
-          value: "tabby",
-        },
+        // {
+        //   icon: require("../../assets/images/pharmacy/tabby.png"),
+        //   name: "tabby",
+        //   value: "tabby",
+        // },
         // {
         //   icon: require("../../assets/images/pharmacy/apple-pay-logo.png"),
         //   name: "applePay",
