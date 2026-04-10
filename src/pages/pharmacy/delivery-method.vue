@@ -1288,7 +1288,7 @@ export default {
         const { status } = resp.data;
         if (status) {
           // const { session_id, success_url, failure_url, cancelled_url, checkout_url } = resp.data.data;
-          const { checkout_url } = resp.data.data;
+          const { checkout_url, COD_PAYMENT = false } = resp.data.data;
           this.clearCart();
           this.clearCartProducts();
           this.removeOrderData();
@@ -1314,7 +1314,7 @@ export default {
             this.$router.push({ name: "Delivery Method", query });
             window.location.href = checkout_url;
           } else {
-            this.$router.push({ name: "Pharmacy Payment Success" });
+            this.$router.push({ name: "Pharmacy Payment Success", query: { COD_PAYMENT } });
           }
 
           // if (session_id) {

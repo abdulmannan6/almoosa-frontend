@@ -1030,8 +1030,7 @@ export default {
               this.navigateTo(ROUTE_NAMES.PHARMACY_DASHBOARD);
             })
           } else if (COD_PAYMENT) {
-            this.successToast(this.$t('orderPlacedSuccessfully'));
-            this.$router.push({ name: ROUTE_NAMES.PHARMACY_DASHBOARD });
+            this.$router.push({ name: "Pharmacy Payment Success", query: { COD_PAYMENT: true } });
           }
         }
       });
