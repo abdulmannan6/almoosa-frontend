@@ -390,7 +390,7 @@
                 <div class="right-part">
                   <div class="total-amount w500">
                     <span dir="ltr"><img src="../../assets/images/pharmacy/riyal-green.svg" /> {{ userWalletAmount
-                      }}</span>
+                    }}</span>
                   </div>
                   <div class="radio-field">
                     <div class="radio">
@@ -589,11 +589,11 @@ export default {
           name: "tamara",
           value: "tamara",
         },
-        // {
-        //   icon: require("../../assets/images/pharmacy/tabby.png"),
-        //   name: "tabby",
-        //   value: "tabby",
-        // }, 
+        {
+          icon: require("../../assets/images/pharmacy/tabby.png"),
+          name: "tabby",
+          value: "tabby",
+        },
         {
           icon: require("../../assets/images/pharmacy/credit-debit.svg"),
           name: "credit/debitCard",

@@ -355,7 +355,7 @@
           <div class="text-part w200">
             <span>{{
               $t("I acknowledge that I have reviewed and accept the")
-              }}</span>
+            }}</span>
             <span class="return-policy" @click="goToReturnPolicy()">
               {{ $t("return-policy") }}
             </span>
@@ -485,11 +485,11 @@ export default {
           name: "tamara",
           value: "tamara",
         },
-        // {
-        //   icon: require("../../assets/images/pharmacy/tabby.png"),
-        //   name: "tabby",
-        //   value: "tabby",
-        // },
+        {
+          icon: require("../../assets/images/pharmacy/tabby.png"),
+          name: "tabby",
+          value: "tabby",
+        },
         // {
         //   icon: require("../../assets/images/pharmacy/apple-pay-logo.png"),
         //   name: "applePay",
