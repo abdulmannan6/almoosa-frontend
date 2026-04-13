@@ -51,6 +51,7 @@ import dischargeSvg from './modules/discharge.vue'
 import shield from './modules/shield.vue'
 import walletSvg from './payment-method/wallet-svg.vue'
 import appleSvg from './payment-method/apple-svg.vue'
+// import googlePaySvg from './payment-method/google-pay-svg.vue'
 import cashSvg from './payment-method/cash-svg.vue'
 import insuranceSvg from './payment-method/insurance-svg.vue'
 import labBgSvg from './lab-bg-svg.vue'
@@ -120,6 +121,7 @@ Vue.component('discharge-svg', dischargeSvg)
 Vue.component('shield-svg', shield)
 Vue.component('wallet-svg', walletSvg)
 Vue.component('apple-svg', appleSvg)
+// Vue.component('google-pay-svg', googlePaySvg)
 Vue.component('cash-svg', cashSvg)
 Vue.component('insurance-svg', insuranceSvg)
 Vue.component('lab-bg-svg', labBgSvg)

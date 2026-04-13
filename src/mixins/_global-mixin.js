@@ -87,9 +87,28 @@ export default {
                 return (this.checkRoleFromUser ? userService.getUserRole() : userService.getRole())
             }
         },
-        formatProductPrice(num) {
+        // formatProductPrice(num) {
+        //     try {
+        //         const numberToReturn = (num ? +num : 0).toFixed(2);
+        //         return numberToReturn
+        //     } catch (error) {
+        //         return 0;
+        //     }
+        // },
+        formatProductPrice: function (num) {
             try {
-                const numberToReturn = (num ? +num : 0).toFixed(2);
+                var number = num ? Number(num) : 0;
+
+                var rounded = Math.round((number + 0.0000001) * 100) / 100;
+
+                return rounded.toFixed(2);
+            } catch (error) {
+                return "0.00";
+            }
+        },
+         formatProductPriceToOne(num) {
+            try {
+                const numberToReturn = (num ? +num : 0).toFixed(1);
                 return numberToReturn
             } catch (error) {
                 return 0;
@@ -195,6 +214,15 @@ export default {
                 confirmButtonColor: "#4466f2",
                 cancelButtonText: this.$t(cancelText) || this.$t("cancel"),
                 cancelButtonColor: "#4466f2",
+            });
+        },
+        infoModal(title) {
+            return this.$swal({
+                text: this.$t(title),
+                type: 'info',
+                showCancelButton: true,
+                confirmButtonText: this.$t("ok"),
+                confirmButtonColor: "#4466f2",
             });
         },
         successModal(title, text, confirmText) {
@@ -1051,7 +1079,7 @@ export default {
         toggleStockComparisonDialog() {
             this.setOpenStockComparisonDialog(!this.openStockComparisonDialog);
         },
-        getPersonalizeQuery() {
+        getPersonalizeQuery(includeSummary = false) {
             let query = '';
             const orderMode = userService.getOrderMode();
             const deliveryAddress = userService.getDeliveryAddress();
@@ -1074,16 +1102,19 @@ export default {
                         query += `&branchIds=${deliveryBranch.ID}`;
                     }
                 }
+
+                if(includeSummary) query += `&includeOrderSummary=1`
             }
 
             return query;
         },
-        getPersonalizeBody() {
-            const body = {};
+        getPersonalizeBody(INCLUDE_ORDER_SUMMARY = 0) {
+            const body = { INCLUDE_ORDER_SUMMARY };
             const orderMode = userService.getOrderMode();
             const deliveryAddress = userService.getDeliveryAddress();
             const branch = userService.getDeliveryBranch();
             if (orderMode) {
+                body['ORDER_MODE'] = orderMode;
                 if (orderMode === DELIVERY_TYPES.HOME_DELIVERY) {
                     if (deliveryAddress) {
                         const { LATITUDE: LAT, LONGITUDE: LONG } = deliveryAddress || {};
@@ -1108,6 +1139,74 @@ export default {
             return orderMode &&
                 ((orderMode === DELIVERY_TYPES.HOME_DELIVERY && deliveryAddress) ||
                     (orderMode === DELIVERY_TYPES.PICKUP))
-        }
+        },
+        getUserFullName(user) {
+            const en = `${user.first_name || ''} ${user.middle_name || ''} ${user.family_name || ''}`
+            const ar = `${user.first_name_ar || ''} ${user.middle_name_ar || ''} ${user.family_name_ar || ''}`
+            return { en, ar }
+        },
+        getUserAvatar(user) {
+            const userName = this.getUserFullName(user);
+            const en = userName.en.charAt(0).toUpperCase();
+            const ar = userName.ar.charAt(0).toUpperCase()
+            return { en, ar }
+        },
+        getTimeAgo(isoTimestamp) {
+            const now = new Date();
+            const past = new Date(isoTimestamp);
+
+            const diffMs = now - past;
+
+            const minute = 60 * 1000;
+            const hour = 60 * minute;
+            const day = 24 * hour;
+            const week = 7 * day;
+            const month = 30 * day;
+            const year = 365 * day;
+
+            if (diffMs < day) {
+                return 'Today';
+            } else if (diffMs < week) {
+                const days = Math.floor(diffMs / day);
+                return `${days} day${days > 1 ? 's' : ''} ago`;
+            } else if (diffMs < month) {
+                const weeks = Math.floor(diffMs / week);
+                return `${weeks} week${weeks > 1 ? 's' : ''} ago`;
+            } else if (diffMs < year) {
+                const months = Math.floor(diffMs / month);
+                return `${months} month${months > 1 ? 's' : ''} ago`;
+            } else {
+                const years = Math.floor(diffMs / year);
+                return `${years} year${years > 1 ? 's' : ''} ago`;
+            }
+        },
+        formatNumberToCompact(value) {
+
+            function format(num, suffix) {
+                var fixed = num.toFixed(1);
+                fixed = fixed.replace(/\.0$/, '');
+                return fixed + suffix;
+            }
+
+            if (value === null || value === undefined || isNaN(value)) {
+                return '0';
+            }
+
+            var absValue = Math.abs(value);
+
+            if (absValue < 1000) {
+                return value.toString();
+            }
+
+            if (absValue < 1000000) {
+                return format(value / 1000, 'k');
+            }
+
+            if (absValue < 1000000000) {
+                return format(value / 1000000, 'M');
+            }
+
+            return format(value / 1000000000, 'B');
+        },
     },
 }
