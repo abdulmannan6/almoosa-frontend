@@ -25,16 +25,39 @@
         <img :src="getProductImage()" @error="onProductImageNotFound($event)" />
       </div>
     </div>
-    <div class="offer-section">
+
+
+    <!-- <div class="rating">
+      <div class="stars">
+        <span  :key="star" class="star" >★</span>
+      </div>
+      <span class="rating-value">{{ product.PRODUCT_AVG_RATING }}</span>
+    </div> -->
+
+
+
+    <div class="offer-section" :class="{ flex: !product.OFFER_TYPE || !product.OFFER_ID }">
       <template v-if="product.OFFER_TYPE && product.OFFER_ID">
-        <div class="offer-icon">
-          <img src="../../assets/images/pharmacy/offer-icon.svg">
+        <div class="offer">
+          <div class="offer-icon">
+            <img src="../../assets/images/pharmacy/offer-icon.svg">
+          </div>
+          <div class="offer-detail" v-html="offerTitle" :class="{ link: canGoToOffer() }" @click="goToOfferDetail">
+          </div>
         </div>
-        <div class="offer-detail" v-html="offerTitle" :class="{ link: canGoToOffer() }" @click="goToOfferDetail"></div>
+
         <!-- <div class="offer-detail">
           {{ offerTitle }}
         </div> -->
       </template>
+
+      <div class="rating" v-if="product.PRODUCT_AVG_RATING > 0">
+        <div class="stars">
+          <span class="star">★</span>
+        </div>
+        <span class="rating-value">{{ formatProductPriceToOne(product.PRODUCT_AVG_RATING) }}</span>
+      </div>
+
     </div>
     <div class="product-detail">
       <div class="remaining-quantity">
@@ -63,6 +86,9 @@
           $t("prescription-needed")
         }}</span>
       </div>
+      <div class="coupon-min-quantity" v-if="couponMinQtyDisplay !== null">
+        {{ $t("couponMinQuantityCard", { min: couponMinQtyDisplay }) }}
+      </div>
       <div class="bottom-section" :class="{ 'out-of-stock': product.PRODUCT_IS_NO_STOCK }">
         <div class="notify-availability-btn" v-if="product.PRODUCT_IS_NO_STOCK">
           <button @click="toggleNotifyAvailability()" :class="{ notify: product.NOTIFY_WHEN_AVAILABLE }">
@@ -70,14 +96,32 @@
           </button>
         </div>
         <div class="price-section" v-else>
-          <div class="price" :class="{ black: !isOfferProduct() }">
-            <div class="img">
-              <img src="../../assets/images/pharmacy/Riyal_red.svg" alt="" v-if="isOfferProduct()">
-              <img src="../../assets/images/pharmacy/Riyal_black.svg" alt="" v-if="!isOfferProduct()">
-            </div> {{ formatProductPrice(product.PRICE_WITH_DISCOUNT) }}
+          <div class="price-wrapper">
+            <div class="price" v-if="shouldShowOfferPrice()">
+              <img src="../../assets/images/pharmacy/Riyal_red.svg" alt="" v-if="isOfferProduct() || hasCouponPrice()">
+              {{ formatProductPrice(product.PRICE_WITH_DISCOUNT) }}
+            </div>
+            <div class="price obselete" v-if="shouldShowOriginalPrice() && !hasCouponPrice()">
+              {{ formatProductPrice(product.PRICE_WITHOUT_DISCOUNT) }}
+            </div>
+            <div class="price" v-else-if="shouldShowOriginalPrice() && hasCouponPrice() && !isOfferProduct()">
+              <img src="../../assets/images/pharmacy/Riyal_black.svg" alt=""
+                v-if="isOfferProduct() || hasCouponPrice()">
+              <span style="color: black;">
+                {{ formatProductPrice(product.PRICE_WITHOUT_DISCOUNT) }}
+              </span>
+            </div>
           </div>
-          <div class="price obselete" v-if="product.PRICE_WITHOUT_DISCOUNT !== product.PRICE_WITH_DISCOUNT">
-            {{ formatProductPrice(product.PRICE_WITHOUT_DISCOUNT) }}
+          <div class="price-wrapper" :class="{ 'after-coupon-badge': hasCouponPrice() }">
+            <div class="price" :class="{ black: !isOfferProduct() && !hasCouponPrice() }">
+              <img src="../../assets/images/pharmacy/Riyal_red.svg" alt="" v-if="isOfferProduct() || hasCouponPrice()">
+              <img src="../../assets/images/pharmacy/Riyal_black.svg" alt=""
+                v-if="!isOfferProduct() && !hasCouponPrice()">
+              {{ formatProductPrice(getFinalPrice()) }}
+            </div>
+            <div class="after-coupon-text" v-if="hasCouponPrice()">
+              {{ $t("after-coupon") }}
+            </div>
           </div>
         </div>
         <div class="cart-section" v-if="!product.PRODUCT_IS_NO_STOCK && !product.PRODUCT_IS_PRE_ORDER_ITEM">
@@ -115,7 +159,11 @@
 <script>
 import { mapActions, mapGetters } from "vuex";
 import { EPharmacyService, userService } from "../../services";
-import { OFFER_TYPES } from "../../constants/epharmacy";
+import {
+  OFFER_TYPES,
+  getCouponMinProductQuantityForDisplay,
+  isProductCouponApplicableForListing,
+} from "../../constants/epharmacy";
 export default {
   name: "productCard",
   data() {
@@ -225,6 +273,20 @@ export default {
       if (this.product.PRICE_WITHOUT_DISCOUNT < 0) this.product.PRICE_WITHOUT_DISCOUNT = 0
 
       if (this.product.PRICE_WITH_DISCOUNT < 0) this.product.PRICE_WITH_DISCOUNT = 0
+
+      // Calculate coupon price if coupon exists
+      if (this.hasCoupon()) {
+        let couponPrice = this.product.PRICE_WITH_DISCOUNT;
+        if (this.product.COUPON_TYPES === 'percentage') {
+          couponPrice -= (this.product.COUPON_DISCOUNT / 100) * this.product.PRICE_WITH_DISCOUNT;
+        } else {
+          couponPrice -= this.product.COUPON_DISCOUNT || 0;
+        }
+        this.product['PRICE_AFTER_COUPON'] = couponPrice >= 0 ? couponPrice : 0;
+      } else {
+        this.product['PRICE_AFTER_COUPON'] = null;
+      }
+
       this.prevSavedQuantity = this.product.CART_COUNT || 0;
 
       if (this.isBundleOffer()) {
@@ -532,11 +594,62 @@ export default {
         this.product.STOCK_QUANTITY -= this.product.CART_COUNT;
       }
     },
+    hasCoupon() {
+      // Check if product has coupon information
+      return this.product.COUPON_ID !== undefined &&
+        this.product.COUPON_ID !== null &&
+        this.product.COUPON_DISCOUNT !== undefined &&
+        this.product.COUPON_DISCOUNT !== null;
+    },
+    hasCouponPrice() {
+      // Check if product has a coupon price property and it's different from discounted price
+      return this.product.PRICE_AFTER_COUPON !== undefined &&
+        this.product.PRICE_AFTER_COUPON !== null &&
+        this.product.PRICE_AFTER_COUPON < this.product.PRICE_WITH_DISCOUNT;
+    },
+    getFinalPrice() {
+      // Priority: Coupon price > Offer discounted price > Original price
+      if (this.hasCouponPrice()) {
+        return this.product.PRICE_AFTER_COUPON;
+      }
+      if (this.isOfferProduct() && this.product.PRICE_WITH_DISCOUNT !== undefined) {
+        return this.product.PRICE_WITH_DISCOUNT;
+      }
+      return this.product.PRICE_WITHOUT_DISCOUNT || 0;
+    },
+    shouldShowOriginalPrice() {
+      // Show original price as strikethrough when:
+      // 1. Coupon exists and original is different from coupon price
+      // 2. Only offer exists and original is different from offer price
+      // 3. Only coupon exists (no offer) and original is different from coupon price
+      if (this.hasCouponPrice()) {
+        return this.product.PRICE_WITHOUT_DISCOUNT !== this.product.PRICE_AFTER_COUPON;
+      }
+      if (this.isOfferProduct()) {
+        return this.product.PRICE_WITHOUT_DISCOUNT !== this.product.PRICE_WITH_DISCOUNT;
+      }
+      return false;
+    },
+    shouldShowOfferPrice() {
+      // Show offer discounted price as strikethrough ONLY when:
+      // - Both offer AND coupon exist
+      // - Offer price is different from coupon price
+      // This creates: Original (cut) -> Offer Price (cut) -> Coupon Price (final)
+      if (this.hasCouponPrice() && this.isOfferProduct()) {
+        return this.product.PRICE_WITH_DISCOUNT !== this.product.PRICE_AFTER_COUPON &&
+          this.product.PRICE_WITH_DISCOUNT !== undefined;
+      }
+      return false;
+    },
   },
   computed: {
     ...mapGetters("pharmacy", ["cartProducts"]),
     isOfferDetailPage() {
       return window.location.pathname === "/pharmacy/offer-detail";
+    },
+    couponMinQtyDisplay() {
+      if (!isProductCouponApplicableForListing(this.product)) return null;
+      return getCouponMinProductQuantityForDisplay(this.product);
     },
     getRemainingBundles() {
       let buyProductQuantity = this.product.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY;
@@ -608,8 +721,10 @@ export default {
   border-radius: 15px;
   padding-bottom: 0.8em;
   border: 1px solid #e2e8f0;
-  height: 340px;
+  height: 367px;
   width: 193px;
+  display: flex;
+  flex-direction: column;
 
   @media screen and(max-width:407px) {
     width: 200px;
@@ -690,34 +805,81 @@ export default {
     cursor: pointer;
   }
 
+  .rating {
+    display: flex;
+    justify-content: end;
+    align-items: center;
+    gap: 0.2em;
+    margin-right: -15px;
+
+    // padding-right: 10px;
+
+    .stars {
+      display: flex;
+      gap: 2px;
+
+      .star {
+        font-size: 15px;
+        transition: color 0.2s ease;
+        color: #ffc107;
+
+
+        &.filled {
+          color: #ffc107;
+        }
+      }
+    }
+
+    .rating-value {
+      font-size: 12px;
+      color: #1e445c;
+      font-weight: 400;
+      min-width: 25px;
+    }
+  }
+
   .offer-section {
     height: 25px;
     display: flex;
     gap: .5em;
     align-items: center;
+    justify-content: space-between;
     padding: 0 1em;
 
-    img {
-      width: 18px;
-      height: 18px;
+    &.flex {
+      display: flex;
+      align-items: end;
+      justify-content: end;
+    }
+
+    .offer {
+      display: flex;
+      align-items: center;
+      gap: 4px;
 
       img {
-        width: 100%;
-        height: 100%;
+        width: 18px;
+        height: 18px;
+
+        img {
+          width: 100%;
+          height: 100%;
+        }
+      }
+
+      .offer-detail {
+        font-size: 12px;
+        font-weight: 400;
+        color: #DB2D2D;
+        cursor: pointer;
+
+        &.link {
+          text-transform: uppercase;
+          text-decoration: underline;
+        }
       }
     }
 
-    .offer-detail {
-      font-size: 12px;
-      font-weight: 400;
-      color: #DB2D2D;
-      cursor: pointer;
-
-      &.link {
-        text-transform: uppercase;
-        text-decoration: underline;
-      }
-    }
   }
 
   .product-card-header {
@@ -775,6 +937,7 @@ export default {
     display: flex;
     flex-direction: column;
     gap: 0.5em;
+    flex: 1;
 
     .remaining-quantity,
     .prescription-req {
@@ -792,6 +955,13 @@ export default {
       color: var(--theme-default);
     }
 
+    .coupon-min-quantity {
+      font-size: 11px;
+      font-weight: 500;
+      color: #1e445c;
+      line-height: 1.3;
+    }
+
     .product-title {
       height: 48px;
       font-size: 14px;
@@ -800,10 +970,11 @@ export default {
     }
 
     .bottom-section {
-      padding-top: 1em;
+      // padding-top: 1em;
       display: flex;
       flex-direction: column;
       gap: 0.5em;
+      margin-top: auto;
 
       &.out-of-stock {
         width: 100%;
@@ -833,16 +1004,32 @@ export default {
       .price-section {
         width: 100%;
         display: flex;
-        align-items: center;
-        gap: .5em;
+        align-items: start;
+        flex-direction: column;
         direction: ltr !important;
+        gap: 0.5em;
+
+        .price-wrapper {
+          display: flex;
+          align-items: center;
+          gap: 0.5em;
+          padding: 0px 8px;
+
+          &.after-coupon-badge {
+            background: #DB2D2D1A;
+            padding: 2px 8px;
+            border-radius: 4px;
+            align-items: center;
+          }
+        }
 
         .price {
-          font-size: 18px;
+          font-size: 14px;
           font-weight: 400;
           color: #DB2D2D;
           display: flex;
           gap: 6px;
+          align-items: baseline;
 
           &.black {
             color: black;
@@ -857,6 +1044,17 @@ export default {
               height: 100%;
             }
           }
+        }
+
+        .after-coupon-text {
+          color: #DB2D2D;
+          font-size: 12px;
+          font-weight: 400;
+          white-space: nowrap;
+          border-left: 1px solid #DB2D2D;
+          padding-left: 0.5em;
+          display: flex;
+          align-items: center;
         }
 
         .price.obselete {

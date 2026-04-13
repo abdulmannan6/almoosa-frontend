@@ -56,7 +56,13 @@ export const EPharmacyService = {
   fireBeginCartEvent,
   fireAddPaymentInfoEvent,
   getBranches,
-  getBranchesCart
+  getBranchesCart,
+  createProductReview,
+  getProductReviews,
+  hyperpayPaymentVerify,
+  applyCoupon,
+  removeCoupon,
+  getCartCoupon
 }
 
 
@@ -176,10 +182,11 @@ function updateCart(id, data) {
   })
 }
 
-function removeFromCart(id) {
+function removeFromCart(id, data) {
   return axios({
     method: apiPath.ePharmacy.removeFromCart(id).method,
-    url: apiPath.ePharmacy.removeFromCart(id).url
+    url: apiPath.ePharmacy.removeFromCart(id).url,
+    data
   })
 }
 
@@ -205,10 +212,10 @@ function getMyDistanceFromPharmacy(data) {
   })
 }
 
-function validateCoupon(code) {
+function validateCoupon(code, query) {
   return axios({
-    method: apiPath.ePharmacy.validateCoupon(code).method,
-    url: apiPath.ePharmacy.validateCoupon(code).url
+    method: apiPath.ePharmacy.validateCoupon(code, query).method,
+    url: apiPath.ePharmacy.validateCoupon(code, query).url
   })
 }
 
@@ -459,3 +466,48 @@ function getBranchesCart(branchId) {
   })
 }
 
+function createProductReview(data) {
+  return axios({
+    method: apiPath.ePharmacy.createProductReview().method,
+    url: apiPath.ePharmacy.createProductReview().url,
+    data
+  })
+}
+
+function getProductReviews(productId, query = '') {
+  return axios({
+    method: apiPath.ePharmacy.getProductReviews(productId, query).method,
+    url: apiPath.ePharmacy.getProductReviews(productId, query).url,
+  })
+}
+
+function hyperpayPaymentVerify(data) {
+  return axios({
+    method: apiPath.ePharmacy.hyperpayPaymentVerify().method,
+    url: apiPath.ePharmacy.hyperpayPaymentVerify().url,
+    data
+  });
+}
+
+function applyCoupon(data) {
+  return axios({
+    method: apiPath.ePharmacy.applyCoupon().method,
+    url: apiPath.ePharmacy.applyCoupon().url,
+    data
+  });
+}
+
+function removeCoupon(data) {
+  return axios({
+    method: apiPath.ePharmacy.removeCoupon().method,
+    url: apiPath.ePharmacy.removeCoupon().url,
+    data
+  });
+}
+
+function getCartCoupon(query = ''){
+    return axios({
+    method: apiPath.ePharmacy.getCartCoupon(query).method,
+    url: apiPath.ePharmacy.getCartCoupon(query).url,
+  });
+}
