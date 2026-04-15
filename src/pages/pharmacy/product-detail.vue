@@ -221,7 +221,7 @@
       </div>
 
       <div class="product-section"
-        v-if="(relatedProducts && relatedProducts.length) || (similarProducts && similarProducts.length) || isLoading">
+        v-if="(relatedProducts && relatedProducts.length) || (similarProducts && similarProducts.length) || (frequentlyBoughtTogetherProducts && frequentlyBoughtTogetherProducts.length) || isLoading">
         <div class="section-header">
           <!-- <div class="header-left">
             <span v-if="!isOfMedicationsCategory()">
@@ -253,6 +253,22 @@
               <ProductCard :product="product" />
             </div>
           </div>
+          <div class="header-left" v-if="frequentlyBoughtTogetherProducts && frequentlyBoughtTogetherProducts.length">
+            <span>{{ $t('frequently-bought-together') }}</span>
+          </div>
+          <div class="products-wrapper" :class="{ short: frequentlyBoughtTogetherProducts && frequentlyBoughtTogetherProducts.length < 5 }"
+            v-if="frequentlyBoughtTogetherProducts && frequentlyBoughtTogetherProducts.length">
+            <div class="particular-product" v-for="(product, index) of frequentlyBoughtTogetherProducts"
+              :key="product.PRODUCT_ID || index">
+              <ProductCard :product="product" />
+            </div>
+          </div>
+          <button class="view-all-btn" v-if="showFbtSeeAllButton" @click="seeAllFrequentlyBoughtTogetherProducts">
+            {{ $t('viewAll') }}
+          </button>
+          <button class="view-all-btn" v-if="showFbtLoadMoreButton" @click="loadMoreFrequentlyBoughtTogetherProducts">
+            {{ $t('loadMore') }}
+          </button>
           <div class="products-wrapper" v-if="isLoading && !(similarProducts && similarProducts.length)">
             <div class="particular-product" v-for="product of shimmerProducts" :key="product">
               <ShimmerProductCard />
@@ -337,6 +353,14 @@ export default {
       product: {},
       isLoading: false,
       similarProducts: [],
+      frequentlyBoughtTogetherProducts: [],
+      fbtPagination: {
+        page: 1,
+        totalPages: 1,
+        totalRecords: 0,
+        perPage: 6,
+      },
+      isFbtSeeAllMode: false,
       shimmerProducts: [1, 2, 3, 4, 5, 6],
       showBranchesPopup: false,
       cartTimeout: null,
@@ -689,6 +713,57 @@ export default {
           this.isLoading = false;
         });
     },
+    getFrequentlyBoughtTogetherProducts() {
+      this.fetchFrequentlyBoughtTogetherProducts(false);
+    },
+    appendPaginationQuery(query, page, perPage) {
+      const baseQuery = query || '';
+      const separator = baseQuery.indexOf('?') > -1 ? '&' : '?';
+      return `${baseQuery}${separator}page=${page}&perPage=${perPage}`;
+    },
+    fetchFrequentlyBoughtTogetherProducts(append = false) {
+      const targetPage = append ? this.fbtPagination.page + 1 : 1;
+      const query = this.appendPaginationQuery(
+        this.getPersonalizeQuery(),
+        targetPage,
+        this.fbtPagination.perPage,
+      );
+
+      EPharmacyService.getFrequentlyBoughtTogether(this.productId, query)
+        .then((resp) => {
+          const payload = (resp && resp.data && resp.data.data) ? resp.data.data : {};
+          const items = Array.isArray(payload.frequentlyBoughtTogether)
+            ? payload.frequentlyBoughtTogether
+            : [];
+
+          this.fbtPagination.page = Number(payload.page || targetPage);
+          this.fbtPagination.totalPages = Number(payload.totalPages || 1);
+          this.fbtPagination.totalRecords = Number(payload.total_records || items.length || 0);
+
+          this.frequentlyBoughtTogetherProducts = append
+            ? [...this.frequentlyBoughtTogetherProducts, ...items]
+            : items;
+        })
+        .catch(() => {
+          if (!append) {
+            this.frequentlyBoughtTogetherProducts = [];
+            this.fbtPagination.page = 1;
+            this.fbtPagination.totalPages = 1;
+            this.fbtPagination.totalRecords = 0;
+          }
+        });
+    },
+    seeAllFrequentlyBoughtTogetherProducts() {
+      this.isFbtSeeAllMode = true;
+      this.fbtPagination.page = 1;
+      this.fbtPagination.totalPages = 1;
+      this.fbtPagination.totalRecords = 0;
+      this.fbtPagination.perPage = 20;
+      this.fetchFrequentlyBoughtTogetherProducts(false);
+    },
+    loadMoreFrequentlyBoughtTogetherProducts() {
+      this.fetchFrequentlyBoughtTogetherProducts(true);
+    },
 
     // getRelatedProducts() {
     //   this.isLoading = true;
@@ -898,6 +973,19 @@ export default {
   },
   computed: {
     ...mapGetters('pharmacy', ['orderMode', 'userLocation', 'deliveryBranch', 'deliveryAddress']),
+    showFbtSeeAllButton() {
+      return (
+        !this.isFbtSeeAllMode &&
+        this.fbtPagination.totalRecords > 6 &&
+        this.frequentlyBoughtTogetherProducts.length > 0
+      );
+    },
+    showFbtLoadMoreButton() {
+      return (
+        this.isFbtSeeAllMode &&
+        this.fbtPagination.page < this.fbtPagination.totalPages
+      );
+    },
       couponMinQtyDisplay() {
       if (!this.product || !isProductCouponApplicableForListing(this.product)) {
         return null;
@@ -994,14 +1082,20 @@ export default {
     "$route.query"(query) {
       this.product = {};
       this.productId = query.id;
+      this.isFbtSeeAllMode = false;
+      this.fbtPagination = { page: 1, totalPages: 1, totalRecords: 0, perPage: 6 };
       this.getProductDetail();
       this.getRelatedProducts();
+      this.getFrequentlyBoughtTogetherProducts();
       if (userService.isAuthenticatedUser()) this.viewProductDetail();
     },
     refreshGroup() {
       this.product = {};
+      this.isFbtSeeAllMode = false;
+      this.fbtPagination = { page: 1, totalPages: 1, totalRecords: 0, perPage: 6 };
       this.getProductDetail();
       this.getRelatedProducts();
+      this.getFrequentlyBoughtTogetherProducts();
     }
   },
   mounted() {
@@ -1013,6 +1107,7 @@ export default {
     }
     this.getProductDetail();
     this.getRelatedProducts();
+    this.getFrequentlyBoughtTogetherProducts();
     this.getProductReviews();
   },
 };
@@ -1829,6 +1924,17 @@ export default {
     display: flex;
     flex-direction: column;
     gap: 1em;
+
+    .view-all-btn {
+      align-self: center;
+      padding: 10px 24px;
+      background-color: transparent;
+      border: none;
+      color: #56B654;
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+    }
 
     .section-header {
       width: 100%;

@@ -9,6 +9,7 @@ export const EPharmacyService = {
   toggleFavoriteProduct,
   getSymptoms,
   getRelatedProducts,
+  getFrequentlyBoughtTogether,
   getProducts,
   getProductById,
   getCart,
@@ -140,6 +141,13 @@ function getRelatedProducts(id, query = '') {
   return axios({
     method: apiPath.ePharmacy.getRelatedProducts(id, query).method,
     url: apiPath.ePharmacy.getRelatedProducts(id, query).url
+  })
+}
+
+function getFrequentlyBoughtTogether(id, query = '') {
+  return axios({
+    method: apiPath.ePharmacy.getFrequentlyBoughtTogether(id, query).method,
+    url: apiPath.ePharmacy.getFrequentlyBoughtTogether(id, query).url
   })
 }
 
