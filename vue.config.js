@@ -1,6 +1,6 @@
 module.exports = {
     publicPath: "/",
-    outputDir: "dist/almoosa-frontend",
+    outputDir: process.env.BUILD_DIR || "dist/almoosa-frontend",
     devServer: {
         disableHostCheck: true
     },
