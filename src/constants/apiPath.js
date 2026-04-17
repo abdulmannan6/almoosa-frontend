@@ -275,6 +275,7 @@ export const apiPath = {
         homePageListing: (query) => getApiObject('get', 'products/home-listing' + query, "v2"),
         getProductById: (id, query) => getApiObject('get', 'products/' + id + query, "v2"),
         getRelatedProducts: (id, query) => getApiObject('get', 'products/' + id + '/related-similar' + query, "v2"),
+        getFrequentlyBoughtTogether: (id, query) => getApiObject('get', 'products/' + id + '/frequently-bought-together' + query, "v2"),
         getCategories: (query) => getApiObject('get', 'categories' + query),
         getCategoryById: (id) => getApiObject('get', 'categories/' + id),
         getSymptoms: (query) => getApiObject('get', 'symptoms-relief' + query),

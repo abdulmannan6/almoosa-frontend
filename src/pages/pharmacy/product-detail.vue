@@ -92,13 +92,13 @@
 
             <div class="price-info" v-if="!isOutOfStock()">
               <div class="price-wrapper">
-              <div class="price " v-if="shouldShowOfferPrice()">
-                <span dir="ltr"><img src="../../assets/images/pharmacy/riyal-green.svg" /> {{
-                  formatProductPrice(priceWithDiscount) }}</span>
-              </div>
-              <div class="price obselete" v-if="shouldShowOriginalPrice()">
-                {{ formatProductPrice(priceWithoutDiscount) }}
-              </div>
+                <div class="price " v-if="shouldShowOfferPrice()">
+                  <span dir="ltr"><img src="../../assets/images/pharmacy/riyal-green.svg" /> {{
+                    formatProductPrice(priceWithDiscount) }}</span>
+                </div>
+                <div class="price obselete" v-if="shouldShowOriginalPrice()">
+                  {{ formatProductPrice(priceWithoutDiscount) }}
+                </div>
               </div>
               <div class="price-wrapper" :class="{ 'after-coupon-badge': hasCouponPrice() }">
                 <div class="price" :class="{ black: !isOfferProduct() && !hasCouponPrice() }">
@@ -169,20 +169,18 @@
               </div>
               <div class="answer-part" :ref="`description_${index}`" :class="{ opened: description.isOpened }">
                 <div class="w200">
-                  <span v-if="!description.isExpanded" v-html="getTruncatedText(getDescriptionText(description))"></span>
+                  <span v-if="!description.isExpanded"
+                    v-html="getTruncatedText(getDescriptionText(description))"></span>
                   <span v-else v-html="getLangSpecifiedString(
                     description.answer_en || $t('noContentFound'),
                     description.answer_ar || $t('noContentFound')
                   )"></span>
-                  
+
                   <!-- Debug: Show actual text length -->
                   <!-- {{ getLangSpecifiedString(description.answer_en, description.answer_ar).length }} -->
-                  
-                  <span 
-                    v-if="getDescriptionLength(description) > 200"
-                    class="read-more-toggle" 
-                    @click="toggleDescriptionExpanded(index)"
-                  >
+
+                  <span v-if="getDescriptionLength(description) > 200" class="read-more-toggle"
+                    @click="toggleDescriptionExpanded(index)">
                     {{ description.isExpanded ? $t('readLess') : $t('readMore') }}
                   </span>
                 </div>
@@ -206,7 +204,7 @@
           </div>
 
           <span class="reviews-heading">
-            {{ $t('reviewsVCount', {count: product.PRODUCT_TOTAL_RATINGS}) }}
+            {{ $t('reviewsVCount', { count: product.PRODUCT_TOTAL_RATINGS }) }}
           </span>
         </div>
 
@@ -231,11 +229,11 @@
         </div>
 
         <button class="view-all-btn" @click="handleOpenReviewDialog" v-if="showViewAllReviews">{{ $t('viewAll')
-          }}</button>
+        }}</button>
       </div>
 
       <div class="product-section"
-        v-if="(relatedProducts && relatedProducts.length) || (similarProducts && similarProducts.length) || isLoading">
+        v-if="(relatedProducts && relatedProducts.length) || (similarProducts && similarProducts.length) || (frequentlyBoughtTogetherProducts && frequentlyBoughtTogetherProducts.length) || isLoading">
         <div class="section-header">
           <!-- <div class="header-left">
             <span v-if="!isOfMedicationsCategory()">
@@ -267,6 +265,23 @@
               <ProductCard :product="product" />
             </div>
           </div>
+          <div class="header-left" v-if="frequentlyBoughtTogetherProducts && frequentlyBoughtTogetherProducts.length">
+            <span>{{ $t('frequently-bought-together') }}</span>
+          </div>
+          <div class="products-wrapper"
+            :class="{ short: frequentlyBoughtTogetherProducts && frequentlyBoughtTogetherProducts.length < 5 }"
+            v-if="frequentlyBoughtTogetherProducts && frequentlyBoughtTogetherProducts.length">
+            <div class="particular-product" v-for="(product, index) of frequentlyBoughtTogetherProducts"
+              :key="product.PRODUCT_ID || index">
+              <ProductCard :product="product" />
+            </div>
+          </div>
+          <button class="view-all-btn" v-if="showFbtSeeAllButton" @click="seeAllFrequentlyBoughtTogetherProducts">
+            {{ $t('viewAll') }}
+          </button>
+          <button class="view-all-btn" v-if="showFbtLoadMoreButton" @click="loadMoreFrequentlyBoughtTogetherProducts">
+            {{ $t('loadMore') }}
+          </button>
           <div class="products-wrapper" v-if="isLoading && !(similarProducts && similarProducts.length)">
             <div class="particular-product" v-for="product of shimmerProducts" :key="product">
               <ShimmerProductCard />
@@ -355,6 +370,14 @@ export default {
       product: {},
       isLoading: false,
       similarProducts: [],
+      frequentlyBoughtTogetherProducts: [],
+      fbtPagination: {
+        page: 1,
+        totalPages: 1,
+        totalRecords: 0,
+        perPage: 6,
+      },
+      isFbtSeeAllMode: false,
       shimmerProducts: [1, 2, 3, 4, 5, 6],
       showBranchesPopup: false,
       cartTimeout: null,
@@ -490,7 +513,7 @@ export default {
         if (!this.product.CART_COUNT || this.product.CART_COUNT === 0) {
           this.increaseProductQuantity(true, true);
         } else {
-          this.$router.push({name: ROUTE_NAMES.ADD_TO_CART});
+          this.$router.push({ name: ROUTE_NAMES.ADD_TO_CART });
           // Already has quantity, just go to cart
           // this.goToCartPage(this.product.PRODUCT_ID);
         }
@@ -728,6 +751,57 @@ export default {
           this.isLoading = false;
         });
     },
+    getFrequentlyBoughtTogetherProducts() {
+      this.fetchFrequentlyBoughtTogetherProducts(false);
+    },
+    appendPaginationQuery(query, page, perPage) {
+      const baseQuery = query || '';
+      const separator = baseQuery.indexOf('?') > -1 ? '&' : '?';
+      return `${baseQuery}${separator}page=${page}&perPage=${perPage}`;
+    },
+    fetchFrequentlyBoughtTogetherProducts(append = false) {
+      const targetPage = append ? this.fbtPagination.page + 1 : 1;
+      const query = this.appendPaginationQuery(
+        this.getPersonalizeQuery(),
+        targetPage,
+        this.fbtPagination.perPage,
+      );
+
+      EPharmacyService.getFrequentlyBoughtTogether(this.productId, query)
+        .then((resp) => {
+          const payload = (resp && resp.data && resp.data.data) ? resp.data.data : {};
+          const items = Array.isArray(payload.frequentlyBoughtTogether)
+            ? payload.frequentlyBoughtTogether
+            : [];
+
+          this.fbtPagination.page = Number(payload.page || targetPage);
+          this.fbtPagination.totalPages = Number(payload.totalPages || 1);
+          this.fbtPagination.totalRecords = Number(payload.total_records || items.length || 0);
+
+          this.frequentlyBoughtTogetherProducts = append
+            ? [...this.frequentlyBoughtTogetherProducts, ...items]
+            : items;
+        })
+        .catch(() => {
+          if (!append) {
+            this.frequentlyBoughtTogetherProducts = [];
+            this.fbtPagination.page = 1;
+            this.fbtPagination.totalPages = 1;
+            this.fbtPagination.totalRecords = 0;
+          }
+        });
+    },
+    seeAllFrequentlyBoughtTogetherProducts() {
+      this.isFbtSeeAllMode = true;
+      this.fbtPagination.page = 1;
+      this.fbtPagination.totalPages = 1;
+      this.fbtPagination.totalRecords = 0;
+      this.fbtPagination.perPage = 20;
+      this.fetchFrequentlyBoughtTogetherProducts(false);
+    },
+    loadMoreFrequentlyBoughtTogetherProducts() {
+      this.fetchFrequentlyBoughtTogetherProducts(true);
+    },
 
     // getRelatedProducts() {
     //   this.isLoading = true;
@@ -930,13 +1004,26 @@ export default {
       // This creates: Original (cut) -> Offer Price (cut) -> Coupon Price (final)
       if (this.hasCouponPrice() && this.isOfferProduct()) {
         return this.product.PRICE_WITH_DISCOUNT !== this.product.PRICE_AFTER_COUPON &&
-               this.product.PRICE_WITH_DISCOUNT !== undefined;
+          this.product.PRICE_WITH_DISCOUNT !== undefined;
       }
       return false;
     }
   },
   computed: {
     ...mapGetters('pharmacy', ['orderMode', 'userLocation', 'deliveryBranch', 'deliveryAddress']),
+    showFbtSeeAllButton() {
+      return (
+        !this.isFbtSeeAllMode &&
+        this.fbtPagination.totalRecords > 6 &&
+        this.frequentlyBoughtTogetherProducts.length > 0
+      );
+    },
+    showFbtLoadMoreButton() {
+      return (
+        this.isFbtSeeAllMode &&
+        this.fbtPagination.page < this.fbtPagination.totalPages
+      );
+    },
     couponMinQtyDisplay() {
       if (!this.product || !isProductCouponApplicableForListing(this.product)) {
         return null;
@@ -1033,14 +1120,20 @@ export default {
     "$route.query"(query) {
       this.product = {};
       this.productId = query.id;
+      this.isFbtSeeAllMode = false;
+      this.fbtPagination = { page: 1, totalPages: 1, totalRecords: 0, perPage: 6 };
       this.getProductDetail();
       this.getRelatedProducts();
+      this.getFrequentlyBoughtTogetherProducts();
       if (userService.isAuthenticatedUser()) this.viewProductDetail();
     },
     refreshGroup() {
       this.product = {};
+      this.isFbtSeeAllMode = false;
+      this.fbtPagination = { page: 1, totalPages: 1, totalRecords: 0, perPage: 6 };
       this.getProductDetail();
       this.getRelatedProducts();
+      this.getFrequentlyBoughtTogetherProducts();
     }
   },
   mounted() {
@@ -1052,6 +1145,7 @@ export default {
     }
     this.getProductDetail();
     this.getRelatedProducts();
+    this.getFrequentlyBoughtTogetherProducts();
     this.getProductReviews();
   },
 };
@@ -1694,25 +1788,25 @@ export default {
           }
         }
 
-          ul {
-            padding-inline-start: 1.5em;
+        ul {
+          padding-inline-start: 1.5em;
 
-            li {
-              list-style-type: none;
-              position: relative;
-              font-size: 16px;
-              font-weight: 400;
-            }
-
-            li::before {
-              content: "\2022";
-              font-size: 16px;
-              color: var(--theme-secondary);
-              position: absolute;
-              left: -1em;
-            }
+          li {
+            list-style-type: none;
+            position: relative;
+            font-size: 16px;
+            font-weight: 400;
           }
-        
+
+          li::before {
+            content: "\2022";
+            font-size: 16px;
+            color: var(--theme-secondary);
+            position: absolute;
+            left: -1em;
+          }
+        }
+
       }
     }
   }
@@ -1882,6 +1976,17 @@ export default {
     display: flex;
     flex-direction: column;
     gap: 1em;
+
+    .view-all-btn {
+      align-self: center;
+      padding: 10px 24px;
+      background-color: transparent;
+      border: none;
+      color: #56B654;
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+    }
 
     .section-header {
       width: 100%;
