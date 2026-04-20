@@ -27,13 +27,14 @@
       </div>
 
       <div class="list-section" v-if="!isLoading">
-        <div class="list-section__header">
+        <div class="list-section__header header-with-tip">
           <span v-if="selectedMode === deliveryTypes.HOME_DELIVERY && isUserAuthenticated">{{
             $t('selectDeliveryAddress') }}</span>
           <span v-else-if="selectedMode === deliveryTypes.PICKUP" class="with-tip">
             {{ $t('selectBranchOptional') }}
             <span v-if="!branches.length" style="color: crimson;">{{ $t('noBranchesInCurrentLocation') }}</span>
           </span>
+          <span class="enable-location" v-if="!userLocation.lat || !userLocation.long" @click="getLocation(true)">{{ $t('enableLocation') }}</span>
         </div>
 
         <div class="options" v-if="selectedMode === deliveryTypes.HOME_DELIVERY">
@@ -167,9 +168,10 @@ export default {
         this.getLocation();
       }
     },
-    getLocation() {
+    getLocation(askingForLocation = false) {
       navigator.geolocation.getCurrentPosition(
         ({ coords }) => {
+          console.log(coords, 'coords')
           const { latitude, longitude } = coords;
           this.userLocation.lat = latitude;
           this.userLocation.long = longitude;
@@ -177,7 +179,9 @@ export default {
           this.getBranchesList();
         },
         (err) => {
-          this.getBranchesList();
+          if(!this.branches.length){
+            this.getBranchesList();
+          }
           console.log(err, 'error');
           // this.warningToast(this.$t('permissionNotGranted'));
         },
@@ -462,6 +466,20 @@ $green: #6ab654;
 $ink: #2b4e66;
 $border: #e6eaee;
 $soft: #f4f6f8;
+
+.header-with-tip{
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  
+  .enable-location{
+    color: #6ab654;
+    font-size: 14px;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+}
+
 
 .loader-section {
   width: 100%;

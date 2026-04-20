@@ -1665,5 +1665,6 @@
   "readLess": "اقرأ أقل",
   "readMore": "اقرأ المزيد",
   "admin": "مسؤل",
-  "cashOnDelivery":"نقدا عند التسليم"
+  "cashOnDelivery":"نقدا عند التسليم",
+  "enableLocation": "تمكين الموقع"
 }
