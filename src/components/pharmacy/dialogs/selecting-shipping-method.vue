@@ -34,8 +34,10 @@
             {{ $t('selectBranchOptional') }}
             <span v-if="!branches.length" style="color: crimson;">{{ $t('noBranchesInCurrentLocation') }}</span>
           </span>
-          <span class="enable-location" v-if="!userLocation.lat || !userLocation.long" @click="getLocation(true)">{{ $t('enableLocation') }}</span>
+          <span class="enable-location" v-if="!hasLocationPermission && selectedMode === deliveryTypes.PICKUP" @click="getLocation(true)">{{ $t('enableLocation') }}</span>
         </div>
+
+        <div class="location-perm-msg" v-if="selectedMode === deliveryTypes.PICKUP && !hasLocationPermission">{{ $t('plsEnableYourLocationMsgShippingDialog') }}</div>
 
         <div class="options" v-if="selectedMode === deliveryTypes.HOME_DELIVERY">
           <button v-for="(item, index) in addresses" :key="index" type="button" class="option address-btn"
@@ -168,7 +170,7 @@ export default {
         this.getLocation();
       }
     },
-    getLocation(askingForLocation = false) {
+    getLocation(fromEnableLocation = false) {
       navigator.geolocation.getCurrentPosition(
         ({ coords }) => {
           console.log(coords, 'coords')
@@ -179,6 +181,9 @@ export default {
           this.getBranchesList();
         },
         (err) => {
+          if(fromEnableLocation){
+            this.warningToast(this.$t('locationNotGrantedPlsGrantLocationFromBrowserSiteSettings'));
+          }
           if(!this.branches.length){
             this.getBranchesList();
           }
@@ -478,6 +483,11 @@ $soft: #f4f6f8;
     text-decoration: underline;
     cursor: pointer;
   }
+}
+
+.location-perm-msg {
+  padding-bottom: 1rem;
+  color: #6ab654;
 }
 
 
