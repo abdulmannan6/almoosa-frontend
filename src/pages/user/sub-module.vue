@@ -60,7 +60,10 @@ export default {
   computed: {
     ...mapGetters("user", ["getSubModules"]),
     cardSubModules() {
-      return (this.getSubModules || []).filter((item) => item.is_visible);
+      return (this.getSubModules || [])
+        .filter((item) => item.is_visible)
+        .slice()
+        .reverse();
     },
   },
 
