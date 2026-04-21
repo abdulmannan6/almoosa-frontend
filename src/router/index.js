@@ -1597,6 +1597,15 @@ const routes = [
         }
       },
       {
+        path: 'pay-now',
+        component: PharmacyPayNow,
+        name: 'Pharmacy Pay Now',
+        meta: {
+          public: false,
+          title: 'Payment | Almoosa Health Group'
+        }
+      },
+      {
         path: 'payment-success',
         component: paymentSuccess,
         name: 'Pharmacy Payment Success',
@@ -1705,6 +1714,15 @@ const routes = [
         }
       },
       {
+        path: 'order-success',
+        component: OrderSuccess,
+        name: 'Order Success',
+        meta: {
+          public: false,
+          title: 'Order Success | Almoosa Health Group'
+        }
+      },
+      {
         path: 'my-account',
         component: MyAccount,
         name: 'My Account',
@@ -1780,7 +1798,9 @@ import SymptomsListing from "../pages/pharmacy/symptoms-listing.vue";
 import AddToCart from "../pages/pharmacy/add-to-cart.vue";
 import DeliveryMethod from "../pages/pharmacy/delivery-method.vue";
 import OrderPlaced from "../pages/pharmacy/order-placed.vue";
+import OrderSuccess from "../pages/order-success.vue";
 import MyAccount from "../pages/pharmacy/my-account.vue";
+import PharmacyPayNow from "../pages/pharmacy/pharmacy-pay-now.vue";
 import OrderDetail from "../pages/pharmacy/order-detail.vue";
 import UserRegister from "../pages/authentication/user-register.vue";
 import ReturnPolicy from "../pages/pharmacy/return-policy.vue";

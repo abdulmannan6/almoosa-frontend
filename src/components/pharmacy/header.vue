@@ -107,7 +107,7 @@
 
         <div class="particular-menu" @click="goToCart()">
           <div class="menu-icon">
-            <span v-if="cartCount">{{ cartCount }}</span>
+            <span v-if="showCartCount">{{ cartCount }}</span>
             <img src="../../assets/images/header/white-cart.svg" alt="">
           </div>
           <div class="menu-text">
@@ -133,6 +133,17 @@
           </div>
           <div class="menu-text">
             {{ $t('myAccount') }}
+          </div>
+        </div>
+        <div class="particular-menu" v-if="isUserAuthenticated" @click="openRedeemModal">
+          <div class="menu-icon small">
+            <!-- <img src="../../assets/images/header/Container.svg" alt=""> -->
+            <img src="../../assets/images/header/Frame.svg" alt="">
+
+            <!-- <img src="../../assets/images/pharmacy/gift.svg" alt=""> -->
+          </div>
+          <div class="menu-text" style="font-size: 13px;">
+            {{ getUserInfo ? formatNumberToCompact(getUserInfo.loyality_points) : 0}}
           </div>
         </div>
       </div>
@@ -208,6 +219,11 @@
 
       .menu-icon {
         position: relative;
+
+        img {
+          width: 26px;
+          height: 26px;
+        }
 
         .notify {
           position: absolute;
@@ -374,7 +390,7 @@
 <script>
 let body = document.getElementsByTagName("body")[0];
 import { mapActions, mapGetters } from "vuex";
-import { EPharmacyService, userService } from "../../services";
+import { EPharmacyService, systemConfigService, userService } from "../../services";
 import Notifications from "../notifications";
 import ChangePasswordModal from "../../pages/change-password-modal.vue";
 import SelectingShippingMethod from "./dialogs/selecting-shipping-method.vue";
@@ -406,7 +422,8 @@ export default {
       showNotificationsDialog: false,
       searchFieldPlaceholder: 'search-for-products',
       search: '',
-      direction: 'ltr'
+      direction: 'ltr',
+      loyaltyPointsConfig: null,
     };
   },
   components: {
@@ -416,11 +433,17 @@ export default {
   },
   computed: {
     ...mapGetters("pharmacy", ['cartCount', 'supportUnreadCount', 'orderChatUnreadCount', 'orderMode', 'openOrderModeDialog', 'deliveryAddress', 'deliveryBranch', 'userLocation']),
+    ...mapGetters("user", ["getUserInfo"]),
     hasToken() {
       return !!userService.getToken();
     },
     refreshGroup() {
       return [this.orderMode, this.userLocation, this.deliveryBranch, this.deliveryAddress];
+    },
+    calculateLoyaltyPointsAmount() {
+      return (
+        this.getUserInfo.loyality_points * this.loyaltyPointsConfig.factor
+      ).toFixed(2);
     },
     isPreOrderCase() {
       // Check if current route is ADD_TO_CART or MAP_ORDER and has productId in query (pre-order case)
@@ -433,10 +456,14 @@ export default {
         return true;
       }
       return false;
+    },
+    showCartCount(){
+      return this.cartCount && !((this.$route.name === ROUTE_NAMES.ADD_TO_CART) && window.location.search.includes('productId'));
     }
   },
   methods: {
     ...mapActions("pharmacy", ["setSupportUnreadCount", 'setOrderChatUnreadCount']),
+    ...mapActions("user", ["updateUserInfo", "setUserInfo"]),
     getSupportChatUnreadCount() {
       userService.getUnreadMessage('').then((response) => {
         let count = response.data.data.unreadCount;
@@ -791,11 +818,80 @@ export default {
       this.setNavActive({ path });
       if (this.$route.path != path) this.$router.push(path);
     },
+    getUserData() {
+      userService.getProfileById(this.getUserInfo.mrn_number).then(
+        (res) => {
+          if (res.data.status) {
+            this.updateUserInfo(res.data.data.items[0]);
+          }
+        }
+      );
+    },
+    fetchLoyalityPointsFactor() {
+      systemConfigService.fetchConfig("?title=LOYALITY_POINTS_FACTOR").then(
+        (response) => {
+          if (response.data.status) {
+            let data = response.data.data.items;
+            let config = JSON.parse(data[0].value);
+            this.loyaltyPointsConfig = config;
+          } else {
+            this.failureToast(response.data.messsage);
+          }
+        }
+      );
+    },
+    openRedeemModal() {
+      if (
+        this.getUserInfo.loyality_points < this.loyaltyPointsConfig.minAllowed
+      ) {
+        this.failureToast(
+          this.$t("profile.redeemNotAllowed", {
+            minLoyaltyPointAllowed: this.loyaltyPointsConfig.minAllowed,
+          })
+        );
+        return;
+      }
+      this.confirmIconModal(
+        this.$t("profile.redeemModalHeading"),
+        this.$t("profile.redeemModalText", {
+          loyaltyPoints: this.getUserInfo.loyality_points,
+          loyaltyAmount: this.calculateLoyaltyPointsAmount,
+        }),
+        "m-info",
+        this.$t("profile.redeem"),
+        this.$t("cancel")
+      ).then((result) => {
+        if (result.value) {
+          this.redeemLoyaltyPoints();
+        }
+      });
+    },
+    redeemLoyaltyPoints() {
+      userService
+        .redeemLoyaltyPoints({
+          loyalty_points: this.getUserInfo.loyality_points,
+        })
+        .then(
+          (response) => {
+            if (response.data.status) {
+              this.successToast(
+                response.data.data[this.getLocaleKey("message", "_en", "_ar")]
+              );
+              this.updateUserInfo({...this.getUserInfo, loyality_points: 0 });
+            } else {
+              this.failureToast(
+                response.data.data[this.getLocaleKey("message", "_en", "_ar")]
+              );
+            }
+          }
+        );
+    },
   },
   mounted() {
     if (userService.isAuthenticatedUser()) {
       this.getSupportChatUnreadCount();
       this.getOrderChatUnreadCount();
+      this.fetchLoyalityPointsFactor();
       this.listenForegroundMessages();
       this.listenForegroundMarkAsRead();
     }

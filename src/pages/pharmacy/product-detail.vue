@@ -20,6 +20,14 @@
                 )
               }}</span>
             </div>
+
+            <div class="rating" v-if="product.PRODUCT_AVG_RATING > 0">
+              <div class="stars">
+                <span :key="star" class="star">★</span>
+              </div>
+              <span class="rating-value">{{ formatProductPriceToOne(product.PRODUCT_AVG_RATING) }}</span>
+            </div>
+
             <div class="limited-stock-section" v-if="isLimitedStock()">
               <div class="button-part">
                 <button>{{ $t("limited-stock") }}</button>
@@ -67,6 +75,9 @@
                 </button>
               </div>
             </div>
+             <div class="coupon-min-quantity" v-if="couponMinQtyDisplay !== null">
+              {{ $t("couponMinQuantity", { min: couponMinQtyDisplay }) }}
+            </div>
             <div class="brand-info" v-if="showBrand()">
               <span class="brand-title"> {{ $t("brand") }}: </span>
               <span class="brand-name">
@@ -80,12 +91,25 @@
             </div>
 
             <div class="price-info" v-if="!isOutOfStock()">
-              <div class="price">
+              <div class="price-wrapper">
+              <div class="price " v-if="shouldShowOfferPrice()">
                 <span dir="ltr"><img src="../../assets/images/pharmacy/riyal-green.svg" /> {{
                   formatProductPrice(priceWithDiscount) }}</span>
               </div>
-              <div class="price obselete" v-if="priceWithoutDiscount !== priceWithDiscount">
+              <div class="price obselete" v-if="shouldShowOriginalPrice()">
                 {{ formatProductPrice(priceWithoutDiscount) }}
+              </div>
+              </div>
+              <div class="price-wrapper" :class="{ 'after-coupon-badge': hasCouponPrice() }">
+                <div class="price" :class="{ black: !isOfferProduct() && !hasCouponPrice() }">
+                  <span dir="ltr">
+                    <img src="../../assets/images/pharmacy/riyal-green.svg" />
+                    {{ formatProductPrice(getFinalPrice() * (product.CART_COUNT || 1)) }}
+                  </span>
+                </div>
+                <div class="after-coupon-text" v-if="hasCouponPrice()">
+                  {{ $t("after-coupon") }}
+                </div>
               </div>
             </div>
             <div class="btn-group w200" v-if="!isOutOfStock()">
@@ -153,6 +177,48 @@
           </template>
         </div>
       </div>
+      <div class="customer-reviews" v-if="reviews.length">
+        <div class="reviews-header">
+          <!-- <h2 class="reviews-title">
+            {{ $t("customerReview") }}
+          </h2> -->
+
+          <div class="reviews-rating">
+            <star-rating :rating="product.PRODUCT_AVG_RATING" :read-only="true" :increment="0.1" :star-size="20"
+              :show-rating="false" active-color="#55b047" />
+
+            <span class="rating-number">{{ formatProductPriceToOne(product.PRODUCT_AVG_RATING) }}</span>
+            <!-- <span class="rating-count">({{ product.PRODUCT_TOTAL_RATINGS }})</span> -->
+          </div>
+
+          <span class="reviews-heading">
+            {{ $t('reviewsVCount', {count: product.PRODUCT_TOTAL_RATINGS}) }}
+          </span>
+        </div>
+
+
+        <div class="reviews-list">
+          <div v-for="review in reviews" :key="review.id" class="review-item">
+            <div class="review-avatar">
+              {{ getLangSpecifiedString(review.user.avatar.en, review.user.avatar.ar) }}
+            </div>
+            <div class="review-content">
+              <div class="review-header">
+                <h3 class="review-author">{{ getLangSpecifiedString(review.user.name_en, review.user.name_ar) }}</h3>
+                <span class="review-date">{{ review.TIME_AGO }}</span>
+              </div>
+              <div class="review-stars">
+                <star-rating :rating="review.RATING" :read-only="true" :increment="0.5" :star-size="20"
+                  :show-rating="false" active-color="#55b047" />
+              </div>
+              <p class="review-text">{{ review.REVIEW }}</p>
+            </div>
+          </div>
+        </div>
+
+        <button class="view-all-btn" @click="handleOpenReviewDialog" v-if="showViewAllReviews">{{ $t('viewAll')
+          }}</button>
+      </div>
 
       <div class="product-section"
         v-if="(relatedProducts && relatedProducts.length) || (similarProducts && similarProducts.length) || isLoading">
@@ -193,7 +259,16 @@
             </div>
           </div>
         </div>
+
+        <template v-if="showBranchesPopup">
+          <OfferBranches :branches="product.OFFER_BRANCHES" @onClose="toggleBranchesDialog" />
+        </template>
       </div>
+
+      <template v-if="openReviewDialog">
+        <Reviews @onClose="handleCloseReviewDialog($event)" :product="product" />
+      </template>
+
     </div>
     <template v-if="showBranchesPopup">
       <OfferBranches :branches="product.OFFER_BRANCHES" @onClose="toggleBranchesDialog" />
@@ -205,18 +280,30 @@
 import ProductCard from "../../components/pharmacy/product-card.vue";
 import { mapActions, mapGetters } from "vuex";
 import { EPharmacyService, userService } from "../../services";
-import { APP_LANGUAGES, DELIVERY_TYPES, OFFER_TYPES } from "../../constants/epharmacy";
+import {
+  APP_LANGUAGES,
+  DELIVERY_TYPES,
+  OFFER_TYPES,
+  ROUTE_NAMES,
+  getCouponMinProductQuantityForDisplay,
+  isProductCouponApplicableForListing,
+} from "../../constants/epharmacy";
 import ShimmerProductCard from "../../components/pharmacy/shimmer-product-card.vue";
 import OfferBranches from "../../components/pharmacy/dialogs/offer-branches.vue";
+import StarRating from 'vue-star-rating'
+import Reviews from "../../components/pharmacy/dialogs/reviews.vue";
 
 export default {
   components: {
     ProductCard,
     ShimmerProductCard,
-    OfferBranches
+    OfferBranches,
+    StarRating,
+    Reviews
   },
   data() {
     return {
+      reviews: [],
       descriptions: [
         {
           question: "productDescription",
@@ -252,13 +339,22 @@ export default {
       similarProducts: [],
       shimmerProducts: [1, 2, 3, 4, 5, 6],
       showBranchesPopup: false,
-      cartTimeout: null
+      cartTimeout: null,
+      openReviewDialog: false,
+      showViewAllReviews: false
     };
   },
   methods: {
     ...mapActions("pharmacy", ["setCart", "clearCart", 'addCartProduct']),
     showDescription(description) {
       return !((this.getAppLanguage() === APP_LANGUAGES.ENGLISH && !description.answer_en) || (this.getAppLanguage() === APP_LANGUAGES.ARABIC && !description.answer_ar))
+    },
+
+    handleOpenReviewDialog() {
+      this.openReviewDialog = true;
+    },
+    handleCloseReviewDialog() {
+      this.openReviewDialog = false;
     },
     clearCartTimeout() {
       if (this.cartTimeout) {
@@ -273,9 +369,7 @@ export default {
       })
     },
     toggleBranchesDialog() {
-      console.log(this.showBranchesPopup, 'showBranchesPopup before');
       this.showBranchesPopup = !this.showBranchesPopup;
-      console.log(this.showBranchesPopup, 'showBranchesPopup, after')
     },
     isCriteriaMetForSpecialOffer() {
       let purchaseAmount = 0;
@@ -349,17 +443,18 @@ export default {
     showBrand() {
       return this.product.PRODUCT_BRAND_NAME_EN || this.product.PRODUCT_BRAND_NAME_AR
     },
- handleBuyNow() {
+    handleBuyNow() {
       if (this.product.PRODUCT_IS_PRE_ORDER_ITEM) {
         this.goToCartPage(this.product.PRODUCT_ID);
       } else {
-          // If no quantity added yet, add 1 to cart first
-    if (!this.product.CART_COUNT || this.product.CART_COUNT === 0) {
-      this.increaseProductQuantity(true, true);
-    } else {
-      // Already has quantity, just go to cart
-      this.goToCartPage(this.product.PRODUCT_ID);
-    }
+        // If no quantity added yet, add 1 to cart first
+        if (!this.product.CART_COUNT || this.product.CART_COUNT === 0) {
+          this.increaseProductQuantity(true, true);
+        } else {
+          this.$router.push({name: ROUTE_NAMES.ADD_TO_CART});
+          // Already has quantity, just go to cart
+          // this.goToCartPage(this.product.PRODUCT_ID);
+        }
 
       }
     },
@@ -716,15 +811,99 @@ export default {
       if (this.product.PRICE_WITHOUT_DISCOUNT < 0) this.product.PRICE_WITHOUT_DISCOUNT = 0
 
       if (this.product.PRICE_WITH_DISCOUNT < 0) this.product.PRICE_WITH_DISCOUNT = 0
+
+      // Calculate coupon price if coupon exists
+      if (this.hasCoupon()) {
+        let couponPrice = this.product.PRICE_WITH_DISCOUNT;
+        if (this.product.COUPON_TYPE === 'percentage') {
+          couponPrice -= (this.product.COUPON_DISCOUNT / 100) * this.product.PRICE_WITH_DISCOUNT;
+        } else {
+          couponPrice -= this.product.COUPON_DISCOUNT || 0;
+        }
+        this.product['PRICE_AFTER_COUPON'] = couponPrice >= 0 ? couponPrice : 0;
+      } else {
+        this.product['PRICE_AFTER_COUPON'] = null;
+      }
+
       this.prevSavedQuantity = this.product.CART_COUNT || 0;
 
       if (this.isBundleOffer()) {
         this.product.PRODUCT_IS_NO_STOCK = this.product.PRODUCT_IS_NO_STOCK || this.product.FREE_PRODUCT_IS_NO_STOCK;
       }
     },
+    getProductReviews() {
+      const query = `?page=1&perPage=2`
+      EPharmacyService.getProductReviews(this.productId, query).then((resp) => {
+        const { status = false, data = {} } = resp.data || {};
+        if (status) {
+          this.reviews = data.items.map((review) => {
+            const userName = this.getUserFullName(review.user);
+            review.user.name_en = userName.en;
+            review.user.name_ar = userName.ar;
+            review.user.avatar = this.getUserAvatar(review.user);
+            review.TIME_AGO = this.getTimeAgo(review.CREATED_AT);
+            return review;
+          })
+          this.showViewAllReviews = data.total_records > this.reviews.length;
+        }
+      })
+    },
+    hasCoupon() {
+      // Check if product has coupon information
+      return this.product.COUPON_ID !== undefined &&
+        this.product.COUPON_ID !== null &&
+        this.product.COUPON_DISCOUNT !== undefined &&
+        this.product.COUPON_DISCOUNT !== null;
+    },
+    hasCouponPrice() {
+      // Check if product has a coupon price property and it's different from discounted price
+      return this.product.PRICE_AFTER_COUPON !== undefined &&
+        this.product.PRICE_AFTER_COUPON !== null &&
+        this.product.PRICE_AFTER_COUPON < this.product.PRICE_WITH_DISCOUNT;
+    },
+    getFinalPrice() {
+      // Priority: Coupon price > Offer discounted price > Original price
+      if (this.hasCouponPrice()) {
+        return this.product.PRICE_AFTER_COUPON;
+      }
+      if (this.isOfferProduct() && this.product.PRICE_WITH_DISCOUNT !== undefined) {
+        return this.product.PRICE_WITH_DISCOUNT;
+      }
+      return this.product.PRICE_WITHOUT_DISCOUNT || 0;
+    },
+    shouldShowOriginalPrice() {
+      // Show original price as strikethrough when:
+      // 1. Coupon exists and original is different from coupon price
+      // 2. Only offer exists and original is different from offer price
+      // 3. Only coupon exists (no offer) and original is different from coupon price
+      if (this.hasCouponPrice()) {
+        return this.product.PRICE_WITHOUT_DISCOUNT !== this.product.PRICE_AFTER_COUPON;
+      }
+      if (this.isOfferProduct()) {
+        return this.product.PRICE_WITHOUT_DISCOUNT !== this.product.PRICE_WITH_DISCOUNT;
+      }
+      return false;
+    },
+    shouldShowOfferPrice() {
+      // Show offer discounted price as strikethrough ONLY when:
+      // - Both offer AND coupon exist
+      // - Offer price is different from coupon price
+      // This creates: Original (cut) -> Offer Price (cut) -> Coupon Price (final)
+      if (this.hasCouponPrice() && this.isOfferProduct()) {
+        return this.product.PRICE_WITH_DISCOUNT !== this.product.PRICE_AFTER_COUPON &&
+               this.product.PRICE_WITH_DISCOUNT !== undefined;
+      }
+      return false;
+    }
   },
   computed: {
     ...mapGetters('pharmacy', ['orderMode', 'userLocation', 'deliveryBranch', 'deliveryAddress']),
+      couponMinQtyDisplay() {
+      if (!this.product || !isProductCouponApplicableForListing(this.product)) {
+        return null;
+      }
+      return getCouponMinProductQuantityForDisplay(this.product);
+    },
     productsData() {
       return this.product.status === "pre-order"
         ? this.pre_order_products
@@ -834,7 +1013,7 @@ export default {
     }
     this.getProductDetail();
     this.getRelatedProducts();
-    // if (userService.isAuthenticatedUser()) this.viewProductDetail();
+    this.getProductReviews();
   },
 };
 </script>
@@ -1014,6 +1193,39 @@ export default {
           }
         }
 
+        .rating {
+          display: flex;
+          justify-content: start;
+          align-items: center;
+          gap: 0.2em;
+          margin-right: -15px;
+
+          // padding-right: 10px;
+
+          .stars {
+            display: flex;
+            gap: 2px;
+
+            .star {
+              font-size: 15px;
+              transition: color 0.2s ease;
+              color: #ffc107;
+
+
+              &.filled {
+                color: #ffc107;
+              }
+            }
+          }
+
+          .rating-value {
+            font-size: 12px;
+            color: #1e445c;
+            font-weight: 400;
+            min-width: 25px;
+          }
+        }
+
         .limited-stock-section {
           display: flex;
           align-items: center;
@@ -1131,6 +1343,15 @@ export default {
         }
       }
 
+       .coupon-min-quantity {
+        font-size: 14px;
+        font-weight: 500;
+        color: #1e445c;
+        padding: 0 1em;
+        margin-top: 0.35em;
+        line-height: 1.4;
+      }
+
       .brand-info {
         display: flex;
         gap: 2em;
@@ -1155,6 +1376,22 @@ export default {
       .price-info {
         display: flex;
         gap: 1em;
+        flex-direction: column;
+
+        .price-wrapper {
+          display: flex;
+          align-items: center;
+          gap: 0.5em;
+          padding: 0px 8px;
+
+          &.after-coupon-badge {
+            background: #DB2D2D1A;
+            padding: 2px 8px;
+            border-radius: 4px;
+            align-items: center;
+            width: max-content;
+          }
+        }
 
         .price {
           font-size: 40px;
@@ -1162,13 +1399,22 @@ export default {
           color: var(--theme-default);
           margin-top: -0.5em;
 
+          &.black {
+            color: black;
+          }
+
           &.obselete {
             text-decoration: line-through;
             color: #6B7280;
+            font-size: 24px;
+            margin-top: 0;
           }
 
           span {
             direction: ltr !important;
+            display: flex;
+            align-items: baseline;
+            gap: 6px;
 
             img {
               width: 24px;
@@ -1176,10 +1422,20 @@ export default {
             }
           }
 
-
           @media screen and (max-width: 635px) {
             font-size: 24px;
           }
+        }
+
+        .after-coupon-text {
+          color: #DB2D2D;
+          font-size: 12px;
+          font-weight: 400;
+          white-space: nowrap;
+          border-left: 1px solid #DB2D2D;
+          padding-left: 0.5em;
+          display: flex;
+          align-items: center;
         }
       }
 
@@ -1408,12 +1664,171 @@ export default {
     }
   }
 
+  .customer-reviews {
+    padding: 0;
+
+    .reviews-header {
+      margin-bottom: 1.5rem;
+
+      .reviews-title {
+        font-size: 24px;
+        font-weight: 500;
+        color: #56B654;
+        margin: 0 0 15px 0;
+
+        @media screen and (max-width: 600px) {
+          font-size: 18px;
+        }
+
+        .reviews-count {
+          font-weight: 400;
+        }
+      }
+
+      .reviews-rating {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+
+        .stars {
+          display: flex;
+          gap: 2px;
+
+          .star {
+            font-size: 20px;
+            color: #e0e0e0;
+
+            &.filled {
+              color: #7cb342;
+            }
+
+            &.half {
+              background: linear-gradient(90deg, #7cb342 50%, #e0e0e0 50%);
+              -webkit-background-clip: text;
+              -webkit-text-fill-color: transparent;
+              background-clip: text;
+            }
+          }
+        }
+
+        .rating-number {
+          font-size: 16px;
+          font-weight: 600;
+          color: #333;
+          margin-left: 4px;
+        }
+
+        .rating-count {
+          font-size: 14px;
+          color: #666;
+        }
+      }
+    }
+
+    .reviews-list {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      margin-bottom: 30px;
+
+      .review-item {
+        display: flex;
+        gap: 16px;
+        padding-bottom: 24px;
+        border-bottom: 1px solid #f0f0f0;
+
+        &:last-child {
+          border-bottom: none;
+          padding-bottom: 0;
+        }
+
+        .review-avatar {
+          width: 48px;
+          height: 48px;
+          border-radius: 50%;
+          background-color: #7cb342;
+          color: white;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-size: 18px;
+          font-weight: 600;
+          flex-shrink: 0;
+        }
+
+        .review-content {
+          flex: 1;
+
+          .review-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+
+            .review-author {
+              font-size: 16px;
+              font-weight: 600;
+              color: #333;
+              margin: 0;
+            }
+
+            .review-date {
+              font-size: 13px;
+              color: #999;
+            }
+          }
+
+          .review-stars {
+            display: flex;
+            gap: 2px;
+            margin-bottom: 10px;
+
+            .star {
+              font-size: 16px;
+              color: #e0e0e0;
+
+              &.filled {
+                color: #7cb342;
+              }
+            }
+          }
+
+          .review-text {
+            font-size: 14px;
+            line-height: 1.6;
+            color: #555;
+            margin: 0;
+          }
+        }
+      }
+    }
+
+    .view-all-btn {
+      display: block;
+      margin: 0 auto;
+      padding: 10px 40px;
+      background-color: transparent;
+      border: none;
+      color: #56B654;
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.3s ease;
+
+      &:hover {
+        text-decoration: underline;
+      }
+    }
+  }
+
+
+
+
   .product-section {
     width: 100%;
     display: flex;
     flex-direction: column;
     gap: 1em;
-    padding-top: 2em;
 
     .section-header {
       width: 100%;
