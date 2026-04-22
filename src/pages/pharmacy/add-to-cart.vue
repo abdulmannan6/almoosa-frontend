@@ -1642,7 +1642,7 @@ export default {
 
       this.summaryItems = array;
     },
-    getCart() {
+    getCart(showEmptyModal = true) {
       let query = this.getPersonalizeQuery(true);
       this.isLoading = true;
       this.isSummaryLoading = true;
@@ -1708,7 +1708,7 @@ export default {
           this.$nextTick(() => {
             this.updateCouponReserveStatus();
           });
-          if (!this.products.length) {
+          if (!this.products.length && showEmptyModal) {
             this.showModal();
             this.clearCart();
           }
@@ -1809,16 +1809,17 @@ export default {
       } else {
         const productsBeforeRemoving = [...this.products.map(p => ({ ...p }))];
         this.products.splice(index, 1);
-        const body = { includeOrderSummary: 1 };
+        const body = { INCLUDE_ORDER_SUMMARY: 1 };
         EPharmacyService.removeFromCart(cartId, body).then((resp) => {
           const { status = false, data = {} } = resp.data || {};
           if (status) {
-            this.setOrderSummary(data.orderSummary);
+            if(data.orderSummary) this.setOrderSummary(data.orderSummary);
             // this.removeCartProduct(cartId);
             this.successToast(this.$t("itemRemovedFromCart"));
             this.setCart(data.count);
             if (!this.products.length) this.navigateTo('Pharmacy Dashboard');
             this.fireBeginCartEvent();
+            if(!data.orderSummary) this.getCart(false);
           } else {
             this.produts = productsBeforeRemoving
           }
