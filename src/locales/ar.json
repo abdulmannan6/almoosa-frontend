@@ -1668,5 +1668,6 @@
   "cashOnDelivery":"نقدا عند التسليم",
   "enableLocation": "تمكين الموقع",
   "locationNotGrantedPlsGrantLocationFromBrowserSiteSettings": "لم يتم منح إذن الوصول إلى الموقع. يرجى منح إذن الوصول إلى الموقع من إعدادات الموقع في متصفحك.",
-  "plsEnableYourLocationMsgShippingDialog": "يرجى تفعيل خاصية تحديد موقعك لعرض الصيدليات القريبة والمسافة بينها وبين موقعك الحالي."
+  "plsEnableYourLocationMsgShippingDialog": "يرجى تفعيل خاصية تحديد موقعك لعرض الصيدليات القريبة والمسافة بينها وبين موقعك الحالي.",
+  "specialInstructionImage": "صورة التعليمات الخاصة"
 }

@@ -546,7 +546,7 @@
                                 </div>
                             </div>
                             <div class="input-field" v-if="order.PICKUP_DELIVERY_IMAGE">
-                                <label for="">{{ $t('Pickup Delivery Image') }}</label>
+                                <label for="">{{ $t('specialInstructionImage') }}</label>
                                 <div class="prescriptions-list">
                                     <div class="particular-prescription">
                                         <div class="presc-image" @click="handleOpenPrescription(order.PICKUP_DELIVERY_IMAGE, [order.PICKUP_DELIVERY_IMAGE])">

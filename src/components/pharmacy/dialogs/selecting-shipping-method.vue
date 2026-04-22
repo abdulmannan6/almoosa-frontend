@@ -43,7 +43,7 @@
           <button v-for="(item, index) in addresses" :key="index" type="button" class="option address-btn"
             :class="{ selected: selectedAddress == item.ID }" @click="onSelectAddress(item)">
             <span class="left">
-              <span class="pin" aria-hidden="true"></span>
+              <img class="pin" src="../../../assets/images/shipping-images/location.svg.svg" alt="Location" />
               <span class="text" v-if="selectedMode === deliveryTypes.HOME_DELIVERY">
                 {{ item.ADDRESS_NAME }} - {{ item.ADDRESS }}
               </span>
@@ -576,20 +576,20 @@ button.address-btn {
       gap: 10px;
     }
 
-    .pin {
+    img.pin {
       width: 20px;
       height: 20px;
-      display: inline-flex;
-      color: #9ca3af;
-      background-color: currentColor;
-      -webkit-mask-image: url('~@/assets/images/shipping-images/location.svg.svg');
-      mask-image: url('~@/assets/images/shipping-images/location.svg.svg');
-      -webkit-mask-repeat: no-repeat;
-      -webkit-mask-position: center;
-      -webkit-mask-size: contain;
-      mask-repeat: no-repeat;
-      mask-position: center;
-      mask-size: contain;
+      // display: inline-flex;
+      // color: #9ca3af;
+      // background-color: currentColor;
+      // -webkit-mask-image: url('~@/assets/images/shipping-images/location.svg.svg');
+      // mask-image: url('~@/assets/images/shipping-images/location.svg.svg');
+      // -webkit-mask-repeat: no-repeat;
+      // -webkit-mask-position: center;
+      // -webkit-mask-size: contain;
+      // mask-repeat: no-repeat;
+      // mask-position: center;
+      // mask-size: contain;
     }
 
     .text {
