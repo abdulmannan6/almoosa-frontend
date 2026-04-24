@@ -1242,8 +1242,8 @@ export default {
 
   .suggestions-wrapper {
     width: 100%;
-    // height: 300px;
-    height: auto;
+    max-height: 400px;
+    overflow-y: auto;
     background-color: white;
     //  background-color: #2b4e66;
     color: black;
@@ -1253,6 +1253,18 @@ export default {
     left: 0;
     border-radius: 6px;
     box-shadow: 0px 4px 15px rgba(0, 0, 0, 0.2);
+    z-index: 100;
+
+    &::-webkit-scrollbar {
+      width: 6px;
+    }
+    &::-webkit-scrollbar-thumb {
+      background: #6AB654;
+      border-radius: 10px;
+    }
+    &::-webkit-scrollbar-track {
+      background: #f1f1f1;
+    }
 
     .heading {
       font-size: 16px;
