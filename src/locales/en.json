@@ -1579,5 +1579,9 @@
   "specialInstructions": "Special Instruction",
   "orderPlacedSuccessfully": "Order Placed Successfully",
   "placeOrder": "Place Order",
-  "admin": "Admin"
+  "admin": "Admin",
+  "enableLocation": "Enable Location",
+  "locationNotGrantedPlsGrantLocationFromBrowserSiteSettings": "Location permission not granted. Please grant location access from your browser's site settings.",
+  "plsEnableYourLocationMsgShippingDialog": "Please enable your location to view nearby pharmacies and their distance from your current location.",
+  "specialInstructionImage": "Special Instruction Image"
 }
