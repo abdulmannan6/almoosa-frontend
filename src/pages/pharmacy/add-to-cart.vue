@@ -1925,9 +1925,12 @@ export default {
     isCouponApplied() {
       if (this.order.couponDetail) {
         const { MIN_PURCHASE_AMOUNT } = this.order.couponDetail;
-        return (
-          MIN_PURCHASE_AMOUNT <= this.paymentSummary.subTotalInclVat.amount
-        );
+        const isApplied = MIN_PURCHASE_AMOUNT <= this.paymentSummary.subTotalInclVat.amount;
+        if(!isApplied){
+        this.order.couponDetail = null;
+        this.setOrderData(this.order);
+        }
+        return isApplied;
       } else {
         return false;
       }
