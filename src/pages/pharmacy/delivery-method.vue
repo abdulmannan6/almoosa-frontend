@@ -97,10 +97,12 @@
                   fastDeliveryDetail.VALUE_AR
                 )
                   "></span>
-                <span class="amount w500">
-                  <img src="../../assets/images/pharmacy/riyal-green.svg" alt="">
-                  {{ fastDeliveryCharges.VALUE_NUMERIC }}</span>
-                <span>{{ $t("will be apply") }}</span>
+                  <template v-if="!isEligibleForFreeDelivery()">
+                    <span class="amount w500">
+                      <img src="../../assets/images/pharmacy/riyal-green.svg" alt="">
+                      {{ fastDeliveryCharges.VALUE_NUMERIC }}</span>
+                    <span>{{ $t("will be apply") }}</span>
+                  </template>
               </div>
             </div>
           </div>
@@ -1326,8 +1328,8 @@ export default {
     },
     isEligibleForFreeDelivery() {
       return (
-        this.freeDeliveryAmount <= this.paymentSummary.totalAmount.amount &&
-        this.myDistanceFromPharmacy <= this.deliverySettings.baseDistance
+        this.freeDeliveryAmount <= this.paymentSummary.totalAmount.amount 
+        && this.myDistanceFromPharmacy <= this.deliverySettings.baseDistance
       );
     },
     isProductOfferExpired(product) {
