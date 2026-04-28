@@ -1024,7 +1024,7 @@ export default {
         this.fbtPagination.page < this.fbtPagination.totalPages
       );
     },
-    couponMinQtyDisplay() {
+      couponMinQtyDisplay() {
       if (!this.product || !isProductCouponApplicableForListing(this.product)) {
         return null;
       }

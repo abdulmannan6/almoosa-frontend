@@ -27,20 +27,23 @@
       </div>
 
       <div class="list-section" v-if="!isLoading">
-        <div class="list-section__header">
+        <div class="list-section__header header-with-tip">
           <span v-if="selectedMode === deliveryTypes.HOME_DELIVERY && isUserAuthenticated">{{
             $t('selectDeliveryAddress') }}</span>
           <span v-else-if="selectedMode === deliveryTypes.PICKUP" class="with-tip">
             {{ $t('selectBranchOptional') }}
             <span v-if="!branches.length" style="color: crimson;">{{ $t('noBranchesInCurrentLocation') }}</span>
           </span>
+          <span class="enable-location" v-if="!hasLocationPermission && selectedMode === deliveryTypes.PICKUP" @click="getLocation(true)">{{ $t('enableLocation') }}</span>
         </div>
+
+        <div class="location-perm-msg" v-if="selectedMode === deliveryTypes.PICKUP && !hasLocationPermission">{{ $t('plsEnableYourLocationMsgShippingDialog') }}</div>
 
         <div class="options" v-if="selectedMode === deliveryTypes.HOME_DELIVERY">
           <button v-for="(item, index) in addresses" :key="index" type="button" class="option address-btn"
             :class="{ selected: selectedAddress == item.ID }" @click="onSelectAddress(item)">
             <span class="left">
-              <span class="pin" aria-hidden="true"></span>
+              <img class="pin" src="../../../assets/images/shipping-images/location.svg.svg" alt="Location" />
               <span class="text" v-if="selectedMode === deliveryTypes.HOME_DELIVERY">
                 {{ item.ADDRESS_NAME }} - {{ item.ADDRESS }}
               </span>
@@ -167,9 +170,10 @@ export default {
         this.getLocation();
       }
     },
-    getLocation() {
+    getLocation(fromEnableLocation = false) {
       navigator.geolocation.getCurrentPosition(
         ({ coords }) => {
+          console.log(coords, 'coords')
           const { latitude, longitude } = coords;
           this.userLocation.lat = latitude;
           this.userLocation.long = longitude;
@@ -177,7 +181,12 @@ export default {
           this.getBranchesList();
         },
         (err) => {
-          this.getBranchesList();
+          if(fromEnableLocation){
+            this.warningToast(this.$t('locationNotGrantedPlsGrantLocationFromBrowserSiteSettings'));
+          }
+          if(!this.branches.length){
+            this.getBranchesList();
+          }
           console.log(err, 'error');
           // this.warningToast(this.$t('permissionNotGranted'));
         },
@@ -463,6 +472,25 @@ $ink: #2b4e66;
 $border: #e6eaee;
 $soft: #f4f6f8;
 
+.header-with-tip{
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  
+  .enable-location{
+    color: #6ab654;
+    font-size: 14px;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+}
+
+.location-perm-msg {
+  padding-bottom: 1rem;
+  color: #6ab654;
+}
+
+
 .loader-section {
   width: 100%;
   display: flex;
@@ -548,20 +576,20 @@ button.address-btn {
       gap: 10px;
     }
 
-    .pin {
+    img.pin {
       width: 20px;
       height: 20px;
-      display: inline-flex;
-      color: #9ca3af;
-      background-color: currentColor;
-      -webkit-mask-image: url('~@/assets/images/shipping-images/location.svg.svg');
-      mask-image: url('~@/assets/images/shipping-images/location.svg.svg');
-      -webkit-mask-repeat: no-repeat;
-      -webkit-mask-position: center;
-      -webkit-mask-size: contain;
-      mask-repeat: no-repeat;
-      mask-position: center;
-      mask-size: contain;
+      // display: inline-flex;
+      // color: #9ca3af;
+      // background-color: currentColor;
+      // -webkit-mask-image: url('~@/assets/images/shipping-images/location.svg.svg');
+      // mask-image: url('~@/assets/images/shipping-images/location.svg.svg');
+      // -webkit-mask-repeat: no-repeat;
+      // -webkit-mask-position: center;
+      // -webkit-mask-size: contain;
+      // mask-repeat: no-repeat;
+      // mask-position: center;
+      // mask-size: contain;
     }
 
     .text {

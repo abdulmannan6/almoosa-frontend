@@ -1,6 +1,6 @@
 module.exports = {
     publicPath: "/",
-    outputDir: "dist/almoosa-frontend",
+    outputDir: process.env.BUILD_DIR || "dist/almoosa-frontend",
     devServer: {
         disableHostCheck: true
     },
@@ -9,8 +9,8 @@ module.exports = {
             rules: [
                 {
                     test: /\.js$/,
-                    // include: /node_modules\\@zoom\\videosdk/,
-                    include: /node_modules\/@zoom\/videosdk/,
+                    include: /node_modules\\@zoom\\videosdk/,
+                    // include: /node_modules\/@zoom\/videosdk/,
                     use: {
                         loader: 'babel-loader',
                         options: {

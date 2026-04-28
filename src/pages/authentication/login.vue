@@ -158,7 +158,7 @@ export default {
           text: "proceedWithPhone",
           method: "phone_number",
           placeholder: "enterPhoneNumber",
-          type: constants.loginByPassword,
+          type: constants.loginByOTP,
           errorKey: "phoneNumber",
           minLength: constants.validation.phone.min,
           maxLength: constants.validation.phone.max,
