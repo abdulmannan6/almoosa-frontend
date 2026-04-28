@@ -1117,6 +1117,7 @@ export default {
             const { status, data = {} } = resp.data;
             if (status) {
               this.setOrderSummary(data.orderSummary);
+              data.coupon['MIN_PURCHASE_AMOUNT'] = 1;
               const { MIN_PURCHASE_AMOUNT } = data.coupon;
               if (MIN_PURCHASE_AMOUNT) {
                 if (
@@ -1475,16 +1476,18 @@ export default {
       // Cart-level coupon max quantity is applied per-product line.
       // If the user tries to increase beyond MAX_PRODUCT_QUANTITY, block and show a message.
       const cartCoupon = this.order && this.order.couponDetail ? this.order.couponDetail : null;
-      if (cartCoupon && cartCoupon.MAX_PRODUCT_QUANTITY != null && cartCoupon.MAX_PRODUCT_QUANTITY !== "") {
-        const max = Number(cartCoupon.MAX_PRODUCT_QUANTITY);
-        if (!Number.isNaN(max) && newQty > max) {
-          this.warningToast(
-            this.$t("cartCouponQtyAboveMax", {
-              max,
-              quantity: product.CART_COUNT,
-            })
-          );
-          return;
+      if (cartCoupon && cartCoupon.MAX_PRODUCT_VALUE != null && cartCoupon.MAX_PRODUCT_VALUE !== "") {
+        if(cartCoupon['LIMIT_TYPE'] === COUPON_LIMIT_TYPES.QUANTITY){
+          const max = Number(cartCoupon.MAX_PRODUCT_VALUE);
+          if (!Number.isNaN(max) && newQty > max) {
+            this.warningToast(
+              this.$t("cartCouponQtyAboveMax", {
+                max,
+                quantity: product.CART_COUNT,
+              })
+            );
+            return;
+          }
         }
       }
       if (
@@ -2205,7 +2208,7 @@ export default {
               new Date().toISOString();
             this.order = {
               ...this.order,
-              couponDetail: couponReservation.COUPON,
+              couponDetail: {...couponReservation.COUPON, MIN_PURCHASE_AMOUNT: 1},
               coupon: "",
             };
             this.setOrderData(this.order);

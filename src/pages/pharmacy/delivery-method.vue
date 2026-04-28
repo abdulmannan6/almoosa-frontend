@@ -1398,7 +1398,7 @@ export default {
         const { status, data } = resp.data;
         if (status && data) {
           this.cartCouponReserveTimestamp = data.RESERVED_AT;
-          this.order.couponDetail = data.COUPON;
+          this.order.couponDetail = { ...data.COUPON, MIN_PURCHASE_AMOUNT: 1 };
           this.setOrderData(this.order);
           // this.updateCartCouponReserveInterval();
         } else {
