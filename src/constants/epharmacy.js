@@ -158,3 +158,9 @@ export function isProductCouponApplicableForListing(product) {
     if (!product || product.COUPON_IS_ALREADY_USED) return false;
     return product.COUPON_ID != null && product.COUPON_ID !== '';
 }
+
+
+export const COUPON_LIMIT_TYPES = {
+    QUANTITY: 'QUANTITY',
+    AMOUNT: 'AMOUNT'
+}
