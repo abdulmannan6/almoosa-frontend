@@ -2,11 +2,7 @@
   <main class="gift-card-payment-methods">
     <section class="payment-method-section">
       <article class="gift-card-summary">
-        <img
-          class="gift-card-summary__image"
-          :src="giftCard.BANNER_IMAGE"
-          alt=""
-        >
+        <img class="gift-card-summary__image" :src="giftCard.BANNER_IMAGE" alt="">
         <div class="gift-card-summary__content">
           <span>{{ $t("gift-card") }}</span>
           <h2>{{ $t(giftCard.NAME) }}</h2>
@@ -20,20 +16,12 @@
       <h1>{{ $t("select-payment-method") }}</h1>
 
       <div class="methods-wrapper">
-        <button
-          class="particular-method"
-          type="button"
-          v-for="paymentMethod of paymentMethods"
-          :key="paymentMethod.value"
-          :class="{ active: selectedPaymentMethod === paymentMethod.value }"
-          @click="selectedPaymentMethod = paymentMethod.value"
-        >
+        <button class="particular-method" type="button" v-for="paymentMethod of paymentMethods"
+          :key="paymentMethod.value" :class="{ active: selectedPaymentMethod === paymentMethod.value }"
+          @click="onSelectPaymentMethod(paymentMethod)">
           <span class="radio-field">
-            <input
-              type="radio"
-              name="gift-card-payment-method"
-              :checked="selectedPaymentMethod === paymentMethod.value"
-            >
+            <input type="radio" name="gift-card-payment-method"
+              :checked="selectedPaymentMethod === paymentMethod.value">
           </span>
           <span class="method-logo" :class="{ auto: paymentMethod.size === 'auto' }">
             <img :src="paymentMethod.icon" alt="">
@@ -52,7 +40,7 @@
         </span>
       </label>
 
-      <button class="checkout-btn w600" type="button" @click="checkout">
+      <button class="checkout-btn w600" type="button" @click="handleCheckout">
         {{ $t("checkout") }}
       </button>
     </section>
@@ -96,25 +84,30 @@ export default {
     handleCheckout() {
       if (!this.acceptPolicy) {
         this.warningToast(this.$t("acceptThePolicyToCheckout"));
-      }else{
+      } else {
         this.purchaseDigitalGiftCard();
       }
     },
-    purchaseDigitalGiftCard(){
-        const body = {
-            giftCardId: +this.giftCard.ID,
-            payment_method: this.selectedPaymentMethod
+    onSelectPaymentMethod(paymentMethod) {
+      this.selectedPaymentMethod = paymentMethod.value;
+    },
+    purchaseDigitalGiftCard() {
+      const body = {
+        giftCardId: +this.giftCard.ID,
+        payment_method: this.selectedPaymentMethod
+      }
+      EPharmacyService.purchaseDigitalGiftCard(body).then((resp) => {
+        const { status, data, message = '' } = resp.data;
+        if (status) {
+          const { urls: { checkout_url } } = data;
+          if (checkout_url) {
+            window.location.href = checkout_url;
+          }
         }
-        EPharmacyService.purchaseDigitalGiftCard(body).then((resp) => {
-            const { status, data, message = '' } = resp.data;
-            if(status){
-                console.log(data, 'data');
-                this.successToast(message);
-            }
-        })
+      })
     }
   },
-  mounted(){
+  mounted() {
     this.giftCard = this.$route.query;
   }
 };
