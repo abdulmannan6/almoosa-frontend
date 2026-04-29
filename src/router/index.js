@@ -1543,6 +1543,15 @@ const routes = [
         }
       },
       {
+        path: 'purchase-gift-card',
+        component: GiftCardPaymentMethods,
+        name: ROUTE_NAMES.GIFT_CARD_PAYMENT_METHODS,
+        meta: {
+          public: true,
+          title: 'Purchase Gift Card | Almoosa Health Group'
+        }
+      },
+      {
         path: 'dashboard',
         component: PharmacyDashboard,
         name: 'Pharmacy Dashboard',
@@ -1815,6 +1824,7 @@ import UserRegister from "../pages/authentication/user-register.vue";
 import ReturnPolicy from "../pages/pharmacy/return-policy.vue";
 import MapOrder from "../pages/pharmacy/map-order.vue";
 import GiftCardsListing from "../pages/pharmacy/gift-cards-listing.vue";
+import GiftCardPaymentMethods from "../pages/pharmacy/gift-card-payment-methods.vue";
 import { ROUTE_NAMES } from "../constants/epharmacy";
 
 router.beforeEach((to, from, next) => {

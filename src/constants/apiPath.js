@@ -337,6 +337,9 @@ export const apiPath = {
         applyCoupon:() => getApiObject('post',`coupons/applyCoupon`),
         removeCoupon:() => getApiObject('post',`coupons/removeCoupon`),
         getCartCoupon:(query) => getApiObject('get',`coupons/cart/applied` + query),
-        getAISuggestions:(query) =>getApiObject('get',`products/suggested`+ query)
+        getAISuggestions:(query) =>getApiObject('get',`products/suggested`+ query),
+        getGiftCards: (query) => getApiObject('get', 'gift-card' + query),
+        getMyGiftCards: (query) => getApiObject('get', 'gift-card/purchased/my' + query),
+        purchaseDigitalGiftCard: () => getApiObject('post', `gift-card/purchase`)
     }
 } 

@@ -1589,5 +1589,17 @@
   "enableLocation": "Enable Location",
   "locationNotGrantedPlsGrantLocationFromBrowserSiteSettings": "Location permission not granted. Please grant location access from your browser's site settings.",
   "plsEnableYourLocationMsgShippingDialog": "Please enable your location to view nearby pharmacies and their distance from your current location.",
-  "specialInstructionImage": "Special Instruction Image"
+  "specialInstructionImage": "Special Instruction Image",
+  "wallet": "Wallet",
+  "wallet-amount": "Wallet Amount",
+  "enter-vault-code": "Enter Vault Code",
+  "your-collection": "Your Collection",
+  "available-gift-card": "Available Gift Card",
+  "nike-store": "Nike Store",
+  "elite-footwear": "Elite Footwear",
+  "copy-gift-card-code": "Copy gift card code",
+  "download-gift-card": "Download gift card",
+  "gift-card": "Gift Card",
+  "ramzan-gift-card": "Ramzan Gift Card",
+  "gift-card-code-copied": "Gift card code copied to clipboard"
 }

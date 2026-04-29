@@ -1,32 +1,28 @@
 <template>
-  <article class="gift-card" :class="{ 'gift-card--owned': owned }">
-    <img
-      class="gift-card__banner"
-      src="../../assets/images/pharmacy/gift-card-tamporary-pic.png"
-      alt=""
-    >
+  <article class="gift-card" :class="{ 'gift-card--owned': giftCard.CARD_NUMBER }">
+    <img class="gift-card__banner" :src="giftCard.BANNER_IMAGE" alt="">
 
     <div class="gift-card__content">
       <div class="gift-card__details">
-        <h3>{{ title }}</h3>
+        <h3>{{ giftCard.NAME }}</h3>
         <div class="gift-card__amount">
           <img src="../../assets/images/pharmacy/riyal-green.svg" alt="SAR">
-          <span>{{ amount }}</span>
+          <span>{{ giftCard.AMOUNT }}</span>
         </div>
       </div>
 
       <div class="gift-card__actions">
-        <span class="gift-card__status" v-if="owned">ACTIVE</span>
-        <button class="gift-card__button" type="button" v-else>
-          Buy Now
+        <span class="gift-card__status" v-if="giftCard.CARD_NUMBER">{{ $t('active') }}</span>
+        <button class="gift-card__button" type="button" @click="goToPurchaseGiftCard()" v-else>
+          {{ $t('buy-now') }}
         </button>
 
-        <div class="gift-card__owned-actions" v-if="owned">
-          <span>**** {{ code }}</span>
-          <button type="button" aria-label="Copy gift card code">
+        <div class="gift-card__owned-actions" v-if="giftCard.CARD_NUMBER">
+          <span>**** {{ cardLast4Digits }}</span>
+          <button type="button" :aria-label="$t('copy-gift-card-code')" @click="copyCardNumber">
             <i class="fa fa-clone"></i>
           </button>
-          <button type="button" aria-label="Download gift card">
+          <button type="button" :aria-label="$t('download-gift-card')">
             <i class="fa fa-download"></i>
           </button>
         </div>
@@ -36,26 +32,33 @@
 </template>
 
 <script>
+import { ROUTE_NAMES } from '../../constants/epharmacy';
+
 export default {
   name: 'gift-card',
   props: {
-    title: {
-      type: String,
-      default: 'Elite Footwear',
-    },
-    amount: {
-      type: [String, Number],
-      default: 100,
-    },
-    owned: {
-      type: Boolean,
-      default: false,
-    },
-    code: {
-      type: String,
-      default: '8842',
-    },
+    giftCard: { type: Object, default: {} },
   },
+  methods: {
+    copyCardNumber() {
+      navigator.clipboard.writeText(this.giftCard.CARD_NUMBER || '').then(() => {
+        this.successToast(this.$t('gift-card-code-copied'));
+      })
+    },
+    goToPurchaseGiftCard() {
+      console.log(this.giftCard, 'this.gifCArd')
+      this.$router.push({
+        name: ROUTE_NAMES.GIFT_CARD_PAYMENT_METHODS,
+        query: { ...this.giftCard }
+      })
+    }
+  },
+  computed: {
+    cardLast4Digits() {
+      const number = this.giftCard.CARD_NUMBER || '';
+      return number.slice(-4);
+    },
+  }
 };
 </script>
 
