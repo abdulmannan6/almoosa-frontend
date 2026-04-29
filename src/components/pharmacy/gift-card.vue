@@ -22,8 +22,8 @@
           <button type="button" :aria-label="$t('copy-gift-card-code')" @click="copyCardNumber">
             <i class="fa fa-clone"></i>
           </button>
-          <button type="button" :aria-label="$t('download-gift-card')">
-            <i class="fa fa-download"></i>
+          <button type="button" :aria-label="$t('share-gift-card')" @click="handleShareGiftCardNumber">
+            <img src="../../assets/images/pharmacy/share-2.svg" alt="">
           </button>
         </div>
       </div>
@@ -37,7 +37,7 @@ import { ROUTE_NAMES } from '../../constants/epharmacy';
 export default {
   name: 'gift-card',
   props: {
-    giftCard: { type: Object, default: {} },
+    giftCard: { type: Object, default: () => ({}) },
   },
   methods: {
     copyCardNumber() {
@@ -51,7 +51,18 @@ export default {
         name: ROUTE_NAMES.GIFT_CARD_PAYMENT_METHODS,
         query: { ...this.giftCard }
       })
-    }
+    },
+    async handleShareGiftCardNumber() {
+      console.log(this.giftCard, 'this.giftCard')
+      if (navigator.share) {
+        await navigator.share({
+          title: 'Share Gift Card',
+          text: this.giftCard.CARD_NUMBER, // optional
+        });
+      } else {
+        console.log('Web Share not supported');
+      }
+    },
   },
   computed: {
     cardLast4Digits() {
@@ -165,6 +176,11 @@ export default {
       align-items: center;
       justify-content: center;
       cursor: pointer;
+
+      img {
+        width: 15px;
+        height: 15px;
+      }
     }
   }
 }
