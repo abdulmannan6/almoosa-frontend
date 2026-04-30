@@ -1573,5 +1573,6 @@
   "specialInstructions": "Special Instruction",
   "orderPlacedSuccessfully": "Order Placed Successfully",
   "placeOrder": "Place Order",
-  "admin": "Admin"
+  "admin": "Admin",
+  "pleaseSelectPaymentMethodToProceed":"Please select payment method to proceed"
 }
