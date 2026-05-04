@@ -1675,5 +1675,6 @@
   "enableLocation": "تمكين الموقع",
   "locationNotGrantedPlsGrantLocationFromBrowserSiteSettings": "لم يتم منح إذن الوصول إلى الموقع. يرجى منح إذن الوصول إلى الموقع من إعدادات الموقع في متصفحك.",
   "plsEnableYourLocationMsgShippingDialog": "يرجى تفعيل خاصية تحديد موقعك لعرض الصيدليات القريبة والمسافة بينها وبين موقعك الحالي.",
-  "specialInstructionImage": "صورة التعليمات الخاصة"
+  "specialInstructionImage": "صورة التعليمات الخاصة",
+  "pleaseSelectPaymentMethodToProceed":"يرجى اختيار طريقة الدفع للمتابعة"
 }

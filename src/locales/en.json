@@ -1589,5 +1589,6 @@
   "enableLocation": "Enable Location",
   "locationNotGrantedPlsGrantLocationFromBrowserSiteSettings": "Location permission not granted. Please grant location access from your browser's site settings.",
   "plsEnableYourLocationMsgShippingDialog": "Please enable your location to view nearby pharmacies and their distance from your current location.",
-  "specialInstructionImage": "Special Instruction Image"
+  "specialInstructionImage": "Special Instruction Image",
+  "pleaseSelectPaymentMethodToProceed":"Please select payment method to proceed"
 }

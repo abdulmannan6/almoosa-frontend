@@ -65,6 +65,7 @@ export const EPharmacyService = {
   removeCoupon,
   getCartCoupon,
   getAISuggestions,
+  getPaymentMethods
 }
 
 
@@ -526,4 +527,10 @@ function getAISuggestions( query = '') {
     method: apiPath.ePharmacy.getAISuggestions(query).method,
     url: apiPath.ePharmacy.getAISuggestions(query).url,
   })
+}
+function getPaymentMethods(query = ''){
+  return axios({
+    method: apiPath.ePharmacy.getPaymentMethods(query).method,
+    url: apiPath.ePharmacy.getPaymentMethods(query).url,
+  });
 }

@@ -617,7 +617,7 @@ export default {
       openFreeShippingDialog: false,
       userWalletAmount: 0,
       productStatus: "",
-      currentPaymentMethod: "hyperpay",
+      currentPaymentMethod: "",
       cmsSettingsKey: null,
       pendingCmsKey: null,
       isLoading: false,
@@ -636,6 +636,7 @@ export default {
   mounted() {
     if (userService.isAuthenticatedUser()) this.getUserWalletAmount();
     this.productId = this.$route.query.productId;
+    if(this.productId) this.fetchPaymentMethods();
     this.onPageLoad();
     this._onCouponTimerVisibility = () => {
       if (document.visibilityState === "visible") {
@@ -907,6 +908,21 @@ export default {
         }
       })
     },
+    fetchPaymentMethods() {
+      EPharmacyService.getPaymentMethods('?type=cart').then((resp) => {
+        const { status, data = {} } = resp.data;
+        const { items = [] } = data;
+        if (status) {
+          const enabledPaymentMethods = items
+            .map((item) => (item.VALUE_EN || "").toLowerCase())
+            .filter(Boolean);
+            const paymentMethodsToKeep = this.paymentMethods.filter((method) => enabledPaymentMethods.includes(method.value));
+            this.paymentMethods = paymentMethodsToKeep;
+        }
+      }).catch((error) => {
+        console.log('getPaymentMethods error', error);
+      });
+    },
     removeCartCouponLocally() {
       this.order = { ...this.order, couponDetail: null };
       this.cartCouponReserveTimer = null;
@@ -1043,16 +1059,20 @@ export default {
           this.goToSeeOrderLocation();
           return;
         }
-        if (!this.isAnyProductOutOfStock()) {
-          if (!this.isAnyProductQuantityExceedsStock()) {
-            if (!this.productId && this.isPrescriptionRequired && !this.order.prescriptions.length) {
-              this.warningToast(this.$t("prescriptionRequired"));
-            } else {
-              this.createOrder();
+        if(this.currentPaymentMethod){
+          if (!this.isAnyProductOutOfStock()) {
+            if (!this.isAnyProductQuantityExceedsStock()) {
+              if (!this.productId && this.isPrescriptionRequired && !this.order.prescriptions.length) {
+                this.warningToast(this.$t("prescriptionRequired"));
+              } else {
+                this.createOrder();
+              }
             }
+          } else {
+            this.warningToast(this.$t("removeOutOfStockProducts"));
           }
-        } else {
-          this.warningToast(this.$t("removeOutOfStockProducts"));
+        }else{
+          this.warningToast(this.$t('pleaseSelectPaymentMethodToProceed'));
         }
       } else {
         this.toggleAuthDialog();
