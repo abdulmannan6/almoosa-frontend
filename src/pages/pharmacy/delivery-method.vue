@@ -235,25 +235,27 @@
         </div> -->
 
         <div class="payment-method-section" v-if="showPaymentMethodSection">
-          <div class="heading">
-            <span>{{ $t("select-payment-method") }}</span>
-          </div>
-          <div class="methods-wrapper">
-            <div class="particular-method" v-for="(paymentMethod, index) of getPaymentMethods" :key="index"
-              @click="onChangePaymentMethod(paymentMethod.value)"
-              :class="{ active: isPaymentMethodSelected(paymentMethod.value) }">
-              <div class="radio-field">
-                <input type="radio" :checked="isPaymentMethodSelected(paymentMethod.value)" />
-              </div>
-              <div class="method-logo">
-                <component v-if="paymentMethod.isComponent" :is="paymentMethod.icon" />
-                <img v-else :src="paymentMethod.icon" alt="" />
-              </div>
-              <div class="method-title w200">
-                <span>{{ $t(paymentMethod.name) }}</span>
+          <template v-if="getPaymentMethods.length">
+            <div class="heading">
+              <span>{{ $t("select-payment-method") }}</span>
+            </div>
+            <div class="methods-wrapper">
+              <div class="particular-method" v-for="(paymentMethod, index) of getPaymentMethods" :key="index"
+                @click="onChangePaymentMethod(paymentMethod.value)"
+                :class="{ active: isPaymentMethodSelected(paymentMethod.value) }">
+                <div class="radio-field">
+                  <input type="radio" :checked="isPaymentMethodSelected(paymentMethod.value)" />
+                </div>
+                <div class="method-logo">
+                  <component v-if="paymentMethod.isComponent" :is="paymentMethod.icon" />
+                  <img v-else :src="paymentMethod.icon" alt="" />
+                </div>
+                <div class="method-title w200">
+                  <span>{{ $t(paymentMethod.name) }}</span>
+                </div>
               </div>
             </div>
-          </div>
+          </template>
         </div>
 
         <!-- <div class="delivery-address-section" v-if="deliveryType === 'home_delivery'">
