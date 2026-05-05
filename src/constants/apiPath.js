@@ -336,6 +336,6 @@ export const apiPath = {
         applyCoupon:() => getApiObject('post',`coupons/applyCoupon`),
         removeCoupon:() => getApiObject('post',`coupons/removeCoupon`),
         getCartCoupon:(query) => getApiObject('get',`coupons/cart/applied` + query),
-        getPaymentMethods:(query) => getApiObject('get',`/cms-settings/payment-methods` + query),
+        getPaymentMethods:(query) => getApiObject('get',`cms-settings/payment-methods` + query),
     }
 }
