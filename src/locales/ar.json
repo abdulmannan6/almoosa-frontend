@@ -1659,5 +1659,6 @@
   "orderPlacedSuccessfully": "تم وضع الطلب بنجاح",
   "placeOrder": "مكان النظام",
   "admin": "مسؤل",
-  "cashOnDelivery":"نقدا عند التسليم"
+  "cashOnDelivery":"نقدا عند التسليم",
+  "pleaseSelectPaymentMethodToProceed":"يرجى اختيار طريقة الدفع للمتابعة"
 }
