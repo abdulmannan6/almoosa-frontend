@@ -870,6 +870,7 @@ export default {
     },
     onDeliveryTypeChange(deliveryType) {
       this.deliveryType = deliveryType;
+      this.getPharmacySchedule();
       if (deliveryType === 'pickup' && this.isRegularPickupAllowed()) {
         this.subDeliveryType = 'regular_pickup';
         this.resetDateTime();
@@ -1674,8 +1675,10 @@ export default {
       }
     },
     getPharmacySchedule() {
-      const branch = userService.getDeliveryBranch();
-      const query = `?branchId=${branch.ID}`;
+     const branch = userService.getDeliveryBranch();
+     const orderMode =
+     this.deliveryType === "home_delivery" ? "delivery" : "pickup";
+     const query = `?branchId=${branch.ID}&orderMode=${orderMode}`;
       EPharmacyService.getPharmacySchedule(query).then((resp) => {
         const { status = false, data = {} } = resp.data || {};
         if (status) {
