@@ -97,12 +97,12 @@
                   fastDeliveryDetail.VALUE_AR
                 )
                   "></span>
-                  <template v-if="!isEligibleForFreeDelivery()">
-                    <span class="amount w500">
-                      <img src="../../assets/images/pharmacy/riyal-green.svg" alt="">
-                      {{ fastDeliveryCharges.VALUE_NUMERIC }}</span>
-                    <span>{{ $t("will be apply") }}</span>
-                  </template>
+                <template v-if="!isEligibleForFreeDelivery()">
+                  <span class="amount w500">
+                    <img src="../../assets/images/pharmacy/riyal-green.svg" alt="">
+                    {{ fastDeliveryCharges.VALUE_NUMERIC }}</span>
+                  <span>{{ $t("will be apply") }}</span>
+                </template>
               </div>
             </div>
           </div>
@@ -357,7 +357,7 @@
           <div class="text-part w200">
             <span>{{
               $t("I acknowledge that I have reviewed and accept the")
-            }}</span>
+              }}</span>
             <span class="return-policy" @click="goToReturnPolicy()">
               {{ $t("return-policy") }}
             </span>
@@ -1414,7 +1414,7 @@ export default {
     },
     isEligibleForFreeDelivery() {
       return (
-        this.freeDeliveryAmount <= this.paymentSummary.totalAmount.amount 
+        this.freeDeliveryAmount <= this.paymentSummary.totalAmount.amount
         && this.myDistanceFromPharmacy <= this.deliverySettings.baseDistance
       );
     },
@@ -1675,10 +1675,10 @@ export default {
       }
     },
     getPharmacySchedule() {
-     const branch = userService.getDeliveryBranch();
-     const orderMode =
-     this.deliveryType === "home_delivery" ? "delivery" : "pickup";
-     const query = `?branchId=${branch.ID}&orderMode=${orderMode}`;
+      const branch = userService.getDeliveryBranch();
+      const orderMode =
+        this.deliveryType === "home_delivery" ? "delivery" : "pickup";
+      const query = `?branchId=${branch.ID}&orderMode=${orderMode}`;
       EPharmacyService.getPharmacySchedule(query).then((resp) => {
         const { status = false, data = {} } = resp.data || {};
         if (status) {
