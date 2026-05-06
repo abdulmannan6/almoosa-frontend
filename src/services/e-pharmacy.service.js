@@ -65,6 +65,9 @@ export const EPharmacyService = {
   removeCoupon,
   getCartCoupon,
   getAISuggestions,
+  getGiftCards,
+  getMyGiftCards,
+  purchaseDigitalGiftCard
 }
 
 
@@ -525,5 +528,27 @@ function getAISuggestions( query = '') {
   return axios({
     method: apiPath.ePharmacy.getAISuggestions(query).method,
     url: apiPath.ePharmacy.getAISuggestions(query).url,
+  })
+}
+
+function getGiftCards(query = '') {
+  return axios({
+    method: apiPath.ePharmacy.getGiftCards(query).method,
+    url: apiPath.ePharmacy.getGiftCards(query).url,
+  })
+}
+
+function getMyGiftCards(query = '') {
+  return axios({
+    method: apiPath.ePharmacy.getMyGiftCards(query).method,
+    url: apiPath.ePharmacy.getMyGiftCards(query).url,
+  })
+}
+
+function purchaseDigitalGiftCard(data) {
+  return axios({
+    method: apiPath.ePharmacy.purchaseDigitalGiftCard().method,
+    url: apiPath.ePharmacy.purchaseDigitalGiftCard().url,
+    data
   })
 }

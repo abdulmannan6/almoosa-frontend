@@ -112,7 +112,9 @@ export const ROUTE_NAMES = {
     PHARMACY_DASHBOARD: 'Pharmacy Dashboard',
     CATEGORIZED_PRODUCTS: 'Categorized Products',
     PRODUCT_SEARCH: 'Products Search',
-    OFFERS_LISTING: 'Offers Listing'
+    OFFERS_LISTING: 'Offers Listing',
+    GIFT_CARDS_LISTING: 'Gift Cards Listing',
+    GIFT_CARD_PAYMENT_METHODS: 'Purchase Gift Card',
 }
 
 export const BRANCH_STOCK_STATUSES = {
