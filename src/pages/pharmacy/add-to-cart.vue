@@ -2134,6 +2134,14 @@ export default {
       // Hide/disable "Apply" when coupon isn't usable for the selected quantity
       return this.canApplyProductCoupon(product) && !this.isProductCouponQuantityExceeded(product);
     },
+     canApplyProductCoupon(product) {
+      // If dual coupon is enabled, always allow
+      if (this.enableDualCoupon === 1) {
+        return true;
+      }
+      // If dual coupon is disabled, only allow if cart coupon is not applied
+      return !this.isCouponApplied();
+    },
     isCouponAppliedOnProduct(product) {
       return product.CART_COUPON_ID;
     },
