@@ -1587,17 +1587,19 @@ export default {
       return hasAvailableCoupon || hasAppliedCartCoupon;
     },
     getProductCouponMaxQuantity(product) {
+      if (!product) return null;
+
       const candidates = [
-        product?.COUPON_MAX_QUANTITY,
-        product?.COUPON_MAX_QTY,
-        product?.COUPON_MAXIMUM_QUANTITY,
-        product?.COUPON_MAX_PRODUCT_QUANTITY,
-        product?.MAX_COUPON_QUANTITY,
-        product?.MAX_PRODUCT_COUPON_QUANTITY,
-        product?.COUPON_MAX_ALLOWED_QUANTITY,
-        product?.CART_COUPON_MAX_QUANTITY,
-        product?.CART_COUPON_MAX_QTY,
-        product?.CART_COUPON_MAXIMUM_QUANTITY,
+        product.COUPON_MAX_QUANTITY,
+        product.COUPON_MAX_QTY,
+        product.COUPON_MAXIMUM_QUANTITY,
+        product.COUPON_MAX_PRODUCT_QUANTITY,
+        product.MAX_COUPON_QUANTITY,
+        product.MAX_PRODUCT_COUPON_QUANTITY,
+        product.COUPON_MAX_ALLOWED_QUANTITY,
+        product.CART_COUPON_MAX_QUANTITY,
+        product.CART_COUPON_MAX_QTY,
+        product.CART_COUPON_MAXIMUM_QUANTITY,
       ];
 
       for (const val of candidates) {
@@ -1609,7 +1611,7 @@ export default {
     isProductCouponQuantityExceeded(product) {
       const maxQty = this.getProductCouponMaxQuantity(product);
       if (!maxQty) return false;
-      return (Number(product?.CART_COUNT) || 0) > maxQty;
+      return (Number(product && product.CART_COUNT) || 0) > maxQty;
     },
     canShowApplyProductCoupon(product) {
       // Hide/disable "Apply" when coupon isn't usable for the selected quantity
