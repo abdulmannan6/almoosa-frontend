@@ -1060,6 +1060,7 @@
   "coupon-code": "رمز القسيمة",
   "after-coupon": "بعد القسيمة",
   "couponExpired": "هذه القسيمة منتهية الصلاحية، يرجى إزالتها.",
+  "couponMaxQtyExceeded": "تُطبَّق القسيمة حتى {max} وحدات لهذا المنتج.",
   "voucher-applied": "تم تطبيق القسيمة",
   "wallet": "المحفظة",
   "use-wallet": "استخدم المحفظة",

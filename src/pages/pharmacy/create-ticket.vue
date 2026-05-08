@@ -156,7 +156,7 @@ export default {
                 } else {
                     body.append(key, formData[key])
                 }
-            };
+            }
 
             this.isSubmitting = true;
             EPharmacyService.createSupportTicket(body).then((resp) => {

@@ -1069,6 +1069,7 @@
   "coupon-code": "Coupon Code",
   "after-coupon": "after coupon",
   "couponExpired": "This coupon is expired please remove it.",
+  "couponMaxQtyExceeded": "Coupon applies up to {max} items for this product.",
   "voucher-applied": "Voucher Applied",
   "wallet": "Wallet",
   "use-wallet": "Use Wallet",
