@@ -1201,6 +1201,8 @@ export default {
             display: flex;
             gap: .5em;
             flex-wrap: wrap;
+            padding-top: 0.5em;
+            padding-bottom: 0.5em;
           }
         }
 
