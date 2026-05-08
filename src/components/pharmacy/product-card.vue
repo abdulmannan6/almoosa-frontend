@@ -125,31 +125,30 @@
           </div>
         </div>
         <div class="cart-section" v-if="!product.PRODUCT_IS_NO_STOCK && !product.PRODUCT_IS_PRE_ORDER_ITEM">
-          <div class="cart-icon" v-if="!isLoading">
-            <button class="add green" v-if="showAddToCartIcon()" @click="handleAddToCart">{{ $t('add') }}</button>
-            <button class="add" v-else>{{ $t('add') }}</button>
-
-          </div>
-          <div class="loader-section" v-else>
+          <div class="loader-section" v-if="isLoading">
             <div class="loader"></div>
           </div>
-          <div class="add-button" @click="handleIncreaseQuantity" v-if="!product.CART_COUNT">
-            <img src="../../assets/images/pharmacy/add_circle.svg" />
-          </div>
-          <div class="quantity-section" v-if="product.CART_COUNT">
-            <div class="operator" v-if="product.CART_COUNT > 1" @click="handleDecreaseQuantity">
-              <img src="../../assets/images/pharmacy/minus-icon-white.svg">
+          <template v-else>
+            <div class="add-button" @click="handleInitialAddToCart" v-if="!product.CART_COUNT">
+              <button class="add green">
+                <img src="../../assets/images/pharmacy/cart.svg" alt="">
+              </button>
             </div>
-            <div class="operator" v-else @click="removeFromCart">
-              <img src="../../assets/images/pharmacy/delete-icon-white.svg" alt="">
+            <div class="quantity-section" v-if="product.CART_COUNT">
+              <div class="operator" v-if="product.CART_COUNT > 1" @click="handleDecreaseQuantity">
+                <img src="../../assets/images/pharmacy/minus-icon-white.svg">
+              </div>
+              <div class="operator" v-else @click="removeFromCart">
+                <img src="../../assets/images/pharmacy/delete-icon-white.svg" alt="">
+              </div>
+              <div class="quantity w200">
+                {{ product.CART_COUNT || 0 }}
+              </div>
+              <div class="operator" @click="handleIncreaseQuantity">
+                <img src="../../assets/images/pharmacy/plus-icon-white.svg">
+              </div>
             </div>
-            <div class="quantity w200">
-              {{ product.CART_COUNT || 0 }}
-            </div>
-            <div class="operator" @click="handleIncreaseQuantity">
-              <img src="../../assets/images/pharmacy/plus-icon-white.svg">
-            </div>
-          </div>
+          </template>
         </div>
       </div>
     </div>
@@ -375,6 +374,29 @@ export default {
     handleIncreaseQuantity() {
       if (this.canIncreaseProductQuantity()) {
         this.increaseQuantity();
+        if (this.product.CART_ID) {
+          this.handleAddToCart();
+        }
+      } else {
+        this.warningToast(this.$t("productStockFull"));
+      }
+    },
+    handleInitialAddToCart() {
+      if (this.canIncreaseProductQuantity()) {
+        this.product.CART_COUNT = 1;
+        if (this.isBundleOffer()) {
+          let buyQuantityToDecrease = this.product.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY;
+          let freeQuantityToDecrease = this.product.OFFER_PRODUCT_FREE_PRODUCT_QUANTITY;
+          if (this.areBuyAndFreeProductsSame()) {
+            const collectiveQuantity = buyQuantityToDecrease + freeQuantityToDecrease;
+            buyQuantityToDecrease = freeQuantityToDecrease = collectiveQuantity;
+          }
+          this.product.STOCK_QUANTITY -= buyQuantityToDecrease;
+          this.product.FREE_PRODUCT_STOCK_QUANTITY -= freeQuantityToDecrease;
+        } else {
+          this.product.STOCK_QUANTITY--;
+        }
+        this.handleAddToCart();
       } else {
         this.warningToast(this.$t("productStockFull"));
       }
@@ -395,6 +417,9 @@ export default {
     },
     handleDecreaseQuantity() {
       this.decreaseQuantity();
+      if (this.product.CART_ID) {
+        this.handleAddToCart();
+      }
     },
     showAddToCartIcon() {
       return this.prevSavedQuantity !== this.product.CART_COUNT || 0;
@@ -960,6 +985,7 @@ export default {
       font-weight: 500;
       color: #1e445c;
       line-height: 1.3;
+      margin-top: 2px;
     }
 
     .product-title {
@@ -1068,20 +1094,28 @@ export default {
         width: 100%;
         display: flex;
         align-items: center;
-        justify-content: space-between;
+        justify-content: end;
 
         .add {
           color: white;
           background: #C4C4C4;
-          border-radius: 7px;
+          border-radius: 17px;
           border: none;
           outline: none;
           font-size: 14px;
-          width: 52px;
-          height: 26px;
+          width: 35px;
+          height: 34px;
+          img{
+            width: 15px;
+            height: 15px  ;
+          }
 
           &.green {
             background: #6AB654;
+                img{
+            width: 15px;
+            height: 15px  ;
+          }
           }
 
         }
@@ -1093,10 +1127,9 @@ export default {
         }
 
         .cart-icon img {
-          width: 29px;
-          height: 29px;
+          width: 15px;
+          // height: 29px;
           cursor: pointer;
-
         }
 
         .quantity-section {

@@ -168,10 +168,21 @@
                 </div>
               </div>
               <div class="answer-part" :ref="`description_${index}`" :class="{ opened: description.isOpened }">
-                <div class="w200" v-html="getLangSpecifiedString(
-                  description.answer_en || $t('noContentFound'),
-                  description.answer_ar || $t('noContentFound')
-                )"></div>
+                <div class="w200">
+                  <span v-if="!description.isExpanded" v-html="getTruncatedText(getDescriptionText(description))"></span>
+                  <span v-else v-html="getLangSpecifiedString(
+                    description.answer_en || $t('noContentFound'),
+                    description.answer_ar || $t('noContentFound')
+                  )"></span>
+                  
+                  <span 
+                    v-if="getDescriptionLength(description) > 200"
+                    class="read-more-toggle" 
+                    @click="toggleDescriptionExpanded(index)"
+                  >
+                    {{ description.isExpanded ? $t('readLess') : $t('readMore') }}
+                  </span>
+                </div>
               </div>
             </div>
           </template>
@@ -324,24 +335,28 @@ export default {
         {
           question: "productDescription",
           isOpened: false,
+          isExpanded: false,
           answer_ar: "",
           answer_en: "",
         },
         {
           question: "productBenefits",
           isOpened: false,
+          isExpanded: false,
           answer_ar: "",
           answer_en: "",
         },
         {
           question: "howToUse",
           isOpened: false,
+          isExpanded: false,
           answer_ar: "",
           answer_en: "",
         },
         {
           question: "cautionAndWarnings",
           isOpened: false,
+          isExpanded: false,
           answer_ar: "",
           answer_en: "",
         },
@@ -372,6 +387,27 @@ export default {
     ...mapActions("pharmacy", ["setCart", "clearCart", 'addCartProduct']),
     showDescription(description) {
       return !((this.getAppLanguage() === APP_LANGUAGES.ENGLISH && !description.answer_en) || (this.getAppLanguage() === APP_LANGUAGES.ARABIC && !description.answer_ar))
+    },
+
+    toggleDescriptionExpanded(index) {
+      this.descriptions[index].isExpanded = !this.descriptions[index].isExpanded;
+    },
+
+    getDescriptionText(description) {
+      const value = this.getLangSpecifiedString(
+        description.answer_en || '',
+        description.answer_ar || ''
+      );
+      if (!value || typeof value !== 'string') return '';
+      return value.replace(/<[^>]*>/g, '').trim();
+    },
+    getDescriptionLength(description) {
+      return this.getDescriptionText(description).length;
+    },
+    getTruncatedText(text, limit = 100) {
+      if (!text) return '';
+      const stripped = text.replace(/<[^>]*>/g, '');
+      return stripped.length > limit ? stripped.substring(0, limit) + '...' : stripped;
     },
 
     handleOpenReviewDialog() {
@@ -1736,6 +1772,20 @@ export default {
             margin-bottom: 1em;
           }
 
+          .read-more-toggle {
+            color: #2b4e66;
+            cursor: pointer;
+            font-weight: 500;
+            text-decoration: underline;
+            margin-left: 8px;
+            font-size: 14px;
+
+            &:hover {
+              color: #2b4e66;
+            }
+          }
+        }
+
           ul {
             padding-inline-start: 1.5em;
 
@@ -1754,7 +1804,7 @@ export default {
               left: -1em;
             }
           }
-        }
+        
       }
     }
   }

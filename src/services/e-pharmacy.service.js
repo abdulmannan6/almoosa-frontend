@@ -63,7 +63,8 @@ export const EPharmacyService = {
   hyperpayPaymentVerify,
   applyCoupon,
   removeCoupon,
-  getCartCoupon
+  getCartCoupon,
+  getAISuggestions,
 }
 
 
@@ -518,4 +519,11 @@ function getCartCoupon(query = ''){
     method: apiPath.ePharmacy.getCartCoupon(query).method,
     url: apiPath.ePharmacy.getCartCoupon(query).url,
   });
+}
+
+function getAISuggestions( query = '') {
+  return axios({
+    method: apiPath.ePharmacy.getAISuggestions(query).method,
+    url: apiPath.ePharmacy.getAISuggestions(query).url,
+  })
 }

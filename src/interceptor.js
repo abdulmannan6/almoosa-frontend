@@ -111,7 +111,8 @@ function isPharmacyModule() {
 
 function isPreventLoadingAPI(url) {
     if (!url) return false;
-    const path = url.split('?')[0];
+        // const path = url.split('?')[0];
+    const path = url;
     const apis = [
         /\/api\/v[1-3]\/tickets\/(\d+)\/messages$/,
         /\/api\/v[1-9]\/favorites\/\d+$/,
@@ -146,8 +147,10 @@ function isPreventLoadingAPI(url) {
         /\/api\/v\d+\/branches\/nearby$/,
         /\/api\/v\d+\/product-ratings$/,
         // /\/api\/v\d+\/coupons\/removeCoupon$/,
+        /\/api\/v[0-9]+\/products\/suggested\?search=.*/,
     ];
-    return apis.some(api => path.match(api));
+    const match = apis.some(api => path.match(api));
+    return match;
 }
 
 function isPreventCancellationAPI(url) {
@@ -155,7 +158,8 @@ function isPreventCancellationAPI(url) {
     const path = url.split('?')[0];
     const apis = [
         /\/api\/v\d+\/cart$/,
-        /\/api\/v\d+\/cart\/\d+$/
+        /\/api\/v\d+\/cart\/\d+$/,
+        
     ]
     return apis.some(api => path.match(api));
 }

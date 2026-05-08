@@ -1658,8 +1658,14 @@
   "couponExpiresInVTime": "تنتهي صلاحية القسيمة خلال {time}",
   "orderCreatedSuccessfully": "تم إنشاء الطلب بنجاح",
   "payAtPickup": "نقدا عند الاستلام",
+"addAttachment":"إضافة مرفق",
+"pickup-image-optional":"صورة الاستلام ",
+"delivery-image-optional":"صورة التسليم",
   "orderPlacedSuccessfully": "تم وضع الطلب بنجاح",
   "placeOrder": "مكان النظام",
   "admin": "مسؤل",
-  "cashOnDelivery":"نقدا عند التسليم"
+  "cashOnDelivery":"نقدا عند التسليم",
+ "optional": "اختياري",
+"readLess":"اقرأ أقل",
+"readMore":"اقرأ المزيد"
 }
