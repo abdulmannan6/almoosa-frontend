@@ -87,12 +87,23 @@ export default {
                 return (this.checkRoleFromUser ? userService.getUserRole() : userService.getRole())
             }
         },
-        formatProductPrice(num) {
+        // formatProductPrice(num) {
+        //     try {
+        //         const numberToReturn = (num ? +num : 0).toFixed(2);
+        //         return numberToReturn
+        //     } catch (error) {
+        //         return 0;
+        //     }
+        // },
+        formatProductPrice: function (num) {
             try {
-                const numberToReturn = (num ? +num : 0).toFixed(2);
-                return numberToReturn
+                var number = num ? Number(num) : 0;
+
+                var rounded = Math.round((number + 0.0000001) * 100) / 100;
+
+                return rounded.toFixed(2);
             } catch (error) {
-                return 0;
+                return "0.00";
             }
         },
          formatProductPriceToOne(num) {
@@ -957,9 +968,9 @@ export default {
             this.forceFullyChangeUserLanguage(lang);
         },
         async setFCMToken() {
-            if (this.$messaging) {
-                // await this.removeFCMToken();
-                this.$messaging.onTokenRefresh(async () => {
+            const messaging = await this.$messaging;
+            if (messaging) {
+                messaging.onTokenRefresh(async () => {
                     await this.initializeFCMToken();
                 })
                 await this.initializeFCMToken();
@@ -967,11 +978,14 @@ export default {
         },
         async initializeFCMToken() {
             try {
-                await this.$messaging.deleteToken({
+                const messaging = await this.$messaging;
+                if (!messaging) return;
+
+                await messaging.deleteToken({
                     vapidKey:
                         process.env.VUE_APP_FIREBASE_VAPID_KEY,
                 });
-                let currentToken = await this.$messaging.getToken({
+                let currentToken = await messaging.getToken({
                     vapidKey:
                         process.env.VUE_APP_FIREBASE_VAPID_KEY,
                 });
@@ -988,8 +1002,9 @@ export default {
             return userService.getFCMToken();
         },
         async removeFCMToken() {
-            if (this.$messaging) {
-                await this.$messaging.deleteToken();
+            const messaging = await this.$messaging;
+            if (messaging) {
+                await messaging.deleteToken();
                 userService.removeFCMToken();
             }
         },
@@ -1064,7 +1079,7 @@ export default {
         toggleStockComparisonDialog() {
             this.setOpenStockComparisonDialog(!this.openStockComparisonDialog);
         },
-        getPersonalizeQuery() {
+        getPersonalizeQuery(includeSummary = false) {
             let query = '';
             const orderMode = userService.getOrderMode();
             const deliveryAddress = userService.getDeliveryAddress();
@@ -1087,16 +1102,19 @@ export default {
                         query += `&branchIds=${deliveryBranch.ID}`;
                     }
                 }
+
+                if(includeSummary) query += `&includeOrderSummary=1`
             }
 
             return query;
         },
-        getPersonalizeBody() {
-            const body = {};
+        getPersonalizeBody(INCLUDE_ORDER_SUMMARY = 0) {
+            const body = { INCLUDE_ORDER_SUMMARY };
             const orderMode = userService.getOrderMode();
             const deliveryAddress = userService.getDeliveryAddress();
             const branch = userService.getDeliveryBranch();
             if (orderMode) {
+                body['ORDER_MODE'] = orderMode;
                 if (orderMode === DELIVERY_TYPES.HOME_DELIVERY) {
                     if (deliveryAddress) {
                         const { LATITUDE: LAT, LONGITUDE: LONG } = deliveryAddress || {};

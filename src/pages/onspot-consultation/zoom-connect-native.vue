@@ -13,10 +13,7 @@
         style="width: 320px"
       >
       </lottie-player>
-      <!-- Previous Loader (Build using HTML + CSS) -->
-      <!-- <div class="loader-index">
-          <span>S</span>
-        </div> -->
+
     </div>
     <div class="zoom-call-container" :class="chatOpened ? 'show' : 'hide'">
       <div class="host-video">
@@ -339,15 +336,12 @@ export default {
         }
       });
 
-      // event listener to see when desktop Safari has initialized audio
       this.client.on("media-sdk-change", (payload) => {
         this.$set(this, "users", [...this.client.getAllUser()]);
         if (payload.type === "audio" && payload.result === "success") {
           if (payload.action === "encode") {
-            // encode for sending audio stream (speak)
             this.audioEncode = true;
           } else if (payload.action === "decode") {
-            // decode for receiving audio stream (hear)
             this.audioDecode = true;
           }
         }
@@ -417,21 +411,15 @@ export default {
 
       this.client.on("connection-change", (payload) => {
         if (payload.state === "Closed") {
-          // session ended by the host or the SDK kicked the user from the session (use payload.reason to see why the SDK kicked the user)
           this.leaveSession();
         } else if (payload.state === "Reconnecting") {
-          // the client side has lost connection with the server (like when driving through a tunnel)
-          // will try to reconnect for a few minutes
         } else if (payload.state === "Connected") {
-          // SDK reconnected the session after a reconnecting state
         } else if (payload.state === "Fail") {
-          // session failed to reconnect after a few minutes
-          // user flushed from Zoom Video SDK session
+         
         }
       });
 
-      // await this.connectVideo();
-      // this.videoEnabled = false;
+
       this.$set(this, "users", [...this.client.getAllUser()]);
       this.userInterval = setInterval(() => {
         this.$set(this, "users", [...this.client.getAllUser()]);
@@ -442,7 +430,7 @@ export default {
       this.setLoadingState(false);
     } catch (error) {
       this.setLoadingState(false);
-      console.log("error", error);
+      console.error("error", error);
       this.failureToast(error.reason);
       this.navigateTo("default");
     }
@@ -486,7 +474,6 @@ export default {
           status: status,
         });
       } else {
-        console.log("socket is", this.$socket);
       }
     },
     fetchContactConfig() {
@@ -517,7 +504,6 @@ export default {
         );
         document.querySelector("#my-screen-share-content-video").style.display =
           null;
-        // screen share successfully started and rendered
       } else {
         await this.stream.startShareScreen(
           document.querySelector("#my-screen-share-content-canvas")
@@ -525,7 +511,6 @@ export default {
         document.querySelector(
           "#my-screen-share-content-canvas"
         ).style.display = null;
-        // screen share successfully started and rendered
       }
       this.screenShared = true;
     },
@@ -545,7 +530,6 @@ export default {
           });
           document.querySelector("#my-self-view-canvas").style.display = "none";
           document.querySelector("#my-self-view-video").style.display = null;
-          // video successfully started and rendered
         } else {
           await this.stream.startVideo();
           await this.stream.renderVideo(
@@ -559,7 +543,6 @@ export default {
           );
           document.querySelector("#my-self-view-video").style.display = "none";
           document.querySelector("#my-self-view-canvas").style.display = null;
-          // video successfully started and rendered
         }
         this.videoEnabled = true;
         this.videoStarted = true;
@@ -567,20 +550,14 @@ export default {
         this.failureToast(error.reason);
       }
     },
-    // if desktop Safari
     connectAudio() {
       var isSafari = window.safari !== undefined;
       if (isSafari) {
-        // desktop Safari, check if desktop Safari has initialized audio
         if (this.audioEncode && this.audioDecode) {
-          // desktop Safari has initialized audio, continue to start audio
           this.stream.startAudio();
         } else {
-          // desktop Safari has not initialized audio, retry or handle error
-          console.log("safari audio has not finished initializing");
         }
       } else {
-        // not desktop Safari, continue to start audio
         this.stream.startAudio();
       }
 

@@ -7,7 +7,7 @@
           <b-card
             no-body
             class="transparent mb-2"
-            v-for="(item, index) in visibleSubModules"
+            v-for="(item, index) in cardSubModules"
             :key="'child-' + index"
           >
             <b-card-header
@@ -21,7 +21,18 @@
                 class="btn btn-tertiary"
                 @click="navigateToChild(item)"
               >
-                {{ item.title }}
+                <div class="title-wrapper">
+                  <img
+                    v-if="item.icon"
+                    :src="item.icon"
+                    alt="icon"
+                    style="width: 2.5em; height: 2.5em"
+                  />
+                  <span>{{ item.title }}</span>
+                </div>
+                <div v-if="item.is_new" class="new-badge">
+                  <new-badge-svg />
+                </div>
                 <div class="icon"></div>
               </a>
             </b-card-header>
@@ -48,8 +59,8 @@ export default {
   },
   computed: {
     ...mapGetters("user", ["getSubModules"]),
-    visibleSubModules() {
-      return (this.getSubModules || []).filter((sub) => sub.is_visible);
+    cardSubModules() {
+      return (this.getSubModules || []).filter((item) => item.is_visible);
     },
   },
 
@@ -58,7 +69,6 @@ export default {
 
     navigateToChild(item) {
       this.setUserLink(item.url);
-      console.log(item);
       this.$router.push({ name: "Module Iframe" });
     },
   },
@@ -83,6 +93,7 @@ export default {
     }
     .card-header {
       .btn {
+        position: relative;
         display: flex;
         justify-content: space-between;
         align-items: center;
@@ -96,6 +107,21 @@ export default {
           display: flex;
           align-items: center;
           gap: 0.5rem;
+        }
+
+        .new-badge {
+          position: absolute;
+          right: 2rem;
+          top: 0rem;
+          width: 3rem;
+          min-width: 3rem;
+          z-index: 2;
+
+          svg {
+            display: block;
+            width: 100%;
+            height: auto;
+          }
         }
       }
     }

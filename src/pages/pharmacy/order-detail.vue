@@ -138,14 +138,17 @@
                                 </template>
                                 <div class="product-price">
                                     <span dir="ltr"><img src="../../assets/images/pharmacy/riyal-green.svg" /> {{
-                                        formatProductPrice(product.TOTAL_PRICE) }}</span>
+                                        formatProductPrice(product.ACTUAL_TOTAL_PRICE + product.VAT_AMOUNT) }}</span>
                                     <template v-if="hasSomeDiscount(product)">
                                         <span class="obselete"> {{ formatProductPrice(product.ACTUAL_TOTAL_PRICE)
                                             }}</span>
                                     </template>
                                 </div>
                                 <div class="product-coupon-field" v-if="hasProductCoupon(product)">
-                                    <div class="field-container">
+                                    <div class="coupon-min-quantity-note" v-if="orderLineCouponMinQty(product) !== null">
+                                        {{ $t("couponMinQuantity", { min: orderLineCouponMinQty(product) }) }}
+                                    </div>
+                                    <div class="field-container">  
                                         <div class="field-part readonly">
                                             <input type="text" :value="product.COUPON_CODE || ''"
                                                 readonly disabled />
@@ -481,6 +484,22 @@
                             </div>
                         </div>
 
+
+
+                          <div class="delivery-address-header" v-if="order.CANCELLATION_REASON" >
+                                <div class="heading">
+                                    <span>{{ $t('cancellation-reason') }}</span>
+                                </div>
+                            </div>
+                             <div class="address-detail" v-if="order.CANCELLATION_REASON">
+                                <div class="region-name">
+                                    <span>{{ order.CANCELLATION_REASON }}</span>
+                                </div>
+                                <div class="street-address w300">
+                                    {{ order.CANCELLATION_MESSAGE}}
+                                </div>
+                            </div>
+
                         <div class="pickup-time-section">
                             <div class="heading">
                                 <span>{{ $t('order-schedule') }}</span>
@@ -529,7 +548,17 @@
                             <div class="input-field">
                                 <label for="">{{ $t('paymentMethod') }}</label>
                                 <div class="field-part">
-                                    <div class="input">{{ paymentMethodDisplay }}
+                                    <div class="input" style="text-transform: uppercase;">{{ paymentMethodDisplay }}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="input-field" v-if="order.PRESCRIPTIONS && order.PRESCRIPTIONS.length">
+                                <label for="">{{ $t('Prescriptions') }}</label>
+                                <div class="prescriptions-list">
+                                    <div class="particular-prescription" v-for="presc in order.PRESCRIPTIONS" :key="presc.ID">
+                                        <div class="presc-image" @click="handleOpenPrescription(presc.IMAGE_URL, order.PRESCRIPTIONS.map(p => p.IMAGE_URL))">
+                                            <img :src="getPharmacyImageUrl(presc.IMAGE_URL)" @error="setPlaceholderPrescriptionPic">
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -613,7 +642,7 @@
 import ConsultDoctor from "../../components/pharmacy/dialogs/consult-doctor.vue";
 import ProductReview from "../../components/pharmacy/dialogs/product-review.vue";
 import ImagePreview from "../../components/pharmacy/image-preview.vue";
-import { CHAT_TYPES, OFFER_TYPES, ORDER_MODES, ORDER_STATUSES, PAYMENT_GATEWAYS } from "../../constants/epharmacy";
+import { CHAT_TYPES, OFFER_TYPES, ORDER_MODES, ORDER_STATUSES, PAYMENT_GATEWAYS, getCouponMinProductQuantityForDisplay } from "../../constants/epharmacy";
 import { EPharmacyService, userService } from "../../services";
 export default {
     components: {
@@ -760,15 +789,15 @@ export default {
                     status: 'pending',
                     date: '',
                     time: '',
-                    log: 'order_picked'
+                    log: 'picked'
                 }
             ],
             summaryItems: [
-                { title: 'Subtotal (Excel. VAT)', amount: 0 },
-                { title: 'Subtotal (Incl. VAT)', amount: 0 },
-                { title: 'Total VAT', amount: 0 },
-                { title: 'Coupon Discount', amount: 0 },
-                { title: 'shippingCharges', amount: 0 },
+                { title: 'subTotalExcelVat', amount: 0 },
+                { title: 'totalVat', amount: 0 },
+                { title: 'subTotalInclVat', amount: 0 },
+                { title: 'couponDiscount', amount: 0 },
+                { title: 'deliveryCharges', amount: 0 },
                 // { title: 'fastDeliveryCharges', amount: 0 },
             ],
             cancelReason: '',
@@ -811,7 +840,6 @@ export default {
             this.openConsultDoctorDialog = !this.openConsultDoctorDialog;
         },
         handleCloseReviewDialog(review = null) {
-            console.log(review, 'review')
             if (review) {
                 const index = this.order.ITEMS.findIndex(p => p.ID == this.productToReview.ID);
                 this.order.ITEMS[index].PRODUCT_RATINGS = review;
@@ -879,6 +907,10 @@ export default {
             // Check if product has a coupon applied
             return product.COUPON_CODE !== null && product.COUPON_CODE !== undefined && product.COUPON_CODE !== '';
         },
+        orderLineCouponMinQty(product) {
+            if (!this.hasProductCoupon(product)) return null;
+            return getCouponMinProductQuantityForDisplay(product);
+        },
         canGoToOffer(product) {
             return product.OFFER.TYPE === OFFER_TYPES.VALUE_BASED_DISCOUNT
         },
@@ -908,6 +940,7 @@ export default {
                 const { status = false, data: order = {} } = resp.data || {};
                 if (status) {
                     this.order = order;
+                    this.order.COUPON_DISCOUNT = (this.order.COUPON_DISCOUNT || 0) + (this.order.TOTAL_PRODUCT_COUPON_DISCOUNT || 0);
                     this.order.ORDER_DATE = this.formatDateTime(this.order.ORDER_DATE, false);
                     if (this.order.SCHEDULE_DATE) this.order.SCHEDULE_DATE = this.formatDateTime(this.order.SCHEDULE_DATE, false);
                     if (this.order.COMPLETED_DATE) this.order.COMPLETED_DATE = this.formatDateTime(this.order.COMPLETED_DATE, false);
@@ -1179,44 +1212,127 @@ export default {
         isCodOrder() {
             return this.order.PAYMENT_GATEWAY === PAYMENT_GATEWAYS.COD;
         },
+        isCopOrder() {
+            return this.order.PAYMENT_GATEWAY === PAYMENT_GATEWAYS.COP;
+        },
         paymentMethodDisplay() {
             if (this.isCodOrder) {
                 return this.$t('cashOnDelivery');
-            }
-            if (this.order.PAYMENT_GATEWAY === PAYMENT_GATEWAYS.HYPERPAY) {
+            } else if (this.isCopOrder) {
+                return this.$t('payAtPickup');
+            }else if (this.order.PAYMENT_GATEWAY === PAYMENT_GATEWAYS.HYPERPAY) {
                 return this.$t('credit/debitCard');
             }
             return this.order.PAYMENT_GATEWAY;
         },
-        summary() {
-            const summaryItems = [...this.summaryItems.map(i => ({ ...i }))];
-            summaryItems[0].amount = this.order.ACTUAL_AMOUNT
-            summaryItems[1].amount = (this.order.VAT_AMOUNT + this.order.ACTUAL_AMOUNT)
-            summaryItems[2].amount = this.order.VAT_AMOUNT
-            summaryItems[3].amount = this.order.DISCOUNT_VALUE
-            summaryItems[4].amount = this.order.SHIPPING_CHARGES
-            // summaryItems[5].amount = this.order.FAST_SHIPPING_CHARGES;
 
-            // if (this.isDeliveryOrder()) {
-            //     if (this.order.TOTAL_DISTANCE > this.order.DELIVERY_BASE_DISTANCE) {
-            //         let deliveryAmount = this.order.SHIPPING_CHARGES;
-            //         const rem = this.order.TOTAL_DISTANCE - this.order.DELIVERY_BASE_DISTANCE;
-            //         const div = Math.ceil(rem / this.order.DELIVERY_EXTRA_DISTANCE_RATE);
-            //         deliveryAmount += div * this.order.DELIVERY_EXTRA_AMOUNT;
-            //         summaryItems[4].amount = deliveryAmount;
-            //     }
-            // }
-            if (!this.order.FAST_SHIPPING_CHARGES) summaryItems.splice(5, 1)
+     summary() {
+    const summaryItems = [...this.summaryItems.map(i => ({ ...i }))];
 
-            summaryItems.map(i => {
-                i.amount = this.formatProductPrice(i.amount);
-                return i;
-            })
+    const subtotalExclVat = Number(this.order.exclusiveVat) || 0;
+    const subtotalInclVat = Number(this.order.includingVat) || 0;
+    const totalVat = Number(this.order.totalVat) || 0;
+    const couponDiscount = Number(this.order.totalCouponDiscount) || 0;
+    const shippingCharges = Number(this.order.shippingCharges) || 0;
 
-            return summaryItems;
-        },
+    // Assign values according to your summaryItems order
+    summaryItems[0].amount = subtotalExclVat;      // Subtotal Excl VAT
+    summaryItems[1].amount = totalVat;      // Subtotal Incl VAT
+    summaryItems[2].amount = subtotalInclVat;             // Total VAT
+    summaryItems[3].amount = couponDiscount;       // Coupon
+    summaryItems[4].amount = shippingCharges;      // Shipping
+
+    // Remove coupon row if zero
+    if (!couponDiscount) {
+        const index = summaryItems.findIndex(i => i.title === 'Coupon Discount');
+        if (index !== -1) summaryItems.splice(index, 1);
+    }
+
+    // Remove fast shipping row if not exists (if you still have it)
+    if (!this.order.fastShippingCharges) {
+        summaryItems.splice(5, 1);
+    }
+
+    // Format amounts
+    return summaryItems.map(i => ({
+        ...i,
+        amount: this.formatProductPrice(i.amount)
+    }));
+}
+,
+
+
+
+        // summary() {
+        //     const summaryItems = [...this.summaryItems.map(i => ({ ...i }))];
+            
+        //     // Calculate subtotals from items (same as cart calculation)
+        //     // Price after offers but before coupon = TOTAL_PRICE + COUPON_DISCOUNT_APPLIED
+        //     let totalAmountExcelVat = 0;
+        //     let totalVatAmount = 0;
+            
+        //     if (this.order.ITEMS && this.order.ITEMS.length > 0) {
+        //         this.order.ITEMS.forEach((item) => {
+        //             // Price after offer but before coupon = Final price + coupon discount applied
+        //             const priceAfterOfferBeforeCoupon = (item.TOTAL_PRICE || 0) + (item.COUPON_DISCOUNT_APPLIED || 0);
+        //             const itemVatAmount = item.VAT_AMOUNT || 0;
+                    
+        //             // Add to totals (same calculation as cart)
+        //             totalAmountExcelVat += priceAfterOfferBeforeCoupon - itemVatAmount;
+        //             totalVatAmount += itemVatAmount;
+        //         });
+        //     } else {
+        //         // Fallback: use ACTUAL_AMOUNT if items not available
+        //         totalAmountExcelVat = this.order.ACTUAL_AMOUNT - this.order.VAT_AMOUNT;
+        //         totalVatAmount = this.order.VAT_AMOUNT;
+        //     }
+            
+        //     // Subtotal (Excel. VAT) = Price after offers, before coupon, without VAT
+        //     summaryItems[0].amount = totalAmountExcelVat;
+            
+        //     // Subtotal (Incl. VAT) = Price after offers, before coupon, with VAT
+        //     summaryItems[1].amount = totalVatAmount + totalAmountExcelVat;
+            
+        //     // Total VAT
+        //     summaryItems[2].amount = totalVatAmount;
+            
+        //     summaryItems[3].amount = this.order.COUPON_DISCOUNT;
+            
+        //     summaryItems[4].amount = this.order.SHIPPING_CHARGES
+        //     // summaryItems[5].amount = this.order.FAST_SHIPPING_CHARGES;
+
+        //     // if (this.isDeliveryOrder()) {
+        //     //     if (this.order.TOTAL_DISTANCE > this.order.DELIVERY_BASE_DISTANCE) {
+        //     //         let deliveryAmount = this.order.SHIPPING_CHARGES;
+        //     //         const rem = this.order.TOTAL_DISTANCE - this.order.DELIVERY_BASE_DISTANCE;
+        //     //         const div = Math.ceil(rem / this.order.DELIVERY_EXTRA_DISTANCE_RATE);
+        //     //         deliveryAmount += div * this.order.DELIVERY_EXTRA_AMOUNT;
+        //     //         summaryItems[4].amount = deliveryAmount;
+        //     //     }
+        //     // }
+        //     if (!this.order.FAST_SHIPPING_CHARGES) summaryItems.splice(5, 1)
+
+        //     // Hide coupon discount if it's 0
+        //     if (!this.order.COUPON_DISCOUNT) {
+        //         const couponIndex = summaryItems.findIndex(item => item.title === 'Coupon Discount');
+        //         if (couponIndex !== -1) {
+        //             summaryItems.splice(couponIndex, 1);
+        //         }
+        //     }
+
+        //     summaryItems.map(i => {
+        //         i.amount = this.formatProductPrice(i.amount);
+        //         return i;
+        //     })
+
+        //     return summaryItems;
+        // },
         showReviewBtn() {
-            return this.order && this.order.STATUS === ORDER_STATUSES.DELIVERED;
+            const statuses = [
+                ORDER_STATUSES.DELIVERED,
+                ORDER_STATUSES.PICKED,
+            ]
+            return this.order && statuses.includes(this.order.STATUS);
         }
     },
     beforeDestroy() {
@@ -1707,6 +1823,13 @@ export default {
                                 margin-top: 0.5em;
                                 width: 100%;
 
+                                .coupon-min-quantity-note {
+                                    font-size: 12px;
+                                    font-weight: 500;
+                                    color: #1e445c;
+                                    margin-bottom: 0.4em;
+                                }
+
                                 .field-container {
                                     width: 100%;
                                     display: flex;
@@ -1804,9 +1927,11 @@ export default {
                         font-weight: 400;
                         color: var(--theme-default);
                         display: flex;
+                        // gap: 4px;
 
                         .review-btn {
                             padding-right: 1rem;
+                            margin-inline: 10px;
 
                             button {
                                 width: 100px;
@@ -2245,6 +2370,36 @@ export default {
                             outline: none;
                             resize: none;
                             background: transparent;
+                            text-transform: capitalize;
+                        }
+                    }
+                }
+
+                .prescriptions-list {
+                    width: 100%;
+                    display: flex;
+                    gap: 1em;
+                    flex-wrap: wrap;
+                    background: #F9F9F9;
+                    border-radius: 8px;
+                    padding: 1em;
+
+                    .particular-prescription {
+                        width: 65px;
+                        height: 75px;
+                        position: relative;
+
+                        .presc-image {
+                            width: 100%;
+                            height: 100%;
+                            cursor: pointer;
+
+                            img {
+                                width: 100%;
+                                height: 100%;
+                                object-fit: cover;
+                                border-radius: 4px;
+                            }
                         }
                     }
                 }

@@ -165,9 +165,7 @@ export default {
         this.showOnlineConfirm = true;
         return;
       }
-      // console.log("Selected Clinic ID:", this.clinicId);
-      // console.log("Doctor ID:", this.doctorId);
-      // console.log("Selected Appointment Type:", this.selectedType);
+
       this.$emit("select", this.selectedType);
     },
     resetSelection() {

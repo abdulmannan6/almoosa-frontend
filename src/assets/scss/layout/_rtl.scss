@@ -5129,6 +5129,9 @@
     right: unset;
     left: 0;
   }
+  .otp-filled {
+    flex-direction: row-reverse;
+  }
 }
 
 /**=====================

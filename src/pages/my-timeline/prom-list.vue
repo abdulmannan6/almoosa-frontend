@@ -101,7 +101,6 @@ export default {
                 else if (previousRoute.name === "Discharge Patients") {
                     localStorage.setItem("route", "Discharge Patients");
                 } else {
-                    console.log("No specific previous route");
                 }
             }
             else {

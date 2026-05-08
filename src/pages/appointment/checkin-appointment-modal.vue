@@ -121,7 +121,6 @@ export default {
     },
   },
   mounted() {
-    // console.log("Appt. Data is:", this.status, this.status);
   },
 };
 </script>

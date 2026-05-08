@@ -17,7 +17,7 @@
         <div class="promotion-detail">
           <div class="promotion-detail-section">
             <div class="title">{{ $t("promotions.promotionTitle") }}</div>
-            <div class="value">{{ promotion.title }}</div>
+            <div class="value">{{ promotion[getLocaleKey("title")] }}</div>
           </div>
           <div class="promotion-detail-section">
             <div class="title">{{ $t("promotions.promotionCode") }}</div>
@@ -25,7 +25,7 @@
           </div>
           <div class="promotion-detail-section">
             <div class="title">{{ $t("discount") }}</div>
-            <div class="value direction-ltr">
+            <div class="value direction-rtl">
               <template v-if="promotion.discount_type === 'percentage'">
                 {{ promotion.discount }}%
               </template>
@@ -37,7 +37,7 @@
           </div>
           <div class="promotion-detail-section">
             <div class="title">{{ $t("promotions.promotionDetails") }}</div>
-            <div class="value">{{ promotion.details }}</div>
+            <div class="value">{{ promotion[getLocaleKey("details")] }}</div>
           </div>
           <div class="promotion-detail-section">
             <div class="title">{{ $t("promotions.promotionDateTime") }}</div>
@@ -64,7 +64,7 @@
             {{ $t("promotions.applied") }}
           </button>
         </template>
-        <button class="btn btn-tertiary" @click="navigateTo('Promotions')">
+        <button class="btn btn-tertiary" @click="navigateTo('Services Packages')">
           {{ $t("back") }}
         </button>
       </div>
@@ -129,15 +129,11 @@ export default {
             this.systemConfig = { ...data[0] };
 
             let config = JSON.parse(this.systemConfig.value);
-            console.log("Config is", config);
 
             if (config && config.currency) {
               this.light_symbol = config.currency.light_symbol;
               this.dark_symbol = config.currency.dark_symbol;
               this.default_symbol = config.currency.default_symbol;
-              console.log("Default Image is", this.default_symbol);
-              console.log("Light Image is", config.currency.light_symbol);
-              console.log("Dark Image is", config.currency.dark_symbol);
             }
           } else {
             this.failureToast(response.data.message);

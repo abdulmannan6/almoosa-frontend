@@ -27,6 +27,8 @@
     "proceedWithMRN": "رقم الملف",
     "proceedWithSaudiId": "رقم الهوية الوطنية",
     "proceedWithNationalId": "رقم الهوية الوطنية",
+    "proceedWithPhone": "رقم الهاتف",
+    "enterPhoneNumber": "أدخل رقم الهاتف",
     "proceedWithIqamaId": "رقم الإقامة",
     "enterLoginId": "ادخل الرقم المعرف",
     "enterMRN": "رقم الملف",
@@ -62,6 +64,7 @@
     "resetPasswordModalText": "تمت إعادة تعيين كلمة المرور بنجاح. يرجى تسجيل الدخول باستخدام كلمة المرور الجديدة"
   },
   "register": {
+    "phoneNumberLength": "أدخل رقم هاتف صحيح.",
     "modal": {
       "title": "تم التسجيل بنجاح",
       "text": "تم تسجيلك بنجاح، سيتم مراجعة طلبك و سوف نوافيكم بالمستجدات. في هذه الأثناء يمكنك الاستمتاع بالمزايا العامة على التطبيق.",
@@ -260,7 +263,9 @@
     "On-site Consultations": "موعد في العيادة",
     "Consultation": "طلب استشارة",
     "RRT Consultations": "فريق الاستجابة السريع",
+    "homeHealthCare": "الرعاية الصحية المنزلية",
     "Book a Consultation": "احجز استشارة",
+    "Packages & Promotions": "الباقات والعروض",
     "Schedule Booking": "جدولة حجز",
     "Check Symptoms": "فاحص الاعراض",
     "My Profile": "ملفي\nالشخصي",
@@ -399,7 +404,8 @@
     "consultation": "التشاور",
     "treatmentDate": "تاريخ العلاج",
     "treatmentType": "نوع العلاج",
-    "noComment": "لم يتم تقديم أي تعليق"
+    "noComment": "لم يتم تقديم أي تعليق",
+    "downloadAppointmentCard": "تحميل بطاقة الموعد"
   },
   "symptoms": {
     "symptom": "أعراض",
@@ -436,6 +442,7 @@
     "findMySpecialist": "ابحث عن الاختصاصي الخاص بي",
     "chooseLocation": "اختر الموقع",
     "searchSpeciality": "ابحث عن طبيبك باختيار التخصص الطبي",
+    "viewOnMap": "عرض على الخريطة",
     "error": {
       "location": "حدد الموقع أولاً",
       "speciality": "حدد التخصص أولا",
@@ -495,6 +502,7 @@
     "typefeedback": "اكتب ملاحظاتك هنا"
   },
   "promotions": {
+    "code": "كود",
     "title": "قائمة العروض الترويجية",
     "viewDetails": "عرض التفاصيل",
     "apply": "تطبيق العرض",
@@ -578,7 +586,7 @@
   },
   "bookAppointment": {
     "success": "تم حجز موعدك",
-    "info": "قدامك العافية! نشوفك على خير",
+    "info": "لتأكيد موعدك، أكمل عملية الدفع",
     "appointment": "نوع موعد",
     "onsite": "موعد في العيادة",
     "online": "موعد افتراضي",
@@ -669,8 +677,18 @@
   },
   "healthEducation": {
     "title": "التثقيف الطبي",
+    "articleDetails": "تفاصيل المقال",
     "viewDetails": "عرض التفاصيل",
-    "noData": "لا توجد بيانات تم تحميلها حتى الآن"
+    "viewArticles": "عرض المقالات",
+    "noData": "لا توجد بيانات تم تحميلها حتى الآن",
+    "viewSubFolders": "عرض المجلدات الفرعية",
+    "view": "عرض",
+    "articles": "المقالات",
+    "subFolders": "المجلدات الفرعية",
+    "folder": "مجلد",
+    "subFolder": "مجلد فرعي",
+    "article": "مقال",
+    "search": "ابحث بالعنوان أو المجلد أو المقال..."
   },
   "insurance": {
     "selectHospital": "اختر المستشفى",
@@ -763,9 +781,10 @@
     }
   },
   "servicesPackages": {
-    "title": "الباقات",
+    "title": "الباقات والعروض",
     "details": "حزمة من التفاصيل",
     "viewDetails": "عرض التفاصيل",
+    "clickToViewDetails": "انقر لعرض التفاصيل",
     "searchPlaceholder": "خدمة البحث",
     "packageTitle": "عنوان الباقة",
     "price": "سعر",
@@ -773,8 +792,14 @@
     "serviceDetails": "تفاصيل الخدمة",
     "subserviceDetails": "تفاصيل الخدمة الفرعية",
     "bookPackage": "حجز الباقة",
+    "tabPackages": "الباقات",
+    "tabPromotionCodes": "الرموز الترويجية",
+    "tabOffers": "العروض",
     "packageList": "جميع الباقات",
-    "bookedPackages": "باقاتي و خدماتي"
+    "bookedPackages": "باقاتي و خدماتي",
+    "offersComingSoon": "قريباً",
+    "packagesList": "قائمة الباقات",
+    "promotionsList": "قائمة العروض الترويجية"
   },
   "familyMembers": {
     "title": "أفراد عائلتك",
@@ -959,6 +984,7 @@
   "and": "و",
   "discount": "خصم",
   "cannotPayForTheAppointment": "لا يمكن الدفع للموعد قبل 30 دقيقة من وقت الموعد",
+  "appointmentPassedCannotPay": "لقد انتهى موعد الحجز بالفعل. لا يمكن إجراء الدفع للمواعيد السابقة",
   "accept": "يقبل",
   "service_and_packages_terms": "شروط الباقات",
   "tamaraValidation": "تمارا تقيد المدفوعات بين {min} و {max} ريال فقط",
@@ -1050,6 +1076,7 @@
   "buy-now": "اشترِ الآن",
   "description": "الوصف",
   "similar-products": "منتجات مشابهة",
+  "frequently-bought-together": "يُشترى معًا بشكل متكرر",
   "offers": "العروض",
   "free-shipping": "شحن مجاني",
   "add-more-products": "أضف المزيد من المنتجات",
@@ -1211,11 +1238,10 @@
   "cautionAndWarnings": "التحذيرات والتنبيهات",
   "productAddedToFavorites": "تمت إضافة المنتج إلى المفضلة",
   "productRemovedFromFavorites": "تمت إزالة المنتج من المفضلة",
-  "productStockFull": "لا يمكنك شراء أكثر من الكمية المتوفرة في المخزون",
-  "subTotalExcelVat": "المجموع الأجمالي (بدون ضريبة)",
-  "subTotalInclVat": "المجموع الأجمالي (شامل الضريبة)",
-  "totalVat": "إجمالي الضريبة",
-  "couponDiscount": "خصم القسيمة",
+  "subTotalExcelVat": "الإجمالي الفرعي (غير شامل ضريبة القيمة المضافة)",
+  "subTotalInclVat": "شامل ضريبة القيمة المضافة",
+  "totalVat": "+ ضريبة القيمة المضافة",
+  "couponDiscount": "– خصم القسيمة",
   "tologinyour": "لتسجيل الدخول إلى حسابك، أدخل البيانات المطلوبة",
   "Login": "تسجيل الدخول",
   "forgotPassword": "هل نسيت كلمة المرور؟",
@@ -1324,7 +1350,7 @@
   "enterState": "أدخل الولاية",
   "enterCountry": "أدخل الدولة",
   "addressMustBeWithinRadius": "عنوانك الحالي خارج نطاق التوصيل. يجب أن يكون العنوان ضمن نطاق {radius} كيلومتر من الصيدلية.",
-  "deliveryCharges": "رسوم التوصيل",
+  "deliveryCharges": "+ رسوم الشحن",
   "fastDeliveryCharges": "+ رسوم التوصيل السريع",
   "offerExpired": "انتهى العرض",
   "plsRemoveExpiredOfferToProceed": "يرجى إزالة العرض المنتهي للمتابعة",
@@ -1618,5 +1644,22 @@
   "removeUnavailableOffersToProceed": "يرجى إزالة العروض غير المتوفرة للمتابعة",
   "couponApplied":"تم تطبيق القسيمة",
   "couponRemoved":"تمت إزالة القسيمة",
-  "cannotApplyBothCoupons": "يمكن تطبيق كوبون واحد فقط في كل مرة، إما على مستوى السلة أو على مستوى المنتج"
+  "productCouponQtyBelowMin": "تتطلب هذه القسيمة وجود {min} على الأقل من هذا المنتج في سلتك. لديك حالياً {quantity}.",
+  "productCouponQtyAboveMax": "تنطبق هذه القسيمة على {max} كحد أقصى من هذا المنتج في سلتك. لديك حالياً {quantity}.",
+  "productCouponQtyRangeInvalid": "تنطبق هذه القسيمة فقط عندما تكون كمية هذا المنتج بين {min} و{max} (شاملاً). لديك حالياً {quantity}.",
+  "productCouponRemoveOnQuantityChange": "تغيير الكمية خارج الحد المسموح للقسيمة (الحد الأدنى {min}، الحد الأقصى {max}) سيزيل القسيمة المطبقة على هذا المنتج. هل تريد المتابعة؟",
+  "couponMinQuantity": "الحد الأدنى للكمية لتطبيق القسيمة: {min}",
+  "couponMinQuantityCard": "الحد الأدنى للكمية: {min}",
+  "cannotApplyBothCoupons": "يمكن تطبيق كوبون واحد فقط في كل مرة، إما على مستوى السلة أو على مستوى المنتج",
+  "applied":"مُطبَّق",
+  "systemGenrated":"تم إنشاء النظام",
+  "oneCouponCanBeAppliedAtOnce": "يمكن تطبيق قسيمة واحدة فقط في كل مرة",
+  "cancellation-reason":"سبب الإلغاء",
+  "couponExpiresInVTime": "تنتهي صلاحية القسيمة خلال {time}",
+  "orderCreatedSuccessfully": "تم إنشاء الطلب بنجاح",
+  "payAtPickup": "نقدا عند الاستلام",
+  "orderPlacedSuccessfully": "تم وضع الطلب بنجاح",
+  "placeOrder": "مكان النظام",
+  "admin": "مسؤل",
+  "cashOnDelivery":"نقدا عند التسليم"
 }

@@ -179,6 +179,7 @@ export default {
 .otp-filled {
   color: red;
   display: flex;
+  justify-content: start;
   gap: 1rem;
   :deep div {
     input {

@@ -92,8 +92,6 @@ export default {
     ]),
   },
   mounted() {
-    console.log("Speciality Id is", this.getBookingSelectedSpeciality.id);
-    console.log("Clinic Id is", this.getBookingClinic);
     this.setBookingDoctor(null);
     this.fetchDoctorList();
   },
@@ -127,13 +125,11 @@ export default {
           ? parseInt(this.getBookingDoctor.id)
           : null,
       };
-      // console.log("creating walk-in ticket data", payload);
 
       appointmentService.walkinTicketV1(payload).then(
         (response) => {
           if (response.data.status) {
             let data = response.data.data;
-            // Emit event to refresh ticket list
             this.$root.$emit("refresh-ticket-list", data);
             this.successToast(this.$t("queueSystem.tokenSuccess"));
             this.navigateTo("Ticket List");
@@ -157,7 +153,6 @@ export default {
       this.walkinTicket();
     },
     fetchDoctorList() {
-      console.log("speciality is:", this.getBookingSelectedSpeciality);
       let speciality = this.getBookingSelectedSpeciality.id;
       let clinic = this.getBookingClinic ? this.getBookingClinic.id : null;
       let method = "ONSITE";

@@ -107,7 +107,7 @@
 
         <div class="particular-menu" @click="goToCart()">
           <div class="menu-icon">
-            <span v-if="cartCount">{{ cartCount }}</span>
+            <span v-if="showCartCount">{{ cartCount }}</span>
             <img src="../../assets/images/header/white-cart.svg" alt="">
           </div>
           <div class="menu-text">
@@ -456,6 +456,9 @@ export default {
         return true;
       }
       return false;
+    },
+    showCartCount(){
+      return this.cartCount && !((this.$route.name === ROUTE_NAMES.ADD_TO_CART) && window.location.search.includes('productId'));
     }
   },
   methods: {

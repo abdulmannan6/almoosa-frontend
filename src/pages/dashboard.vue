@@ -86,7 +86,6 @@
               </div>
             </div>
             <div class="icon small-icon png-sizing">
-              <!-- <ovr-module-svg /> -->
               <img src="../assets/images/ovr-icon.png" alt="" />
             </div>
           </div>
@@ -105,6 +104,9 @@
               }"
               @click="toggleParent(module)"
             >
+              <div v-if="module.is_new" class="new-badge">
+                <new-badge-svg />
+              </div>
               <div class="title">{{ module.title }}</div>
               <div class="icon icon-width">
                 <img
@@ -262,25 +264,6 @@
                 <on-site-svg />
               </div>
             </div>
-            <!-- <div class="consultation-section--blocks--single large secondary flex-column-reverse"
-              @click="findASpecialist('online')"> -->
-            <!-- <div class="new-badge">
-                <new-badge-svg />
-              </div> -->
-            <!-- <div class="title">
-                {{ $t("modules.Remote Consultations") }}
-                <div class="sub-title">
-                  {{
-                    $t(
-                      "modules.description.Discover the best doctors in Almoosa Health Group"
-                    )
-                  }}
-                </div>
-              </div>
-              <div class="icon circle-shape">
-                <remote-consultation-svg />
-              </div>
-            </div> -->
             <div
               class="consultation-section--blocks--single large tertiary flex-column-reverse"
               @click="onSpotConsultation()"
@@ -299,25 +282,18 @@
                 <on-spot-svg />
               </div>
             </div>
-            <!-- <div
-              class="consultation-section--blocks--single large flex-column-reverse"
-              v-if="!getUserInfo.isDependent"
-              @click="onSpotConsultation()"
+
+            <div
+              class="consultation-section--blocks--single large secondary flex-column-reverse"
+              @click="homeHealthCare()"
             >
               <div class="title">
-                {{ $t("modules.Find Specialist") }}
-                <div class="sub-title">
-                  {{
-                    $t(
-                      "modules.description.Discover the best doctors in Almoosa Health Group"
-                    )
-                  }}
-                </div>
+                {{ $t("modules.homeHealthCare") }}
               </div>
-              <div class="icon">
-                <heart-checkup-svg />
+              <div class="icon circle-shape">
+                <home-healthcare-svg />
               </div>
-            </div> -->
+            </div>
           </div>
         </div>
       </div>
@@ -351,7 +327,6 @@
             </div>
           </template>
 
-          <!-- Parent Modules -->
           <div
             v-for="module in filteredModules"
             :key="'module-' + module.id"
@@ -364,6 +339,9 @@
             }"
             @click="toggleParent(module)"
           >
+            <div v-if="module.is_new" class="new-badge">
+              <new-badge-svg />
+            </div>
             <div class="title">{{ module.title }}</div>
             <div class="icon icon-width">
               <img
@@ -374,40 +352,6 @@
             </div>
           </div>
         </div>
-
-        <!-- Render children outside the parent -->
-        <!-- <div
-          v-if="openParentId && getOpenParentChildren.length"
-          class="flex mt-3 "
-        >
-          <hr />
-          <div class="sub-module-title">
-            <i class="fa fa-solid fa-folder"></i>
-            {{
-              $t(
-                "modules.submodules"
-              )
-            }}
-          </div>
-
-          <div class="children-section consultation-section--blocks mt-2">
-            <div
-              v-for="child in getOpenParentChildren"
-              :key="'child-' + child.id"
-              class="consultation-section--blocks--single child-module"
-              @click="onChildClick(child)"
-            >
-              <div class="title">{{ child.title }}</div>
-              <div class="icon icon-width">
-                <img
-                  v-if="child.icon"
-                  :src="child.icon"
-                  class="dashboard-icon"
-                />
-              </div>
-            </div>
-          </div>
-        </div> -->
       </div>
     </template>
     <queue-system-modal />
@@ -524,29 +468,17 @@ export default {
           link: "Medical File",
           unique: true,
         },
-        // {
-        //   text: "Remote Consultations",
-        //   icon: "remote-consultation-svg",
-        //   link: "remote-consultations"
-        // },
-
         {
           text: "Health Education",
           icon: "atom-svg",
           link: "Health Education",
         },
         {
-          text: "Packages",
+          text: "Packages & Promotions",
           icon: "briefcase-svg",
           link: "Services Packages",
         },
 
-        {
-          text: "Home HealthCare",
-          icon: "home-healthcare-svg",
-          link: "Find Specialist",
-          param: { method: "home-healthcare" },
-        },
         {
           text: "View Family Member",
           icon: "family-svg",
@@ -558,9 +490,10 @@ export default {
           link: "Find A Specialist",
         },
         {
-          text: "View Promotions",
-          icon: "promotions-svg",
-          link: "Promotions",
+          text: "Home HealthCare",
+          icon: "home-healthcare-svg",
+          link: "Find Specialist",
+          param: { method: "home-healthcare" },
         },
         {
           text: "Check Symptoms",
@@ -605,11 +538,6 @@ export default {
           dependentComponents: true,
           show: false,
         },
-        // {
-        //   text: "Al Moosa Pharmacy",
-        //   icon: "pharmacy-svg",
-        //   link: "Pharmacy Dashboard",
-        // },
       ],
       todayAppointments: null,
       swiperOption: {
@@ -628,8 +556,8 @@ export default {
       ticketData: null,
       babyCamConfig: null,
       openConsultDialog: false,
-      modulesList: [], 
-      openParentId: null, 
+      modulesList: [],
+      openParentId: null,
     };
   },
   mounted() {
@@ -649,13 +577,11 @@ export default {
     if (localStorage.getItem("route")) {
       localStorage.removeItem("route");
     } else {
-      console.log("No route found in localStorage");
     }
     this.fetchBabyCamConfig();
     if (localStorage.getItem("route")) {
       localStorage.removeItem("route");
     } else {
-      console.log("No route found in localStorage");
     }
     this.fetchCompletedAppointments();
   },
@@ -668,17 +594,15 @@ export default {
     },
     filteredModules() {
       return this.modulesList.filter((module) => {
-        if (!module.is_visible) return false; 
+        if (!module.is_visible) return false;
 
         if (this.isDoctor) {
           return (
-            module.portal_type === "DOCTOR" ||
-            module.portal_type === "BOTH"
+            module.portal_type === "DOCTOR" || module.portal_type === "BOTH"
           );
         } else {
           return (
-            module.portal_type === "PATIENT" ||
-            module.portal_type === "BOTH"
+            module.portal_type === "PATIENT" || module.portal_type === "BOTH"
           );
         }
       });
@@ -730,6 +654,7 @@ export default {
           title: this.$i18n.locale === "ar" ? module.name_ar : module.name,
           url: module.url,
           portal_type: module.portal_type,
+          is_new: !!module.is_new,
           is_visible: module.is_visible,
           icon: module.icon.path ? this.getImageUrl(module.icon) : null,
           children:
@@ -739,6 +664,7 @@ export default {
               url: child.url,
               is_visible: child.is_visible,
               icon: child.icon.path ? this.getImageUrl(child.icon) : null,
+              is_new: !!child.is_new,
             })) || [],
         }));
     },
@@ -746,7 +672,6 @@ export default {
       if (module.children && module.children.length) {
         this.setSubModules(module.children);
 
-        console.log(module);
         this.$router.push({ name: "Sub Module" });
       } else {
         this.loadIframe(module.url);
@@ -844,6 +769,9 @@ export default {
     onSpotConsultation() {
       this.navigateTo("OnSpot Lobby");
     },
+    homeHealthCare() {
+      this.navigateTo("Find Specialist", { method: "home-healthcare" });
+    },
     findASpecialist(type) {
       this.navigateTo("Find Specialist", { method: type });
     },
@@ -854,7 +782,6 @@ export default {
         (res) => {
           if (res.data.status && res.data.data.items.length) {
             this.completedAppointments = res.data.data.items;
-            console.log("API response data:", res.data);
 
             const firstItem = this.completedAppointments[0];
             const doctorRatingPayload = {
@@ -1002,7 +929,6 @@ export default {
           }
         },
         (error) => {
-          // this.openQueueSystemModal();
           if (!this.isAPIAborted(error))
             this.failureToast(
               error.response &&

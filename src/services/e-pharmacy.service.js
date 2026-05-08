@@ -9,6 +9,7 @@ export const EPharmacyService = {
   toggleFavoriteProduct,
   getSymptoms,
   getRelatedProducts,
+  getFrequentlyBoughtTogether,
   getProducts,
   getProductById,
   getCart,
@@ -61,7 +62,8 @@ export const EPharmacyService = {
   getProductReviews,
   hyperpayPaymentVerify,
   applyCoupon,
-  removeCoupon
+  removeCoupon,
+  getCartCoupon
 }
 
 
@@ -142,6 +144,13 @@ function getRelatedProducts(id, query = '') {
   })
 }
 
+function getFrequentlyBoughtTogether(id, query = '') {
+  return axios({
+    method: apiPath.ePharmacy.getFrequentlyBoughtTogether(id, query).method,
+    url: apiPath.ePharmacy.getFrequentlyBoughtTogether(id, query).url
+  })
+}
+
 
 function toggleFavoriteProduct(id) {
   return axios({
@@ -181,10 +190,11 @@ function updateCart(id, data) {
   })
 }
 
-function removeFromCart(id) {
+function removeFromCart(id, data) {
   return axios({
     method: apiPath.ePharmacy.removeFromCart(id).method,
-    url: apiPath.ePharmacy.removeFromCart(id).url
+    url: apiPath.ePharmacy.removeFromCart(id).url,
+    data
   })
 }
 
@@ -210,10 +220,10 @@ function getMyDistanceFromPharmacy(data) {
   })
 }
 
-function validateCoupon(code) {
+function validateCoupon(code, query) {
   return axios({
-    method: apiPath.ePharmacy.validateCoupon(code).method,
-    url: apiPath.ePharmacy.validateCoupon(code).url
+    method: apiPath.ePharmacy.validateCoupon(code, query).method,
+    url: apiPath.ePharmacy.validateCoupon(code, query).url
   })
 }
 
@@ -500,5 +510,12 @@ function removeCoupon(data) {
     method: apiPath.ePharmacy.removeCoupon().method,
     url: apiPath.ePharmacy.removeCoupon().url,
     data
+  });
+}
+
+function getCartCoupon(query = ''){
+    return axios({
+    method: apiPath.ePharmacy.getCartCoupon(query).method,
+    url: apiPath.ePharmacy.getCartCoupon(query).url,
   });
 }

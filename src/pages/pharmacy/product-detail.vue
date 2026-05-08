@@ -75,6 +75,9 @@
                 </button>
               </div>
             </div>
+             <div class="coupon-min-quantity" v-if="couponMinQtyDisplay !== null">
+              {{ $t("couponMinQuantity", { min: couponMinQtyDisplay }) }}
+            </div>
             <div class="brand-info" v-if="showBrand()">
               <span class="brand-title"> {{ $t("brand") }}: </span>
               <span class="brand-name">
@@ -176,17 +179,21 @@
       </div>
       <div class="customer-reviews" v-if="reviews.length">
         <div class="reviews-header">
-          <h2 class="reviews-title">
+          <!-- <h2 class="reviews-title">
             {{ $t("customerReview") }}
-          </h2>
+          </h2> -->
 
           <div class="reviews-rating">
             <star-rating :rating="product.PRODUCT_AVG_RATING" :read-only="true" :increment="0.1" :star-size="20"
               :show-rating="false" active-color="#55b047" />
 
             <span class="rating-number">{{ formatProductPriceToOne(product.PRODUCT_AVG_RATING) }}</span>
-            <span class="rating-count">({{ product.PRODUCT_TOTAL_RATINGS }})</span>
+            <!-- <span class="rating-count">({{ product.PRODUCT_TOTAL_RATINGS }})</span> -->
           </div>
+
+          <span class="reviews-heading">
+            {{ $t('reviewsVCount', {count: product.PRODUCT_TOTAL_RATINGS}) }}
+          </span>
         </div>
 
 
@@ -214,7 +221,7 @@
       </div>
 
       <div class="product-section"
-        v-if="(relatedProducts && relatedProducts.length) || (similarProducts && similarProducts.length) || isLoading">
+        v-if="(relatedProducts && relatedProducts.length) || (similarProducts && similarProducts.length) || (frequentlyBoughtTogetherProducts && frequentlyBoughtTogetherProducts.length) || isLoading">
         <div class="section-header">
           <!-- <div class="header-left">
             <span v-if="!isOfMedicationsCategory()">
@@ -246,6 +253,22 @@
               <ProductCard :product="product" />
             </div>
           </div>
+          <div class="header-left" v-if="frequentlyBoughtTogetherProducts && frequentlyBoughtTogetherProducts.length">
+            <span>{{ $t('frequently-bought-together') }}</span>
+          </div>
+          <div class="products-wrapper" :class="{ short: frequentlyBoughtTogetherProducts && frequentlyBoughtTogetherProducts.length < 5 }"
+            v-if="frequentlyBoughtTogetherProducts && frequentlyBoughtTogetherProducts.length">
+            <div class="particular-product" v-for="(product, index) of frequentlyBoughtTogetherProducts"
+              :key="product.PRODUCT_ID || index">
+              <ProductCard :product="product" />
+            </div>
+          </div>
+          <button class="view-all-btn" v-if="showFbtSeeAllButton" @click="seeAllFrequentlyBoughtTogetherProducts">
+            {{ $t('viewAll') }}
+          </button>
+          <button class="view-all-btn" v-if="showFbtLoadMoreButton" @click="loadMoreFrequentlyBoughtTogetherProducts">
+            {{ $t('loadMore') }}
+          </button>
           <div class="products-wrapper" v-if="isLoading && !(similarProducts && similarProducts.length)">
             <div class="particular-product" v-for="product of shimmerProducts" :key="product">
               <ShimmerProductCard />
@@ -273,7 +296,14 @@
 import ProductCard from "../../components/pharmacy/product-card.vue";
 import { mapActions, mapGetters } from "vuex";
 import { EPharmacyService, userService } from "../../services";
-import { APP_LANGUAGES, DELIVERY_TYPES, OFFER_TYPES } from "../../constants/epharmacy";
+import {
+  APP_LANGUAGES,
+  DELIVERY_TYPES,
+  OFFER_TYPES,
+  ROUTE_NAMES,
+  getCouponMinProductQuantityForDisplay,
+  isProductCouponApplicableForListing,
+} from "../../constants/epharmacy";
 import ShimmerProductCard from "../../components/pharmacy/shimmer-product-card.vue";
 import OfferBranches from "../../components/pharmacy/dialogs/offer-branches.vue";
 import StarRating from 'vue-star-rating'
@@ -323,6 +353,14 @@ export default {
       product: {},
       isLoading: false,
       similarProducts: [],
+      frequentlyBoughtTogetherProducts: [],
+      fbtPagination: {
+        page: 1,
+        totalPages: 1,
+        totalRecords: 0,
+        perPage: 6,
+      },
+      isFbtSeeAllMode: false,
       shimmerProducts: [1, 2, 3, 4, 5, 6],
       showBranchesPopup: false,
       cartTimeout: null,
@@ -437,8 +475,9 @@ export default {
         if (!this.product.CART_COUNT || this.product.CART_COUNT === 0) {
           this.increaseProductQuantity(true, true);
         } else {
+          this.$router.push({name: ROUTE_NAMES.ADD_TO_CART});
           // Already has quantity, just go to cart
-          this.goToCartPage(this.product.PRODUCT_ID);
+          // this.goToCartPage(this.product.PRODUCT_ID);
         }
 
       }
@@ -674,6 +713,57 @@ export default {
           this.isLoading = false;
         });
     },
+    getFrequentlyBoughtTogetherProducts() {
+      this.fetchFrequentlyBoughtTogetherProducts(false);
+    },
+    appendPaginationQuery(query, page, perPage) {
+      const baseQuery = query || '';
+      const separator = baseQuery.indexOf('?') > -1 ? '&' : '?';
+      return `${baseQuery}${separator}page=${page}&perPage=${perPage}`;
+    },
+    fetchFrequentlyBoughtTogetherProducts(append = false) {
+      const targetPage = append ? this.fbtPagination.page + 1 : 1;
+      const query = this.appendPaginationQuery(
+        this.getPersonalizeQuery(),
+        targetPage,
+        this.fbtPagination.perPage,
+      );
+
+      EPharmacyService.getFrequentlyBoughtTogether(this.productId, query)
+        .then((resp) => {
+          const payload = (resp && resp.data && resp.data.data) ? resp.data.data : {};
+          const items = Array.isArray(payload.frequentlyBoughtTogether)
+            ? payload.frequentlyBoughtTogether
+            : [];
+
+          this.fbtPagination.page = Number(payload.page || targetPage);
+          this.fbtPagination.totalPages = Number(payload.totalPages || 1);
+          this.fbtPagination.totalRecords = Number(payload.total_records || items.length || 0);
+
+          this.frequentlyBoughtTogetherProducts = append
+            ? [...this.frequentlyBoughtTogetherProducts, ...items]
+            : items;
+        })
+        .catch(() => {
+          if (!append) {
+            this.frequentlyBoughtTogetherProducts = [];
+            this.fbtPagination.page = 1;
+            this.fbtPagination.totalPages = 1;
+            this.fbtPagination.totalRecords = 0;
+          }
+        });
+    },
+    seeAllFrequentlyBoughtTogetherProducts() {
+      this.isFbtSeeAllMode = true;
+      this.fbtPagination.page = 1;
+      this.fbtPagination.totalPages = 1;
+      this.fbtPagination.totalRecords = 0;
+      this.fbtPagination.perPage = 20;
+      this.fetchFrequentlyBoughtTogetherProducts(false);
+    },
+    loadMoreFrequentlyBoughtTogetherProducts() {
+      this.fetchFrequentlyBoughtTogetherProducts(true);
+    },
 
     // getRelatedProducts() {
     //   this.isLoading = true;
@@ -883,6 +973,25 @@ export default {
   },
   computed: {
     ...mapGetters('pharmacy', ['orderMode', 'userLocation', 'deliveryBranch', 'deliveryAddress']),
+    showFbtSeeAllButton() {
+      return (
+        !this.isFbtSeeAllMode &&
+        this.fbtPagination.totalRecords > 6 &&
+        this.frequentlyBoughtTogetherProducts.length > 0
+      );
+    },
+    showFbtLoadMoreButton() {
+      return (
+        this.isFbtSeeAllMode &&
+        this.fbtPagination.page < this.fbtPagination.totalPages
+      );
+    },
+      couponMinQtyDisplay() {
+      if (!this.product || !isProductCouponApplicableForListing(this.product)) {
+        return null;
+      }
+      return getCouponMinProductQuantityForDisplay(this.product);
+    },
     productsData() {
       return this.product.status === "pre-order"
         ? this.pre_order_products
@@ -973,14 +1082,20 @@ export default {
     "$route.query"(query) {
       this.product = {};
       this.productId = query.id;
+      this.isFbtSeeAllMode = false;
+      this.fbtPagination = { page: 1, totalPages: 1, totalRecords: 0, perPage: 6 };
       this.getProductDetail();
       this.getRelatedProducts();
+      this.getFrequentlyBoughtTogetherProducts();
       if (userService.isAuthenticatedUser()) this.viewProductDetail();
     },
     refreshGroup() {
       this.product = {};
+      this.isFbtSeeAllMode = false;
+      this.fbtPagination = { page: 1, totalPages: 1, totalRecords: 0, perPage: 6 };
       this.getProductDetail();
       this.getRelatedProducts();
+      this.getFrequentlyBoughtTogetherProducts();
     }
   },
   mounted() {
@@ -992,6 +1107,7 @@ export default {
     }
     this.getProductDetail();
     this.getRelatedProducts();
+    this.getFrequentlyBoughtTogetherProducts();
     this.getProductReviews();
   },
 };
@@ -1320,6 +1436,15 @@ export default {
             color: white;
           }
         }
+      }
+
+       .coupon-min-quantity {
+        font-size: 14px;
+        font-weight: 500;
+        color: #1e445c;
+        padding: 0 1em;
+        margin-top: 0.35em;
+        line-height: 1.4;
       }
 
       .brand-info {
@@ -1799,6 +1924,17 @@ export default {
     display: flex;
     flex-direction: column;
     gap: 1em;
+
+    .view-all-btn {
+      align-self: center;
+      padding: 10px 24px;
+      background-color: transparent;
+      border: none;
+      color: #56B654;
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+    }
 
     .section-header {
       width: 100%;

@@ -113,15 +113,11 @@ export default {
     };
   },
   watch: {
-    // $route: function (val) {
-    //   this.activeTab = val.params.method;
-    // },
+
   },
   mounted() {
     this.getAppointments();
-    // this.checkScreenOffset();
     this.setSelectedAppointment(null);
-    // this.activeTab = this.$route.params.method == "online" ? 0 : 1;
   },
   computed: {
     ...mapGetters("appointment", ["getSelectedAppointment"]),
@@ -138,28 +134,16 @@ export default {
   },
   methods: {
     ...mapActions("appointment", ["setSelectedAppointment"]),
-    // checkScreenOffset() {
-    //   let appointment = this.getSelectedAppointment;
-    //   if (appointment) {
-    //     this.activeTab = appointment.type == "onsite" ? 1 : 0;
-    //   }
-    // },
-    // setActiveTab(x) {
-    //   this.navigateTo("Queue Appointment", {
-    //     method: x ? "onsite" : "online",
-    //   });
-    // },
+
     appointmentTicket() {
       let payload = {
         type: "A",
         appointment_id: this.getSelectedAppointment.id,
       };
-      // console.log("creating walk-in ticket data", payload);
       appointmentService.appointmentTicketV1(payload).then(
         (response) => {
           if (response.data.status) {
             let data = response.data.data;
-            // console.log(" appointment ticket data in response is: ", data);
             this.$root.$emit("refresh-ticket-list", data);
             this.successToast(this.$t("queueSystem.tokenSuccess"));
             this.navigateTo("Ticket List");
@@ -179,7 +163,6 @@ export default {
     },
     viewDetails(appointment) {
       this.setSelectedAppointment(appointment);
-      // console.log("selected apppointment id is", this.getSelectedAppointment);
       this.appointmentTicket();
     },
     getStatusClass(status) {
@@ -203,24 +186,12 @@ export default {
       return "";
     },
     getAppointments() {
-      // let userIdQueryParam = this.isDoctor
-      //   ? "doctor_id=" + this.getUserInfo.id
-      //   : "patient_id=" + this.getUserInfo.mrn_number;
+
       let query = "?type=onsite";
       appointmentService.getQueueAppointemnts(query).then(
         (response) => {
           if (response.data.status) {
-            // let data = response.data.data.items;
             this.allAppointments = response.data.data.items || [];
-            // data.forEach((item) => {
-            //   if (item.type.toLowerCase() == "onsite") {
-            //     this.onsiteAppointments.push(item);
-            //   } else {
-            //     this.virtualAppointments.push(item);
-            //   }
-            // });
-            // this.totalOnsiteAppointments = this.onsiteAppointments;
-            // this.totalVirtualAppointments = this.virtualAppointments;
           } else {
             this.failureToast(response.data.messsage);
           }

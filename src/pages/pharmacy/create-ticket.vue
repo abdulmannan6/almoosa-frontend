@@ -134,6 +134,7 @@ export default {
             }
         },
         onSubmit() {
+             this.isLoading = true;
             if(this.isOrderTicket){
                 if(!this.formData.BRANCH_ID){
                     this.openDeliveryDialog();
@@ -162,9 +163,11 @@ export default {
             EPharmacyService.createSupportTicket(body).then((resp) => {
                 const { status = false } = resp.data || {};
                 if (status) {
+                    this.isLoading = false;
                     this.successToast(this.$t('ticketCreatedSuccessfully'));
                     this.onClose(true);
                 } else {
+                    this.isLoading = false;
                     this.warningToast(this.$t('somethingWentWrong') || 'Something went wrong');
                 }
             }).catch((error) => {

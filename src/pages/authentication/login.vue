@@ -153,6 +153,16 @@ export default {
           minLength: constants.validation.mrn.min,
           maxLength: constants.validation.mrn.max,
         },
+        {
+          value: 10,
+          text: "proceedWithPhone",
+          method: "phone_number",
+          placeholder: "enterPhoneNumber",
+          type: constants.loginByPassword,
+          errorKey: "phoneNumber",
+          minLength: constants.validation.phone.min,
+          maxLength: constants.validation.phone.max,
+        },
       ],
     };
   },
@@ -233,7 +243,6 @@ export default {
         type: this.selectedItem.type,
       };
 
-      // showing loader beca
       this.setLoadingState(true);
       await this.setFCMToken();
       const fcm_token = userService.getFCMToken();
@@ -308,7 +317,7 @@ export default {
           this.failureToast(response.data.message);
         }
       } catch (error) {
-        console.log(error);
+        console.error(error);
         if (!this.isAPIAborted(error)) {
           this.failureToast(error.response && error.response.data.message);
         }
