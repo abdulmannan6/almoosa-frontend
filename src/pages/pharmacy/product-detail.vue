@@ -91,12 +91,16 @@
             </div>
 
             <div class="price-info" v-if="!isOutOfStock()">
+              <div class="vat-label" v-if="hasProductVat()">
+                {{ $t("inclVat") }}
+              </div>
               <div class="price-wrapper">
               <div class="price " v-if="shouldShowOfferPrice()">
                 <span dir="ltr"><img src="../../assets/images/pharmacy/riyal-green.svg" /> {{
                   formatProductPrice(priceWithDiscount) }}</span>
               </div>
-              <div class="price obselete" v-if="shouldShowOriginalPrice()">
+              <div class="price obselete"
+                v-if="shouldShowOriginalPrice() && (!shouldShowOfferPrice() || formatProductPrice(priceWithoutDiscount) !== formatProductPrice(priceWithDiscount))">
                 {{ formatProductPrice(priceWithoutDiscount) }}
               </div>
               </div>
@@ -174,6 +178,9 @@
                     description.answer_en || $t('noContentFound'),
                     description.answer_ar || $t('noContentFound')
                   )"></span>
+                  
+                  <!-- Debug: Show actual text length -->
+                  <!-- {{ getLangSpecifiedString(description.answer_en, description.answer_ar).length }} -->
                   
                   <span 
                     v-if="getDescriptionLength(description) > 200"
@@ -850,6 +857,20 @@ export default {
     isPreOrderItem() {
       return this.product.PRODUCT_IS_PRE_ORDER_ITEM
     },
+    getPositiveAmount(amount) {
+      return amount >= 0 ? +amount : 0;
+    },
+    getVatRate(percentage = this.product.STOCK_VAT_PERCENTAGE || this.product.VAT_PERCENTAGE) {
+      return percentage ? +percentage / 100 : 0;
+    },
+    addVat(amount, percentage = this.product.STOCK_VAT_PERCENTAGE || this.product.VAT_PERCENTAGE) {
+      const price = this.getPositiveAmount(amount);
+      return price + (price * this.getVatRate(percentage));
+    },
+    getPriceWithoutVat(amount, percentage = this.product.STOCK_VAT_PERCENTAGE || this.product.VAT_PERCENTAGE) {
+      const vatRate = this.getVatRate(percentage);
+      return vatRate ? this.getPositiveAmount(amount) / (1 + vatRate) : this.getPositiveAmount(amount);
+    },
     onComponentMounted() {
       if (this.isBundleOffer()) {
         this.product.CART_ID = this.product.CART_ID || this.product.COMBO_CART_ID;
@@ -878,8 +899,8 @@ export default {
       this.product.ORIGINAL_PRODUCT_STOCK_QUANTITY = this.product.STOCK_QUANTITY;
       this.product.ORIGINAL_FREE_PRODUCT_STOCK_QUANTITY = this.product.FREE_PRODUCT_STOCK_QUANTITY;
       if (!this.isBundleOffer()) this.product.STOCK_QUANTITY -= this.product.CART_COUNT || 0
-      const price = this.product.STOCK_SELLING_PRICE || 0;
-      this.product['PRICE_WITHOUT_DISCOUNT'] = price;
+      const price = this.getPositiveAmount(this.product.STOCK_SELLING_PRICE || 0);
+      this.product['PRICE_WITHOUT_DISCOUNT'] = this.addVat(price);
       this.product['PRICE_WITH_DISCOUNT'] = price;
       if (this.isOfferProduct()) {
         if (this.product.OFFER_TYPE === OFFER_TYPES.FLAT_DISCOUNT) {
@@ -890,6 +911,7 @@ export default {
           }
         }
       }
+      this.product['PRICE_WITH_DISCOUNT'] = this.addVat(this.getPositiveAmount(this.product.PRICE_WITH_DISCOUNT));
 
       if (this.isBundleOffer()) {
         this.product.CART_COUNT = this.product.CART_COUNT || this.product.COMBO_CART_COUNT || 0;
@@ -905,8 +927,18 @@ export default {
 
         freeProductDiscountedAmount = freeProductDiscountedAmount >= 0 ? freeProductDiscountedAmount : 0
 
-        this.product.PRICE_WITHOUT_DISCOUNT = buyProductAmount + freeProductWithoutDiscountAmount;
-        this.product.PRICE_WITH_DISCOUNT = buyProductAmount + freeProductDiscountedAmount;
+        const buyProductAmountWithVat = this.addVat(buyProductAmount);
+        const freeProductWithoutDiscountAmountWithVat = this.addVat(
+          freeProductWithoutDiscountAmount,
+          this.product.FREE_PRODUCT_STOCK_VAT_PERCENTAGE
+        );
+        const freeProductDiscountedAmountWithVat = this.addVat(
+          freeProductDiscountedAmount,
+          this.product.FREE_PRODUCT_STOCK_VAT_PERCENTAGE
+        );
+
+        this.product.PRICE_WITHOUT_DISCOUNT = buyProductAmountWithVat + freeProductWithoutDiscountAmountWithVat;
+        this.product.PRICE_WITH_DISCOUNT = buyProductAmountWithVat + freeProductDiscountedAmountWithVat;
 
         for (let i = 0; i < this.product.CART_COUNT; i++) {
           let buyQuantityToDecrease = this.product.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY;
@@ -925,13 +957,13 @@ export default {
 
       // Calculate coupon price if coupon exists
       if (this.hasCoupon()) {
-        let couponPrice = this.product.PRICE_WITH_DISCOUNT;
+        let couponPrice = this.getPriceWithoutVat(this.product.PRICE_WITH_DISCOUNT);
         if (this.product.COUPON_TYPE === 'percentage') {
-          couponPrice -= (this.product.COUPON_DISCOUNT / 100) * this.product.PRICE_WITH_DISCOUNT;
+          couponPrice -= (this.product.COUPON_DISCOUNT / 100) * couponPrice;
         } else {
           couponPrice -= this.product.COUPON_DISCOUNT || 0;
         }
-        this.product['PRICE_AFTER_COUPON'] = couponPrice >= 0 ? couponPrice : 0;
+        this.product['PRICE_AFTER_COUPON'] = this.addVat(this.getPositiveAmount(couponPrice));
       } else {
         this.product['PRICE_AFTER_COUPON'] = null;
       }
@@ -971,6 +1003,11 @@ export default {
       return this.product.PRICE_AFTER_COUPON !== undefined &&
         this.product.PRICE_AFTER_COUPON !== null &&
         this.product.PRICE_AFTER_COUPON < this.product.PRICE_WITH_DISCOUNT;
+    },
+    hasProductVat() {
+      return +this.product.STOCK_VAT_PERCENTAGE > 0 ||
+        +this.product.FREE_PRODUCT_STOCK_VAT_PERCENTAGE > 0 ||
+        +this.product.VAT_PERCENTAGE > 0;
     },
     getFinalPrice() {
       // Priority: Coupon price > Offer discounted price > Original price
@@ -1508,6 +1545,14 @@ export default {
         display: flex;
         gap: 1em;
         flex-direction: column;
+
+        .vat-label {
+          color: #1e445c;
+          font-size: 16px;
+          font-weight: 400;
+          line-height: 1;
+          padding: 0 8px;
+        }
 
         .price-wrapper {
           display: flex;
