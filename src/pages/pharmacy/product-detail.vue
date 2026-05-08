@@ -75,6 +75,9 @@
                 </button>
               </div>
             </div>
+            <div class="coupon-min-quantity" v-if="couponMinQtyDisplay !== null">
+              {{ $t("couponMinQuantity", { min: couponMinQtyDisplay }) }}
+            </div>
             <div class="brand-info" v-if="showBrand()">
               <span class="brand-title"> {{ $t("brand") }}: </span>
               <span class="brand-name">
@@ -88,12 +91,16 @@
             </div>
 
             <div class="price-info" v-if="!isOutOfStock()">
+              <div class="vat-label" v-if="hasProductVat()">
+                {{ $t("inclVat") }}
+              </div>
               <div class="price-wrapper">
               <div class="price " v-if="shouldShowOfferPrice()">
                 <span dir="ltr"><img src="../../assets/images/pharmacy/riyal-green.svg" /> {{
                   formatProductPrice(priceWithDiscount) }}</span>
               </div>
-              <div class="price obselete" v-if="shouldShowOriginalPrice()">
+              <div class="price obselete"
+                v-if="shouldShowOriginalPrice() && (!shouldShowOfferPrice() || formatProductPrice(priceWithoutDiscount) !== formatProductPrice(priceWithDiscount))">
                 {{ formatProductPrice(priceWithoutDiscount) }}
               </div>
               </div>
@@ -165,10 +172,24 @@
                 </div>
               </div>
               <div class="answer-part" :ref="`description_${index}`" :class="{ opened: description.isOpened }">
-                <div class="w200" v-html="getLangSpecifiedString(
-                  description.answer_en || $t('noContentFound'),
-                  description.answer_ar || $t('noContentFound')
-                )"></div>
+                <div class="w200">
+                  <span v-if="!description.isExpanded" v-html="getTruncatedText(getDescriptionText(description))"></span>
+                  <span v-else v-html="getLangSpecifiedString(
+                    description.answer_en || $t('noContentFound'),
+                    description.answer_ar || $t('noContentFound')
+                  )"></span>
+                  
+                  <!-- Debug: Show actual text length -->
+                  <!-- {{ getLangSpecifiedString(description.answer_en, description.answer_ar).length }} -->
+                  
+                  <span 
+                    v-if="getDescriptionLength(description) > 200"
+                    class="read-more-toggle" 
+                    @click="toggleDescriptionExpanded(index)"
+                  >
+                    {{ description.isExpanded ? $t('readLess') : $t('readMore') }}
+                  </span>
+                </div>
               </div>
             </div>
           </template>
@@ -176,17 +197,21 @@
       </div>
       <div class="customer-reviews" v-if="reviews.length">
         <div class="reviews-header">
-          <h2 class="reviews-title">
+          <!-- <h2 class="reviews-title">
             {{ $t("customerReview") }}
-          </h2>
+          </h2> -->
 
           <div class="reviews-rating">
             <star-rating :rating="product.PRODUCT_AVG_RATING" :read-only="true" :increment="0.1" :star-size="20"
               :show-rating="false" active-color="#55b047" />
 
             <span class="rating-number">{{ formatProductPriceToOne(product.PRODUCT_AVG_RATING) }}</span>
-            <span class="rating-count">({{ product.PRODUCT_TOTAL_RATINGS }})</span>
+            <!-- <span class="rating-count">({{ product.PRODUCT_TOTAL_RATINGS }})</span> -->
           </div>
+
+          <span class="reviews-heading">
+            {{ $t('reviewsVCount', {count: product.PRODUCT_TOTAL_RATINGS}) }}
+          </span>
         </div>
 
 
@@ -214,7 +239,7 @@
       </div>
 
       <div class="product-section"
-        v-if="(relatedProducts && relatedProducts.length) || (similarProducts && similarProducts.length) || isLoading">
+        v-if="(relatedProducts && relatedProducts.length) || (similarProducts && similarProducts.length) || (frequentlyBoughtTogetherProducts && frequentlyBoughtTogetherProducts.length) || isLoading">
         <div class="section-header">
           <!-- <div class="header-left">
             <span v-if="!isOfMedicationsCategory()">
@@ -246,6 +271,22 @@
               <ProductCard :product="product" />
             </div>
           </div>
+          <div class="header-left" v-if="frequentlyBoughtTogetherProducts && frequentlyBoughtTogetherProducts.length">
+            <span>{{ $t('frequently-bought-together') }}</span>
+          </div>
+          <div class="products-wrapper" :class="{ short: frequentlyBoughtTogetherProducts && frequentlyBoughtTogetherProducts.length < 5 }"
+            v-if="frequentlyBoughtTogetherProducts && frequentlyBoughtTogetherProducts.length">
+            <div class="particular-product" v-for="(product, index) of frequentlyBoughtTogetherProducts"
+              :key="product.PRODUCT_ID || index">
+              <ProductCard :product="product" />
+            </div>
+          </div>
+          <button class="view-all-btn" v-if="showFbtSeeAllButton" @click="seeAllFrequentlyBoughtTogetherProducts">
+            {{ $t('viewAll') }}
+          </button>
+          <button class="view-all-btn" v-if="showFbtLoadMoreButton" @click="loadMoreFrequentlyBoughtTogetherProducts">
+            {{ $t('loadMore') }}
+          </button>
           <div class="products-wrapper" v-if="isLoading && !(similarProducts && similarProducts.length)">
             <div class="particular-product" v-for="product of shimmerProducts" :key="product">
               <ShimmerProductCard />
@@ -273,7 +314,14 @@
 import ProductCard from "../../components/pharmacy/product-card.vue";
 import { mapActions, mapGetters } from "vuex";
 import { EPharmacyService, userService } from "../../services";
-import { APP_LANGUAGES, DELIVERY_TYPES, OFFER_TYPES } from "../../constants/epharmacy";
+import {
+  APP_LANGUAGES,
+  DELIVERY_TYPES,
+  OFFER_TYPES,
+  ROUTE_NAMES,
+  getCouponMinProductQuantityForDisplay,
+  isProductCouponApplicableForListing,
+} from "../../constants/epharmacy";
 import ShimmerProductCard from "../../components/pharmacy/shimmer-product-card.vue";
 import OfferBranches from "../../components/pharmacy/dialogs/offer-branches.vue";
 import StarRating from 'vue-star-rating'
@@ -294,24 +342,28 @@ export default {
         {
           question: "productDescription",
           isOpened: false,
+          isExpanded: false,
           answer_ar: "",
           answer_en: "",
         },
         {
           question: "productBenefits",
           isOpened: false,
+          isExpanded: false,
           answer_ar: "",
           answer_en: "",
         },
         {
           question: "howToUse",
           isOpened: false,
+          isExpanded: false,
           answer_ar: "",
           answer_en: "",
         },
         {
           question: "cautionAndWarnings",
           isOpened: false,
+          isExpanded: false,
           answer_ar: "",
           answer_en: "",
         },
@@ -323,6 +375,14 @@ export default {
       product: {},
       isLoading: false,
       similarProducts: [],
+      frequentlyBoughtTogetherProducts: [],
+      fbtPagination: {
+        page: 1,
+        totalPages: 1,
+        totalRecords: 0,
+        perPage: 6,
+      },
+      isFbtSeeAllMode: false,
       shimmerProducts: [1, 2, 3, 4, 5, 6],
       showBranchesPopup: false,
       cartTimeout: null,
@@ -334,6 +394,27 @@ export default {
     ...mapActions("pharmacy", ["setCart", "clearCart", 'addCartProduct']),
     showDescription(description) {
       return !((this.getAppLanguage() === APP_LANGUAGES.ENGLISH && !description.answer_en) || (this.getAppLanguage() === APP_LANGUAGES.ARABIC && !description.answer_ar))
+    },
+
+    toggleDescriptionExpanded(index) {
+      this.descriptions[index].isExpanded = !this.descriptions[index].isExpanded;
+    },
+
+    getDescriptionText(description) {
+      const value = this.getLangSpecifiedString(
+        description.answer_en || '',
+        description.answer_ar || ''
+      );
+      if (!value || typeof value !== 'string') return '';
+      return value.replace(/<[^>]*>/g, '').trim();
+    },
+    getDescriptionLength(description) {
+      return this.getDescriptionText(description).length;
+    },
+    getTruncatedText(text, limit = 100) {
+      if (!text) return '';
+      const stripped = text.replace(/<[^>]*>/g, '');
+      return stripped.length > limit ? stripped.substring(0, limit) + '...' : stripped;
     },
 
     handleOpenReviewDialog() {
@@ -437,8 +518,9 @@ export default {
         if (!this.product.CART_COUNT || this.product.CART_COUNT === 0) {
           this.increaseProductQuantity(true, true);
         } else {
+          this.$router.push({name: ROUTE_NAMES.ADD_TO_CART});
           // Already has quantity, just go to cart
-          this.goToCartPage(this.product.PRODUCT_ID);
+          // this.goToCartPage(this.product.PRODUCT_ID);
         }
 
       }
@@ -674,6 +756,57 @@ export default {
           this.isLoading = false;
         });
     },
+    getFrequentlyBoughtTogetherProducts() {
+      this.fetchFrequentlyBoughtTogetherProducts(false);
+    },
+    appendPaginationQuery(query, page, perPage) {
+      const baseQuery = query || '';
+      const separator = baseQuery.indexOf('?') > -1 ? '&' : '?';
+      return `${baseQuery}${separator}page=${page}&perPage=${perPage}`;
+    },
+    fetchFrequentlyBoughtTogetherProducts(append = false) {
+      const targetPage = append ? this.fbtPagination.page + 1 : 1;
+      const query = this.appendPaginationQuery(
+        this.getPersonalizeQuery(),
+        targetPage,
+        this.fbtPagination.perPage,
+      );
+
+      EPharmacyService.getFrequentlyBoughtTogether(this.productId, query)
+        .then((resp) => {
+          const payload = (resp && resp.data && resp.data.data) ? resp.data.data : {};
+          const items = Array.isArray(payload.frequentlyBoughtTogether)
+            ? payload.frequentlyBoughtTogether
+            : [];
+
+          this.fbtPagination.page = Number(payload.page || targetPage);
+          this.fbtPagination.totalPages = Number(payload.totalPages || 1);
+          this.fbtPagination.totalRecords = Number(payload.total_records || items.length || 0);
+
+          this.frequentlyBoughtTogetherProducts = append
+            ? [...this.frequentlyBoughtTogetherProducts, ...items]
+            : items;
+        })
+        .catch(() => {
+          if (!append) {
+            this.frequentlyBoughtTogetherProducts = [];
+            this.fbtPagination.page = 1;
+            this.fbtPagination.totalPages = 1;
+            this.fbtPagination.totalRecords = 0;
+          }
+        });
+    },
+    seeAllFrequentlyBoughtTogetherProducts() {
+      this.isFbtSeeAllMode = true;
+      this.fbtPagination.page = 1;
+      this.fbtPagination.totalPages = 1;
+      this.fbtPagination.totalRecords = 0;
+      this.fbtPagination.perPage = 20;
+      this.fetchFrequentlyBoughtTogetherProducts(false);
+    },
+    loadMoreFrequentlyBoughtTogetherProducts() {
+      this.fetchFrequentlyBoughtTogetherProducts(true);
+    },
 
     // getRelatedProducts() {
     //   this.isLoading = true;
@@ -724,6 +857,20 @@ export default {
     isPreOrderItem() {
       return this.product.PRODUCT_IS_PRE_ORDER_ITEM
     },
+    getPositiveAmount(amount) {
+      return amount >= 0 ? +amount : 0;
+    },
+    getVatRate(percentage = this.product.STOCK_VAT_PERCENTAGE || this.product.VAT_PERCENTAGE) {
+      return percentage ? +percentage / 100 : 0;
+    },
+    addVat(amount, percentage = this.product.STOCK_VAT_PERCENTAGE || this.product.VAT_PERCENTAGE) {
+      const price = this.getPositiveAmount(amount);
+      return price + (price * this.getVatRate(percentage));
+    },
+    getPriceWithoutVat(amount, percentage = this.product.STOCK_VAT_PERCENTAGE || this.product.VAT_PERCENTAGE) {
+      const vatRate = this.getVatRate(percentage);
+      return vatRate ? this.getPositiveAmount(amount) / (1 + vatRate) : this.getPositiveAmount(amount);
+    },
     onComponentMounted() {
       if (this.isBundleOffer()) {
         this.product.CART_ID = this.product.CART_ID || this.product.COMBO_CART_ID;
@@ -752,8 +899,8 @@ export default {
       this.product.ORIGINAL_PRODUCT_STOCK_QUANTITY = this.product.STOCK_QUANTITY;
       this.product.ORIGINAL_FREE_PRODUCT_STOCK_QUANTITY = this.product.FREE_PRODUCT_STOCK_QUANTITY;
       if (!this.isBundleOffer()) this.product.STOCK_QUANTITY -= this.product.CART_COUNT || 0
-      const price = this.product.STOCK_SELLING_PRICE || 0;
-      this.product['PRICE_WITHOUT_DISCOUNT'] = price;
+      const price = this.getPositiveAmount(this.product.STOCK_SELLING_PRICE || 0);
+      this.product['PRICE_WITHOUT_DISCOUNT'] = this.addVat(price);
       this.product['PRICE_WITH_DISCOUNT'] = price;
       if (this.isOfferProduct()) {
         if (this.product.OFFER_TYPE === OFFER_TYPES.FLAT_DISCOUNT) {
@@ -764,6 +911,7 @@ export default {
           }
         }
       }
+      this.product['PRICE_WITH_DISCOUNT'] = this.addVat(this.getPositiveAmount(this.product.PRICE_WITH_DISCOUNT));
 
       if (this.isBundleOffer()) {
         this.product.CART_COUNT = this.product.CART_COUNT || this.product.COMBO_CART_COUNT || 0;
@@ -779,8 +927,18 @@ export default {
 
         freeProductDiscountedAmount = freeProductDiscountedAmount >= 0 ? freeProductDiscountedAmount : 0
 
-        this.product.PRICE_WITHOUT_DISCOUNT = buyProductAmount + freeProductWithoutDiscountAmount;
-        this.product.PRICE_WITH_DISCOUNT = buyProductAmount + freeProductDiscountedAmount;
+        const buyProductAmountWithVat = this.addVat(buyProductAmount);
+        const freeProductWithoutDiscountAmountWithVat = this.addVat(
+          freeProductWithoutDiscountAmount,
+          this.product.FREE_PRODUCT_STOCK_VAT_PERCENTAGE
+        );
+        const freeProductDiscountedAmountWithVat = this.addVat(
+          freeProductDiscountedAmount,
+          this.product.FREE_PRODUCT_STOCK_VAT_PERCENTAGE
+        );
+
+        this.product.PRICE_WITHOUT_DISCOUNT = buyProductAmountWithVat + freeProductWithoutDiscountAmountWithVat;
+        this.product.PRICE_WITH_DISCOUNT = buyProductAmountWithVat + freeProductDiscountedAmountWithVat;
 
         for (let i = 0; i < this.product.CART_COUNT; i++) {
           let buyQuantityToDecrease = this.product.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY;
@@ -799,13 +957,13 @@ export default {
 
       // Calculate coupon price if coupon exists
       if (this.hasCoupon()) {
-        let couponPrice = this.product.PRICE_WITH_DISCOUNT;
+        let couponPrice = this.getPriceWithoutVat(this.product.PRICE_WITH_DISCOUNT);
         if (this.product.COUPON_TYPE === 'percentage') {
-          couponPrice -= (this.product.COUPON_DISCOUNT / 100) * this.product.PRICE_WITH_DISCOUNT;
+          couponPrice -= (this.product.COUPON_DISCOUNT / 100) * couponPrice;
         } else {
           couponPrice -= this.product.COUPON_DISCOUNT || 0;
         }
-        this.product['PRICE_AFTER_COUPON'] = couponPrice >= 0 ? couponPrice : 0;
+        this.product['PRICE_AFTER_COUPON'] = this.addVat(this.getPositiveAmount(couponPrice));
       } else {
         this.product['PRICE_AFTER_COUPON'] = null;
       }
@@ -846,6 +1004,11 @@ export default {
         this.product.PRICE_AFTER_COUPON !== null &&
         this.product.PRICE_AFTER_COUPON < this.product.PRICE_WITH_DISCOUNT;
     },
+    hasProductVat() {
+      return +this.product.STOCK_VAT_PERCENTAGE > 0 ||
+        +this.product.FREE_PRODUCT_STOCK_VAT_PERCENTAGE > 0 ||
+        +this.product.VAT_PERCENTAGE > 0;
+    },
     getFinalPrice() {
       // Priority: Coupon price > Offer discounted price > Original price
       if (this.hasCouponPrice()) {
@@ -883,6 +1046,25 @@ export default {
   },
   computed: {
     ...mapGetters('pharmacy', ['orderMode', 'userLocation', 'deliveryBranch', 'deliveryAddress']),
+    showFbtSeeAllButton() {
+      return (
+        !this.isFbtSeeAllMode &&
+        this.fbtPagination.totalRecords > 6 &&
+        this.frequentlyBoughtTogetherProducts.length > 0
+      );
+    },
+    showFbtLoadMoreButton() {
+      return (
+        this.isFbtSeeAllMode &&
+        this.fbtPagination.page < this.fbtPagination.totalPages
+      );
+    },
+      couponMinQtyDisplay() {
+      if (!this.product || !isProductCouponApplicableForListing(this.product)) {
+        return null;
+      }
+      return getCouponMinProductQuantityForDisplay(this.product);
+    },
     productsData() {
       return this.product.status === "pre-order"
         ? this.pre_order_products
@@ -973,14 +1155,20 @@ export default {
     "$route.query"(query) {
       this.product = {};
       this.productId = query.id;
+      this.isFbtSeeAllMode = false;
+      this.fbtPagination = { page: 1, totalPages: 1, totalRecords: 0, perPage: 6 };
       this.getProductDetail();
       this.getRelatedProducts();
+      this.getFrequentlyBoughtTogetherProducts();
       if (userService.isAuthenticatedUser()) this.viewProductDetail();
     },
     refreshGroup() {
       this.product = {};
+      this.isFbtSeeAllMode = false;
+      this.fbtPagination = { page: 1, totalPages: 1, totalRecords: 0, perPage: 6 };
       this.getProductDetail();
       this.getRelatedProducts();
+      this.getFrequentlyBoughtTogetherProducts();
     }
   },
   mounted() {
@@ -992,6 +1180,7 @@ export default {
     }
     this.getProductDetail();
     this.getRelatedProducts();
+    this.getFrequentlyBoughtTogetherProducts();
     this.getProductReviews();
   },
 };
@@ -1322,6 +1511,15 @@ export default {
         }
       }
 
+      .coupon-min-quantity {
+        font-size: 14px;
+        font-weight: 500;
+        color: #1e445c;
+        padding: 0 1em;
+        margin-top: 0.35em;
+        line-height: 1.4;
+      }
+
       .brand-info {
         display: flex;
         gap: 2em;
@@ -1347,6 +1545,14 @@ export default {
         display: flex;
         gap: 1em;
         flex-direction: column;
+
+        .vat-label {
+          color: #1e445c;
+          font-size: 16px;
+          font-weight: 400;
+          line-height: 1;
+          padding: 0 8px;
+        }
 
         .price-wrapper {
           display: flex;
@@ -1611,6 +1817,20 @@ export default {
             margin-bottom: 1em;
           }
 
+          .read-more-toggle {
+            color: #2b4e66;
+            cursor: pointer;
+            font-weight: 500;
+            text-decoration: underline;
+            margin-left: 8px;
+            font-size: 14px;
+
+            &:hover {
+              color: #2b4e66;
+            }
+          }
+        }
+
           ul {
             padding-inline-start: 1.5em;
 
@@ -1629,7 +1849,7 @@ export default {
               left: -1em;
             }
           }
-        }
+        
       }
     }
   }
@@ -1799,6 +2019,17 @@ export default {
     display: flex;
     flex-direction: column;
     gap: 1em;
+
+    .view-all-btn {
+      align-self: center;
+      padding: 10px 24px;
+      background-color: transparent;
+      border: none;
+      color: #56B654;
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+    }
 
     .section-header {
       width: 100%;

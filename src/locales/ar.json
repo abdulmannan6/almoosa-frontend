@@ -1618,5 +1618,8 @@
   "removeUnavailableOffersToProceed": "يرجى إزالة العروض غير المتوفرة للمتابعة",
   "couponApplied":"تم تطبيق القسيمة",
   "couponRemoved":"تمت إزالة القسيمة",
-  "cannotApplyBothCoupons": "يمكن تطبيق كوبون واحد فقط في كل مرة، إما على مستوى السلة أو على مستوى المنتج"
+  "cannotApplyBothCoupons": "يمكن تطبيق كوبون واحد فقط في كل مرة، إما على مستوى السلة أو على مستوى المنتج",
+  "couponMinQuantityCard": "الحد الأدنى للكمية: {min}",
+  "couponMinAmountCard": "الحد الأدنى للمبلغ: {min}",
+  "inclVat": "Inc. VAT"
 }

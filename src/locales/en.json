@@ -1530,5 +1530,8 @@
 "couponApplied": "Coupon Applied",
 "couponRemoved":"Coupon Removed",
 "cannotApplyBothCoupons": "Only one coupon can be applied at a time, either at the cart level or the product level",
-"picked":"Picked"
+"picked":"Picked",
+"couponMinQuantityCard": "Min QTY: {min}",
+"couponMinAmountCard": "Min Amount: {min}",
+"inclVat": "Inc. VAT"
 }
