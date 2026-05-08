@@ -116,7 +116,11 @@
                             <input type="text" :value="product.COUPON_CODE" readonly disabled />
                           </div>
                           <div class="apply-btn" v-if="!isCouponAppliedOnProduct(product)">
-                            <button @click="applyProductCoupon(product)">
+                            <button 
+                              @click="applyProductCoupon(product)"
+                              :disabled="!canShowApplyProductCoupon(product)"
+                              :class="{ disabled: !canShowApplyProductCoupon(product) }"
+                              >
                               {{ $t("apply") }}
                             </button>
                           </div>
@@ -142,6 +146,9 @@
                             <div class="after-coupon-text">
                               {{ $t("after-coupon") }}
                             </div>
+                          </div>
+                          <div class="coupon-limit-note" v-else-if="isProductCouponQuantityExceeded(product)">
+                            {{ $t("couponMaxQtyExceeded", { max: translateNumber(getProductCouponMaxQuantity(product)) }) }}
                           </div>
                         </div>
                       </div>
@@ -2095,6 +2102,37 @@ export default {
     productCouponMinQtyDisplay(product) {
       if (!this.hasProductCoupon(product)) return null;
       return getCouponMinProductQuantityForDisplay(product);
+    },
+    getProductCouponMaxQuantity(product) {
+      if (!product) return null;
+
+      const candidates = [
+        product.COUPON_MAX_QUANTITY,
+        product.COUPON_MAX_QTY,
+        product.COUPON_MAXIMUM_QUANTITY,
+        product.COUPON_MAX_PRODUCT_QUANTITY,
+        product.MAX_COUPON_QUANTITY,
+        product.MAX_PRODUCT_COUPON_QUANTITY,
+        product.COUPON_MAX_ALLOWED_QUANTITY,
+        product.CART_COUPON_MAX_QUANTITY,
+        product.CART_COUPON_MAX_QTY,
+        product.CART_COUPON_MAXIMUM_QUANTITY,
+      ];
+
+      for (const val of candidates) {
+        const n = Number(val);
+        if (Number.isFinite(n) && n > 0) return n;
+      }
+      return null;
+    },
+    isProductCouponQuantityExceeded(product) {
+      const maxQty = this.getProductCouponMaxQuantity(product);
+      if (!maxQty) return false;
+      return (Number(product && product.CART_COUNT) || 0) > maxQty;
+    },
+    canShowApplyProductCoupon(product) {
+      // Hide/disable "Apply" when coupon isn't usable for the selected quantity
+      return this.canApplyProductCoupon(product) && !this.isProductCouponQuantityExceeded(product);
     },
     isCouponAppliedOnProduct(product) {
       return product.CART_COUPON_ID;
