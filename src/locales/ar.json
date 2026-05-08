@@ -1688,5 +1688,6 @@
   "share-gift-card": "مشاركة بطاقة الهدايا",
   "gift-card": "بطاقة هدايا",
   "ramzan-gift-card": "بطاقة رمضان",
-  "gift-card-code-copied": "تم نسخ رمز بطاقة الهدايا إلى الحافظة"
+  "gift-card-code-copied": "تم نسخ رمز بطاقة الهدايا إلى الحافظة",
+  "pleaseSelectPaymentMethodToProceed":"يرجى اختيار طريقة الدفع للمتابعة"
 }

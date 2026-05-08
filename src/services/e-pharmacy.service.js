@@ -67,7 +67,8 @@ export const EPharmacyService = {
   getAISuggestions,
   getGiftCards,
   getMyGiftCards,
-  purchaseDigitalGiftCard
+  purchaseDigitalGiftCard,
+  getPaymentMethods
 }
 
 
@@ -551,4 +552,10 @@ function purchaseDigitalGiftCard(data) {
     url: apiPath.ePharmacy.purchaseDigitalGiftCard().url,
     data
   })
+}
+function getPaymentMethods(query = ''){
+  return axios({
+    method: apiPath.ePharmacy.getPaymentMethods(query).method,
+    url: apiPath.ePharmacy.getPaymentMethods(query).url,
+  });
 }
