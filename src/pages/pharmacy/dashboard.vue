@@ -146,7 +146,7 @@
                     </div>
                 </div>
             </div>
-            <div class="section gift-card-section" v-if="giftCards.length">
+            <!-- <div class="section gift-card-section" v-if="giftCards.length">
                 <div class="section-header">
                     <div class="header-left">
                         <span>
@@ -178,7 +178,7 @@
                         </div>
                     </div>
                 </div>
-            </div>
+            </div> -->
             <div class="section symptoms-section" v-if="symptoms.length">
                 <div class="section-header">
                     <div class="header-left">
