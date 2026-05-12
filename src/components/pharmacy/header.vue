@@ -731,23 +731,17 @@ export default {
     },
 
     handleSuggestionInitialAddToCart(suggestion) {
-      suggestion.CART_COUNT = 1;
-      this.handleSuggestionAddToCart(suggestion);
+      this.handleSuggestionAddToCart(suggestion, 1);
     },
 
     handleSuggestionIncreaseQuantity(suggestion) {
-      suggestion.CART_COUNT++;
-      if (suggestion.CART_ID) {
-        this.handleSuggestionAddToCart(suggestion);
-      }
+      if (!suggestion.CART_ID) return;
+      this.handleSuggestionAddToCart(suggestion, suggestion.CART_COUNT + 1);
     },
 
     handleSuggestionDecreaseQuantity(suggestion) {
-      if (!suggestion.CART_COUNT || suggestion.CART_COUNT <= 1) return;
-      suggestion.CART_COUNT--;
-      if (suggestion.CART_ID) {
-        this.handleSuggestionAddToCart(suggestion);
-      }
+      if (!suggestion.CART_COUNT || suggestion.CART_COUNT <= 1 || !suggestion.CART_ID) return;
+      this.handleSuggestionAddToCart(suggestion, suggestion.CART_COUNT - 1);
     },
 
     handleSuggestionRemoveFromCart(suggestion) {
@@ -776,12 +770,14 @@ export default {
       });
     },
 
-    handleSuggestionAddToCart(suggestion) {
+    handleSuggestionAddToCart(suggestion, quantity) {
       const productId = suggestion.PRODUCT_ID;
       if (!productId) return;
+      const nextQuantity = Number(quantity);
+      if (!Number.isFinite(nextQuantity) || nextQuantity < 1) return;
       const body = {
         PRODUCT_ID: productId,
-        QUANTITY: suggestion.CART_COUNT,
+        QUANTITY: nextQuantity,
         ...this.getPersonalizeBody(),
       };
       const prevSuggestion = { ...suggestion };
@@ -792,6 +788,7 @@ export default {
           const { count = 0, GUEST_ID = null, CART } = resp.data.data;
           this.setCart(count);
           suggestion.CART_ID = CART.ID;
+          suggestion.CART_COUNT = CART.QUANTITY;
           this.addCartProduct({
             CART_ID: CART.ID,
             CART_QUANTITY: CART.QUANTITY,
@@ -816,6 +813,7 @@ export default {
     openSuggestions() {
       console.log("focused")
       this.showSuggestions = true;
+      this.syncSuggestionCartState();
     },
 
     handleClickOutsideSearch(event) {
@@ -1298,6 +1296,9 @@ export default {
         this.syncSuggestionCartState();
       },
       deep: true,
+    },
+    cartCount() {
+      this.syncSuggestionCartState();
     },
   },
 };

@@ -1897,7 +1897,7 @@ export default {
           const { status = false, data = {} } = resp.data || {};
           if (status) {
             if (data.orderSummary) this.setOrderSummary(data.orderSummary);
-            // this.removeCartProduct(cartId);
+            this.removeCartProduct(cartId);
             this.successToast(this.$t("itemRemovedFromCart"));
             this.setCart(data.count);
             if (!this.products.length) this.navigateTo('Pharmacy Dashboard');
