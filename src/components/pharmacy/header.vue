@@ -48,11 +48,11 @@
               <span>{{ suggestionLabel(suggestion) }}</span>
             </div>
             <div class="suggestion-bottom">
-              <div class="suggestion-price" v-if="!suggestion.isOutOfStock">
+              <!-- <div class="suggestion-price" v-if="!suggestion.isOutOfStock">
                 <img src="../../assets/images/pharmacy/Riyal_black.svg" alt="">
                 <span>{{ formatProductPrice(getSuggestionPrice(suggestion)) }}</span>
-              </div>
-              <div class="cart-section" v-if="!suggestion.isOutOfStock && !suggestion.isPreOrder"
+              </div> -->
+              <!-- <div class="cart-section" v-if="!suggestion.isOutOfStock && !suggestion.isPreOrder"
                 @click.stop>
                 <div class="loader-section" v-if="isSuggestionLoading(suggestion)">
                   <div class="loader"></div>
@@ -78,7 +78,7 @@
                     </div>
                   </div>
                 </template>
-              </div>
+              </div> -->
             </div>
           </div>
         </div>
