@@ -268,7 +268,6 @@ export default {
     },
     methods: {
         ...mapActions('pharmacy', ['setHomeProducts', 'setHomeBrands', 'setHomeSymptoms', 'setHomeCategories', 'setHomeBanners', 'setLoadingState']),
-        ...mapActions('user', ['toggleAuthDialog']),
         ...mapActions('pharmacy', ['toggleCustomLoader']),
         goToBrandsListing() {
             this.navigateTo('Brands Listing');
