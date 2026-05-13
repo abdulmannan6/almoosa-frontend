@@ -163,6 +163,7 @@ import medicalFileList from "../pages/medical-file/medical-file-list";
 import PharmacyBody from '../components/pharmacy/body.vue';
 import PharmacyDashboard from '../pages/pharmacy/dashboard.vue';
 import CategorizedProducts from "../pages/pharmacy/categorized-products.vue";
+import SkinCareCheckup from "../pages/pharmacy/skin-care-checkup.vue";
 // import UserRegister from '../pages/authentication/user-register.vue';
 import CategoriesListing from "../pages/pharmacy/categories-listing.vue";
 import ticketsListing from "../pages/pharmacy/tickets-listing.vue";
@@ -1594,6 +1595,15 @@ const routes = [
         meta: {
           public: true,
           title: 'Products Search | Almoosa Health Group'
+        }
+      },
+      {
+        path: 'skin-care-checkup',
+        component: SkinCareCheckup,
+        name: 'Skin Care Checkup',
+        meta: {
+          public: true,
+          title: 'Skin Care Checkup | Almoosa Health Group'
         }
       },
       {

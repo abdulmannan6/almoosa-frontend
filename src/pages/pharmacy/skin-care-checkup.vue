@@ -1,0 +1,611 @@
+<template>
+  <div class="skin-care-checkup-main">
+    <div class="checkup-header">
+      <div class="heading">
+        <span>{{ $t("skinCareCheckup") }}</span>
+      </div>
+      <div class="subheading">
+        <span>{{ $t("skinCareCheckupDescription") }}</span>
+      </div>
+    </div>
+
+    <div class="checkup-panel">
+      <div class="photo-section">
+        <div class="preview-box" :class="{ filled: previewUrl }">
+          <video
+            v-if="cameraActive"
+            ref="cameraPreview"
+            autoplay
+            playsinline
+            muted
+          ></video>
+          <img v-else-if="previewUrl" :src="previewUrl" alt="" />
+          <div class="empty-preview" v-else>
+            <div class="camera-symbol"></div>
+            <span>{{ $t("chooseFacePhoto") }}</span>
+          </div>
+        </div>
+
+        <input
+          ref="galleryInput"
+          type="file"
+          accept="image/*"
+          class="file-input"
+          @change="handleImageSelected"
+        />
+
+        <div class="photo-actions">
+          <button class="primary-action" @click="openCamera">
+            {{ $t("takePhoto") }}
+          </button>
+          <button class="secondary-action" @click="openGalleryInput">
+            {{ $t("uploadFromGallery") }}
+          </button>
+        </div>
+
+        <div class="camera-actions" v-if="cameraActive">
+          <button class="primary-action" @click="capturePhoto">
+            {{ $t("capturePhoto") }}
+          </button>
+          <button class="secondary-action" @click="stopCamera">
+            {{ $t("cancel") }}
+          </button>
+        </div>
+
+        <div class="camera-error" v-if="cameraError">
+          {{ cameraError }}
+        </div>
+
+        <div class="selected-file" v-if="selectedFile">
+          <span>{{ selectedFile.name }}</span>
+          <button @click="clearSelectedImage">{{ $t("remove") }}</button>
+        </div>
+
+        <button
+          class="analyze-btn"
+          :disabled="!selectedFile || isLoading"
+          @click="analyzeSkin"
+        >
+          {{ isLoading ? $t("scanningSkin") : $t("analyzeSkin") }}
+        </button>
+      </div>
+
+      <div class="guidance-section">
+        <div class="guidance-card">
+          <div class="guidance-title">{{ $t("skinCheckReadyTitle") }}</div>
+          <div class="guidance-text">{{ $t("skinCheckReadyDescription") }}</div>
+        </div>
+        <div class="guidance-card">
+          <div class="guidance-title">{{ $t("skinCheckResultTitle") }}</div>
+          <div class="guidance-text">{{ $t("skinCheckResultDescription") }}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section product-section" v-if="hasAnalyzed || isLoading">
+      <div class="section-header">
+        <div class="header-left">
+          <span>{{ $t("recommendedProducts") }}</span>
+        </div>
+      </div>
+
+      <div class="products-wrapper" :class="{ short: products.length < 6 }" v-if="products.length">
+        <div class="particular-product" v-for="product of products" :key="product.PRODUCT_ID || product.ID">
+          <ProductCard :product="product" />
+        </div>
+      </div>
+
+      <div class="data-not-found" v-if="!isLoading && hasAnalyzed && !products.length">
+        <div class="message">
+          <h3>{{ $t("noSkinRecommendations") }}</h3>
+        </div>
+      </div>
+
+      <div class="load-more-btn" v-if="!isLoading && filters.totalPages > filters.page">
+        <button @click="getRecommendedProducts(true)">{{ $t("loadMore") }}</button>
+      </div>
+
+      <div class="loader-section" v-if="isLoading">
+        <span class="loader"></span>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script>
+import ProductCard from '../../components/pharmacy/product-card.vue';
+import { EPharmacyService } from '../../services';
+
+export default {
+  name: 'skin-care-checkup',
+  components: {
+    ProductCard
+  },
+  data() {
+    return {
+      selectedFile: null,
+      previewUrl: '',
+      products: [],
+      isLoading: false,
+      hasAnalyzed: false,
+      cameraActive: false,
+      cameraStream: null,
+      cameraError: '',
+      filters: {
+        page: 0,
+        totalPages: 0,
+        limit: 20
+      },
+      recommendationSearch: 'skin'
+    }
+  },
+  beforeDestroy() {
+    this.stopCamera();
+    this.revokePreviewUrl();
+  },
+  methods: {
+    openCamera() {
+      this.cameraError = '';
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        this.cameraError = this.$t("cameraUnavailable");
+        return;
+      }
+
+      this.stopCamera();
+      navigator.mediaDevices.getUserMedia({
+        video: {
+          facingMode: 'user'
+        },
+        audio: false
+      }).then((stream) => {
+        this.cameraStream = stream;
+        this.cameraActive = true;
+        this.$nextTick(() => {
+          if (this.$refs.cameraPreview) {
+            this.$refs.cameraPreview.srcObject = stream;
+          }
+        });
+      }).catch(() => {
+        this.cameraError = this.$t("cameraPermissionDenied");
+      });
+    },
+    stopCamera() {
+      if (this.cameraStream) {
+        this.cameraStream.getTracks().forEach((track) => track.stop());
+      }
+      this.cameraStream = null;
+      this.cameraActive = false;
+    },
+    capturePhoto() {
+      const video = this.$refs.cameraPreview;
+      if (!video) return;
+
+      const canvas = document.createElement('canvas');
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      const context = canvas.getContext('2d');
+      context.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+      canvas.toBlob((blob) => {
+        if (!blob) return;
+        const file = new File([blob], `skin-checkup-${Date.now()}.jpg`, { type: 'image/jpeg' });
+        this.setSelectedImage(file);
+        this.stopCamera();
+      }, 'image/jpeg', 0.92);
+    },
+    openGalleryInput() {
+      this.stopCamera();
+      this.$refs.galleryInput.click();
+    },
+    handleImageSelected(event) {
+      const file = event.target.files && event.target.files[0];
+      event.target.value = '';
+      if (!file) return;
+
+      this.setSelectedImage(file);
+    },
+    setSelectedImage(file) {
+      this.revokePreviewUrl();
+      this.selectedFile = file;
+      this.previewUrl = URL.createObjectURL(file);
+      this.hasAnalyzed = false;
+      this.products = [];
+      this.filters.page = 0;
+      this.filters.totalPages = 0;
+      this.cameraError = '';
+    },
+    clearSelectedImage() {
+      this.stopCamera();
+      this.revokePreviewUrl();
+      this.selectedFile = null;
+      this.hasAnalyzed = false;
+      this.products = [];
+      this.filters.page = 0;
+      this.filters.totalPages = 0;
+    },
+    revokePreviewUrl() {
+      if (this.previewUrl) {
+        URL.revokeObjectURL(this.previewUrl);
+      }
+      this.previewUrl = '';
+    },
+    analyzeSkin() {
+      if (!this.selectedFile || this.isLoading) return;
+      this.hasAnalyzed = true;
+      this.getRecommendedProducts(false);
+    },
+    getRecommendedProducts(isLoadMore = false) {
+      if (isLoadMore) {
+        this.filters.page++;
+      } else {
+        this.filters.page = 1;
+        this.products = [];
+      }
+
+      this.isLoading = true;
+      let query = this.getPersonalizeQuery();
+      query += `&search=${encodeURIComponent(this.recommendationSearch)}&searchBy=VIEWPRODUCT.NAME&page=${this.filters.page}&perPage=${this.filters.limit}`;
+
+      EPharmacyService.getProducts(query)
+        .then((resp) => {
+          const { status = false, data = {} } = resp.data || {};
+          if (status) {
+            const items = data.items || [];
+            this.products = isLoadMore ? [...this.products, ...items] : [...items];
+            this.filters.totalPages = data.totalPages || 0;
+          }
+        })
+        .catch(() => {
+          if (!isLoadMore) {
+            this.products = [];
+            this.filters.totalPages = 0;
+          }
+        })
+        .finally(() => {
+          this.isLoading = false;
+        });
+    }
+  }
+}
+</script>
+
+<style lang="scss" scoped>
+.skin-care-checkup-main {
+  width: var(--standard-width) !important;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2em;
+  padding-block-start: 1em;
+
+  .checkup-header {
+    width: 100%;
+    min-height: 90px;
+    display: flex;
+    justify-content: center;
+    flex-direction: column;
+    gap: 0.5em;
+    background: var(--theme-default);
+    border-radius: 10px;
+    padding: 1.2em 2em;
+
+    .heading span {
+      color: white;
+      font-size: 24px;
+      font-weight: 600;
+      text-transform: capitalize;
+    }
+
+    .subheading span {
+      color: white;
+      font-size: 14px;
+      font-weight: 400;
+      opacity: 0.9;
+    }
+  }
+
+  .checkup-panel {
+    display: grid;
+    grid-template-columns: minmax(280px, 420px) 1fr;
+    gap: 1.5em;
+    align-items: stretch;
+
+    @media screen and (max-width: 840px) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .photo-section,
+  .guidance-section {
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    background: white;
+  }
+
+  .photo-section {
+    padding: 1em;
+    display: flex;
+    flex-direction: column;
+    gap: 1em;
+  }
+
+  .preview-box {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    border: 1px dashed #b7c6d0;
+    border-radius: 8px;
+    background: #f8fafc;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+
+    &.filled {
+      border-style: solid;
+      background: white;
+    }
+
+    video,
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .empty-preview {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.8em;
+      color: #1e445c;
+      font-size: 14px;
+      font-weight: 500;
+      text-align: center;
+      padding: 1em;
+    }
+
+    .camera-symbol {
+      width: 54px;
+      height: 40px;
+      border: 3px solid #6ab654;
+      border-radius: 8px;
+      position: relative;
+
+      &::before {
+        content: "";
+        width: 18px;
+        height: 18px;
+        border: 3px solid #6ab654;
+        border-radius: 50%;
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+      }
+
+      &::after {
+        content: "";
+        width: 18px;
+        height: 7px;
+        background: #6ab654;
+        border-radius: 4px 4px 0 0;
+        position: absolute;
+        top: -9px;
+        left: 8px;
+      }
+    }
+  }
+
+  .file-input {
+    display: none;
+  }
+
+  .photo-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.8em;
+
+    @media screen and (max-width: 440px) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .camera-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.8em;
+  }
+
+  .camera-error {
+    color: #db2d2d;
+    font-size: 13px;
+    line-height: 1.4;
+  }
+
+  button {
+    height: 42px;
+    border-radius: 4px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .primary-action,
+  .analyze-btn {
+    color: white;
+    background: #6ab654;
+    border: 1px solid #6ab654;
+  }
+
+  .secondary-action {
+    color: #6ab654;
+    background: white;
+    border: 1px solid #6ab654;
+  }
+
+  .analyze-btn {
+    width: 100%;
+
+    &:disabled {
+      cursor: no-drop;
+      opacity: 0.55;
+    }
+  }
+
+  .selected-file {
+    min-height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1em;
+    padding: 0.5em 0.75em;
+    border-radius: 6px;
+    background: #f1f7ef;
+    color: #1e445c;
+    font-size: 13px;
+
+    span {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    button {
+      height: auto;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: #db2d2d;
+      font-size: 13px;
+    }
+  }
+
+  .guidance-section {
+    padding: 1em;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1em;
+
+    @media screen and (max-width: 640px) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .guidance-card {
+    border-left: 4px solid #6ab654;
+    background: #f8fafc;
+    border-radius: 6px;
+    padding: 1em;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5em;
+  }
+
+  .guidance-title {
+    color: #1e445c;
+    font-size: 16px;
+    font-weight: 600;
+  }
+
+  .guidance-text {
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .product-section {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 1em;
+
+    .section-header {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+
+      .header-left {
+        span {
+          font-size: 20px;
+          color: #1e445c;
+          font-weight: 600;
+        }
+      }
+    }
+
+    .products-wrapper {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 1em;
+
+      @media screen and(max-width:447px) {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+      }
+
+      &.short {
+        display: flex;
+        gap: 1em;
+        flex-wrap: wrap;
+      }
+    }
+  }
+
+  .load-more-btn {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    margin-top: 1em;
+
+    button {
+      width: 120px;
+      height: 45px;
+      background: transparent;
+      color: #6ab654;
+      border: 1px solid #6ab654;
+      border-radius: 4px;
+    }
+  }
+
+  .loader-section {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    padding-top: 1em;
+
+    .loader {
+      width: 40px;
+      height: 40px;
+      border: 5px solid #6ab654;
+      border-bottom-color: transparent;
+      border-radius: 50%;
+      display: inline-block;
+      box-sizing: border-box;
+      animation: rotation 1s linear infinite;
+    }
+
+    @keyframes rotation {
+      0% {
+        transform: rotate(0deg);
+      }
+
+      100% {
+        transform: rotate(360deg);
+      }
+    }
+  }
+
+  .data-not-found {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 180px;
+    color: #1e445c;
+  }
+}
+</style>
