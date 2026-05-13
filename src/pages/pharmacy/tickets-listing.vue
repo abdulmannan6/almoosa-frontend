@@ -456,9 +456,9 @@ export default {
         if (status) {
           const { items, totalPages } = resp.data.data;
           if (page === 1) {
-            this.messages = items;
+            this.messages = items.reverse();
           } else {
-            this.messages = [...this.messages, ...items];
+            this.messages = [...items.reverse(), ...this.messages];
           }
           this.setMessageTimeUpdater();
           this.updateMessageTime();
