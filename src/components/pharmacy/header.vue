@@ -208,6 +208,14 @@
             {{ $t('orders') }}
           </div>
         </div>
+                <div class="particular-menu" @click="goToSkinCheckup()" ref="skinCheckup">
+          <div class="menu-icon">
+            <img src="../../assets/images/pharmacy/skin-care.png" alt="">
+          </div>
+          <div class="menu-text">
+            {{ $t('skinCare') }}
+          </div>
+        </div>
         <div class="particular-menu" @click="goToMyAccount()" ref="myAccount">
           <div class="menu-icon">
             <img src="../../assets/images/header/white-user.svg" alt="">
@@ -777,6 +785,13 @@ export default {
     goToMyAccount() {
       if (userService.isAuthenticatedUser()) {
         this.navigateTo('Profile');
+      } else {
+        this.toggleAuthDialog('Profile');
+      }
+    },
+    goToSkinCheckup() {
+      if (userService.isAuthenticatedUser()) {
+        this.navigateTo('Skin Care Checkup');
       } else {
         this.toggleAuthDialog('Profile');
       }

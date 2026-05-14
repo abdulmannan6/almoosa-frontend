@@ -68,7 +68,8 @@ export const EPharmacyService = {
   getGiftCards,
   getMyGiftCards,
   purchaseDigitalGiftCard,
-  getPaymentMethods
+  getPaymentMethods,
+  analyzeSkinByImage
 }
 
 
@@ -553,9 +554,18 @@ function purchaseDigitalGiftCard(data) {
     data
   })
 }
+
 function getPaymentMethods(query = ''){
   return axios({
     method: apiPath.ePharmacy.getPaymentMethods(query).method,
     url: apiPath.ePharmacy.getPaymentMethods(query).url,
+  });
+}
+
+function analyzeSkinByImage(data){
+  return axios({
+    method: apiPath.ePharmacy.analyzeSkinByImage().method,
+    url: apiPath.ePharmacy.analyzeSkinByImage().url,
+    data
   });
 }

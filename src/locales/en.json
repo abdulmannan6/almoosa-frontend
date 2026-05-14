@@ -1088,6 +1088,10 @@
   "cameraUnavailable": "Camera is not available in this browser.",
   "cameraPermissionDenied": "Camera access was blocked. Please allow camera permission and try again.",
   "recommendedProducts": "Recommended Products",
+  "primaryObservation": "Primary Observation",
+  "possibleSymptoms": "Possible Symptoms",
+  "recommendedMedicines": "Recommended Medicines",
+  "confidenceScore": "Confidence Score",
   "skinCheckReadyTitle": "Photo Ready",
   "skinCheckReadyDescription": "Use a well-lit front-facing image for better recommendations.",
   "skinCheckResultTitle": "Recommendations",
@@ -1620,5 +1624,6 @@
   "gift-card": "Gift Card",
   "ramzan-gift-card": "Ramzan Gift Card",
   "gift-card-code-copied": "Gift card code copied to clipboard",
-  "pleaseSelectPaymentMethodToProceed":"Please select payment method to proceed"
+  "pleaseSelectPaymentMethodToProceed":"Please select payment method to proceed",
+  "skinCare": "Skin Care"
 }

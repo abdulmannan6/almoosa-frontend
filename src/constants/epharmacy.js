@@ -115,6 +115,7 @@ export const ROUTE_NAMES = {
     OFFERS_LISTING: 'Offers Listing',
     GIFT_CARDS_LISTING: 'Gift Cards Listing',
     GIFT_CARD_PAYMENT_METHODS: 'Purchase Gift Card',
+    SKIN_CARE_CHECKUP: 'Skin Care Checkup'
 }
 
 export const BRANCH_STOCK_STATUSES = {

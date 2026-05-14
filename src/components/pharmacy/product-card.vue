@@ -187,6 +187,11 @@ export default {
       type: Object,
       required: true,
     },
+    openDetailOnNewTab: {
+      type: Boolean,
+      required: false,
+      default: false
+    }
   },
   methods: {
     ...mapActions("pharmacy", ["setCart", "addCartProduct", 'removeCartProduct']),
@@ -444,7 +449,17 @@ export default {
         query['FREE_PRODUCT_IS_NO_STOCK'] = this.product.FREE_PRODUCT_IS_NO_STOCK;
         if (this.product.OFFER_TYPE === OFFER_TYPES.BUNDLE_DISCOUNT) query['id'] = this.product.COMBO_PRODUCT_ID;
       }
-      this.$router.push({ name: "Product Detail", query });
+
+      if (this.openDetailOnNewTab) {
+        const routeData = this.$router.resolve({
+          name: "Product Detail",
+          query,
+        });
+
+        window.open(routeData.href, "_blank");
+      } else {
+        this.$router.push({ name: "Product Detail", query });
+      }
     },
     removeFromCart() {
       if (!this.product.CART_ID) {
@@ -638,12 +653,12 @@ export default {
     couponMinQtyDisplay() {
       // if (!isProductCouponApplicableForListing(this.product)) return null;
       // return getCouponMinProductQuantityForDisplay(this.product);
-      if(this.product.COUPON_ID){
+      if (this.product.COUPON_ID) {
         const min = this.product.COUPON_MIN_PRODUCT_VALUE;
-        if(this.product.COUPON_LIMIT_TYPE === COUPON_LIMIT_TYPES.QUANTITY){
+        if (this.product.COUPON_LIMIT_TYPE === COUPON_LIMIT_TYPES.QUANTITY) {
           return `Min Qty`
         }
-      }else{
+      } else {
         return null;
       }
     },
@@ -1089,17 +1104,19 @@ export default {
           font-size: 14px;
           width: 35px;
           height: 34px;
-          img{
+
+          img {
             width: 15px;
-            height: 15px  ;
+            height: 15px;
           }
 
           &.green {
             background: #6AB654;
-                img{
-            width: 15px;
-            height: 15px  ;
-          }
+
+            img {
+              width: 15px;
+              height: 15px;
+            }
           }
 
         }

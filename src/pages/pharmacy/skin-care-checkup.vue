@@ -34,7 +34,7 @@
           @change="handleImageSelected"
         />
 
-        <div class="photo-actions">
+        <div class="photo-actions" v-if="!selectedFile && !cameraActive">
           <button class="primary-action" @click="openCamera">
             {{ $t("takePhoto") }}
           </button>
@@ -70,19 +70,56 @@
         </button>
       </div>
 
-      <div class="guidance-section">
-        <div class="guidance-card">
-          <div class="guidance-title">{{ $t("skinCheckReadyTitle") }}</div>
-          <div class="guidance-text">{{ $t("skinCheckReadyDescription") }}</div>
+    </div>
+
+    <div class="analysis-section" v-if="analysisResult">
+      <div class="analysis-card">
+        <div class="analysis-header">
+          <div>
+            <div class="analysis-label">{{ $t("primaryObservation") }}</div>
+            <div class="analysis-title">{{ analysisResult.primary_observation || '-' }}</div>
+          </div>
+          <div class="severity-pill" v-if="analysisResult.severity_index">
+            {{ analysisResult.severity_index }}
+          </div>
         </div>
-        <div class="guidance-card">
-          <div class="guidance-title">{{ $t("skinCheckResultTitle") }}</div>
-          <div class="guidance-text">{{ $t("skinCheckResultDescription") }}</div>
+
+        <div class="analysis-description" v-if="analysisResult.clinical_description">
+          {{ analysisResult.clinical_description }}
+        </div>
+
+        <div class="analysis-grid">
+          <div class="analysis-block" v-if="analysisResult.differential_diagnosis && analysisResult.differential_diagnosis.length">
+            <div class="block-title">{{ $t("possibleSymptoms") }}</div>
+            <div class="tag-list">
+              <span v-for="item of analysisResult.differential_diagnosis" :key="item">{{ item }}</span>
+            </div>
+          </div>
+
+          <div class="analysis-block" v-if="analysisResult.recommended_medicines && analysisResult.recommended_medicines.length">
+            <div class="block-title">{{ $t("recommendedMedicines") }}</div>
+            <div class="tag-list">
+              <span v-for="item of analysisResult.recommended_medicines" :key="item">{{ item }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="confidence-row" v-if="analysisResult.confidence_score">
+          <span>{{ $t("confidenceScore") }}</span>
+          <strong>{{ analysisResult.confidence_score }}%</strong>
+        </div>
+
+        <div class="unavailable-message" v-if="unavailableProductsMessage">
+          {{ unavailableProductsMessage }}
+        </div>
+
+        <div class="disclaimer-message" v-if="disclaimerMessage">
+          {{ disclaimerMessage }}
         </div>
       </div>
     </div>
 
-    <div class="section product-section" v-if="hasAnalyzed || isLoading">
+    <div class="section product-section" v-if="products.length">
       <div class="section-header">
         <div class="header-left">
           <span>{{ $t("recommendedProducts") }}</span>
@@ -91,7 +128,7 @@
 
       <div class="products-wrapper" :class="{ short: products.length < 6 }" v-if="products.length">
         <div class="particular-product" v-for="product of products" :key="product.PRODUCT_ID || product.ID">
-          <ProductCard :product="product" />
+          <ProductCard :product="product" :openDetailOnNewTab="true" />
         </div>
       </div>
 
@@ -99,14 +136,6 @@
         <div class="message">
           <h3>{{ $t("noSkinRecommendations") }}</h3>
         </div>
-      </div>
-
-      <div class="load-more-btn" v-if="!isLoading && filters.totalPages > filters.page">
-        <button @click="getRecommendedProducts(true)">{{ $t("loadMore") }}</button>
-      </div>
-
-      <div class="loader-section" v-if="isLoading">
-        <span class="loader"></span>
       </div>
     </div>
   </div>
@@ -131,12 +160,7 @@ export default {
       cameraActive: false,
       cameraStream: null,
       cameraError: '',
-      filters: {
-        page: 0,
-        totalPages: 0,
-        limit: 20
-      },
-      recommendationSearch: 'skin'
+      analysisResult: null,
     }
   },
   beforeDestroy() {
@@ -210,8 +234,7 @@ export default {
       this.previewUrl = URL.createObjectURL(file);
       this.hasAnalyzed = false;
       this.products = [];
-      this.filters.page = 0;
-      this.filters.totalPages = 0;
+      this.analysisResult = null;
       this.cameraError = '';
     },
     clearSelectedImage() {
@@ -220,8 +243,7 @@ export default {
       this.selectedFile = null;
       this.hasAnalyzed = false;
       this.products = [];
-      this.filters.page = 0;
-      this.filters.totalPages = 0;
+      this.analysisResult = null;
     },
     revokePreviewUrl() {
       if (this.previewUrl) {
@@ -232,38 +254,44 @@ export default {
     analyzeSkin() {
       if (!this.selectedFile || this.isLoading) return;
       this.hasAnalyzed = true;
-      this.getRecommendedProducts(false);
+      this.analyzeSkinByImage(false);
     },
-    getRecommendedProducts(isLoadMore = false) {
-      if (isLoadMore) {
-        this.filters.page++;
-      } else {
-        this.filters.page = 1;
-        this.products = [];
-      }
-
+    analyzeSkinByImage() {
       this.isLoading = true;
-      let query = this.getPersonalizeQuery();
-      query += `&search=${encodeURIComponent(this.recommendationSearch)}&searchBy=VIEWPRODUCT.NAME&page=${this.filters.page}&perPage=${this.filters.limit}`;
+      const formData = new FormData();
+      formData.append('image', this.selectedFile);
 
-      EPharmacyService.getProducts(query)
+      EPharmacyService.analyzeSkinByImage(formData)
         .then((resp) => {
-          const { status = false, data = {} } = resp.data || {};
+          const { status = false, data: analysis = {} } = resp.data || {};
           if (status) {
-            const items = data.items || [];
-            this.products = isLoadMore ? [...this.products, ...items] : [...items];
-            this.filters.totalPages = data.totalPages || 0;
+            this.analysisResult = analysis;
+            this.products = analysis.available_products;
           }
         })
         .catch(() => {
-          if (!isLoadMore) {
-            this.products = [];
-            this.filters.totalPages = 0;
-          }
+          this.products = []
         })
         .finally(() => {
           this.isLoading = false;
         });
+    }
+  },
+  computed: {
+    isArabic() {
+      return this.$i18n && this.$i18n.locale === 'ar';
+    },
+    disclaimerMessage() {
+      if (!this.analysisResult) return '';
+      return this.isArabic
+        ? this.analysisResult.DISCLAIMER_AR || this.analysisResult.DISCLAIMER_EN
+        : this.analysisResult.DISCLAIMER_EN || this.analysisResult.DISCLAIMER_AR;
+    },
+    unavailableProductsMessage() {
+      if (!this.analysisResult) return '';
+      return this.isArabic
+        ? this.analysisResult.UNAVAILABLE_PRODUCTS_MESSAGE_AR || this.analysisResult.UNAVAILABLE_PRODUCTS_MESSAGE_EN
+        : this.analysisResult.UNAVAILABLE_PRODUCTS_MESSAGE_EN || this.analysisResult.UNAVAILABLE_PRODUCTS_MESSAGE_AR;
     }
   }
 }
@@ -305,24 +333,17 @@ export default {
   }
 
   .checkup-panel {
-    display: grid;
-    grid-template-columns: minmax(280px, 420px) 1fr;
-    gap: 1.5em;
-    align-items: stretch;
-
-    @media screen and (max-width: 840px) {
-      grid-template-columns: 1fr;
-    }
-  }
-
-  .photo-section,
-  .guidance-section {
-    border: 1px solid #e2e8f0;
-    border-radius: 10px;
-    background: white;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
   }
 
   .photo-section {
+    width: 100%;
+    max-width: 525px;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    background: white;
     padding: 1em;
     display: flex;
     flex-direction: column;
@@ -481,10 +502,65 @@ export default {
     }
   }
 
-  .guidance-section {
-    padding: 1em;
+  .analysis-section {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+  }
+
+  .analysis-card {
+    width: 100%;
+    max-width: 900px;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    background: white;
+    padding: 1.2em;
+    display: flex;
+    flex-direction: column;
+    gap: 1em;
+  }
+
+  .analysis-header {
+    display: flex;
+    justify-content: space-between;
+    gap: 1em;
+    align-items: flex-start;
+  }
+
+  .analysis-label,
+  .block-title,
+  .confidence-row span {
+    color: #64748b;
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  .analysis-title {
+    color: #1e445c;
+    font-size: 22px;
+    font-weight: 700;
+    margin-top: 0.2em;
+  }
+
+  .severity-pill {
+    color: white;
+    background: #6ab654;
+    border-radius: 100px;
+    padding: 0.4em 1em;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .analysis-description {
+    color: #1e445c;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  .analysis-grid {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 1em;
 
     @media screen and (max-width: 640px) {
@@ -492,26 +568,58 @@ export default {
     }
   }
 
-  .guidance-card {
-    border-left: 4px solid #6ab654;
+  .analysis-block {
+    border-radius: 8px;
     background: #f8fafc;
-    border-radius: 6px;
     padding: 1em;
+  }
+
+  .tag-list {
     display: flex;
-    flex-direction: column;
+    flex-wrap: wrap;
     gap: 0.5em;
+    margin-top: 0.75em;
+
+    span {
+      color: #1e445c;
+      background: #f1f7ef;
+      border: 1px solid #cde8c4;
+      border-radius: 100px;
+      padding: 0.35em 0.8em;
+      font-size: 13px;
+      font-weight: 500;
+    }
   }
 
-  .guidance-title {
-    color: #1e445c;
-    font-size: 16px;
-    font-weight: 600;
+  .confidence-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid #e2e8f0;
+    padding-top: 1em;
+
+    strong {
+      color: #1e445c;
+      font-size: 18px;
+    }
   }
 
-  .guidance-text {
-    color: #64748b;
-    font-size: 14px;
+  .unavailable-message,
+  .disclaimer-message {
+    border-radius: 8px;
+    padding: 0.85em 1em;
+    font-size: 13px;
     line-height: 1.5;
+  }
+
+  .unavailable-message {
+    color: #8a5a00;
+    background: #fff7df;
+  }
+
+  .disclaimer-message {
+    color: #64748b;
+    background: #f8fafc;
   }
 
   .product-section {
