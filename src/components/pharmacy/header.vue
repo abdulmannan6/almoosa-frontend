@@ -36,17 +36,49 @@
         </div>
       </div>
 
-      <div class="suggestions-wrapper" v-if="showSuggestions && suggestions.length">
-        <div class="results-wrapper">
-          <!-- loop suggestions from API -->
-          <div class="particular-result" v-for="(s, idx) in suggestions" :key="idx" @click="selectSuggestion(s)">
-            <div class="image">
-              <img src="../../assets/images/header/white-search.svg" />
+      <div class="suggestions-wrapper" v-if="showSuggestions && suggestions.length" @click.stop>
+        <div class="results-wrapper suggestions-grid">
+          <div class="suggestion-card" v-for="suggestion in suggestions" :key="suggestion.PRODUCT_ID"
+            @click="goToSuggestionProduct(suggestion)">
+            <div class="suggestion-image">
+              <img :src="getSuggestionImage(suggestion)" :alt="suggestionLabel(suggestion)"
+                @error="onSuggestionImageNotFound($event)" />
             </div>
-            <div class="title">
-              <!-- support both string results and objects (common cases) -->
-              <!-- <span>{{ suggestionLabel(s) }}</span> -->
-              <span>{{ suggestionLabel(s) }}</span>
+            <div class="suggestion-title">
+              <span>{{ suggestionLabel(suggestion) }}</span>
+            </div>
+            <div class="suggestion-bottom">
+              <div class="suggestion-price" v-if="!suggestion.isOutOfStock">
+                <img src="../../assets/images/pharmacy/Riyal_black.svg" alt="">
+                <span>{{ formatProductPrice(getSuggestionPrice(suggestion)) }}</span>
+              </div>
+              <div class="cart-section" v-if="!suggestion.isOutOfStock && !suggestion.isPreOrder"
+                @click.stop>
+                <div class="loader-section" v-if="isSuggestionLoading(suggestion)">
+                  <div class="loader"></div>
+                </div>
+                <template v-else>
+                  <div class="add-button" v-if="!suggestion.CART_COUNT" @click.stop="handleSuggestionInitialAddToCart(suggestion)">
+                    <button type="button" class="add green" :aria-label="$t('add-to-cart')">
+                      <img src="../../assets/images/pharmacy/cart.svg" alt="">
+                    </button>
+                  </div>
+                  <div class="quantity-section" v-else>
+                    <div class="operator" v-if="suggestion.CART_COUNT > 1" @click.stop="handleSuggestionDecreaseQuantity(suggestion)">
+                      <img src="../../assets/images/pharmacy/minus-icon-white.svg" alt="">
+                    </div>
+                    <div class="operator" v-else @click.stop="handleSuggestionRemoveFromCart(suggestion)">
+                      <img src="../../assets/images/pharmacy/delete-icon-white.svg" alt="">
+                    </div>
+                    <div class="quantity w200">
+                      {{ suggestion.CART_COUNT || 0 }}
+                    </div>
+                    <div class="operator" @click.stop="handleSuggestionIncreaseQuantity(suggestion)">
+                      <img src="../../assets/images/pharmacy/plus-icon-white.svg" alt="">
+                    </div>
+                  </div>
+                </template>
+              </div>
             </div>
           </div>
         </div>
@@ -490,6 +522,7 @@ export default {
   data() {
     return {
       suggestions: [],
+      suggestionLoadingIds: {},
       suggestionTimer: null,
       suggestionLimit: 20,
       search: "",
@@ -529,7 +562,7 @@ export default {
     SelectingShippingMethod
   },
   computed: {
-    ...mapGetters("pharmacy", ['cartCount', 'supportUnreadCount', 'orderChatUnreadCount', 'orderMode', 'openOrderModeDialog', 'deliveryAddress', 'deliveryBranch', 'userLocation']),
+    ...mapGetters("pharmacy", ['cartCount', 'cartProducts', 'supportUnreadCount', 'orderChatUnreadCount', 'orderMode', 'openOrderModeDialog', 'deliveryAddress', 'deliveryBranch', 'userLocation']),
     ...mapGetters("user", ["getUserInfo"]),
     hasToken() {
       return !!userService.getToken();
@@ -614,12 +647,7 @@ export default {
         const { status = false, data = {} } = resp.data || {};
         if (status) {
           const products = data.products || [];
-          this.suggestions = products.map(product => ({
-            id: product.id,
-            nameEn: product.nameEn,
-            nameAr: product.nameAr
-          })) || [];
-
+          this.suggestions = products.map((product) => this.normalizeSuggestionProduct(product));
           this.showSuggestions = this.suggestions.length > 0;
         } else {
           this.suggestions = [];
@@ -631,25 +659,169 @@ export default {
       });
     },
 
+    normalizeSuggestionProduct(product = {}) {
+      const pickDefinedValue = (...values) => {
+        for (let index = 0; index < values.length; index++) {
+          if (values[index] != null) {
+            return values[index];
+          }
+        }
+        return values[values.length - 1];
+      };
+      const productId = pickDefinedValue(product.id, product.PRODUCT_ID, product.productId);
+      const cartProduct = (this.cartProducts || []).find((item) => String(item.PRODUCT_ID) === String(productId));
+      const nameEn = pickDefinedValue(product.nameEn, product.name_en, product.VIEWPRODUCT_MEDICINE_NAME, product.name, '');
+      const nameAr = pickDefinedValue(product.nameAr, product.name_ar, product.VIEWPRODUCT_ARABIC_NAME, '');
+      const image = pickDefinedValue(product.image, product.IMAGE, product.imageUrl, product.image_url, '');
+      const rawPrice = pickDefinedValue(product.price, product.sellingPrice, product.STOCK_SELLING_PRICE, product.PRICE_WITHOUT_DISCOUNT, 0);
+      const vatPercentage = pickDefinedValue(product.vatPercentage, product.STOCK_VAT_PERCENTAGE, product.vat_percentage, 0);
+
+      return {
+        PRODUCT_ID: productId,
+        nameEn,
+        nameAr,
+        image,
+        price: Number(rawPrice) || 0,
+        vatPercentage: Number(vatPercentage) || 0,
+        isOutOfStock: !!pickDefinedValue(product.isOutOfStock, product.PRODUCT_IS_NO_STOCK, product.is_no_stock, false),
+        isPreOrder: !!pickDefinedValue(product.isPreOrder, product.PRODUCT_IS_PRE_ORDER_ITEM, product.is_pre_order_item, false),
+        CART_COUNT: cartProduct ? cartProduct.CART_QUANTITY : (product.CART_COUNT || 0),
+        CART_ID: cartProduct ? cartProduct.CART_ID : (product.CART_ID || null),
+      };
+    },
+
+    syncSuggestionCartState() {
+      if (!this.suggestions.length) return;
+      this.suggestions = this.suggestions.map((suggestion) => {
+        const cartProduct = (this.cartProducts || []).find((item) => String(item.PRODUCT_ID) === String(suggestion.PRODUCT_ID));
+        return {
+          ...suggestion,
+          CART_COUNT: cartProduct ? cartProduct.CART_QUANTITY : 0,
+          CART_ID: cartProduct ? cartProduct.CART_ID : null,
+        };
+      });
+    },
+
     suggestionLabel(item) {
       if (!item && item !== 0) return "";
       if (typeof item === "string") return item;
-      if (this.currentAppLang === 'ar' && item.nameAr) {
-        return item.nameAr;
-      }
-      return item.nameEn || item.name || item.title || item.label || JSON.stringify(item);
+      return this.getLangSpecifiedString(item.nameEn, item.nameAr) || item.name || item.title || item.label || '';
     },
-    selectSuggestion(suggestion) {
-      const label = this.suggestionLabel(suggestion);
-      this.search = label;
+
+    getSuggestionImage(suggestion) {
+      return suggestion.image
+        ? this.getPharmacyImageUrl(suggestion.image)
+        : require('../../assets/images/pharmacy/product-placeholder.png');
+    },
+
+    onSuggestionImageNotFound(event) {
+      event.target.src = require('../../assets/images/pharmacy/product-placeholder.png');
+    },
+
+    getSuggestionPrice(suggestion) {
+      const price = Math.max(0, Number(suggestion.price) || 0);
+      const vatRate = (suggestion.vatPercentage || 0) / 100;
+      return vatRate ? price + (price * vatRate) : price;
+    },
+
+    isSuggestionLoading(suggestion) {
+      return !!this.suggestionLoadingIds[suggestion.PRODUCT_ID];
+    },
+
+    setSuggestionLoading(productId, isLoading) {
+      this.$set(this.suggestionLoadingIds, productId, isLoading);
+    },
+
+    goToSuggestionProduct(suggestion) {
+      if (!suggestion || !suggestion.PRODUCT_ID) return;
       this.showSuggestions = false;
-      this.suggestions = [];
-      this.performSearch();
+      this.$router.push({ name: 'Product Detail', query: { id: suggestion.PRODUCT_ID } });
+    },
+
+    handleSuggestionInitialAddToCart(suggestion) {
+      this.handleSuggestionAddToCart(suggestion, 1);
+    },
+
+    handleSuggestionIncreaseQuantity(suggestion) {
+      if (!suggestion.CART_ID) return;
+      this.handleSuggestionAddToCart(suggestion, suggestion.CART_COUNT + 1);
+    },
+
+    handleSuggestionDecreaseQuantity(suggestion) {
+      if (!suggestion.CART_COUNT || suggestion.CART_COUNT <= 1 || !suggestion.CART_ID) return;
+      this.handleSuggestionAddToCart(suggestion, suggestion.CART_COUNT - 1);
+    },
+
+    handleSuggestionRemoveFromCart(suggestion) {
+      if (!suggestion.CART_ID) {
+        suggestion.CART_COUNT = 0;
+        return;
+      }
+      const prevSuggestion = { ...suggestion };
+      const cartId = suggestion.CART_ID;
+      suggestion.CART_COUNT = 0;
+      suggestion.CART_ID = null;
+      this.setSuggestionLoading(suggestion.PRODUCT_ID, true);
+      EPharmacyService.removeFromCart(cartId).then((resp) => {
+        const { status = false, data = {} } = resp.data || {};
+        if (status) {
+          this.removeCartProduct(cartId);
+          this.successToast(this.$t('itemRemovedFromCart'));
+          this.setCart(data.count);
+        } else {
+          Object.assign(suggestion, prevSuggestion);
+        }
+      }).catch(() => {
+        Object.assign(suggestion, prevSuggestion);
+      }).finally(() => {
+        this.setSuggestionLoading(suggestion.PRODUCT_ID, false);
+      });
+    },
+
+    handleSuggestionAddToCart(suggestion, quantity) {
+      const productId = suggestion.PRODUCT_ID;
+      if (!productId) return;
+      const nextQuantity = Number(quantity);
+      if (!Number.isFinite(nextQuantity) || nextQuantity < 1) return;
+      const body = {
+        PRODUCT_ID: productId,
+        QUANTITY: nextQuantity,
+        ...this.getPersonalizeBody(),
+      };
+      const prevSuggestion = { ...suggestion };
+      this.setSuggestionLoading(productId, true);
+      EPharmacyService.addToCart(body).then((resp) => {
+        const { status } = resp.data || {};
+        if (status) {
+          const { count = 0, GUEST_ID = null, CART } = resp.data.data;
+          this.setCart(count);
+          suggestion.CART_ID = CART.ID;
+          suggestion.CART_COUNT = CART.QUANTITY;
+          this.addCartProduct({
+            CART_ID: CART.ID,
+            CART_QUANTITY: CART.QUANTITY,
+            STOCK_SELLING_PRICE: CART.ORIGINAL_PRICE,
+            OFFER_ID: CART.OFFER ? CART.OFFER.ID : null,
+            PRODUCT_ID: productId,
+          });
+          if (GUEST_ID) {
+            userService.setGuestId(GUEST_ID);
+          }
+          this.successToast(this.$t('itemAddedToCart'));
+        } else {
+          Object.assign(suggestion, prevSuggestion);
+        }
+      }).catch(() => {
+        Object.assign(suggestion, prevSuggestion);
+      }).finally(() => {
+        this.setSuggestionLoading(productId, false);
+      });
     },
 
     openSuggestions() {
       console.log("focused")
       this.showSuggestions = true;
+      this.syncSuggestionCartState();
     },
 
     handleClickOutsideSearch(event) {
@@ -708,7 +880,7 @@ export default {
         }
       })
     },
-    ...mapActions("pharmacy", ['setCart', 'clearCart', 'addCartProduct', 'clearCartProducts']),
+    ...mapActions("pharmacy", ['setCart', 'clearCart', 'addCartProduct', 'clearCartProducts', 'removeCartProduct']),
     ...mapActions("user", ["removeUserInfo", "setUserInfo", "updateUserInfo"]),
     async checkUserLanguage() {
       if (this.getUserInfo.app_language != this.currentAppLang) {
@@ -1133,7 +1305,16 @@ export default {
     '$i18n.locale'(locale) {
       this.direction = locale === 'en' ? 'ltr' : 'rtl'
       this.$forceUpdate();
-    }
+    },
+    cartProducts: {
+      handler() {
+        this.syncSuggestionCartState();
+      },
+      deep: true,
+    },
+    cartCount() {
+      this.syncSuggestionCartState();
+    },
   },
 };
 </script>
@@ -1259,11 +1440,11 @@ export default {
   }
 
   .suggestions-wrapper {
-    width: 100%;
-    max-height: 400px;
+    width: 520px;
+    max-width: calc(100vw - 2rem);
+    max-height: 420px;
     overflow-y: auto;
     background-color: white;
-    //  background-color: #2b4e66;
     color: black;
     padding: 1rem;
     position: absolute;
@@ -1284,50 +1465,184 @@ export default {
       background: #f1f1f1;
     }
 
-    .heading {
-      font-size: 16px;
-      // color: white;
-      font-weight: 400;
+    .results-wrapper.suggestions-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
     }
 
-    .results-wrapper {
-      width: 100%;
+    .suggestion-card {
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 0.75rem;
       display: flex;
       flex-direction: column;
-      gap: .5rem;
+      align-items: center;
+      gap: 0.5rem;
+      cursor: pointer;
+      // min-height: 200px;
+    }
 
-      .particular-result {
-        display: flex;
-        gap: .5rem;
-        width: 100%;
-        display: flex;
-        gap: .5rem;
-        align-items: center;
-        // color: white;
+    .suggestion-image {
+      width: 100%;
+      height: 90px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+
+      img {
+        width: 70%;
+        max-height: 100%;
+        object-fit: contain;
+      }
+    }
+
+    .suggestion-title {
+      width: 100%;
+      // min-height: 42px;
+      text-align: center;
+
+      span {
         font-size: 12px;
-        border-bottom: 1px solid black;
-        padding-bottom: .5rem;
-        cursor: pointer;
+        line-height: 1.3;
+        color: #1e445c;
+        text-transform: uppercase;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+    }
 
-        .image {
+    .suggestion-bottom {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .suggestion-price {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      direction: ltr !important;
+
+      img {
+        width: 15px;
+        height: 16px;
+      }
+
+      span {
+        font-size: 14px;
+        font-weight: 600;
+        color: #1e445c;
+      }
+    }
+
+    .cart-section {
+      // width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      .loader-section {
+        width: 29px;
+        height: 29px;
+        background: #6AB654;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        .loader {
+          width: 20px;
+          aspect-ratio: 1;
+          border-radius: 50%;
+          border: 2px solid white;
+          animation:
+            suggestion-loader-1 0.8s infinite linear alternate,
+            suggestion-loader-2 1.6s infinite linear;
+        }
+      }
+
+      .add {
+        color: white;
+        background: #C4C4C4;
+        border-radius: 17px;
+        border: none;
+        outline: none;
+        font-size: 14px;
+        width: 35px;
+        height: 34px;
+
+        img {
           width: 15px;
-
-          img {
-            width: 100%;
-            height: 100%;
-            /* Render external SVG as black */
-            filter: brightness(0) saturate(100%);
-          }
+          height: 15px;
         }
 
-        .title {
-          span {
-            font-size: 14px;
-          }
+        &.green {
+          background: #6AB654;
+        }
+      }
+
+      .add-button img {
+        cursor: pointer;
+      }
+
+      .quantity-section {
+        height: 26px;
+        display: flex;
+        align-items: center;
+        gap: 1em;
+        background: #6AB654;
+        border-radius: 200px;
+        padding: 0 1em;
+
+        & > * {
+          color: white;
+        }
+
+        .quantity {
+          font-size: 18px;
+        }
+
+        .operator {
+          cursor: pointer;
         }
       }
     }
   }
+
+@keyframes suggestion-loader-1 {
+  0% {
+    clip-path: polygon(50% 50%, 0 0, 50% 0%, 50% 0%, 50% 0%, 50% 0%, 50% 0%);
+  }
+  50% {
+    clip-path: polygon(50% 50%, 0 0, 50% 0%, 100% 0%, 100% 100%, 50% 100%, 0% 100%);
+  }
+  100% {
+    clip-path: polygon(50% 50%, 50% 100%, 50% 100%, 50% 100%, 50% 100%, 50% 100%, 0% 100%);
+  }
+}
+
+@keyframes suggestion-loader-2 {
+  0% {
+    transform: scaleY(1) rotate(0deg);
+  }
+  49.99% {
+    transform: scaleY(1) rotate(135deg);
+  }
+  50% {
+    transform: scaleY(-1) rotate(0deg);
+  }
+  100% {
+    transform: scaleY(-1) rotate(-135deg);
+  }
+}
 }
 
 .right-section {
