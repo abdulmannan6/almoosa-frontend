@@ -1572,6 +1572,7 @@
   "productCouponRemoveOnAmountChange": "Changing the amount outside the coupon's allowed limits (min. {min}, max. {max}) will remove the applied coupon from this product. Do you want to continue?",
   "couponMinQuantity": "Min. quantity for coupon: {min}",
   "couponMinQuantityCard": "Min QTY: {min}",
+  "couponMinAmountCard": "Min Amount: {min}",
   "cannotApplyBothCoupons": "Only one coupon can be applied at a time, either at the cart level or the product level",
   "picked": "Picked",
   "applied": "Applied",
