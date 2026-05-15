@@ -265,11 +265,16 @@ export default {
         .then((resp) => {
           const { status = false, data: analysis = {} } = resp.data || {};
           if (status) {
-            this.analysisResult = analysis;
-            this.products = analysis.available_products;
+            console.log(analysis, 'analysis');
+            if(analysis.ai_error){
+              this.failureToast(analysis.ai_raw_response)
+            }else{
+              this.analysisResult = analysis;
+              this.products = analysis.available_products;
+            }
           }
         })
-        .catch(() => {
+        .catch(() => {  
           this.products = []
         })
         .finally(() => {
