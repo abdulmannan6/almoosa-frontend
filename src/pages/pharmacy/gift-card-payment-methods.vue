@@ -81,6 +81,17 @@ export default {
     goToReturnPolicy() {
       this.navigateTo("Return Policy");
     },
+    getPaymentMethods(){
+      const query = `?type=giftCard`
+      EPharmacyService.getPaymentMethods(query).then((resp) => {
+        const { status, data = {} } = resp.data;
+        if (status) {
+          const paymentMethods = JSON.parse(JSON.stringify(this.paymentMethods));
+          const items = data.items.map(i => i.VALUE_EN.toLowerCase());
+          this.paymentMethods = paymentMethods.filter(method => items.includes(method.value));
+        }
+      })
+    },
     handleCheckout() {
       if (!this.acceptPolicy) {
         this.warningToast(this.$t("acceptThePolicyToCheckout"));
@@ -109,6 +120,7 @@ export default {
   },
   mounted() {
     this.giftCard = this.$route.query;
+    this.getPaymentMethods();
   }
 };
 </script>

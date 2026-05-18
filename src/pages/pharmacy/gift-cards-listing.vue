@@ -14,7 +14,7 @@
       </button>
 
       <form class="wallet-card__form">
-        <label for="vault-code">{{ $t('enter-vault-code') }}</label>
+        <label for="vault-code">{{ $t('enter-wallet-code') }}</label>
         <div>
           <input id="vault-code" type="text" placeholder="XXXX-XXXX-XXXX" v-model="cardNumber">
           <button type="button">{{ $t('redeem') }}</button>
