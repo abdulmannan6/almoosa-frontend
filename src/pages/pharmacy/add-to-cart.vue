@@ -1657,6 +1657,7 @@ export default {
       this.imageToPreview = imageToPreview;
     },
     setOrderSummary(orderSummary) {
+      if(!orderSummary) return;
       const paymentSummary = JSON.parse(JSON.stringify(this.paymentSummary));
       if (this.productId) {
         let totalAmountExcelVat = 0;

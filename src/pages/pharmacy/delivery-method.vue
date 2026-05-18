@@ -2475,7 +2475,7 @@ export default {
           // this.order.payment_method = "hyperpay";
         }
       } else {
-        this.order.payment_method = "wallet";
+        // this.order.payment_method = "wallet";
       }
       return canShow && !this.getLoading;
     },
