@@ -1714,5 +1714,7 @@
   "pleaseSelectPaymentMethodToProceed":"يرجى اختيار طريقة الدفع للمتابعة",
   "skinCare": "العناية بالبشرة",
   "enter-wallet-code": "أدخل رمز المحفظة",
-  "redeem": "استرجاع"
+  "redeem": "استرجاع",
+  "noPaymentMethodsAvailable": "لا توجد طرق دفع متاحة",
+  "inclVat": "تشمل الضريبة"
 }

@@ -1628,5 +1628,7 @@
   "pleaseSelectPaymentMethodToProceed":"Please select payment method to proceed",
   "skinCare": "Skin Care",
   "enter-wallet-code": "Enter Wallet Code",
-  "redeem": "Redeem"
+  "redeem": "Redeem",
+  "noPaymentMethodsAvailable": "No payment methods available",
+  "inclVat": "Inc. VAT"
 }

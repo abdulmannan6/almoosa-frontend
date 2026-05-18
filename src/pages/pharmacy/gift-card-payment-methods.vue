@@ -16,33 +16,44 @@
       <h1>{{ $t("select-payment-method") }}</h1>
 
       <div class="methods-wrapper">
-        <button class="particular-method" type="button" v-for="paymentMethod of paymentMethods"
-          :key="paymentMethod.value" :class="{ active: selectedPaymentMethod === paymentMethod.value }"
-          @click="onSelectPaymentMethod(paymentMethod)">
-          <span class="radio-field">
-            <input type="radio" name="gift-card-payment-method"
-              :checked="selectedPaymentMethod === paymentMethod.value">
-          </span>
-          <span class="method-logo" :class="{ auto: paymentMethod.size === 'auto' }">
-            <img :src="paymentMethod.icon" alt="">
-          </span>
-          <span class="method-title w600">{{ $t(paymentMethod.name) }}</span>
-        </button>
+        <template v-if="paymentMethods.length">
+          <button class="particular-method" type="button" v-for="paymentMethod of paymentMethods"
+            :key="paymentMethod.value" :class="{ active: selectedPaymentMethod === paymentMethod.value }"
+            @click="onSelectPaymentMethod(paymentMethod)">
+            <span class="radio-field">
+              <input type="radio" name="gift-card-payment-method"
+                :checked="selectedPaymentMethod === paymentMethod.value">
+            </span>
+            <span class="method-logo" :class="{ auto: paymentMethod.size === 'auto' }">
+              <img :src="paymentMethod.icon" alt="">
+            </span>
+            <span class="method-title w200">{{ $t(paymentMethod.name) }}</span>
+          </button>
+        </template>
+        <template v-else>
+          <div class="no-payment-methods">
+            <span class="w200">{{ $t("noPaymentMethodsAvailable") }}</span>
+          </div>
+        </template>
       </div>
 
-      <label class="conditions-section">
-        <input type="checkbox" v-model="acceptPolicy">
-        <span>
-          {{ $t("I acknowledge that I have reviewed and accept the") }}
-          <button type="button" @click.prevent="goToReturnPolicy">
-            {{ $t("return-policy") }}.
-          </button>
-        </span>
-      </label>
+      <template v-if="paymentMethods.length">
+        <label class="conditions-section">
+          <input type="checkbox" v-model="acceptPolicy">
+          <span>
+            {{ $t("I acknowledge that I have reviewed and accept the") }}
+            <button type="button" @click.prevent="goToReturnPolicy">
+              {{ $t("return-policy") }}.
+            </button>
+          </span>
+        </label>
+        <button class="checkout-btn w200" type="button" @click="handleCheckout">
+          {{ $t("checkout") }}
+        </button>
+      </template>
 
-      <button class="checkout-btn w600" type="button" @click="handleCheckout">
-        {{ $t("checkout") }}
-      </button>
+
+
     </section>
   </main>
 </template>
@@ -54,26 +65,9 @@ export default {
   name: "gift-card-payment-methods",
   data() {
     return {
-      selectedPaymentMethod: "tamara",
+      selectedPaymentMethod: "",
       acceptPolicy: false,
-      paymentMethods: [
-        {
-          icon: require("../../assets/images/pharmacy/tamara-logo.png"),
-          name: "tamara",
-          value: "tamara",
-        },
-        {
-          icon: require("../../assets/images/pharmacy/tabby.png"),
-          name: "tabby",
-          value: "tabby",
-        },
-        {
-          icon: require("../../assets/images/pharmacy/credit-debit.svg"),
-          name: "credit/debitCard",
-          value: "hyperpay",
-          size: "auto",
-        },
-      ],
+      paymentMethods: [],
       giftCard: {}
     };
   },
@@ -81,14 +75,32 @@ export default {
     goToReturnPolicy() {
       this.navigateTo("Return Policy");
     },
-    getPaymentMethods(){
+    getPaymentMethods() {
       const query = `?type=giftCard`
       EPharmacyService.getPaymentMethods(query).then((resp) => {
         const { status, data = {} } = resp.data;
         if (status) {
-          const paymentMethods = JSON.parse(JSON.stringify(this.paymentMethods));
+          const paymentMethods = [
+            {
+              icon: require("../../assets/images/pharmacy/tamara-logo.png"),
+              name: "tamara",
+              value: "tamara",
+            },
+            {
+              icon: require("../../assets/images/pharmacy/tabby.png"),
+              name: "tabby",
+              value: "tabby",
+            },
+            {
+              icon: require("../../assets/images/pharmacy/credit-debit.svg"),
+              name: "credit/debitCard",
+              value: "hyperpay",
+              size: "auto",
+            },
+          ]
           const items = data.items.map(i => i.VALUE_EN.toLowerCase());
           this.paymentMethods = paymentMethods.filter(method => items.includes(method.value));
+          this.$forceUpdate();
         }
       })
     },
@@ -96,7 +108,11 @@ export default {
       if (!this.acceptPolicy) {
         this.warningToast(this.$t("acceptThePolicyToCheckout"));
       } else {
-        this.purchaseDigitalGiftCard();
+        if (!this.selectedPaymentMethod) {
+          this.warningToast(this.$t("pleaseSelectPaymentMethodToProceed"));
+        } else {
+          this.purchaseDigitalGiftCard();
+        }
       }
     },
     onSelectPaymentMethod(paymentMethod) {
@@ -136,6 +152,19 @@ export default {
   @media screen and (max-width: 768px) {
     padding-top: 2rem;
   }
+}
+
+.no-payment-methods {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 1rem;
+  color: crimson;
+  // border: 1px solid #e2e8f0;
+  // border-radius: 8px;
+  // background: #ffffff;
+  // box-shadow: 0 14px 26px rgba(30, 68, 92, 0.1);
 }
 
 .payment-method-section {
@@ -274,7 +303,6 @@ export default {
   .method-title {
     color: #1c1c27;
     font-size: 20px;
-    font-weight: 700;
   }
 }
 

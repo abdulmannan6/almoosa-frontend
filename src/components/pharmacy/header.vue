@@ -965,7 +965,7 @@ export default {
       if (userService.isAuthenticatedUser()) {
         this.navigateTo('Skin Care Checkup');
       } else {
-        this.toggleAuthDialog('Profile');
+        this.toggleAuthDialog('Skin Care Checkup');
       }
     },
     goToNotifications() {
