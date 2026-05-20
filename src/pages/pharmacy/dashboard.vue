@@ -299,7 +299,11 @@ export default {
             this.navigateTo('Offers Listing')
         },
         goToGiftCardsListing() {
-            this.navigateTo('Gift Cards Listing')
+            if(userService.isAuthenticatedUser()){
+                this.navigateTo('Gift Cards Listing')
+            }else{
+                this.toggleAuthDialog();
+            }
         },
         getGiftCards() {
             const query = `?page=1&perPage=15`;
@@ -441,10 +445,14 @@ export default {
             }, 3000);
         },
         goToPurchaseGiftCard(giftCard){
-            this.$router.push({
-                name: ROUTE_NAMES.GIFT_CARD_PAYMENT_METHODS,
-                query: giftCard
-            })
+            if(userService.isAuthenticatedUser()){
+                this.$router.push({
+                    name: ROUTE_NAMES.GIFT_CARD_PAYMENT_METHODS,
+                    query: giftCard
+                })
+            }else{
+                this.toggleAuthDialog();
+            }
         },
         async getBannersData() {
             Promise.all([this.getOffers(), this.getAnnouncements()]).then(([offers, announcements]) => {
