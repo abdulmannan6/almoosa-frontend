@@ -1716,5 +1716,6 @@
   "enter-wallet-code": "أدخل رمز المحفظة",
   "redeem": "استرجاع",
   "noPaymentMethodsAvailable": "لا توجد طرق دفع متاحة",
-  "inclVat": "تشمل الضريبة"
+  "inclVat": "تشمل الضريبة",
+  "redeemed": "مستردة"
 }

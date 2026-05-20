@@ -69,7 +69,8 @@ export const EPharmacyService = {
   getMyGiftCards,
   purchaseDigitalGiftCard,
   getPaymentMethods,
-  analyzeSkinByImage
+  analyzeSkinByImage,
+  redeemGiftCard
 }
 
 
@@ -566,6 +567,14 @@ function analyzeSkinByImage(data){
   return axios({
     method: apiPath.ePharmacy.analyzeSkinByImage().method,
     url: apiPath.ePharmacy.analyzeSkinByImage().url,
+    data
+  });
+}
+
+function redeemGiftCard(data){
+  return axios({
+    method: apiPath.ePharmacy.redeemGiftCard().method,
+    url: apiPath.ePharmacy.redeemGiftCard().url,
     data
   });
 }

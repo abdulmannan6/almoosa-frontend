@@ -12,12 +12,13 @@
       </div>
 
       <div class="gift-card__actions">
-        <span class="gift-card__status" v-if="giftCard.CARD_NUMBER">{{ $t('active') }}</span>
+        <span class="gift-card__status" v-if="giftCard.REEDEM_BY">{{ $t('redeemed') }}</span>
+        <span class="gift-card__status" v-else-if="giftCard.CARD_NUMBER">{{ $t('active') }}</span>
         <button class="gift-card__button" type="button" @click="goToPurchaseGiftCard()" v-else>
           {{ $t('buy-now') }}
         </button>
 
-        <div class="gift-card__owned-actions" v-if="giftCard.CARD_NUMBER">
+        <div class="gift-card__owned-actions" v-if="giftCard.CARD_NUMBER && !giftCard.REEDEM_BY">
           <span>**** {{ cardLast4Digits }}</span>
           <button type="button" :aria-label="$t('copy-gift-card-code')" @click="copyCardNumber">
             <i class="fa fa-clone"></i>
@@ -46,7 +47,6 @@ export default {
       })
     },
     goToPurchaseGiftCard() {
-      console.log(this.giftCard, 'this.gifCArd')
       this.$router.push({
         name: ROUTE_NAMES.GIFT_CARD_PAYMENT_METHODS,
         query: { ...this.giftCard }
@@ -69,6 +69,9 @@ export default {
       const number = this.giftCard.CARD_NUMBER || '';
       return number.slice(-4);
     },
+  },
+  mounted(){
+    console.log(this.giftCard, 'this.giftCard')
   }
 };
 </script>

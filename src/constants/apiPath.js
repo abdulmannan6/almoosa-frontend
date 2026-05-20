@@ -342,6 +342,7 @@ export const apiPath = {
         getMyGiftCards: (query) => getApiObject('get', 'gift-card/purchased/my' + query),
         purchaseDigitalGiftCard: () => getApiObject('post', `gift-card/purchase`),
         getPaymentMethods:(query) => getApiObject('get',`cms-settings/payment-methods` + query),
-        analyzeSkinByImage: () => getApiObject('post', 'skin-checkup/analyze')
+        analyzeSkinByImage: () => getApiObject('post', 'skin-checkup/analyze'),
+        redeemGiftCard: () => getApiObject('post', 'gift-card/redeem'),
     }
 } 

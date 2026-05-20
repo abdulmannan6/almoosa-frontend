@@ -1630,5 +1630,6 @@
   "enter-wallet-code": "Enter Wallet Code",
   "redeem": "Redeem",
   "noPaymentMethodsAvailable": "No payment methods available",
-  "inclVat": "Inc. VAT"
+  "inclVat": "Inc. VAT",
+  "redeemed": "Redeemed"
 }

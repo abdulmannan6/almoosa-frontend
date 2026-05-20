@@ -13,11 +13,11 @@
         <img src="../../assets/images/pharmacy/gift-card-blue-bg-wallet-icon.svg" alt="">
       </button>
 
-      <form class="wallet-card__form">
+      <form class="wallet-card__form" @submit.prevent="redeemGiftCard">
         <label for="vault-code">{{ $t('enter-wallet-code') }}</label>
         <div>
-          <input id="vault-code" type="text" placeholder="XXXX-XXXX-XXXX" v-model="cardNumber">
-          <button type="button">{{ $t('redeem') }}</button>
+          <input id="vault-code" type="text" placeholder="XXXX-XXXX-XXXX" v-model="cardNumber" required>
+          <button type="submit">{{ $t('redeem') }}</button>
         </div>
       </form>
     </section>
@@ -108,6 +108,7 @@ export default {
           const { items = [], limit, page, totalPages, total_records } = data;
           this.myGiftCards = items.map((giftCard => {
             return {
+              ...giftCard,
               ...giftCard.GIFT_CARD,
               BANNER_IMAGE: this.getPharmacyImageUrl(giftCard.GIFT_CARD.BANNER_IMAGE),
               CARD_NUMBER: giftCard.CARD_NUMBER,
@@ -133,6 +134,17 @@ export default {
           this.userWalletAmount = data.wallet_balance || 0;
         }
       });
+    },
+    redeemGiftCard(){
+      const body = {
+        giftCardCode: this.cardNumber
+      }
+      EPharmacyService.redeemGiftCard(body).then((resp) => {
+        const { status = false, message = ''} = resp.data;
+        if(status){
+          this.getMyGiftCards();
+        }
+      })
     }
   },
   computed: {
