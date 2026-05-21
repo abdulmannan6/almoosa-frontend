@@ -276,8 +276,8 @@ export default {
             this.navigateTo('Symptoms Listing')
         },
         goToConsultPharmacist() {
-            const number = '+966920022920';
-            window.open(`https://wa.me/${number}`, '_blank')
+            // const number = '+966920022920';
+            window.open(`https://wa.me/message/ULQFIEDVSASJB1`, '_blank')
         },
         goToCategorizedProducts(item, type) {
             const title_en = item.NAME_EN ? item.NAME_EN : item.title_en;
