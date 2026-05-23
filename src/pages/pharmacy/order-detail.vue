@@ -897,8 +897,8 @@ export default {
             }
         },
         goToConsultPharmacist() {
-            const number = '+966920022920';
-            window.open(`https://wa.me/${number}`, '_blank')
+            // const number = '+966920022920';
+            window.open(`https://wa.me/message/ULQFIEDVSASJB1`, '_blank')
         },
         hasSomeDiscount(product) {
             return this.isOfferProduct(product) && product.TOTAL_PRICE !== product.ACTUAL_TOTAL_PRICE
