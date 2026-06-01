@@ -5,9 +5,11 @@
 <script>
 export default {
   mounted() {
+    const { isOrderPlaced, COD_PAYMENT } = this.$route.query;
+    const showOrderPlaced = isOrderPlaced == 'true' || COD_PAYMENT == 'true' || isOrderPlaced == true || COD_PAYMENT == true;
     this.successIconModal(
-      this.$t("selectPaymentMethod.paymentSuccessful"),
-      this.$t("selectPaymentMethod.paymentSuccessfulText"),
+      showOrderPlaced ? this.$t("selectPaymentMethod.orderPlacedSuccess") : this.$t("selectPaymentMethod.paymentSuccessful"),
+      showOrderPlaced ? this.$t("selectPaymentMethod.orderPlacedSuccessText") : this.$t("selectPaymentMethod.paymentSuccessfulText"),
       "m-payment-success"
     ).then(() => {
       if (window.location.pathname.includes('pharmacy')) {
