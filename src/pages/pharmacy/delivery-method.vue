@@ -423,8 +423,9 @@ export default {
       pharmacySchedule: [],
       pharmacyAvailability: {
         fastDelivery: null,
-        regularPickup: null,
+        pickupNow: null,
       },
+      pharmacyAvailabilityLoaded: false,
       totalAmountWithoutCoupon: 0,
       deliverySettings: {
         baseCost: 0,
@@ -796,50 +797,65 @@ export default {
         console.log(this.order.payment_method, 'this.order.payment_method')
       }, 1500);
     },
-    isPickupNowAllowed() {
-      if (
-        !this.pharmacySchedule.length ||
-        !Object.keys(this.orderTimeSettings).length || (!this.pickupNowDetail || !this.pickupNowDetail.STATUS)
-      )
-        return null;
-      const now = new Date();
-      const dayIndex = now.getDay();
-      const day = this.pharmacySchedule[dayIndex];
-      const openingTimeStr = day.OPENING_TIME;
-      const closingTimeStr = day.CLOSING_TIME;
-      if (day.IS_CLOSE) {
-        return 0;
-      } else {
-        const minTime = this.orderTimeSettings.pickupNowMinTime.value;
-        const minTimeUnit = this.orderTimeSettings.pickupNowMinTime.unit;
-        const timeToAddMs =
-          minTime * (minTimeUnit === "hours" ? 60 : 1) * 60 * 1000;
-        const futureTime = new Date(now.getTime() + timeToAddMs);
-        const [openHour, openMin] = openingTimeStr.split(":").map(Number);
-        const [closeHour, closeMin] = closingTimeStr.split(":").map(Number);
-        const opening = new Date();
-        opening.setHours(openHour, openMin, 0, 0);
-        const closing = new Date();
-        closing.setHours(closeHour, closeMin, 0, 0);
-        const isAllowed = futureTime >= opening && futureTime < closing;
-        return isAllowed;
+    getUserTimezone() {
+      try {
+        const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+        return tz || "Asia/Riyadh";
+      } catch (e) {
+        return "Asia/Riyadh";
       }
+    },
+    fetchPharmacyAvailability() {
+      const branch = userService.getDeliveryBranch();
+      if (!branch || !branch.ID) {
+        this.pharmacyAvailabilityLoaded = false;
+        this.pharmacyAvailability = { fastDelivery: null, pickupNow: null };
+        return Promise.resolve();
+      }
+
+      this.pharmacyAvailabilityLoaded = false;
+      const timezone = encodeURIComponent(this.getUserTimezone());
+      const query = `?branchId=${branch.ID}&timezone=${timezone}`;
+
+      return EPharmacyService.getPharmacyAvailability(query)
+        .then((resp) => {
+          const { status, data = {} } = resp.data || {};
+          if (status) {
+            this.pharmacyAvailability = {
+              fastDelivery: !!data.fastDelivery,
+              pickupNow: !!data.pickupNow,
+            };
+          } else {
+            this.pharmacyAvailability = {
+              fastDelivery: false,
+              pickupNow: false,
+            };
+          }
+          this.pharmacyAvailabilityLoaded = true;
+          if (this.subDeliveryType && !this.isSelectedOrderModeAllowed()) {
+            this.subDeliveryType = "";
+          }
+        })
+        .catch(() => {
+          this.pharmacyAvailability = {
+            fastDelivery: false,
+            pickupNow: false,
+          };
+          this.pharmacyAvailabilityLoaded = true;
+        });
+    },
+    isPickupNowAllowed() {
+      if (!this.pickupNowDetail || !this.pickupNowDetail.STATUS) return null;
+      if (!this.pharmacyAvailabilityLoaded) return null;
+      return this.pharmacyAvailability.pickupNow ? true : false;
     },
     isNormalDeliveryAllowed() {
       const isAllowed = Object.keys(this.homeDeliveryDetail).length && this.homeDeliveryDetail.STATUS;
       return isAllowed || null;
     },
     isRegularPickupAllowed() {
-      if (
-        !Object.keys(this.regularPickupDetail).length ||
-        !this.regularPickupDetail.STATUS
-      ) {
-        return null;
-      }
-      if (this.pharmacyAvailability.regularPickup === null) {
-        return null;
-      }
-      return this.pharmacyAvailability.regularPickup ? true : false;
+      const isAllowed = Object.keys(this.regularPickupDetail).length && this.regularPickupDetail.STATUS
+      return isAllowed || null;
     },
     hasProductCoupon(product) {
       return !this.isCouponAlreadyUsed(product) && product.COUPON_ID
@@ -851,12 +867,8 @@ export default {
       return this.cartProducts.some(i => this.isCouponAppliedOnProduct(i));
     },
     isFastDeliveryAllowed() {
-      if (!this.fastDeliveryDetail || !this.fastDeliveryDetail.STATUS) {
-        return null;
-      }
-      if (this.pharmacyAvailability.fastDelivery === null) {
-        return null;
-      }
+      if (!this.fastDeliveryDetail || !this.fastDeliveryDetail.STATUS) return null;
+      if (!this.pharmacyAvailabilityLoaded) return null;
       return this.pharmacyAvailability.fastDelivery ? true : false;
     },
     resetDateTime(fetchSlots = true) {
@@ -869,7 +881,7 @@ export default {
     onDeliveryTypeChange(deliveryType) {
       this.deliveryType = deliveryType;
       this.getPharmacySchedule();
-      this.getPharmacyAvailability();
+      this.fetchPharmacyAvailability();
       if (deliveryType === 'pickup' && this.isRegularPickupAllowed()) {
         this.subDeliveryType = 'regular_pickup';
         this.resetDateTime();
@@ -1156,39 +1168,8 @@ export default {
           if (!this.isSelectedOrderModeAllowed()) {
             this.subDeliveryType = '';
           }
-          this.getPharmacyAvailability();
         }
       });
-    },
-    getPharmacyAvailability() {
-      const branch = userService.getDeliveryBranch();
-      if (!branch || !branch.ID) {
-        return;
-      }
-      const timezone = encodeURIComponent(
-        this.browserTimezone ||
-          Intl.DateTimeFormat().resolvedOptions().timeZone,
-      );
-      const query = `?branchId=${branch.ID}&timezone=${timezone}`;
-      EPharmacyService.getPharmacyAvailability(query)
-        .then((resp) => {
-          const { status = false, data = {} } = resp.data || {};
-          if (status) {
-            this.pharmacyAvailability = {
-              fastDelivery: !!data.fastDelivery,
-              regularPickup: !!data.regularPickup,
-            };
-            if (!this.isSelectedOrderModeAllowed()) {
-              this.subDeliveryType = '';
-            }
-          }
-        })
-        .catch(() => {
-          this.pharmacyAvailability = {
-            fastDelivery: null,
-            regularPickup: null,
-          };
-        });
     },
     isDescriptionAvailable(description) {
       return Object.keys(description || {}).length && description.STATUS;
@@ -2047,6 +2028,8 @@ export default {
     },
     onPageLoad() {
       this.subDeliveryType = '';
+      this.pharmacyAvailabilityLoaded = false;
+      this.pharmacyAvailability = { fastDelivery: null, pickupNow: null };
       this.fetchPaymentMethods();
       this.getCartCoupon();
       const branch = userService.getDeliveryBranch();
@@ -2054,7 +2037,7 @@ export default {
         this.populateOrderMode();
         this.resetDateTime(false);
         this.getPharmacySchedule();
-        this.getPharmacyAvailability();
+        this.fetchPharmacyAvailability();
         this.getUserWalletAmount();
         const orderDataToSaveFromQuery = {};
         const query = this.$route.query;
@@ -2503,7 +2486,7 @@ export default {
           // this.order.payment_method = "hyperpay";
         }
       } else {
-        this.order.payment_method = "wallet";
+        // this.order.payment_method = "wallet";
       }
       return canShow && !this.getLoading;
     },
