@@ -42,6 +42,7 @@ export const EPharmacyService = {
   getAnnouncements,
   getMyDistanceFromPharmacy,
   getPharmacySchedule,
+  getPharmacyAvailability,
   updatePharmacySchedule,
   getOrderChat,
   sendOrderMessage,
@@ -126,6 +127,13 @@ function getPharmacySchedule(query) {
   return axios({
     method: apiPath.ePharmacy.getPharmacySchedule(query).method,
     url: apiPath.ePharmacy.getPharmacySchedule(query).url,
+  })
+}
+
+function getPharmacyAvailability(query) {
+  return axios({
+    method: apiPath.ePharmacy.getPharmacyAvailability(query).method,
+    url: apiPath.ePharmacy.getPharmacyAvailability(query).url,
   })
 }
 

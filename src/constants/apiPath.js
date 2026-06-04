@@ -324,6 +324,7 @@ export const apiPath = {
         getOrderPolicies: (query) => getApiObject('get', 'order-policy' + query),
         getUserOrderById: (orderId) => getApiObject('get', `orders/${orderId}/get-one`),
         getOrderSlots: (type, query) => getApiObject('get', `orders/${type}/slots` + query),
+        getPharmacyAvailability: (query) => getApiObject('get', 'orders/pharmacy-availability' + query),
         viewProductDetail: () => getApiObject('post', `viewed`),
         fireViewCartEvent: () => getApiObject('post', `journify/track/view_cart`),
         fireBeginCartEvent: () => getApiObject('post', `journify/track/begin_checkout`),

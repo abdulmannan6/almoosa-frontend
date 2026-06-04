@@ -421,6 +421,10 @@ export default {
       },
       orderTimeSettings: {},
       pharmacySchedule: [],
+      pharmacyAvailability: {
+        fastDelivery: null,
+        regularPickup: null,
+      },
       totalAmountWithoutCoupon: 0,
       deliverySettings: {
         baseCost: 0,
@@ -826,8 +830,16 @@ export default {
       return isAllowed || null;
     },
     isRegularPickupAllowed() {
-      const isAllowed = Object.keys(this.regularPickupDetail).length && this.regularPickupDetail.STATUS
-      return isAllowed || null;
+      if (
+        !Object.keys(this.regularPickupDetail).length ||
+        !this.regularPickupDetail.STATUS
+      ) {
+        return null;
+      }
+      if (this.pharmacyAvailability.regularPickup === null) {
+        return null;
+      }
+      return this.pharmacyAvailability.regularPickup ? true : false;
     },
     hasProductCoupon(product) {
       return !this.isCouponAlreadyUsed(product) && product.COUPON_ID
@@ -839,30 +851,13 @@ export default {
       return this.cartProducts.some(i => this.isCouponAppliedOnProduct(i));
     },
     isFastDeliveryAllowed() {
-      if (!this.pharmacySchedule.length || !Object.keys(this.orderTimeSettings).length || (!this.fastDeliveryDetail || !this.fastDeliveryDetail.STATUS)) return null;
-      const now = new Date();
-      const dayIndex = now.getDay();
-      const day = this.pharmacySchedule[dayIndex];
-      const openingTimeStr = day.OPENING_TIME;
-      const closingTimeStr = day.CLOSING_TIME;
-      let isTodayClose = this.pharmacySchedule.length ? day.IS_CLOSE : false;
-      if (isTodayClose) {
-        return 0;
-      } else {
-        const minTime = this.orderTimeSettings.fastDeliveryMinTime.value;
-        const minTimeUnit = this.orderTimeSettings.fastDeliveryMinTime.unit;
-        const timeToAddMs =
-          minTime * (minTimeUnit === "hours" ? 60 : 1) * 60 * 1000;
-        const futureTime = new Date(now.getTime() + timeToAddMs);
-        const [openHour, openMin] = openingTimeStr.split(":").map(Number);
-        const [closeHour, closeMin] = closingTimeStr.split(":").map(Number);
-        const opening = new Date();
-        opening.setHours(openHour, openMin, 0, 0);
-        const closing = new Date();
-        closing.setHours(closeHour, closeMin, 0, 0);
-        const isAllowed = futureTime >= opening && futureTime < closing;
-        return isAllowed;
+      if (!this.fastDeliveryDetail || !this.fastDeliveryDetail.STATUS) {
+        return null;
       }
+      if (this.pharmacyAvailability.fastDelivery === null) {
+        return null;
+      }
+      return this.pharmacyAvailability.fastDelivery ? true : false;
     },
     resetDateTime(fetchSlots = true) {
       this.order.time = "";
@@ -874,6 +869,7 @@ export default {
     onDeliveryTypeChange(deliveryType) {
       this.deliveryType = deliveryType;
       this.getPharmacySchedule();
+      this.getPharmacyAvailability();
       if (deliveryType === 'pickup' && this.isRegularPickupAllowed()) {
         this.subDeliveryType = 'regular_pickup';
         this.resetDateTime();
@@ -1160,8 +1156,39 @@ export default {
           if (!this.isSelectedOrderModeAllowed()) {
             this.subDeliveryType = '';
           }
+          this.getPharmacyAvailability();
         }
       });
+    },
+    getPharmacyAvailability() {
+      const branch = userService.getDeliveryBranch();
+      if (!branch || !branch.ID) {
+        return;
+      }
+      const timezone = encodeURIComponent(
+        this.browserTimezone ||
+          Intl.DateTimeFormat().resolvedOptions().timeZone,
+      );
+      const query = `?branchId=${branch.ID}&timezone=${timezone}`;
+      EPharmacyService.getPharmacyAvailability(query)
+        .then((resp) => {
+          const { status = false, data = {} } = resp.data || {};
+          if (status) {
+            this.pharmacyAvailability = {
+              fastDelivery: !!data.fastDelivery,
+              regularPickup: !!data.regularPickup,
+            };
+            if (!this.isSelectedOrderModeAllowed()) {
+              this.subDeliveryType = '';
+            }
+          }
+        })
+        .catch(() => {
+          this.pharmacyAvailability = {
+            fastDelivery: null,
+            regularPickup: null,
+          };
+        });
     },
     isDescriptionAvailable(description) {
       return Object.keys(description || {}).length && description.STATUS;
@@ -2027,6 +2054,7 @@ export default {
         this.populateOrderMode();
         this.resetDateTime(false);
         this.getPharmacySchedule();
+        this.getPharmacyAvailability();
         this.getUserWalletAmount();
         const orderDataToSaveFromQuery = {};
         const query = this.$route.query;
