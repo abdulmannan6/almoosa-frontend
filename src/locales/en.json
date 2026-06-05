@@ -1631,5 +1631,7 @@
   "redeem": "Redeem",
   "noPaymentMethodsAvailable": "No payment methods available",
   "inclVat": "Inc. VAT",
-  "redeemed": "Redeemed"
+  "redeemed": "Redeemed",
+  "giftCardPurchasedSuccessfully": "Gift Card Purchased Successfully",
+  "giftCardPurchased": "Gift Card Purchased"
 }

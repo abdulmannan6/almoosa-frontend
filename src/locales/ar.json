@@ -1717,5 +1717,7 @@
   "redeem": "استرجاع",
   "noPaymentMethodsAvailable": "لا توجد طرق دفع متاحة",
   "inclVat": "تشمل الضريبة",
-  "redeemed": "مستردة"
+  "redeemed": "مستردة",
+  "giftCardPurchasedSuccessfully": "تم شراء بطاقة الهدايا بنجاح",
+  "giftCardPurchased": "تم شراء بطاقة الهدايا"
 }

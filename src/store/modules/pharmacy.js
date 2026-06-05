@@ -1,4 +1,3 @@
-import { set } from "core-js/core/dict";
 import { userService } from "../../services";
 
 export default {
@@ -27,7 +26,13 @@ export default {
         orderMode: userService.getOrderMode(),
         comparisonCarts: [],
         openStockComparisonDialog: false,
-        myCart: []
+        myCart: [],
+        skinCheckupData: {
+            selectedFile: null,
+            analysisResult: null,
+            products: [],
+            hasAnalyzed: false,
+        }
     },
     actions: {
         setSupportUnreadCount({ commit }, count) {
@@ -60,7 +65,7 @@ export default {
         clearCartProducts({ commit }, data) {
             commit('CLEAR_CART_PRODUCTS', data);
         },
-        removeHomeProducts() {
+        removeHomeProducts({ commit }) {
             commit('REMOVE_HOME_PRODUCTS')
         },
         setHomeProducts({ commit }, data) {
@@ -129,6 +134,12 @@ export default {
         },
         removeMyCart({ commit }) {
             commit('REMOVE_MY_CART');
+        },
+        setSkinCheckupData({ commit }, data) {
+            commit('SET_SKIN_CHECKUP_DATA', data);
+        },
+        clearSkinCheckupData({ commit }) {
+            commit('CLEAR_SKIN_CHECKUP_DATA');
         }
     },
     mutations: {
@@ -179,7 +190,7 @@ export default {
         SET_HOME_PRODUCTS(state, products) {
             state.homeProducts = products;
         },
-        REMOVE_HOME_PRODUCTS() {
+        REMOVE_HOME_PRODUCTS(state) {
             state.homeProducts = [];
         },
         SET_SHOW_CUSTOM_LOADER(state, showCustomLoader) {
@@ -246,6 +257,20 @@ export default {
         },
         REMOVE_MY_CART(state) {
             state.myCart = [];
+        },
+        SET_SKIN_CHECKUP_DATA(state, data) {
+            state.skinCheckupData = {
+                ...state.skinCheckupData,
+                ...data,
+            };
+        },
+        CLEAR_SKIN_CHECKUP_DATA(state) {
+            state.skinCheckupData = {
+                selectedFile: null,
+                analysisResult: null,
+                products: [],
+                hasAnalyzed: false,
+            };
         }
     },
     getters: {
@@ -268,6 +293,7 @@ export default {
         orderMode: state => state.orderMode,
         openStockComparisonDialog: state => state.openStockComparisonDialog,
         myCart: state => state.myCart,
-        comparisonCarts: state => state.comparisonCarts
+        comparisonCarts: state => state.comparisonCarts,
+        skinCheckupData: state => state.skinCheckupData
     }
 }

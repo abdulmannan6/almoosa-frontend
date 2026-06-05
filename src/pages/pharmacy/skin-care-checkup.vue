@@ -128,7 +128,7 @@
 
       <div class="products-wrapper" :class="{ short: products.length < 6 }" v-if="products.length">
         <div class="particular-product" v-for="product of products" :key="product.PRODUCT_ID || product.ID">
-          <ProductCard :product="product" :openDetailOnNewTab="true" />
+          <ProductCard :product="product" />
         </div>
       </div>
 
@@ -144,6 +144,7 @@
 <script>
 import ProductCard from '../../components/pharmacy/product-card.vue';
 import { EPharmacyService } from '../../services';
+import { mapActions, mapGetters } from 'vuex';
 
 export default {
   name: 'skin-care-checkup',
@@ -163,11 +164,41 @@ export default {
       analysisResult: null,
     }
   },
+  beforeRouteEnter(to, from, next) {
+    next((vm) => {
+      vm.initializeSkinCheckup(from.name);
+    });
+  },
   beforeDestroy() {
     this.stopCamera();
     this.revokePreviewUrl();
   },
   methods: {
+    ...mapActions('pharmacy', ['setSkinCheckupData', 'clearSkinCheckupData']),
+    initializeSkinCheckup(previousRouteName) {
+      if (previousRouteName !== 'Product Detail') {
+        this.clearSkinCheckupData();
+        return;
+      }
+
+      const savedData = this.skinCheckupData;
+      this.selectedFile = savedData.selectedFile;
+      this.analysisResult = savedData.analysisResult;
+      this.products = savedData.products || [];
+      this.hasAnalyzed = savedData.hasAnalyzed;
+
+      if (this.selectedFile) {
+        this.previewUrl = URL.createObjectURL(this.selectedFile);
+      }
+    },
+    persistSkinCheckupData() {
+      this.setSkinCheckupData({
+        selectedFile: this.selectedFile,
+        analysisResult: this.analysisResult,
+        products: this.products,
+        hasAnalyzed: this.hasAnalyzed,
+      });
+    },
     openCamera() {
       this.cameraError = '';
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
@@ -236,6 +267,7 @@ export default {
       this.products = [];
       this.analysisResult = null;
       this.cameraError = '';
+      this.persistSkinCheckupData();
     },
     clearSelectedImage() {
       this.stopCamera();
@@ -244,6 +276,7 @@ export default {
       this.hasAnalyzed = false;
       this.products = [];
       this.analysisResult = null;
+      this.clearSkinCheckupData();
     },
     revokePreviewUrl() {
       if (this.previewUrl) {
@@ -254,6 +287,7 @@ export default {
     analyzeSkin() {
       if (!this.selectedFile || this.isLoading) return;
       this.hasAnalyzed = true;
+      this.persistSkinCheckupData();
       this.analyzeSkinByImage(false);
     },
     analyzeSkinByImage() {
@@ -271,11 +305,13 @@ export default {
             }else{
               this.analysisResult = analysis;
               this.products = analysis.available_products;
+              this.persistSkinCheckupData();
             }
           }
         })
-        .catch(() => {  
-          this.products = []
+        .catch(() => {
+          this.products = [];
+          this.persistSkinCheckupData();
         })
         .finally(() => {
           this.isLoading = false;
@@ -283,6 +319,7 @@ export default {
     }
   },
   computed: {
+    ...mapGetters('pharmacy', ['skinCheckupData']),
     isArabic() {
       return this.$i18n && this.$i18n.locale === 'ar';
     },
