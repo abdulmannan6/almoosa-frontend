@@ -142,6 +142,8 @@ export default {
       EPharmacyService.redeemGiftCard(body).then((resp) => {
         const { status = false, message = ''} = resp.data;
         if(status){
+          this.successToast(this.$t('giftCardRedeemedSuccessfully'));
+          this.getUserWalletAmount();
           this.getMyGiftCards();
         }
       })

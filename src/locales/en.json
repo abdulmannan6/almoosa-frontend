@@ -1633,5 +1633,6 @@
   "inclVat": "Inc. VAT",
   "redeemed": "Redeemed",
   "giftCardPurchasedSuccessfully": "Gift Card Purchased Successfully",
-  "giftCardPurchased": "Gift Card Purchased"
+  "giftCardPurchased": "Gift Card Purchased",
+  "giftCardRedeemedSuccessfully": "Gift Card Redeemed Successfully"
 }

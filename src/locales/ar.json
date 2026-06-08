@@ -1719,5 +1719,6 @@
   "inclVat": "تشمل الضريبة",
   "redeemed": "مستردة",
   "giftCardPurchasedSuccessfully": "تم شراء بطاقة الهدايا بنجاح",
-  "giftCardPurchased": "تم شراء بطاقة الهدايا"
+  "giftCardPurchased": "تم شراء بطاقة الهدايا",
+  "giftCardRedeemedSuccessfully": "تم استرداد بطاقة الهدية بنجاح"
 }
