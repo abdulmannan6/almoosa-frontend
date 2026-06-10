@@ -394,6 +394,7 @@ export default {
             "setOrderMode",
             "setUserLocation"
         ]),
+        ...mapActions("user", ["toggleAuthDialog"]),
         doesSpecialProductsExistAgainstFreeProduct(product) {
             return this.products.some(p => p.FREE_PRODUCT_ID === product.PRODUCT_ID);
         },

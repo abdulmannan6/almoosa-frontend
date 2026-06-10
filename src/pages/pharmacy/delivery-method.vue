@@ -97,12 +97,10 @@
                   fastDeliveryDetail.VALUE_AR
                 )
                   "></span>
-                <template v-if="!isEligibleForFreeDelivery()">
-                  <span class="amount w500">
-                    <img src="../../assets/images/pharmacy/riyal-green.svg" alt="">
-                    {{ fastDeliveryCharges.VALUE_NUMERIC }}</span>
-                  <span>{{ $t("will be apply") }}</span>
-                </template>
+                <span class="amount w500">
+                  <img src="../../assets/images/pharmacy/riyal-green.svg" alt="">
+                  {{ fastDeliveryCharges.VALUE_NUMERIC }}</span>
+                <span>{{ $t("will be apply") }}</span>
               </div>
             </div>
           </div>
@@ -182,59 +180,21 @@
 
 
 
-          <div class="parent">
-            <div class="option-category">
-              <div class="heading">
-                <span>{{ $t("special-instructions (optional)") }}</span>
-              </div>
-              <div class="options-wrapper w200">
-                <div class=" textarea-option">
-                  <div class="radio-field">
-                    <textarea v-model="special_instructions"
-                      :placeholder="$t('enter-your-special-instructions (optional)')"></textarea>
-                  </div>
-                </div>
-              </div>
-            </div>
 
-            <div class="attachment-section">
-              <div class="attach-header">
-                <div class="left">
-                  <div class="heading">
-                    <!-- <span>{{ $t("addAttachment" )}} </span> -->
-                    <span>
-                      <!-- {{ isOrderModePickup() ? $t('pickup-image-optional') : $t('delivery-image-optional') }} -->
-                    </span>
-                    <!-- <p class="optional">({{ $t('optional') }})</p> -->
-                  </div>
-                  <!-- <div class="description w200" v-if="true">
-                  {{ isOrderModePickup() ? $t('pickup-image-optional') : $t('delivery-image-optional') }}
-                </div> -->
-                </div>
-                <div class="right">
-                  <div class="add-images-btn" v-if="!pickupDeliveryImagePreview">
-                    <label for="attachment-input" style="cursor: pointer;"> +{{ $t("addAttachment") }} ({{
-                      $t('optional') }})</label>
-                    <input type="file" @change="onPickupDeliveryImageChange($event)" style="display: none"
-                      id="attachment-input" accept="image/*" />
-                  </div>
-                </div>
-              </div>
-              <div class="attachment-images" v-if="pickupDeliveryImagePreview">
-                <div class="images-wrapper">
-                  <div class="particular-attachment">
-                    <div class="attach-image">
-                      <img :src="pickupDeliveryImagePreview" alt="preview" />
-                    </div>
-                    <div class="delete-icon" @click="removePickupDeliveryImage()">
-                      <img src="../../assets/images/pharmacy/delete-icon.svg" />
-                    </div>
-                  </div>
+
+          <div class="option-category">
+            <div class="heading">
+              <span>{{ $t("special-instructions (optional)") }}</span>
+            </div>
+            <div class="options-wrapper w200">
+              <div class=" textarea-option">
+                <div class="radio-field">
+                  <textarea v-model="special_instructions"
+                    :placeholder="$t('enter-your-special-instructions (optional)')"></textarea>
                 </div>
               </div>
             </div>
           </div>
-
 
         </div>
         <!-- <div class="change-options">
@@ -390,10 +350,6 @@ export default {
   },
   data() {
     return {
-      pickupDeliveryImageFile: null,
-      pickupDeliveryImagePreview: null,
-
-
       homeDeliveryDetail: {
         VALUE_AR: "",
         VALUE_EN: "",
@@ -552,31 +508,6 @@ export default {
       "removeOrderData",
       'setMyCart'
     ]),
-
-
-
-    onPickupDeliveryImageChange(event) {
-      const file = (event.target && event.target.files && event.target.files[0]) || null;
-      if (file) {
-        this.pickupDeliveryImageFile = file;
-        this.pickupDeliveryImagePreview = URL.createObjectURL(file);
-      } else {
-        this.pickupDeliveryImageFile = null;
-        this.pickupDeliveryImagePreview = null;
-      }
-    },
-    removePickupDeliveryImage() {
-      if (this.pickupDeliveryImagePreview) {
-        try { URL.revokeObjectURL(this.pickupDeliveryImagePreview); } catch (e) { }
-      }
-      this.pickupDeliveryImageFile = null;
-      this.pickupDeliveryImagePreview = null;
-    },
-
-
-
-
-
     showDateTimeSection() {
       let canShow = true;
       const fastModes = [
@@ -873,7 +804,6 @@ export default {
     },
     onDeliveryTypeChange(deliveryType) {
       this.deliveryType = deliveryType;
-      this.getPharmacySchedule();
       if (deliveryType === 'pickup' && this.isRegularPickupAllowed()) {
         this.subDeliveryType = 'regular_pickup';
         this.resetDateTime();
@@ -1301,18 +1231,10 @@ export default {
           }
         }
       }
-      // append uploaded image file (field name required: pickup_delivery_image)
-      if (this.pickupDeliveryImageFile) {
-        formData.append('pickup_delivery_image', this.pickupDeliveryImageFile);
-      }
       EPharmacyService.createOrder(formData).then((resp) => {
         const { status } = resp.data;
         if (status) {
-          // const { session_id, success_url, failure_url, cancelled_url, checkout_url } = resp.data.data;
-          const { checkout_url, COD_PAYMENT = false } = resp.data.data;
-          this.clearCart();
-          this.clearCartProducts();
-          this.removeOrderData();
+          const { session_id, success_url, failure_url, cancelled_url, checkout_url } = resp.data.data;
           if (this.order.payment_method === "tabby" && resp.data.data.configuration) {
             const configuration = resp.data.data.configuration;
             const availableProducts = configuration.available_products;
@@ -1322,42 +1244,32 @@ export default {
               window.location.href = tabbyWebUrl;
               return;
             }
-          } else if (checkout_url) {
+          }
+
+          this.clearCart();
+          this.clearCartProducts();
+          this.removeOrderData();
+
+          if (session_id) {
             const query = {
               deliveryType: this.deliveryType,
               subDeliveryType: this.subDeliveryType,
-              time: this.order.time,
-              date: this.order.date,
-              payment_method: this.payment_method,
+              payment_method: this.order.payment_method,
               wallet_amount: this.order.customWalletAmount,
               paymentSubType: this.order.paymentSubType,
+              session_id: session_id,
             };
-            this.$router.push({ name: "Delivery Method", query });
+
+            if (success_url) query.success_url = success_url;
+            if (failure_url) query.failure_url = failure_url;
+            if (cancelled_url) query.cancelled_url = cancelled_url;
+
+            this.$router.push({ name: "Pharmacy Pay Now", query });
+          } else if (checkout_url) {
             window.location.href = checkout_url;
           } else {
-            this.$router.push({ name: "Pharmacy Payment Success", query: { COD_PAYMENT } });
+            this.$router.push({ name: "Order Success" });
           }
-
-          // if (session_id) {
-          //   const query = {
-          //     deliveryType: this.deliveryType,
-          //     subDeliveryType: this.subDeliveryType,
-          //     payment_method: this.order.payment_method,
-          //     wallet_amount: this.order.customWalletAmount,
-          //     paymentSubType: this.order.paymentSubType,
-          //     session_id: session_id,
-          //   };
-
-          //   if (success_url) query.success_url = success_url;
-          //   if (failure_url) query.failure_url = failure_url;
-          //   if (cancelled_url) query.cancelled_url = cancelled_url;
-
-          //   this.$router.push({ name: "Pharmacy Pay Now", query });
-          // } else if (checkout_url) {
-          //   window.location.href = checkout_url;
-          // } else {
-          //   this.$router.push({ name: "Order Success" });
-          // }
         }
       });
     },
@@ -1432,8 +1344,8 @@ export default {
     },
     isEligibleForFreeDelivery() {
       return (
-        this.freeDeliveryAmount <= this.paymentSummary.totalAmount.amount
-        && this.myDistanceFromPharmacy <= this.deliverySettings.baseDistance
+        this.freeDeliveryAmount <= this.paymentSummary.totalAmount.amount &&
+        this.myDistanceFromPharmacy <= this.deliverySettings.baseDistance
       );
     },
     isProductOfferExpired(product) {
@@ -1502,7 +1414,7 @@ export default {
         const { status, data } = resp.data;
         if (status && data) {
           this.cartCouponReserveTimestamp = data.RESERVED_AT;
-          this.order.couponDetail = { ...data.COUPON, MIN_PURCHASE_AMOUNT: 1 };
+          this.order.couponDetail = data.COUPON;
           this.setOrderData(this.order);
           // this.updateCartCouponReserveInterval();
         } else {
@@ -1699,9 +1611,7 @@ export default {
     },
     getPharmacySchedule() {
       const branch = userService.getDeliveryBranch();
-      const orderMode =
-        this.deliveryType === "home_delivery" ? "delivery" : "pickup";
-      const query = `?branchId=${branch.ID}&orderMode=${orderMode}`;
+      const query = `?branchId=${branch.ID}`;
       EPharmacyService.getPharmacySchedule(query).then((resp) => {
         const { status = false, data = {} } = resp.data || {};
         if (status) {
@@ -2548,8 +2458,6 @@ export default {
       font-size: 20px;
       font-weight: 400;
       color: #1e445c;
-      text-transform: capitalize;
-
     }
 
     .side-info {
@@ -2643,136 +2551,6 @@ export default {
         display: flex;
         flex-direction: column;
         /* gap: 2em; */
-
-        .parent {
-          border: 1px solid #e2e8f0;
-          padding: 10px;
-          border-radius: 15px;
-
-          .attachment-section {
-            width: 100%;
-            display: flex;
-            flex-direction: column;
-            gap: 1em;
-            // border: 1px solid black;
-
-            .attach-header {
-              width: 100%;
-              display: flex;
-              justify-content: space-between;
-              align-items: center;
-
-              .left {
-                display: flex;
-                flex-direction: column;
-                gap: 0.5em;
-
-                .heading {
-                  font-size: 20px;
-                  font-weight: 400;
-                  color: #1e445c;
-                  display: flex;
-                  align-items: end;
-                  gap: 10px;
-                  text-transform: capitalize;
-
-
-                  .optional {
-                    font-size: 14px;
-                    font-weight: 400;
-                    color: #808d9e;
-                    margin: 0px;
-                    // margin-left: 0.5em;
-                  }
-                }
-
-                .description {
-                  font-size: 14px;
-                  font-weight: 400;
-                  color: #808d9e;
-                }
-              }
-
-              .right {
-                width: 100%;
-
-                .add-images-btn {
-                  cursor: pointer;
-
-                  label {
-                    background: var(--theme-default);
-                    // width: 175px;
-                    height: 36px;
-                    color: white;
-                    border-radius: 10px;
-                    border: none;
-                    outline: none;
-                    display: flex;
-                    align-items: center;
-                    justify-content: center;
-                    font-weight: 400;
-                  }
-                }
-              }
-            }
-
-            .attachment-images {
-              width: 100%;
-              background: #f9f9f9;
-              padding: 1.3em;
-
-              .images-wrapper {
-                width: 100%;
-                display: flex;
-                gap: 1em;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-
-                @media screen and (max-width: 390px) {
-                  flex-wrap: wrap;
-                }
-
-                .particular-attachment {
-                  width: 65px;
-                  height: 75px;
-                  position: relative;
-
-                  .attach-image {
-                    width: 100%;
-                    height: 100%;
-                    cursor: pointer;
-
-                    img {
-                      width: 100%;
-                      height: 100%;
-                      object-fit: cover;
-                    }
-                  }
-
-                  .delete-icon {
-                    width: 20px;
-                    height: 19px;
-                    position: absolute;
-                    right: -257px;
-                    top: -1.2em;
-                    cursor: pointer;
-
-                    img {
-                      width: 100%;
-                      height: 100%;
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-
-
-
-
-
 
         .option-category {
           width: 100%;
@@ -3230,76 +3008,6 @@ export default {
             color: var(--theme-default);
             font-size: 16px;
             font-weight: 400;
-          }
-        }
-      }
-
-      .attachment-section {
-        width: 100%;
-        display: flex;
-        flex-direction: column;
-        gap: 1em;
-
-        .attach-header {
-          width: 100%;
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-
-          .left {
-            display: flex;
-            flex-direction: column;
-            gap: 0.5em;
-
-            .heading {
-              font-size: 20px;
-              font-weight: 400;
-              color: #1e445c;
-            }
-
-            .description {
-              font-size: 14px;
-              font-weight: 400;
-              color: #808d9e;
-            }
-          }
-
-          .right {
-            .add-images-btn {
-              cursor: pointer;
-
-              label {
-                background: var(--theme-default);
-                width: 126px;
-                height: 36px;
-                color: white;
-                border-radius: 10px;
-                border: none;
-                outline: none;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                font-weight: 400;
-              }
-            }
-          }
-        }
-
-        .attachment-images {
-          width: 100%;
-          background: #f9f9f9;
-          padding: 1.3em;
-
-          .images-wrapper {
-            width: 100%;
-            display: flex;
-            gap: 1em;
-
-            @media screen and (max-width: 390px) {
-              flex-wrap: wrap;
-            }
-
-
           }
         }
       }

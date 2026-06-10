@@ -146,9 +146,6 @@ function isPreventLoadingAPI(url) {
         /\/api\/v\d+\/branches\/nearby$/,
         /\/api\/v\d+\/product-ratings$/,
         // /\/api\/v\d+\/coupons\/removeCoupon$/,
-        /\/api\/v[0-9]+\/products\/suggested\?search=.*/,
-
-        /\/api\/v[0-9]+\/products\/listing(\?.*)?$/
     ];
     return apis.some(api => path.match(api));
 }
@@ -158,8 +155,7 @@ function isPreventCancellationAPI(url) {
     const path = url.split('?')[0];
     const apis = [
         /\/api\/v\d+\/cart$/,
-        /\/api\/v\d+\/cart\/\d+$/,
-        
+        /\/api\/v\d+\/cart\/\d+$/
     ]
     return apis.some(api => path.match(api));
 }
