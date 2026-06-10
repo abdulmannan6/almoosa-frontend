@@ -9,8 +9,8 @@ module.exports = {
             rules: [
                 {
                     test: /\.js$/,
-                    include: /node_modules\\@zoom\\videosdk/,
-                    // include: /node_modules\/@zoom\/videosdk/,
+                    // include: /node_modules\\@zoom\\videosdk/,
+                    include: /node_modules\/@zoom\/videosdk/,
                     use: {
                         loader: 'babel-loader',
                         options: {

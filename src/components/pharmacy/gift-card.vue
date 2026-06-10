@@ -20,11 +20,29 @@
 
         <div class="gift-card__owned-actions" v-if="giftCard.CARD_NUMBER && !giftCard.REEDEM_BY">
           <span>**** {{ cardLast4Digits }}</span>
-          <button type="button" :aria-label="$t('copy-gift-card-code')" @click="copyCardNumber">
+          <button
+            type="button"
+            :aria-label="$t('copy-gift-card-code')"
+            :disabled="isRevealing || isRedeeming"
+            @click="copyCardNumber"
+          >
             <i class="fa fa-clone"></i>
           </button>
-          <button type="button" :aria-label="$t('share-gift-card')" @click="handleShareGiftCardNumber">
+          <button
+            type="button"
+            :aria-label="$t('share-gift-card')"
+            :disabled="isRevealing || isRedeeming"
+            @click="handleShareGiftCardNumber"
+          >
             <img src="../../assets/images/pharmacy/share-2.svg" alt="">
+          </button>
+          <button
+            type="button"
+            class="gift-card__redeem-btn"
+            :disabled="isRevealing || isRedeeming"
+            @click="redeemToWallet"
+          >
+            {{ $t('redeem') }}
           </button>
         </div>
       </div>
@@ -34,45 +52,126 @@
 
 <script>
 import { ROUTE_NAMES } from '../../constants/epharmacy';
+import { EPharmacyService } from '../../services/e-pharmacy.service';
+import {
+  extractRevealedCardNumber,
+  isMaskedCardNumber,
+} from '../../helpers/gift-card-reveal';
 
 export default {
   name: 'gift-card',
   props: {
     giftCard: { type: Object, default: () => ({}) },
   },
+  data() {
+    return {
+      isRevealing: false,
+      isRedeeming: false,
+      revealedCardNumber: '',
+    };
+  },
   methods: {
+    getSerialNumber() {
+      return this.giftCard.SERIAL_NUMBER || this.giftCard.serial_number || '';
+    },
+    getApiErrorMessage(err) {
+      return err && err.response && err.response.data && err.response.data.message;
+    },
+    revealCardNumber() {
+      const cachedNumber = this.revealedCardNumber
+        || (!isMaskedCardNumber(this.giftCard.CARD_NUMBER) ? this.giftCard.CARD_NUMBER : '');
+
+      if (cachedNumber) {
+        this.revealedCardNumber = cachedNumber;
+        return Promise.resolve(cachedNumber);
+      }
+
+      const serialNumber = this.getSerialNumber();
+      if (!serialNumber) {
+        return Promise.reject(new Error(this.$t('error.somethingWentWrong')));
+      }
+
+      this.isRevealing = true;
+      return EPharmacyService.viewGiftCardBySerialNumber({
+        serial_number: [serialNumber],
+      }).then((resp) => {
+        const { status = false, data = {} } = resp.data || {};
+        if (!status) {
+          throw new Error(this.$t('error.somethingWentWrong'));
+        }
+
+        const cardNumber = extractRevealedCardNumber(data, serialNumber);
+        if (!cardNumber || isMaskedCardNumber(cardNumber)) {
+          throw new Error(this.$t('error.somethingWentWrong'));
+        }
+
+        this.revealedCardNumber = cardNumber;
+        return cardNumber;
+      }).finally(() => {
+        this.isRevealing = false;
+      });
+    },
     copyCardNumber() {
-      navigator.clipboard.writeText(this.giftCard.CARD_NUMBER || '').then(() => {
-        this.successToast(this.$t('gift-card-code-copied'));
-      })
+      this.revealCardNumber()
+        .then((cardNumber) => navigator.clipboard.writeText(cardNumber))
+        .then(() => {
+          this.successToast(this.$t('gift-card-code-copied'));
+        })
+        .catch((err) => {
+          this.failureToast(this.getApiErrorMessage(err) || err.message || this.$t('error.somethingWentWrong'));
+        });
+    },
+    async handleShareGiftCardNumber() {
+      try {
+        const cardNumber = await this.revealCardNumber();
+        if (navigator.share) {
+          await navigator.share({
+            title: this.$t('share-gift-card'),
+            text: cardNumber,
+          });
+        } else {
+          await navigator.clipboard.writeText(cardNumber);
+          this.successToast(this.$t('gift-card-code-copied'));
+        }
+      } catch (err) {
+        if (err && err.name === 'AbortError') {
+          return;
+        }
+        this.failureToast(this.getApiErrorMessage(err) || (err && err.message) || this.$t('error.somethingWentWrong'));
+      }
+    },
+    redeemToWallet() {
+      this.isRedeeming = true;
+      this.revealCardNumber()
+        .then((cardNumber) => EPharmacyService.redeemGiftCard({ giftCardCode: cardNumber }))
+        .then((resp) => {
+          const { status = false, message = '' } = resp.data || {};
+          if (!status) {
+            throw new Error(message || this.$t('error.somethingWentWrong'));
+          }
+          this.successToast(message || this.$t('giftCardRedeemedSuccessfully'));
+          this.$emit('redeemed');
+        })
+        .catch((err) => {
+          this.failureToast(this.getApiErrorMessage(err) || (err && err.message) || this.$t('error.somethingWentWrong'));
+        })
+        .finally(() => {
+          this.isRedeeming = false;
+        });
     },
     goToPurchaseGiftCard() {
       this.$router.push({
         name: ROUTE_NAMES.GIFT_CARD_PAYMENT_METHODS,
-        query: { ...this.giftCard }
-      })
-    },
-    async handleShareGiftCardNumber() {
-      console.log(this.giftCard, 'this.giftCard')
-      if (navigator.share) {
-        await navigator.share({
-          title: 'Share Gift Card',
-          text: this.giftCard.CARD_NUMBER, // optional
-        });
-      } else {
-        console.log('Web Share not supported');
-      }
+        query: { ...this.giftCard },
+      });
     },
   },
   computed: {
     cardLast4Digits() {
-      const number = this.giftCard.CARD_NUMBER || '';
+      const number = this.revealedCardNumber || this.giftCard.CARD_NUMBER || '';
       return number.slice(-4);
     },
   },
-  mounted(){
-    console.log(this.giftCard, 'this.giftCard')
-  }
 };
 </script>
 
@@ -164,6 +263,8 @@ export default {
   &__owned-actions {
     display: flex;
     align-items: center;
+    flex-wrap: wrap;
+    justify-content: flex-end;
     gap: 8px;
     color: #9fb3bd;
     font-size: 11px;
@@ -180,11 +281,27 @@ export default {
       justify-content: center;
       cursor: pointer;
 
+      &:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+
       img {
         width: 15px;
         height: 15px;
       }
     }
+  }
+
+  &__redeem-btn {
+    width: auto !important;
+    min-width: 62px;
+    height: 24px !important;
+    padding: 0 10px;
+    font-size: 10px;
+    font-weight: 700;
+    color: #ffffff !important;
+    background: #1e445c !important;
   }
 }
 

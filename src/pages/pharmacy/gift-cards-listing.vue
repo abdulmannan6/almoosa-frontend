@@ -17,7 +17,7 @@
         <label for="vault-code">{{ $t('enter-wallet-code') }}</label>
         <div>
           <input id="vault-code" type="text" placeholder="XXXX-XXXX-XXXX" v-model="cardNumber" required>
-          <button type="submit">{{ $t('redeem') }}</button>
+          <button type="submit" :disabled="isRedeeming">{{ $t('redeem') }}</button>
         </div>
       </form>
     </section>
@@ -29,7 +29,7 @@
 
       <div class="gift-card-grid">
         <template v-for="giftCard of myGiftCards">
-          <GiftCard :giftCard="giftCard" />
+          <GiftCard :giftCard="giftCard" @redeemed="handleGiftCardRedeemed" />
         </template>
       </div>
 
@@ -44,7 +44,7 @@
 
       <div class="gift-card-grid">
         <template v-for="giftCard of giftCards">
-          <GiftCard :giftCard="giftCard" />
+          <GiftCard :giftCard="giftCard" @redeemed="handleGiftCardRedeemed" />
         </template>
       </div>
 
@@ -82,7 +82,8 @@ export default {
         total_records: 0
       },
       userWalletAmount: 0,
-      cardNumber: ''
+      cardNumber: '',
+      isRedeeming: false,
     }
   },
   methods: {
@@ -112,6 +113,7 @@ export default {
               ...giftCard.GIFT_CARD,
               BANNER_IMAGE: this.getPharmacyImageUrl(giftCard.GIFT_CARD.BANNER_IMAGE),
               CARD_NUMBER: giftCard.CARD_NUMBER,
+              SERIAL_NUMBER: giftCard.SERIAL_NUMBER,
             }
           }));
           this.myGiftCardsFilters.totalPages = totalPages;
@@ -135,19 +137,38 @@ export default {
         }
       });
     },
-    redeemGiftCard(){
-      const body = {
-        giftCardCode: this.cardNumber
+    getApiErrorMessage(err) {
+      return err && err.response && err.response.data && err.response.data.message;
+    },
+    handleGiftCardRedeemed() {
+      this.getUserWalletAmount();
+      this.getMyGiftCards();
+    },
+    redeemGiftCard() {
+      const giftCardCode = (this.cardNumber || '').trim();
+      if (!giftCardCode) {
+        this.failureToast(this.$t('enter-wallet-code'));
+        return;
       }
-      EPharmacyService.redeemGiftCard(body).then((resp) => {
-        const { status = false, message = ''} = resp.data;
-        if(status){
-          this.successToast(this.$t('giftCardRedeemedSuccessfully'));
+
+      this.isRedeeming = true;
+      EPharmacyService.redeemGiftCard({ giftCardCode }).then((resp) => {
+        const { status = false, message = '' } = resp.data || {};
+        if (status) {
+          this.successToast(message || this.$t('giftCardRedeemedSuccessfully'));
+          this.cardNumber = '';
           this.getUserWalletAmount();
           this.getMyGiftCards();
+          return;
         }
-      })
-    }
+
+        this.failureToast(message || this.$t('error.somethingWentWrong'));
+      }).catch((err) => {
+        this.failureToast(this.getApiErrorMessage(err) || this.$t('error.somethingWentWrong'));
+      }).finally(() => {
+        this.isRedeeming = false;
+      });
+    },
   },
   computed: {
     showMyGiftCardsViewAllBtn() {

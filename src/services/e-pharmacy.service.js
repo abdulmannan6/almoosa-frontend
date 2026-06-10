@@ -71,7 +71,8 @@ export const EPharmacyService = {
   purchaseDigitalGiftCard,
   getPaymentMethods,
   analyzeSkinByImage,
-  redeemGiftCard
+  redeemGiftCard,
+  viewGiftCardBySerialNumber,
 }
 
 
@@ -584,5 +585,13 @@ function redeemGiftCard(data){
     method: apiPath.ePharmacy.redeemGiftCard().method,
     url: apiPath.ePharmacy.redeemGiftCard().url,
     data
+  });
+}
+
+function viewGiftCardBySerialNumber(data) {
+  return axios({
+    method: apiPath.ePharmacy.viewGiftCardBySerialNumber().method,
+    url: apiPath.ePharmacy.viewGiftCardBySerialNumber().url,
+    data,
   });
 }
