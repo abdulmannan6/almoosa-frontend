@@ -105,7 +105,7 @@
                     </div>
                 </div>
                 <div class="brands-wrapper w300" :class="{ short: categories.length < 6 }">
-                    <div class="particular-brand" v-for="(category, index) of categories" :key="category.ID || index"
+                    <div class="particular-brand" v-for="(category, index) of categories"
                         @click="goToCategorizedProducts(category, 'category')" :class="{ first: index === 0 }">
                         <div class="brand-circle brand">
                             <div class="image">
@@ -133,7 +133,7 @@
                     </div>
                 </div>
                 <div class="brands-wrapper w300">
-                    <div class="particular-brand" v-for="(brand, index) of brands" :key="brand.ID || index"
+                    <div class="particular-brand" v-for="(brand, index) of brands"
                         @click="goToCategorizedProducts(brand, 'brand')" :class="{ first: index === 0 }">
                         <div class="brand-circle brand">
                             <div class="image">
@@ -146,39 +146,6 @@
                     </div>
                 </div>
             </div>
-            <!-- <div class="section gift-card-section" v-if="giftCards.length">
-                <div class="section-header">
-                    <div class="header-left">
-                        <span>
-                            {{ $t('gift-card') }}
-                        </span>
-                    </div>
-                    <div class="header-right w200">
-                        <span class="view-all" @click="goToGiftCardsListing()">
-                            {{ $t('view-all') }}
-                        </span>
-                    </div>
-                </div>
-                <div class="gift-card-slider-main">
-                    <div class="gift-card-slider-wrapper" :style="{
-                        transform: isRTL
-                            ? `translateX(${giftCardCurrentIndex * giftCardSlideWidthWithGap}%)`
-                            : `translateX(-${giftCardCurrentIndex * giftCardSlideWidthWithGap}%)`
-                    }">
-                        <div class="gift-card-slide" v-for="(giftCard, index) in giftCards" :key="index">
-                            <img :src="giftCard.BANNER_IMAGE" alt="">
-                            <div class="gift-card-slide__content">
-                                <h3>{{ $t(giftCard.NAME) }}</h3>
-                                <div class="gift-card-slide__amount">
-                                    <img src="../../assets/images/pharmacy/riyal-green.svg" alt="SAR">
-                                    <span>{{ giftCard.AMOUNT }}</span>
-                                </div>
-                                <button type="button" @click="goToPurchaseGiftCard(giftCard)">{{ $t('buy-now') }}</button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div> -->
             <div class="section symptoms-section" v-if="symptoms.length">
                 <div class="section-header">
                     <div class="header-left">
@@ -193,15 +160,14 @@
                     </div>
                 </div>
                 <div class="symptoms-wrapper w200">
-                    <div class="particular-symptom" v-for="symptom of symptoms" :key="symptom.ID"
+                    <div class="particular-symptom" v-for="symptom of symptoms"
                         @click="goToCategorizedProducts(symptom, 'symptom')">
                         {{ getLangSpecifiedString(symptom.NAME_EN, symptom.NAME_AR) }}
                     </div>
                 </div>
             </div>
             <div class="product-sections">
-                <div class="section product-section" v-for="section of productSections"
-                    :key="section.id || section.ID || section.title_en">
+                <div class="section product-section" v-for="section of productSections">
                     <template v-if="section.products.length">
                         <div class="section-header">
                             <div class="header-left">
@@ -217,8 +183,7 @@
                         </div>
 
                         <div class="products-wrapper" :class="{ short: section.products.length < 6 }">
-                            <div class="particular-product" v-for="product of section.products"
-                                :key="product.PRODUCT_ID || product.ID">
+                            <div class="particular-product" v-for="product of section.products">
                                 <productCard :product="product" />
                             </div>
                         </div>
@@ -234,40 +199,43 @@
 
 <script>
 import productCard from '../../components/pharmacy/product-card.vue';
+import { swiper, swiperSlide } from "vue-awesome-swiper";
 import "swiper/dist/css/swiper.css";
 import { EPharmacyService, userService } from '../../services';
+import { Carousel, Slide } from 'vue-carousel';
 import ConsultDoctor from '../../components/pharmacy/dialogs/consult-doctor.vue';
 import { mapActions, mapGetters, mapState } from 'vuex';
-import { ROUTE_NAMES } from '../../constants/epharmacy';
+import { DELIVERY_TYPES } from '../../constants/epharmacy';
 export default {
     name: 'pharmacy-dashboard',
     components: {
         productCard,
+        swiper,
+        swiperSlide,
+        Carousel,
+        Slide,
         ConsultDoctor
     },
     data() {
         return {
             currentIndex: 0,
-            giftCardCurrentIndex: 0,
             openConsultDoctorDialog: false,
             isAnnouncementResolved: false,
             isOfferResolved: false,
             annoumcements: [],
             intervalId: null,
-            giftCardIntervalId: null,
             slideWidthWithGap: 94,
-            giftCardSlideWidthWithGap: 73,
             symptoms: [],
             categories: [],
             brands: [],
             products: [],
             productSections: [],
-            offers: [],
-            giftCards: []
+            offers: []
         }
     },
     methods: {
         ...mapActions('pharmacy', ['setHomeProducts', 'setHomeBrands', 'setHomeSymptoms', 'setHomeCategories', 'setHomeBanners', 'setLoadingState']),
+        ...mapActions('user', ['toggleAuthDialog']),
         ...mapActions('pharmacy', ['toggleCustomLoader']),
         goToBrandsListing() {
             this.navigateTo('Brands Listing');
@@ -297,27 +265,6 @@ export default {
         },
         goToOffersListing() {
             this.navigateTo('Offers Listing')
-        },
-        goToGiftCardsListing() {
-            this.navigateTo('Gift Cards Listing')
-        },
-        getGiftCards() {
-            const query = `?page=1&perPage=15`;
-            EPharmacyService.getGiftCards(query).then((resp) => {
-                const { status = false, data } = resp.data;
-                if (status) {
-                    this.giftCards = data.items.map((giftCard) => {
-                        return {
-                            ...giftCard,
-                            BANNER_IMAGE: this.getPharmacyImageUrl(giftCard.BANNER_IMAGE)
-                        }
-                    })
-
-                    if (this.giftCards.length > 1) {
-                        this.startGiftCardSlider();
-                    }
-                }
-            })
         },
         getHomePageListing(preventLoader = false) {
             let query = this.getPersonalizeQuery();
@@ -381,7 +328,7 @@ export default {
         getAnnouncements(preventLoader = false) {
             return new Promise((resolve) => {
                 let query = this.getPersonalizeQuery();
-                if (!preventLoader) {
+                if (!preventLoader){
                     query += query ? '&keepLoading=true' : '?keepLoading=true';
                 }
                 query += `&status=1`
@@ -435,17 +382,6 @@ export default {
                 this.currentIndex = (this.currentIndex + 1) % this.offers.length;
             }, 2500);
         },
-        startGiftCardSlider() {
-            this.giftCardIntervalId = setInterval(() => {
-                this.giftCardCurrentIndex = (this.giftCardCurrentIndex + 1) % this.giftCards.length;
-            }, 3000);
-        },
-        goToPurchaseGiftCard(giftCard){
-            this.$router.push({
-                name: ROUTE_NAMES.GIFT_CARD_PAYMENT_METHODS,
-                query: giftCard
-            })
-        },
         async getBannersData() {
             Promise.all([this.getOffers(), this.getAnnouncements()]).then(([offers, announcements]) => {
                 this.offers = [...announcements, ...offers];
@@ -498,16 +434,6 @@ export default {
         } else {
             this.getHomePageListing();
         }
-
-        this.getGiftCards();
-    },
-    beforeDestroy() {
-        if (this.intervalId) {
-            clearInterval(this.intervalId);
-        }
-        if (this.giftCardIntervalId) {
-            clearInterval(this.giftCardIntervalId);
-        }
     },
 
     computed: {
@@ -516,7 +442,7 @@ export default {
         isRTL() {
             return this.$i18n.locale === 'ar';
         },
-        refreshGroup() {
+        refreshGroup(){
             return [this.orderMode, this.userLocation, this.deliveryBranch, this.deliveryAddress];
         }
     },
@@ -885,137 +811,6 @@ export default {
                         text-align: center;
                         height: 50px;
                         font-weight: 400;
-                    }
-                }
-            }
-        }
-
-        .gift-card-section {
-            padding-top: 2em;
-
-            .gift-card-slider-main {
-                width: 100%;
-                overflow: hidden;
-            }
-
-            .gift-card-slider-wrapper {
-                display: flex;
-                gap: 3%;
-                transition: transform 0.5s ease-in-out;
-            }
-
-            .gift-card-slide {
-                flex: 0 0 70%;
-                height: 430px;
-                border-radius: 14px;
-                overflow: hidden;
-                position: relative;
-                cursor: pointer;
-                background: #1e445c;
-
-                @media screen and (max-width: 850px) {
-                    flex-basis: 82%;
-                    height: 300px;
-                }
-
-                @media screen and (max-width: 720px) {
-                    height: 250px;
-                }
-
-                @media screen and (max-width: 520px) {
-                    flex-basis: 92%;
-                }
-
-                @media screen and (max-width: 500px) {
-                    height: 130px;
-                }
-
-                >img {
-                    width: 100%;
-                    height: 100%;
-                    object-fit: cover;
-                    display: block;
-                }
-
-                &__content {
-                    position: absolute;
-                    left: 24px;
-                    right: 24px;
-                    bottom: 24px;
-                    min-height: 96px;
-                    border-radius: 12px;
-                    background: rgba(255, 255, 255, 0.74);
-                    display: grid;
-                    grid-template-columns: 1fr auto;
-                    align-items: center;
-                    gap: 8px 20px;
-                    padding: 18px 24px;
-                    backdrop-filter: blur(4px);
-
-                    @media screen and (max-width: 520px) {
-                        left: 12px;
-                        right: 12px;
-                        bottom: 12px;
-                        min-height: 82px;
-                        padding: 14px;
-                    }
-
-                    h3 {
-                        grid-column: 1;
-                        margin: 0;
-                        color: #1e445c;
-                        font-size: 24px;
-                        font-weight: 700;
-                        line-height: 1.1;
-
-                        @media screen and (max-width: 520px) {
-                            font-size: 18px;
-                        }
-                    }
-
-                    button {
-                        grid-column: 2;
-                        grid-row: 1 / 3;
-                        min-width: 115px;
-                        height: 38px;
-                        border: 0;
-                        border-radius: 100px;
-                        background: #6ab654;
-                        color: #ffffff;
-                        font-size: 13px;
-                        font-weight: 700;
-                        cursor: pointer;
-
-                        @media screen and (max-width: 520px) {
-                            min-width: 90px;
-                            height: 32px;
-                            font-size: 11px;
-                        }
-                    }
-                }
-
-                &__amount {
-                    grid-column: 1;
-                    display: flex;
-                    align-items: center;
-                    gap: 8px;
-                    color: #6ab654;
-                    font-size: 34px;
-                    font-weight: 700;
-                    line-height: 1;
-
-                    @media screen and (max-width: 520px) {
-                        font-size: 24px;
-                    }
-
-                    img {
-                        width: 26px;
-                        height: 28px;
-
-                        @media screen and (max-width: 520px) {
-                            width: 20px;
-                            height: 22px;
-                        }
                     }
                 }
             }

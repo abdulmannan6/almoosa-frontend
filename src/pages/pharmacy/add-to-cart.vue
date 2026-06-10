@@ -116,11 +116,7 @@
                             <input type="text" :value="product.COUPON_CODE" readonly disabled />
                           </div>
                           <div class="apply-btn" v-if="!isCouponAppliedOnProduct(product)">
-                            <button 
-                              @click="applyProductCoupon(product)"
-                              :disabled="!canShowApplyProductCoupon(product)"
-                              :class="{ disabled: !canShowApplyProductCoupon(product) }"
-                              >
+                            <button @click="applyProductCoupon(product)">
                               {{ $t("apply") }}
                             </button>
                           </div>
@@ -146,9 +142,6 @@
                             <div class="after-coupon-text">
                               {{ $t("after-coupon") }}
                             </div>
-                          </div>
-                          <div class="coupon-limit-note" v-else-if="isProductCouponQuantityExceeded(product)">
-                            {{ $t("couponMaxQtyExceeded", { max: translateNumber(getProductCouponMaxQuantity(product)) }) }}
                           </div>
                         </div>
                       </div>
@@ -397,7 +390,7 @@
                 <div class="right-part">
                   <div class="total-amount w500">
                     <span dir="ltr"><img src="../../assets/images/pharmacy/riyal-green.svg" /> {{ userWalletAmount
-                    }}</span>
+                      }}</span>
                   </div>
                   <div class="radio-field">
                     <div class="radio">
@@ -536,7 +529,6 @@ import {
   ROUTE_NAMES,
   PAYMENT_GATEWAYS,
   getCouponMinProductQuantityForDisplay,
-  COUPON_LIMIT_TYPES,
 } from "../../constants/epharmacy";
 import { EPharmacyService, userService } from "../../services";
 import { mapActions, mapGetters } from "vuex";
@@ -1054,7 +1046,8 @@ export default {
               this.navigateTo(ROUTE_NAMES.PHARMACY_DASHBOARD);
             })
           } else if (COD_PAYMENT) {
-            this.$router.push({ name: "Pharmacy Payment Success", query: { COD_PAYMENT: true } });
+            this.successToast(this.$t('orderPlacedSuccessfully'));
+            this.$router.push({ name: ROUTE_NAMES.PHARMACY_DASHBOARD });
           }
         }
       });
@@ -1143,7 +1136,6 @@ export default {
             const { status, data = {} } = resp.data;
             if (status) {
               this.setOrderSummary(data.orderSummary);
-              data.coupon['MIN_PURCHASE_AMOUNT'] = 1;
               const { MIN_PURCHASE_AMOUNT } = data.coupon;
               if (MIN_PURCHASE_AMOUNT) {
                 if (
@@ -1221,42 +1213,22 @@ export default {
         this.isCouponAppliedOnProduct(product) &&
         this.wouldQuantityViolateAppliedCouponLimits(product, newQty)
       ) {
-        const limitType = product['COUPON_LIMIT_TYPE'];
-        if(limitType === COUPON_LIMIT_TYPES.QUANTITY){
-          const resp = await this.$swal({
-            text: this.$t(
-              "productCouponRemoveOnQuantityChange",
-              this.couponQuantityChangeConfirmParams(product)
-            ),
-            type: "question",
-            showCancelButton: true,
-            confirmButtonText: this.$t("yes"),
-            confirmButtonColor: "#4466f2",
-            cancelButtonText: this.$t("no"),
-            cancelButtonColor: "#4466f2",
-          });
-          if (resp && (resp.value || resp.isConfirmed)) {
-            await this.removeCouponThenAdjustQuantity(product, -1);
-          }
-          return;
-        }else if(limitType === COUPON_LIMIT_TYPES.AMOUNT){
-          const resp = await this.$swal({
-            text: this.$t(
-              "productCouponRemoveOnAmountChange",
-              this.couponQuantityChangeConfirmParams(product)
-            ),
-            type: "question",
-            showCancelButton: true,
-            confirmButtonText: this.$t("yes"),
-            confirmButtonColor: "#4466f2",
-            cancelButtonText: this.$t("no"),
-            cancelButtonColor: "#4466f2",
-          });
-          if (resp && (resp.value || resp.isConfirmed)) {
-            await this.removeCouponThenAdjustQuantity(product, -1);
-          }
-          return;
+        const resp = await this.$swal({
+          text: this.$t(
+            "productCouponRemoveOnQuantityChange",
+            this.couponQuantityChangeConfirmParams(product)
+          ),
+          type: "question",
+          showCancelButton: true,
+          confirmButtonText: this.$t("yes"),
+          confirmButtonColor: "#4466f2",
+          cancelButtonText: this.$t("no"),
+          cancelButtonColor: "#4466f2",
+        });
+        if (resp && (resp.value || resp.isConfirmed)) {
+          await this.removeCouponThenAdjustQuantity(product, -1);
         }
+        return;
       }
       this.decreaseQuantity(product);
       this.clearCartTimeout();
@@ -1372,8 +1344,8 @@ export default {
       this.$forceUpdate();
     },
     getProductCouponQuantityBounds(product) {
-      const rawMin = product.COUPON_MIN_PRODUCT_VALUE;
-      const rawMax = product.COUPON_MAX_PRODUCT_VALUE;
+      const rawMin = product.COUPON_MIN_PRODUCT_QUANTITY;
+      const rawMax = product.COUPON_MAX_PRODUCT_QUANTITY;
       const min =
         rawMin != null && rawMin !== "" ? Number(rawMin) : null;
       const max =
@@ -1383,39 +1355,24 @@ export default {
         hasMax: max != null && !Number.isNaN(max),
         min,
         max,
-        limitType: product.COUPON_LIMIT_TYPE
       };
     },
     wouldQuantityViolateAppliedCouponLimits(product, newQuantity) {
       if (!this.isCouponAppliedOnProduct(product)) {
         return false;
       }
-      const { hasMin, hasMax, min, max, limitType } =
+      const { hasMin, hasMax, min, max } =
         this.getProductCouponQuantityBounds(product);
       if (!hasMin && !hasMax) {
         return false;
       }
-
-      if (limitType === COUPON_LIMIT_TYPES.QUANTITY) {
-        const q = Number(newQuantity);
-        const qty = Number.isFinite(q) ? q : 0;
-        if (hasMin && qty < min) {
-          return true;
-        }
-        if (hasMax && qty > max) {
-          return true;
-        }
-      } else if (limitType === COUPON_LIMIT_TYPES.AMOUNT) {
-        const prod = JSON.parse(JSON.stringify(product));
-        const modifiedProduct = this.processParticularCartProduct({...prod, CART_COUNT: newQuantity});
-        const amount = modifiedProduct['TOTAL_PRICE_AFTER_DISCOUNT'];
-        if(hasMin && amount < min){
-          return true;
-        }
-
-        if(hasMax && amount > max){
-          return true;
-        }
+      const q = Number(newQuantity);
+      const qty = Number.isFinite(q) ? q : 0;
+      if (hasMin && qty < min) {
+        return true;
+      }
+      if (hasMax && qty > max) {
+        return true;
       }
       return false;
     },
@@ -1502,60 +1459,38 @@ export default {
       // Cart-level coupon max quantity is applied per-product line.
       // If the user tries to increase beyond MAX_PRODUCT_QUANTITY, block and show a message.
       const cartCoupon = this.order && this.order.couponDetail ? this.order.couponDetail : null;
-      if (cartCoupon && cartCoupon.MAX_PRODUCT_VALUE != null && cartCoupon.MAX_PRODUCT_VALUE !== "") {
-        if(cartCoupon['LIMIT_TYPE'] === COUPON_LIMIT_TYPES.QUANTITY){
-          const max = Number(cartCoupon.MAX_PRODUCT_VALUE);
-          if (!Number.isNaN(max) && newQty > max) {
-            this.warningToast(
-              this.$t("cartCouponQtyAboveMax", {
-                max,
-                quantity: product.CART_COUNT,
-              })
-            );
-            return;
-          }
+      if (cartCoupon && cartCoupon.MAX_PRODUCT_QUANTITY != null && cartCoupon.MAX_PRODUCT_QUANTITY !== "") {
+        const max = Number(cartCoupon.MAX_PRODUCT_QUANTITY);
+        if (!Number.isNaN(max) && newQty > max) {
+          this.warningToast(
+            this.$t("cartCouponQtyAboveMax", {
+              max,
+              quantity: product.CART_COUNT,
+            })
+          );
+          return;
         }
       }
       if (
         this.isCouponAppliedOnProduct(product) &&
         this.wouldQuantityViolateAppliedCouponLimits(product, newQty)
       ) {
-        const limitType = product['COUPON_LIMIT_TYPE'];
-        if(limitType === COUPON_LIMIT_TYPES.QUANTITY){
-          const resp = await this.$swal({
-            text: this.$t(
-              "productCouponRemoveOnQuantityChange",
-              this.couponQuantityChangeConfirmParams(product)
-            ),
-            type: "question",
-            showCancelButton: true,
-            confirmButtonText: this.$t("yes"),
-            confirmButtonColor: "#4466f2",
-            cancelButtonText: this.$t("no"),
-            cancelButtonColor: "#4466f2",
-          });
-          if (resp && (resp.value || resp.isConfirmed)) {
-            await this.removeCouponThenAdjustQuantity(product, 1);
-          }
-          return;
-        }else if(limitType === COUPON_LIMIT_TYPES.AMOUNT){
-          const resp = await this.$swal({
-            text: this.$t(
-              "productCouponRemoveOnAmountChange",
-              this.couponQuantityChangeConfirmParams(product)
-            ),
-            type: "question",
-            showCancelButton: true,
-            confirmButtonText: this.$t("yes"),
-            confirmButtonColor: "#4466f2",
-            cancelButtonText: this.$t("no"),
-            cancelButtonColor: "#4466f2",
-          });
-          if (resp && (resp.value || resp.isConfirmed)) {
-            await this.removeCouponThenAdjustQuantity(product, 1);
-          }
-          return;
+        const resp = await this.$swal({
+          text: this.$t(
+            "productCouponRemoveOnQuantityChange",
+            this.couponQuantityChangeConfirmParams(product)
+          ),
+          type: "question",
+          showCancelButton: true,
+          confirmButtonText: this.$t("yes"),
+          confirmButtonColor: "#4466f2",
+          cancelButtonText: this.$t("no"),
+          cancelButtonColor: "#4466f2",
+        });
+        if (resp && (resp.value || resp.isConfirmed)) {
+          await this.removeCouponThenAdjustQuantity(product, 1);
         }
+        return;
       }
       this.increaseQuantity(product);
       this.clearCartTimeout();
@@ -1564,7 +1499,9 @@ export default {
         const { PRODUCT_ID } = product;
         const personalizeBody = this.getPersonalizeBody(true);
         const body = { PRODUCT_ID, QUANTITY: product.CART_COUNT, ...personalizeBody, INCLUDE_ORDER_SUMMARY: 1 };
+        console.log(body, 'body prior to send');
         EPharmacyService.addToCart(body).then((resp) => {
+          console.log(resp, 'resp here');
           const { status = false, data = {} } = resp.data;
           const { GUEST_ID, CART, count = 0, orderSummary } = data;
           if (!status) {
@@ -1896,13 +1833,13 @@ export default {
         EPharmacyService.removeFromCart(cartId, body).then((resp) => {
           const { status = false, data = {} } = resp.data || {};
           if (status) {
-            if (data.orderSummary) this.setOrderSummary(data.orderSummary);
-            this.removeCartProduct(cartId);
+            if(data.orderSummary) this.setOrderSummary(data.orderSummary);
+            // this.removeCartProduct(cartId);
             this.successToast(this.$t("itemRemovedFromCart"));
             this.setCart(data.count);
             if (!this.products.length) this.navigateTo('Pharmacy Dashboard');
             this.fireBeginCartEvent();
-            if (!data.orderSummary) this.getCart(false);
+            if(!data.orderSummary) this.getCart(false);
           } else {
             this.produts = productsBeforeRemoving
           }
@@ -2008,12 +1945,9 @@ export default {
     isCouponApplied() {
       if (this.order.couponDetail) {
         const { MIN_PURCHASE_AMOUNT } = this.order.couponDetail;
-        const isApplied = MIN_PURCHASE_AMOUNT <= this.paymentSummary.subTotalInclVat.amount;
-        if (!isApplied) {
-          this.order.couponDetail = null;
-          this.setOrderData(this.order);
-        }
-        return isApplied;
+        return (
+          MIN_PURCHASE_AMOUNT <= this.paymentSummary.subTotalInclVat.amount
+        );
       } else {
         return false;
       }
@@ -2103,45 +2037,6 @@ export default {
       if (!this.hasProductCoupon(product)) return null;
       return getCouponMinProductQuantityForDisplay(product);
     },
-    getProductCouponMaxQuantity(product) {
-      if (!product) return null;
-
-      const candidates = [
-        product.COUPON_MAX_QUANTITY,
-        product.COUPON_MAX_QTY,
-        product.COUPON_MAXIMUM_QUANTITY,
-        product.COUPON_MAX_PRODUCT_QUANTITY,
-        product.MAX_COUPON_QUANTITY,
-        product.MAX_PRODUCT_COUPON_QUANTITY,
-        product.COUPON_MAX_ALLOWED_QUANTITY,
-        product.CART_COUPON_MAX_QUANTITY,
-        product.CART_COUPON_MAX_QTY,
-        product.CART_COUPON_MAXIMUM_QUANTITY,
-      ];
-
-      for (const val of candidates) {
-        const n = Number(val);
-        if (Number.isFinite(n) && n > 0) return n;
-      }
-      return null;
-    },
-    isProductCouponQuantityExceeded(product) {
-      const maxQty = this.getProductCouponMaxQuantity(product);
-      if (!maxQty) return false;
-      return (Number(product && product.CART_COUNT) || 0) > maxQty;
-    },
-    canShowApplyProductCoupon(product) {
-      // Hide/disable "Apply" when coupon isn't usable for the selected quantity
-      return this.canApplyProductCoupon(product) && !this.isProductCouponQuantityExceeded(product);
-    },
-     canApplyProductCoupon(product) {
-      // If dual coupon is enabled, always allow
-      if (this.enableDualCoupon === 1) {
-        return true;
-      }
-      // If dual coupon is disabled, only allow if cart coupon is not applied
-      return !this.isCouponApplied();
-    },
     isCouponAppliedOnProduct(product) {
       return product.CART_COUPON_ID;
     },
@@ -2155,81 +2050,42 @@ export default {
     isProductCouponQuantityEligible(product) {
       const qty = Number(product.CART_COUNT);
       const quantity = Number.isFinite(qty) ? qty : 0;
-      const prod = JSON.parse(JSON.stringify(product));
-      const modifiedProduct = this.processParticularCartProduct(prod);
-      const { hasMin, hasMax, min, max, limitType } =
+      const { hasMin, hasMax, min, max } =
         this.getProductCouponQuantityBounds(product);
       if (!hasMin && !hasMax) {
         return true;
       }
-      if(limitType === COUPON_LIMIT_TYPES.QUANTITY){
-        if (hasMin && quantity < min) {
-          if (hasMax) {
-            this.warningToast(
-              this.$t("productCouponQtyRangeInvalid", {
-                min,
-                max,
-                quantity,
-              })
-            );
-          } else {
-            this.warningToast(
-              this.$t("productCouponQtyBelowMin", { min, quantity })
-            );
-          }
-          return false;
+      if (hasMin && quantity < min) {
+        if (hasMax) {
+          this.warningToast(
+            this.$t("productCouponQtyRangeInvalid", {
+              min,
+              max,
+              quantity,
+            })
+          );
+        } else {
+          this.warningToast(
+            this.$t("productCouponQtyBelowMin", { min, quantity })
+          );
         }
-        if (hasMax && quantity > max) {
-          if (hasMin) {
-            this.warningToast(
-              this.$t("productCouponQtyRangeInvalid", {
-                min,
-                max,
-                quantity,
-              })
-            );
-          } else {
-            this.warningToast(
-              this.$t("productCouponQtyAboveMax", { max, quantity })
-            );
-          }
-          return false;
+        return false;
+      }
+      if (hasMax && quantity > max) {
+        if (hasMin) {
+          this.warningToast(
+            this.$t("productCouponQtyRangeInvalid", {
+              min,
+              max,
+              quantity,
+            })
+          );
+        } else {
+          this.warningToast(
+            this.$t("productCouponQtyAboveMax", { max, quantity })
+          );
         }
-      }else if(limitType === COUPON_LIMIT_TYPES.AMOUNT){
-        const amount = modifiedProduct['TOTAL_PRICE_AFTER_DISCOUNT'];
-        if(hasMin && amount < min){
-          if (hasMax) {
-            this.warningToast(
-              this.$t("productCouponAmountRangeInvalid", {
-                min,
-                max,
-                amount: product['TOTAL_PRICE_AFTER_DISCOUNT'],
-              })
-            );
-          } else {
-            this.warningToast(
-              this.$t("productCouponAmountBelowMin", { min, amount })
-            );
-          }
-          return false;
-        }
-
-        if(hasMax && amount > max){
-          if (hasMin) {
-            this.warningToast(
-              this.$t("productCouponAmountRangeInvalid", {
-                min,
-                max,
-                amount,
-              })
-            );
-          } else {
-            this.warningToast(
-              this.$t("productCouponAmountAboveMax", { max, amount })
-            );
-          }
-          return false;
-        }
+        return false;
       }
       return true;
     },
@@ -2273,7 +2129,7 @@ export default {
               new Date().toISOString();
             this.order = {
               ...this.order,
-              couponDetail: {...couponReservation.COUPON, MIN_PURCHASE_AMOUNT: 1},
+              couponDetail: couponReservation.COUPON,
               coupon: "",
             };
             this.setOrderData(this.order);
@@ -2437,179 +2293,6 @@ export default {
     isPayingByWalletFullAmount() {
       return this.order.paymentSubType === 'full'
     },
-    processParticularCartProduct(product) {
-      // Read so Vue invalidates this computed when reserve timer / applied coupon changes
-      void product.COUPON_RESERVE_TIMER;
-      void product.CART_COUPON_ID;
-      const {
-        OFFER_DISCOUNT_VALUE = 0,
-        OFFER_DISCOUNT_TYPE = "flat",
-        CART_COUNT,
-        OFFER_TYPE = null,
-      } = product;
-      if (product.OFFER_ID && this.isBuyXGetXOffer(product)) {
-        const match = product.OFFER_TYPE.match(/BUY_(\d+)_GET_(\d+)/);
-        product.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY = match[1] ? parseInt(match[1]) : 0;
-        product.OFFER_PRODUCT_FREE_PRODUCT_QUANTITY = match[2] ? parseInt(match[2]) : 0;
-        const offerPair = product.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY + product.OFFER_PRODUCT_FREE_PRODUCT_QUANTITY;
-        const currentBoughtOffers = Math.floor(product.CART_COUNT / offerPair);
-        const moreProductsToBuyForNextOffer = (currentBoughtOffers + 1) * offerPair - product.CART_COUNT
-        product.REQUIRED_MORE_FOR_OFFER = moreProductsToBuyForNextOffer !== offerPair ? moreProductsToBuyForNextOffer : 0;
-        product.CURRENT_FREE_PRODUCTS = currentBoughtOffers * product.OFFER_PRODUCT_FREE_PRODUCT_QUANTITY;
-      }
-
-      if (product.OFFER_TYPE !== OFFER_TYPES.BUNDLE_DISCOUNT) {
-        product["STOCK_PRICE_X_QUANTITY"] = +product.STOCK_SELLING_PRICE * (+CART_COUNT - (product.CURRENT_FREE_PRODUCTS || 0));
-        const obseleteStockXPriceX = +product.STOCK_SELLING_PRICE * +CART_COUNT;
-        product["TOTAL_PRICE_AFTER_DISCOUNT"] = product.STOCK_PRICE_X_QUANTITY;
-        product["TOTAL_PRICE_WITHOUT_DISCOUNT"] = product["STOCK_PRICE_X_QUANTITY"] +
-          ((product.STOCK_VAT_PERCENTAGE
-            ? product.STOCK_VAT_PERCENTAGE / 100
-            : 0) *
-            product["STOCK_PRICE_X_QUANTITY"]);
-
-        if (product.CURRENT_FREE_PRODUCTS) {
-          product.OBSELETE_PRE_OFFER_PRICE = obseleteStockXPriceX + (product.STOCK_VAT_PERCENTAGE ? product.STOCK_VAT_PERCENTAGE / 100 : 0) * obseleteStockXPriceX;
-        } else if ('OBSELETE_PRE_OFFER_PRICE' in product) {
-          delete product.OBSELETE_PRE_OFFER_PRICE;
-        }
-      }
-
-
-      if (product.OFFER_ID) {
-        if (OFFER_TYPE === OFFER_TYPES.FLAT_DISCOUNT) {
-          if (OFFER_DISCOUNT_TYPE === "percentage") {
-            product["TOTAL_PRICE_AFTER_DISCOUNT"] -=
-              (+OFFER_DISCOUNT_VALUE / 100) *
-              product["TOTAL_PRICE_AFTER_DISCOUNT"];
-          } else {
-            product["TOTAL_PRICE_AFTER_DISCOUNT"] -=
-              +OFFER_DISCOUNT_VALUE * CART_COUNT;
-          }
-          if (product["TOTAL_PRICE_AFTER_DISCOUNT"] < 0) {
-            product["TOTAL_PRICE_AFTER_DISCOUNT"] = 0;
-          }
-        } else if (product.OFFER_TYPE === OFFER_TYPES.VALUE_BASED_DISCOUNT) {
-          let purchaseAmount = 0;
-          let minSpendAmount = 0;
-          this.products.forEach((p) => {
-            if (p.OFFER_ID === product.OFFER_ID) {
-              purchaseAmount += p.TOTAL_PRICE_WITHOUT_DISCOUNT;
-              minSpendAmount = p.OFFER_MIN_SPEND_AMOUNT;
-            }
-          });
-
-          if (purchaseAmount >= minSpendAmount) {
-            delete product.REQUIRED_MORE_FOR_OFFER;
-            const discountedProduct = this.isDiscountProductAlreadyInTheCart(product);
-            if (discountedProduct) {
-              if (product.OFFER_DISCOUNT_TYPE === 'percentage') {
-                discountedProduct.SPECIAL_DISCOUNT = (discountedProduct.STOCK_SELLING_PRICE) *
-                  (product.OFFER_DISCOUNT_VALUE / 100);
-              } else {
-                discountedProduct.SPECIAL_DISCOUNT = product.OFFER_DISCOUNT_VALUE;
-              }
-              discountedProduct.IS_SPECIAL_DISCOUNTED_PRODUCT = true;
-              if ('TOTAL_PRICE_AFTER_DISCOUNT' in discountedProduct) {
-                discountedProduct.TOTAL_PRICE_AFTER_DISCOUNT -= discountedProduct.SPECIAL_DISCOUNT;
-              }
-            }
-          } else {
-            const discountedProduct = this.isDiscountProductAlreadyInTheCart(product);
-            if (discountedProduct && 'IS_SPECIAL_DISCOUNTED_PRODUCT' in discountedProduct) {
-              delete discountedProduct.IS_SPECIAL_DISCOUNTED_PRODUCT;
-              delete discountedProduct.SPECIAL_DISCOUNT;
-            }
-            product.REQUIRED_MORE_FOR_OFFER = minSpendAmount - product.TOTAL_PRICE_WITHOUT_DISCOUNT;
-          }
-        } else if (product.OFFER_TYPE === OFFER_TYPES.BUNDLE_DISCOUNT) {
-          product.TOTAL_PRICE_WITHOUT_DISCOUNT = 0;
-          product.TOTAL_PRICE_AFTER_DISCOUNT = 0;
-          product.STOCK_VAT_AMOUNT = 0;
-          let totalAmount = 0;
-          let buyProductVatAmount = 0;
-          let freeProductVatAmount = 0;
-          let buyProductAmount = 0;
-          let freeProductAmount = 0;
-          let freeProductOriginalAmount = 0;
-          const buyQuantity = product.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY * product.CART_COUNT;
-          const freeQuantity = product.OFFER_PRODUCT_FREE_PRODUCT_QUANTITY * product.CART_COUNT;
-          buyProductAmount = buyQuantity * product.STOCK_SELLING_PRICE;
-          if (product.STOCK_VAT_PERCENTAGE) {
-            buyProductVatAmount = (buyProductAmount * (product.STOCK_VAT_PERCENTAGE / 100));
-            buyProductAmount += buyProductVatAmount
-          }
-          freeProductAmount = freeQuantity * product.FREE_PRODUCT_STOCK_SELLING_PRICE;
-          freeProductOriginalAmount = freeProductAmount;
-          if (product.OFFER_DISCOUNT_TYPE === 'percentage') {
-            freeProductAmount -= freeProductAmount * (product.OFFER_DISCOUNT_VALUE / 100);
-          } else {
-            freeProductAmount -= (product.OFFER_DISCOUNT_VALUE * freeQuantity);
-          }
-
-          freeProductAmount = freeProductAmount >= 0 ? freeProductAmount : 0;
-          if (product.FREE_PRODUCT_STOCK_VAT_PERCENTAGE) {
-            freeProductVatAmount = (freeProductAmount * (product.FREE_PRODUCT_STOCK_VAT_PERCENTAGE / 100));
-            freeProductOriginalAmount += (freeProductOriginalAmount * (product.FREE_PRODUCT_STOCK_VAT_PERCENTAGE / 100))
-            freeProductAmount += freeProductVatAmount
-          }
-          totalAmount = freeProductAmount + buyProductAmount;
-          product.TOTAL_PRICE_WITHOUT_DISCOUNT = freeProductOriginalAmount + buyProductAmount;
-          product.TOTAL_PRICE_AFTER_DISCOUNT = totalAmount;
-          product.STOCK_VAT_AMOUNT += (buyProductVatAmount + freeProductVatAmount);
-        }
-      } else if (product.IS_SPECIAL_DISCOUNTED_PRODUCT && this.doesSpecialProductsExistAgainstFreeProduct(product)) {
-        product["TOTAL_PRICE_AFTER_DISCOUNT"] -= product.SPECIAL_DISCOUNT;
-      }
-
-      if (product.OFFER_TYPE !== OFFER_TYPES.BUNDLE_DISCOUNT) {
-        product["STOCK_VAT_AMOUNT"] =
-          (product.STOCK_VAT_PERCENTAGE ? product.STOCK_VAT_PERCENTAGE / 100
-            : 0) * product["TOTAL_PRICE_AFTER_DISCOUNT"];
-        product["TOTAL_PRICE_AFTER_DISCOUNT"] += product.STOCK_VAT_AMOUNT;
-      }
-
-      product["PRE_PRODUCT_COUPON_AFTER_DISCOUNT_AMOUNT"] = product["TOTAL_PRICE_AFTER_DISCOUNT"] - product['STOCK_VAT_AMOUNT'];
-
-      product['PRICE_AFTER_COUPON'] = product["TOTAL_PRICE_AFTER_DISCOUNT"];
-
-      if (this.hasProductCoupon(product) && !this.isProductCouponExpired(product)) {
-        let priceAfterCoupon = product.PRE_PRODUCT_COUPON_AFTER_DISCOUNT_AMOUNT;
-        let couponDiscount = product.COUPON_DISCOUNT;
-        const couponType = product.COUPON_TYPE;
-        if (couponType === 'percentage') {
-          couponDiscount = (priceAfterCoupon * (couponDiscount / 100));
-        }
-        priceAfterCoupon -= couponDiscount;
-
-        product['PRICE_AFTER_COUPON'] = priceAfterCoupon;
-        product['PRODUCT_COUPON_DISCOUNT_AMOUNT'] = couponDiscount;
-        const stockVatAmount =
-          (product.STOCK_VAT_PERCENTAGE ? product.STOCK_VAT_PERCENTAGE / 100
-            : 0) * priceAfterCoupon;
-        product['PRICE_AFTER_COUPON'] += stockVatAmount;
-        product["STOCK_VAT_AMOUNT"] = stockVatAmount;
-      }
-
-      if (product.TOTAL_PRICE_AFTER_DISCOUNT < 0) {
-        product.TOTAL_PRICE_AFTER_DISCOUNT = 0;
-      }
-
-      if (product.TOTAL_PRICE_WITHOUT_DISCOUNT < 0) {
-        product.TOTAL_PRICE_WITHOUT_DISCOUNT = 0;
-      }
-
-      if (product.PRICE_AFTER_COUPON < 0) {
-        product.PRICE_AFTER_COUPON = 0;
-        product['PRODUCT_COUPON_DISCOUNT_AMOUNT'] = product["PRE_PRODUCT_COUPON_AFTER_DISCOUNT_AMOUNT"];
-      }
-
-      if (!product["STOCK_VAT_AMOUNT"]) {
-        product["STOCK_VAT_AMOUNT"] = 0;
-      }
-
-      return product;
-    },
   },
   computed: {
     ...mapGetters("pharmacy", ["orderData", 'orderMode', 'userLocation', 'deliveryBranch', 'deliveryAddress']),
@@ -2635,7 +2318,177 @@ export default {
     },
     cartProducts() {
       return this.products.map((product) => {
-        return this.processParticularCartProduct(product);
+        // Read so Vue invalidates this computed when reserve timer / applied coupon changes
+        void product.COUPON_RESERVE_TIMER;
+        void product.CART_COUPON_ID;
+        const {
+          OFFER_DISCOUNT_VALUE = 0,
+          OFFER_DISCOUNT_TYPE = "flat",
+          CART_COUNT,
+          OFFER_TYPE = null,
+        } = product;
+        if (product.OFFER_ID && this.isBuyXGetXOffer(product)) {
+          const match = product.OFFER_TYPE.match(/BUY_(\d+)_GET_(\d+)/);
+          product.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY = match[1] ? parseInt(match[1]) : 0;
+          product.OFFER_PRODUCT_FREE_PRODUCT_QUANTITY = match[2] ? parseInt(match[2]) : 0;
+          const offerPair = product.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY + product.OFFER_PRODUCT_FREE_PRODUCT_QUANTITY;
+          const currentBoughtOffers = Math.floor(product.CART_COUNT / offerPair);
+          const moreProductsToBuyForNextOffer = (currentBoughtOffers + 1) * offerPair - product.CART_COUNT
+          product.REQUIRED_MORE_FOR_OFFER = moreProductsToBuyForNextOffer !== offerPair ? moreProductsToBuyForNextOffer : 0;
+          product.CURRENT_FREE_PRODUCTS = currentBoughtOffers * product.OFFER_PRODUCT_FREE_PRODUCT_QUANTITY;
+        }
+
+        if (product.OFFER_TYPE !== OFFER_TYPES.BUNDLE_DISCOUNT) {
+          product["STOCK_PRICE_X_QUANTITY"] = +product.STOCK_SELLING_PRICE * (+CART_COUNT - (product.CURRENT_FREE_PRODUCTS || 0));
+          const obseleteStockXPriceX = +product.STOCK_SELLING_PRICE * +CART_COUNT;
+          product["TOTAL_PRICE_AFTER_DISCOUNT"] = product.STOCK_PRICE_X_QUANTITY;
+          product["TOTAL_PRICE_WITHOUT_DISCOUNT"] = product["STOCK_PRICE_X_QUANTITY"] +
+            ((product.STOCK_VAT_PERCENTAGE
+              ? product.STOCK_VAT_PERCENTAGE / 100
+              : 0) *
+              product["STOCK_PRICE_X_QUANTITY"]);
+
+          if (product.CURRENT_FREE_PRODUCTS) {
+            product.OBSELETE_PRE_OFFER_PRICE = obseleteStockXPriceX + (product.STOCK_VAT_PERCENTAGE ? product.STOCK_VAT_PERCENTAGE / 100 : 0) * obseleteStockXPriceX;
+          } else if ('OBSELETE_PRE_OFFER_PRICE' in product) {
+            delete product.OBSELETE_PRE_OFFER_PRICE;
+          }
+        }
+
+
+        if (product.OFFER_ID) {
+          if (OFFER_TYPE === OFFER_TYPES.FLAT_DISCOUNT) {
+            if (OFFER_DISCOUNT_TYPE === "percentage") {
+              product["TOTAL_PRICE_AFTER_DISCOUNT"] -=
+                (+OFFER_DISCOUNT_VALUE / 100) *
+                product["TOTAL_PRICE_AFTER_DISCOUNT"];
+            } else {
+              product["TOTAL_PRICE_AFTER_DISCOUNT"] -=
+                +OFFER_DISCOUNT_VALUE * CART_COUNT;
+            }
+            if (product["TOTAL_PRICE_AFTER_DISCOUNT"] < 0) {
+              product["TOTAL_PRICE_AFTER_DISCOUNT"] = 0;
+            }
+          } else if (product.OFFER_TYPE === OFFER_TYPES.VALUE_BASED_DISCOUNT) {
+            let purchaseAmount = 0;
+            let minSpendAmount = 0;
+            this.products.forEach((p) => {
+              if (p.OFFER_ID === product.OFFER_ID) {
+                purchaseAmount += p.TOTAL_PRICE_WITHOUT_DISCOUNT;
+                minSpendAmount = p.OFFER_MIN_SPEND_AMOUNT;
+              }
+            });
+
+            if (purchaseAmount >= minSpendAmount) {
+              delete product.REQUIRED_MORE_FOR_OFFER;
+              const discountedProduct = this.isDiscountProductAlreadyInTheCart(product);
+              if (discountedProduct) {
+                if (product.OFFER_DISCOUNT_TYPE === 'percentage') {
+                  discountedProduct.SPECIAL_DISCOUNT = (discountedProduct.STOCK_SELLING_PRICE) *
+                    (product.OFFER_DISCOUNT_VALUE / 100);
+                } else {
+                  discountedProduct.SPECIAL_DISCOUNT = product.OFFER_DISCOUNT_VALUE;
+                }
+                discountedProduct.IS_SPECIAL_DISCOUNTED_PRODUCT = true;
+                if ('TOTAL_PRICE_AFTER_DISCOUNT' in discountedProduct) {
+                  discountedProduct.TOTAL_PRICE_AFTER_DISCOUNT -= discountedProduct.SPECIAL_DISCOUNT;
+                }
+              }
+            } else {
+              const discountedProduct = this.isDiscountProductAlreadyInTheCart(product);
+              if (discountedProduct && 'IS_SPECIAL_DISCOUNTED_PRODUCT' in discountedProduct) {
+                delete discountedProduct.IS_SPECIAL_DISCOUNTED_PRODUCT;
+                delete discountedProduct.SPECIAL_DISCOUNT;
+              }
+              product.REQUIRED_MORE_FOR_OFFER = minSpendAmount - product.TOTAL_PRICE_WITHOUT_DISCOUNT;
+            }
+          } else if (product.OFFER_TYPE === OFFER_TYPES.BUNDLE_DISCOUNT) {
+            product.TOTAL_PRICE_WITHOUT_DISCOUNT = 0;
+            product.TOTAL_PRICE_AFTER_DISCOUNT = 0;
+            product.STOCK_VAT_AMOUNT = 0;
+            let totalAmount = 0;
+            let buyProductVatAmount = 0;
+            let freeProductVatAmount = 0;
+            let buyProductAmount = 0;
+            let freeProductAmount = 0;
+            let freeProductOriginalAmount = 0;
+            const buyQuantity = product.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY * product.CART_COUNT;
+            const freeQuantity = product.OFFER_PRODUCT_FREE_PRODUCT_QUANTITY * product.CART_COUNT;
+            buyProductAmount = buyQuantity * product.STOCK_SELLING_PRICE;
+            if (product.STOCK_VAT_PERCENTAGE) {
+              buyProductVatAmount = (buyProductAmount * (product.STOCK_VAT_PERCENTAGE / 100));
+              buyProductAmount += buyProductVatAmount
+            }
+            freeProductAmount = freeQuantity * product.FREE_PRODUCT_STOCK_SELLING_PRICE;
+            freeProductOriginalAmount = freeProductAmount;
+            if (product.OFFER_DISCOUNT_TYPE === 'percentage') {
+              freeProductAmount -= freeProductAmount * (product.OFFER_DISCOUNT_VALUE / 100);
+            } else {
+              freeProductAmount -= (product.OFFER_DISCOUNT_VALUE * freeQuantity);
+            }
+
+            freeProductAmount = freeProductAmount >= 0 ? freeProductAmount : 0;
+            if (product.FREE_PRODUCT_STOCK_VAT_PERCENTAGE) {
+              freeProductVatAmount = (freeProductAmount * (product.FREE_PRODUCT_STOCK_VAT_PERCENTAGE / 100));
+              freeProductOriginalAmount += (freeProductOriginalAmount * (product.FREE_PRODUCT_STOCK_VAT_PERCENTAGE / 100))
+              freeProductAmount += freeProductVatAmount
+            }
+            totalAmount = freeProductAmount + buyProductAmount;
+            product.TOTAL_PRICE_WITHOUT_DISCOUNT = freeProductOriginalAmount + buyProductAmount;
+            product.TOTAL_PRICE_AFTER_DISCOUNT = totalAmount;
+            product.STOCK_VAT_AMOUNT += (buyProductVatAmount + freeProductVatAmount);
+          }
+        } else if (product.IS_SPECIAL_DISCOUNTED_PRODUCT && this.doesSpecialProductsExistAgainstFreeProduct(product)) {
+          product["TOTAL_PRICE_AFTER_DISCOUNT"] -= product.SPECIAL_DISCOUNT;
+        }
+
+        if (product.OFFER_TYPE !== OFFER_TYPES.BUNDLE_DISCOUNT) {
+          product["STOCK_VAT_AMOUNT"] =
+            (product.STOCK_VAT_PERCENTAGE ? product.STOCK_VAT_PERCENTAGE / 100
+              : 0) * product["TOTAL_PRICE_AFTER_DISCOUNT"];
+          product["TOTAL_PRICE_AFTER_DISCOUNT"] += product.STOCK_VAT_AMOUNT;
+        }
+
+        product["PRE_PRODUCT_COUPON_AFTER_DISCOUNT_AMOUNT"] = product["TOTAL_PRICE_AFTER_DISCOUNT"] - product['STOCK_VAT_AMOUNT'];
+
+        product['PRICE_AFTER_COUPON'] = product["TOTAL_PRICE_AFTER_DISCOUNT"];
+
+        if (this.hasProductCoupon(product) && !this.isProductCouponExpired(product)) {
+          let priceAfterCoupon = product.PRE_PRODUCT_COUPON_AFTER_DISCOUNT_AMOUNT;
+          let couponDiscount = product.COUPON_DISCOUNT;
+          const couponType = product.COUPON_TYPE;
+          if (couponType === 'percentage') {
+            couponDiscount = (priceAfterCoupon * (couponDiscount / 100));
+          }
+          priceAfterCoupon -= couponDiscount;
+
+          product['PRICE_AFTER_COUPON'] = priceAfterCoupon;
+          product['PRODUCT_COUPON_DISCOUNT_AMOUNT'] = couponDiscount;
+          const stockVatAmount =
+            (product.STOCK_VAT_PERCENTAGE ? product.STOCK_VAT_PERCENTAGE / 100
+              : 0) * priceAfterCoupon;
+          product['PRICE_AFTER_COUPON'] += stockVatAmount;
+          product["STOCK_VAT_AMOUNT"] = stockVatAmount;
+        }
+
+        if (product.TOTAL_PRICE_AFTER_DISCOUNT < 0) {
+          product.TOTAL_PRICE_AFTER_DISCOUNT = 0;
+        }
+
+        if (product.TOTAL_PRICE_WITHOUT_DISCOUNT < 0) {
+          product.TOTAL_PRICE_WITHOUT_DISCOUNT = 0;
+        }
+
+        if (product.PRICE_AFTER_COUPON < 0) {
+          product.PRICE_AFTER_COUPON = 0;
+          product['PRODUCT_COUPON_DISCOUNT_AMOUNT'] = product["PRE_PRODUCT_COUPON_AFTER_DISCOUNT_AMOUNT"];
+        }
+
+        if (!product["STOCK_VAT_AMOUNT"]) {
+          product["STOCK_VAT_AMOUNT"] = 0;
+        }
+
+        return product;
       })
     },
     // summaryItems() {
