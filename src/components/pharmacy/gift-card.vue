@@ -23,7 +23,7 @@
           <button
             type="button"
             :aria-label="$t('copy-gift-card-code')"
-            :disabled="isRevealing || isRedeeming"
+            :disabled="isRevealing"
             @click="copyCardNumber"
           >
             <i class="fa fa-clone"></i>
@@ -31,19 +31,19 @@
           <button
             type="button"
             :aria-label="$t('share-gift-card')"
-            :disabled="isRevealing || isRedeeming"
+            :disabled="isRevealing"
             @click="handleShareGiftCardNumber"
           >
             <img src="../../assets/images/pharmacy/share-2.svg" alt="">
           </button>
-          <button
+          <!-- <button
             type="button"
             class="gift-card__redeem-btn"
             :disabled="isRevealing || isRedeeming"
             @click="redeemToWallet"
           >
             {{ $t('redeem') }}
-          </button>
+          </button> -->
         </div>
       </div>
     </div>
