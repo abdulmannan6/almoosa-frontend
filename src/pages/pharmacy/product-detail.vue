@@ -1080,34 +1080,52 @@ export default {
     priceWithoutDiscount() {
       return (this.product.PRICE_WITHOUT_DISCOUNT || 0) * (this.product.CART_COUNT || 1)
     },
+    // getRemainingBundles() {
+    //   let buyProductQuantity = this.product.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY;
+    //   let freeProductQuantity = this.product.OFFER_PRODUCT_FREE_PRODUCT_QUANTITY;
+    //   let buyStockQuantity = this.product.STOCK_QUANTITY;
+    //   let freeStockQuantity = this.product.FREE_PRODUCT_STOCK_QUANTITY;
+    //   let count = 0;
+    //   if (this.areBuyAndFreeProductsSame()) {
+    //     while (true) {
+    //       if (buyStockQuantity >= (buyProductQuantity + freeProductQuantity)) {
+    //         const collectiveQuantity = buyProductQuantity + freeProductQuantity;
+    //         buyProductQuantity -= collectiveQuantity;
+    //         freeStockQuantity -= collectiveQuantity;
+    //         count++;
+    //       } else {
+    //         break;
+    //       }
+    //     }
+    //   } else {
+    //     while (true) {
+    //       if ((buyStockQuantity >= buyProductQuantity) && (freeStockQuantity >= freeProductQuantity)) {
+    //         buyStockQuantity -= buyProductQuantity;
+    //         freeStockQuantity -= freeProductQuantity;
+    //         count++;
+    //       } else {
+    //         break;
+    //       }
+    //     }
+    //   }
+    //   return count;
+    // },
     getRemainingBundles() {
-      let buyProductQuantity = this.product.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY;
-      let freeProductQuantity = this.product.OFFER_PRODUCT_FREE_PRODUCT_QUANTITY;
-      let buyStockQuantity = this.product.STOCK_QUANTITY;
-      let freeStockQuantity = this.product.FREE_PRODUCT_STOCK_QUANTITY;
-      let count = 0;
+      const buyQty = Number(this.product.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY || 0);
+      const freeQty = Number(this.product.OFFER_PRODUCT_FREE_PRODUCT_QUANTITY || 0);
+
+      const buyStock = Number(this.product.STOCK_QUANTITY || 0);
+      const freeStock = Number(this.product.FREE_PRODUCT_STOCK_QUANTITY || 0);
+
       if (this.areBuyAndFreeProductsSame()) {
-        while (true) {
-          if (buyStockQuantity >= (buyProductQuantity + freeProductQuantity)) {
-            const collectiveQuantity = buyProductQuantity + freeProductQuantity;
-            buyProductQuantity -= collectiveQuantity;
-            freeStockQuantity -= collectiveQuantity;
-            count++;
-          } else {
-            break;
-          }
-        }
-      } else {
-        while (true) {
-          if ((buyStockQuantity >= buyProductQuantity) && (freeStockQuantity >= freeProductQuantity)) {
-            buyStockQuantity -= buyProductQuantity;
-            freeStockQuantity -= freeProductQuantity;
-            count++;
-          } else {
-            break;
-          }
-        }
+        return Math.floor(buyStock / (buyQty + freeQty));
       }
+
+      let count = Math.min(
+        Math.floor(buyStock / buyQty),
+        Math.floor(freeStock / freeQty)
+      );
+
       return count;
     },
     displayableDescriptions() {
@@ -1154,10 +1172,10 @@ export default {
     refreshGroup() {
       return [this.orderMode, this.userLocation, this.deliveryBranch, this.deliveryAddress];
     },
-    finalPrice(){
+    finalPrice() {
       const price = this.formatProductPrice(this.getFinalPrice() * (this.product.CART_COUNT || 1));
       console.log(price, 'price')
-      console.log(typeof price, 'typeof price');
+      console.log(typeof +price, 'typeof price');
       return +price;
       // if(this.shouldShowOfferPrice()){
       //   return this.formatProductPrice(this.priceWithDiscount);

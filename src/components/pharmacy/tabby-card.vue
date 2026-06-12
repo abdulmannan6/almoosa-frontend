@@ -1,14 +1,17 @@
 <!-- components/TabbyPromoSnippet.vue -->
 <template>
   <div class="tabby-wrapper">
-    <div :id="containerId"></div>
+    <div :key="renderKey" :id="containerId"></div>
   </div>
 </template>
 
 <script>
-import {userService} from '../../services/user.service.js';
+import { userService } from '../../services/user.service.js';
+
+const TABBY_PROMO_SCRIPT = 'https://checkout.tabby.ai/tabby-promo.js';
+
 export default {
-  name: 'TabbyCard',
+  name: 'TabbyPromoSnippet',
 
   props: {
     price: {
@@ -18,10 +21,6 @@ export default {
     currency: {
       type: String,
       default: 'SAR',
-    },
-    lang: {
-      type: String,
-      default: 'en',
     },
     source: {
       type: String,
@@ -40,6 +39,8 @@ export default {
   data() {
     return {
       containerId: `tabby-promo-${this._uid}`,
+      renderKey: 0,
+      renderTimer: null,
     };
   },
 
@@ -47,15 +48,19 @@ export default {
     this.loadTabbyScript();
   },
 
+  beforeDestroy() {
+    clearTimeout(this.renderTimer);
+  },
+
   watch: {
     price() {
-      this.reloadPromo();
-    },
-    lang() {
-      this.reloadPromo();
+      this.scheduleRender();
     },
     currency() {
-      this.reloadPromo();
+      this.scheduleRender();
+    },
+    source() {
+      this.scheduleRender();
     },
   },
 
@@ -67,7 +72,7 @@ export default {
       }
 
       const existingScript = document.querySelector(
-        'script[src="https://checkout.tabby.ai/tabby-promo.js"]'
+        `script[src="${TABBY_PROMO_SCRIPT}"]`
       );
 
       if (existingScript) {
@@ -76,32 +81,46 @@ export default {
       }
 
       const script = document.createElement('script');
-      script.src = 'https://checkout.tabby.ai/tabby-promo.js';
+      script.src = TABBY_PROMO_SCRIPT;
       script.async = true;
       script.onload = this.renderPromo;
 
       document.body.appendChild(script);
     },
 
-    reloadPromo() {
-      this.$nextTick(() => {
-        const el = document.getElementById(this.containerId);
-        if (el) el.innerHTML = '';
+    scheduleRender() {
+      clearTimeout(this.renderTimer);
 
-        this.loadTabbyScript();
-      });
+      this.renderTimer = setTimeout(() => {
+        this.renderKey += 1;
+
+        this.$nextTick(() => {
+          this.renderPromo();
+        });
+      }, 300);
     },
 
     renderPromo() {
-      if (!window.TabbyPromo || !this.price) return;
+      if (!window.TabbyPromo) return;
+
+      const price = Number(this.price);
+
+      if (!price || price <= 0) return;
+
+      const container = document.getElementById(this.containerId);
+
+      if (!container) return;
+
+      container.innerHTML = '';
 
       new window.TabbyPromo({
         selector: `#${this.containerId}`,
-        currency: 'SAR',
-        price: Number(this.price).toFixed(2),
-        lang: userService.getStoredLang(),
-        publicKey: process.env.TABBY_PUBLIC_KEY,
-        merchantCode: process.env.TABBY_MERCHANT_CODE,
+        currency: this.currency,
+        price: price.toFixed(2),
+        lang: userService.getStoredLang() === 'ar' ? 'ar' : 'en',
+        source: this.source,
+        publicKey: this.publicKey,
+        merchantCode: this.merchantCode,
       });
     },
   },
