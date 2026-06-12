@@ -207,6 +207,8 @@ export default {
       const addressName = this.addressType === 'other'
         ? (this.otherType || city || 'Address')
         : (this.addressType.charAt(0).toUpperCase() + this.addressType.slice(1))
+      
+      const postalCode = this.getComponent(comps, 'postal_code') || ''
 
       return {
         ADDRESS: place.formatted_address || this.addressText || '',
@@ -217,6 +219,7 @@ export default {
         LONGITUDE: position.lng,
         STATE: state,
         STREET: street || route || '',
+        POSTAL_CODE: postalCode
       }
     },
     confirmLocation() {

@@ -298,6 +298,10 @@
           </template>
         </div>
 
+        <template v-if="finalPrice">
+          <TabbyCard :price="finalPrice" :currency="'SAR'" :lang="this.$i18n.locale" />
+        </template>
+
         <!-- <div class="delivery-address-section" v-if="deliveryType === 'home_delivery'">
           <div class="delivery-address-header">
             <div class="heading">
@@ -359,7 +363,7 @@
           <div class="text-part w200">
             <span>{{
               $t("I acknowledge that I have reviewed and accept the")
-              }}</span>
+            }}</span>
             <span class="return-policy" @click="goToReturnPolicy()">
               {{ $t("return-policy") }}
             </span>
@@ -378,6 +382,7 @@
 <script>
 import { EPharmacyService, userService } from "../../services";
 import { mapGetters, mapActions } from "vuex";
+import TabbyCard from "../../components/pharmacy/tabby-card.vue";
 import DatePicker from "vue2-datepicker";
 import "vue2-datepicker/index.css";
 import "vue2-datepicker/locale/ar";
@@ -387,6 +392,7 @@ export default {
   name: "delivery-method",
   components: {
     DatePicker,
+    TabbyCard
   },
   data() {
     return {
@@ -1055,8 +1061,8 @@ export default {
           const enabledPaymentMethods = items
             .map((item) => (item.VALUE_EN || "").toLowerCase())
             .filter(Boolean);
-            const paymentMethodsToKeep = this.paymentMethods.filter((method) => enabledPaymentMethods.includes(method.value));
-            this.paymentMethods = paymentMethodsToKeep;
+          const paymentMethodsToKeep = this.paymentMethods.filter((method) => enabledPaymentMethods.includes(method.value));
+          this.paymentMethods = paymentMethodsToKeep;
         }
       }).catch((error) => {
         console.log('getPaymentMethods error', error);
@@ -1585,7 +1591,7 @@ export default {
       const branch = userService.getDeliveryBranch();
       if (branch) {
         console.log(this.order.payment_method, 'this.order.payment_method')
-        if(this.order.payment_method){
+        if (this.order.payment_method) {
           if (this.hasSelectedOrderMode()) {
             if (!this.isAnyProductCouponExpired()) {
               if (!this.isAnyProductOutOfStock()) {
@@ -1685,7 +1691,7 @@ export default {
           } else {
             this.warningToast(this.$t('orderModeRequire'));
           }
-        }else {
+        } else {
           this.warningToast(this.$t('pleaseSelectPaymentMethodToProceed'));
         }
       } else {
@@ -2136,6 +2142,10 @@ export default {
         ? [...this.pickupSubOptions]
         : [...this.homeDeliverySubOptions];
     },
+    finalPrice() {
+      const price = this.formatProductPrice(this.paymentSummary.totalAmount.amount)
+      return +price;
+    },
     deliveryModeLabel() {
       if (this.isOrderModePickup()) {
         const branch = userService.getDeliveryBranch();
@@ -2150,10 +2160,10 @@ export default {
       console.log(paymentMethods, 'paymentMethods');
       if (this.isOrderModePickup()) {
         const index = paymentMethods.findIndex(method => method.value === PAYMENT_GATEWAYS.COD);
-        if(index > -1) paymentMethods.splice(index, 1);
+        if (index > -1) paymentMethods.splice(index, 1);
       } else {
         const index = paymentMethods.findIndex(method => method.value === PAYMENT_GATEWAYS.COP);
-        if(index > -1) paymentMethods.splice(index, 1);
+        if (index > -1) paymentMethods.splice(index, 1);
       }
 
       return paymentMethods;
