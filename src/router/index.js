@@ -178,6 +178,9 @@ import OrderChat from '../pages/pharmacy/order-chat.vue';
 
 // phase 2 components 
 import SelectLocationMap from '../pages/pharmacy/select-loction-map.vue';
+import PharmacyPaymentSuccess from "../pages/pharmacy/payment-success";
+import PharmacyPaymentCancelled from "../pages/pharmacy/payment-cancelled";
+import PharmacyPaymentFailed from "../pages/pharmacy/payment-failure";
 
 
 Vue.use(Router);
@@ -1635,7 +1638,7 @@ const routes = [
       },
       {
         path: 'payment-success',
-        component: paymentSuccess,
+        component: PharmacyPaymentSuccess,
         name: 'Pharmacy Payment Success',
         meta: {
           public: false,
@@ -1644,7 +1647,7 @@ const routes = [
       },
       {
         path: 'payment-failure',
-        component: paymentFailure,
+        component: PharmacyPaymentFailed,
         name: 'Pharmacy Payment Failure',
         meta: {
           public: false,
@@ -1653,7 +1656,7 @@ const routes = [
       },
       {
         path: 'payment-cancelled',
-        component: paymentCancelled,
+        component: PharmacyPaymentCancelled,
         name: 'Pharmacy Payment Cancel',
         meta: {
           public: false,

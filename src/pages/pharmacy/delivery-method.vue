@@ -502,7 +502,7 @@ export default {
         },
         {
           icon: require("../../assets/images/pharmacy/tabby.png"),
-          name: "tabby",
+          name: "payLaterWithTabby",
           value: "tabby",
         },
         // {

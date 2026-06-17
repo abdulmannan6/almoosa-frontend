@@ -1720,5 +1720,9 @@
   "redeemed": "مستردة",
   "giftCardPurchasedSuccessfully": "تم شراء بطاقة الهدايا بنجاح",
   "giftCardPurchased": "تم شراء بطاقة الهدايا",
-  "giftCardRedeemedSuccessfully": "تم استرداد بطاقة الهدية بنجاح"
+  "giftCardRedeemedSuccessfully": "تم استرداد بطاقة الهدية بنجاح",
+  "payLaterWithTabby": "ادفع لاحقًا مع تابي",
+  "paymentMethodCancellationMsg": "لقد ألغيت الدفعة. فضلاً حاول مجددًا أو اختر طريقة دفع أخرى.",
+  "paymentMethodSuccessMsg": "!تم الدفع بنجاح .تمت معالجة دفعت,ك بنجاح وتم تأكيد طلبك",
+  "tabbyPaymentFailedMsg": ".نأسف، تابي غير قادرة على الموافقة على هذه العملية. الرجاء استخدام طريقة دفع أخرى"
 }

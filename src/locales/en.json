@@ -1634,5 +1634,9 @@
   "redeemed": "Redeemed",
   "giftCardPurchasedSuccessfully": "Gift Card Purchased Successfully",
   "giftCardPurchased": "Gift Card Purchased",
-  "giftCardRedeemedSuccessfully": "Gift Card Redeemed Successfully"
+  "giftCardRedeemedSuccessfully": "Gift Card Redeemed Successfully",
+  "payLaterWithTabby": "Pay later with Tabby",
+  "paymentMethodCancellationMsg": "You aborted the payment. Please retry or choose another payment method.",
+  "paymentMethodSuccessMsg": "Your payment has been processed successfully, and your order has been placed.",
+  "tabbyPaymentFailedMsg": "Sorry, Tabby is unable to approve this purchase, please use an alternative payment method for your order."
 }
