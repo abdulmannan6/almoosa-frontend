@@ -149,7 +149,8 @@ function isPreventLoadingAPI(url) {
         // /\/api\/v\d+\/coupons\/removeCoupon$/,
         /\/api\/v[0-9]+\/products\/suggested\?search=.*/,
 
-        /\/api\/v[0-9]+\/products\/listing(\?.*)?$/
+        /\/api\/v[0-9]+\/products\/listing(\?.*)?$/,
+        /\/api\/v\d+\/gift-card\/activity\/view-by-serial-number$/,
     ];
     const match = apis.some(api => path.match(api));
     return match;

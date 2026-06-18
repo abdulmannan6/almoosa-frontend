@@ -23,23 +23,25 @@
           <button
             type="button"
             :aria-label="$t('copy-gift-card-code')"
-            :disabled="isRevealing"
+            :disabled="isCopying"
             @click="copyCardNumber"
           >
-            <i class="fa fa-clone"></i>
+            <i v-if="isCopying" class="fa fa-spinner fa-spin"></i>
+            <i v-else class="fa fa-clone"></i>
           </button>
           <button
             type="button"
             :aria-label="$t('share-gift-card')"
-            :disabled="isRevealing"
+            :disabled="isSharing"
             @click="handleShareGiftCardNumber"
           >
-            <img src="../../assets/images/pharmacy/share-2.svg" alt="">
+            <i v-if="isSharing" class="fa fa-spinner fa-spin"></i>
+            <img v-else src="../../assets/images/pharmacy/share-2.svg" alt="">
           </button>
           <!-- <button
             type="button"
             class="gift-card__redeem-btn"
-            :disabled="isRevealing || isRedeeming"
+            :disabled="isCopying || isSharing || isRedeeming"
             @click="redeemToWallet"
           >
             {{ $t('redeem') }}
@@ -65,19 +67,27 @@ export default {
   },
   data() {
     return {
-      isRevealing: false,
+      isCopying: false,
+      isSharing: false,
       isRedeeming: false,
       revealedCardNumber: '',
     };
   },
   methods: {
+    setActionLoading(action, loading) {
+      if (action === 'copy') {
+        this.isCopying = loading;
+      } else if (action === 'share') {
+        this.isSharing = loading;
+      }
+    },
     getSerialNumber() {
       return this.giftCard.SERIAL_NUMBER || this.giftCard.serial_number || '';
     },
     getApiErrorMessage(err) {
       return err && err.response && err.response.data && err.response.data.message;
     },
-    revealCardNumber() {
+    revealCardNumber(action) {
       const cachedNumber = this.revealedCardNumber
         || (!isMaskedCardNumber(this.giftCard.CARD_NUMBER) ? this.giftCard.CARD_NUMBER : '');
 
@@ -91,7 +101,7 @@ export default {
         return Promise.reject(new Error(this.$t('error.somethingWentWrong')));
       }
 
-      this.isRevealing = true;
+      this.setActionLoading(action, true);
       return EPharmacyService.viewGiftCardBySerialNumber({
         serial_number: [serialNumber],
       }).then((resp) => {
@@ -108,11 +118,11 @@ export default {
         this.revealedCardNumber = cardNumber;
         return cardNumber;
       }).finally(() => {
-        this.isRevealing = false;
+        this.setActionLoading(action, false);
       });
     },
     copyCardNumber() {
-      this.revealCardNumber()
+      this.revealCardNumber('copy')
         .then((cardNumber) => navigator.clipboard.writeText(cardNumber))
         .then(() => {
           this.successToast(this.$t('gift-card-code-copied'));
@@ -123,7 +133,7 @@ export default {
     },
     async handleShareGiftCardNumber() {
       try {
-        const cardNumber = await this.revealCardNumber();
+        const cardNumber = await this.revealCardNumber('share');
         if (navigator.share) {
           await navigator.share({
             title: this.$t('share-gift-card'),
