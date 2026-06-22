@@ -9,6 +9,7 @@ export const EPharmacyService = {
   toggleFavoriteProduct,
   getSymptoms,
   getRelatedProducts,
+  getFrequentlyBoughtTogether,
   getProducts,
   getProductById,
   getCart,
@@ -63,6 +64,10 @@ export const EPharmacyService = {
   applyCoupon,
   removeCoupon,
   getCartCoupon,
+  getAISuggestions,
+  getGiftCards,
+  getMyGiftCards,
+  purchaseDigitalGiftCard,
   getPaymentMethods
 }
 
@@ -141,6 +146,13 @@ function getRelatedProducts(id, query = '') {
   return axios({
     method: apiPath.ePharmacy.getRelatedProducts(id, query).method,
     url: apiPath.ePharmacy.getRelatedProducts(id, query).url
+  })
+}
+
+function getFrequentlyBoughtTogether(id, query = '') {
+  return axios({
+    method: apiPath.ePharmacy.getFrequentlyBoughtTogether(id, query).method,
+    url: apiPath.ePharmacy.getFrequentlyBoughtTogether(id, query).url
   })
 }
 
@@ -513,6 +525,34 @@ function getCartCoupon(query = ''){
   });
 }
 
+function getAISuggestions( query = '') {
+  return axios({
+    method: apiPath.ePharmacy.getAISuggestions(query).method,
+    url: apiPath.ePharmacy.getAISuggestions(query).url,
+  })
+}
+
+function getGiftCards(query = '') {
+  return axios({
+    method: apiPath.ePharmacy.getGiftCards(query).method,
+    url: apiPath.ePharmacy.getGiftCards(query).url,
+  })
+}
+
+function getMyGiftCards(query = '') {
+  return axios({
+    method: apiPath.ePharmacy.getMyGiftCards(query).method,
+    url: apiPath.ePharmacy.getMyGiftCards(query).url,
+  })
+}
+
+function purchaseDigitalGiftCard(data) {
+  return axios({
+    method: apiPath.ePharmacy.purchaseDigitalGiftCard().method,
+    url: apiPath.ePharmacy.purchaseDigitalGiftCard().url,
+    data
+  })
+}
 function getPaymentMethods(query = ''){
   return axios({
     method: apiPath.ePharmacy.getPaymentMethods(query).method,

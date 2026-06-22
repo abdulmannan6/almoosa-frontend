@@ -545,6 +545,16 @@
                                         disabled></textarea>
                                 </div>
                             </div>
+                            <div class="input-field" v-if="order.PICKUP_DELIVERY_IMAGE">
+                                <label for="">{{ $t('specialInstructionImage') }}</label>
+                                <div class="prescriptions-list">
+                                    <div class="particular-prescription">
+                                        <div class="presc-image" @click="handleOpenPrescription(order.PICKUP_DELIVERY_IMAGE, [order.PICKUP_DELIVERY_IMAGE])">
+                                            <img :src="getPharmacyImageUrl(order.PICKUP_DELIVERY_IMAGE)" @error="setPlaceholderPrescriptionPic">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
                             <div class="input-field">
                                 <label for="">{{ $t('paymentMethod') }}</label>
                                 <div class="field-part">
@@ -623,19 +633,19 @@
                     </div>
                 </template>
 
-            </div>
-        </div>
-        <template v-if="openConsultDoctorDialog">
-            <ConsultDoctor @close="toggleConsultDoctorDialog" />
-        </template>
-        <template v-if="showImagePreview">
-            <ImagePreview :imageToPreviewFirst="imageToPreview" :images="imagesListToPreview"
-                @on-close="handleClosePreviewer" />
-        </template>
-        <template v-if="showReviewDialog">
-            <ProductReview :product="productToReview" @onClose="handleCloseReviewDialog" />
-        </template>
     </div>
+    <template v-if="openConsultDoctorDialog">
+        <ConsultDoctor @close="toggleConsultDoctorDialog" />
+    </template>
+    <template v-if="showImagePreview">
+        <ImagePreview :imageToPreviewFirst="imageToPreview" :images="imagesListToPreview"
+            @on-close="toggleImagePreview" />
+    </template>
+    <template v-if="showReviewDialog">
+        <ProductReview :product="productToReview" @onClose="handleCloseReviewDialog" />
+    </template>
+</div>
+</div>
 </template>
 
 <script>
@@ -822,6 +832,11 @@ export default {
         }
     },
     methods: {
+          toggleImagePreview(imageToPreview) {
+      this.showImagePreview = !this.showImagePreview;
+      this.imageToPreview = this.getPharmacyImageUrl(imageToPreview);
+      this.imagesListToPreview = [this.getPharmacyImageUrl(imageToPreview)];
+    },
         cancelOrder() {
             if (this.showCancelForm) {
                 this.handleCancelOrder();
@@ -1366,6 +1381,12 @@ export default {
     flex-direction: column;
     gap: 2em;
 
+
+    .img {
+        width: 40px;
+        cursor: pointer;
+    }
+    
     .offer-detail {
         font-size: 12px;
         font-weight: 400;
@@ -1848,7 +1869,7 @@ export default {
                                             background: #f9f9f9;
                                             cursor: not-allowed;
                                         }
-
+                                   
                                         input {
                                             border: none;
                                             outline: none;

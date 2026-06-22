@@ -1,8 +1,8 @@
 <template>
   <div class="ticket-listing">
-    <div class="loader-section1" v-if="initialLoading && !getLoading" style="margin-top: 2em;">
+    <!-- <div class="loader-section1" v-if="initialLoading && !getLoading" style="margin-top: 2em;">
       <span class="loader"></span>
-    </div>
+    </div> -->
 
     <div class="filters-container-upper">
       <div class="search-box1 full-width w500">
@@ -55,16 +55,16 @@
             <td v-if="activeTab === 'complain'">{{ ticket.SUBJECT }}</td>
 
             <td class="status-tile">
-              <div :class="getStatusColor(ticket.STATUS)"></div>
+              <div v-if="ticket.STATUS" :class="getStatusColor(ticket.STATUS)"></div>
               <span>{{ getTranslatedStatus(ticket.STATUS) }}</span>
             </td>
             <td>{{ formatToDateOnly(ticket.UPDATED_AT) }}</td>
-            <td>{{ ticket.firstMessage.MESSAGE.slice(0, 52) + '...' }}</td>
+            <td>{{ ticket.firstMessage ? ticket.firstMessage.MESSAGE.slice(0, 52) + '...' : '' }}</td>
             <!-- <td>{{ ticket.lastMessage.MESSAGE }}</td> -->
 
             <td class="btn-style">
 
-              <span v-if="ticket.lastMessage.IS_READ == 0 && ticket.USER_ID != ticket.lastMessage.SENDER_ID"
+              <span v-if="ticket.lastMessage && ticket.lastMessage.IS_READ == 0 && ticket.USER_ID != ticket.lastMessage.SENDER_ID"
                 class="notify"> </span>
               <button @click="toggleRow(ticket, index)">
                 <img src="../../assets/images/pharmacy/arrow-down.svg" alt="">
@@ -116,11 +116,11 @@
                       :src="currentTicket.USER && currentTicket.USER.photo ? getPharmacyImageUrl(currentTicket.USER.photo.path) : require('../../assets/images/other-images/blank-profile.webp')"
                       alt="">
                     <div class="name-message">
-                                        <span v-if="message.SENDER_ID == 0">{{ $t('systemGenrated') }}</span>
-                      <span v-else >{{ isMyMessage(message.SENDER_ID) ? myUser.first_name + ' ' + myUser.family_name :
+                      <span v-if="message.SENDER_ID == 0">{{ $t('systemGenrated') }}</span>
+                      <span v-else>{{ isMyMessage(message.SENDER_ID) ? myUser.first_name + ' ' + myUser.family_name :
                         $t('admin')
-                      }}</span>
-                      <p>{{ message.MESSAGE }}</p>
+                        }}</span>
+                      <p v-if="message.MESSAGE">{{ message.MESSAGE }}</p>
                       <div class="files-wrapper" v-if="message.TICKET_MESSAGE_ATTACHMENTS.length">
                         <a :href="getPharmacyImageUrl(file.FILE_PATH)" target="_blank"
                           v-for="file of message.TICKET_MESSAGE_ATTACHMENTS">
@@ -179,7 +179,6 @@ export default {
       totalMsgsPages: 1,
       currentTicket: {},
       messages: [],
-      getPerPageSelection: 10,
       showCreateDialog: false,
       tableFields: [
         { key: "id", label: "ticketID" },
@@ -227,6 +226,7 @@ export default {
     setActive(tab) {
       if (this.activeTab !== tab) {
         this.activeTab = tab;
+        this.resetPagination();
         this.getSupportTickets(1, true);
       }
 
@@ -239,8 +239,7 @@ export default {
     },
 
     handleSearch() {
-      this.tickets = [];
-      this.expandedRows = []
+      this.resetPagination();
       this.getSupportTickets(1, true);
     },
 
@@ -249,6 +248,7 @@ export default {
       return this.$t(status.toLowerCase());
     },
     getStatusColor(status) {
+      if (!status) return '';
       const s = status.toLowerCase();
       if (s === 'on_hold') return 'orange';
       if (s === 'completed') return 'green';
@@ -322,6 +322,8 @@ export default {
       if (resetCurrentPage) this.currentPage = 1;
       this.tickets = [];
       this.currentTicket = {};
+      this.expandedRows = [];
+      this.messages = [];
       this.currentMsgsPage = 1;
       this.totalMsgsPages = 1;
     },
@@ -346,16 +348,13 @@ export default {
       EPharmacyService.getSupportTickets(query).then((resp) => {
         const { status = false } = resp.data;
         if (status) {
-          // const { items, total_records } = resp.data.data;
-          // this.tickets = items;
-          // this.totalRows = total_records;
-          const { items, total_records, complainUnreadCount = 0, orderUnreadCount = 0 } = resp.data.data;
+          const { items = [], total_records = 0, complainUnreadCount = 0, orderUnreadCount = 0 } = resp.data.data || {};
           this.tickets = items;
           this.totalRows = total_records;
           this.complainUnreadCount = complainUnreadCount;
           this.orderUnreadCount = orderUnreadCount;
           this.setSupportUnreadCount(complainUnreadCount + orderUnreadCount);
-          if (this.ticketId) {
+          if (this.ticketId && this.tickets.length) {
             this.toggleRow(this.tickets[0], 0);
             this.ticketId = null;
           }
@@ -379,7 +378,7 @@ export default {
         userService.markAsRead(ticket.ID).then((resp) => {
           if (resp.data && resp.data.status) {
             this.triggerMarkAsReadListener(true);
-            ticket.lastMessage.IS_READ = 1; 
+            ticket.lastMessage.IS_READ = 1;
             setTimeout(() => {
               this.$root.$refs.header && this.$root.$refs.header.fetchSupportUnreadCount();
             }, 1500);
@@ -390,11 +389,11 @@ export default {
       }
       clearInterval(this.messageTimeInterval);
     },
-    getUnreadMessage(){
-      userService.getUnreadMessage().then((resp)=>{
-        const {status = false} = resp.data;
-        if(status){
-          const {complainUnreadCount = 0, orderUnreadCount = 0} = resp.data.data;
+    getUnreadMessage() {
+      userService.getUnreadMessage().then((resp) => {
+        const { status = false } = resp.data;
+        if (status) {
+          const { complainUnreadCount = 0, orderUnreadCount = 0 } = resp.data.data;
           this.complainUnreadCount = complainUnreadCount;
           this.orderUnreadCount = orderUnreadCount;
           this.setSupportUnreadCount(complainUnreadCount + orderUnreadCount);
@@ -407,14 +406,14 @@ export default {
       this.showCreateDialog = true;
     },
     handleSendMessage() {
-      if (this.message) {
+      if (this.message.trim() || this.files.length) {
         const body = new FormData();
         this.files.forEach((file) => {
           body.append('FILES', file.file);
         })
-        body.append('MESSAGE', this.message);
+        body.append('MESSAGE', this.message.trim());
         this.messages.unshift({
-          MESSAGE: this.message,
+          MESSAGE: this.message.trim(),
           TICKET_MESSAGE_ATTACHMENTS: this.files.map(i => ({ ...i, FILE_PATH: i.url })),
           SENDER_ID: this.myUser.id,
           CREATED_AT: new Date().toISOString(),
@@ -457,9 +456,9 @@ export default {
         if (status) {
           const { items, totalPages } = resp.data.data;
           if (page === 1) {
-            this.messages = items;
+            this.messages = items.reverse();
           } else {
-            this.messages = [...this.messages, ...items];
+            this.messages = [...items.reverse(), ...this.messages];
           }
           this.setMessageTimeUpdater();
           this.updateMessageTime();
@@ -550,18 +549,18 @@ export default {
     if (this.ticketId) {
       this.searchQuery = this.ticketId;
     }
-    
+
     // Check if returning from map screen to open create ticket modal
     // Set activeTab BEFORE calling getSupportTickets
     if (query.returnToCreateTicket === 'true') {
       const ticketType = query.ticketType || SUPPORT_TYPES.ORDER;
       this.activeTab = ticketType;
     }
-    
+
     this.getSupportTickets(1, true);
     this.listenForegroundMessages();
     this.myUser = userService.currentUser();
-    
+
     // Open dialog after setting tab and fetching tickets
     if (query.returnToCreateTicket === 'true') {
       this.handleOpenCreateDialog();
@@ -1202,6 +1201,8 @@ export default {
             display: flex;
             gap: .5em;
             flex-wrap: wrap;
+            padding-top: 0.5em;
+            padding-bottom: 0.5em;
           }
         }
 
