@@ -1,26 +1,76 @@
 <template>
   <main class="gift-cards-listing">
-    <section class="wallet-card">
-      <div class="wallet-card__content">
-        <p>{{ $t('wallet-amount') }}</p>
-        <div class="wallet-card__amount">
-          <img src="../../assets/images/pharmacy/riyal-green.svg" alt="SAR">
-          <span>{{ userWalletAmount }}</span>
+    <div class="gift-cards-header-grid">
+      <!-- SEND GIFT CARD CARD -->
+      <section class="send-gift-card-card">
+        <div class="card-left">
+          <h2>{{ $t('send-gift-card') }}</h2>
+          <p>{{ $t('send-gift-card-desc') }}</p>
+          <ul class="features-list">
+            <li>
+              <span class="check-icon">✓</span>
+              <span>{{ $t('instant-delivery-via-email-or-sms') }}</span>
+            </li>
+            <li>
+              <span class="check-icon">✓</span>
+              <span>{{ $t('personalize-your-message') }}</span>
+            </li>
+            <li>
+              <span class="check-icon">✓</span>
+              <span>{{ $t('safe-and-secure-transfers') }}</span>
+            </li>
+          </ul>
+          <button class="send-btn" type="button" @click="goToSendGiftCard">
+            <span class="paper-plane-icon">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="22" y1="2" x2="11" y2="13"></line>
+                <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+              </svg>
+            </span>
+            {{ $t('send-a-gift-card') }}
+          </button>
         </div>
-      </div>
-
-      <button class="wallet-card__icon" type="button" :aria-label="$t('wallet')">
-        <img src="../../assets/images/pharmacy/gift-card-blue-bg-wallet-icon.svg" alt="">
-      </button>
-
-      <form class="wallet-card__form" @submit.prevent="redeemGiftCard">
-        <label for="vault-code">{{ $t('enter-wallet-code') }}</label>
-        <div>
-          <input id="vault-code" type="text" placeholder="XXXX-XXXX-XXXX" v-model="cardNumber" required>
-          <button type="submit" :disabled="isRedeeming">{{ $t('redeem') }}</button>
+        <div class="card-right">
+          <!-- Floating card visual decoration -->
+          <div class="floating-gift-card">
+            <div class="floating-logo">
+              <img src="../../assets/images/logo/ash-green-logo.svg" alt="" />
+            </div>
+            <div class="floating-decor">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="22" y1="2" x2="11" y2="13"></line>
+                <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+              </svg>
+            </div>
+          </div>
         </div>
-      </form>
-    </section>
+      </section>
+
+      <!-- WALLET AMOUNT CARD -->
+      <section class="wallet-card-redesigned">
+        <div class="wallet-card-top">
+          <div class="wallet-card-content">
+            <span class="wallet-card-label">{{ $t('wallet-amount') }}</span>
+            <div class="wallet-card-amount">
+              <img src="../../assets/images/pharmacy/riyal-green.svg" alt="SAR">
+              <span>{{ userWalletAmount }}</span>
+            </div>
+          </div>
+
+          <div class="wallet-card-icon-wrapper">
+            <img src="../../assets/images/pharmacy/gift-card-blue-bg-wallet-icon.svg" alt="">
+          </div>
+        </div>
+
+        <form class="wallet-card-form" @submit.prevent="redeemGiftCard">
+          <label for="vault-code" class="wallet-card-form-label">{{ $t('enter-vault-code-label') }}</label>
+          <div class="wallet-card-input-group">
+            <input id="vault-code" type="text" placeholder="XXXX-XXXX-XXXX" v-model="cardNumber" required>
+            <button type="submit" :disabled="isRedeeming">{{ $t('redeem') }}</button>
+          </div>
+        </form>
+      </section>
+    </div>
 
     <section class="gift-card-section">
       <div class="gift-card-section__header">
@@ -169,6 +219,9 @@ export default {
         this.isRedeeming = false;
       });
     },
+    goToSendGiftCard() {
+      this.navigateTo(ROUTE_NAMES.SEND_GIFT_CARD);
+    },
   },
   computed: {
     showMyGiftCardsViewAllBtn() {
@@ -194,101 +247,294 @@ export default {
   padding: 2rem 0 3rem;
   display: flex;
   flex-direction: column;
-  gap: 2rem;
+  gap: 2.5rem;
 }
 
-.wallet-card {
+.gift-cards-header-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
+  width: 100%;
+  
+  @media screen and (max-width: 991px) {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+}
+
+.send-gift-card-card {
+  background: linear-gradient(135deg, #3d7a5a 0%, #2e5942 100%);
+  border-radius: 18px;
+  box-shadow: 0 16px 28px rgba(61, 122, 90, 0.15);
+  padding: 32px;
+  display: flex;
+  justify-content: space-between;
+  color: #ffffff;
+  min-height: 236px;
+  overflow: hidden;
+  position: relative;
+  
+  .card-left {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    z-index: 2;
+    flex: 1;
+
+    h2 {
+      font-size: 22px;
+      font-weight: 700;
+      margin: 0 0 8px;
+      color: #ffffff;
+      text-transform: uppercase;
+    }
+
+    p {
+      font-size: 14px;
+      color: rgba(255, 255, 255, 0.85);
+      margin: 0 0 16px;
+      line-height: 1.4;
+      max-width: 90%;
+    }
+  }
+
+  .features-list {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    li {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+
+      .check-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 16px;
+        height: 16px;
+        background: rgba(255, 255, 255, 0.2);
+        color: #ffffff;
+        border-radius: 50%;
+        font-size: 9px;
+        font-weight: bold;
+      }
+    }
+  }
+
+  .send-btn {
+    align-self: flex-start;
+    background: #6ab654;
+    color: #ffffff;
+    border: none;
+    border-radius: 100px;
+    padding: 10px 24px;
+    font-size: 14px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.1s ease;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+
+    &:hover {
+      background: #5fa54a;
+      transform: translateY(-1px);
+    }
+    &:active {
+      transform: translateY(0);
+    }
+
+    .paper-plane-icon {
+      display: inline-flex;
+    }
+  }
+
+  .card-right {
+    position: relative;
+    width: 140px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    @media screen and (max-width: 480px) {
+      display: none;
+    }
+  }
+
+  .floating-gift-card {
+    width: 130px;
+    height: 82px;
+    background: linear-gradient(135deg, rgba(255,255,255,0.15) 0%, rgba(255,255,255,0.05) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 10px;
+    position: relative;
+    transform: rotate(-15deg) translateY(-10px);
+    box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+    backdrop-filter: blur(5px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    .floating-logo {
+      width: 60px;
+      opacity: 0.9;
+      filter: brightness(0) invert(1);
+      
+      img {
+        width: 100%;
+        height: auto;
+      }
+    }
+
+    .floating-decor {
+      position: absolute;
+      top: -15px;
+      right: -15px;
+      transform: rotate(15deg);
+      animation: floatPlane 3s ease-in-out infinite alternate;
+    }
+  }
+}
+
+@keyframes floatPlane {
+  0% { transform: translate(0, 0) rotate(15deg); }
+  100% { transform: translate(5px, -5px) rotate(10deg); }
+}
+
+.wallet-card-redesigned {
   min-height: 236px;
   border-radius: 18px;
   background: #1e445c;
   box-shadow: 0 16px 28px rgba(30, 68, 92, 0.2);
-  padding: 32px 48px 34px;
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 28px 36px;
+  padding: 32px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
   color: #ffffff;
 
-  &__content {
-    p {
-      margin: 0 0 12px;
-      font-size: 22px;
-      font-weight: 700;
-      letter-spacing: 0;
-    }
+  .wallet-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 20px;
   }
 
-  &__amount {
+  .wallet-card-content {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .wallet-card-label {
+    font-size: 13px;
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.7);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .wallet-card-amount {
     display: flex;
     align-items: center;
-    gap: 14px;
+    gap: 12px;
     color: #6ab654;
-    font-size: 58px;
+    font-size: 48px;
     font-weight: 700;
     line-height: 1;
 
     img {
-      width: 50px;
-      height: 54px;
+      width: 42px;
+      height: 46px;
     }
   }
 
-  &__icon {
-    align-self: center;
-    width: 74px;
-    height: 64px;
-    border: 0;
-    background: transparent;
-    cursor: pointer;
-    padding: 0;
+  .wallet-card-icon-wrapper {
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 
     img {
-      width: 100%;
-      height: 100%;
-      display: block;
+      width: 24px;
+      height: 24px;
     }
   }
 
-  &__form {
-    grid-column: 1 / -1;
+  .wallet-card-form {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
 
-    label {
-      display: block;
-      margin-bottom: 10px;
-      font-size: 13px;
+    .wallet-card-form-label {
+      font-size: 11px;
       font-weight: 700;
-      letter-spacing: 0;
+      color: rgba(255, 255, 255, 0.7);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
     }
 
-    div {
-      display: grid;
-      grid-template-columns: 1fr 132px;
-      gap: 48px;
+    .wallet-card-input-group {
+      display: flex;
+      gap: 16px;
+
+      @media screen and (max-width: 480px) {
+        flex-direction: column;
+        gap: 10px;
+      }
     }
 
     input {
-      width: 100%;
-      height: 56px;
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      flex: 1;
+      height: 48px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
       border-radius: 100px;
-      background: rgba(255, 255, 255, 0.08);
+      background: #142e3f;
       color: #ffffff;
-      padding: 0 28px;
+      padding: 0 24px;
       outline: none;
+      font-size: 14px;
+      transition: border-color 0.2s;
+
+      &:focus {
+        border-color: rgba(255, 255, 255, 0.4);
+      }
 
       &::placeholder {
-        color: rgba(255, 255, 255, 0.32);
+        color: rgba(255, 255, 255, 0.3);
       }
     }
 
     button {
-      height: 56px;
+      height: 48px;
       border: 0;
       border-radius: 100px;
       background: #6ab654;
       color: #ffffff;
-      font-size: 12px;
+      font-size: 14px;
       font-weight: 700;
+      padding: 0 32px;
       cursor: pointer;
+      transition: background 0.2s;
+
+      &:hover {
+        background: #5fa54a;
+      }
+      
+      &:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
     }
   }
 }
@@ -299,7 +545,6 @@ export default {
   gap: 18px;
 
   &__header {
-
     h2 {
       margin: 0;
       color: #1e445c;
@@ -310,9 +555,6 @@ export default {
 }
 
 .gift-card-grid {
-  // display: grid;
-  // grid-template-columns: repeat(2, minmax(0, 1fr));
-  // gap: 28px 34px;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(24rem, 1fr));
   gap: 1.5rem;
@@ -329,17 +571,6 @@ export default {
 }
 
 @media screen and (max-width: 768px) {
-  .wallet-card {
-    padding: 28px;
-
-    &__form {
-      div {
-        grid-template-columns: 1fr;
-        gap: 14px;
-      }
-    }
-  }
-
   .gift-card-grid {
     grid-template-columns: 1fr;
   }
@@ -350,27 +581,30 @@ export default {
     padding-top: 1rem;
   }
 
-  .wallet-card {
-    grid-template-columns: 1fr;
+  .send-gift-card-card {
+    padding: 24px;
+    
+    .card-left {
+      h2 {
+        font-size: 18px;
+      }
+      p {
+        font-size: 13px;
+        max-width: 100%;
+      }
+    }
+  }
+
+  .wallet-card-redesigned {
     border-radius: 14px;
     padding: 24px;
 
-    &__icon {
-      display: none;
-    }
-
-    &__content {
-      p {
-        font-size: 16px;
-      }
-    }
-
-    &__amount {
-      font-size: 44px;
+    .wallet-card-amount {
+      font-size: 38px;
 
       img {
-        width: 38px;
-        height: 41px;
+        width: 32px;
+        height: 36px;
       }
     }
   }

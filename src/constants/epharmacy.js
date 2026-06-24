@@ -114,6 +114,7 @@ export const ROUTE_NAMES = {
     PRODUCT_SEARCH: 'Products Search',
     OFFERS_LISTING: 'Offers Listing',
     GIFT_CARDS_LISTING: 'Gift Cards Listing',
+    SEND_GIFT_CARD: 'Send Gift Card',
     GIFT_CARD_PAYMENT_METHODS: 'Purchase Gift Card',
     SKIN_CARE_CHECKUP: 'Skin Care Checkup'
 }

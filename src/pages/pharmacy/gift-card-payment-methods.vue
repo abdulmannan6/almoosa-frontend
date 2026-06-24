@@ -121,7 +121,24 @@ export default {
     purchaseDigitalGiftCard() {
       const body = {
         giftCardId: +this.giftCard.ID,
-        payment_method: this.selectedPaymentMethod
+        payment_method: this.selectedPaymentMethod,
+        
+        // Pass customization parameters if they exist in query
+        amount: this.giftCard.AMOUNT ? +this.giftCard.AMOUNT : undefined,
+        sender_name: this.giftCard.senderName || undefined,
+        sender_phone: this.giftCard.senderPhone || undefined,
+        sender_email: this.giftCard.senderEmail || undefined,
+        recipient_name: this.giftCard.recipientName || undefined,
+        recipient_phone: this.giftCard.recipientPhone || undefined,
+        message: this.giftCard.personalMessage || undefined,
+        delivery_date: this.giftCard.deliveryDate || undefined,
+        delivery_mode: this.giftCard.deliveryMode || undefined,
+        
+        // Custom card designs
+        selected_template: this.giftCard.selectedTemplate || undefined,
+        selected_color: this.giftCard.selectedColor || undefined,
+        uploaded_image: this.giftCard.uploadedImage || undefined,
+        card_message: this.giftCard.cardMessage || undefined,
       }
       EPharmacyService.purchaseDigitalGiftCard(body).then((resp) => {
         const { status, data, message = '' } = resp.data;
