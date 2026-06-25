@@ -68,8 +68,14 @@ export default {
       selectedPaymentMethod: "",
       acceptPolicy: false,
       paymentMethods: [],
-      giftCard: {}
+      giftCard: {},
+      eGiftPayload: null,
     };
+  },
+  computed: {
+    isEGiftPurchase() {
+      return this.$route.query.eGift && this.eGiftPayload;
+    },
   },
   methods: {
     goToReturnPolicy() {
@@ -119,6 +125,11 @@ export default {
       this.selectedPaymentMethod = paymentMethod.value;
     },
     purchaseDigitalGiftCard() {
+      if (this.isEGiftPurchase) {
+        this.purchaseEGiftCard();
+        return;
+      }
+
       const body = {
         giftCardId: +this.giftCard.ID,
         payment_method: this.selectedPaymentMethod,
@@ -148,12 +159,79 @@ export default {
           if (checkout_url) {
             window.location.href = checkout_url;
           }
+        } else {
+          this.failureToast(message || this.$t("somethingWentWrong"));
         }
+      }).catch((error) => {
+        this.failureToast(this.getApiErrorMessage(error) || this.$t("somethingWentWrong"));
       })
-    }
+    },
+    purchaseEGiftCard() {
+      const formData = new FormData();
+      const payload = this.eGiftPayload;
+
+      formData.append("AMOUNT", payload.AMOUNT);
+      formData.append("SENDER_NAME", payload.SENDER_NAME);
+      formData.append("SENDER_PHONE_NUMBER", payload.SENDER_PHONE_NUMBER);
+      formData.append("SENDER_EMAIL", payload.SENDER_EMAIL);
+      formData.append("RECIPIENT_NAME", payload.RECIPIENT_NAME);
+      formData.append("RECIPIENT_PHONE_NUMBER", payload.RECIPIENT_PHONE_NUMBER);
+      formData.append("PERSONAL_MESSAGE", payload.PERSONAL_MESSAGE);
+      formData.append("DELIVERY_DATE", payload.DELIVERY_DATE);
+      formData.append("payment_method", this.selectedPaymentMethod);
+
+      if (payload.DESIGN_IMAGE) {
+        formData.append("DESIGN_IMAGE", this.dataUrlToFile(payload.DESIGN_IMAGE, "gift-card-design.png"));
+      }
+
+      EPharmacyService.purchaseEGiftCard(formData).then((resp) => {
+        const { status, data, message = "" } = resp.data || {};
+        if (status) {
+          const checkout_url = data && data.urls ? data.urls.checkout_url : "";
+          if (checkout_url) {
+            sessionStorage.removeItem("sendGiftCardPayload");
+            window.location.href = checkout_url;
+          } else {
+            this.failureToast(message || this.$t("somethingWentWrong"));
+          }
+        } else {
+          this.failureToast(message || this.$t("somethingWentWrong"));
+        }
+      }).catch((error) => {
+        this.failureToast(this.getApiErrorMessage(error) || this.$t("somethingWentWrong"));
+      });
+    },
+    dataUrlToFile(dataUrl, filename) {
+      const arr = dataUrl.split(",");
+      const mime = (arr[0].match(/:(.*?);/) || [])[1] || "image/png";
+      const binaryString = atob(arr[1]);
+      const bytes = new Uint8Array(binaryString.length);
+
+      for (let i = 0; i < binaryString.length; i++) {
+        bytes[i] = binaryString.charCodeAt(i);
+      }
+
+      return new File([bytes], filename, { type: mime });
+    },
+    getApiErrorMessage(error) {
+      return error && error.response && error.response.data && error.response.data.message;
+    },
   },
   mounted() {
-    this.giftCard = this.$route.query;
+    if (this.$route.query.eGift) {
+      this.eGiftPayload = JSON.parse(sessionStorage.getItem("sendGiftCardPayload") || "null");
+      if (!this.eGiftPayload) {
+        this.navigateTo("Gift Cards Listing");
+        return;
+      }
+      this.giftCard = {
+        NAME: this.eGiftPayload.NAME,
+        AMOUNT: this.eGiftPayload.AMOUNT,
+        BANNER_IMAGE: this.eGiftPayload.BANNER_IMAGE,
+      };
+    } else {
+      this.giftCard = this.$route.query;
+    }
     this.getPaymentMethods();
   }
 };

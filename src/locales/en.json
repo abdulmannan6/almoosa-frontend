@@ -1669,6 +1669,9 @@
   "giftCardAmountValidation": "Amount must be between 50 and 5,000 SAR",
   "giftCardAmountRequired": "Please select an amount or enter a custom amount between 50 and 5,000 SAR",
   "giftCardDeliveryDateRequired": "Please select a delivery date or choose send e-gift now",
+  "giftCardDeliveryTimeRequired": "Please select a delivery time slot",
+  "giftCardDesignRequired": "Please choose a gift card design, solid color, or upload a design image",
+  "giftCardDesignImageGenerationFailed": "Unable to create the gift card design image. Please choose another design or upload an image.",
   "giftCardEmailValidation": "Please enter a valid email address",
   "giftCardFixValidationErrors": "Please fix the validation errors.",
   "customized-gift-card": "Customized Gift Card"

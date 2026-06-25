@@ -302,7 +302,7 @@ export default {
             if(userService.isAuthenticatedUser()){
                 this.navigateTo('Gift Cards Listing')
             }else{
-                this.toggleAuthDialog();
+                this.toggleAuthDialog('Gift Cards Listing');
             }
         },
         getGiftCards() {

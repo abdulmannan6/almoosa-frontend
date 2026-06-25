@@ -1752,6 +1752,9 @@
   "giftCardAmountValidation": "يجب أن يكون المبلغ بين 50 و 5,000 ريال سعودي",
   "giftCardAmountRequired": "يرجى اختيار مبلغ أو إدخال مبلغ مخصص بين 50 و 5,000 ريال سعودي",
   "giftCardDeliveryDateRequired": "يرجى اختيار تاريخ التسليم أو اختيار إرسال الهدية الإلكترونية الآن",
+  "giftCardDeliveryTimeRequired": "يرجى اختيار وقت التسليم",
+  "giftCardDesignRequired": "يرجى اختيار تصميم بطاقة الهدية أو لون أو تحميل صورة تصميم",
+  "giftCardDesignImageGenerationFailed": "تعذر إنشاء صورة تصميم بطاقة الهدية. يرجى اختيار تصميم آخر أو تحميل صورة.",
   "giftCardEmailValidation": "يرجى إدخال بريد إلكتروني صالح",
   "giftCardFixValidationErrors": "يرجى تصحيح أخطاء التحقق.",
   "customized-gift-card": "بطاقة هدايا مخصصة"

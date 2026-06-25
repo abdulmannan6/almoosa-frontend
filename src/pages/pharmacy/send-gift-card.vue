@@ -20,7 +20,7 @@
             <div class="card-inner" :style="cardStyles" :class="cardClasses">
               <!-- Overlay logo always visible on top of backgrounds/colors -->
               <div class="card-overlay-logo">
-                <img src="../../assets/images/logo/ash-icon.png" alt="Almoosa Health Group" :class="{ 'logo-white': hasDarkBg }" />
+                <img src="../../assets/images/logo/ash-icon.png" alt="Almoosa Health Group" />
               </div>
             </div>
             
@@ -32,7 +32,11 @@
           <div class="preview-details">
             <div class="detail-line">
               <span class="label">{{ $t('giftCardAmount') }}</span>
-              <span class="value">{{ formattedAmount }}</span>
+              <span class="value value--amount" v-if="amount">
+                <img src="../../assets/images/pharmacy/riyal-green.svg" alt="SAR">
+                {{ amount }}
+              </span>
+              <span class="value" v-else>---</span>
               <div class="line-bar"></div>
             </div>
             <div class="detail-line">
@@ -200,51 +204,20 @@
               />
               <span class="validation-error" v-if="errors.deliveryDate">{{ $t('field-required') }}</span>
             </div>
-          </div>
-
-          <!-- Payment method -->
-          <div class="form-group-block">
-            <h3>{{ $t('select-payment-method') }}</h3>
-            <div class="methods-wrapper">
-              <template v-if="paymentMethods.length">
-                <label
-                  class="particular-method"
-                  v-for="paymentMethod of paymentMethods"
-                  :key="paymentMethod.value"
-                  :class="{ active: selectedPaymentMethod === paymentMethod.value }"
-                >
-                  <span class="radio-field">
-                    <input
-                      type="radio"
-                      name="gift-card-payment-method"
-                      v-model="selectedPaymentMethod"
-                      :value="paymentMethod.value"
-                      required
-                    >
-                  </span>
-                  <span class="method-logo" :class="{ auto: paymentMethod.size === 'auto' }">
-                    <img :src="paymentMethod.icon" alt="">
-                  </span>
-                  <span class="method-title w200">{{ $t(paymentMethod.name) }}</span>
-                </label>
-              </template>
-              <template v-else>
-                <div class="no-payment-methods">
-                  <span class="w200">{{ $t('noPaymentMethodsAvailable') }}</span>
-                </div>
-              </template>
-            </div>
-          </div>
-
-          <label class="conditions-section" v-if="paymentMethods.length">
-            <input type="checkbox" v-model="acceptPolicy" required>
-            <span>
-              {{ $t('I acknowledge that I have reviewed and accept the') }}
-              <button type="button" @click.prevent="goToReturnPolicy">
-                {{ $t('return-policy') }}.
+            <div class="delivery-time-slots" v-if="deliveryMode === 'future' && deliveryDate">
+              <button
+                type="button"
+                v-for="slot in deliveryTimeSlots"
+                :key="slot.value"
+                class="delivery-time-slot"
+                :class="{ active: deliveryTime === slot.value }"
+                @click="deliveryTime = slot.value"
+              >
+                {{ slot.label }}
               </button>
-            </span>
-          </label>
+            </div>
+            <span class="validation-error" v-if="errors.deliveryTime">{{ $t('field-required') }}</span>
+          </div>
 
           <!-- Submit Button -->
           <div class="action-footer">
@@ -313,7 +286,7 @@
                     :key="item.ID" 
                     :class="{ active: tempSelectedTemplate && tempSelectedTemplate.ID === item.ID }" 
                     @click="selectTemplate(item)"
-                    :style="item.IMAGE ? { backgroundImage: 'url(' + getPharmacyImageUrl(item.IMAGE) + ')', backgroundSize: 'cover', backgroundPosition: 'center' } : {}"
+                    :style="item.IMAGE ? { backgroundImage: 'url(' + getTemplateImageUrl(item) + ')', backgroundSize: 'cover', backgroundPosition: 'center' } : {}"
                   >
                     <div class="template-title-overlay">{{ item.TEMPLATE_NAME }}</div>
                   </div>
@@ -363,6 +336,7 @@
 </template>
 
 <script>
+import { ROUTE_NAMES } from '../../constants/epharmacy';
 import { EPharmacyService } from '../../services/e-pharmacy.service';
 
 export default {
@@ -385,9 +359,18 @@ export default {
       personalMessage: '',
       deliveryMode: 'now',
       deliveryDate: '',
-      selectedPaymentMethod: '',
-      acceptPolicy: false,
-      paymentMethods: [],
+      deliveryTime: '',
+      deliveryTimeSlots: [
+        { label: '09:00 AM', value: '09:00' },
+        { label: '10:00 AM', value: '10:00' },
+        { label: '11:00 AM', value: '11:00' },
+        { label: '12:00 PM', value: '12:00' },
+        { label: '01:00 PM', value: '13:00' },
+        { label: '02:00 PM', value: '14:00' },
+        { label: '03:00 PM', value: '15:00' },
+        { label: '04:00 PM', value: '16:00' },
+        { label: '05:00 PM', value: '17:00' },
+      ],
       
       baseGiftCard: null,
       
@@ -412,6 +395,7 @@ export default {
         recipientName: false,
         recipientPhone: false,
         deliveryDate: false,
+        deliveryTime: false,
       },
       
       imageTemplates: [],
@@ -419,24 +403,6 @@ export default {
     };
   },
   computed: {
-    formattedAmount() {
-      return this.amount ? `${this.amount} SAR` : '---';
-    },
-    hasDarkBg() {
-      if (this.selectedColor) {
-        const colorHex = this.selectedColor.COLOR || '';
-        if (colorHex.indexOf('#') === 0) {
-          const hex = colorHex.substring(1);
-          const r = parseInt(hex.substring(0, 2), 16);
-          const g = parseInt(hex.substring(2, 4), 16);
-          const b = parseInt(hex.substring(4, 6), 16);
-          const yiq = ((r * 299) + (g * 587) + (b * 114)) / 1000;
-          return yiq < 128;
-        }
-      }
-      // If template is chosen, custom image is uploaded, or nothing is selected (default base card image shows), use white logo.
-      return true;
-    },
     cardStyles() {
       if (this.uploadedImage) {
         return {
@@ -452,7 +418,7 @@ export default {
       }
       if (this.selectedTemplate) {
         return {
-          backgroundImage: 'url(' + this.getPharmacyImageUrl(this.selectedTemplate.IMAGE) + ')',
+          backgroundImage: 'url(' + this.getTemplateImageUrl(this.selectedTemplate) + ')',
           backgroundSize: 'cover',
           backgroundPosition: 'center',
         };
@@ -478,7 +444,6 @@ export default {
     // this.fetchBaseGiftCard();
     this.fetchCardTemplates();
     this.fetchGiftCardPrices();
-    this.getPaymentMethods();
   },
   methods: {
     // fetchBaseGiftCard() {
@@ -529,43 +494,15 @@ export default {
       EPharmacyService.getCardTemplates().then((resp) => {
         const { status, data } = resp.data;
         if (status && data && data.items && data.items.length > 0) {
-          this.imageTemplates = data.items.filter(item => item.TYPE === 'image');
-          this.colorTemplates = data.items.filter(item => item.TYPE === 'color');
+          this.imageTemplates = data.items.filter(item => (item.TYPE || '').toLowerCase() === 'image');
+          this.colorTemplates = data.items.filter(item => (item.TYPE || '').toLowerCase() === 'color');
         }
       })
     },
-    getPaymentMethods() {
-      EPharmacyService.getPaymentMethods('?type=giftCard').then((resp) => {
-        const { status, data = {} } = resp.data;
-        if (status) {
-          const paymentMethods = [
-            {
-              icon: require("../../assets/images/pharmacy/tamara-logo.png"),
-              name: "tamara",
-              value: "tamara",
-            },
-            {
-              icon: require("../../assets/images/pharmacy/tabby.png"),
-              name: "tabby",
-              value: "tabby",
-            },
-            {
-              icon: require("../../assets/images/pharmacy/credit-debit.svg"),
-              name: "credit/debitCard",
-              value: "hyperpay",
-              size: "auto",
-            },
-          ];
-          const items = (data.items || []).map(i => i.VALUE_EN.toLowerCase());
-          this.paymentMethods = paymentMethods.filter(method => items.includes(method.value));
-        }
-      })
-    },
-    onSelectPaymentMethod(paymentMethod) {
-      this.selectedPaymentMethod = paymentMethod.value;
-    },
-    goToReturnPolicy() {
-      this.navigateTo("Return Policy");
+    getTemplateImageUrl(template) {
+      const image = template && template.IMAGE ? template.IMAGE : '';
+      if (!image || image.indexOf('http') === 0 || image.indexOf('data:') === 0) return image;
+      return this.getPharmacyImageUrl(image);
     },
     selectPreset(item) {
       this.selectedPriceId = item.ID;
@@ -575,8 +512,9 @@ export default {
     },
     onCustomAmountInput() {
       const val = this.customAmount;
-      this.selectedPriceId = null;
       this.amount = val;
+      const matchingPreset = this.presets.find(item => +item.PRICE === +val);
+      this.selectedPriceId = matchingPreset ? matchingPreset.ID : null;
       this.customAmountError = '';
     },    
     openDesignModal() {
@@ -647,6 +585,7 @@ export default {
       this.errors.recipientName = false;
       this.errors.recipientPhone = false;
       this.errors.deliveryDate = this.deliveryMode === 'future' && !this.deliveryDate;
+      this.errors.deliveryTime = this.deliveryMode === 'future' && !this.deliveryTime;
       
       if (!this.amount || this.amount < 50 || this.amount > 5000) {
         this.customAmountError = 'giftCardAmountValidation';
@@ -655,6 +594,14 @@ export default {
       }
       if (this.errors.deliveryDate) {
         this.warningToast(this.$t('giftCardDeliveryDateRequired'));
+        return false;
+      }
+      if (this.errors.deliveryTime) {
+        this.warningToast(this.$t('giftCardDeliveryTimeRequired'));
+        return false;
+      }
+      if (!this.uploadedImage && !this.selectedTemplate && !this.selectedColor) {
+        this.warningToast(this.$t('giftCardDesignRequired'));
         return false;
       }
       
@@ -666,6 +613,10 @@ export default {
       if (Number.isNaN(date.getTime())) {
         return '';
       }
+      if (this.deliveryMode === 'future' && this.deliveryTime) {
+        const [hours, minutes] = this.deliveryTime.split(':');
+        date.setHours(+hours, +minutes, 0, 0);
+      }
 
       const pad = value => String(value).padStart(2, '0');
       const milliseconds = String(date.getMilliseconds()).padStart(3, '0');
@@ -673,60 +624,112 @@ export default {
       return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}.${milliseconds}`;
     },
     
-    submitGiftCard() {
+    async submitGiftCard() {
       if (!this.validateForm()) {
         this.failureToast(this.$t('giftCardFixValidationErrors'));
         return;
       }
-      if (!this.paymentMethods.length) {
-        this.warningToast(this.$t("noPaymentMethodsAvailable"));
+
+      let generatedDesignImage = '';
+
+      try {
+        generatedDesignImage = await this.createGiftCardDesignImage();
+      } catch {
         return;
       }
-      if (!this.acceptPolicy) {
-        this.warningToast(this.$t("acceptThePolicyToCheckout"));
-        return;
-      }
-      if (!this.selectedPaymentMethod) {
-        this.warningToast(this.$t("pleaseSelectPaymentMethodToProceed"));
-        return;
-      }
-      
-      this.purchaseDigitalGiftCard();
+
+      sessionStorage.setItem('sendGiftCardPayload', JSON.stringify({
+        isEGift: true,
+        AMOUNT: this.amount,
+        SENDER_NAME: this.senderName.trim(),
+        SENDER_PHONE_NUMBER: this.senderPhone.trim(),
+        SENDER_EMAIL: this.senderEmail.trim(),
+        RECIPIENT_NAME: this.recipientName.trim(),
+        RECIPIENT_PHONE_NUMBER: this.recipientPhone.trim(),
+        PERSONAL_MESSAGE: this.personalMessage.trim(),
+        DELIVERY_DATE: this.getDeliveryDate(),
+        DESIGN_IMAGE: generatedDesignImage,
+        TEMPLATE_ID: '',
+        TEMPLATE_IMAGE: this.selectedTemplate ? this.selectedTemplate.IMAGE : '',
+        selectedColor: this.selectedColor ? this.selectedColor.COLOR : '',
+        BANNER_IMAGE: generatedDesignImage,
+        NAME: 'customized-gift-card',
+      }));
+
+      this.$router.push({
+        name: ROUTE_NAMES.GIFT_CARD_PAYMENT_METHODS,
+        query: { eGift: 1 },
+      });
     },
-    purchaseDigitalGiftCard() {
-      const formData = new FormData();
+    createGiftCardDesignImage() {
+      const canvas = document.createElement('canvas');
+      const width = 760;
+      const height = 480;
+      const radius = 24;
+      const ctx = canvas.getContext('2d');
 
-      formData.append('AMOUNT', this.amount);
-      formData.append('SENDER_NAME', this.senderName.trim());
-      formData.append('SENDER_PHONE_NUMBER', this.senderPhone.trim());
-      formData.append('SENDER_EMAIL', this.senderEmail.trim());
-      formData.append('RECIPIENT_NAME', this.recipientName.trim());
-      formData.append('RECIPIENT_PHONE_NUMBER', this.recipientPhone.trim());
-      formData.append('PERSONAL_MESSAGE', this.personalMessage.trim());
-      formData.append('DELIVERY_DATE', this.getDeliveryDate());
-      formData.append('payment_method', this.selectedPaymentMethod);
+      canvas.width = width;
+      canvas.height = height;
 
-      if (this.uploadedImageFile) {
-        formData.append('DESIGN_IMAGE', this.uploadedImageFile);
-      }
+      this.drawRoundedRect(ctx, 0, 0, width, height, radius);
+      ctx.clip();
 
-      EPharmacyService.purchaseEGiftCard(formData).then((resp) => {
-        const { status, data, message = '' } = resp.data;
-        if (status) {
-          const checkout_url = data && data.urls ? data.urls.checkout_url : '';
-          if (checkout_url) {
-            window.location.href = checkout_url;
-          } else {
-            this.failureToast(message || this.$t('somethingWentWrong'));
-          }
-        } else {
-          this.failureToast(message || this.$t('somethingWentWrong'));
-        }
-      }).catch((error) => {
-        const message = error.response && error.response.data && error.response.data.message
-          ? error.response.data.message
-          : this.$t('somethingWentWrong');
-        this.failureToast(message);
+      const backgroundImage = this.uploadedImage || (this.selectedTemplate ? this.getTemplateImageUrl(this.selectedTemplate) : '');
+      const drawBackground = backgroundImage
+        ? this.loadCanvasImage(backgroundImage).then((image) => {
+          const scale = Math.max(width / image.width, height / image.height);
+          const imageWidth = image.width * scale;
+          const imageHeight = image.height * scale;
+
+          ctx.drawImage(
+            image,
+            (width - imageWidth) / 2,
+            (height - imageHeight) / 2,
+            imageWidth,
+            imageHeight
+          );
+        })
+        : Promise.resolve().then(() => {
+          ctx.fillStyle = this.selectedColor ? this.selectedColor.COLOR : '#12421f';
+          ctx.fillRect(0, 0, width, height);
+        });
+
+      return drawBackground
+        .then(() => this.loadCanvasImage(require('../../assets/images/logo/ash-icon.png')))
+        .then((logo) => {
+          const logoSize = 120;
+          const logoX = width - logoSize - 48;
+          const logoY = 54;
+
+          ctx.drawImage(logo, logoX, logoY, logoSize, logoSize);
+          return canvas.toDataURL('image/png');
+        })
+        .catch(() => {
+          this.failureToast(this.$t('giftCardDesignImageGenerationFailed'));
+          throw new Error('Gift card design image generation failed');
+        });
+    },
+    drawRoundedRect(ctx, x, y, width, height, radius) {
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.lineTo(x + width - radius, y);
+      ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+      ctx.lineTo(x + width, y + height - radius);
+      ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+      ctx.lineTo(x + radius, y + height);
+      ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+      ctx.lineTo(x, y + radius);
+      ctx.quadraticCurveTo(x, y, x + radius, y);
+      ctx.closePath();
+    },
+    loadCanvasImage(src) {
+      return new Promise((resolve, reject) => {
+        const image = new Image();
+
+        image.crossOrigin = 'anonymous';
+        image.onload = () => resolve(image);
+        image.onerror = reject;
+        image.src = src;
       });
     }
   }
@@ -830,10 +833,6 @@ export default {
       width: 100%;
       height: 100%;
       object-fit: contain;
-      
-      &.logo-white {
-        filter: brightness(0) invert(1);
-      }
     }
   }
 
@@ -930,6 +929,18 @@ export default {
       font-weight: 700;
       color: #1e445c;
       padding-bottom: 4px;
+
+      &--amount {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+
+        img {
+          width: 16px;
+          height: 17px;
+          object-fit: contain;
+        }
+      }
     }
     
     .line-bar {
@@ -1334,6 +1345,31 @@ textarea {
 
 .datepicker-container {
   margin-top: 8px;
+}
+
+.delivery-time-slots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.delivery-time-slot {
+  min-width: 86px;
+  height: 38px;
+  border: 1px solid #cfe5c8;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #1e445c;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+
+  &.active {
+    background: #6ab654;
+    border-color: #6ab654;
+    color: #ffffff;
+  }
 }
 
 .validation-error {
