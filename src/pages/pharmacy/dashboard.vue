@@ -299,11 +299,11 @@ export default {
             this.navigateTo('Offers Listing')
         },
         goToGiftCardsListing() {
-            if(userService.isAuthenticatedUser()){
+            // if(userService.isAuthenticatedUser()){
                 this.navigateTo('Gift Cards Listing')
-            }else{
-                this.toggleAuthDialog('Gift Cards Listing');
-            }
+            // }else{
+            //     this.toggleAuthDialog('Gift Cards Listing');
+            // }
         },
         getGiftCards() {
             const query = `?page=1&perPage=15`;

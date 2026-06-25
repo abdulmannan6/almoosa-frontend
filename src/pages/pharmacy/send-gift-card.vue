@@ -22,6 +22,9 @@
               <div class="card-overlay-logo">
                 <img src="../../assets/images/logo/ash-icon.png" alt="Almoosa Health Group" />
               </div>
+              <div class="card-overlay-custom-message" v-if="cardMessage && selectedColor">
+                {{ cardMessage }}
+              </div>
             </div>
             
             <button class="choose-design-btn" type="button" @click="openDesignModal">
@@ -183,7 +186,7 @@
           </div>
 
           <!-- Delivery date -->
-          <div class="form-group-block">
+          <div class="form-group-block delivery-date-block">
             <h3>{{ $t('delivery-date') }}</h3>
             <div class="radio-group">
               <label class="radio-label">
@@ -196,25 +199,47 @@
               </label>
             </div>
             
-            <div class="datepicker-container" v-if="deliveryMode === 'future'">
-              <ash-datepicker 
-                v-model="deliveryDate" 
-                placeholder="Select date" 
-                disableDate="forward"
-              />
+            <div class="gift-card-date-picker" v-if="deliveryMode === 'future'">
+              <h4>{{ $t('choose-a-date') }}</h4>
+              <div class="gift-card-date-options">
+                <button
+                  type="button"
+                  v-for="option in deliveryDateOptions"
+                  :key="option.value"
+                  class="gift-card-date-option"
+                  :class="{ active: deliveryDate === option.value }"
+                  @click="selectDeliveryDate(option.value)"
+                >
+                  <span class="gift-card-date-option__label">{{ option.label }}</span>
+                  <span class="gift-card-date-option__date">{{ option.dateLabel }}</span>
+                  <span class="gift-card-date-option__radio"></span>
+                </button>
+              </div>
               <span class="validation-error" v-if="errors.deliveryDate">{{ $t('field-required') }}</span>
-            </div>
-            <div class="delivery-time-slots" v-if="deliveryMode === 'future' && deliveryDate">
-              <button
-                type="button"
-                v-for="slot in deliveryTimeSlots"
-                :key="slot.value"
-                class="delivery-time-slot"
-                :class="{ active: deliveryTime === slot.value }"
-                @click="deliveryTime = slot.value"
-              >
-                {{ slot.label }}
-              </button>
+
+              <div class="delivery-time-row" v-if="deliveryDate && deliveryTimeSlots.length">
+                <button class="delivery-time-arrow prev" type="button" @click="scrollDeliveryTimes(-1)">
+                  <span></span>
+                </button>
+                <div class="delivery-time-slots">
+                  <button
+                    type="button"
+                    v-for="slot in visibleDeliveryTimeSlots"
+                    :key="slot.value"
+                    class="delivery-time-slot"
+                    :class="{ active: deliveryTime === slot.value }"
+                    @click="deliveryTime = slot.value"
+                  >
+                    {{ slot.label }}
+                  </button>
+                </div>
+                <button class="delivery-time-arrow next" type="button" @click="scrollDeliveryTimes(1)">
+                  <span></span>
+                </button>
+              </div>
+              <div class="no-slots-found" v-else-if="deliveryDate">
+                {{ $t('noSlotsFound') }}
+              </div>
             </div>
             <span class="validation-error" v-if="errors.deliveryTime">{{ $t('field-required') }}</span>
           </div>
@@ -248,7 +273,7 @@
               >
                 <input type="file" ref="fileInput" accept="image/*" @change="onFileSelected" style="display: none" />
                 
-                <div class="upload-placeholder" v-if="!tempUploadedImage">
+                <div class="upload-placeholder" v-if="!hasTempDesignPreview">
                   <span class="upload-icon-box">
                     <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                       <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
@@ -260,7 +285,12 @@
                 </div>
                 
                 <div class="upload-preview" v-else>
-                  <img :src="tempUploadedImage" alt="Custom Card Background" />
+                  <div class="modal-design-preview" :style="tempDesignPreviewStyle">
+                    <img class="modal-design-preview__logo" src="../../assets/images/logo/ash-icon.png" alt="Almoosa Health Group" />
+                    <div class="modal-design-preview__message" v-if="tempCardMessage && tempSelectedColor">
+                      {{ tempCardMessage }}
+                    </div>
+                  </div>
                 </div>
               </div>
               
@@ -288,7 +318,6 @@
                     @click="selectTemplate(item)"
                     :style="item.IMAGE ? { backgroundImage: 'url(' + getTemplateImageUrl(item) + ')', backgroundSize: 'cover', backgroundPosition: 'center' } : {}"
                   >
-                    <div class="template-title-overlay">{{ item.TEMPLATE_NAME }}</div>
                   </div>
                 </div>
               </div>
@@ -315,6 +344,17 @@
                     <img src="../../assets/images/pharmacy/right-primary-circle-arrow.svg" alt="Next" />
                   </button>
                 </div>
+              </div>
+
+              <div class="option-section" v-if="tempSelectedColor">
+                <h3>{{ $t('add-personal-message') }}</h3>
+                <textarea
+                  class="card-msg-textarea"
+                  v-model="tempCardMessage"
+                  :placeholder="$t('giftCardMessagePlaceholder')"
+                  maxlength="50"
+                ></textarea>
+                <div class="char-count">{{ 50 - (tempCardMessage || '').length }} characters remain</div>
               </div>
 
               <div class="notice-info">
@@ -360,17 +400,7 @@ export default {
       deliveryMode: 'now',
       deliveryDate: '',
       deliveryTime: '',
-      deliveryTimeSlots: [
-        { label: '09:00 AM', value: '09:00' },
-        { label: '10:00 AM', value: '10:00' },
-        { label: '11:00 AM', value: '11:00' },
-        { label: '12:00 PM', value: '12:00' },
-        { label: '01:00 PM', value: '13:00' },
-        { label: '02:00 PM', value: '14:00' },
-        { label: '03:00 PM', value: '15:00' },
-        { label: '04:00 PM', value: '16:00' },
-        { label: '05:00 PM', value: '17:00' },
-      ],
+      deliveryTimeStartIndex: 0,
       
       baseGiftCard: null,
       
@@ -379,6 +409,7 @@ export default {
       selectedColor: null,
       uploadedImage: null,
       uploadedImageFile: null,
+      cardMessage: '',
       
       // Modal Temp Selections
       isDesignModalOpen: false,
@@ -387,6 +418,7 @@ export default {
       tempSelectedColor: null,
       tempUploadedImage: null,
       tempUploadedImageFile: null,
+      tempCardMessage: '',
       
       errors: {
         senderName: false,
@@ -438,7 +470,71 @@ export default {
         'card-has-color': !!this.selectedColor,
         'card-has-image': !!this.uploadedImage,
       };
-    }
+    },
+    hasTempDesignPreview() {
+      return !!(this.tempUploadedImage || this.tempSelectedTemplate || this.tempSelectedColor);
+    },
+    tempDesignPreviewStyle() {
+      if (this.tempUploadedImage) {
+        return {
+          backgroundImage: 'url(' + this.tempUploadedImage + ')',
+          backgroundSize: 'cover',
+          backgroundPosition: 'center',
+        };
+      }
+      if (this.tempSelectedTemplate) {
+        return {
+          backgroundImage: 'url(' + this.getTemplateImageUrl(this.tempSelectedTemplate) + ')',
+          backgroundSize: 'cover',
+          backgroundPosition: 'center',
+        };
+      }
+      if (this.tempSelectedColor) {
+        return {
+          background: this.tempSelectedColor.COLOR,
+        };
+      }
+      return {};
+    },
+    deliveryDateOptions() {
+      const today = new Date();
+
+      return [0, 1, 2].map((dayOffset) => {
+        const date = new Date(today);
+        date.setDate(today.getDate() + dayOffset);
+
+        return {
+          label: dayOffset === 0
+            ? this.$t('today')
+            : dayOffset === 1
+              ? this.$t('tomorrow')
+              : date.toLocaleDateString('en-US', { weekday: 'long' }),
+          dateLabel: date.toLocaleDateString('en-US', { day: 'numeric', month: 'short' }),
+          value: this.formatDateValue(date),
+        };
+      });
+    },
+    deliveryTimeSlots() {
+      if (!this.deliveryDate) return [];
+
+      const todayValue = this.formatDateValue(new Date());
+      const now = new Date();
+      const startHour = this.deliveryDate === todayValue
+        ? now.getHours() + (now.getMinutes() || now.getSeconds() || now.getMilliseconds() ? 1 : 0)
+        : 0;
+
+      return Array.from({ length: Math.max(24 - startHour, 0) }, (_, index) => {
+        const hour = startHour + index;
+
+        return {
+          label: this.formatHourSlotLabel(hour),
+          value: `${String(hour).padStart(2, '0')}:00`,
+        };
+      });
+    },
+    visibleDeliveryTimeSlots() {
+      return this.deliveryTimeSlots.slice(this.deliveryTimeStartIndex, this.deliveryTimeStartIndex + 4);
+    },
   },
   mounted() {
     // this.fetchBaseGiftCard();
@@ -504,6 +600,28 @@ export default {
       if (!image || image.indexOf('http') === 0 || image.indexOf('data:') === 0) return image;
       return this.getPharmacyImageUrl(image);
     },
+    formatDateValue(date) {
+      const pad = value => String(value).padStart(2, '0');
+      return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+    },
+    formatHourSlotLabel(hour) {
+      const normalizedHour = hour % 24;
+      const period = normalizedHour >= 12 ? 'PM' : 'AM';
+      const displayHour = normalizedHour % 12 || 12;
+
+      return `${String(displayHour).padStart(2, '0')}:00 ${period}`;
+    },
+    selectDeliveryDate(value) {
+      this.deliveryDate = value;
+      this.deliveryTime = '';
+      this.deliveryTimeStartIndex = 0;
+    },
+    scrollDeliveryTimes(direction) {
+      const maxStartIndex = Math.max(this.deliveryTimeSlots.length - 4, 0);
+      const nextIndex = this.deliveryTimeStartIndex + direction;
+
+      this.deliveryTimeStartIndex = Math.min(Math.max(nextIndex, 0), maxStartIndex);
+    },
     selectPreset(item) {
       this.selectedPriceId = item.ID;
       this.amount = item.PRICE;
@@ -522,6 +640,7 @@ export default {
       this.tempSelectedColor = this.selectedColor;
       this.tempUploadedImage = this.uploadedImage;
       this.tempUploadedImageFile = this.uploadedImageFile;
+      this.tempCardMessage = this.cardMessage;
       this.isDesignModalOpen = true;
     },
     closeDesignModal() {
@@ -532,6 +651,7 @@ export default {
       this.tempSelectedColor = null;
       this.tempUploadedImage = null;
       this.tempUploadedImageFile = null;
+      this.tempCardMessage = '';
     },
     selectColor(col) {
       this.tempSelectedColor = col;
@@ -566,6 +686,7 @@ export default {
           this.tempUploadedImageFile = file;
           this.tempSelectedTemplate = null;
           this.tempSelectedColor = null;
+          this.tempCardMessage = '';
         };
         reader.readAsDataURL(file);
       }
@@ -575,6 +696,7 @@ export default {
       this.selectedColor = this.tempSelectedColor;
       this.uploadedImage = this.tempUploadedImage;
       this.uploadedImageFile = this.tempUploadedImageFile;
+      this.cardMessage = this.selectedColor ? this.tempCardMessage : '';
       this.closeDesignModal();
     },
     
@@ -702,6 +824,9 @@ export default {
           const logoY = 54;
 
           ctx.drawImage(logo, logoX, logoY, logoSize, logoSize);
+          if (this.cardMessage && this.selectedColor) {
+            this.drawCardMessage(ctx, this.cardMessage, 56, height - 150, width - 112);
+          }
           return canvas.toDataURL('image/png');
         })
         .catch(() => {
@@ -721,6 +846,32 @@ export default {
       ctx.lineTo(x, y + radius);
       ctx.quadraticCurveTo(x, y, x + radius, y);
       ctx.closePath();
+    },
+    drawCardMessage(ctx, message, x, y, maxWidth) {
+      const words = message.split(' ');
+      const lines = [];
+      let line = '';
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '500 34px Arial';
+      ctx.textBaseline = 'top';
+
+      words.forEach((word) => {
+        const testLine = line ? `${line} ${word}` : word;
+
+        if (ctx.measureText(testLine).width > maxWidth && line) {
+          lines.push(line);
+          line = word;
+        } else {
+          line = testLine;
+        }
+      });
+
+      if (line) lines.push(line);
+
+      lines.slice(0, 3).forEach((text, index) => {
+        ctx.fillText(text, x, y + (index * 42));
+      });
     },
     loadCanvasImage(src) {
       return new Promise((resolve, reject) => {
@@ -838,15 +989,14 @@ export default {
 
   .card-overlay-custom-message {
     position: absolute;
-    bottom: 20px;
-    left: 20px;
-    right: 20px;
+    bottom: 42px;
+    left: 28px;
+    right: 28px;
     font-size: 14px;
     color: #ffffff;
-    font-weight: 500;
+    font-weight: 600;
     line-height: 1.3;
     word-break: break-word;
-    text-shadow: 0 1px 2px rgba(0,0,0,0.2);
   }
 
   /* Template Overlays */
@@ -976,7 +1126,7 @@ export default {
   h3 {
     font-size: 18px;
     font-weight: 700;
-    color: #1e445c;
+    color: #ffffff;
     margin: 0;
   }
   
@@ -1343,33 +1493,181 @@ textarea {
   }
 }
 
-.datepicker-container {
-  margin-top: 8px;
+.delivery-date-block {
+  .radio-group {
+    flex-direction: column;
+    gap: 12px;
+
+    .radio-label {
+      font-size: 18px;
+      font-weight: 500;
+
+      input[type="radio"] {
+        width: 18px;
+        height: 18px;
+        border-color: #1e445c;
+
+        &::before {
+          width: 14px;
+          height: 14px;
+          background: #6ab654;
+          clip-path: polygon(14% 44%, 0 58%, 37% 95%, 100% 18%, 86% 6%, 35% 68%);
+          border-radius: 0;
+        }
+
+        &:checked {
+          border-color: #6ab654;
+          background: #6ab654;
+        }
+
+        &:focus {
+          box-shadow: 0 0 0 3px rgba(106, 182, 84, 0.2);
+        }
+      }
+    }
+  }
 }
 
-.delivery-time-slots {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 12px;
+.gift-card-date-picker {
+  h4 {
+    margin: 4px 0 14px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid #dbe4eb;
+    color: #1e445c;
+    font-size: 28px;
+    font-weight: 500;
+  }
 }
 
-.delivery-time-slot {
-  min-width: 86px;
-  height: 38px;
-  border: 1px solid #cfe5c8;
-  border-radius: 8px;
+.gift-card-date-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  margin-bottom: 26px;
+}
+
+.gift-card-date-option {
+  position: relative;
+  min-height: 98px;
+  border: 1px solid #e0e5ea;
+  border-radius: 16px;
   background: #ffffff;
+  padding: 20px 44px 16px 18px;
+  text-align: start;
   color: #1e445c;
-  font-size: 13px;
-  font-weight: 700;
   cursor: pointer;
 
   &.active {
-    background: #6ab654;
     border-color: #6ab654;
-    color: #ffffff;
+    background: #f3fbf1;
   }
+
+  &__label {
+    display: block;
+    margin-bottom: 12px;
+    font-size: 16px;
+    font-weight: 700;
+  }
+
+  &__date {
+    display: block;
+    font-size: 15px;
+    font-weight: 500;
+  }
+
+  &__radio {
+    position: absolute;
+    top: 24px;
+    right: 16px;
+    width: 18px;
+    height: 18px;
+    border: 2px solid #cbd6df;
+    border-radius: 50%;
+    background: #ffffff;
+  }
+
+  &.active &__radio {
+    border-color: #6ab654;
+    background: #6ab654;
+
+    &::before {
+      content: "";
+      position: absolute;
+      left: 4px;
+      top: 2px;
+      width: 6px;
+      height: 10px;
+      border: solid #ffffff;
+      border-width: 0 2px 2px 0;
+      transform: rotate(45deg);
+    }
+  }
+}
+
+.delivery-time-row {
+  display: grid;
+  grid-template-columns: 60px 1fr 60px;
+  gap: 18px;
+  align-items: center;
+}
+
+.delivery-time-slots {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.delivery-time-slot {
+  height: 52px;
+  border: 1px solid #e0e5ea;
+  border-radius: 16px;
+  background: #ffffff;
+  color: #1e445c;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+
+  &.active {
+    background: #f3fbf1;
+    border-color: #6ab654;
+  }
+}
+
+.delivery-time-arrow {
+  width: 56px;
+  height: 56px;
+  border: 0;
+  border-radius: 50%;
+  background: #6ab654;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+
+  &.prev {
+    background: rgba(106, 182, 84, 0.7);
+  }
+
+  span {
+    width: 14px;
+    height: 14px;
+    border-top: 4px solid #ffffff;
+    border-right: 4px solid #ffffff;
+  }
+
+  &.prev span {
+    transform: rotate(-135deg);
+  }
+
+  &.next span {
+    transform: rotate(45deg);
+  }
+}
+
+.no-slots-found {
+  color: #6b7f8d;
+  font-size: 14px;
+  font-weight: 600;
 }
 
 .validation-error {
@@ -1501,12 +1799,54 @@ textarea {
   .upload-preview {
     width: 100%;
     height: 100%;
-    
-    img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
+  }
+}
+
+.modal-design-preview {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  background: #f8fafc;
+  background-size: cover;
+  background-position: center;
+
+  &__logo {
+    position: absolute;
+    top: 24px;
+    right: 24px;
+    width: 58px;
+    height: 58px;
+    object-fit: contain;
+  }
+
+  &__message {
+    position: absolute;
+    left: 24px;
+    right: 24px;
+    bottom: 34px;
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.35;
+    word-break: break-word;
+  }
+}
+
+.card-msg-textarea {
+  width: 100%;
+  height: 104px;
+  border: none;
+  border-radius: 16px;
+  background: #e8eef2;
+  padding: 16px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #1e445c;
+  outline: none;
+  resize: none;
+
+  &::placeholder {
+    color: rgba(30, 68, 92, 0.4);
   }
 }
 
@@ -1583,19 +1923,6 @@ textarea {
       transform: scale(1.03);
     }
     
-    .template-title-overlay {
-      width: 100%;
-      background: rgba(0, 0, 0, 0.45);
-      color: #ffffff;
-      font-size: 10px;
-      font-weight: 700;
-      padding: 6px;
-      text-align: center;
-      box-sizing: border-box;
-      white-space: nowrap;
-      text-overflow: ellipsis;
-      overflow: hidden;
-    }
   }
 }
 

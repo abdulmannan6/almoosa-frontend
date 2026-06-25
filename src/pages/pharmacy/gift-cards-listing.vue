@@ -22,7 +22,8 @@
           </ul>
           <button class="send-btn" type="button" @click="goToSendGiftCard">
             <span class="paper-plane-icon">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
                 <line x1="22" y1="2" x2="11" y2="13"></line>
                 <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
               </svg>
@@ -37,7 +38,8 @@
               <img src="../../assets/images/logo/ash-icon.png" alt="" />
             </div>
             <div class="floating-decor">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.4)"
+                stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                 <line x1="22" y1="2" x2="11" y2="13"></line>
                 <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
               </svg>
@@ -233,8 +235,10 @@ export default {
   },
   mounted() {
     this.getGiftCards();
-    this.getMyGiftCards();
-    this.getUserWalletAmount();
+    if (userService.isAuthenticatedUser()) {
+      this.getMyGiftCards();
+      this.getUserWalletAmount();
+    }
   }
 };
 </script>
@@ -255,7 +259,7 @@ export default {
   grid-template-columns: 1fr 1fr;
   gap: 2rem;
   width: 100%;
-  
+
   @media screen and (max-width: 991px) {
     grid-template-columns: 1fr;
     gap: 1.5rem;
@@ -273,7 +277,7 @@ export default {
   min-height: 236px;
   overflow: hidden;
   position: relative;
-  
+
   .card-left {
     display: flex;
     flex-direction: column;
@@ -348,6 +352,7 @@ export default {
       background: #5fa54a;
       transform: translateY(-1px);
     }
+
     &:active {
       transform: translateY(0);
     }
@@ -372,12 +377,12 @@ export default {
   .floating-gift-card {
     width: 130px;
     height: 82px;
-    background: linear-gradient(135deg, rgba(255,255,255,0.15) 0%, rgba(255,255,255,0.05) 100%);
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.15) 0%, rgba(255, 255, 255, 0.05) 100%);
     border: 1px solid rgba(255, 255, 255, 0.25);
     border-radius: 10px;
     position: relative;
     transform: rotate(-15deg) translateY(-10px);
-    box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
     backdrop-filter: blur(5px);
     display: flex;
     align-items: center;
@@ -388,7 +393,7 @@ export default {
       height: 57px;
       opacity: 0.9;
       filter: brightness(0) invert(1);
-      
+
       img {
         width: 100%;
         height: 100%;
@@ -407,8 +412,13 @@ export default {
 }
 
 @keyframes floatPlane {
-  0% { transform: translate(0, 0) rotate(15deg); }
-  100% { transform: translate(5px, -5px) rotate(10deg); }
+  0% {
+    transform: translate(0, 0) rotate(15deg);
+  }
+
+  100% {
+    transform: translate(5px, -5px) rotate(10deg);
+  }
 }
 
 .wallet-card-redesigned {
@@ -532,7 +542,7 @@ export default {
       &:hover {
         background: #5fa54a;
       }
-      
+
       &:disabled {
         opacity: 0.6;
         cursor: not-allowed;
@@ -585,11 +595,12 @@ export default {
 
   .send-gift-card-card {
     padding: 24px;
-    
+
     .card-left {
       h2 {
         font-size: 18px;
       }
+
       p {
         font-size: 13px;
         max-width: 100%;
