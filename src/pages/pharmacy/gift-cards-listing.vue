@@ -34,7 +34,7 @@
           <!-- Floating card visual decoration -->
           <div class="floating-gift-card">
             <div class="floating-logo">
-              <img src="../../assets/images/logo/ash-green-logo.svg" alt="" />
+              <img src="../../assets/images/logo/ash-icon.png" alt="" />
             </div>
             <div class="floating-decor">
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
@@ -384,13 +384,15 @@ export default {
     justify-content: center;
 
     .floating-logo {
-      width: 60px;
+      width: 42px;
+      height: 57px;
       opacity: 0.9;
       filter: brightness(0) invert(1);
       
       img {
         width: 100%;
-        height: auto;
+        height: 100%;
+        object-fit: contain;
       }
     }
 

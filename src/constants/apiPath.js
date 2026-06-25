@@ -1,5 +1,3 @@
-import { query } from "vue-analytics";
-
 let getApiObject = (method, url, version = "v1", pre = null) => {
     let versionKey = version.toUpperCase();
     let envKey = 'VUE_APP_API_' + versionKey + '_BASE_URL';
@@ -342,9 +340,12 @@ export const apiPath = {
         getGiftCards: (query) => getApiObject('get', 'gift-card' + query),
         getMyGiftCards: (query) => getApiObject('get', 'gift-card/purchased/my' + query),
         purchaseDigitalGiftCard: () => getApiObject('post', `gift-card/purchase`),
+        purchaseEGiftCard: () => getApiObject('post', `gift-card/purchase/e-gift`),
         getPaymentMethods:(query) => getApiObject('get',`cms-settings/payment-methods` + query),
         analyzeSkinByImage: () => getApiObject('post', 'skin-checkup/analyze'),
         redeemGiftCard: () => getApiObject('post', 'gift-card/redeem'),
         viewGiftCardBySerialNumber: () => getApiObject('post', 'gift-card/activity/view-by-serial-number'),
+        getCardTemplates: (query = '') => getApiObject('get', 'gift-card/card-templates' + query),
+        getGiftCardPrices: (query = '') => getApiObject('get', 'gift-card/prices' + query),
     }
 } 

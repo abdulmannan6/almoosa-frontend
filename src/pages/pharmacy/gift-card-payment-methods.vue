@@ -139,6 +139,7 @@ export default {
         selected_color: this.giftCard.selectedColor || undefined,
         uploaded_image: this.giftCard.uploadedImage || undefined,
         card_message: this.giftCard.cardMessage || undefined,
+        price_id: this.giftCard.priceId ? +this.giftCard.priceId : undefined,
       }
       EPharmacyService.purchaseDigitalGiftCard(body).then((resp) => {
         const { status, data, message = '' } = resp.data;

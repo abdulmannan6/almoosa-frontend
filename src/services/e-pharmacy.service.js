@@ -69,10 +69,13 @@ export const EPharmacyService = {
   getGiftCards,
   getMyGiftCards,
   purchaseDigitalGiftCard,
+  purchaseEGiftCard,
   getPaymentMethods,
   analyzeSkinByImage,
   redeemGiftCard,
   viewGiftCardBySerialNumber,
+  getCardTemplates,
+  getGiftCardPrices,
 }
 
 
@@ -565,6 +568,14 @@ function purchaseDigitalGiftCard(data) {
   })
 }
 
+function purchaseEGiftCard(data) {
+  return axios({
+    method: apiPath.ePharmacy.purchaseEGiftCard().method,
+    url: apiPath.ePharmacy.purchaseEGiftCard().url,
+    data
+  })
+}
+
 function getPaymentMethods(query = ''){
   return axios({
     method: apiPath.ePharmacy.getPaymentMethods(query).method,
@@ -595,3 +606,18 @@ function viewGiftCardBySerialNumber(data) {
     data,
   });
 }
+
+function getCardTemplates(query = '') {
+  return axios({
+    method: apiPath.ePharmacy.getCardTemplates(query).method,
+    url: apiPath.ePharmacy.getCardTemplates(query).url,
+  });
+}
+
+function getGiftCardPrices(query = '') {
+  return axios({
+    method: apiPath.ePharmacy.getGiftCardPrices(query).method,
+    url: apiPath.ePharmacy.getGiftCardPrices(query).url,
+  });
+}
+
