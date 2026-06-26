@@ -55,6 +55,7 @@
 <script>
 import { ROUTE_NAMES } from '../../constants/epharmacy';
 import { EPharmacyService } from '../../services/e-pharmacy.service';
+import { userService } from '../../services/user.service.js'
 import {
   extractRevealedCardNumber,
   isMaskedCardNumber,
@@ -170,10 +171,14 @@ export default {
         });
     },
     goToPurchaseGiftCard() {
-      this.$router.push({
-        name: ROUTE_NAMES.GIFT_CARD_PAYMENT_METHODS,
-        query: { ...this.giftCard },
-      });
+      if(userService.isAuthenticatedUser()){
+        this.$router.push({
+          name: ROUTE_NAMES.GIFT_CARD_PAYMENT_METHODS,
+          query: { ...this.giftCard },
+        });
+      }else {
+        this.toggleAuthDialog('Gift Cards Listing');
+      }
     },
   },
   computed: {

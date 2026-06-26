@@ -1,6 +1,6 @@
 <template>
   <main class="gift-cards-listing">
-    <div class="gift-cards-header-grid">
+    <div class="gift-cards-header-grid" v-if="isAuthenticated">
       <!-- SEND GIFT CARD CARD -->
       <section class="send-gift-card-card">
         <div class="card-left">
@@ -74,14 +74,16 @@
       </section>
     </div>
 
-    <section class="gift-card-section">
+    <section class="gift-card-section" v-if="isAuthenticated">
       <div class="gift-card-section__header">
         <h2>{{ $t('your-collection') }}</h2>
       </div>
 
       <div class="gift-card-grid">
         <template v-for="giftCard of myGiftCards">
-          <GiftCard :giftCard="giftCard" @redeemed="handleGiftCardRedeemed" />
+          <template>
+            <GiftCard :key="giftCard.ID || giftCard.CARD_NUMBER" :giftCard="giftCard" @redeemed="handleGiftCardRedeemed" />
+          </template>
         </template>
       </div>
 
@@ -96,7 +98,9 @@
 
       <div class="gift-card-grid">
         <template v-for="giftCard of giftCards">
-          <GiftCard :giftCard="giftCard" @redeemed="handleGiftCardRedeemed" />
+          <template>
+            <GiftCard :key="giftCard.ID" :giftCard="giftCard" @redeemed="handleGiftCardRedeemed" />
+          </template>
         </template>
       </div>
 
@@ -145,7 +149,7 @@ export default {
       EPharmacyService.getGiftCards(query).then((resp) => {
         const { status, data } = resp.data;
         if (status) {
-          const { items = [], limit, page, totalPages, total_records } = data;
+          const { items = [], totalPages, total_records } = data;
           this.giftCards = items.map(i => ({ ...i, BANNER_IMAGE: this.getPharmacyImageUrl(i.BANNER_IMAGE) }));
           this.filters.totalPages = totalPages;
           this.filters.total_records = total_records;
@@ -158,7 +162,7 @@ export default {
       EPharmacyService.getMyGiftCards(query).then((resp) => {
         const { status, data } = resp.data;
         if (status) {
-          const { items = [], limit, page, totalPages, total_records } = data;
+          const { items = [], totalPages, total_records } = data;
           this.myGiftCards = items.map((giftCard => {
             return {
               ...giftCard,
@@ -226,6 +230,9 @@ export default {
     },
   },
   computed: {
+    isAuthenticated() {
+      return userService.isAuthenticatedUser();
+    },
     showMyGiftCardsViewAllBtn() {
       return this.myGiftCardsFilters.totalPages > this.myGiftCardsFilters.page;
     },
