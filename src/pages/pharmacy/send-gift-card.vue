@@ -58,7 +58,7 @@
 
       <!-- RIGHT COLUMN: FORM FIELDS -->
       <section class="form-column">
-        <form class="form-section" @submit.prevent="submitGiftCard">
+        <form class="form-section" novalidate @submit.prevent="submitGiftCard">
           <!-- Choose a value -->
           <div class="form-group-block">
             <h3>{{ $t('choose-value') }}</h3>
@@ -97,11 +97,12 @@
 
           <!-- Sender info -->
           <div class="form-group-block">
-            <h3>{{ $t('sender-info') }}</h3>
+            <h3 style="color: black;">{{ $t('sender-info') }}</h3>
             <div class="input-row">
               <div class="input-field-wrap">
                 <input 
                   type="text" 
+                  name="senderName"
                   v-model="senderName" 
                   :placeholder="$t('giftCardEnterName')" 
                   :class="{ 'is-invalid': errors.senderName }"
@@ -118,7 +119,12 @@
                 </div>
                 <input 
                   type="tel" 
+                  name="senderPhone"
                   v-model="senderPhone" 
+                  inputmode="numeric"
+                  maxlength="9"
+                  pattern="5[0-9]{8}"
+                  @input="sanitizePhoneField('senderPhone')"
                   :placeholder="$t('giftCardPhoneNumber')" 
                   :class="{ 'is-invalid': errors.senderPhone }"
                   required
@@ -130,6 +136,7 @@
               <div class="input-field-wrap">
                 <input
                   type="email"
+                  name="senderEmail"
                   v-model="senderEmail"
                   :placeholder="$t('giftCardEnterEmail')"
                   :class="{ 'is-invalid': errors.senderEmail }"
@@ -142,11 +149,12 @@
 
           <!-- Recipients info -->
           <div class="form-group-block">
-            <h3>{{ $t('recipients-info') }}</h3>
+            <h3 style="color: black;">{{ $t('recipients-info') }}</h3>
             <div class="input-row">
               <div class="input-field-wrap">
                 <input 
                   type="text" 
+                  name="recipientName"
                   v-model="recipientName" 
                   :placeholder="$t('giftCardEnterName')" 
                   :class="{ 'is-invalid': errors.recipientName }"
@@ -163,7 +171,12 @@
                 </div>
                 <input 
                   type="tel" 
+                  name="recipientPhone"
                   v-model="recipientPhone" 
+                  inputmode="numeric"
+                  maxlength="9"
+                  pattern="5[0-9]{8}"
+                  @input="sanitizePhoneField('recipientPhone')"
                   :placeholder="$t('giftCardPhoneNumber')" 
                   :class="{ 'is-invalid': errors.recipientPhone }"
                   required
@@ -175,8 +188,9 @@
 
           <!-- Add a personal message -->
           <div class="form-group-block">
-            <h3>{{ $t('add-personal-message') }}</h3>
+            <h3 style="color: black;">{{ $t('add-personal-message') }}</h3>
             <textarea 
+              name="personalMessage"
               v-model="personalMessage" 
               :placeholder="$t('giftCardEnterMessage')" 
               maxlength="255"
@@ -187,7 +201,7 @@
 
           <!-- Delivery date -->
           <div class="form-group-block delivery-date-block">
-            <h3>{{ $t('delivery-date') }}</h3>
+            <h3 style="color: black;">{{ $t('delivery-date') }}</h3>
             <div class="radio-group">
               <label class="radio-label">
                 <input type="radio" value="now" v-model="deliveryMode" />
@@ -538,6 +552,7 @@ export default {
   },
   mounted() {
     // this.fetchBaseGiftCard();
+    this.restoreGiftCardDraft();
     this.fetchCardTemplates();
     this.fetchGiftCardPrices();
   },
@@ -577,7 +592,7 @@ export default {
             
             if (formatted.length > 0) {
               this.presets = formatted;
-              if (!this.customAmount) {
+              if (!this.customAmount && !this.amount) {
                 this.selectedPriceId = this.presets[0].ID;
                 this.amount = this.presets[0].PRICE;
               }
@@ -699,6 +714,88 @@ export default {
       this.cardMessage = this.selectedColor ? this.tempCardMessage : '';
       this.closeDesignModal();
     },
+    getGiftCardDraft() {
+      return {
+        selectedPriceId: this.selectedPriceId,
+        amount: this.amount,
+        customAmount: this.customAmount,
+        senderName: this.senderName,
+        senderPhone: this.senderPhone,
+        senderEmail: this.senderEmail,
+        recipientName: this.recipientName,
+        recipientPhone: this.recipientPhone,
+        personalMessage: this.personalMessage,
+        deliveryMode: this.deliveryMode,
+        deliveryDate: this.deliveryDate,
+        deliveryTime: this.deliveryTime,
+        deliveryTimeStartIndex: this.deliveryTimeStartIndex,
+        selectedTemplate: this.selectedTemplate,
+        selectedColor: this.selectedColor,
+        uploadedImage: this.uploadedImage,
+        cardMessage: this.cardMessage,
+      };
+    },
+    restoreGiftCardDraft() {
+      const draft = JSON.parse(sessionStorage.getItem('sendGiftCardDraft') || 'null');
+
+      if (!draft) return;
+
+      this.selectedPriceId = draft.selectedPriceId || null;
+      this.amount = draft.amount || null;
+      this.customAmount = draft.customAmount || null;
+      this.senderName = draft.senderName || '';
+      this.senderPhone = this.normalizePhoneNumber(draft.senderPhone);
+      this.senderEmail = draft.senderEmail || '';
+      this.recipientName = draft.recipientName || '';
+      this.recipientPhone = this.normalizePhoneNumber(draft.recipientPhone);
+      this.personalMessage = draft.personalMessage || '';
+      this.deliveryMode = draft.deliveryMode || 'now';
+      this.deliveryDate = draft.deliveryDate || '';
+      this.deliveryTime = draft.deliveryTime || '';
+      this.deliveryTimeStartIndex = draft.deliveryTimeStartIndex || 0;
+      this.selectedTemplate = draft.selectedTemplate || null;
+      this.selectedColor = draft.selectedColor || null;
+      this.uploadedImage = draft.uploadedImage || null;
+      this.uploadedImageFile = null;
+      this.cardMessage = draft.cardMessage || '';
+    },
+    getNativeValidationMessage() {
+      const invalidField = this.$el.querySelector('.form-section :invalid');
+
+      if (!invalidField) return '';
+
+      if (invalidField.name === 'senderEmail' && invalidField.validity.typeMismatch) {
+        return this.$t('giftCardEmailValidation');
+      }
+      if (invalidField.name === 'senderName') return this.$t('giftCardSenderNameRequired');
+      if (invalidField.name === 'senderPhone') {
+        return invalidField.validity.valueMissing
+          ? this.$t('giftCardSenderPhoneRequired')
+          : this.$t('giftCardSenderPhoneValidation');
+      }
+      if (invalidField.name === 'senderEmail') return this.$t('giftCardSenderEmailRequired');
+      if (invalidField.name === 'recipientName') return this.$t('giftCardRecipientNameRequired');
+      if (invalidField.name === 'recipientPhone') {
+        return invalidField.validity.valueMissing
+          ? this.$t('giftCardRecipientPhoneRequired')
+          : this.$t('giftCardRecipientPhoneValidation');
+      }
+      if (invalidField.name === 'personalMessage') return this.$t('giftCardPersonalMessageRequired');
+
+      return invalidField.validationMessage || this.$t('giftCardFixValidationErrors');
+    },
+    sanitizePhoneField(fieldName) {
+      this[fieldName] = (this[fieldName] || '').replace(/\D/g, '').slice(0, 9);
+    },
+    normalizePhoneNumber(phoneNumber) {
+      let digits = (phoneNumber || '').replace(/\D/g, '');
+
+      if (digits.indexOf('966') === 0) {
+        digits = digits.slice(3);
+      }
+
+      return digits.slice(0, 9);
+    },
     
     validateForm() {
       this.errors.senderName = false;
@@ -711,25 +808,23 @@ export default {
       
       if (!this.amount || this.amount < 50 || this.amount > 5000) {
         this.customAmountError = 'giftCardAmountValidation';
-        this.warningToast(this.$t('giftCardAmountRequired'));
-        return false;
+        return this.$t('giftCardAmountRequired');
       }
       if (this.errors.deliveryDate) {
-        this.warningToast(this.$t('giftCardDeliveryDateRequired'));
-        return false;
+        return this.$t('giftCardDeliveryDateRequired');
       }
       if (this.errors.deliveryTime) {
-        this.warningToast(this.$t('giftCardDeliveryTimeRequired'));
-        return false;
+        return this.$t('giftCardDeliveryTimeRequired');
       }
       if (!this.uploadedImage && !this.selectedTemplate && !this.selectedColor) {
-        this.warningToast(this.$t('giftCardDesignRequired'));
-        return false;
+        return this.$t('giftCardDesignRequired');
       }
       
-      return !Object.values(this.errors).some(x => x);
+      return '';
     },
     getDeliveryDate() {
+      if (this.deliveryMode === 'now') return null;
+
       const date = this.deliveryMode === 'future' ? new Date(this.deliveryDate) : new Date();
 
       if (Number.isNaN(date.getTime())) {
@@ -747,8 +842,17 @@ export default {
     },
     
     async submitGiftCard() {
-      if (!this.validateForm()) {
-        this.failureToast(this.$t('giftCardFixValidationErrors'));
+      const nativeValidationMessage = this.getNativeValidationMessage();
+      if (nativeValidationMessage) {
+        const invalidField = this.$el.querySelector('.form-section :invalid');
+        if (invalidField) invalidField.focus();
+        this.warningToast(nativeValidationMessage);
+        return;
+      }
+
+      const validationMessage = this.validateForm();
+      if (validationMessage) {
+        this.warningToast(validationMessage);
         return;
       }
 
@@ -760,14 +864,15 @@ export default {
         return;
       }
 
+      sessionStorage.setItem('sendGiftCardDraft', JSON.stringify(this.getGiftCardDraft()));
       sessionStorage.setItem('sendGiftCardPayload', JSON.stringify({
         isEGift: true,
         AMOUNT: this.amount,
         SENDER_NAME: this.senderName.trim(),
-        SENDER_PHONE_NUMBER: this.senderPhone.trim(),
+        SENDER_PHONE_NUMBER: `+966${this.senderPhone.trim()}`,
         SENDER_EMAIL: this.senderEmail.trim(),
         RECIPIENT_NAME: this.recipientName.trim(),
-        RECIPIENT_PHONE_NUMBER: this.recipientPhone.trim(),
+        RECIPIENT_PHONE_NUMBER: `+966${this.recipientPhone.trim()}`,
         PERSONAL_MESSAGE: this.personalMessage.trim(),
         DELIVERY_DATE: this.getDeliveryDate(),
         DESIGN_IMAGE: generatedDesignImage,
@@ -1262,7 +1367,23 @@ export default {
   position: relative;
   
   .country-code {
-    display: none;
+    display: flex;
+    align-items: center;
+    padding-right: 10px;
+    margin-right: 10px;
+    border-right: 1px solid rgba(30, 68, 92, 0.15);
+    color: #1e445c;
+    font-size: 14px;
+    font-weight: 700;
+    user-select: none;
+
+    span {
+      display: none;
+    }
+
+    &::before {
+      content: "+966";
+    }
   }
   
   input {

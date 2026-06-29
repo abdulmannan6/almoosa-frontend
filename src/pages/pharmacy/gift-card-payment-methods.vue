@@ -172,10 +172,10 @@ export default {
 
       formData.append("AMOUNT", payload.AMOUNT);
       formData.append("SENDER_NAME", payload.SENDER_NAME);
-      formData.append("SENDER_PHONE_NUMBER", payload.SENDER_PHONE_NUMBER);
+      formData.append("SENDER_PHONE_NUMBER", this.getPhoneNumberWithCountryCode(payload.SENDER_PHONE_NUMBER));
       formData.append("SENDER_EMAIL", payload.SENDER_EMAIL);
       formData.append("RECIPIENT_NAME", payload.RECIPIENT_NAME);
-      formData.append("RECIPIENT_PHONE_NUMBER", payload.RECIPIENT_PHONE_NUMBER);
+      formData.append("RECIPIENT_PHONE_NUMBER", this.getPhoneNumberWithCountryCode(payload.RECIPIENT_PHONE_NUMBER));
       formData.append("PERSONAL_MESSAGE", payload.PERSONAL_MESSAGE);
       formData.append("DELIVERY_DATE", payload.DELIVERY_DATE);
       formData.append("payment_method", this.selectedPaymentMethod);
@@ -190,6 +190,7 @@ export default {
           const checkout_url = data && data.urls ? data.urls.checkout_url : "";
           if (checkout_url) {
             sessionStorage.removeItem("sendGiftCardPayload");
+            sessionStorage.removeItem("sendGiftCardDraft");
             window.location.href = checkout_url;
           } else {
             this.failureToast(message || this.$t("somethingWentWrong"));
@@ -212,6 +213,15 @@ export default {
       }
 
       return new File([bytes], filename, { type: mime });
+    },
+    getPhoneNumberWithCountryCode(phoneNumber) {
+      const digits = (phoneNumber || "").replace(/\D/g, "");
+
+      if (digits.indexOf("966") === 0) {
+        return `+${digits}`;
+      }
+
+      return `+966${digits}`;
     },
     getApiErrorMessage(error) {
       return error && error.response && error.response.data && error.response.data.message;

@@ -1,5 +1,7 @@
 <template>
   <main class="gift-cards-listing">
+    <h1 class="gift-cards-title" v-if="isAuthenticated">{{ $t('gift-card') }}</h1>
+
     <div class="gift-cards-header-grid" v-if="isAuthenticated">
       <!-- SEND GIFT CARD CARD -->
       <section class="send-gift-card-card">
@@ -32,19 +34,7 @@
           </button>
         </div>
         <div class="card-right">
-          <!-- Floating card visual decoration -->
-          <div class="floating-gift-card">
-            <div class="floating-logo">
-              <img src="../../assets/images/logo/ash-icon.png" alt="" />
-            </div>
-            <div class="floating-decor">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.4)"
-                stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                <line x1="22" y1="2" x2="11" y2="13"></line>
-                <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
-              </svg>
-            </div>
-          </div>
+          <img class="premium-gift-card-icon" src="../../assets/images/pharmacy/premium-healthcare-giftcard.svg" alt="">
         </div>
       </section>
 
@@ -258,7 +248,15 @@ export default {
   padding: 2rem 0 3rem;
   display: flex;
   flex-direction: column;
-  gap: 2.5rem;
+  gap: 2rem;
+}
+
+.gift-cards-title {
+  margin: 0;
+  color: #1e445c;
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1.2;
 }
 
 .gift-cards-header-grid {
@@ -274,14 +272,15 @@ export default {
 }
 
 .send-gift-card-card {
-  background: linear-gradient(135deg, #3d7a5a 0%, #2e5942 100%);
-  border-radius: 18px;
+  background: #3b7638;
+  border-radius: 24px;
   box-shadow: 0 16px 28px rgba(61, 122, 90, 0.15);
-  padding: 32px;
+  padding: 22px 44px;
   display: flex;
   justify-content: space-between;
+  align-items: center;
   color: #ffffff;
-  min-height: 236px;
+  min-height: 250px;
   overflow: hidden;
   position: relative;
 
@@ -291,28 +290,30 @@ export default {
     justify-content: space-between;
     z-index: 2;
     flex: 1;
+    height: 100%;
 
     h2 {
-      font-size: 22px;
+      font-size: 28px;
       font-weight: 700;
-      margin: 0 0 8px;
+      margin: 0 0 10px;
       color: #ffffff;
       text-transform: uppercase;
+      letter-spacing: 1px;
     }
 
     p {
-      font-size: 14px;
+      font-size: 15px;
       color: rgba(255, 255, 255, 0.85);
-      margin: 0 0 16px;
-      line-height: 1.4;
-      max-width: 90%;
+      margin: 0 0 22px;
+      line-height: 1.45;
+      max-width: 360px;
     }
   }
 
   .features-list {
     list-style: none;
     padding: 0;
-    margin: 0 0 20px;
+    margin: 0 0 24px;
     display: flex;
     flex-direction: column;
     gap: 8px;
@@ -321,19 +322,19 @@ export default {
       display: flex;
       align-items: center;
       gap: 8px;
-      font-size: 13px;
+      font-size: 14px;
       font-weight: 600;
 
       .check-icon {
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        width: 16px;
-        height: 16px;
-        background: rgba(255, 255, 255, 0.2);
-        color: #ffffff;
+        width: 18px;
+        height: 18px;
+        background: #78bf5e;
+        color: #3b7638;
         border-radius: 50%;
-        font-size: 9px;
+        font-size: 10px;
         font-weight: bold;
       }
     }
@@ -344,9 +345,9 @@ export default {
     background: #6ab654;
     color: #ffffff;
     border: none;
-    border-radius: 100px;
-    padding: 10px 24px;
-    font-size: 14px;
+    border-radius: 10px;
+    padding: 14px 34px;
+    font-size: 18px;
     font-weight: 700;
     display: flex;
     align-items: center;
@@ -371,7 +372,7 @@ export default {
 
   .card-right {
     position: relative;
-    width: 140px;
+    width: 210px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -381,40 +382,11 @@ export default {
     }
   }
 
-  .floating-gift-card {
-    width: 130px;
-    height: 82px;
-    background: linear-gradient(135deg, rgba(255, 255, 255, 0.15) 0%, rgba(255, 255, 255, 0.05) 100%);
-    border: 1px solid rgba(255, 255, 255, 0.25);
-    border-radius: 10px;
-    position: relative;
-    transform: rotate(-15deg) translateY(-10px);
-    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
-    backdrop-filter: blur(5px);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    .floating-logo {
-      width: 42px;
-      height: 57px;
-      opacity: 0.9;
-      filter: brightness(0) invert(1);
-
-      img {
-        width: 100%;
-        height: 100%;
-        object-fit: contain;
-      }
-    }
-
-    .floating-decor {
-      position: absolute;
-      top: -15px;
-      right: -15px;
-      transform: rotate(15deg);
-      animation: floatPlane 3s ease-in-out infinite alternate;
-    }
+  .premium-gift-card-icon {
+    width: 185px;
+    height: 145px;
+    object-fit: contain;
+    transform: rotate(-18deg);
   }
 }
 
