@@ -196,7 +196,7 @@
               maxlength="255"
               required
             ></textarea>
-            <div class="char-count">{{ 255 - personalMessage.length }} characters remain</div>
+            <div class="char-count">{{ $t('charactersRemain', { count: 255 - personalMessage.length }) }}</div>
           </div>
 
           <!-- Delivery date -->
@@ -368,7 +368,7 @@
                   :placeholder="$t('giftCardMessagePlaceholder')"
                   maxlength="50"
                 ></textarea>
-                <div class="char-count">{{ 50 - (tempCardMessage || '').length }} characters remain</div>
+                <div class="char-count">{{ $t('charactersRemain', { count: 50 - (tempCardMessage || '').length }) }}</div>
               </div>
 
               <div class="notice-info">

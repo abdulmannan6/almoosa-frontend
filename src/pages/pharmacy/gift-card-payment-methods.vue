@@ -13,9 +13,69 @@
         </div>
       </article>
 
-      <h1>{{ $t("select-payment-method") }}</h1>
+      <section class="wallet-section" v-if="userWalletAmount > 0">
+        <div class="wallet-section__header">
+          <span>{{ $t("wallet") }}</span>
+          <strong>
+            <img src="../../assets/images/pharmacy/riyal-green.svg" alt="SAR">
+            {{ userWalletAmount }}
+          </strong>
+        </div>
 
-      <div class="methods-wrapper">
+        <div class="wallet-options">
+          <label>
+            <input type="radio" value="" v-model="walletMode">
+            <span>{{ $t("without-wallet") }}</span>
+          </label>
+          <label>
+            <input type="radio" value="full" v-model="walletMode">
+            <span>{{ $t("use-full-amount") }}</span>
+          </label>
+          <label>
+            <input type="radio" value="partial" v-model="walletMode">
+            <span>{{ $t("use-partial") }}</span>
+          </label>
+        </div>
+
+        <div class="wallet-field" v-if="walletMode === 'partial'">
+          <input
+            type="number"
+            min="0"
+            :max="maxWalletPayableAmount"
+            v-model.number="customWalletAmount"
+            :placeholder="$t('wallet-amount')"
+          >
+        </div>
+      </section>
+
+      <section class="payment-summary">
+        <h1>{{ $t("paymentSummary") }}</h1>
+        <div class="summary-row">
+          <span>{{ $t("gift-card") }}</span>
+          <strong>
+            <img src="../../assets/images/pharmacy/riyal-green.svg" alt="SAR">
+            {{ giftCardAmount }}
+          </strong>
+        </div>
+        <div class="summary-row" v-if="walletAmountToPay">
+          <span>{{ $t("payingByWallet") }}</span>
+          <strong>
+            <img src="../../assets/images/pharmacy/riyal-green.svg" alt="SAR">
+            {{ walletAmountToPay }}
+          </strong>
+        </div>
+        <div class="summary-row">
+          <span>{{ $t("remainingAmount") }}</span>
+          <strong>
+            <img src="../../assets/images/pharmacy/riyal-green.svg" alt="SAR">
+            {{ remainingAmountToPay }}
+          </strong>
+        </div>
+      </section>
+
+      <h1 v-if="remainingAmountToPay > 0">{{ $t("select-payment-method") }}</h1>
+
+      <div class="methods-wrapper" v-if="remainingAmountToPay > 0">
         <template v-if="paymentMethods.length">
           <button class="particular-method" type="button" v-for="paymentMethod of paymentMethods"
             :key="paymentMethod.value" :class="{ active: selectedPaymentMethod === paymentMethod.value }"
@@ -37,7 +97,7 @@
         </template>
       </div>
 
-      <template v-if="paymentMethods.length">
+      <template v-if="paymentMethods.length || remainingAmountToPay === 0">
         <label class="conditions-section">
           <input type="checkbox" v-model="acceptPolicy">
           <span>
@@ -59,7 +119,7 @@
 </template>
 
 <script>
-import { EPharmacyService } from '../../services';
+import { EPharmacyService, userService } from '../../services';
 
 export default {
   name: "gift-card-payment-methods",
@@ -70,11 +130,34 @@ export default {
       paymentMethods: [],
       giftCard: {},
       eGiftPayload: null,
+      userWalletAmount: 0,
+      walletMode: "",
+      customWalletAmount: 0,
     };
   },
   computed: {
     isEGiftPurchase() {
       return this.$route.query.eGift && this.eGiftPayload;
+    },
+    giftCardAmount() {
+      return +(this.giftCard.AMOUNT || this.giftCard.amount || 0);
+    },
+    maxWalletPayableAmount() {
+      return Math.min(+this.userWalletAmount || 0, this.giftCardAmount);
+    },
+    walletAmountToPay() {
+      if (this.walletMode === "full") {
+        return this.maxWalletPayableAmount;
+      }
+
+      if (this.walletMode === "partial") {
+        return Math.min(+(this.customWalletAmount || 0), this.maxWalletPayableAmount);
+      }
+
+      return 0;
+    },
+    remainingAmountToPay() {
+      return Math.max(this.giftCardAmount - this.walletAmountToPay, 0);
     },
   },
   methods: {
@@ -110,15 +193,47 @@ export default {
         }
       })
     },
+    getUserWalletAmount() {
+      if (!userService.isAuthenticatedUser()) return;
+
+      userService.getUserWalletAmount().then((resp) => {
+        const { status, data = {} } = resp.data || {};
+        if (status) {
+          this.userWalletAmount = +data.wallet_balance || 0;
+        }
+      })
+    },
+    isWalletAmountValid() {
+      if (this.walletMode !== "partial") return true;
+
+      if (!this.customWalletAmount || +this.customWalletAmount <= 0) {
+        this.warningToast(this.$t("selectWalletAmount"));
+        return false;
+      }
+
+      if (+this.customWalletAmount > +this.userWalletAmount) {
+        this.warningToast(this.$t("providedAmountLessThanWalletAmount"));
+        return false;
+      }
+
+      if (+this.customWalletAmount > this.giftCardAmount) {
+        this.warningToast(this.$t("walletAmountCannotBeMoreThanOrder"));
+        return false;
+      }
+
+      return true;
+    },
     handleCheckout() {
       if (!this.acceptPolicy) {
         this.warningToast(this.$t("acceptThePolicyToCheckout"));
+      } else if (!this.isWalletAmountValid()) {
+        return;
+      } else if (this.remainingAmountToPay === 0) {
+        this.purchaseDigitalGiftCard();
+      } else if (!this.selectedPaymentMethod) {
+        this.warningToast(this.$t("pleaseSelectPaymentMethodToProceed"));
       } else {
-        if (!this.selectedPaymentMethod) {
-          this.warningToast(this.$t("pleaseSelectPaymentMethodToProceed"));
-        } else {
-          this.purchaseDigitalGiftCard();
-        }
+        this.purchaseDigitalGiftCard();
       }
     },
     onSelectPaymentMethod(paymentMethod) {
@@ -132,7 +247,8 @@ export default {
 
       const body = {
         giftCardId: +this.giftCard.ID,
-        payment_method: this.selectedPaymentMethod,
+        payment_method: this.remainingAmountToPay === 0 ? "wallet" : this.selectedPaymentMethod,
+        wallet_amount: this.walletAmountToPay || undefined,
         
         // Pass customization parameters if they exist in query
         amount: this.giftCard.AMOUNT ? +this.giftCard.AMOUNT : undefined,
@@ -178,7 +294,11 @@ export default {
       formData.append("RECIPIENT_PHONE_NUMBER", this.getPhoneNumberWithCountryCode(payload.RECIPIENT_PHONE_NUMBER));
       formData.append("PERSONAL_MESSAGE", payload.PERSONAL_MESSAGE);
       formData.append("DELIVERY_DATE", payload.DELIVERY_DATE);
-      formData.append("payment_method", this.selectedPaymentMethod);
+      formData.append("payment_method", this.remainingAmountToPay === 0 ? "wallet" : this.selectedPaymentMethod);
+
+      if (this.walletAmountToPay) {
+        formData.append("wallet_amount", this.walletAmountToPay);
+      }
 
       if (payload.DESIGN_IMAGE) {
         formData.append("DESIGN_IMAGE", this.dataUrlToFile(payload.DESIGN_IMAGE, "gift-card-design.png"));
@@ -243,6 +363,7 @@ export default {
       this.giftCard = this.$route.query;
     }
     this.getPaymentMethods();
+    this.getUserWalletAmount();
   }
 };
 </script>
@@ -346,6 +467,95 @@ export default {
       font-weight: 700;
       line-height: 1;
     }
+  }
+}
+
+.wallet-section,
+.payment-summary {
+  width: 100%;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: #ffffff;
+  padding: 1rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.wallet-section__header,
+.summary-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  color: #1e445c;
+  font-size: 16px;
+  font-weight: 700;
+
+  strong {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: #6ab654;
+    font-size: 20px;
+
+    img {
+      width: 18px;
+      height: 20px;
+      object-fit: contain;
+    }
+  }
+}
+
+.wallet-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+
+  label {
+    min-height: 42px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 0.6rem 0.9rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    color: #1e445c;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  input[type="radio"] {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    accent-color: var(--theme-default-accent-color);
+    cursor: pointer;
+  }
+}
+
+.wallet-field {
+  input {
+    width: 100%;
+    height: 44px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    color: #1e445c;
+    font-size: 15px;
+    font-weight: 700;
+    padding: 0 0.9rem;
+    outline: 0;
+
+    &:focus {
+      border-color: var(--theme-default);
+    }
+  }
+}
+
+.payment-summary {
+  h1 {
+    margin-bottom: 0.25rem;
   }
 }
 

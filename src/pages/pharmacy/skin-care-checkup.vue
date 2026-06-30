@@ -61,6 +61,15 @@
           <button @click="clearSelectedImage">{{ $t("remove") }}</button>
         </div>
 
+        <div class="upload-info-box">
+          <div class="info-icon">
+            <img src="../../assets/images/pharmacy/info-green-icon.svg" alt="" />
+          </div>
+          <div class="description w200">
+            {{ $t('skinCareCheckupPictureDescription') }}
+          </div>
+        </div>
+
         <button
           class="analyze-btn"
           :disabled="!selectedFile || isLoading"
@@ -347,6 +356,35 @@ export default {
   flex-direction: column;
   gap: 2em;
   padding-block-start: 1em;
+
+  .upload-info-box {
+    display: flex;
+    gap: 1em;
+    align-items: center;
+    padding: 0.8em 1em;
+    background: rgba(106, 182, 84, 0.2);
+    border: 1px solid var(--theme-default);
+    border-radius: 10px;
+
+    .info-icon {
+      width: 20px;
+      height: 20px;
+      flex: 0 0 20px;
+
+      img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+      }
+    }
+
+    .description {
+      font-size: 16px;
+      font-weight: 400;
+      line-height: 1.45;
+      color: #1c1c27;
+    }
+  }
 
   .checkup-header {
     width: 100%;
