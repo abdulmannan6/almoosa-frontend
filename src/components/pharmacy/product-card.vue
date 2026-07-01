@@ -86,7 +86,7 @@
           $t("prescription-needed")
         }}</span>
       </div>
-      <template v-if="product.COUPON_ID">
+      <template v-if="product.COUPON_ID && product.COUPON_MIN_PRODUCT_VALUE">
         <div class="coupon-min-quantity" v-if="product.COUPON_LIMIT_TYPE === 'QUANTITY'">
           {{ $t("couponMinQuantityCard", { min: product.COUPON_MIN_PRODUCT_VALUE }) }}
         </div>
@@ -717,8 +717,8 @@ export default {
   border-radius: 15px;
   padding-bottom: 0.8em;
   border: 1px solid #e2e8f0;
-  height: 367px;
   width: 193px;
+  height: 100%;
   display: flex;
   flex-direction: column;
 

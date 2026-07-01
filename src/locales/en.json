@@ -1248,6 +1248,7 @@
   "productStockFull": "You cannot buy more than the stock",
   "subTotalExcelVat": "Subtotal (Excl. VAT)",
   "subTotalInclVat": "Subtotal (Incl. VAT)",
+  "inclVat": "Inc. VAT",
   "totalVat": "+ VAT",
   "couponDiscount": "– Coupon Discount",
   "tologinyour": "To login to your account ,enter the Required Details",

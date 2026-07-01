@@ -168,7 +168,8 @@ export default {
             // flex-wrap: wrap;
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-            gap: 1em;
+            gap: 1rem;
+            align-items: stretch;
 
             @media screen and(max-width:444px) {
                 display: flex;
