@@ -717,7 +717,7 @@ export default {
   border-radius: 15px;
   padding-bottom: 0.8em;
   border: 1px solid #e2e8f0;
-  height: 367px;
+  height: 400px;
   width: 193px;
   display: flex;
   flex-direction: column;
