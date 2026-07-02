@@ -321,6 +321,7 @@ import {
   ROUTE_NAMES,
   getCouponMinProductQuantityForDisplay,
   isProductCouponApplicableForListing,
+  ORDER_FLOWS
 } from "../../constants/epharmacy";
 import ShimmerProductCard from "../../components/pharmacy/shimmer-product-card.vue";
 import OfferBranches from "../../components/pharmacy/dialogs/offer-branches.vue";
@@ -619,6 +620,8 @@ export default {
           const { PRODUCT_ID } = this.product;
           const personalizeBody = this.getPersonalizeBody();
           const body = { PRODUCT_ID, QUANTITY: this.product.CART_COUNT, ...personalizeBody };
+          console.log(this.isSkinCareFlow, 'is skin care flow');
+          body['ORDER_FLOW'] = this.isSkinCareFlow ? ORDER_FLOWS.SKIN_CHECKUP : ORDER_FLOWS.NORMAL;
           EPharmacyService.addToCart(body).then((resp) => {
             const { status = false, data = {} } = resp.data;
             const { GUEST_ID, CART, count = 0 } = data;
@@ -1052,6 +1055,9 @@ export default {
         this.fbtPagination.totalRecords > 6 &&
         this.frequentlyBoughtTogetherProducts.length > 0
       );
+    },
+    isSkinCareFlow(){
+      return this.$route.query.ORDER_FLOW === ORDER_FLOWS.SKIN_CHECKUP
     },
     showFbtLoadMoreButton() {
       return (
