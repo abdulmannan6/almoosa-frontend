@@ -299,11 +299,7 @@ export default {
             this.navigateTo('Offers Listing')
         },
         goToGiftCardsListing() {
-            if(userService.isAuthenticatedUser()){
-                this.navigateTo('Gift Cards Listing')
-            }else{
-                this.toggleAuthDialog();
-            }
+            this.navigateTo('Gift Cards Listing')
         },
         getGiftCards() {
             const query = `?page=1&perPage=15`;
@@ -445,14 +441,10 @@ export default {
             }, 3000);
         },
         goToPurchaseGiftCard(giftCard){
-            if(userService.isAuthenticatedUser()){
-                this.$router.push({
-                    name: ROUTE_NAMES.GIFT_CARD_PAYMENT_METHODS,
-                    query: giftCard
-                })
-            }else{
-                this.toggleAuthDialog();
-            }
+            this.$router.push({
+                name: ROUTE_NAMES.GIFT_CARD_PAYMENT_METHODS,
+                query: giftCard
+            })
         },
         async getBannersData() {
             Promise.all([this.getOffers(), this.getAnnouncements()]).then(([offers, announcements]) => {
@@ -1197,8 +1189,8 @@ export default {
                     // flex-wrap: wrap;
                     display: grid;
                     grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-                    gap: 1em;
-
+                    gap: 1rem;
+                    align-items: stretch;
                     @media screen and(max-width:444px) {
                         display: flex;
                         justify-content: center;

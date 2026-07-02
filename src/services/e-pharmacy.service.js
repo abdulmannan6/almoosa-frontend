@@ -564,7 +564,6 @@ function purchaseDigitalGiftCard(data) {
     data
   })
 }
-
 function getPaymentMethods(query = ''){
   return axios({
     method: apiPath.ePharmacy.getPaymentMethods(query).method,
