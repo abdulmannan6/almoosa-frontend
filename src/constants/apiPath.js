@@ -2,6 +2,7 @@ let getApiObject = (method, url, version = "v1", pre = null) => {
     let versionKey = version.toUpperCase();
     let envKey = 'VUE_APP_API_' + versionKey + '_BASE_URL';
     let baseUrl = pre || process.env[envKey];
+    baseUrl = 'https://epharmacy-stg-api.almoosahospital.com.sa/'
     // let baseUrl = "http://192.168.100.17:3000/";
     // let baseUrl = "http://172.18.3.196:3000/";
     // baseUrl = "http://172.16.245.252:3000/";

@@ -1091,6 +1091,7 @@
   "primaryObservation": "Primary Observation",
   "possibleSymptoms": "Possible Symptoms",
   "recommendedMedicines": "Recommended Medicines",
+  "unavailableSuggestedMedicines": "Unavailable Suggested Medicines",
   "confidenceScore": "Confidence Score",
   "skinCheckReadyTitle": "Photo Ready",
   "skinCheckReadyDescription": "Use a well-lit front-facing image for better recommendations.",

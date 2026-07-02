@@ -1083,6 +1083,7 @@
   "primaryObservation": "الملاحظة الرئيسية",
   "possibleSymptoms": "الأعراض المحتملة",
   "recommendedMedicines": "الأدوية الموصى بها",
+  "unavailableSuggestedMedicines": "الأدوية المقترحة غير المتوفرة",
   "confidenceScore": "درجة الثقة",
   "skinCheckReadyTitle": "الصورة جاهزة",
   "skinCheckReadyDescription": "استخدم صورة أمامية بإضاءة جيدة للحصول على توصيات أفضل.",
