@@ -167,6 +167,7 @@
 <script>
 import { mapActions, mapGetters } from "vuex";
 import { EPharmacyService, userService } from "../../services";
+import { ORDER_FLOWS } from '../../constants/epharmacy.js'
 import {
   COUPON_LIMIT_TYPES,
   OFFER_TYPES,
@@ -450,6 +451,8 @@ export default {
         if (this.product.OFFER_TYPE === OFFER_TYPES.BUNDLE_DISCOUNT) query['id'] = this.product.COMBO_PRODUCT_ID;
       }
 
+      query += `mode=${this.isSkinCarePage ? ORDER_FLOWS.SKIN_CHECKUP : ORDER_FLOWS.NORMAL}`;
+
       if (this.openDetailOnNewTab) {
         const routeData = this.$router.resolve({
           name: "Product Detail",
@@ -649,6 +652,9 @@ export default {
     ...mapGetters("pharmacy", ["cartProducts"]),
     isOfferDetailPage() {
       return window.location.pathname === "/pharmacy/offer-detail";
+    },
+    isSkinCarePage(){
+      return window.location.pathname === "/pharmacy/skin-care-checkup"
     },
     couponMinQtyDisplay() {
       // if (!isProductCouponApplicableForListing(this.product)) return null;

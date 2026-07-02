@@ -168,3 +168,9 @@ export const COUPON_LIMIT_TYPES = {
     QUANTITY: 'QUANTITY',
     AMOUNT: 'AMOUNT'
 }
+
+
+export const ORDER_FLOWS = {
+    NORMAL: 'normal',
+    SKIN_CHECKUP: 'skin_checkup'
+}
