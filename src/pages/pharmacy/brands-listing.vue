@@ -93,8 +93,8 @@
             width: 100%;
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-            gap: 1em;
-
+            gap: 1rem;
+            align-items: stretch;
             @media screen and(max-width:457px) {
                 display: flex;
                 justify-content: center;

@@ -1260,6 +1260,7 @@
   "productRemovedFromFavorites": "تمت إزالة المنتج من المفضلة",
   "subTotalExcelVat": "الإجمالي الفرعي (غير شامل ضريبة القيمة المضافة)",
   "subTotalInclVat": "شامل ضريبة القيمة المضافة",
+  "inclVat": "شامل الضريبة",
   "totalVat": "+ ضريبة القيمة المضافة",
   "couponDiscount": "– خصم القسيمة",
   "tologinyour": "لتسجيل الدخول إلى حسابك، أدخل البيانات المطلوبة",
@@ -1721,7 +1722,6 @@
   "enter-wallet-code": "أدخل رمز المحفظة",
   "redeem": "استرجاع",
   "noPaymentMethodsAvailable": "لا توجد طرق دفع متاحة",
-  "inclVat": "تشمل الضريبة",
   "redeemed": "مستردة",
   "giftCardPurchasedSuccessfully": "تم شراء بطاقة الهدايا بنجاح",
   "giftCardPurchased": "تم شراء بطاقة الهدايا",
@@ -1779,5 +1779,6 @@
   "giftCardEmailValidation": "يرجى إدخال بريد إلكتروني صالح",
   "giftCardFixValidationErrors": "يرجى تصحيح أخطاء التحقق.",
   "customized-gift-card": "بطاقة هدايا مخصصة",
-  "skinCareCheckupPictureDescription": "يرجى رفع صورة واضحة للمنطقة المصابة من الجلد بإضاءة جيدة. تجنب الفلاتر والمكياج والصور غير الواضحة للحصول على توصيات دقيقة للعناية بالبشرة."
+  "skinCareCheckupPictureDescription": "يرجى رفع صورة واضحة للمنطقة المصابة من الجلد بإضاءة جيدة. تجنب الفلاتر والمكياج والصور غير الواضحة للحصول على توصيات دقيقة للعناية بالبشرة.",
+  "giftCardPurchased": "تم شراء بطاقة الهدايا"
 }
