@@ -301,6 +301,9 @@ export default {
             const id = item.ID;
             this.$router.push({ name: 'Categorized Products', query: { title_en, title_ar, id, type } })
         },
+        goToSendGiftCard(){
+            this.$router.push({ name: ROUTE_NAMES.SEND_GIFT_CARD });
+        },
         handleCloseConsultDialog() {
             this.openConsultDoctorDialog = false;
         },
