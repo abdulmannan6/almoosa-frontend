@@ -1,17 +1,9 @@
 <template>
   <main class="gift-card-payment-methods">
     <section class="payment-method-section">
-      <article class="gift-card-summary">
-        <img class="gift-card-summary__image" :src="giftCard.BANNER_IMAGE" alt="">
-        <div class="gift-card-summary__content">
-          <span>{{ $t("gift-card") }}</span>
-          <h2>{{ $t(giftCard.NAME) }}</h2>
-          <div class="gift-card-summary__amount">
-            <img src="../../assets/images/pharmacy/riyal-green.svg" alt="SAR">
-            <strong>{{ giftCard.AMOUNT }}</strong>
-          </div>
-        </div>
-      </article>
+      <div class="gift-card-preview">
+        <GiftCard :giftCard="giftCard" preview />
+      </div>
 
       <section class="wallet-section" v-if="userWalletAmount > 0">
         <div class="wallet-section__header">
@@ -45,31 +37,6 @@
             v-model.number="customWalletAmount"
             :placeholder="$t('wallet-amount')"
           >
-        </div>
-      </section>
-
-      <section class="payment-summary">
-        <h1>{{ $t("paymentSummary") }}</h1>
-        <div class="summary-row">
-          <span>{{ $t("gift-card") }}</span>
-          <strong>
-            <img src="../../assets/images/pharmacy/riyal-green.svg" alt="SAR">
-            {{ giftCardAmount }}
-          </strong>
-        </div>
-        <div class="summary-row" v-if="walletAmountToPay">
-          <span>{{ $t("payingByWallet") }}</span>
-          <strong>
-            <img src="../../assets/images/pharmacy/riyal-green.svg" alt="SAR">
-            {{ walletAmountToPay }}
-          </strong>
-        </div>
-        <div class="summary-row">
-          <span>{{ $t("remainingAmount") }}</span>
-          <strong>
-            <img src="../../assets/images/pharmacy/riyal-green.svg" alt="SAR">
-            {{ remainingAmountToPay }}
-          </strong>
         </div>
       </section>
 
@@ -112,7 +79,48 @@
         </button>
       </template>
 
-
+      <section class="payment-summary">
+        <div class="heading">
+          <span>{{ $t("Order Summary") }}</span>
+        </div>
+        <div class="summary-items w200">
+          <div class="particular-summary-item">
+            <div class="item-name">
+              <span>{{ $t("gift-card") }}</span>
+            </div>
+            <div class="item-amount">
+              <span>{{ formatProductPrice(giftCardAmount) }}</span>
+            </div>
+          </div>
+          <div class="particular-summary-item" v-if="walletAmountToPay">
+            <div class="item-name">
+              <span>{{ $t("payingByWallet") }}</span>
+            </div>
+            <div class="item-amount">
+              <span>{{ formatProductPrice(walletAmountToPay) }}</span>
+            </div>
+          </div>
+          <div class="particular-summary-item" v-if="walletAmountToPay">
+            <div class="item-name">
+              <span>{{ $t("remainingAmount") }}</span>
+            </div>
+            <div class="item-amount">
+              <span>{{ formatProductPrice(remainingAmountToPay) }}</span>
+            </div>
+          </div>
+          <div class="total-amount w500">
+            <div class="title">
+              <span>{{ $t("total") }}</span>
+            </div>
+            <div class="amount">
+              <span dir="ltr">
+                <img src="../../assets/images/pharmacy/Riyal_white.svg" alt="">
+                {{ formatProductPrice(giftCardAmount) }}
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
 
     </section>
   </main>
@@ -120,9 +128,13 @@
 
 <script>
 import { EPharmacyService, userService } from '../../services';
+import GiftCard from '../../components/pharmacy/gift-card.vue';
 
 export default {
   name: "gift-card-payment-methods",
+  components: {
+    GiftCard,
+  },
   data() {
     return {
       selectedPaymentMethod: "",
@@ -420,69 +432,12 @@ export default {
   }
 }
 
-.gift-card-summary {
+.gift-card-preview {
   width: 100%;
-  min-height: 150px;
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
-  background: #ffffff;
-  box-shadow: 0 14px 26px rgba(30, 68, 92, 0.1);
-  padding: 1rem;
-  display: grid;
-  grid-template-columns: 260px 1fr;
-  gap: 1.5rem;
-  align-items: center;
-
-  &__image {
-    width: 100%;
-    height: 120px;
-    border-radius: 8px;
-    object-fit: cover;
-    display: block;
-  }
-
-  &__content {
-    display: flex;
-    flex-direction: column;
-    gap: 0.6rem;
-
-    span {
-      color: #6ab654;
-      font-size: 13px;
-      font-weight: 700;
-      text-transform: uppercase;
-    }
-
-    h2 {
-      margin: 0;
-      color: #1e445c;
-      font-size: 24px;
-      font-weight: 700;
-      line-height: 1.2;
-    }
-  }
-
-  &__amount {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    color: #6ab654;
-
-    img {
-      width: 24px;
-      height: 26px;
-    }
-
-    strong {
-      font-size: 32px;
-      font-weight: 700;
-      line-height: 1;
-    }
-  }
+  max-width: 320px;
 }
 
-.wallet-section,
-.payment-summary {
+.wallet-section {
   width: 100%;
   border: 1px solid #e2e8f0;
   border-radius: 8px;
@@ -493,8 +448,7 @@ export default {
   gap: 1rem;
 }
 
-.wallet-section__header,
-.summary-row {
+.wallet-section__header {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -565,8 +519,65 @@ export default {
 }
 
 .payment-summary {
-  h1 {
-    margin-bottom: 0.25rem;
+  border: 1px solid #6ab654;
+  border-radius: 9px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+
+  .heading {
+    font-size: 20px;
+    font-weight: 400;
+    color: #ffffff;
+    background-color: #1e445c;
+    border-radius: 9px 9px 0 0;
+    padding: 10px 15px 10px 25px;
+  }
+
+  .summary-items {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+
+    .particular-summary-item {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      font-size: 16px;
+      font-weight: 400;
+      color: #1c1c27;
+      padding: 10px 15px 10px 25px;
+    }
+
+    .total-amount {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      color: #ffffff;
+      background-color: #6ab654;
+      font-size: 16px;
+      font-weight: bold;
+      border-radius: 0 0 9px 9px;
+      padding: 10px 15px 10px 25px;
+
+      .amount {
+        span {
+          display: inline-flex;
+          align-items: center;
+          gap: 0.35rem;
+        }
+
+        img {
+          width: 16px;
+          height: 18px;
+          object-fit: contain;
+        }
+      }
+    }
   }
 }
 
@@ -681,18 +692,8 @@ export default {
 }
 
 @media screen and (max-width: 520px) {
-  .gift-card-summary {
-    grid-template-columns: 1fr;
-
-    &__image {
-      height: 110px;
-    }
-
-    &__content {
-      h2 {
-        font-size: 20px;
-      }
-    }
+  .gift-card-preview {
+    max-width: 100%;
   }
 
   .particular-method {

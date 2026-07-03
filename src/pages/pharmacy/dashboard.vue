@@ -918,33 +918,42 @@ export default {
             .section-header {
                 margin-bottom: 2rem;
 
-                .header-left {
-                    span {
-                        color: #20251f;
-                        font-size: 30px;
-                        font-weight: 700;
-                    }
-                }
+                // .header-left {
+                //     span {
+                //         color: #20251f;
+                //         font-size: 30px;
+                //         font-weight: 700;
+                //     }
+                // }
 
-                .header-right {
-                    .view-all {
-                        color: #55a844;
-                        font-size: 14px;
-                        font-weight: 700;
+                // .header-right {
+                //     .view-all {
+                //         color: #55a844;
+                //         font-size: 14px;
+                //         font-weight: 700;
 
-                        &::after {
-                            content: "→";
-                            margin-inline-start: 0.45rem;
-                            font-size: 18px;
-                            line-height: 1;
-                        }
-                    }
-                }
+                //         &::after {
+                //             content: "→";
+                //             margin-inline-start: 0.45rem;
+                //             font-size: 18px;
+                //             line-height: 1;
+                //         }
+                //     }
+                // }
             }
 
             .gift-card-slider-main {
                 width: 100%;
                 overflow: hidden;
+            }
+
+            .section-header {
+                .header-right {
+                    .view-all::after {
+                        content: none;
+                        display: none;
+                    }
+                }
             }
 
             .gift-card-slider-wrapper {

@@ -1,5 +1,5 @@
 <template>
-  <article class="gift-card" :class="{ 'gift-card--owned': giftCard.CARD_NUMBER }">
+  <article class="gift-card" :class="{ 'gift-card--owned': giftCard.CARD_NUMBER, 'gift-card--preview': preview }">
     <img class="gift-card__banner" :src="giftCard.BANNER_IMAGE" alt="">
 
     <div class="gift-card__content">
@@ -14,7 +14,7 @@
       <div class="gift-card__actions">
         <span class="gift-card__status" v-if="giftCard.REEDEM_BY">{{ $t('redeemed') }}</span>
         <span class="gift-card__status" v-else-if="giftCard.CARD_NUMBER">{{ $t('active') }}</span>
-        <button class="gift-card__button" type="button" @click="goToPurchaseGiftCard()" v-else>
+        <button class="gift-card__button" type="button" @click="handlePurchaseClick" v-else>
           {{ $t('buy-now') }}
         </button>
 
@@ -65,6 +65,7 @@ export default {
   name: 'gift-card',
   props: {
     giftCard: { type: Object, default: () => ({}) },
+    preview: { type: Boolean, default: false },
   },
   data() {
     return {
@@ -180,6 +181,10 @@ export default {
         this.toggleAuthDialog('Gift Cards Listing');
       }
     },
+    handlePurchaseClick() {
+      if (this.preview) return;
+      this.goToPurchaseGiftCard();
+    },
   },
   computed: {
     cardLast4Digits() {
@@ -278,6 +283,12 @@ export default {
     font-size: 8px;
     font-weight: 700;
     cursor: pointer;
+  }
+
+  &--preview {
+    .gift-card__button {
+      cursor: default;
+    }
   }
 
   &__owned-actions {
