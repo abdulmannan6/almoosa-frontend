@@ -1781,5 +1781,8 @@
   "giftCardFixValidationErrors": "يرجى تصحيح أخطاء التحقق.",
   "customized-gift-card": "بطاقة هدايا مخصصة",
   "skinCareCheckupPictureDescription": "يرجى رفع صورة واضحة للمنطقة المصابة من الجلد بإضاءة جيدة. تجنب الفلاتر والمكياج والصور غير الواضحة للحصول على توصيات دقيقة للعناية بالبشرة.",
-  "giftCardPurchased": "تم شراء بطاقة الهدايا"
+  "payLaterWithTabby": "ادفع لاحقًا مع تابي",
+  "paymentMethodCancellationMsg": "لقد ألغيت الدفعة. فضلاً حاول مجددًا أو اختر طريقة دفع أخرى.",
+  "paymentMethodSuccessMsg": "!تم الدفع بنجاح .تمت معالجة دفعت,ك بنجاح وتم تأكيد طلبك",
+  "tabbyPaymentFailedMsg": ".نأسف، تابي غير قادرة على الموافقة على هذه العملية. الرجاء استخدام طريقة دفع أخرى"
 }

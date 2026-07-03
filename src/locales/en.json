@@ -1695,5 +1695,9 @@
   "giftCardEmailValidation": "Please enter a valid email address",
   "giftCardFixValidationErrors": "Please fix the validation errors.",
   "customized-gift-card": "Customized Gift Card",
-  "skinCareCheckupPictureDescription": "Upload a clear photo of the affected skin area in good lighting. Avoid filters, makeup, and blurry images to help us provide accurate skincare recommendations."
+  "skinCareCheckupPictureDescription": "Upload a clear photo of the affected skin area in good lighting. Avoid filters, makeup, and blurry images to help us provide accurate skincare recommendations.",
+  "payLaterWithTabby": "Pay later with Tabby",
+  "paymentMethodCancellationMsg": "You aborted the payment. Please retry or choose another payment method.",
+  "paymentMethodSuccessMsg": "Your payment has been processed successfully, and your order has been placed.",
+  "tabbyPaymentFailedMsg": "Sorry, Tabby is unable to approve this purchase, please use an alternative payment method for your order."
 }

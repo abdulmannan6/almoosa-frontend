@@ -6,37 +6,88 @@
       </div>
 
       <section class="wallet-section" v-if="userWalletAmount > 0">
-        <div class="wallet-section__header">
+        <div class="heading">
           <span>{{ $t("wallet") }}</span>
-          <strong>
-            <img src="../../assets/images/pharmacy/riyal-green.svg" alt="SAR">
-            {{ userWalletAmount }}
-          </strong>
         </div>
-
-        <div class="wallet-options">
-          <label>
-            <input type="radio" value="" v-model="walletMode">
-            <span>{{ $t("without-wallet") }}</span>
-          </label>
-          <label>
-            <input type="radio" value="full" v-model="walletMode">
-            <span>{{ $t("use-full-amount") }}</span>
-          </label>
-          <label>
-            <input type="radio" value="partial" v-model="walletMode">
-            <span>{{ $t("use-partial") }}</span>
-          </label>
-        </div>
-
-        <div class="wallet-field" v-if="walletMode === 'partial'">
-          <input
-            type="number"
-            min="0"
-            :max="maxWalletPayableAmount"
-            v-model.number="customWalletAmount"
-            :placeholder="$t('wallet-amount')"
-          >
+        <div class="wallet-usage-part w200">
+          <div class="upper-section">
+            <div class="radio-field">
+              <div class="radio">
+                <input
+                  id="use-wallet"
+                  type="radio"
+                  :checked="walletMode === 'full' || walletMode === 'partial'"
+                  @change="walletMode = 'full'"
+                />
+              </div>
+              <label for="use-wallet">{{ $t("use-wallet") }}</label>
+            </div>
+            <div class="radio-field">
+              <div class="radio">
+                <input
+                  id="without-wallet"
+                  type="radio"
+                  :checked="walletMode === ''"
+                  @change="walletMode = ''"
+                />
+              </div>
+              <label for="without-wallet">{{ $t("without-wallet") }}</label>
+            </div>
+          </div>
+          <div class="payment-type">
+            <div class="left-part">
+              <div class="radio-field">
+                <div class="radio">
+                  <input
+                    id="use-full-amount"
+                    type="radio"
+                    name="wallet-payment-subtype"
+                    :checked="walletMode === 'full'"
+                    :disabled="walletMode === ''"
+                    @change="walletMode = 'full'"
+                  />
+                </div>
+                <label for="use-full-amount" class="w300" :class="{ disabled: walletMode === '' }">
+                  {{ $t("use-full-amount") }}
+                </label>
+              </div>
+            </div>
+            <div class="right-part">
+              <div class="total-amount w500">
+                <span dir="ltr">
+                  <img src="../../assets/images/pharmacy/riyal-green.svg" alt="SAR" />
+                  {{ userWalletAmount }}
+                </span>
+              </div>
+              <div class="radio-field">
+                <div class="radio">
+                  <input
+                    id="use-partial"
+                    type="radio"
+                    name="wallet-payment-subtype"
+                    :checked="walletMode === 'partial'"
+                    :disabled="walletMode === ''"
+                    @change="walletMode = 'partial'"
+                  />
+                </div>
+                <label for="use-partial" class="w300" :class="{ disabled: walletMode === '' }">
+                  {{ $t("use-partial") }}
+                </label>
+              </div>
+            </div>
+          </div>
+          <div class="wallet-field" v-if="walletMode === 'partial'">
+            <div class="field-container">
+              <div class="field-part">
+                <input
+                  type="number"
+                  min="0"
+                  :max="maxWalletPayableAmount"
+                  v-model.number="customWalletAmount"
+                />
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -63,21 +114,6 @@
           </div>
         </template>
       </div>
-
-      <template v-if="paymentMethods.length || remainingAmountToPay === 0">
-        <label class="conditions-section">
-          <input type="checkbox" v-model="acceptPolicy">
-          <span>
-            {{ $t("I acknowledge that I have reviewed and accept the") }}
-            <button type="button" @click.prevent="goToReturnPolicy">
-              {{ $t("return-policy") }}.
-            </button>
-          </span>
-        </label>
-        <button class="checkout-btn w200" type="button" @click="handleCheckout">
-          {{ $t("checkout") }}
-        </button>
-      </template>
 
       <section class="payment-summary">
         <div class="heading">
@@ -121,6 +157,21 @@
           </div>
         </div>
       </section>
+
+      <template v-if="paymentMethods.length || remainingAmountToPay === 0">
+        <label class="conditions-section">
+          <input type="checkbox" v-model="acceptPolicy">
+          <span>
+            {{ $t("I acknowledge that I have reviewed and accept the") }}
+            <button type="button" @click.prevent="goToReturnPolicy">
+              {{ $t("return-policy") }}.
+            </button>
+          </span>
+        </label>
+        <button class="checkout-btn w200" type="button" @click="handleCheckout">
+          {{ $t("checkout") }}
+        </button>
+      </template>
 
     </section>
   </main>
@@ -439,81 +490,115 @@ export default {
 
 .wallet-section {
   width: 100%;
-  border: 1px solid #e2e8f0;
-  border-radius: 8px;
-  background: #ffffff;
-  padding: 1rem 1.25rem;
   display: flex;
   flex-direction: column;
-  gap: 1rem;
-}
+  gap: 1em;
 
-.wallet-section__header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  color: #1e445c;
-  font-size: 16px;
-  font-weight: 700;
-
-  strong {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    color: #6ab654;
+  .heading {
     font-size: 20px;
+    font-weight: 400;
+    color: #1e445c;
+  }
 
-    img {
-      width: 18px;
-      height: 20px;
-      object-fit: contain;
+  .wallet-usage-part {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 1em;
+
+    .upper-section {
+      width: 100%;
+      display: flex;
+      gap: 2em;
+    }
+
+    .radio-field {
+      display: flex;
+      gap: 1em;
+      align-items: center;
+
+      .radio {
+        input[type="radio"] {
+          width: 20px;
+          height: 20px;
+          opacity: 1 !important;
+          accent-color: var(--theme-default-accent-color);
+          outline: none;
+          border: none;
+        }
+      }
+
+      label {
+        font-size: 16px;
+        font-weight: 400;
+        color: black;
+
+        &.disabled {
+          opacity: 0.5;
+        }
+      }
+    }
+
+    .payment-type {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1em;
+
+      .right-part {
+        display: flex;
+        gap: 2em;
+        align-items: center;
+
+        .total-amount {
+          color: var(--theme-default);
+          font-weight: 400;
+          font-size: 16px;
+          padding-bottom: 0.5em;
+
+          span {
+            direction: ltr !important;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+
+            img {
+              width: 18px;
+              height: 20px;
+              object-fit: contain;
+            }
+          }
+        }
+      }
     }
   }
-}
 
-.wallet-options {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1rem;
-
-  label {
-    min-height: 42px;
-    border: 1px solid #e2e8f0;
-    border-radius: 8px;
-    padding: 0.6rem 0.9rem;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.55rem;
-    color: #1e445c;
-    font-size: 15px;
-    font-weight: 700;
-    cursor: pointer;
-  }
-
-  input[type="radio"] {
-    width: 16px;
-    height: 16px;
-    margin: 0;
-    accent-color: var(--theme-default-accent-color);
-    cursor: pointer;
-  }
-}
-
-.wallet-field {
-  input {
+  .wallet-field {
     width: 100%;
-    height: 44px;
-    border: 1px solid #e2e8f0;
-    border-radius: 8px;
-    color: #1e445c;
-    font-size: 15px;
-    font-weight: 700;
-    padding: 0 0.9rem;
-    outline: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1em;
 
-    &:focus {
-      border-color: var(--theme-default);
+    .field-container {
+      width: 100%;
+      display: flex;
+
+      .field-part {
+        width: 100%;
+        height: 45px;
+        border: 1px solid #e2e8f0;
+        border-start-start-radius: 6px;
+        border-end-start-radius: 6px;
+        padding: 0.1em 0.1em 0.1em 1em;
+
+        input {
+          border: none;
+          outline: none;
+          width: 100%;
+          height: 100%;
+        }
+      }
     }
   }
 }

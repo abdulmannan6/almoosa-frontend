@@ -64,7 +64,7 @@
       </section>
     </div>
 
-    <section class="gift-card-section" v-if="isAuthenticated">
+    <section class="gift-card-section" v-if="isAuthenticated && myGiftCards.length">
       <div class="gift-card-section__header">
         <h2>{{ $t('your-collection') }}</h2>
       </div>
@@ -81,7 +81,7 @@
         $t('view-all') }}</button>
     </section>
 
-    <section class="gift-card-section">
+    <section class="gift-card-section" v-if="giftCards.length">
       <div class="gift-card-section__header">
         <h2>{{ $t('available-gift-card') }}</h2>
       </div>
