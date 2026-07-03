@@ -239,6 +239,30 @@ export default {
     onSelectPaymentMethod(paymentMethod) {
       this.selectedPaymentMethod = paymentMethod.value;
     },
+    getPurchasePaymentMethod() {
+      return this.remainingAmountToPay === 0 ? "wallet" : this.selectedPaymentMethod;
+    },
+    appendWalletAmountToPayload(payload) {
+      if (this.remainingAmountToPay === 0) return;
+      payload.wallet_amount = this.walletAmountToPay || 0;
+    },
+    appendWalletAmountToFormData(formData) {
+      if (this.remainingAmountToPay === 0) return;
+      formData.append("wallet_amount", this.walletAmountToPay || 0);
+    },
+    handleGiftCardPurchaseSuccess(data = {}, message = "") {
+      const checkoutUrl = data && data.urls ? data.urls.checkout_url : "";
+
+      if (checkoutUrl) {
+        window.location.href = checkoutUrl;
+        return;
+      }
+
+      sessionStorage.removeItem("sendGiftCardPayload");
+      sessionStorage.removeItem("sendGiftCardDraft");
+      this.successToast(message || this.$t("giftCardPurchasedSuccessfully"));
+      this.navigateTo("Gift Cards Listing");
+    },
     purchaseDigitalGiftCard() {
       if (this.isEGiftPurchase) {
         this.purchaseEGiftCard();
@@ -247,8 +271,7 @@ export default {
 
       const body = {
         giftCardId: +this.giftCard.ID,
-        payment_method: this.remainingAmountToPay === 0 ? "wallet" : this.selectedPaymentMethod,
-        wallet_amount: this.walletAmountToPay || undefined,
+        payment_method: this.getPurchasePaymentMethod(),
         
         // Pass customization parameters if they exist in query
         amount: this.giftCard.AMOUNT ? +this.giftCard.AMOUNT : undefined,
@@ -268,13 +291,11 @@ export default {
         card_message: this.giftCard.cardMessage || undefined,
         price_id: this.giftCard.priceId ? +this.giftCard.priceId : undefined,
       }
+      this.appendWalletAmountToPayload(body);
       EPharmacyService.purchaseDigitalGiftCard(body).then((resp) => {
         const { status, data, message = '' } = resp.data;
         if (status) {
-          const { urls: { checkout_url } } = data;
-          if (checkout_url) {
-            window.location.href = checkout_url;
-          }
+          this.handleGiftCardPurchaseSuccess(data, message);
         } else {
           this.failureToast(message || this.$t("somethingWentWrong"));
         }
@@ -294,11 +315,8 @@ export default {
       formData.append("RECIPIENT_PHONE_NUMBER", this.getPhoneNumberWithCountryCode(payload.RECIPIENT_PHONE_NUMBER));
       formData.append("PERSONAL_MESSAGE", payload.PERSONAL_MESSAGE);
       formData.append("DELIVERY_DATE", payload.DELIVERY_DATE);
-      formData.append("payment_method", this.remainingAmountToPay === 0 ? "wallet" : this.selectedPaymentMethod);
-
-      if (this.walletAmountToPay) {
-        formData.append("wallet_amount", this.walletAmountToPay);
-      }
+      formData.append("payment_method", this.getPurchasePaymentMethod());
+      this.appendWalletAmountToFormData(formData);
 
       if (payload.DESIGN_IMAGE) {
         formData.append("DESIGN_IMAGE", this.dataUrlToFile(payload.DESIGN_IMAGE, "gift-card-design.png"));
@@ -307,14 +325,7 @@ export default {
       EPharmacyService.purchaseEGiftCard(formData).then((resp) => {
         const { status, data, message = "" } = resp.data || {};
         if (status) {
-          const checkout_url = data && data.urls ? data.urls.checkout_url : "";
-          if (checkout_url) {
-            sessionStorage.removeItem("sendGiftCardPayload");
-            sessionStorage.removeItem("sendGiftCardDraft");
-            window.location.href = checkout_url;
-          } else {
-            this.failureToast(message || this.$t("somethingWentWrong"));
-          }
+          this.handleGiftCardPurchaseSuccess(data, message);
         } else {
           this.failureToast(message || this.$t("somethingWentWrong"));
         }

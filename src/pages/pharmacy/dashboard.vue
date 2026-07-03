@@ -155,7 +155,7 @@
                     </div>
                     <div class="header-right w200">
                         <span class="view-all" @click="goToGiftCardsListing()">
-                            {{ $t('view-all-gift-cards') }}
+                            {{ $t('view-all') }}
                         </span>
                     </div>
                 </div>
