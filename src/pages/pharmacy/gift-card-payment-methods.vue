@@ -313,8 +313,27 @@ export default {
       if (this.remainingAmountToPay === 0) return;
       formData.append("wallet_amount", this.walletAmountToPay || 0);
     },
+    getTabbyCheckoutUrl(data = {}) {
+      const urls = data && data.urls ? data.urls : {};
+      const configuration = urls.configuration || data.configuration;
+      const availableProducts = configuration && configuration.available_products;
+      const installments = availableProducts && availableProducts.installments;
+
+      if (installments && installments.length > 0 && installments[0].web_url) {
+        return installments[0].web_url;
+      }
+
+      return urls.web_url || "";
+    },
     handleGiftCardPurchaseSuccess(data = {}, message = "") {
+      const paymentMethod = data && data.payment_method ? data.payment_method : this.getPurchasePaymentMethod();
+      const tabbyCheckoutUrl = paymentMethod === "tabby" ? this.getTabbyCheckoutUrl(data) : "";
       const checkoutUrl = data && data.urls ? data.urls.checkout_url : "";
+
+      if (tabbyCheckoutUrl) {
+        window.location.href = tabbyCheckoutUrl;
+        return;
+      }
 
       if (checkoutUrl) {
         window.location.href = checkoutUrl;
