@@ -116,11 +116,8 @@
                             <input type="text" :value="product.COUPON_CODE" readonly disabled />
                           </div>
                           <div class="apply-btn" v-if="!isCouponAppliedOnProduct(product)">
-                            <button 
-                              @click="applyProductCoupon(product)"
-                              :disabled="!canShowApplyProductCoupon(product)"
-                              :class="{ disabled: !canShowApplyProductCoupon(product) }"
-                              >
+                            <button @click="applyProductCoupon(product)" :disabled="!canShowApplyProductCoupon(product)"
+                              :class="{ disabled: !canShowApplyProductCoupon(product) }">
                               {{ $t("apply") }}
                             </button>
                           </div>
@@ -148,7 +145,9 @@
                             </div>
                           </div>
                           <div class="coupon-limit-note" v-else-if="isProductCouponQuantityExceeded(product)">
-                            {{ $t("couponMaxQtyExceeded", { max: translateNumber(getProductCouponMaxQuantity(product)) }) }}
+                            {{ $t("couponMaxQtyExceeded", {
+                              max: translateNumber(getProductCouponMaxQuantity(product))
+                            }) }}
                           </div>
                         </div>
                       </div>
@@ -473,6 +472,9 @@
                 </div>
               </div>
             </div>
+            <template v-if="finalPrice">
+              <TabbyCard :price="finalPrice" :currency="'SAR'" :lang="this.$i18n.locale" />
+            </template>
           </template>
 
           <template v-else>
@@ -530,6 +532,7 @@ import freeShipping from "../../components/pharmacy/dialogs/free-shopping.vue";
 import SpecialOfferDialogue from "../../components/pharmacy/dialogs/special-offer-dialogue.vue";
 import imagePreview from "../../components/pharmacy/image-preview.vue";
 import OrderSummaryShimmer from '../../components/pharmacy/summary-shimmer';
+import TabbyCard from "../../components/pharmacy/tabby-card.vue";
 import {
   OFFER_TYPES,
   DELIVERY_TYPES,
@@ -547,7 +550,8 @@ export default {
     freeShipping,
     imagePreview,
     SpecialOfferDialogue,
-    OrderSummaryShimmer
+    OrderSummaryShimmer,
+    TabbyCard
   },
   data() {
     return {
@@ -599,9 +603,9 @@ export default {
         },
         {
           icon: require("../../assets/images/pharmacy/tabby.png"),
-          name: "tabby",
+          name: "payLaterWithTabby",
           value: "tabby",
-        }, 
+        },
         {
           icon: require("../../assets/images/pharmacy/credit-debit.svg"),
           name: "credit/debitCard",
@@ -643,7 +647,7 @@ export default {
   mounted() {
     if (userService.isAuthenticatedUser()) this.getUserWalletAmount();
     this.productId = this.$route.query.productId;
-    if(this.productId) this.fetchPaymentMethods();
+    if (this.productId) this.fetchPaymentMethods();
     this.onPageLoad();
     this._onCouponTimerVisibility = () => {
       if (document.visibilityState === "visible") {
@@ -923,8 +927,8 @@ export default {
           const enabledPaymentMethods = items
             .map((item) => (item.VALUE_EN || "").toLowerCase())
             .filter(Boolean);
-            const paymentMethodsToKeep = this.paymentMethods.filter((method) => enabledPaymentMethods.includes(method.value));
-            this.paymentMethods = paymentMethodsToKeep;
+          const paymentMethodsToKeep = this.paymentMethods.filter((method) => enabledPaymentMethods.includes(method.value));
+          this.paymentMethods = paymentMethodsToKeep;
         }
       }).catch((error) => {
         console.log('getPaymentMethods error', error);
@@ -1066,7 +1070,7 @@ export default {
           this.goToSeeOrderLocation();
           return;
         }
-        if(this.currentPaymentMethod){
+        if (this.currentPaymentMethod) {
           if (!this.isAnyProductOutOfStock()) {
             if (!this.isAnyProductQuantityExceedsStock()) {
               if (!this.productId && this.isPrescriptionRequired && !this.order.prescriptions.length) {
@@ -1078,7 +1082,7 @@ export default {
           } else {
             this.warningToast(this.$t("removeOutOfStockProducts"));
           }
-        }else{
+        } else {
           this.warningToast(this.$t('pleaseSelectPaymentMethodToProceed'));
         }
       } else {
@@ -1222,7 +1226,7 @@ export default {
         this.wouldQuantityViolateAppliedCouponLimits(product, newQty)
       ) {
         const limitType = product['COUPON_LIMIT_TYPE'];
-        if(limitType === COUPON_LIMIT_TYPES.QUANTITY){
+        if (limitType === COUPON_LIMIT_TYPES.QUANTITY) {
           const resp = await this.$swal({
             text: this.$t(
               "productCouponRemoveOnQuantityChange",
@@ -1239,7 +1243,7 @@ export default {
             await this.removeCouponThenAdjustQuantity(product, -1);
           }
           return;
-        }else if(limitType === COUPON_LIMIT_TYPES.AMOUNT){
+        } else if (limitType === COUPON_LIMIT_TYPES.AMOUNT) {
           const resp = await this.$swal({
             text: this.$t(
               "productCouponRemoveOnAmountChange",
@@ -1407,13 +1411,13 @@ export default {
         }
       } else if (limitType === COUPON_LIMIT_TYPES.AMOUNT) {
         const prod = JSON.parse(JSON.stringify(product));
-        const modifiedProduct = this.processParticularCartProduct({...prod, CART_COUNT: newQuantity});
+        const modifiedProduct = this.processParticularCartProduct({ ...prod, CART_COUNT: newQuantity });
         const amount = modifiedProduct['TOTAL_PRICE_AFTER_DISCOUNT'];
-        if(hasMin && amount < min){
+        if (hasMin && amount < min) {
           return true;
         }
 
-        if(hasMax && amount > max){
+        if (hasMax && amount > max) {
           return true;
         }
       }
@@ -1503,7 +1507,7 @@ export default {
       // If the user tries to increase beyond MAX_PRODUCT_QUANTITY, block and show a message.
       const cartCoupon = this.order && this.order.couponDetail ? this.order.couponDetail : null;
       if (cartCoupon && cartCoupon.MAX_PRODUCT_VALUE != null && cartCoupon.MAX_PRODUCT_VALUE !== "") {
-        if(cartCoupon['LIMIT_TYPE'] === COUPON_LIMIT_TYPES.QUANTITY){
+        if (cartCoupon['LIMIT_TYPE'] === COUPON_LIMIT_TYPES.QUANTITY) {
           const max = Number(cartCoupon.MAX_PRODUCT_VALUE);
           if (!Number.isNaN(max) && newQty > max) {
             this.warningToast(
@@ -1521,7 +1525,7 @@ export default {
         this.wouldQuantityViolateAppliedCouponLimits(product, newQty)
       ) {
         const limitType = product['COUPON_LIMIT_TYPE'];
-        if(limitType === COUPON_LIMIT_TYPES.QUANTITY){
+        if (limitType === COUPON_LIMIT_TYPES.QUANTITY) {
           const resp = await this.$swal({
             text: this.$t(
               "productCouponRemoveOnQuantityChange",
@@ -1538,7 +1542,7 @@ export default {
             await this.removeCouponThenAdjustQuantity(product, 1);
           }
           return;
-        }else if(limitType === COUPON_LIMIT_TYPES.AMOUNT){
+        } else if (limitType === COUPON_LIMIT_TYPES.AMOUNT) {
           const resp = await this.$swal({
             text: this.$t(
               "productCouponRemoveOnAmountChange",
@@ -1657,7 +1661,7 @@ export default {
       this.imageToPreview = imageToPreview;
     },
     setOrderSummary(orderSummary) {
-      if(!orderSummary) return;
+      if (!orderSummary) return;
       const paymentSummary = JSON.parse(JSON.stringify(this.paymentSummary));
       if (this.productId) {
         let totalAmountExcelVat = 0;
@@ -2135,7 +2139,7 @@ export default {
       // Hide/disable "Apply" when coupon isn't usable for the selected quantity
       return this.canApplyProductCoupon(product) && !this.isProductCouponQuantityExceeded(product);
     },
-     canApplyProductCoupon(product) {
+    canApplyProductCoupon(product) {
       // If dual coupon is enabled, always allow
       if (this.enableDualCoupon === 1) {
         return true;
@@ -2163,7 +2167,7 @@ export default {
       if (!hasMin && !hasMax) {
         return true;
       }
-      if(limitType === COUPON_LIMIT_TYPES.QUANTITY){
+      if (limitType === COUPON_LIMIT_TYPES.QUANTITY) {
         if (hasMin && quantity < min) {
           if (hasMax) {
             this.warningToast(
@@ -2196,9 +2200,9 @@ export default {
           }
           return false;
         }
-      }else if(limitType === COUPON_LIMIT_TYPES.AMOUNT){
+      } else if (limitType === COUPON_LIMIT_TYPES.AMOUNT) {
         const amount = modifiedProduct['TOTAL_PRICE_AFTER_DISCOUNT'];
-        if(hasMin && amount < min){
+        if (hasMin && amount < min) {
           if (hasMax) {
             this.warningToast(
               this.$t("productCouponAmountRangeInvalid", {
@@ -2215,7 +2219,7 @@ export default {
           return false;
         }
 
-        if(hasMax && amount > max){
+        if (hasMax && amount > max) {
           if (hasMin) {
             this.warningToast(
               this.$t("productCouponAmountRangeInvalid", {
@@ -2274,7 +2278,7 @@ export default {
               new Date().toISOString();
             this.order = {
               ...this.order,
-              couponDetail: {...couponReservation.COUPON, MIN_PURCHASE_AMOUNT: 1},
+              couponDetail: { ...couponReservation.COUPON, MIN_PURCHASE_AMOUNT: 1 },
               coupon: "",
             };
             this.setOrderData(this.order);
@@ -2731,6 +2735,9 @@ export default {
     },
     refreshGroup() {
       return [this.orderMode, this.userLocation, this.deliveryBranch, this.deliveryAddress];
+    },
+    finalPrice(){
+      return this.formatProductPrice(this.paymentSummary.totalAmount.amount)
     }
   },
   beforeDestroy() {
@@ -3916,6 +3923,7 @@ export default {
           outline: none;
           border: none;
           color: white;
+          margin: 0 !important;
         }
       }
     }
