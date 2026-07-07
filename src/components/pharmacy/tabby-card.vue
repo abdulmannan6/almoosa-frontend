@@ -27,14 +27,14 @@ export default {
       type: String,
       default: 'cart', // product | cart
     },
-    publicKey: {
-      type: String,
-      default: process.env.VUE_APP_TABBY_PUBLIC_KEY,
-    },
-    merchantCode: {
-      type: String,
-      default: process.env.VUE_APP_TABBY_MERCHANT_CODE,
-    },
+    // publicKey: {
+    //   type: String,
+    //   default: process.env.TABBY_PUBLIC_KEY,
+    // },
+    // merchantCode: {
+    //   type: String,
+    //   default: process.env.TABBY_MERCHANT_CODE,
+    // },
   },
 
   data() {
@@ -42,6 +42,8 @@ export default {
       containerId: `tabby-promo-${this._uid}`,
       renderKey: 0,
       renderTimer: null,
+      publicKey: process.env.VUE_APP_TABBY_PUBLIC_KEY,
+      merchantCode: process.env.VUE_APP_TABBY_MERCHANT_CODE
     };
   },
 
@@ -116,6 +118,9 @@ export default {
       if (!container) return;
 
       container.innerHTML = '';
+
+      console.log(this.publicKey, 'public key');
+      console.log(this.merchantCode, 'merchant code');
 
       new window.TabbyPromo({
         selector: `#${this.containerId}`,
