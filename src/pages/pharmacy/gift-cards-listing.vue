@@ -448,8 +448,6 @@ export default {
   }
 
   .wallet-card-icon-wrapper {
-    background: rgba(255, 255, 255, 0.08);
-    border-radius: 12px;
     width: 48px;
     height: 48px;
     display: flex;
@@ -457,8 +455,8 @@ export default {
     justify-content: center;
 
     img {
-      width: 24px;
-      height: 24px;
+      width: 55px;
+      height: 55px;
     }
   }
 

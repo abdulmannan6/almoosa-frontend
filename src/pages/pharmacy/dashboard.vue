@@ -184,7 +184,8 @@
                                     <img src="../../assets/images/pharmacy/riyal-green.svg" alt="SAR">
                                     <span>{{ giftCard.AMOUNT }}</span>
                                 </div>
-                                <button type="button" @click.stop="goToPurchaseGiftCard(giftCard)">{{ $t('buy-now') }}</button>
+                                <button type="button" @click.stop="goToPurchaseGiftCard(giftCard)">{{ $t('buy-now')
+                                }}</button>
                             </div>
                         </div>
                     </div>
@@ -301,7 +302,7 @@ export default {
             const id = item.ID;
             this.$router.push({ name: 'Categorized Products', query: { title_en, title_ar, id, type } })
         },
-        goToSendGiftCard(){
+        goToSendGiftCard() {
             this.$router.push({ name: ROUTE_NAMES.SEND_GIFT_CARD });
         },
         handleCloseConsultDialog() {
@@ -459,14 +460,15 @@ export default {
                 this.giftCardCurrentIndex = (this.giftCardCurrentIndex + 1) % this.giftCardDotCount;
             }, 3000);
         },
-        goToPurchaseGiftCard(giftCard){
-            if(userService.isAuthenticatedUser()){
+        goToPurchaseGiftCard(giftCard) {
+            if (userService.isAuthenticatedUser()) {
                 this.$router.push({
                     name: ROUTE_NAMES.GIFT_CARD_PAYMENT_METHODS,
                     query: giftCard
                 })
-            }else {
-                this.toggleAuthDialog(ROUTE_NAMES.PHARMACY_DASHBOARD);
+            } else {
+                const query = { ...giftCard };
+                this.toggleAuthDialog(ROUTE_NAMES.GIFT_CARD_PAYMENT_METHODS, query);
             }
         },
         async getBannersData() {
@@ -1292,6 +1294,7 @@ export default {
                     grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
                     gap: 1rem;
                     align-items: stretch;
+
                     @media screen and(max-width:444px) {
                         display: flex;
                         justify-content: center;

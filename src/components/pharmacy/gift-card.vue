@@ -181,7 +181,8 @@ export default {
       if (this.preview) return;
 
       if (!userService.isAuthenticatedUser()) {
-        this.toggleAuthDialog(this.$route.name || 'Gift Cards Listing');
+        const query = {...this.giftCard};
+        this.toggleAuthDialog(ROUTE_NAMES.GIFT_CARD_PAYMENT_METHODS, query);
         return;
       }
 
