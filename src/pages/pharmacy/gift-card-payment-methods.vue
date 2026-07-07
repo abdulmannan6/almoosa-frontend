@@ -115,6 +115,10 @@
         </template>
       </div>
 
+      <template v-if="remainingAmountToPay > 0 && giftCardAmount">
+        <TabbyCard :price="giftCardAmount" :currency="'SAR'" :lang="$i18n.locale" />
+      </template>
+
       <section class="payment-summary">
         <div class="heading">
           <span>{{ $t("Order Summary") }}</span>
@@ -180,11 +184,13 @@
 <script>
 import { EPharmacyService, userService } from '../../services';
 import GiftCard from '../../components/pharmacy/gift-card.vue';
+import TabbyCard from "../../components/pharmacy/tabby-card.vue";
 
 export default {
   name: "gift-card-payment-methods",
   components: {
     GiftCard,
+    TabbyCard,
   },
   data() {
     return {
@@ -240,7 +246,7 @@ export default {
             },
             {
               icon: require("../../assets/images/pharmacy/tabby.png"),
-              name: "tabby",
+              name: "payLaterWithTabby",
               value: "tabby",
             },
             {
@@ -325,7 +331,13 @@ export default {
 
       return urls.web_url || "";
     },
+    clearSendGiftCardCache() {
+      sessionStorage.removeItem("sendGiftCardPayload");
+      sessionStorage.removeItem("sendGiftCardDraft");
+    },
     handleGiftCardPurchaseSuccess(data = {}, message = "") {
+      this.clearSendGiftCardCache();
+
       const paymentMethod = data && data.payment_method ? data.payment_method : this.getPurchasePaymentMethod();
       const tabbyCheckoutUrl = paymentMethod === "tabby" ? this.getTabbyCheckoutUrl(data) : "";
       const checkoutUrl = data && data.urls ? data.urls.checkout_url : "";
@@ -340,8 +352,6 @@ export default {
         return;
       }
 
-      sessionStorage.removeItem("sendGiftCardPayload");
-      sessionStorage.removeItem("sendGiftCardDraft");
       this.successToast(message || this.$t("giftCardPurchasedSuccessfully"));
       this.navigateTo("Gift Cards Listing");
     },

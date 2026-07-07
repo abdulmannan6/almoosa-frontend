@@ -311,7 +311,7 @@ export default {
             if (userService.isAuthenticatedUser()) {
                 this.openConsultDoctorDialog = true;
             } else {
-                this.toggleAuthDialog();
+                this.toggleAuthDialog('Pharmacy Dashboard');
             }
         },
         goToOffersListing() {
@@ -460,10 +460,14 @@ export default {
             }, 3000);
         },
         goToPurchaseGiftCard(giftCard){
-            this.$router.push({
-                name: ROUTE_NAMES.GIFT_CARD_PAYMENT_METHODS,
-                query: giftCard
-            })
+            if(userService.isAuthenticatedUser()){
+                this.$router.push({
+                    name: ROUTE_NAMES.GIFT_CARD_PAYMENT_METHODS,
+                    query: giftCard
+                })
+            }else {
+                this.toggleAuthDialog(ROUTE_NAMES.PHARMACY_DASHBOARD);
+            }
         },
         async getBannersData() {
             Promise.all([this.getOffers(), this.getAnnouncements()]).then(([offers, announcements]) => {

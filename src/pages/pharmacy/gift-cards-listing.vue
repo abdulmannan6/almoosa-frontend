@@ -383,8 +383,8 @@ export default {
   }
 
   .premium-gift-card-icon {
-    width: 185px;
-    height: 145px;
+    // width: 310px;
+    // height: 145px; 
     object-fit: contain;
     transform: rotate(-18deg);
   }

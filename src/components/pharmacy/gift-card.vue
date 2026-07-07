@@ -172,17 +172,19 @@ export default {
         });
     },
     goToPurchaseGiftCard() {
-      if(userService.isAuthenticatedUser()){
-        this.$router.push({
-          name: ROUTE_NAMES.GIFT_CARD_PAYMENT_METHODS,
-          query: { ...this.giftCard },
-        });
-      }else {
-        this.toggleAuthDialog('Gift Cards Listing');
-      }
+      this.$router.push({
+        name: ROUTE_NAMES.GIFT_CARD_PAYMENT_METHODS,
+        query: { ...this.giftCard },
+      });
     },
     handlePurchaseClick() {
       if (this.preview) return;
+
+      if (!userService.isAuthenticatedUser()) {
+        this.toggleAuthDialog(this.$route.name || 'Gift Cards Listing');
+        return;
+      }
+
       this.goToPurchaseGiftCard();
     },
   },

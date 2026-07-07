@@ -6,13 +6,10 @@
 </template>
 
 <script>
-import { userService } from '../../services/user.service.js';
-
 const TABBY_PROMO_SCRIPT = 'https://checkout.tabby.ai/tabby-promo.js';
 
 export default {
   name: 'TabbyPromoSnippet',
-
   props: {
     price: {
       type: [Number, String],
@@ -21,6 +18,10 @@ export default {
     currency: {
       type: String,
       default: 'SAR',
+    },
+    lang: {
+      type: String,
+      default: 'en',
     },
     source: {
       type: String,
@@ -57,6 +58,9 @@ export default {
       this.scheduleRender();
     },
     currency() {
+      this.scheduleRender();
+    },
+    lang() {
       this.scheduleRender();
     },
     source() {
@@ -117,7 +121,7 @@ export default {
         selector: `#${this.containerId}`,
         currency: this.currency,
         price: price.toFixed(2),
-        lang: userService.getStoredLang() === 'ar' ? 'ar' : 'en',
+        lang: this.lang === 'ar' ? 'ar' : 'en',
         source: this.source,
         publicKey: this.publicKey,
         merchantCode: this.merchantCode,
