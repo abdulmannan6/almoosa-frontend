@@ -190,10 +190,10 @@ function addToCart(data) {
   })
 }
 
-function reorderProducts(orderId) {
+function reorderProducts(orderId, query = '') {
   return axios({
-    method: apiPath.ePharmacy.reorderProducts(orderId).method,
-    url: apiPath.ePharmacy.reorderProducts(orderId).url,
+    method: apiPath.ePharmacy.reorderProducts(orderId, query).method,
+    url: apiPath.ePharmacy.reorderProducts(orderId, query).url,
     data: {}
   })
 }

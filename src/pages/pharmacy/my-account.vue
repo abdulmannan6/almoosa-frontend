@@ -510,7 +510,8 @@ export default {
                 const productId = order.ITEMS[0].PRODUCT.ID;
                 this.$router.push({ name: 'Add To Cart', query: { productId } });
             } else {
-                EPharmacyService.reorderProducts(orderId).then((resp) => {
+                const query = this.getPersonalizeQuery();
+                EPharmacyService.reorderProducts(orderId, query).then((resp) => {
                     const { status = false } = resp.data || {};
                     if (status) {
                         this.successToast(this.$t('productsReorderedSuccessfully'));
