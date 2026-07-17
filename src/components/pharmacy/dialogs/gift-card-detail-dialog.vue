@@ -43,6 +43,10 @@
             <dd class="gift-card-detail-dialog__message">{{ personalMessage }}</dd>
           </div>
         </dl>
+
+        <div class="gift-card-detail-dialog__note" v-if="!isRedeemed">
+          {{ $t('gift-card-not-redeemed-note') }}
+        </div>
       </div>
     </section>
   </div>
@@ -365,6 +369,17 @@ export default {
   &__message {
     white-space: pre-wrap;
     overflow-wrap: anywhere;
+  }
+
+  &__note {
+    margin-top: 22px;
+    border-radius: 12px;
+    background: #fff4dc;
+    color: #1c2d3b;
+    padding: 24px 30px;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.45;
   }
 
 }

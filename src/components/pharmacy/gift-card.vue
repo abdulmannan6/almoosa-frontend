@@ -20,7 +20,7 @@
     >
       <img v-if="cardBannerImage" class="gift-card__banner" :src="cardBannerImage" alt="">
       <div class="gift-card__visual-overlay">
-        <div class="gift-card__visual-top" v-if="isReceivedTransferCard">
+        <div class="gift-card__visual-top" v-if="isReceivedTransferCard && !isRedeemedGiftCard">
           <div class="gift-card__received-code" v-if="cardLast4Digits">
             <span>**** {{ cardLast4Digits }}</span>
             <button
@@ -81,7 +81,7 @@
           {{ $t('buy-now') }}
         </button>
 
-        <div class="gift-card__owned-actions" v-if="giftCard.CARD_NUMBER && !giftCard.REEDEM_BY">
+        <div class="gift-card__owned-actions" v-if="giftCard.CARD_NUMBER && !isRedeemedGiftCard">
           <span>**** {{ cardLast4Digits }}</span>
           <button
             type="button"
@@ -397,9 +397,17 @@ export default {
         || this.giftCard.scheduled_date
         || '';
     },
-    isTransferRedeemed() {
+    isRedeemedGiftCard() {
       const status = (this.giftCard.STATUS || this.giftCard.status || '').toString().toLowerCase();
-      return !!(this.giftCard.REEDEM_BY || this.giftCard.REDEEM_BY || this.giftCard.IS_REDEEMED || status === 'redeemed');
+      return !!(
+        this.giftCard.REEDEM_BY
+        || this.giftCard.REDEEM_BY
+        || this.giftCard.IS_REDEEMED
+        || ['redeemed', 'redeem', 'reedeem'].includes(status)
+      );
+    },
+    isTransferRedeemed() {
+      return this.isRedeemedGiftCard;
     },
     transferStatus() {
       return (this.giftCard.STATUS || this.giftCard.status || '').toString();
