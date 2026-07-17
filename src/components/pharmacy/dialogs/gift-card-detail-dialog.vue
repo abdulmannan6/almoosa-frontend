@@ -2,15 +2,18 @@
   <div class="gift-card-detail-overlay" @click.self="$emit('close')">
     <section class="gift-card-detail-dialog" role="dialog" aria-modal="true">
       <header class="gift-card-detail-dialog__header">
+        <img v-if="cardBannerImage" class="gift-card-detail-dialog__image" :src="cardBannerImage" alt="">
         <button class="gift-card-detail-dialog__close" type="button" aria-label="Close" @click="$emit('close')">
           <span></span>
           <span></span>
         </button>
-        <p>{{ $t('gift-card') }}</p>
-        <h2>
-          {{ cardAmount }}
-          <small>{{ $t('SAR') }}</small>
-        </h2>
+        <div class="gift-card-detail-dialog__header-content">
+          <p>{{ $t('gift-card') }}</p>
+          <h2>
+            {{ cardAmount }}
+            <small>{{ $t('SAR') }}</small>
+          </h2>
+        </div>
       </header>
 
       <div class="gift-card-detail-dialog__body">
@@ -70,6 +73,22 @@ export default {
   computed: {
     cardAmount() {
       return this.giftCard.AMOUNT || this.giftCard.amount || 0;
+    },
+    cardBannerImage() {
+      const bannerImage = this.giftCard.BANNER_IMAGE
+        || this.giftCard.banner_image
+        || this.giftCard.DESIGN_URL
+        || this.giftCard.DESIGN_IMAGE
+        || this.giftCard.DESIGN_IMAGE_URL
+        || '';
+
+      if (!bannerImage) return '';
+
+      if (/^(https?:|data:|blob:)/.test(bannerImage)) {
+        return bannerImage;
+      }
+
+      return this.getPharmacyImageUrl(bannerImage);
     },
     rawStatus() {
       return (this.giftCard.STATUS || this.giftCard.status || '').toString();
@@ -187,7 +206,8 @@ export default {
 }
 
 .gift-card-detail-dialog {
-  width: min(474px, 100%);
+  width: 100%;
+  max-width: 474px;
   max-height: calc(100vh - 48px);
   border-radius: 24px;
   background: #ffffff;
@@ -200,6 +220,15 @@ export default {
     position: relative;
     color: #ffffff;
     background: linear-gradient(135deg, #4fb3e4 0%, #0f3b5b 100%);
+    overflow: hidden;
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, rgba(10, 42, 58, 0.3), rgba(10, 42, 58, 0.06));
+      z-index: 1;
+    }
 
     p {
       margin: 0 0 10px;
@@ -224,6 +253,20 @@ export default {
     }
   }
 
+  &__image {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 0;
+  }
+
+  &__header-content {
+    position: relative;
+    z-index: 2;
+  }
+
   &__close {
     position: absolute;
     top: 18px;
@@ -237,6 +280,7 @@ export default {
     align-items: center;
     justify-content: center;
     cursor: pointer;
+    z-index: 3;
 
     span {
       position: absolute;

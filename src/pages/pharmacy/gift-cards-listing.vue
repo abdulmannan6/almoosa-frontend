@@ -64,7 +64,7 @@
       </section>
     </div>
 
-    <div class="gift-card-tabs" v-if="isAuthenticated">
+    <div class="gift-card-tabs" v-if="showGiftCardTabs">
       <button
         type="button"
         :class="{ active: activeGiftCardTab === 'collection' }"
@@ -97,7 +97,7 @@
       </button>
     </div>
 
-    <section class="gift-card-section" v-if="!isAuthenticated || activeGiftCardTab === 'collection'">
+    <section class="gift-card-section" v-if="showAvailableGiftCardsSection">
       <div class="gift-card-section__header">
         <h2>{{ $t('available-gift-cards') }}</h2>
       </div>
@@ -117,7 +117,7 @@
         $t('view-all') }}</button>
     </section>
 
-    <section class="gift-card-section gift-card-section--collection" v-if="isAuthenticated">
+    <section class="gift-card-section gift-card-section--collection" v-if="showPurchasedGiftCardsSection">
       <div class="gift-card-section__header" v-if="activeGiftCardTab === 'collection'">
         <h2>{{ collectionSectionTitle }}</h2>
       </div>
@@ -129,6 +129,7 @@
               :key="giftCard.ID || giftCard.CARD_NUMBER"
               :giftCard="giftCard"
               :listingType="activeGiftCardType"
+              @edit-scheduled="openDeliveryDateDialog"
               @redeemed="handleGiftCardRedeemed"
             />
           </template>
@@ -141,11 +142,19 @@
       <button class="view-all" type="button" v-if="showMyGiftCardsViewAllBtn" @click="handleViewAllMyGiftCards">{{
         $t('view-all') }}</button>
     </section>
+
+    <GiftCardDeliveryDateDialog
+      v-if="selectedScheduledGiftCard"
+      :giftCard="selectedScheduledGiftCard"
+      @close="selectedScheduledGiftCard = null"
+      @updated="handleGiftCardDeliveryDateUpdated"
+    />
   </main>
 </template>
 
 <script>
 import GiftCard from '../../components/pharmacy/gift-card.vue';
+import GiftCardDeliveryDateDialog from '../../components/pharmacy/dialogs/gift-card-delivery-date-dialog.vue';
 import { ROUTE_NAMES } from '../../constants/epharmacy';
 import { userService } from '../../services';
 import { EPharmacyService } from '../../services/e-pharmacy.service';
@@ -154,6 +163,7 @@ export default {
   name: 'gift-cards-listing',
   components: {
     GiftCard,
+    GiftCardDeliveryDateDialog,
   },
   data() {
     return {
@@ -175,6 +185,7 @@ export default {
       cardNumber: '',
       isRedeeming: false,
       activeGiftCardTab: 'collection',
+      selectedScheduledGiftCard: null,
     }
   },
   methods: {
@@ -208,9 +219,20 @@ export default {
             return {
               ...giftCard,
               ...card,
+              PURCHASED_GIFT_CARD_ID: giftCard.ID,
+              GIFT_CARD_ID: giftCard.GIFT_CARD_ID || giftCard.GIFTT_CARD_ID || card.ID,
               BANNER_IMAGE: bannerImage ? this.getPharmacyImageUrl(bannerImage) : '',
               CARD_NUMBER: giftCard.CARD_NUMBER,
               SERIAL_NUMBER: giftCard.SERIAL_NUMBER,
+              STATUS: giftCard.STATUS,
+              DELIVERY_DATE: giftCard.DELIVERY_DATE,
+              DELIVERY_SMS_SENT_AT: giftCard.DELIVERY_SMS_SENT_AT,
+              SENDER_NAME: giftCard.SENDER_NAME,
+              SENDER_PHONE_NUMBER: giftCard.SENDER_PHONE_NUMBER,
+              SENDER_EMAIL: giftCard.SENDER_EMAIL,
+              RECIPIENT_NAME: giftCard.RECIPIENT_NAME,
+              RECIPIENT_PHONE_NUMBER: giftCard.RECIPIENT_PHONE_NUMBER,
+              PERSONAL_MESSAGE: giftCard.PERSONAL_MESSAGE,
             }
           }));
           this.myGiftCardsFilters.totalPages = totalPages;
@@ -251,6 +273,13 @@ export default {
       this.getUserWalletAmount();
       this.getMyGiftCards();
     },
+    openDeliveryDateDialog(giftCard) {
+      this.selectedScheduledGiftCard = giftCard;
+    },
+    handleGiftCardDeliveryDateUpdated() {
+      this.selectedScheduledGiftCard = null;
+      this.getMyGiftCards(true);
+    },
     redeemGiftCard() {
       const giftCardCode = (this.cardNumber || '').trim();
       if (!giftCardCode) {
@@ -284,6 +313,15 @@ export default {
     isAuthenticated() {
       return userService.isAuthenticatedUser();
     },
+    showGiftCardTabs() {
+      return this.isAuthenticated;
+    },
+    showAvailableGiftCardsSection() {
+      return !this.isAuthenticated || this.activeGiftCardTab === 'collection';
+    },
+    showPurchasedGiftCardsSection() {
+      return this.isAuthenticated;
+    },
     showMyGiftCardsViewAllBtn() {
       return this.myGiftCardsFilters.totalPages > this.myGiftCardsFilters.page;
     },
@@ -300,8 +338,11 @@ export default {
     },
   },
   mounted() {
+    if (!this.isAuthenticated) {
+      this.activeGiftCardTab = 'collection';
+    }
     this.getGiftCards();
-    if (userService.isAuthenticatedUser()) {
+    if (this.isAuthenticated) {
       this.getMyGiftCards();
       this.getUserWalletAmount();
     }

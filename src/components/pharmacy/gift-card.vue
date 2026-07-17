@@ -19,18 +19,8 @@
       @keydown.space.prevent="openDetailDialog"
     >
       <img v-if="cardBannerImage" class="gift-card__banner" :src="cardBannerImage" alt="">
-      <button
-        v-if="isEditableScheduledSentCard"
-        class="gift-card__edit-schedule"
-        type="button"
-        aria-label="Edit"
-        @click.stop="$emit('edit-scheduled', giftCard)"
-      >
-        <img src="../../assets/images/pharmacy/white-edit-pencil.svg" alt="">
-      </button>
-      <div class="gift-card__received-overlay" v-if="isReceivedTransferCard">
-        <div class="gift-card__received-top">
-          <span class="gift-card__received-badge">{{ $t('gift-card') }}</span>
+      <div class="gift-card__visual-overlay">
+        <div class="gift-card__visual-top" v-if="isReceivedTransferCard">
           <div class="gift-card__received-code" v-if="cardLast4Digits">
             <span>**** {{ cardLast4Digits }}</span>
             <button
@@ -44,12 +34,22 @@
             </button>
           </div>
         </div>
-        <div class="gift-card__received-amount">
+        <div class="gift-card__visual-amount">
+          <img src="../../assets/images/pharmacy/riyal-green.svg" alt="SAR">
           <span>{{ cardAmount }}</span>
-          <small>SAR</small>
+          <small v-if="isReceivedTransferCard">SAR</small>
         </div>
         <p>{{ $t('redeemable-at-any-almoosa-outlet') }}</p>
       </div>
+      <button
+        v-if="isEditableScheduledSentCard"
+        class="gift-card__edit-schedule"
+        type="button"
+        aria-label="Edit"
+        @click.stop="$emit('edit-scheduled', giftCard)"
+      >
+        <img src="../../assets/images/pharmacy/white-edit-pencil.svg" alt="">
+      </button>
     </div>
 
     <div class="gift-card__content" v-if="isTransferCard">
@@ -77,7 +77,7 @@
       <div class="gift-card__actions">
         <span class="gift-card__status" v-if="giftCard.REEDEM_BY">{{ $t('redeemed') }}</span>
         <span class="gift-card__status" v-else-if="giftCard.CARD_NUMBER">{{ $t('active') }}</span>
-        <button class="gift-card__button" type="button" @click="handlePurchaseClick" v-else>
+        <button class="gift-card__button" type="button" @click="handlePurchaseClick" v-else-if="!preview">
           {{ $t('buy-now') }}
         </button>
 
@@ -272,7 +272,7 @@ export default {
       this.goToPurchaseGiftCard();
     },
     formatGiftCardDate(date) {
-      const parsedDate = new Date(date);
+      const parsedDate = this.parseGiftCardDate(date);
 
       if (Number.isNaN(parsedDate.getTime())) return date;
 
@@ -283,6 +283,26 @@ export default {
         hour: '2-digit',
         minute: '2-digit',
       });
+    },
+    parseGiftCardDate(date) {
+      if (!date) return new Date('');
+
+      const parsedDate = new Date(date);
+      if (!Number.isNaN(parsedDate.getTime())) return parsedDate;
+
+      const normalizedDate = date.toString().trim();
+      const match = normalizedDate.match(/^(\d{4}-\d{2}-\d{2})\s+(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(AM|PM)?$/i);
+      if (!match) return parsedDate;
+
+      let hour = +match[2];
+      const minute = +match[3];
+      const second = +(match[4] || 0);
+      const period = (match[5] || '').toUpperCase();
+
+      if (period === 'PM' && hour < 12) hour += 12;
+      if (period === 'AM' && hour === 12) hour = 0;
+
+      return new Date(`${match[1]}T${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}:${String(second).padStart(2, '0')}`);
     },
   },
   computed: {
@@ -362,6 +382,10 @@ export default {
       return this.giftCard.DELIVERY_DATE
         || this.giftCard.deliveryDate
         || this.giftCard.delivery_date
+        || this.giftCard.SCHEDULE_DATE
+        || this.giftCard.SCHEDULED_DATE
+        || this.giftCard.scheduledDate
+        || this.giftCard.scheduled_date
         || '';
     },
     isTransferRedeemed() {
@@ -398,7 +422,7 @@ export default {
     isEditableScheduledSentCard() {
       if (this.listingType !== 'sent' || this.isTransferRedeemed || !this.transferRawDeliveryDate) return false;
 
-      const deliveryDate = new Date(this.transferRawDeliveryDate);
+      const deliveryDate = this.parseGiftCardDate(this.transferRawDeliveryDate);
       if (Number.isNaN(deliveryDate.getTime())) return false;
 
       return deliveryDate.getTime() > Date.now();
@@ -478,7 +502,7 @@ export default {
     }
   }
 
-  &__received-overlay {
+  &__visual-overlay {
     position: relative;
     z-index: 1;
     width: 100%;
@@ -498,26 +522,11 @@ export default {
     }
   }
 
-  &__received-top {
+  &__visual-top {
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
     gap: 1rem;
-  }
-
-  &__received-badge {
-    min-width: 100px;
-    height: 30px;
-    border-radius: 100px;
-    background: rgba(255, 255, 255, 0.24);
-    color: #ffffff;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0 18px;
-    font-size: 13px;
-    font-weight: 700;
-    text-transform: uppercase;
   }
 
   &__received-code {
@@ -547,13 +556,21 @@ export default {
     }
   }
 
-  &__received-amount {
+  &__visual-amount {
     display: inline-flex;
     align-items: flex-end;
     gap: 6px;
     color: #ffffff;
     font-weight: 800;
     line-height: 1;
+
+    img {
+      width: 30px;
+      height: 32px;
+      object-fit: contain;
+      filter: brightness(0) invert(1);
+      margin-bottom: 1px;
+    }
 
     span {
       font-size: 36px;
@@ -598,22 +615,6 @@ export default {
       display: flex;
       flex-direction: column;
       gap: 2px;
-    }
-  }
-
-  &__amount {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    color: #20251f;
-    font-size: 18px;
-    font-weight: 700;
-    line-height: 1;
-
-    img {
-      width: 16px;
-      height: 18px;
-      margin-top: 0;
     }
   }
 
@@ -737,7 +738,7 @@ export default {
       min-height: 152px;
     }
 
-    &__received-overlay {
+    &__visual-overlay {
       min-height: 152px;
       padding: 20px;
     }
@@ -747,7 +748,7 @@ export default {
       right: 18px;
     }
 
-    &__received-amount span {
+    &__visual-amount span {
       font-size: 30px;
     }
 

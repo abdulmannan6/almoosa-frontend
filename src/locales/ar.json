@@ -1771,11 +1771,11 @@
   "giftCardDesignImageGenerationFailed": "تعذر إنشاء صورة تصميم بطاقة الهدية. يرجى اختيار تصميم آخر أو تحميل صورة.",
   "giftCardSenderNameRequired": "يرجى إدخال اسم المرسل",
   "giftCardSenderPhoneRequired": "يرجى إدخال رقم هاتف المرسل",
-  "giftCardSenderPhoneValidation": "يجب أن يتكون رقم هاتف المرسل من 9 أرقام ويبدأ بالرقم 5",
+  "giftCardSenderPhoneValidation": "يجب أن يتكون رقم هاتف المرسل من 9 أرقام",
   "giftCardSenderEmailRequired": "يرجى إدخال البريد الإلكتروني للمرسل",
   "giftCardRecipientNameRequired": "يرجى إدخال اسم المستلم",
   "giftCardRecipientPhoneRequired": "يرجى إدخال رقم هاتف المستلم",
-  "giftCardRecipientPhoneValidation": "يجب أن يتكون رقم هاتف المستلم من 9 أرقام ويبدأ بالرقم 5",
+  "giftCardRecipientPhoneValidation": "يجب أن يتكون رقم هاتف المستلم من 9 أرقام",
   "giftCardPersonalMessageRequired": "يرجى إدخال رسالة شخصية",
   "giftCardEmailValidation": "يرجى إدخال بريد إلكتروني صالح",
   "giftCardFixValidationErrors": "يرجى تصحيح أخطاء التحقق.",
@@ -1806,5 +1806,7 @@
   "gift-card-sent-via": "أرسلت عبر",
   "gift-card-sent-on": "أرسلت في",
   "gift-card-not-yet-redeemed": "لم يتم استردادها بعد",
-  "gift-card-not-redeemed-note": "لم يتم استرداد هذه البطاقة بعد. يمكن للمستلم استخدامها في أي وقت - ولا تنتهي صلاحيتها حتى يتم المطالبة بها."
+  "gift-card-not-redeemed-note": "لم يتم استرداد هذه البطاقة بعد. يمكن للمستلم استخدامها في أي وقت - ولا تنتهي صلاحيتها حتى يتم المطالبة بها.",
+  "update-gift-card": "تحديث بطاقة الهدايا",
+  "gift-card-delivery-date-updated": "تم تحديث تاريخ تسليم بطاقة الهدايا بنجاح"
 }
