@@ -71,9 +71,6 @@
         @click="setActiveGiftCardTab('collection')"
       >
         <span>{{ $t('gift-card-collection') }}</span>
-        <small v-if="activeGiftCardTab === 'collection' && myGiftCardsFilters.total_records">
-          {{ myGiftCardsFilters.total_records }}
-        </small>
       </button>
       <button
         type="button"
@@ -81,9 +78,6 @@
         @click="setActiveGiftCardTab('sent')"
       >
         <span>{{ $t('sent-gift-cards') }}</span>
-        <small v-if="activeGiftCardTab === 'sent' && myGiftCardsFilters.total_records">
-          {{ myGiftCardsFilters.total_records }}
-        </small>
       </button>
       <button
         type="button"
@@ -91,9 +85,6 @@
         @click="setActiveGiftCardTab('received')"
       >
         <span>{{ $t('received-gift-cards') }}</span>
-        <small v-if="activeGiftCardTab === 'received' && myGiftCardsFilters.total_records">
-          {{ myGiftCardsFilters.total_records }}
-        </small>
       </button>
     </div>
 
@@ -665,7 +656,8 @@ export default {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 10px;
+    text-align: center;
+    line-height: 1.2;
     transition: background 0.2s ease, color 0.2s ease;
 
     &.active {
@@ -674,18 +666,11 @@ export default {
       box-shadow: 0 8px 16px rgba(74, 127, 49, 0.2);
     }
 
-    small {
-      min-width: 24px;
-      height: 24px;
-      border-radius: 100px;
-      background: rgba(255, 255, 255, 0.18);
-      color: #ffffff;
+    span {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      padding: 0 8px;
-      font-size: 12px;
-      font-weight: 800;
+      min-height: 100%;
     }
   }
 }

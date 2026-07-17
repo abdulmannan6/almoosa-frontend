@@ -30,7 +30,7 @@
               @click.stop="copyCardNumber"
             >
               <i v-if="isCopying" class="fa fa-spinner fa-spin"></i>
-              <i v-else class="fa fa-clone"></i>
+              <img v-else src="../../assets/images/pharmacy/solar_copy-bold.svg" alt="">
             </button>
           </div>
         </div>
@@ -39,7 +39,6 @@
           <span>{{ cardAmount }}</span>
           <small v-if="isReceivedTransferCard">SAR</small>
         </div>
-        <p>{{ $t('redeemable-at-any-almoosa-outlet') }}</p>
       </div>
       <button
         v-if="isEditableScheduledSentCard"
@@ -56,16 +55,17 @@
       <div class="gift-card__details gift-card__details--transfer">
         <h3>{{ transferName }}</h3>
         <p v-if="transferPhone">{{ transferPhone }}</p>
-        <div class="gift-card__schedule" v-if="transferDeliveryDate">
-          <span>{{ transferDeliveryMode }}</span>
-          <strong>{{ transferDeliveryDate }}</strong>
-        </div>
       </div>
 
       <div class="gift-card__actions">
         <span class="gift-card__status" :class="{ 'gift-card__status--pending': isPendingTransferStatus }">
           {{ transferStatusLabel }}
         </span>
+      </div>
+
+      <div class="gift-card__schedule" v-if="transferDeliveryDate">
+        <span>{{ transferDeliveryMode }}</span>
+        <strong>{{ transferDeliveryDate }}</strong>
       </div>
     </div>
 
@@ -90,7 +90,7 @@
             @click="copyCardNumber"
           >
             <i v-if="isCopying" class="fa fa-spinner fa-spin"></i>
-            <i v-else class="fa fa-clone"></i>
+            <img v-else src="../../assets/images/pharmacy/solar_copy-bold.svg" alt="">
           </button>
           <button
             type="button"
@@ -376,9 +376,18 @@ export default {
       return this.formatGiftCardDate(this.transferRawDeliveryDate);
     },
     transferDeliveryMode() {
-      return this.transferRawDeliveryDate ? this.$t('schedule') : this.$t('send-now');
+      return this.listingType === 'received'
+        ? this.$t('gift-card-received-on')
+        : this.$t('gift-card-sent-on');
     },
     transferRawDeliveryDate() {
+      return this.transferScheduleRawDate
+        || this.giftCard.DELIVERY_SMS_SENT_AT
+        || this.giftCard.deliverySmsSentAt
+        || this.giftCard.delivery_sms_sent_at
+        || '';
+    },
+    transferScheduleRawDate() {
       return this.giftCard.DELIVERY_DATE
         || this.giftCard.deliveryDate
         || this.giftCard.delivery_date
@@ -420,9 +429,9 @@ export default {
       return ['pending', 'scheduled'].includes(this.transferStatusKey);
     },
     isEditableScheduledSentCard() {
-      if (this.listingType !== 'sent' || this.isTransferRedeemed || !this.transferRawDeliveryDate) return false;
+      if (this.listingType !== 'sent' || this.isTransferRedeemed || !this.transferScheduleRawDate) return false;
 
-      const deliveryDate = this.parseGiftCardDate(this.transferRawDeliveryDate);
+      const deliveryDate = this.parseGiftCardDate(this.transferScheduleRawDate);
       if (Number.isNaN(deliveryDate.getTime())) return false;
 
       return deliveryDate.getTime() > Date.now();
@@ -474,6 +483,7 @@ export default {
     width: 100%;
     height: 100%;
     object-fit: cover;
+    object-position: top center;
     display: block;
     background: #5fa54a;
     z-index: 0;
@@ -514,18 +524,12 @@ export default {
     justify-content: space-between;
     background: linear-gradient(90deg, rgba(16, 46, 64, 0.28), rgba(16, 46, 64, 0.04));
 
-    p {
-      margin: 0;
-      color: rgba(255, 255, 255, 0.92);
-      font-size: 14px;
-      line-height: 1.25;
-    }
   }
 
   &__visual-top {
     display: flex;
     align-items: flex-start;
-    justify-content: space-between;
+    justify-content: flex-end;
     gap: 1rem;
   }
 
@@ -533,6 +537,7 @@ export default {
     display: inline-flex;
     align-items: center;
     gap: 10px;
+    margin-left: auto;
     color: #ffffff;
     font-size: 13px;
     font-weight: 700;
@@ -552,6 +557,12 @@ export default {
       &:disabled {
         opacity: 0.65;
         cursor: not-allowed;
+      }
+
+      img {
+        width: 18px;
+        height: 18px;
+        object-fit: contain;
       }
     }
   }
@@ -589,7 +600,7 @@ export default {
     display: grid;
     grid-template-columns: 1fr auto;
     align-items: center;
-    gap: 0 1rem;
+    gap: 8px 1rem;
     padding: 18px 34px;
   }
 
@@ -650,8 +661,11 @@ export default {
   &__schedule {
     display: flex;
     align-items: center;
-    gap: 8px;
-    margin-top: 8px;
+    justify-content: flex-end;
+    gap: 10px;
+    grid-column: 1 / -1;
+    width: 100%;
+    margin-top: 2px;
     color: #20251f;
     font-size: 8px;
     text-transform: uppercase;
@@ -664,6 +678,7 @@ export default {
     strong {
       color: #20251f;
       font-weight: 800;
+      text-align: right;
     }
   }
 

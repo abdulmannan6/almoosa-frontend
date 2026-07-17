@@ -35,14 +35,14 @@
             <dd>{{ deliveryChannel }}</dd>
           </div>
           <div v-if="formattedDeliveryDate">
-            <dt>{{ $t('gift-card-sent-on') }}</dt>
+            <dt>{{ deliveryDateLabel }}</dt>
             <dd>{{ formattedDeliveryDate }}</dd>
           </div>
+          <div v-if="personalMessage">
+            <dt>{{ $t('personal-message') }}</dt>
+            <dd class="gift-card-detail-dialog__message">{{ personalMessage }}</dd>
+          </div>
         </dl>
-
-        <div class="gift-card-detail-dialog__note" v-if="!isRedeemed">
-          {{ $t('gift-card-not-redeemed-note') }}
-        </div>
       </div>
     </section>
   </div>
@@ -185,9 +185,20 @@ export default {
         || this.giftCard.DELIVERY_SMS_SENT_AT
         || '';
     },
+    deliveryDateLabel() {
+      return this.listingType === 'received'
+        ? this.$t('gift-card-received-on')
+        : this.$t('gift-card-sent-on');
+    },
     formattedDeliveryDate() {
       if (!this.deliveryDate) return '';
       return this.formatGiftCardDate(this.deliveryDate);
+    },
+    personalMessage() {
+      return (this.giftCard.PERSONAL_MESSAGE
+        || this.giftCard.personalMessage
+        || this.giftCard.personal_message
+        || '').toString().trim();
     },
   },
 };
@@ -259,6 +270,7 @@ export default {
     width: 100%;
     height: 100%;
     object-fit: cover;
+    object-position: top center;
     z-index: 0;
   }
 
@@ -350,16 +362,11 @@ export default {
     }
   }
 
-  &__note {
-    margin-top: 20px;
-    border-radius: 14px;
-    background: #fff4dc;
-    color: #1c2d3b;
-    padding: 20px 30px;
-    font-size: 16px;
-    font-weight: 400;
-    line-height: 1.45;
+  &__message {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
   }
+
 }
 
 @media screen and (max-width: 520px) {
