@@ -114,8 +114,8 @@ export default {
                 return 0;
             }
         },
-        toggleAuthDialog(routeToNavigate) {
-            const query = { ...this.$route.query };
+        toggleAuthDialog(routeToNavigate, q = null) {
+            const query = q || { ...this.$route.query };
             if (routeToNavigate) {
                 query['routeToNavigate'] = routeToNavigate;
                 this.$router.push({ name: this.$route.name, query })

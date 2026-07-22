@@ -61,6 +61,15 @@
           <button @click="clearSelectedImage">{{ $t("remove") }}</button>
         </div>
 
+        <div class="upload-info-box">
+          <div class="info-icon">
+            <img src="../../assets/images/pharmacy/info-green-icon.svg" alt="" />
+          </div>
+          <div class="description w200">
+            {{ $t('skinCareCheckupPictureDescription') }}
+          </div>
+        </div>
+
         <button
           class="analyze-btn"
           :disabled="!selectedFile || isLoading"
@@ -77,29 +86,68 @@
         <div class="analysis-header">
           <div>
             <div class="analysis-label">{{ $t("primaryObservation") }}</div>
-            <div class="analysis-title">{{ analysisResult.primary_observation || '-' }}</div>
+            <div class="analysis-title">
+              {{ getLangSpecifiedString(analysisResult.primary_observation_en || analysisResult.primary_observation, analysisResult.primary_observation_ar) || '-' }}
+            </div>
           </div>
-          <div class="severity-pill" v-if="analysisResult.severity_index">
-            {{ analysisResult.severity_index }}
+          <div
+            class="severity-pill"
+            v-if="getLangSpecifiedString(analysisResult.severity_index_en || analysisResult.severity_index, analysisResult.severity_index_ar)"
+          >
+            {{ getLangSpecifiedString(analysisResult.severity_index_en || analysisResult.severity_index, analysisResult.severity_index_ar) }}
           </div>
         </div>
 
-        <div class="analysis-description" v-if="analysisResult.clinical_description">
-          {{ analysisResult.clinical_description }}
+        <div
+          class="analysis-description"
+          v-if="getLangSpecifiedString(analysisResult.clinical_description_en || analysisResult.clinical_description, analysisResult.clinical_description_ar)"
+        >
+          {{ getLangSpecifiedString(analysisResult.clinical_description_en || analysisResult.clinical_description, analysisResult.clinical_description_ar) }}
         </div>
 
         <div class="analysis-grid">
-          <div class="analysis-block" v-if="analysisResult.differential_diagnosis && analysisResult.differential_diagnosis.length">
+          <div
+            class="analysis-block"
+            v-if="getLangSpecifiedString((analysisResult.differential_diagnosis_en || analysisResult.differential_diagnosis || []).join('|||'), (analysisResult.differential_diagnosis_ar || []).join('|||'))"
+          >
             <div class="block-title">{{ $t("possibleSymptoms") }}</div>
             <div class="tag-list">
-              <span v-for="item of analysisResult.differential_diagnosis" :key="item">{{ item }}</span>
+              <span
+                v-for="item of getLangSpecifiedString((analysisResult.differential_diagnosis_en || analysisResult.differential_diagnosis || []).join('|||'), (analysisResult.differential_diagnosis_ar || []).join('|||')).split('|||')"
+                :key="item"
+              >
+                {{ item }}
+              </span>
             </div>
           </div>
 
-          <div class="analysis-block" v-if="analysisResult.recommended_medicines && analysisResult.recommended_medicines.length">
+          <div
+            class="analysis-block"
+            v-if="getLangSpecifiedString((analysisResult.recommended_medicines_en || analysisResult.recommended_medicines || []).join('|||'), (analysisResult.recommended_medicines_ar || []).join('|||'))"
+          >
             <div class="block-title">{{ $t("recommendedMedicines") }}</div>
             <div class="tag-list">
-              <span v-for="item of analysisResult.recommended_medicines" :key="item">{{ item }}</span>
+              <span
+                v-for="item of getLangSpecifiedString((analysisResult.recommended_medicines_en || analysisResult.recommended_medicines || []).join('|||'), (analysisResult.recommended_medicines_ar || []).join('|||')).split('|||')"
+                :key="item"
+              >
+                {{ item }}
+              </span>
+            </div>
+          </div>
+
+          <div
+            class="analysis-block"
+            v-if="getLangSpecifiedString((analysisResult.unavailable_generic_names_en || analysisResult.unavailable_generic_names || []).join('|||'), (analysisResult.unavailable_generic_names_ar || []).join('|||'))"
+          >
+            <div class="block-title">{{ $t("unavailableSuggestedMedicines") }}</div>
+            <div class="tag-list">
+              <span
+                v-for="item of getLangSpecifiedString((analysisResult.unavailable_generic_names_en || analysisResult.unavailable_generic_names || []).join('|||'), (analysisResult.unavailable_generic_names_ar || []).join('|||')).split('|||')"
+                :key="item"
+              >
+                {{ item }}
+              </span>
             </div>
           </div>
         </div>
@@ -109,12 +157,18 @@
           <strong>{{ analysisResult.confidence_score }}%</strong>
         </div>
 
-        <div class="unavailable-message" v-if="unavailableProductsMessage">
-          {{ unavailableProductsMessage }}
+        <div
+          class="unavailable-message"
+          v-if="getLangSpecifiedString(analysisResult.UNAVAILABLE_PRODUCTS_MESSAGE_EN, analysisResult.UNAVAILABLE_PRODUCTS_MESSAGE_AR)"
+        >
+          {{ getLangSpecifiedString(analysisResult.UNAVAILABLE_PRODUCTS_MESSAGE_EN, analysisResult.UNAVAILABLE_PRODUCTS_MESSAGE_AR) }}
         </div>
 
-        <div class="disclaimer-message" v-if="disclaimerMessage">
-          {{ disclaimerMessage }}
+        <div
+          class="disclaimer-message"
+          v-if="getLangSpecifiedString(analysisResult.DISCLAIMER_EN, analysisResult.DISCLAIMER_AR)"
+        >
+          {{ getLangSpecifiedString(analysisResult.DISCLAIMER_EN, analysisResult.DISCLAIMER_AR) }}
         </div>
       </div>
     </div>
@@ -319,22 +373,7 @@ export default {
     }
   },
   computed: {
-    ...mapGetters('pharmacy', ['skinCheckupData']),
-    isArabic() {
-      return this.$i18n && this.$i18n.locale === 'ar';
-    },
-    disclaimerMessage() {
-      if (!this.analysisResult) return '';
-      return this.isArabic
-        ? this.analysisResult.DISCLAIMER_AR || this.analysisResult.DISCLAIMER_EN
-        : this.analysisResult.DISCLAIMER_EN || this.analysisResult.DISCLAIMER_AR;
-    },
-    unavailableProductsMessage() {
-      if (!this.analysisResult) return '';
-      return this.isArabic
-        ? this.analysisResult.UNAVAILABLE_PRODUCTS_MESSAGE_AR || this.analysisResult.UNAVAILABLE_PRODUCTS_MESSAGE_EN
-        : this.analysisResult.UNAVAILABLE_PRODUCTS_MESSAGE_EN || this.analysisResult.UNAVAILABLE_PRODUCTS_MESSAGE_AR;
-    }
+    ...mapGetters('pharmacy', ['skinCheckupData'])
   }
 }
 </script>
@@ -347,6 +386,35 @@ export default {
   flex-direction: column;
   gap: 2em;
   padding-block-start: 1em;
+
+  .upload-info-box {
+    display: flex;
+    gap: 1em;
+    align-items: center;
+    padding: 0.8em 1em;
+    background: rgba(106, 182, 84, 0.2);
+    border: 1px solid var(--theme-default);
+    border-radius: 10px;
+
+    .info-icon {
+      width: 20px;
+      height: 20px;
+      flex: 0 0 20px;
+
+      img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+      }
+    }
+
+    .description {
+      font-size: 16px;
+      font-weight: 400;
+      line-height: 1.45;
+      color: #1c1c27;
+    }
+  }
 
   .checkup-header {
     width: 100%;

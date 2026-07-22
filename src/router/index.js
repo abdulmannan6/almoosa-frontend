@@ -178,6 +178,9 @@ import OrderChat from '../pages/pharmacy/order-chat.vue';
 
 // phase 2 components 
 import SelectLocationMap from '../pages/pharmacy/select-loction-map.vue';
+import PharmacyPaymentSuccess from "../pages/pharmacy/payment-success";
+import PharmacyPaymentCancelled from "../pages/pharmacy/payment-cancelled";
+import PharmacyPaymentFailed from "../pages/pharmacy/payment-failure";
 
 
 Vue.use(Router);
@@ -1544,6 +1547,15 @@ const routes = [
         }
       },
       {
+        path: 'send-gift-card',
+        component: SendGiftCard,
+        name: ROUTE_NAMES.SEND_GIFT_CARD,
+        meta: {
+          public: true,
+          title: 'Send Gift Card | Almoosa Health Group'
+        }
+      },
+      {
         path: 'purchase-gift-card',
         component: GiftCardPaymentMethods,
         name: ROUTE_NAMES.GIFT_CARD_PAYMENT_METHODS,
@@ -1635,7 +1647,7 @@ const routes = [
       },
       {
         path: 'payment-success',
-        component: paymentSuccess,
+        component: PharmacyPaymentSuccess,
         name: 'Pharmacy Payment Success',
         meta: {
           public: false,
@@ -1644,7 +1656,7 @@ const routes = [
       },
       {
         path: 'payment-failure',
-        component: paymentFailure,
+        component: PharmacyPaymentFailed,
         name: 'Pharmacy Payment Failure',
         meta: {
           public: false,
@@ -1653,7 +1665,7 @@ const routes = [
       },
       {
         path: 'payment-cancelled',
-        component: paymentCancelled,
+        component: PharmacyPaymentCancelled,
         name: 'Pharmacy Payment Cancel',
         meta: {
           public: false,
@@ -1834,6 +1846,7 @@ import UserRegister from "../pages/authentication/user-register.vue";
 import ReturnPolicy from "../pages/pharmacy/return-policy.vue";
 import MapOrder from "../pages/pharmacy/map-order.vue";
 import GiftCardsListing from "../pages/pharmacy/gift-cards-listing.vue";
+import SendGiftCard from "../pages/pharmacy/send-gift-card.vue";
 import GiftCardPaymentMethods from "../pages/pharmacy/gift-card-payment-methods.vue";
 import { ROUTE_NAMES } from "../constants/epharmacy";
 

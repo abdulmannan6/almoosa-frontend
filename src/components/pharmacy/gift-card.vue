@@ -1,5 +1,5 @@
 <template>
-  <article class="gift-card" :class="{ 'gift-card--owned': giftCard.CARD_NUMBER }">
+  <article class="gift-card" :class="{ 'gift-card--owned': giftCard.CARD_NUMBER, 'gift-card--preview': preview }">
     <img class="gift-card__banner" :src="giftCard.BANNER_IMAGE" alt="">
 
     <div class="gift-card__content">
@@ -14,7 +14,7 @@
       <div class="gift-card__actions">
         <span class="gift-card__status" v-if="giftCard.REEDEM_BY">{{ $t('redeemed') }}</span>
         <span class="gift-card__status" v-else-if="giftCard.CARD_NUMBER">{{ $t('active') }}</span>
-        <button class="gift-card__button" type="button" @click="goToPurchaseGiftCard()" v-else>
+        <button class="gift-card__button" type="button" @click="handlePurchaseClick" v-else>
           {{ $t('buy-now') }}
         </button>
 
@@ -55,6 +55,7 @@
 <script>
 import { ROUTE_NAMES } from '../../constants/epharmacy';
 import { EPharmacyService } from '../../services/e-pharmacy.service';
+import { userService } from '../../services/user.service.js'
 import {
   extractRevealedCardNumber,
   isMaskedCardNumber,
@@ -64,6 +65,7 @@ export default {
   name: 'gift-card',
   props: {
     giftCard: { type: Object, default: () => ({}) },
+    preview: { type: Boolean, default: false },
   },
   data() {
     return {
@@ -175,6 +177,17 @@ export default {
         query: { ...this.giftCard },
       });
     },
+    handlePurchaseClick() {
+      if (this.preview) return;
+
+      if (!userService.isAuthenticatedUser()) {
+        const query = {...this.giftCard};
+        this.toggleAuthDialog(ROUTE_NAMES.GIFT_CARD_PAYMENT_METHODS, query);
+        return;
+      }
+
+      this.goToPurchaseGiftCard();
+    },
   },
   computed: {
     cardLast4Digits() {
@@ -187,36 +200,39 @@ export default {
 
 <style lang="scss" scoped>
 .gift-card {
-  min-height: 154px;
-  border-radius: 12px;
+  min-height: 140px;
+  border: 1px solid #6ab654;
+  border-radius: 10px;
   background: #ffffff;
-  box-shadow: 0 18px 30px rgba(30, 68, 92, 0.15);
   overflow: hidden;
-  padding: 1rem 1rem 1.5rem 1rem;
+  padding: 0;
 
   &__banner {
     width: 100%;
-    height: 120px;
-    border-radius: 7px;
+    height: 93px;
     object-fit: cover;
     display: block;
+    background: #f2f7ee;
   }
 
   &__content {
-    display: flex;
-    justify-content: space-between;
-    gap: 12px;
-    padding-top: 10px;
+    min-height: 45px;
+    background: #ffffff;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 0 0.75rem;
+    padding: 0.35rem 0.85rem 0.45rem;
   }
 
   &__details {
     min-width: 0;
 
     h3 {
-      margin: 0 0 8px;
-      color: #1e445c;
-      font-size: 16px;
-      font-weight: 700;
+      margin: 0;
+      color: #20251f;
+      font-size: 14px;
+      font-weight: 500;
       line-height: 1.2;
     }
   }
@@ -224,16 +240,16 @@ export default {
   &__amount {
     display: flex;
     align-items: center;
-    gap: .4rem;
-    color: #6ab654;
-    font-size: 20px;
+    gap: 4px;
+    color: #20251f;
+    font-size: 18px;
     font-weight: 700;
     line-height: 1;
 
     img {
-      width: 18px;
-      height: 19px;
-      margin-top: .5rem;
+      width: 16px;
+      height: 18px;
+      margin-top: 0;
     }
   }
 
@@ -241,33 +257,41 @@ export default {
     display: flex;
     flex-direction: column;
     align-items: flex-end;
-    justify-content: space-between;
-    gap: 10px;
+    justify-content: center;
+    gap: 6px;
+    grid-column: 2;
+    grid-row: 1;
   }
 
   &__status {
-    min-width: 62px;
-    height: 20px;
+    min-width: 58px;
+    height: 18px;
     border-radius: 100px;
     background: #6ab654;
     color: #ffffff;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 10px;
+    font-size: 8px;
     font-weight: 700;
   }
 
   &__button {
-    min-width: 90px;
-    height: 28px;
+    min-width: 58px;
+    height: 18px;
     border: 0;
     border-radius: 100px;
     background: #6ab654;
     color: #ffffff;
-    font-size: 11px;
+    font-size: 8px;
     font-weight: 700;
     cursor: pointer;
+  }
+
+  &--preview {
+    .gift-card__button {
+      cursor: default;
+    }
   }
 
   &__owned-actions {
@@ -275,13 +299,13 @@ export default {
     align-items: center;
     flex-wrap: wrap;
     justify-content: flex-end;
-    gap: 8px;
+    gap: 5px;
     color: #9fb3bd;
-    font-size: 11px;
+    font-size: 9px;
 
     button {
-      width: 24px;
-      height: 24px;
+      width: 20px;
+      height: 20px;
       border: 0;
       border-radius: 6px;
       background: rgba(106, 182, 84, 0.16);
@@ -297,8 +321,8 @@ export default {
       }
 
       img {
-        width: 15px;
-        height: 15px;
+        width: 13px;
+        height: 13px;
       }
     }
   }

@@ -1,21 +1,99 @@
 <template>
   <main class="gift-card-payment-methods">
     <section class="payment-method-section">
-      <article class="gift-card-summary">
-        <img class="gift-card-summary__image" :src="giftCard.BANNER_IMAGE" alt="">
-        <div class="gift-card-summary__content">
-          <span>{{ $t("gift-card") }}</span>
-          <h2>{{ $t(giftCard.NAME) }}</h2>
-          <div class="gift-card-summary__amount">
-            <img src="../../assets/images/pharmacy/riyal-green.svg" alt="SAR">
-            <strong>{{ giftCard.AMOUNT }}</strong>
+      <div class="gift-card-preview">
+        <GiftCard :giftCard="giftCard" preview />
+      </div>
+
+      <section class="wallet-section" v-if="userWalletAmount > 0">
+        <div class="heading">
+          <span>{{ $t("wallet") }}</span>
+        </div>
+        <div class="wallet-usage-part w200">
+          <div class="upper-section">
+            <div class="radio-field">
+              <div class="radio">
+                <input
+                  id="use-wallet"
+                  type="radio"
+                  :checked="walletMode === 'full' || walletMode === 'partial'"
+                  @change="walletMode = 'full'"
+                />
+              </div>
+              <label for="use-wallet">{{ $t("use-wallet") }}</label>
+            </div>
+            <div class="radio-field">
+              <div class="radio">
+                <input
+                  id="without-wallet"
+                  type="radio"
+                  :checked="walletMode === ''"
+                  @change="walletMode = ''"
+                />
+              </div>
+              <label for="without-wallet">{{ $t("without-wallet") }}</label>
+            </div>
+          </div>
+          <div class="payment-type">
+            <div class="left-part">
+              <div class="radio-field">
+                <div class="radio">
+                  <input
+                    id="use-full-amount"
+                    type="radio"
+                    name="wallet-payment-subtype"
+                    :checked="walletMode === 'full'"
+                    :disabled="walletMode === ''"
+                    @change="walletMode = 'full'"
+                  />
+                </div>
+                <label for="use-full-amount" class="w300" :class="{ disabled: walletMode === '' }">
+                  {{ $t("use-full-amount") }}
+                </label>
+              </div>
+            </div>
+            <div class="right-part">
+              <div class="total-amount w500">
+                <span dir="ltr">
+                  <img src="../../assets/images/pharmacy/riyal-green.svg" alt="SAR" />
+                  {{ userWalletAmount }}
+                </span>
+              </div>
+              <div class="radio-field">
+                <div class="radio">
+                  <input
+                    id="use-partial"
+                    type="radio"
+                    name="wallet-payment-subtype"
+                    :checked="walletMode === 'partial'"
+                    :disabled="walletMode === ''"
+                    @change="walletMode = 'partial'"
+                  />
+                </div>
+                <label for="use-partial" class="w300" :class="{ disabled: walletMode === '' }">
+                  {{ $t("use-partial") }}
+                </label>
+              </div>
+            </div>
+          </div>
+          <div class="wallet-field" v-if="walletMode === 'partial'">
+            <div class="field-container">
+              <div class="field-part">
+                <input
+                  type="number"
+                  min="0"
+                  :max="maxWalletPayableAmount"
+                  v-model.number="customWalletAmount"
+                />
+              </div>
+            </div>
           </div>
         </div>
-      </article>
+      </section>
 
-      <h1>{{ $t("select-payment-method") }}</h1>
+      <h1 v-if="remainingAmountToPay > 0">{{ $t("select-payment-method") }}</h1>
 
-      <div class="methods-wrapper">
+      <div class="methods-wrapper" v-if="remainingAmountToPay > 0">
         <template v-if="paymentMethods.length">
           <button class="particular-method" type="button" v-for="paymentMethod of paymentMethods"
             :key="paymentMethod.value" :class="{ active: selectedPaymentMethod === paymentMethod.value }"
@@ -37,7 +115,54 @@
         </template>
       </div>
 
-      <template v-if="paymentMethods.length">
+      <template v-if="remainingAmountToPay > 0 && giftCardAmount">
+        <TabbyCard :price="giftCardAmount" :currency="'SAR'" :lang="$i18n.locale" />
+      </template>
+
+      <section class="payment-summary">
+        <div class="heading">
+          <span>{{ $t("Order Summary") }}</span>
+        </div>
+        <div class="summary-items w200">
+          <div class="particular-summary-item">
+            <div class="item-name">
+              <span>{{ $t("gift-card") }}</span>
+            </div>
+            <div class="item-amount">
+              <span>{{ formatProductPrice(giftCardAmount) }}</span>
+            </div>
+          </div>
+          <div class="particular-summary-item" v-if="walletAmountToPay">
+            <div class="item-name">
+              <span>{{ $t("payingByWallet") }}</span>
+            </div>
+            <div class="item-amount">
+              <span>{{ formatProductPrice(walletAmountToPay) }}</span>
+            </div>
+          </div>
+          <div class="particular-summary-item" v-if="walletAmountToPay">
+            <div class="item-name">
+              <span>{{ $t("remainingAmount") }}</span>
+            </div>
+            <div class="item-amount">
+              <span>{{ formatProductPrice(remainingAmountToPay) }}</span>
+            </div>
+          </div>
+          <div class="total-amount w500">
+            <div class="title">
+              <span>{{ $t("total") }}</span>
+            </div>
+            <div class="amount">
+              <span dir="ltr">
+                <img src="../../assets/images/pharmacy/Riyal_white.svg" alt="">
+                {{ formatProductPrice(giftCardAmount) }}
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <template v-if="paymentMethods.length || remainingAmountToPay === 0">
         <label class="conditions-section">
           <input type="checkbox" v-model="acceptPolicy">
           <span>
@@ -52,24 +177,57 @@
         </button>
       </template>
 
-
-
     </section>
   </main>
 </template>
 
 <script>
-import { EPharmacyService } from '../../services';
+import { EPharmacyService, userService } from '../../services';
+import GiftCard from '../../components/pharmacy/gift-card.vue';
+import TabbyCard from "../../components/pharmacy/tabby-card.vue";
 
 export default {
   name: "gift-card-payment-methods",
+  components: {
+    GiftCard,
+    TabbyCard,
+  },
   data() {
     return {
       selectedPaymentMethod: "",
       acceptPolicy: false,
       paymentMethods: [],
-      giftCard: {}
+      giftCard: {},
+      eGiftPayload: null,
+      userWalletAmount: 0,
+      walletMode: "",
+      customWalletAmount: 0,
     };
+  },
+  computed: {
+    isEGiftPurchase() {
+      return this.$route.query.eGift && this.eGiftPayload;
+    },
+    giftCardAmount() {
+      return +(this.giftCard.AMOUNT || this.giftCard.amount || 0);
+    },
+    maxWalletPayableAmount() {
+      return Math.min(+this.userWalletAmount || 0, this.giftCardAmount);
+    },
+    walletAmountToPay() {
+      if (this.walletMode === "full") {
+        return this.maxWalletPayableAmount;
+      }
+
+      if (this.walletMode === "partial") {
+        return Math.min(+(this.customWalletAmount || 0), this.maxWalletPayableAmount);
+      }
+
+      return 0;
+    },
+    remainingAmountToPay() {
+      return Math.max(this.giftCardAmount - this.walletAmountToPay, 0);
+    },
   },
   methods: {
     goToReturnPolicy() {
@@ -88,7 +246,7 @@ export default {
             },
             {
               icon: require("../../assets/images/pharmacy/tabby.png"),
-              name: "tabby",
+              name: "payLaterWithTabby",
               value: "tabby",
             },
             {
@@ -104,39 +262,211 @@ export default {
         }
       })
     },
+    getUserWalletAmount() {
+      if (!userService.isAuthenticatedUser()) return;
+
+      userService.getUserWalletAmount().then((resp) => {
+        const { status, data = {} } = resp.data || {};
+        if (status) {
+          this.userWalletAmount = +data.wallet_balance || 0;
+        }
+      })
+    },
+    isWalletAmountValid() {
+      if (this.walletMode !== "partial") return true;
+
+      if (!this.customWalletAmount || +this.customWalletAmount <= 0) {
+        this.warningToast(this.$t("selectWalletAmount"));
+        return false;
+      }
+
+      if (+this.customWalletAmount > +this.userWalletAmount) {
+        this.warningToast(this.$t("providedAmountLessThanWalletAmount"));
+        return false;
+      }
+
+      if (+this.customWalletAmount > this.giftCardAmount) {
+        this.warningToast(this.$t("walletAmountCannotBeMoreThanOrder"));
+        return false;
+      }
+
+      return true;
+    },
     handleCheckout() {
       if (!this.acceptPolicy) {
         this.warningToast(this.$t("acceptThePolicyToCheckout"));
+      } else if (!this.isWalletAmountValid()) {
+        return;
+      } else if (this.remainingAmountToPay === 0) {
+        this.purchaseDigitalGiftCard();
+      } else if (!this.selectedPaymentMethod) {
+        this.warningToast(this.$t("pleaseSelectPaymentMethodToProceed"));
       } else {
-        if (!this.selectedPaymentMethod) {
-          this.warningToast(this.$t("pleaseSelectPaymentMethodToProceed"));
-        } else {
-          this.purchaseDigitalGiftCard();
-        }
+        this.purchaseDigitalGiftCard();
       }
     },
     onSelectPaymentMethod(paymentMethod) {
       this.selectedPaymentMethod = paymentMethod.value;
     },
+    getPurchasePaymentMethod() {
+      return this.remainingAmountToPay === 0 ? "wallet" : this.selectedPaymentMethod;
+    },
+    appendWalletAmountToPayload(payload) {
+      if (this.remainingAmountToPay === 0) return;
+      payload.wallet_amount = this.walletAmountToPay || 0;
+    },
+    appendWalletAmountToFormData(formData) {
+      if (this.remainingAmountToPay === 0) return;
+      formData.append("wallet_amount", this.walletAmountToPay || 0);
+    },
+    getTabbyCheckoutUrl(data = {}) {
+      const urls = data && data.urls ? data.urls : {};
+      const configuration = urls.configuration || data.configuration;
+      const availableProducts = configuration && configuration.available_products;
+      const installments = availableProducts && availableProducts.installments;
+
+      if (installments && installments.length > 0 && installments[0].web_url) {
+        return installments[0].web_url;
+      }
+
+      return urls.web_url || "";
+    },
+    clearSendGiftCardCache() {
+      sessionStorage.removeItem("sendGiftCardPayload");
+      sessionStorage.removeItem("sendGiftCardDraft");
+    },
+    handleGiftCardPurchaseSuccess(data = {}, message = "") {
+      this.clearSendGiftCardCache();
+
+      const paymentMethod = data && data.payment_method ? data.payment_method : this.getPurchasePaymentMethod();
+      const tabbyCheckoutUrl = paymentMethod === "tabby" ? this.getTabbyCheckoutUrl(data) : "";
+      const checkoutUrl = data && data.urls ? data.urls.checkout_url : "";
+
+      if (tabbyCheckoutUrl) {
+        window.location.href = tabbyCheckoutUrl;
+        return;
+      }
+
+      if (checkoutUrl) {
+        window.location.href = checkoutUrl;
+        return;
+      }
+
+      this.successToast(message || this.$t("giftCardPurchasedSuccessfully"));
+      this.navigateTo("Gift Cards Listing");
+    },
     purchaseDigitalGiftCard() {
+      if (this.isEGiftPurchase) {
+        this.purchaseEGiftCard();
+        return;
+      }
+
       const body = {
         giftCardId: +this.giftCard.ID,
-        payment_method: this.selectedPaymentMethod
+        payment_method: this.getPurchasePaymentMethod(),
+        
+        // Pass customization parameters if they exist in query
+        amount: this.giftCard.AMOUNT ? +this.giftCard.AMOUNT : undefined,
+        sender_name: this.giftCard.senderName || undefined,
+        sender_phone: this.giftCard.senderPhone || undefined,
+        sender_email: this.giftCard.senderEmail || undefined,
+        recipient_name: this.giftCard.recipientName || undefined,
+        recipient_phone: this.giftCard.recipientPhone || undefined,
+        message: this.giftCard.personalMessage || undefined,
+        delivery_date: this.giftCard.deliveryDate || undefined,
+        delivery_mode: this.giftCard.deliveryMode || undefined,
+        
+        // Custom card designs
+        selected_template: this.giftCard.selectedTemplate || undefined,
+        selected_color: this.giftCard.selectedColor || undefined,
+        uploaded_image: this.giftCard.uploadedImage || undefined,
+        card_message: this.giftCard.cardMessage || undefined,
+        price_id: this.giftCard.priceId ? +this.giftCard.priceId : undefined,
       }
+      this.appendWalletAmountToPayload(body);
       EPharmacyService.purchaseDigitalGiftCard(body).then((resp) => {
         const { status, data, message = '' } = resp.data;
         if (status) {
-          const { urls: { checkout_url } } = data;
-          if (checkout_url) {
-            window.location.href = checkout_url;
-          }
+          this.handleGiftCardPurchaseSuccess(data, message);
+        } else {
+          this.failureToast(message || this.$t("somethingWentWrong"));
         }
+      }).catch((error) => {
+        this.failureToast(this.getApiErrorMessage(error) || this.$t("somethingWentWrong"));
       })
-    }
+    },
+    purchaseEGiftCard() {
+      const formData = new FormData();
+      const payload = this.eGiftPayload;
+
+      formData.append("AMOUNT", payload.AMOUNT);
+      formData.append("SENDER_NAME", payload.SENDER_NAME);
+      formData.append("SENDER_PHONE_NUMBER", this.getPhoneNumberWithCountryCode(payload.SENDER_PHONE_NUMBER));
+      formData.append("SENDER_EMAIL", payload.SENDER_EMAIL);
+      formData.append("RECIPIENT_NAME", payload.RECIPIENT_NAME);
+      formData.append("RECIPIENT_PHONE_NUMBER", this.getPhoneNumberWithCountryCode(payload.RECIPIENT_PHONE_NUMBER));
+      formData.append("PERSONAL_MESSAGE", payload.PERSONAL_MESSAGE);
+      formData.append("DELIVERY_DATE", payload.DELIVERY_DATE);
+      formData.append("payment_method", this.getPurchasePaymentMethod());
+      this.appendWalletAmountToFormData(formData);
+
+      if (payload.DESIGN_IMAGE) {
+        formData.append("DESIGN_IMAGE", this.dataUrlToFile(payload.DESIGN_IMAGE, "gift-card-design.png"));
+      }
+
+      EPharmacyService.purchaseEGiftCard(formData).then((resp) => {
+        const { status, data, message = "" } = resp.data || {};
+        if (status) {
+          this.handleGiftCardPurchaseSuccess(data, message);
+        } else {
+          this.failureToast(message || this.$t("somethingWentWrong"));
+        }
+      }).catch((error) => {
+        this.failureToast(this.getApiErrorMessage(error) || this.$t("somethingWentWrong"));
+      });
+    },
+    dataUrlToFile(dataUrl, filename) {
+      const arr = dataUrl.split(",");
+      const mime = (arr[0].match(/:(.*?);/) || [])[1] || "image/png";
+      const binaryString = atob(arr[1]);
+      const bytes = new Uint8Array(binaryString.length);
+
+      for (let i = 0; i < binaryString.length; i++) {
+        bytes[i] = binaryString.charCodeAt(i);
+      }
+
+      return new File([bytes], filename, { type: mime });
+    },
+    getPhoneNumberWithCountryCode(phoneNumber) {
+      const digits = (phoneNumber || "").replace(/\D/g, "");
+
+      if (digits.indexOf("966") === 0) {
+        return `+${digits}`;
+      }
+
+      return `+966${digits}`;
+    },
+    getApiErrorMessage(error) {
+      return error && error.response && error.response.data && error.response.data.message;
+    },
   },
   mounted() {
-    this.giftCard = this.$route.query;
+    if (this.$route.query.eGift) {
+      this.eGiftPayload = JSON.parse(sessionStorage.getItem("sendGiftCardPayload") || "null");
+      if (!this.eGiftPayload) {
+        this.navigateTo("Gift Cards Listing");
+        return;
+      }
+      this.giftCard = {
+        NAME: this.eGiftPayload.NAME,
+        AMOUNT: this.eGiftPayload.AMOUNT,
+        BANNER_IMAGE: this.eGiftPayload.BANNER_IMAGE,
+      };
+    } else {
+      this.giftCard = this.$route.query;
+    }
     this.getPaymentMethods();
+    this.getUserWalletAmount();
   }
 };
 </script>
@@ -182,63 +512,185 @@ export default {
   }
 }
 
-.gift-card-summary {
+.gift-card-preview {
   width: 100%;
-  min-height: 150px;
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
-  background: #ffffff;
-  box-shadow: 0 14px 26px rgba(30, 68, 92, 0.1);
-  padding: 1rem;
-  display: grid;
-  grid-template-columns: 260px 1fr;
-  gap: 1.5rem;
-  align-items: center;
+  max-width: 320px;
+}
 
-  &__image {
-    width: 100%;
-    height: 120px;
-    border-radius: 8px;
-    object-fit: cover;
-    display: block;
+.wallet-section {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 1em;
+
+  .heading {
+    font-size: 20px;
+    font-weight: 400;
+    color: #1e445c;
   }
 
-  &__content {
+  .wallet-usage-part {
+    width: 100%;
     display: flex;
     flex-direction: column;
-    gap: 0.6rem;
+    gap: 1em;
 
-    span {
-      color: #6ab654;
-      font-size: 13px;
-      font-weight: 700;
-      text-transform: uppercase;
+    .upper-section {
+      width: 100%;
+      display: flex;
+      gap: 2em;
     }
 
-    h2 {
-      margin: 0;
-      color: #1e445c;
-      font-size: 24px;
-      font-weight: 700;
-      line-height: 1.2;
+    .radio-field {
+      display: flex;
+      gap: 1em;
+      align-items: center;
+
+      .radio {
+        input[type="radio"] {
+          width: 20px;
+          height: 20px;
+          opacity: 1 !important;
+          accent-color: var(--theme-default-accent-color);
+          outline: none;
+          border: none;
+        }
+      }
+
+      label {
+        font-size: 16px;
+        font-weight: 400;
+        color: black;
+
+        &.disabled {
+          opacity: 0.5;
+        }
+      }
+    }
+
+    .payment-type {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1em;
+
+      .right-part {
+        display: flex;
+        gap: 2em;
+        align-items: center;
+
+        .total-amount {
+          color: var(--theme-default);
+          font-weight: 400;
+          font-size: 16px;
+          padding-bottom: 0.5em;
+
+          span {
+            direction: ltr !important;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+
+            img {
+              width: 18px;
+              height: 20px;
+              object-fit: contain;
+            }
+          }
+        }
+      }
     }
   }
 
-  &__amount {
+  .wallet-field {
+    width: 100%;
     display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    color: #6ab654;
+    flex-direction: column;
+    gap: 1em;
 
-    img {
-      width: 24px;
-      height: 26px;
+    .field-container {
+      width: 100%;
+      display: flex;
+
+      .field-part {
+        width: 100%;
+        height: 45px;
+        border: 1px solid #e2e8f0;
+        border-start-start-radius: 6px;
+        border-end-start-radius: 6px;
+        padding: 0.1em 0.1em 0.1em 1em;
+
+        input {
+          border: none;
+          outline: none;
+          width: 100%;
+          height: 100%;
+        }
+      }
+    }
+  }
+}
+
+.payment-summary {
+  border: 1px solid #6ab654;
+  border-radius: 9px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+
+  .heading {
+    font-size: 20px;
+    font-weight: 400;
+    color: #ffffff;
+    background-color: #1e445c;
+    border-radius: 9px 9px 0 0;
+    padding: 10px 15px 10px 25px;
+  }
+
+  .summary-items {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+
+    .particular-summary-item {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      font-size: 16px;
+      font-weight: 400;
+      color: #1c1c27;
+      padding: 10px 15px 10px 25px;
     }
 
-    strong {
-      font-size: 32px;
-      font-weight: 700;
-      line-height: 1;
+    .total-amount {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      color: #ffffff;
+      background-color: #6ab654;
+      font-size: 16px;
+      font-weight: bold;
+      border-radius: 0 0 9px 9px;
+      padding: 10px 15px 10px 25px;
+
+      .amount {
+        span {
+          display: inline-flex;
+          align-items: center;
+          gap: 0.35rem;
+        }
+
+        img {
+          width: 16px;
+          height: 18px;
+          object-fit: contain;
+        }
+      }
     }
   }
 }
@@ -354,18 +806,8 @@ export default {
 }
 
 @media screen and (max-width: 520px) {
-  .gift-card-summary {
-    grid-template-columns: 1fr;
-
-    &__image {
-      height: 110px;
-    }
-
-    &__content {
-      h2 {
-        font-size: 20px;
-      }
-    }
+  .gift-card-preview {
+    max-width: 100%;
   }
 
   .particular-method {

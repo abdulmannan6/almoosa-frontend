@@ -167,6 +167,7 @@
 <script>
 import { mapActions, mapGetters } from "vuex";
 import { EPharmacyService, userService } from "../../services";
+import { ORDER_FLOWS } from '../../constants/epharmacy.js'
 import {
   COUPON_LIMIT_TYPES,
   OFFER_TYPES,
@@ -409,6 +410,7 @@ export default {
       const personalizeBody = this.getPersonalizeBody();
       console.log(personalizeBody, 'personalize body');
       const body = { PRODUCT_ID, QUANTITY: this.product.CART_COUNT, ...personalizeBody };
+      body['ORDER_FLOW'] = this.isSkinCarePage ? ORDER_FLOWS.SKIN_CHECKUP : ORDER_FLOWS.NORMAL;
       this.isLoading = true;
       const prevProduct = { ...this.product };
       EPharmacyService.addToCart(body).then((resp) => {
@@ -449,6 +451,8 @@ export default {
         query['FREE_PRODUCT_IS_NO_STOCK'] = this.product.FREE_PRODUCT_IS_NO_STOCK;
         if (this.product.OFFER_TYPE === OFFER_TYPES.BUNDLE_DISCOUNT) query['id'] = this.product.COMBO_PRODUCT_ID;
       }
+
+      query['ORDER_FLOW'] = this.isSkinCarePage ? ORDER_FLOWS.SKIN_CHECKUP : ORDER_FLOWS.NORMAL;
 
       if (this.openDetailOnNewTab) {
         const routeData = this.$router.resolve({
@@ -650,6 +654,9 @@ export default {
     isOfferDetailPage() {
       return window.location.pathname === "/pharmacy/offer-detail";
     },
+    isSkinCarePage(){
+      return window.location.pathname === "/pharmacy/skin-care-checkup"
+    },
     couponMinQtyDisplay() {
       // if (!isProductCouponApplicableForListing(this.product)) return null;
       // return getCouponMinProductQuantityForDisplay(this.product);
@@ -663,35 +670,51 @@ export default {
       }
     },
     getRemainingBundles() {
-      let buyProductQuantity = this.product.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY;
-      let freeProductQuantity = this.product.OFFER_PRODUCT_FREE_PRODUCT_QUANTITY;
-      let buyStockQuantity = this.product.STOCK_QUANTITY;
-      let freeStockQuantity = this.product.FREE_PRODUCT_STOCK_QUANTITY;
-      let count = 0;
+      const buyQty = Number(this.product.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY || 0);
+      const freeQty = Number(this.product.OFFER_PRODUCT_FREE_PRODUCT_QUANTITY || 0);
+
+      const buyStock = Number(this.product.STOCK_QUANTITY || 0);
+      const freeStock = Number(this.product.FREE_PRODUCT_STOCK_QUANTITY || 0);
+
       if (this.areBuyAndFreeProductsSame()) {
-        while (true) {
-          if (buyStockQuantity >= (buyProductQuantity + freeProductQuantity)) {
-            const collectiveQuantity = buyProductQuantity + freeProductQuantity;
-            buyProductQuantity -= collectiveQuantity;
-            freeStockQuantity -= collectiveQuantity;
-            count++;
-          } else {
-            break;
-          }
-        }
-      } else {
-        while (true) {
-          if ((buyStockQuantity >= buyProductQuantity) && (freeStockQuantity >= freeProductQuantity)) {
-            buyStockQuantity -= buyProductQuantity;
-            freeStockQuantity -= freeProductQuantity;
-            count++;
-          } else {
-            break;
-          }
-        }
+        return Math.floor(buyStock / (buyQty + freeQty));
       }
-      return count;
+
+      return Math.min(
+        Math.floor(buyStock / buyQty),
+        Math.floor(freeStock / freeQty)
+      );
     },
+    // getRemainingBundles() {
+    //   let buyProductQuantity = this.product.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY;
+    //   let freeProductQuantity = this.product.OFFER_PRODUCT_FREE_PRODUCT_QUANTITY;
+    //   let buyStockQuantity = this.product.STOCK_QUANTITY;
+    //   let freeStockQuantity = this.product.FREE_PRODUCT_STOCK_QUANTITY;
+    //   let count = 0;
+    //   if (this.areBuyAndFreeProductsSame()) {
+    //     while (true) {
+    //       if (buyStockQuantity >= (buyProductQuantity + freeProductQuantity)) {
+    //         const collectiveQuantity = buyProductQuantity + freeProductQuantity;
+    //         buyProductQuantity -= collectiveQuantity;
+    //         freeStockQuantity -= collectiveQuantity;
+    //         count++;
+    //       } else {
+    //         break;
+    //       }
+    //     }
+    //   } else {
+    //     while (true) {
+    //       if ((buyStockQuantity >= buyProductQuantity) && (freeStockQuantity >= freeProductQuantity)) {
+    //         buyStockQuantity -= buyProductQuantity;
+    //         freeStockQuantity -= freeProductQuantity;
+    //         count++;
+    //       } else {
+    //         break;
+    //       }
+    //     }
+    //   }
+    //   return count;
+    // },
     offerTitle() {
       if (this.product.OFFER_TYPE === OFFER_TYPES.FLAT_DISCOUNT) {
         if (this.product.OFFER_DISCOUNT_TYPE === 'percentage') {

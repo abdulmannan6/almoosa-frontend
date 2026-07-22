@@ -150,7 +150,7 @@
                 <div class="section-header">
                     <div class="header-left">
                         <span>
-                            {{ $t('gift-card') }}
+                            {{ $t('gift-cards') }}
                         </span>
                     </div>
                     <div class="header-right w200">
@@ -165,18 +165,35 @@
                             ? `translateX(${giftCardCurrentIndex * giftCardSlideWidthWithGap}%)`
                             : `translateX(-${giftCardCurrentIndex * giftCardSlideWidthWithGap}%)`
                     }">
+                        <button class="gift-card-slide gift-card-slide--send" type="button" @click="goToSendGiftCard">
+                            <span class="gift-card-send-icon">
+                                <img src="../../assets/images/pharmacy/gift-card-round.svg" alt="">
+                            </span>
+                            <span class="gift-card-send-copy">
+                                <strong>{{ $t('send-gift-card') }}</strong>
+                                <small>{{ $t('design-your-own-personalized-card') }}</small>
+                            </span>
+                        </button>
                         <div class="gift-card-slide" v-for="(giftCard, index) in giftCards" :key="index">
-                            <img :src="giftCard.BANNER_IMAGE" alt="">
+                            <div class="gift-card-slide__banner">
+                                <img :src="giftCard.BANNER_IMAGE" alt="">
+                            </div>
                             <div class="gift-card-slide__content">
                                 <h3>{{ $t(giftCard.NAME) }}</h3>
                                 <div class="gift-card-slide__amount">
                                     <img src="../../assets/images/pharmacy/riyal-green.svg" alt="SAR">
                                     <span>{{ giftCard.AMOUNT }}</span>
                                 </div>
-                                <button type="button" @click="goToPurchaseGiftCard(giftCard)">{{ $t('buy-now') }}</button>
+                                <button type="button" @click.stop="goToPurchaseGiftCard(giftCard)">{{ $t('buy-now')
+                                }}</button>
                             </div>
                         </div>
                     </div>
+                </div>
+                <div class="gift-card-slider-dots" v-if="giftCardDotCount > 1">
+                    <button type="button" v-for="dot in giftCardDotCount" :key="dot"
+                        :class="{ active: giftCardCurrentIndex === dot - 1 }"
+                        @click="giftCardCurrentIndex = dot - 1"></button>
                 </div>
             </div>
             <div class="section symptoms-section" v-if="symptoms.length">
@@ -256,7 +273,7 @@ export default {
             intervalId: null,
             giftCardIntervalId: null,
             slideWidthWithGap: 94,
-            giftCardSlideWidthWithGap: 73,
+            giftCardSlideWidthWithGap: 26.5,
             symptoms: [],
             categories: [],
             brands: [],
@@ -285,6 +302,9 @@ export default {
             const id = item.ID;
             this.$router.push({ name: 'Categorized Products', query: { title_en, title_ar, id, type } })
         },
+        goToSendGiftCard() {
+            this.$router.push({ name: ROUTE_NAMES.SEND_GIFT_CARD });
+        },
         handleCloseConsultDialog() {
             this.openConsultDoctorDialog = false;
         },
@@ -292,7 +312,7 @@ export default {
             if (userService.isAuthenticatedUser()) {
                 this.openConsultDoctorDialog = true;
             } else {
-                this.toggleAuthDialog();
+                this.toggleAuthDialog('Pharmacy Dashboard');
             }
         },
         goToOffersListing() {
@@ -437,14 +457,19 @@ export default {
         },
         startGiftCardSlider() {
             this.giftCardIntervalId = setInterval(() => {
-                this.giftCardCurrentIndex = (this.giftCardCurrentIndex + 1) % this.giftCards.length;
+                this.giftCardCurrentIndex = (this.giftCardCurrentIndex + 1) % this.giftCardDotCount;
             }, 3000);
         },
-        goToPurchaseGiftCard(giftCard){
-            this.$router.push({
-                name: ROUTE_NAMES.GIFT_CARD_PAYMENT_METHODS,
-                query: giftCard
-            })
+        goToPurchaseGiftCard(giftCard) {
+            if (userService.isAuthenticatedUser()) {
+                this.$router.push({
+                    name: ROUTE_NAMES.GIFT_CARD_PAYMENT_METHODS,
+                    query: giftCard
+                })
+            } else {
+                const query = { ...giftCard };
+                this.toggleAuthDialog(ROUTE_NAMES.GIFT_CARD_PAYMENT_METHODS, query);
+            }
         },
         async getBannersData() {
             Promise.all([this.getOffers(), this.getAnnouncements()]).then(([offers, announcements]) => {
@@ -515,6 +540,9 @@ export default {
         ...mapState('pharmacy', ['openAuthDialog']),
         isRTL() {
             return this.$i18n.locale === 'ar';
+        },
+        giftCardDotCount() {
+            return Math.max(this.giftCards.length - 2, 1);
         },
         refreshGroup() {
             return [this.orderMode, this.userLocation, this.deliveryBranch, this.deliveryAddress];
@@ -893,104 +921,115 @@ export default {
         .gift-card-section {
             padding-top: 2em;
 
+            .section-header {
+                margin-bottom: 2rem;
+
+                // .header-left {
+                //     span {
+                //         color: #20251f;
+                //         font-size: 30px;
+                //         font-weight: 700;
+                //     }
+                // }
+
+                // .header-right {
+                //     .view-all {
+                //         color: #55a844;
+                //         font-size: 14px;
+                //         font-weight: 700;
+
+                //         &::after {
+                //             content: "→";
+                //             margin-inline-start: 0.45rem;
+                //             font-size: 18px;
+                //             line-height: 1;
+                //         }
+                //     }
+                // }
+            }
+
             .gift-card-slider-main {
                 width: 100%;
                 overflow: hidden;
             }
 
+            .section-header {
+                .header-right {
+                    .view-all::after {
+                        content: none;
+                        display: none;
+                    }
+                }
+            }
+
             .gift-card-slider-wrapper {
                 display: flex;
-                gap: 3%;
+                gap: 2rem;
                 transition: transform 0.5s ease-in-out;
             }
 
             .gift-card-slide {
-                flex: 0 0 70%;
-                height: 430px;
-                border-radius: 14px;
+                flex: 0 0 calc((100% - 6rem) / 4);
+                height: 140px;
+                border: 1px solid #6ab654;
+                border-radius: 10px;
                 overflow: hidden;
                 position: relative;
                 cursor: pointer;
-                background: #1e445c;
+                background: #ffffff;
 
                 @media screen and (max-width: 850px) {
-                    flex-basis: 82%;
-                    height: 300px;
-                }
-
-                @media screen and (max-width: 720px) {
-                    height: 250px;
-                }
-
-                @media screen and (max-width: 520px) {
-                    flex-basis: 92%;
+                    flex-basis: calc((100% - 2rem) / 2);
                 }
 
                 @media screen and (max-width: 500px) {
-                    height: 130px;
+                    flex-basis: 86%;
                 }
 
-                >img {
+                &__banner {
                     width: 100%;
-                    height: 100%;
-                    object-fit: cover;
-                    display: block;
+                    height: 93px;
+                    overflow: hidden;
+                    background: #f2f7ee;
+
+                    img {
+                        width: 100%;
+                        height: 100%;
+                        object-fit: cover;
+                        display: block;
+                    }
                 }
 
                 &__content {
-                    position: absolute;
-                    left: 24px;
-                    right: 24px;
-                    bottom: 24px;
-                    min-height: 96px;
-                    border-radius: 12px;
-                    background: rgba(255, 255, 255, 0.74);
+                    min-height: 45px;
+                    background: #ffffff;
                     display: grid;
                     grid-template-columns: 1fr auto;
                     align-items: center;
-                    gap: 8px 20px;
-                    padding: 18px 24px;
-                    backdrop-filter: blur(4px);
-
-                    @media screen and (max-width: 520px) {
-                        left: 12px;
-                        right: 12px;
-                        bottom: 12px;
-                        min-height: 82px;
-                        padding: 14px;
-                    }
+                    gap: 0 0.75rem;
+                    padding: 0.35rem 0.85rem 0.45rem;
 
                     h3 {
                         grid-column: 1;
                         margin: 0;
-                        color: #1e445c;
-                        font-size: 24px;
-                        font-weight: 700;
-                        line-height: 1.1;
-
-                        @media screen and (max-width: 520px) {
-                            font-size: 18px;
-                        }
+                        color: #20251f;
+                        font-size: 14px;
+                        font-weight: 500;
+                        line-height: 1.2;
                     }
 
                     button {
                         grid-column: 2;
                         grid-row: 1 / 3;
-                        min-width: 115px;
-                        height: 38px;
+                        min-width: 58px;
+                        height: 18px;
                         border: 0;
                         border-radius: 100px;
                         background: #6ab654;
                         color: #ffffff;
-                        font-size: 13px;
+                        font-size: 8px;
                         font-weight: 700;
                         cursor: pointer;
-
-                        @media screen and (max-width: 520px) {
-                            min-width: 90px;
-                            height: 32px;
-                            font-size: 11px;
-                        }
                     }
                 }
 
@@ -998,24 +1037,88 @@ export default {
                     grid-column: 1;
                     display: flex;
                     align-items: center;
-                    gap: 8px;
-                    color: #6ab654;
-                    font-size: 34px;
+                    gap: 4px;
+                    color: #20251f;
+                    font-size: 18px;
                     font-weight: 700;
                     line-height: 1;
 
-                    @media screen and (max-width: 520px) {
-                        font-size: 24px;
+                    img {
+                        width: 16px;
+                        height: 18px;
+                    }
+                }
+
+                &--send {
+                    border: 2px solid #6ab654;
+                    padding: 0 0.85rem;
+                    display: flex;
+                    align-items: center;
+                    gap: 0.75rem;
+                    text-align: start;
+
+                    .gift-card-send-icon {
+                        width: 82px;
+                        height: 82px;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        flex: 0 0 auto;
+
+                        img {
+                            width: 100%;
+                            height: 100%;
+                            object-fit: contain;
+                        }
                     }
 
-                    img {
-                        width: 26px;
-                        height: 28px;
+                    .gift-card-send-copy {
+                        display: flex;
+                        flex-direction: column;
+                        align-items: flex-start;
+                        gap: 0.2rem;
+                        min-width: 0;
 
-                        @media screen and (max-width: 520px) {
-                            width: 20px;
-                            height: 22px;
+                        strong {
+                            border: 1px solid #6ab654;
+                            border-radius: 3px;
+                            padding: 0.15rem 0.45rem;
+                            color: #20251f;
+                            font-size: 18px;
+                            font-weight: 700;
+                            line-height: 1.15;
                         }
+
+                        small {
+                            color: #20251f;
+                            font-size: 11px;
+                            font-weight: 400;
+                            line-height: 1.25;
+                        }
+                    }
+                }
+            }
+
+            .gift-card-slider-dots {
+                margin-top: 1.8rem;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 0.5rem;
+
+                button {
+                    width: 8px;
+                    height: 8px;
+                    border: 0;
+                    border-radius: 50%;
+                    background: #c9d1c3;
+                    padding: 0;
+                    cursor: pointer;
+
+                    &.active {
+                        width: 23px;
+                        border-radius: 20px;
+                        background: #62b34d;
                     }
                 }
             }
@@ -1191,6 +1294,7 @@ export default {
                     grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
                     gap: 1rem;
                     align-items: stretch;
+
                     @media screen and(max-width:444px) {
                         display: flex;
                         justify-content: center;

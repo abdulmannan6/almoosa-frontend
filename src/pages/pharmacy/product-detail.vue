@@ -95,14 +95,14 @@
                 {{ $t("inclVat") }}
               </div>
               <div class="price-wrapper">
-              <div class="price " v-if="shouldShowOfferPrice()">
-                <span dir="ltr"><img src="../../assets/images/pharmacy/riyal-green.svg" /> {{
-                  formatProductPrice(priceWithDiscount) }}</span>
-              </div>
-              <div class="price obselete"
-                v-if="shouldShowOriginalPrice() && (!shouldShowOfferPrice() || formatProductPrice(priceWithoutDiscount) !== formatProductPrice(priceWithDiscount))">
-                {{ formatProductPrice(priceWithoutDiscount) }}
-              </div>
+                <div class="price " v-if="shouldShowOfferPrice()">
+                  <span dir="ltr"><img src="../../assets/images/pharmacy/riyal-green.svg" /> {{
+                    formatProductPrice(priceWithDiscount) }}</span>
+                </div>
+                <div class="price obselete"
+                  v-if="shouldShowOriginalPrice() && (!shouldShowOfferPrice() || formatProductPrice(priceWithoutDiscount) !== formatProductPrice(priceWithDiscount))">
+                  {{ formatProductPrice(priceWithoutDiscount) }}
+                </div>
               </div>
               <div class="price-wrapper" :class="{ 'after-coupon-badge': hasCouponPrice() }">
                 <div class="price" :class="{ black: !isOfferProduct() && !hasCouponPrice() }">
@@ -138,6 +138,9 @@
                 <button @click="handleBuyNow">{{ $t("buy-now") }}</button>
               </div>
             </div>
+            <template v-if="finalPrice">
+              <TabbyCard :price="finalPrice" :currency="'SAR'" :lang="this.$i18n.locale" />
+            </template>
           </div>
         </div>
       </div>
@@ -173,20 +176,18 @@
               </div>
               <div class="answer-part" :ref="`description_${index}`" :class="{ opened: description.isOpened }">
                 <div class="w200">
-                  <span v-if="!description.isExpanded" v-html="getTruncatedText(getDescriptionText(description))"></span>
+                  <span v-if="!description.isExpanded"
+                    v-html="getTruncatedText(getDescriptionText(description))"></span>
                   <span v-else v-html="getLangSpecifiedString(
                     description.answer_en || $t('noContentFound'),
                     description.answer_ar || $t('noContentFound')
                   )"></span>
-                  
+
                   <!-- Debug: Show actual text length -->
                   <!-- {{ getLangSpecifiedString(description.answer_en, description.answer_ar).length }} -->
-                  
-                  <span 
-                    v-if="getDescriptionLength(description) > 200"
-                    class="read-more-toggle" 
-                    @click="toggleDescriptionExpanded(index)"
-                  >
+
+                  <span v-if="getDescriptionLength(description) > 200" class="read-more-toggle"
+                    @click="toggleDescriptionExpanded(index)">
                     {{ description.isExpanded ? $t('readLess') : $t('readMore') }}
                   </span>
                 </div>
@@ -210,7 +211,7 @@
           </div>
 
           <span class="reviews-heading">
-            {{ $t('reviewsVCount', {count: product.PRODUCT_TOTAL_RATINGS}) }}
+            {{ $t('reviewsVCount', { count: product.PRODUCT_TOTAL_RATINGS }) }}
           </span>
         </div>
 
@@ -235,7 +236,7 @@
         </div>
 
         <button class="view-all-btn" @click="handleOpenReviewDialog" v-if="showViewAllReviews">{{ $t('viewAll')
-          }}</button>
+        }}</button>
       </div>
 
       <div class="product-section"
@@ -274,7 +275,8 @@
           <div class="header-left" v-if="frequentlyBoughtTogetherProducts && frequentlyBoughtTogetherProducts.length">
             <span>{{ $t('frequently-bought-together') }}</span>
           </div>
-          <div class="products-wrapper" :class="{ short: frequentlyBoughtTogetherProducts && frequentlyBoughtTogetherProducts.length < 5 }"
+          <div class="products-wrapper"
+            :class="{ short: frequentlyBoughtTogetherProducts && frequentlyBoughtTogetherProducts.length < 5 }"
             v-if="frequentlyBoughtTogetherProducts && frequentlyBoughtTogetherProducts.length">
             <div class="particular-product" v-for="(product, index) of frequentlyBoughtTogetherProducts"
               :key="product.PRODUCT_ID || index">
@@ -321,11 +323,13 @@ import {
   ROUTE_NAMES,
   getCouponMinProductQuantityForDisplay,
   isProductCouponApplicableForListing,
+  ORDER_FLOWS
 } from "../../constants/epharmacy";
 import ShimmerProductCard from "../../components/pharmacy/shimmer-product-card.vue";
 import OfferBranches from "../../components/pharmacy/dialogs/offer-branches.vue";
 import StarRating from 'vue-star-rating'
 import Reviews from "../../components/pharmacy/dialogs/reviews.vue";
+import TabbyCard from "../../components/pharmacy/tabby-card.vue";
 
 export default {
   components: {
@@ -333,7 +337,8 @@ export default {
     ShimmerProductCard,
     OfferBranches,
     StarRating,
-    Reviews
+    Reviews,
+    TabbyCard
   },
   data() {
     return {
@@ -518,7 +523,7 @@ export default {
         if (!this.product.CART_COUNT || this.product.CART_COUNT === 0) {
           this.increaseProductQuantity(true, true);
         } else {
-          this.$router.push({name: ROUTE_NAMES.ADD_TO_CART});
+          this.$router.push({ name: ROUTE_NAMES.ADD_TO_CART });
           // Already has quantity, just go to cart
           // this.goToCartPage(this.product.PRODUCT_ID);
         }
@@ -619,6 +624,8 @@ export default {
           const { PRODUCT_ID } = this.product;
           const personalizeBody = this.getPersonalizeBody();
           const body = { PRODUCT_ID, QUANTITY: this.product.CART_COUNT, ...personalizeBody };
+          console.log(this.isSkinCareFlow, 'is skin care flow');
+          body['ORDER_FLOW'] = this.isSkinCareFlow ? ORDER_FLOWS.SKIN_CHECKUP : ORDER_FLOWS.NORMAL;
           EPharmacyService.addToCart(body).then((resp) => {
             const { status = false, data = {} } = resp.data;
             const { GUEST_ID, CART, count = 0 } = data;
@@ -1039,7 +1046,7 @@ export default {
       // This creates: Original (cut) -> Offer Price (cut) -> Coupon Price (final)
       if (this.hasCouponPrice() && this.isOfferProduct()) {
         return this.product.PRICE_WITH_DISCOUNT !== this.product.PRICE_AFTER_COUPON &&
-               this.product.PRICE_WITH_DISCOUNT !== undefined;
+          this.product.PRICE_WITH_DISCOUNT !== undefined;
       }
       return false;
     }
@@ -1053,13 +1060,16 @@ export default {
         this.frequentlyBoughtTogetherProducts.length > 0
       );
     },
+    isSkinCareFlow(){
+      return this.$route.query.ORDER_FLOW === ORDER_FLOWS.SKIN_CHECKUP
+    },
     showFbtLoadMoreButton() {
       return (
         this.isFbtSeeAllMode &&
         this.fbtPagination.page < this.fbtPagination.totalPages
       );
     },
-      couponMinQtyDisplay() {
+    couponMinQtyDisplay() {
       if (!this.product || !isProductCouponApplicableForListing(this.product)) {
         return null;
       }
@@ -1076,34 +1086,52 @@ export default {
     priceWithoutDiscount() {
       return (this.product.PRICE_WITHOUT_DISCOUNT || 0) * (this.product.CART_COUNT || 1)
     },
+    // getRemainingBundles() {
+    //   let buyProductQuantity = this.product.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY;
+    //   let freeProductQuantity = this.product.OFFER_PRODUCT_FREE_PRODUCT_QUANTITY;
+    //   let buyStockQuantity = this.product.STOCK_QUANTITY;
+    //   let freeStockQuantity = this.product.FREE_PRODUCT_STOCK_QUANTITY;
+    //   let count = 0;
+    //   if (this.areBuyAndFreeProductsSame()) {
+    //     while (true) {
+    //       if (buyStockQuantity >= (buyProductQuantity + freeProductQuantity)) {
+    //         const collectiveQuantity = buyProductQuantity + freeProductQuantity;
+    //         buyProductQuantity -= collectiveQuantity;
+    //         freeStockQuantity -= collectiveQuantity;
+    //         count++;
+    //       } else {
+    //         break;
+    //       }
+    //     }
+    //   } else {
+    //     while (true) {
+    //       if ((buyStockQuantity >= buyProductQuantity) && (freeStockQuantity >= freeProductQuantity)) {
+    //         buyStockQuantity -= buyProductQuantity;
+    //         freeStockQuantity -= freeProductQuantity;
+    //         count++;
+    //       } else {
+    //         break;
+    //       }
+    //     }
+    //   }
+    //   return count;
+    // },
     getRemainingBundles() {
-      let buyProductQuantity = this.product.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY;
-      let freeProductQuantity = this.product.OFFER_PRODUCT_FREE_PRODUCT_QUANTITY;
-      let buyStockQuantity = this.product.STOCK_QUANTITY;
-      let freeStockQuantity = this.product.FREE_PRODUCT_STOCK_QUANTITY;
-      let count = 0;
+      const buyQty = Number(this.product.OFFER_PRODUCT_BUY_PRODUCT_QUANTITY || 0);
+      const freeQty = Number(this.product.OFFER_PRODUCT_FREE_PRODUCT_QUANTITY || 0);
+
+      const buyStock = Number(this.product.STOCK_QUANTITY || 0);
+      const freeStock = Number(this.product.FREE_PRODUCT_STOCK_QUANTITY || 0);
+
       if (this.areBuyAndFreeProductsSame()) {
-        while (true) {
-          if (buyStockQuantity >= (buyProductQuantity + freeProductQuantity)) {
-            const collectiveQuantity = buyProductQuantity + freeProductQuantity;
-            buyProductQuantity -= collectiveQuantity;
-            freeStockQuantity -= collectiveQuantity;
-            count++;
-          } else {
-            break;
-          }
-        }
-      } else {
-        while (true) {
-          if ((buyStockQuantity >= buyProductQuantity) && (freeStockQuantity >= freeProductQuantity)) {
-            buyStockQuantity -= buyProductQuantity;
-            freeStockQuantity -= freeProductQuantity;
-            count++;
-          } else {
-            break;
-          }
-        }
+        return Math.floor(buyStock / (buyQty + freeQty));
       }
+
+      let count = Math.min(
+        Math.floor(buyStock / buyQty),
+        Math.floor(freeStock / freeQty)
+      );
+
       return count;
     },
     displayableDescriptions() {
@@ -1149,6 +1177,17 @@ export default {
     },
     refreshGroup() {
       return [this.orderMode, this.userLocation, this.deliveryBranch, this.deliveryAddress];
+    },
+    finalPrice() {
+      const price = this.formatProductPrice(this.getFinalPrice() * (this.product.CART_COUNT || 1));
+      console.log(price, 'price')
+      console.log(typeof +price, 'typeof price');
+      return +price;
+      // if(this.shouldShowOfferPrice()){
+      //   return this.formatProductPrice(this.priceWithDiscount);
+      // }else if(this.hasCouponPrice()){
+      //   return 
+      // }
     }
   },
   watch: {
@@ -1831,25 +1870,25 @@ export default {
           }
         }
 
-          ul {
-            padding-inline-start: 1.5em;
+        ul {
+          padding-inline-start: 1.5em;
 
-            li {
-              list-style-type: none;
-              position: relative;
-              font-size: 16px;
-              font-weight: 400;
-            }
-
-            li::before {
-              content: "\2022";
-              font-size: 16px;
-              color: var(--theme-secondary);
-              position: absolute;
-              left: -1em;
-            }
+          li {
+            list-style-type: none;
+            position: relative;
+            font-size: 16px;
+            font-weight: 400;
           }
-        
+
+          li::before {
+            content: "\2022";
+            font-size: 16px;
+            color: var(--theme-secondary);
+            position: absolute;
+            left: -1em;
+          }
+        }
+
       }
     }
   }
