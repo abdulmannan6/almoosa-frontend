@@ -64,44 +64,88 @@
       </section>
     </div>
 
-    <section class="gift-card-section" v-if="isAuthenticated && myGiftCards.length">
+    <div class="gift-card-tabs" v-if="showGiftCardTabs">
+      <button
+        type="button"
+        :class="{ active: activeGiftCardTab === 'collection' }"
+        @click="setActiveGiftCardTab('collection')"
+      >
+        <span>{{ $t('gift-card-collection') }}</span>
+      </button>
+      <button
+        type="button"
+        :class="{ active: activeGiftCardTab === 'sent' }"
+        @click="setActiveGiftCardTab('sent')"
+      >
+        <span>{{ $t('sent-gift-cards') }}</span>
+      </button>
+      <button
+        type="button"
+        :class="{ active: activeGiftCardTab === 'received' }"
+        @click="setActiveGiftCardTab('received')"
+      >
+        <span>{{ $t('received-gift-cards') }}</span>
+      </button>
+    </div>
+
+    <section class="gift-card-section" v-if="showAvailableGiftCardsSection">
       <div class="gift-card-section__header">
-        <h2>{{ $t('your-collection') }}</h2>
+        <h2>{{ $t('available-gift-cards') }}</h2>
       </div>
 
-      <div class="gift-card-grid">
-        <template v-for="giftCard of myGiftCards">
-          <template>
-            <GiftCard :key="giftCard.ID || giftCard.CARD_NUMBER" :giftCard="giftCard" @redeemed="handleGiftCardRedeemed" />
-          </template>
-        </template>
-      </div>
-
-      <button class="view-all" type="button" v-if="showMyGiftCardsViewAllBtn" @click="handleViewAllMyGiftCards">{{
-        $t('view-all') }}</button>
-    </section>
-
-    <section class="gift-card-section" v-if="giftCards.length">
-      <div class="gift-card-section__header">
-        <h2>{{ $t('available-gift-card') }}</h2>
-      </div>
-
-      <div class="gift-card-grid">
+      <div class="gift-card-grid" v-if="giftCards.length">
         <template v-for="giftCard of giftCards">
           <template>
             <GiftCard :key="giftCard.ID" :giftCard="giftCard" @redeemed="handleGiftCardRedeemed" />
           </template>
         </template>
       </div>
+      <div class="gift-card-empty-state" v-else>
+        {{ $t('noRecord') }}
+      </div>
 
       <button class="view-all" type="button" v-if="showGiftCardsViewAllBtn" @click="handleViewAllGiftCards">{{
         $t('view-all') }}</button>
     </section>
+
+    <section class="gift-card-section gift-card-section--collection" v-if="showPurchasedGiftCardsSection">
+      <div class="gift-card-section__header" v-if="activeGiftCardTab === 'collection'">
+        <h2>{{ collectionSectionTitle }}</h2>
+      </div>
+
+      <div class="gift-card-grid" :class="{ 'gift-card-grid--tab-content': activeGiftCardTab !== 'collection' }" v-if="myGiftCards.length">
+        <template v-for="giftCard of myGiftCards">
+          <template>
+            <GiftCard
+              :key="giftCard.ID || giftCard.CARD_NUMBER"
+              :giftCard="giftCard"
+              :listingType="activeGiftCardType"
+              @edit-scheduled="openDeliveryDateDialog"
+              @redeemed="handleGiftCardRedeemed"
+            />
+          </template>
+        </template>
+      </div>
+      <div class="gift-card-empty-state" v-else>
+        {{ $t('noRecord') }}
+      </div>
+
+      <button class="view-all" type="button" v-if="showMyGiftCardsViewAllBtn" @click="handleViewAllMyGiftCards">{{
+        $t('view-all') }}</button>
+    </section>
+
+    <GiftCardDeliveryDateDialog
+      v-if="selectedScheduledGiftCard"
+      :giftCard="selectedScheduledGiftCard"
+      @close="selectedScheduledGiftCard = null"
+      @updated="handleGiftCardDeliveryDateUpdated"
+    />
   </main>
 </template>
 
 <script>
 import GiftCard from '../../components/pharmacy/gift-card.vue';
+import GiftCardDeliveryDateDialog from '../../components/pharmacy/dialogs/gift-card-delivery-date-dialog.vue';
 import { ROUTE_NAMES } from '../../constants/epharmacy';
 import { userService } from '../../services';
 import { EPharmacyService } from '../../services/e-pharmacy.service';
@@ -110,6 +154,7 @@ export default {
   name: 'gift-cards-listing',
   components: {
     GiftCard,
+    GiftCardDeliveryDateDialog,
   },
   data() {
     return {
@@ -130,6 +175,8 @@ export default {
       userWalletAmount: 0,
       cardNumber: '',
       isRedeeming: false,
+      activeGiftCardTab: 'collection',
+      selectedScheduledGiftCard: null,
     }
   },
   methods: {
@@ -148,18 +195,35 @@ export default {
     },
     getMyGiftCards(viewAll = false) {
       if (viewAll) this.myGiftCards = [];
-      const query = `?page=${this.myGiftCardsFilters.page}&perPage=${this.myGiftCardsFilters.limit}`;
+      const query = `?page=${this.myGiftCardsFilters.page}&perPage=${this.myGiftCardsFilters.limit}&type=${this.activeGiftCardType}`;
       EPharmacyService.getMyGiftCards(query).then((resp) => {
         const { status, data } = resp.data;
         if (status) {
           const { items = [], totalPages, total_records } = data;
           this.myGiftCards = items.map((giftCard => {
+            const card = giftCard.GIFT_CARD || giftCard;
+            const bannerImage = card.BANNER_IMAGE
+              || giftCard.DESIGN_URL
+              || giftCard.DESIGN_IMAGE
+              || giftCard.DESIGN_IMAGE_URL
+              || giftCard.design_image;
             return {
               ...giftCard,
-              ...giftCard.GIFT_CARD,
-              BANNER_IMAGE: this.getPharmacyImageUrl(giftCard.GIFT_CARD.BANNER_IMAGE),
+              ...card,
+              PURCHASED_GIFT_CARD_ID: giftCard.ID,
+              GIFT_CARD_ID: giftCard.GIFT_CARD_ID || giftCard.GIFTT_CARD_ID || card.ID,
+              BANNER_IMAGE: bannerImage ? this.getPharmacyImageUrl(bannerImage) : '',
               CARD_NUMBER: giftCard.CARD_NUMBER,
               SERIAL_NUMBER: giftCard.SERIAL_NUMBER,
+              STATUS: giftCard.STATUS,
+              DELIVERY_DATE: giftCard.DELIVERY_DATE,
+              DELIVERY_SMS_SENT_AT: giftCard.DELIVERY_SMS_SENT_AT,
+              SENDER_NAME: giftCard.SENDER_NAME,
+              SENDER_PHONE_NUMBER: giftCard.SENDER_PHONE_NUMBER,
+              SENDER_EMAIL: giftCard.SENDER_EMAIL,
+              RECIPIENT_NAME: giftCard.RECIPIENT_NAME,
+              RECIPIENT_PHONE_NUMBER: giftCard.RECIPIENT_PHONE_NUMBER,
+              PERSONAL_MESSAGE: giftCard.PERSONAL_MESSAGE,
             }
           }));
           this.myGiftCardsFilters.totalPages = totalPages;
@@ -169,6 +233,16 @@ export default {
     },
     handleViewAllMyGiftCards() {
       this.myGiftCardsFilters.limit = this.myGiftCardsFilters.total_records;
+      this.getMyGiftCards(true);
+    },
+    setActiveGiftCardTab(tab) {
+      if (this.activeGiftCardTab === tab) return;
+
+      this.activeGiftCardTab = tab;
+      this.myGiftCardsFilters.page = 1;
+      this.myGiftCardsFilters.limit = 10;
+      this.myGiftCardsFilters.totalPages = 0;
+      this.myGiftCardsFilters.total_records = 0;
       this.getMyGiftCards(true);
     },
     handleViewAllGiftCards() {
@@ -189,6 +263,13 @@ export default {
     handleGiftCardRedeemed() {
       this.getUserWalletAmount();
       this.getMyGiftCards();
+    },
+    openDeliveryDateDialog(giftCard) {
+      this.selectedScheduledGiftCard = giftCard;
+    },
+    handleGiftCardDeliveryDateUpdated() {
+      this.selectedScheduledGiftCard = null;
+      this.getMyGiftCards(true);
     },
     redeemGiftCard() {
       const giftCardCode = (this.cardNumber || '').trim();
@@ -223,16 +304,36 @@ export default {
     isAuthenticated() {
       return userService.isAuthenticatedUser();
     },
+    showGiftCardTabs() {
+      return this.isAuthenticated;
+    },
+    showAvailableGiftCardsSection() {
+      return !this.isAuthenticated || this.activeGiftCardTab === 'collection';
+    },
+    showPurchasedGiftCardsSection() {
+      return this.isAuthenticated;
+    },
     showMyGiftCardsViewAllBtn() {
       return this.myGiftCardsFilters.totalPages > this.myGiftCardsFilters.page;
     },
     showGiftCardsViewAllBtn() {
       return this.filters.totalPages > this.filters.page;
     },
+    activeGiftCardType() {
+      return this.activeGiftCardTab === 'collection' ? 'my' : this.activeGiftCardTab;
+    },
+    collectionSectionTitle() {
+      if (this.activeGiftCardTab === 'sent') return this.$t('sent-gift-cards');
+      if (this.activeGiftCardTab === 'received') return this.$t('received-gift-cards');
+      return this.$t('my-collection');
+    },
   },
   mounted() {
+    if (!this.isAuthenticated) {
+      this.activeGiftCardTab = 'collection';
+    }
     this.getGiftCards();
-    if (userService.isAuthenticatedUser()) {
+    if (this.isAuthenticated) {
       this.getMyGiftCards();
       this.getUserWalletAmount();
     }
@@ -245,10 +346,10 @@ export default {
   width: 100%;
   max-width: 1280px;
   margin: 0 auto;
-  padding: 2rem 0 3rem;
+  padding: 2rem 0 4rem;
   display: flex;
   flex-direction: column;
-  gap: 2rem;
+  gap: 1.75rem;
 }
 
 .gift-cards-title {
@@ -262,7 +363,7 @@ export default {
 .gift-cards-header-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 2rem;
+  gap: 1.75rem;
   width: 100%;
 
   @media screen and (max-width: 991px) {
@@ -274,7 +375,7 @@ export default {
 .send-gift-card-card {
   background: #3b7638;
   border-radius: 24px;
-  box-shadow: 0 16px 28px rgba(61, 122, 90, 0.15);
+  box-shadow: 0 34px 46px rgba(30, 68, 92, 0.28);
   padding: 22px 44px;
   display: flex;
   justify-content: space-between;
@@ -402,10 +503,10 @@ export default {
 
 .wallet-card-redesigned {
   min-height: 236px;
-  border-radius: 18px;
+  border-radius: 24px;
   background: #1e445c;
-  box-shadow: 0 16px 28px rgba(30, 68, 92, 0.2);
-  padding: 32px;
+  box-shadow: 0 34px 46px rgba(30, 68, 92, 0.32);
+  padding: 32px 48px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -528,16 +629,68 @@ export default {
   }
 }
 
+.gift-card-tabs {
+  width: 580px;
+  max-width: 100%;
+  min-height: 64px;
+  border: 1px solid #d8e2dc;
+  border-radius: 14px;
+  background: #ffffff;
+  box-shadow: 0 10px 22px rgba(30, 68, 92, 0.1);
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  align-items: center;
+  padding: 8px;
+  margin-top: -6px;
+
+  button {
+    height: 48px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: #7b8b9b;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 0 18px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    line-height: 1.2;
+    transition: background 0.2s ease, color 0.2s ease;
+
+    &.active {
+      background: #4a7f31;
+      color: #ffffff;
+      box-shadow: 0 8px 16px rgba(74, 127, 49, 0.2);
+    }
+
+    span {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100%;
+    }
+  }
+}
+
 .gift-card-section {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 22px;
+
+  &--collection {
+    margin-top: 2.75rem;
+  }
 
   &__header {
+    padding-left: 40px;
+
     h2 {
       margin: 0;
       color: #1e445c;
-      font-size: 24px;
+      font-size: 28px;
       font-weight: 700;
     }
   }
@@ -545,8 +698,26 @@ export default {
 
 .gift-card-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 1.5rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2rem 1.75rem;
+
+  &--tab-content {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.gift-card-empty-state {
+  min-height: 150px;
+  border: 1px dashed rgba(30, 68, 92, 0.22);
+  border-radius: 16px;
+  background: #ffffff;
+  color: #7b8b9b;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  font-weight: 700;
+  box-shadow: 0 12px 24px rgba(30, 68, 92, 0.08);
 }
 
 .view-all {
@@ -560,8 +731,22 @@ export default {
 }
 
 @media screen and (max-width: 768px) {
+  .gift-card-tabs {
+    width: 100%;
+    grid-template-columns: 1fr;
+    min-height: auto;
+
+    button {
+      width: 100%;
+    }
+  }
+
   .gift-card-grid {
     grid-template-columns: 1fr;
+
+    &--tab-content {
+      grid-template-columns: 1fr;
+    }
   }
 }
 

@@ -1,24 +1,87 @@
 <template>
-  <article class="gift-card" :class="{ 'gift-card--owned': giftCard.CARD_NUMBER, 'gift-card--preview': preview }">
-    <img class="gift-card__banner" :src="giftCard.BANNER_IMAGE" alt="">
-
-    <div class="gift-card__content">
-      <div class="gift-card__details">
-        <h3>{{ giftCard.NAME }}</h3>
-        <div class="gift-card__amount">
-          <img src="../../assets/images/pharmacy/riyal-green.svg" alt="SAR">
-          <span>{{ giftCard.AMOUNT }}</span>
+  <article>
+    <div
+      class="gift-card"
+      :class="{
+        'gift-card--owned': giftCard.CARD_NUMBER,
+        'gift-card--preview': preview,
+        'gift-card--transfer': isTransferCard,
+        'gift-card--received': isReceivedTransferCard,
+        'gift-card--clickable': canOpenDetailDialog,
+      }"
+    >
+    <div
+      class="gift-card__visual"
+      :role="canOpenDetailDialog ? 'button' : null"
+      :tabindex="canOpenDetailDialog ? 0 : null"
+      @click="openDetailDialog"
+      @keydown.enter.prevent="openDetailDialog"
+      @keydown.space.prevent="openDetailDialog"
+    >
+      <img v-if="cardBannerImage" class="gift-card__banner" :src="cardBannerImage" alt="">
+      <div class="gift-card__visual-overlay">
+        <div class="gift-card__visual-top" v-if="isReceivedTransferCard && !isRedeemedGiftCard">
+          <div class="gift-card__received-code" v-if="cardLast4Digits">
+            <span>**** {{ cardLast4Digits }}</span>
+            <button
+              type="button"
+              :aria-label="$t('copy-gift-card-code')"
+              :disabled="isCopying"
+              @click.stop="copyCardNumber"
+            >
+              <i v-if="isCopying" class="fa fa-spinner fa-spin"></i>
+              <img v-else src="../../assets/images/pharmacy/solar_copy-bold.svg" alt="">
+            </button>
+          </div>
         </div>
+        <div class="gift-card__visual-amount">
+          <img src="../../assets/images/pharmacy/riyal-green.svg" alt="SAR">
+          <span>{{ cardAmount }}</span>
+          <small v-if="isReceivedTransferCard">SAR</small>
+        </div>
+      </div>
+      <button
+        v-if="isEditableScheduledSentCard"
+        class="gift-card__edit-schedule"
+        type="button"
+        aria-label="Edit"
+        @click.stop="$emit('edit-scheduled', giftCard)"
+      >
+        <img src="../../assets/images/pharmacy/white-edit-pencil.svg" alt="">
+      </button>
+    </div>
+
+    <div class="gift-card__content" v-if="isTransferCard">
+      <div class="gift-card__details gift-card__details--transfer">
+        <h3>{{ transferName }}</h3>
+        <p v-if="transferPhone">{{ transferPhone }}</p>
+      </div>
+
+      <div class="gift-card__actions">
+        <span class="gift-card__status" :class="{ 'gift-card__status--pending': isPendingTransferStatus }">
+          {{ transferStatusLabel }}
+        </span>
+      </div>
+
+      <div class="gift-card__schedule" v-if="transferDeliveryDate">
+        <span>{{ transferDeliveryMode }}</span>
+        <strong>{{ transferDeliveryDate }}</strong>
+      </div>
+    </div>
+
+    <div class="gift-card__content" v-else>
+      <div class="gift-card__details">
+        <h3>{{ cardName }}</h3>
       </div>
 
       <div class="gift-card__actions">
         <span class="gift-card__status" v-if="giftCard.REEDEM_BY">{{ $t('redeemed') }}</span>
         <span class="gift-card__status" v-else-if="giftCard.CARD_NUMBER">{{ $t('active') }}</span>
-        <button class="gift-card__button" type="button" @click="handlePurchaseClick" v-else>
+        <button class="gift-card__button" type="button" @click="handlePurchaseClick" v-else-if="!preview">
           {{ $t('buy-now') }}
         </button>
 
-        <div class="gift-card__owned-actions" v-if="giftCard.CARD_NUMBER && !giftCard.REEDEM_BY">
+        <div class="gift-card__owned-actions" v-if="giftCard.CARD_NUMBER && !isRedeemedGiftCard">
           <span>**** {{ cardLast4Digits }}</span>
           <button
             type="button"
@@ -27,7 +90,7 @@
             @click="copyCardNumber"
           >
             <i v-if="isCopying" class="fa fa-spinner fa-spin"></i>
-            <i v-else class="fa fa-clone"></i>
+            <img v-else src="../../assets/images/pharmacy/solar_copy-bold.svg" alt="">
           </button>
           <button
             type="button"
@@ -49,11 +112,21 @@
         </div>
       </div>
     </div>
+
+    </div>
+
+    <GiftCardDetailDialog
+      v-if="isDetailDialogOpen"
+      :giftCard="giftCard"
+      :listingType="listingType"
+      @close="isDetailDialogOpen = false"
+    />
   </article>
 </template>
 
 <script>
 import { ROUTE_NAMES } from '../../constants/epharmacy';
+import GiftCardDetailDialog from './dialogs/gift-card-detail-dialog.vue';
 import { EPharmacyService } from '../../services/e-pharmacy.service';
 import { userService } from '../../services/user.service.js'
 import {
@@ -63,9 +136,13 @@ import {
 
 export default {
   name: 'gift-card',
+  components: {
+    GiftCardDetailDialog,
+  },
   props: {
     giftCard: { type: Object, default: () => ({}) },
     preview: { type: Boolean, default: false },
+    listingType: { type: String, default: 'available' },
   },
   data() {
     return {
@@ -73,9 +150,15 @@ export default {
       isSharing: false,
       isRedeeming: false,
       revealedCardNumber: '',
+      isDetailDialogOpen: false,
     };
   },
   methods: {
+    openDetailDialog() {
+      if (!this.canOpenDetailDialog) return;
+
+      this.isDetailDialogOpen = true;
+    },
     setActionLoading(action, loading) {
       if (action === 'copy') {
         this.isCopying = loading;
@@ -188,8 +271,187 @@ export default {
 
       this.goToPurchaseGiftCard();
     },
+    formatGiftCardDate(date) {
+      const parsedDate = this.parseGiftCardDate(date);
+
+      if (Number.isNaN(parsedDate.getTime())) return date;
+
+      return parsedDate.toLocaleString('en-US', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+      });
+    },
+    parseGiftCardDate(date) {
+      if (!date) return new Date('');
+
+      const parsedDate = new Date(date);
+      if (!Number.isNaN(parsedDate.getTime())) return parsedDate;
+
+      const normalizedDate = date.toString().trim();
+      const match = normalizedDate.match(/^(\d{4}-\d{2}-\d{2})\s+(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(AM|PM)?$/i);
+      if (!match) return parsedDate;
+
+      let hour = +match[2];
+      const minute = +match[3];
+      const second = +(match[4] || 0);
+      const period = (match[5] || '').toUpperCase();
+
+      if (period === 'PM' && hour < 12) hour += 12;
+      if (period === 'AM' && hour === 12) hour = 0;
+
+      return new Date(`${match[1]}T${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}:${String(second).padStart(2, '0')}`);
+    },
   },
   computed: {
+    isTransferCard() {
+      return this.listingType === 'sent' || this.listingType === 'received';
+    },
+    canOpenDetailDialog() {
+      return !this.preview && (this.isTransferCard || !!this.giftCard.CARD_NUMBER);
+    },
+    isReceivedTransferCard() {
+      return this.listingType === 'received';
+    },
+    cardName() {
+      return this.getLangSpecifiedString(
+        this.giftCard.NAME_EN || this.giftCard.NAME,
+        this.giftCard.NAME_AR || this.giftCard.NAME
+      );
+    },
+    cardAmount() {
+      return this.giftCard.AMOUNT || this.giftCard.amount || 0;
+    },
+    cardBannerImage() {
+      const bannerImage = this.giftCard.BANNER_IMAGE
+        || this.giftCard.banner_image
+        || this.giftCard.DESIGN_URL
+        || this.giftCard.DESIGN_IMAGE
+        || this.giftCard.DESIGN_IMAGE_URL
+        || '';
+
+      if (!bannerImage) return '';
+
+      if (/^(https?:|data:|blob:)/.test(bannerImage)) {
+        return bannerImage;
+      }
+
+      return this.getPharmacyImageUrl(bannerImage);
+    },
+    transferName() {
+      if (this.listingType === 'received') {
+        return this.giftCard.SENDER_NAME
+          || this.giftCard.senderName
+          || this.giftCard.sender_name
+          || (this.giftCard.SENDER && this.giftCard.SENDER.name)
+          || this.cardName;
+      }
+
+      return this.giftCard.RECIPIENT_NAME
+        || this.giftCard.recipientName
+        || this.giftCard.recipient_name
+        || (this.giftCard.RECIPIENT && this.giftCard.RECIPIENT.name)
+        || this.cardName;
+    },
+    transferPhone() {
+      if (this.listingType === 'received') {
+        return this.giftCard.SENDER_PHONE_NUMBER
+          || this.giftCard.SENDER_PHONE
+          || this.giftCard.senderPhone
+          || this.giftCard.sender_phone
+          || '';
+      }
+
+      return this.giftCard.RECIPIENT_PHONE_NUMBER
+        || this.giftCard.RECIPIENT_PHONE
+        || this.giftCard.recipientPhone
+        || this.giftCard.recipient_phone
+        || '';
+    },
+    transferDeliveryDate() {
+      if (!this.transferRawDeliveryDate) return '';
+
+      return this.formatGiftCardDate(this.transferRawDeliveryDate);
+    },
+    transferDeliveryMode() {
+      return this.listingType === 'received'
+        ? this.$t('gift-card-received-on')
+        : this.$t('gift-card-sent-on');
+    },
+    transferRawDeliveryDate() {
+      return this.transferScheduleRawDate
+        || this.giftCard.DELIVERY_SMS_SENT_AT
+        || this.giftCard.deliverySmsSentAt
+        || this.giftCard.delivery_sms_sent_at
+        || '';
+    },
+    transferScheduleRawDate() {
+      return this.giftCard.DELIVERY_DATE
+        || this.giftCard.deliveryDate
+        || this.giftCard.delivery_date
+        || this.giftCard.SCHEDULE_DATE
+        || this.giftCard.SCHEDULED_DATE
+        || this.giftCard.scheduledDate
+        || this.giftCard.scheduled_date
+        || '';
+    },
+    isRedeemedGiftCard() {
+      const status = (this.giftCard.STATUS || this.giftCard.status || '').toString().toLowerCase();
+      return !!(
+        this.giftCard.REEDEM_BY
+        || this.giftCard.REDEEM_BY
+        || this.giftCard.IS_REDEEMED
+        || ['redeemed', 'redeem', 'reedeem'].includes(status)
+      );
+    },
+    isTransferRedeemed() {
+      return this.isRedeemedGiftCard;
+    },
+    transferStatus() {
+      return (this.giftCard.STATUS || this.giftCard.status || '').toString();
+    },
+    transferStatusKey() {
+      return this.transferStatus.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-');
+    },
+    transferStatusTranslationKey() {
+      if (!this.transferStatusKey) return '';
+
+      return `giftCardStatus${this.transferStatusKey
+        .split('-')
+        .filter(Boolean)
+        .map(part => part.charAt(0).toUpperCase() + part.slice(1))
+        .join('')}`;
+    },
+    fallbackTransferStatusLabel() {
+      if (!this.transferStatusKey) return '';
+
+      return this.transferStatusKey
+        .split('-')
+        .filter(Boolean)
+        .map(part => part.charAt(0).toUpperCase() + part.slice(1))
+        .join(' ');
+    },
+    isPendingTransferStatus() {
+      return ['pending', 'scheduled'].includes(this.transferStatusKey);
+    },
+    isEditableScheduledSentCard() {
+      if (this.listingType !== 'sent' || this.isTransferRedeemed || !this.transferScheduleRawDate) return false;
+
+      const deliveryDate = this.parseGiftCardDate(this.transferScheduleRawDate);
+      if (Number.isNaN(deliveryDate.getTime())) return false;
+
+      return deliveryDate.getTime() > Date.now();
+    },
+    transferStatusLabel() {
+      if (this.transferStatusTranslationKey) {
+        const translatedStatus = this.$t(this.transferStatusTranslationKey);
+        return translatedStatus !== this.transferStatusTranslationKey ? translatedStatus : this.fallbackTransferStatusLabel;
+      }
+
+      return this.isTransferRedeemed ? this.$t('redeemed') : this.$t('pending');
+    },
     cardLast4Digits() {
       const number = this.revealedCardNumber || this.giftCard.CARD_NUMBER || '';
       return number.slice(-4);
@@ -200,29 +462,154 @@ export default {
 
 <style lang="scss" scoped>
 .gift-card {
-  min-height: 140px;
+  min-height: 264px;
   border: 1px solid #6ab654;
-  border-radius: 10px;
+  border-radius: 18px;
   background: #ffffff;
   overflow: hidden;
   padding: 0;
+  box-shadow: 0 16px 28px rgba(30, 68, 92, 0.18);
+
+  &__visual {
+    min-height: 176px;
+    background: #f2f7ee;
+    color: #ffffff;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+  }
+
+  &--clickable {
+    .gift-card__visual {
+      cursor: pointer;
+    }
+  }
 
   &__banner {
+    position: absolute;
+    inset: 0;
     width: 100%;
-    height: 93px;
+    height: 100%;
     object-fit: cover;
+    object-position: top center;
     display: block;
-    background: #f2f7ee;
+    background: #5fa54a;
+    z-index: 0;
+  }
+
+  &__edit-schedule {
+    position: absolute;
+    top: 28px;
+    right: 28px;
+    z-index: 2;
+    width: 38px;
+    height: 38px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    cursor: pointer;
+
+    img {
+      width: 24px;
+      height: 24px;
+      object-fit: contain;
+    }
+  }
+
+  &__visual-overlay {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    min-height: 176px;
+    padding: 26px 28px 24px;
+    color: #ffffff;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background: linear-gradient(90deg, rgba(16, 46, 64, 0.28), rgba(16, 46, 64, 0.04));
+
+  }
+
+  &__visual-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: flex-end;
+    gap: 1rem;
+  }
+
+  &__received-code {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-left: auto;
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 700;
+
+    button {
+      width: 34px;
+      height: 34px;
+      border: 0;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.28);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+
+      &:disabled {
+        opacity: 0.65;
+        cursor: not-allowed;
+      }
+
+      img {
+        width: 18px;
+        height: 18px;
+        object-fit: contain;
+      }
+    }
+  }
+
+  &__visual-amount {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 6px;
+    color: #ffffff;
+    font-weight: 800;
+    line-height: 1;
+
+    img {
+      width: 30px;
+      height: 32px;
+      object-fit: contain;
+      filter: brightness(0) invert(1);
+      margin-bottom: 1px;
+    }
+
+    span {
+      font-size: 36px;
+    }
+
+    small {
+      font-size: 14px;
+      font-weight: 800;
+      margin-bottom: 5px;
+    }
   }
 
   &__content {
-    min-height: 45px;
+    min-height: 72px;
     background: #ffffff;
     display: grid;
     grid-template-columns: 1fr auto;
     align-items: center;
-    gap: 0 0.75rem;
-    padding: 0.35rem 0.85rem 0.45rem;
+    gap: 8px 1rem;
+    padding: 18px 34px;
   }
 
   &__details {
@@ -230,26 +617,23 @@ export default {
 
     h3 {
       margin: 0;
-      color: #20251f;
-      font-size: 14px;
-      font-weight: 500;
+      color: #07324a;
+      font-size: 22px;
+      font-weight: 700;
       line-height: 1.2;
     }
-  }
 
-  &__amount {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    color: #20251f;
-    font-size: 18px;
-    font-weight: 700;
-    line-height: 1;
+    p {
+      margin: 7px 0 0;
+      color: #6b7f90;
+      font-size: 13px;
+      line-height: 1.2;
+    }
 
-    img {
-      width: 16px;
-      height: 18px;
-      margin-top: 0;
+    &--transfer {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
     }
   }
 
@@ -264,26 +648,56 @@ export default {
   }
 
   &__status {
-    min-width: 58px;
-    height: 18px;
+    min-width: 84px;
+    height: 24px;
     border-radius: 100px;
-    background: #6ab654;
-    color: #ffffff;
+    background: rgba(106, 182, 84, 0.16);
+    color: #3c8c25;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 8px;
+    font-size: 13px;
     font-weight: 700;
+    text-transform: uppercase;
+
+    &--pending {
+      background: #fff4dc;
+      color: #d79b25;
+    }
+  }
+
+  &__schedule {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    grid-column: 1 / -1;
+    width: 100%;
+    margin-top: 2px;
+    color: #20251f;
+    font-size: 8px;
+    text-transform: uppercase;
+
+    span {
+      color: #6ab654;
+      font-weight: 800;
+    }
+
+    strong {
+      color: #20251f;
+      font-weight: 800;
+      text-align: right;
+    }
   }
 
   &__button {
-    min-width: 58px;
-    height: 18px;
+    min-width: 132px;
+    height: 36px;
     border: 0;
     border-radius: 100px;
     background: #6ab654;
     color: #ffffff;
-    font-size: 8px;
+    font-size: 15px;
     font-weight: 700;
     cursor: pointer;
   }
@@ -299,15 +713,15 @@ export default {
     align-items: center;
     flex-wrap: wrap;
     justify-content: flex-end;
-    gap: 5px;
+    gap: 10px;
     color: #9fb3bd;
-    font-size: 9px;
+    font-size: 13px;
 
     button {
-      width: 20px;
-      height: 20px;
+      width: 34px;
+      height: 34px;
       border: 0;
-      border-radius: 6px;
+      border-radius: 8px;
       background: rgba(106, 182, 84, 0.16);
       color: #6ab654;
       display: inline-flex;
@@ -321,8 +735,8 @@ export default {
       }
 
       img {
-        width: 13px;
-        height: 13px;
+        width: 17px;
+        height: 17px;
       }
     }
   }
@@ -341,8 +755,34 @@ export default {
 
 @media screen and (max-width: 520px) {
   .gift-card {
+    min-height: 230px;
+
+    &__visual {
+      min-height: 152px;
+    }
+
+    &__visual-overlay {
+      min-height: 152px;
+      padding: 20px;
+    }
+
+    &__edit-schedule {
+      top: 18px;
+      right: 18px;
+    }
+
+    &__visual-amount span {
+      font-size: 30px;
+    }
+
     &__content {
-      flex-direction: column;
+      padding: 16px 20px;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    &__details h3 {
+      font-size: 18px;
     }
 
     &__actions {

@@ -70,6 +70,7 @@ export const EPharmacyService = {
   getMyGiftCards,
   purchaseDigitalGiftCard,
   purchaseEGiftCard,
+  updateGiftCardDeliveryDate,
   getPaymentMethods,
   analyzeSkinByImage,
   redeemGiftCard,
@@ -572,6 +573,14 @@ function purchaseEGiftCard(data) {
   return axios({
     method: apiPath.ePharmacy.purchaseEGiftCard().method,
     url: apiPath.ePharmacy.purchaseEGiftCard().url,
+    data
+  })
+}
+
+function updateGiftCardDeliveryDate(id, data) {
+  return axios({
+    method: apiPath.ePharmacy.updateGiftCardDeliveryDate(id).method,
+    url: apiPath.ePharmacy.updateGiftCardDeliveryDate(id).url,
     data
   })
 }

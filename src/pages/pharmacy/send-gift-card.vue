@@ -123,7 +123,7 @@
                   v-model="senderPhone" 
                   inputmode="numeric"
                   maxlength="9"
-                  pattern="5[0-9]{8}"
+                  pattern="[0-9]{9}"
                   @input="sanitizePhoneField('senderPhone')"
                   :placeholder="$t('giftCardPhoneNumber')" 
                   :class="{ 'is-invalid': errors.senderPhone }"
@@ -140,7 +140,6 @@
                   v-model="senderEmail"
                   :placeholder="$t('giftCardEnterEmail')"
                   :class="{ 'is-invalid': errors.senderEmail }"
-                  required
                 />
                 <span class="validation-error" v-if="errors.senderEmail">{{ $t('field-required') }}</span>
               </div>
@@ -175,7 +174,7 @@
                   v-model="recipientPhone" 
                   inputmode="numeric"
                   maxlength="9"
-                  pattern="5[0-9]{8}"
+                  pattern="[0-9]{9}"
                   @input="sanitizePhoneField('recipientPhone')"
                   :placeholder="$t('giftCardPhoneNumber')" 
                   :class="{ 'is-invalid': errors.recipientPhone }"
@@ -194,7 +193,6 @@
               v-model="personalMessage" 
               :placeholder="$t('giftCardEnterMessage')" 
               maxlength="255"
-              required
             ></textarea>
             <div class="char-count">{{ $t('charactersRemain', { count: 255 - personalMessage.length }) }}</div>
           </div>
@@ -773,14 +771,12 @@ export default {
           ? this.$t('giftCardSenderPhoneRequired')
           : this.$t('giftCardSenderPhoneValidation');
       }
-      if (invalidField.name === 'senderEmail') return this.$t('giftCardSenderEmailRequired');
       if (invalidField.name === 'recipientName') return this.$t('giftCardRecipientNameRequired');
       if (invalidField.name === 'recipientPhone') {
         return invalidField.validity.valueMissing
           ? this.$t('giftCardRecipientPhoneRequired')
           : this.$t('giftCardRecipientPhoneValidation');
       }
-      if (invalidField.name === 'personalMessage') return this.$t('giftCardPersonalMessageRequired');
 
       return invalidField.validationMessage || this.$t('giftCardFixValidationErrors');
     },
